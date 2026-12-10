@@ -8,7 +8,7 @@ Paste Box 1 into "Plan" and Box 2 into "First piece of work". If there is only o
 
 ## Box 1: Plan (paste this)
 
-PROBLEM. Passenger trains to Liwa began on 30 November 2026, so people can now visit Al Dhafra without a car. The journey after the train is not planned for them. Khaleej Times reported that the main options are taxis, whose drivers came from about 65 km away, and rental cars. One Liwa hotel arranged its own cars because taxis are limited. On 10 December the festival's website still said that transport details for train visitors "are being confirmed". Depending on the trains you choose, you get about 4 to 12 hours in Liwa until 3 January. Emirati business owners told Aletihad they want train visitors, and one called good links "essential". We think small businesses lose customers if visitors cannot reach them or do not know what fits in their day.
+PROBLEM. Passenger trains to Liwa began on 30 November 2026, so people can now visit Al Dhafra without a car. The journey after the train is not planned for them. Khaleej Times reported that the main options are taxis, whose drivers came from about 65 km away, and rental cars. One Liwa hotel arranged its own cars because taxis are limited. On 10 December the festival's website still said that transport details for train visitors "are being confirmed". Depending on the trains you choose, you get about 4 to 12 hours in Liwa until 3 January. A café owner told Aletihad they hope the train will "increase footfall". We think small businesses lose customers if visitors cannot reach them or do not know what fits in their day.
 
 USERS. Families and friends visiting Al Dhafra by train, and the small local businesses they could visit.
 
