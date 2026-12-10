@@ -1,0 +1,34 @@
+// What might the taxis cost? Pure functions, and always only an estimate.
+import { DAY, toMinutes } from './time.js';
+
+export const taxiOf = (rides, station) =>
+  rides.find(r => r.kind === 'taxi' && r.price?.perKm && r.seats && r.stations.includes(station)) ?? null;
+
+export const carsFor = (people, seats) => Math.max(1, Math.ceil(people / seats));
+
+const kmBetween = (km, a, b) => km?.[`${a}|${b}`] ?? km?.[`${b}|${a}`] ?? null;
+
+function fare(price, km, at) {
+  const t = ((at % DAY) + DAY) % DAY;
+  const day = t >= toMinutes(price.dayFrom ?? '00:00') && t < toMinutes(price.dayTo ?? '23:59');
+  const start = (day ? price.flagfallDay : price.flagfallNight) ?? 0;
+  const booking = (day ? price.bookingFeeDay : price.bookingFeeNight) ?? 0;
+  return Math.max(price.minimum ?? 0, start + km * price.perKm) + booking;
+}
+
+// One booked taxi for every drive, times the number of cars. Rounded up to the next 5.
+// null if we are missing any distance or price: we would rather say nothing than guess.
+export function taxiEstimate(trip, plan, rides, km) {
+  const taxi = taxiOf(rides, trip.station);
+  if (!taxi || !plan.stops.length) return null;
+  const route = [trip.station, ...plan.stops.map(s => s.id), trip.station];
+  const times = [plan.start, ...plan.stops.map(s => s.leave)];
+  let total = 0;
+  for (let i = 0; i < times.length; i++) {
+    const d = kmBetween(km, route[i], route[i + 1]);
+    if (d === null) return null;
+    total += fare(taxi.price, d, times[i]);
+  }
+  const cars = carsFor(trip.people, taxi.seats);
+  return { cars, cost: Math.ceil(total * cars / 5) * 5 };
+}
