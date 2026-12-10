@@ -1,0 +1,208 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { RULES } from '../js/rules.js';
+import * as p from '../js/planner.js';
+import { data, trip, place, everyDay } from './fixtures/data.js';
+
+const ids = plan => plan?.stops.map(s => s.id);
+
+test('drive times get the safety margin, round up, and work both ways', () => {
+  const { drives } = data();
+  assert.equal(p.driveMinutes(drives, 'st', 'farm'), 12);
+  assert.equal(p.driveMinutes(drives, 'farm', 'st'), 12);
+  assert.equal(p.driveMinutes(drives, 'farm', 'dune'), 24);
+  assert.equal(p.driveMinutes(drives, 'farm', 'farm'), 0);
+});
+
+test('a drive time we do not have is never invented', () => {
+  assert.equal(p.driveMinutes(data().drives, 'st', 'moon'), null);
+});
+
+test('a plan adds up every minute', () => {
+  const plan = p.timePlan(trip(), ['farm', 'cafe'], data());
+  // 620 arrive + 15 out + 12 drive = 647, 30 min there, 6 drive, 30 min, 18 back
+  assert.deepEqual(plan.stops.map(s => [s.arrive, s.leave]), [[647, 677], [683, 713]]);
+  assert.equal(plan.back, 731);
+  assert.equal(plan.leaveBy, 830 - 30 - 18);
+  assert.equal(plan.spare, 800 - 731);
+  assert.equal(plan.driving, 12 + 6 + 18);
+  assert.ok(plan.ok);
+});
+
+test('you are always back before the train by the safe margin', () => {
+  for (let depart = 640; depart < 1200; depart += 7) {
+    const plan = p.suggestPlan(trip({ depart }), data());
+    if (plan) {
+      assert.ok(plan.back <= depart - RULES.backBefore, `depart ${depart}`);
+      assert.ok(plan.leaveBy >= plan.stops.at(-1).leave, `depart ${depart}`);
+    }
+  }
+});
+
+test('the safe margin can be raised but never lowered', () => {
+  assert.equal(p.mustBeBack(trip({ backBefore: 60 })), 770);
+  assert.equal(p.mustBeBack(trip({ backBefore: 5 })), 800);
+  assert.equal(p.mustBeBack(trip({ backBefore: undefined })), 800);
+});
+
+test('an unknown drive time stops a plan instead of guessing', () => {
+  const d = data();
+  d.places.push(place('far'));
+  const plan = p.timePlan(trip(), ['far'], d);
+  assert.equal(plan.ok, false);
+  assert.deepEqual(plan.problems[0], { type: 'unknownDrive', id: 'far' });
+  assert.ok(!ids(p.suggestPlan(trip(), d)).includes('far'));
+});
+
+test('a missing drive between two places only rules out that order', () => {
+  const d = data();
+  delete d.drives.minutes['farm|cafe'];
+  assert.equal(p.timePlan(trip(), ['farm', 'cafe'], d).ok, false);
+  assert.equal(p.timePlan(trip({ depart: 1000 }), ['farm', 'fort', 'cafe'], d).ok, true);
+});
+
+// --- opening hours ---
+
+test('we wait up to 15 minutes for a place to open, not longer', () => {
+  const shop = place('x', { hours: everyDay([['09:00', '12:00']]) });
+  assert.equal(p.visitStart(shop, '2026-12-12', 530), 540);
+  assert.equal(p.visitStart(shop, '2026-12-12', 520), null);
+});
+
+test('a visit must finish before closing time', () => {
+  const shop = place('x', { hours: everyDay([['09:00', '12:00']]) });
+  assert.equal(p.visitStart(shop, '2026-12-12', 690), 690);
+  assert.equal(p.visitStart(shop, '2026-12-12', 691), null);
+});
+
+test('hours follow the weekday', () => {
+  const shop = place('x', { hours: { ...everyDay([['09:00', '17:00']]), fri: [] } });
+  assert.equal(p.visitStart(shop, '2026-12-11', 600), null); // Friday
+  assert.equal(p.visitStart(shop, '2026-12-12', 600), 600);  // Saturday
+});
+
+test('a lunch break counts as closed', () => {
+  const shop = place('x', { hours: everyDay([['09:00', '13:00'], ['16:00', '22:00']]) });
+  assert.equal(p.visitStart(shop, '2026-12-12', 800), null);
+  assert.equal(p.visitStart(shop, '2026-12-12', 955), 960);
+});
+
+test('a place open past midnight is still open at one in the morning', () => {
+  const cafe = place('x', { hours: everyDay([['18:00', '02:00']]) });
+  assert.equal(p.visitStart(cafe, '2026-12-12', 1500), 1500); // 01:00 the next day
+  assert.equal(p.visitStart(cafe, '2026-12-12', 60), 60);     // 01:00 the same day
+  assert.equal(p.visitStart(cafe, '2026-12-12', 120), null);
+});
+
+test('open all day means open, right through midnight', () => {
+  const cafe = place('x', { hours: everyDay([['00:00', '24:00']]) });
+  assert.equal(p.visitStart(cafe, '2026-12-12', 1430), 1430);
+});
+
+test('unknown hours are allowed but flagged; closed places never are', () => {
+  const unknown = place('x', { hours: null });
+  assert.equal(p.visitStart(unknown, '2026-12-12', 600), 600);
+  assert.ok(p.needsCheck(unknown));
+  assert.ok(p.needsCheck(place('y', { status: 'check' })));
+  assert.equal(p.visitStart(place('z', { status: 'closed' }), '2026-12-12', 600), null);
+});
+
+// --- suggesting ---
+
+test('the suggestion visits local places first', () => {
+  const plan = p.suggestPlan(trip(), data());
+  assert.ok(ids(plan).includes('farm') && ids(plan).includes('cafe'));
+});
+
+test('a closed or uncertain place is never suggested', () => {
+  const d = data();
+  d.places[0].status = 'closed';
+  d.places[1].status = 'check';
+  const got = ids(p.suggestPlan(trip(), d));
+  assert.ok(!got.includes('farm') && !got.includes('cafe'));
+});
+
+test('a visit over lunch includes somewhere to eat at lunchtime', () => {
+  const d = data();
+  d.places[1].localOwned = false; // even when the cafe is not local
+  const plan = p.suggestPlan(trip({ depart: 960 }), d);
+  const cafe = plan.stops.find(s => s.id === 'cafe');
+  assert.ok(cafe && cafe.leave > 720 && cafe.begin < 870);
+});
+
+test('mealtimes are noticed only when you are really there for them', () => {
+  assert.equal(p.mealsNeeded(trip()).length, 1);
+  assert.equal(p.mealsNeeded(trip({ arrive: 560, depart: 740 })).length, 0);
+  assert.equal(p.mealsNeeded(trip({ arrive: 560, depart: 1160 })).length, 1);
+  assert.equal(p.mealsNeeded(trip({ arrive: 560, depart: 1280 })).length, 2);
+});
+
+test('never more than four places, even with all day', () => {
+  const d = data();
+  d.places.push(place('farm2'));
+  d.drives.minutes['st|farm2'] = 4;
+  for (const x of ['farm', 'cafe', 'dune', 'fort']) d.drives.minutes[`farm2|${x}`] = 6;
+  assert.equal(ids(p.suggestPlan(trip({ depart: 1260 }), d)).length, 4);
+});
+
+test('the same question always gets the same answer', () => {
+  const first = ids(p.suggestPlan(trip(), data()));
+  const shuffled = data();
+  shuffled.places.reverse();
+  assert.deepEqual(ids(p.suggestPlan(trip(), shuffled)), first);
+});
+
+test('too short for anything gives no plan rather than a bad one', () => {
+  assert.equal(p.suggestPlan(trip({ depart: 660 }), data()), null);
+});
+
+test('a last train after midnight works', () => {
+  const plan = p.suggestPlan(trip({ arrive: 1120, depart: 1440 + 55 }), data());
+  assert.ok(plan.ok && plan.back <= 1440 + 25);
+  assert.ok(plan.stops.every(s => s.id === 'dune' || s.leave <= 1320), 'nothing after closing time');
+});
+
+// --- changing ---
+
+test('adding a place finds the best spot for it', () => {
+  const got = p.tryPlace(trip({ depart: 900 }), ['farm'], 'cafe', data());
+  assert.ok(got.fits && got.order.length === 2);
+});
+
+test('a place that does not fit says how many minutes are missing', () => {
+  const got = p.tryPlace(trip({ depart: 780 }), ['farm', 'cafe'], 'dune', data());
+  assert.equal(got.fits, false);
+  assert.equal(got.reason.type, 'noTime');
+  assert.ok(got.reason.short > 0);
+});
+
+test('a place that is closed says so', () => {
+  const d = data();
+  d.places[1].hours = everyDay([['18:00', '23:00']]);
+  assert.equal(p.tryPlace(trip(), ['farm'], 'cafe', d).reason.type, 'closed');
+});
+
+test('a fifth place is refused', () => {
+  assert.equal(p.tryPlace(trip(), ['farm', 'cafe', 'dune', 'fort'], 'x', data()).reason.type, 'full');
+});
+
+test('swapping keeps the other places where they are', () => {
+  assert.deepEqual(p.tryPlace(trip({ depart: 900 }), ['farm', 'cafe'], 'fort', data(), 0).order, ['fort', 'cafe']);
+});
+
+test('when a plan is too long we drop as few places as possible', () => {
+  const tight = trip({ depart: 780 });
+  assert.equal(p.timePlan(tight, ['farm', 'cafe', 'dune'], data()).ok, false);
+  const fixed = p.bestSubset(tight, ['farm', 'cafe', 'dune'], data());
+  assert.deepEqual(fixed.order, ['farm', 'cafe']);
+  assert.deepEqual(fixed.dropped, ['dune']);
+});
+
+test('re-planning can start from where you are now', () => {
+  const plan = p.timePlan(trip(), ['cafe'], data(), { id: 'farm', at: 700 });
+  assert.deepEqual([plan.stops[0].arrive, plan.stops[0].leave], [706, 736]);
+});
+
+test('if there is no way back in time, we say so', () => {
+  assert.equal(p.bestSubset(trip(), [], data(), { id: 'dune', at: 790 }), null);
+});
