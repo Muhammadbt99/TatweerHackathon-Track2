@@ -22,6 +22,7 @@ export function startDemo() {
   if (!isDemo) return;
   setMinute(toMinutes(demoTrip.arrive) - 4);
   usePretendClock(() => midnight + minute * 60000 + (Date.now() - since));
+  document.body.classList.add('is-demo');
   document.body.prepend(el('p', { class: 'example', id: 'example' }, t('example')));
 }
 
