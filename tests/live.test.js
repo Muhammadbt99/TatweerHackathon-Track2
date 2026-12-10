@@ -22,7 +22,7 @@ test('before the train arrives we count to the arrival', () => {
 test('the words change as the time to leave gets close', () => {
   const d = day();
   assert.equal(phase(d, 650), 'plenty');
-  assert.equal(phase(d, 668), 'ready');
+  assert.equal(phase(d, 665), 'ready');
   assert.equal(phase(d, 677), 'leave');
   assert.equal(statusAt(d, 650).target, 677);
   assert.equal(statusAt(d, 650).to, 'cafe');
@@ -115,7 +115,7 @@ test('it works across midnight', () => {
   const d = startDay(trip({ arrive: 1120, depart: 1495 }), ['farm'], data());
   const oneMinutePast = Date.UTC(2026, 11, 12, 20, 1); // 00:01 on the 13th in the UAE
   assert.equal(dubaiMinutes(oneMinutePast, '2026-12-12'), 1441);
-  assert.equal(phase(d, 1441), 'plenty');
+  assert.deepEqual([phase(d, 1437), phase(d, 1441), phase(d, 1454)], ['plenty', 'ready', 'leave']);
   assert.equal(d.leaveBy, 1495 - 30 - 12);
 });
 

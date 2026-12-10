@@ -122,6 +122,43 @@ test('a closed or uncertain place is never suggested', () => {
   assert.ok(!got.includes('farm') && !got.includes('cafe'));
 });
 
+test('one of each kind beats three of the same', () => {
+  const d = data();
+  d.places.push(place('cafe2', { kind: 'cafe', localOwned: null }));
+  d.drives.minutes['st|cafe2'] = 12;
+  for (const x of ['farm', 'cafe', 'dune', 'fort']) d.drives.minutes[`cafe2|${x}`] = 12;
+  const kinds = p.suggestPlan(trip(), d).stops.map(s => d.places.find(x => x.id === s.id).kind);
+  assert.equal(new Set(kinds).size, kinds.length);
+});
+
+test('forts and dunes are only suggested in daylight', () => {
+  const evening = trip({ arrive: 1080, depart: 1260 }); // 18:00 to 21:00
+  assert.ok(!ids(p.suggestPlan(evening, data())).includes('fort'));
+  assert.ok(ids(p.suggestPlan(trip(), data())).includes('fort'));
+});
+
+test('a fort we should double-check can be suggested, a farm we should double-check cannot', () => {
+  const d = data();
+  d.places[0].status = 'check';
+  d.places[3].status = 'check';
+  const got = ids(p.suggestPlan(trip(), d));
+  assert.ok(got.includes('fort') && !got.includes('farm'));
+});
+
+test('nothing near another station is suggested, but you may still add it', () => {
+  const d = data();
+  d.places[0].nearestStation = 'elsewhere';
+  assert.ok(!ids(p.suggestPlan(trip(), d)).includes('farm'));
+  assert.ok(p.tryPlace(trip(), ['cafe'], 'farm', d).fits);
+});
+
+test('the festival is only there while the festival is on', () => {
+  const festival = place('liwa-village', { kind: 'festival' });
+  assert.equal(p.visitStart(festival, '2026-12-12', 1000), 1000);
+  assert.equal(p.visitStart(festival, '2026-12-10', 1000), null);
+  assert.equal(p.visitStart(festival, '2027-01-03', 1000), null);
+});
+
 test('a visit over lunch includes somewhere to eat at lunchtime', () => {
   const d = data();
   d.places[1].localOwned = false; // even when the cafe is not local

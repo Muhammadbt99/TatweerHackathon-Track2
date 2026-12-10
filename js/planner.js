@@ -4,7 +4,7 @@
 // A "trip" is { date, station, arrive, depart, backBefore, people }, with times in minutes.
 // "data" is    { places: [...], drives: { minutes, safetyFactor } }.
 
-import { RULES } from './rules.js';
+import { RULES, SEASONS } from './rules.js';
 import { DAY, toMinutes, weekdayAt } from './time.js';
 
 // ---------- driving ----------
@@ -44,6 +44,8 @@ function openPeriods(place, date, start) {
 // When could a visit begin if you get there at `arrive`? null if it is closed.
 export function visitStart(place, date, arrive) {
   if (place.status === 'closed') return null;
+  const season = SEASONS[place.id];
+  if (season && (date < season[0] || date > season[1])) return null;
   if (!place.hours) return arrive; // unknown hours: allowed, and labelled "check it's open"
   for (const [from, to] of openPeriods(place, date, arrive)) {
     const start = Math.max(arrive, from);
@@ -96,8 +98,15 @@ export function timePlan(trip, order, data, from = null) {
 
 // ---------- choosing a plan ----------
 
-const FOOD = new Set(['cafe', 'restaurant', 'food']);
+const FOOD = new Set(['cafe', 'restaurant', 'hotel', 'festival', 'souq']);
 export const isFood = place => FOOD.has(place.kind);
+
+// Forts and dunes: nobody has to open the door, so they are safe to suggest, but only in daylight.
+const SIGHTS = new Set(['fort', 'dunes']);
+const inDaylight = stop => {
+  const [dawn, dusk] = RULES.daylight.map(toMinutes);
+  return stop.begin % DAY >= dawn && stop.leave % DAY <= dusk;
+};
 
 // Does this visit cover lunch or dinner time, so people will need to eat?
 export function mealsNeeded(trip) {
@@ -120,7 +129,7 @@ function score(plan, trip, byId) {
   return [
     fed,                                          // somewhere to eat at mealtimes
     places.filter(p => p.localOwned).length,      // local businesses visited
-    Math.min(places.length, 1),                   // somewhere beats nowhere
+    new Set(places.map(p => p.kind)).size,        // different kinds of place, not three cafes
     -plan.driving,                                // less driving
     plan.spare,                                   // more time to spare
   ];
@@ -132,11 +141,15 @@ function better(a, b) {
 }
 
 // The best plan we can find, by trying every order of every choice of places.
-// Only places we believe are open are suggested; people can add a "check" place themselves.
+// We only suggest places we believe are open, plus forts and dunes you can enjoy from outside.
+// People can still add any other place themselves.
+// Nothing near another station either: an hour in a taxi is no way to spend three.
 export function suggestPlan(trip, data) {
   const byId = new Map(data.places.map(p => [p.id, p]));
   const choices = data.places
-    .filter(p => p.status === 'open' && driveMinutes(data.drives, trip.station, p.id) !== null)
+    .filter(p => (p.status === 'open' || (p.status === 'check' && SIGHTS.has(p.kind)))
+      && (!p.nearestStation || p.nearestStation === trip.station)
+      && driveMinutes(data.drives, trip.station, p.id) !== null)
     .map(p => p.id).sort();
 
   let best = null, bestScore = null;
@@ -144,6 +157,8 @@ export function suggestPlan(trip, data) {
     if (order.length) {
       const plan = timePlan(trip, order, data);
       if (!plan.ok) return; // adding another place cannot rescue it
+      const last = plan.stops.at(-1);
+      if (SIGHTS.has(byId.get(last.id).kind) && !inDaylight(last)) return;
       const s = score(plan, trip, byId);
       if (!best || better(s, bestScore)) [best, bestScore] = [{ ...plan, order: [...order] }, s];
     }
