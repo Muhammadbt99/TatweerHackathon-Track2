@@ -21,10 +21,11 @@ export function flap() {
     shown = text;
     write(top, text);
     if (old === null || still.matches || document.hidden) { [bottom, foldTop, foldBottom].forEach(x => write(x, text)); return; }
-    // the old top half falls forward, then the new bottom half lands
+    // the old top half falls forward, then the new bottom half lands. (91 degrees, not 90: just past
+    // the edge it disappears, where exactly on the edge it can leave a hairline on the screen.)
     write(bottom, old); write(foldTop, old); write(foldBottom, text);
-    foldTop.animate([{ transform: 'rotateX(0)' }, { transform: 'rotateX(-90deg)' }], { duration: ms, easing: 'ease-in', fill: 'forwards' });
-    foldBottom.animate([{ transform: 'rotateX(90deg)' }, { transform: 'rotateX(0)' }], { duration: ms, delay: ms, easing: 'ease-out', fill: 'both' })
+    foldTop.animate([{ transform: 'rotateX(0)' }, { transform: 'rotateX(-91deg)' }], { duration: ms, easing: 'ease-in', fill: 'forwards' });
+    foldBottom.animate([{ transform: 'rotateX(91deg)' }, { transform: 'rotateX(0)' }], { duration: ms, delay: ms, easing: 'ease-out', fill: 'both' })
       .finished.then(() => { if (shown === text) write(bottom, text); }, () => {});
   }
 

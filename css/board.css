@@ -70,7 +70,7 @@
 .today { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 4px 22px; padding: 18px 8px 8px; text-shadow: 0 1px 3px rgb(8 14 40 / .8), 0 2px 18px rgb(8 14 40 / .8); }
 .today-big { display: flex; align-items: center; gap: 14px; font: 400 25px/1.05 var(--poster); }
 .today-big strong { font: 400 84px/.8 var(--poster); padding-top: .12em; color: #ffe2a1; }
-.today-came { display: flex; align-items: center; gap: 8px; padding: 7px 16px 5px; border-radius: 22px; background: rgb(8 14 40 / .72); font-weight: 600; text-shadow: none; }
+.today-came { white-space: nowrap; display: flex; align-items: center; gap: 8px; padding: 7px 16px 5px; border-radius: 22px; background: rgb(8 14 40 / .72); font-weight: 600; text-shadow: none; }
 .today-came .icon { width: 19px; height: 19px; stroke-width: 3.2; color: #8fe0ae; }
 .today-later { flex-basis: 100%; text-align: center; }
 .tools { display: flex; align-items: center; gap: 2px 6px; width: fit-content; margin-inline: auto; padding: 2px 12px; border-radius: 26px; background: rgb(8 14 40 / .78); }
@@ -91,7 +91,7 @@
 
 /* --- a tablet, a laptop, a television: one line for each group --- */
 @media (min-width: 700px) {
-  .cafe-board { --tile: clamp(44px, min(6vw, 9.3svh), 124px); }
+  .cafe-board { --tile: clamp(44px, min(6vw, 37svh / var(--lines, 4)), 124px); }
   .hall { padding: 2.2svh 3.2vw 1.6svh; }
   .hall h1 { font-size: min(6.4vw, 10svh); padding: .1em 0 0; }
   .sign { margin-top: 2.2svh; }

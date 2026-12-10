@@ -35,7 +35,7 @@ body[data-screen=now] { background: var(--field); transition: background-color .
 .half.bottom { bottom: 0; border-radius: 0 0 12px 12px; transform-origin: top; border-top: 1.5px solid #0b1120; }
 .half.bottom > span { bottom: 0; }
 .fold { z-index: 2; }
-.half.bottom.fold { transform: rotateX(90deg); }
+.half.bottom.fold { transform: rotateX(91deg); }
 
 .rows { margin-top: 8px; }
 .rows li { display: grid; grid-template-columns: 78px 1fr; gap: 10px; align-items: center; min-height: 46px; padding: 4px 8px; border-top: 2px dotted rgb(229 176 76 / .35); font-size: 18px; }

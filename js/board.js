@@ -98,6 +98,7 @@ function draw() {
   const count = Math.max(EMPTY_LINES, board.lines.length);
   while (lines.length < count) { lines.push(makeLine()); $('lines').append(lines.at(-1).node); }
   while (lines.length > count) lines.pop().node.remove();
+  document.body.style.setProperty('--lines', count); // more lines, smaller flaps
   lines.forEach((line, i) => line.show(board.lines[i] ?? null, clock.minutes));
 
   $('date').textContent = dateText(clock.date);
