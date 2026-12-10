@@ -46,15 +46,24 @@ export const runsOn = (thing, date) =>
   (!thing.validFrom || date >= thing.validFrom) && (!thing.validTo || date <= thing.validTo);
 
 // When could a visit begin if you get there at `arrive`? null if it is closed.
-export function visitStart(place, date, arrive, minutes = place.minutes) {
+// `wait` is how long we would stand outside for it to open.
+export function visitStart(place, date, arrive, minutes = place.minutes, wait = RULES.maxWait) {
   if (place.status === 'closed') return null;
   if (!runsOn(place, date)) return null; // the festival is only there in its season
   if (!place.hours) return arrive; // unknown hours: allowed, and labelled "check it's open"
   for (const [from, to] of openPeriods(place, date, arrive)) {
     const start = Math.max(arrive, from);
-    if (start - arrive <= RULES.maxWait && start + minutes <= to) return start;
+    if (start - arrive <= wait && start + minutes <= to) return start;
   }
   return null;
+}
+
+// The latest you should stay at a place you reached at stop.begin: when it closes,
+// or when it gets dark for forts and dunes. Infinity if nothing says you must go.
+export function latestLeave(place, date, begin) {
+  if (SIGHTS.has(place.kind)) return begin - (begin % DAY) + toMinutes(RULES.daylight[1]);
+  if (!place.hours) return Infinity;
+  return openPeriods(place, date, begin).find(([from, to]) => from <= begin && begin < to)?.[1] ?? Infinity;
 }
 
 // A dune has no door, so there is nothing to check.
@@ -71,17 +80,29 @@ export function timePlan(trip, order, data, from = null, stay = 1) {
   const byId = new Map(data.places.map(p => [p.id, p]));
   let here = from?.id ?? trip.station;
   let now = from?.at ?? trip.arrive + RULES.leaveStation;
-  const start = now, stops = [], problems = [];
-  let driving = 0;
+  let start = now;
+  const stops = [], problems = [];
+  let driving = 0, idle = 0; // idle: minutes spent waiting for places to open
 
   for (const id of order) {
     const place = byId.get(id);
     const drive = place ? driveMinutes(data.drives, here, id) : null;
     if (drive === null) { problems.push({ type: 'unknownDrive', id }); continue; }
-    const arrive = now + drive;
+    let arrive = now + drive;
     const minutes = stay === 1 ? place.minutes : Math.round(place.minutes * stay / 5) * 5;
-    const begin = visitStart(place, trip.date, arrive, minutes);
-    if (begin === null) { problems.push({ type: 'closed', id }); continue; }
+    let begin = visitStart(place, trip.date, arrive, minutes);
+    if (begin === null) {
+      // It opens later. Nobody should stand at a closed door for hours, so stay longer
+      // where you are and set off in time for it to open.
+      begin = visitStart(place, trip.date, arrive, minutes, Infinity);
+      // opening after you must be back counts as closed: it is closed for as long as you are here
+      if (begin === null || begin + minutes > mustBeBack(trip)) { problems.push({ type: 'closed', id }); continue; }
+      const setOff = begin - drive, last = stops.at(-1);
+      if (last && setOff <= latestLeave(byId.get(last.id), trip.date, last.begin)) { idle += setOff - last.leave; last.leave = setOff; arrive = begin; }
+      else if (!last && !from) { idle += setOff - start; start = setOff; arrive = begin; } // still at the station, which has coffee and seats
+      // otherwise you wait at the door, and "My day" says when it opens
+    }
+    idle += begin - arrive;
     now = begin + minutes;
     driving += drive;
     here = id;
@@ -95,7 +116,7 @@ export function timePlan(trip, order, data, from = null, stay = 1) {
   if (spare < 0) problems.push({ type: 'noTime', short: -spare });
 
   return {
-    ok: problems.length === 0, problems, start, stops, back, spare,
+    ok: problems.length === 0, problems, start, stops, back, spare, idle,
     driveBack: driveBack ?? 0,
     driving: driving + (driveBack ?? 0),
     leaveBy: mustBeBack(trip) - (driveBack ?? 0), // the last safe moment to set off
@@ -109,10 +130,12 @@ export const isFood = place => FOOD.has(place.kind);
 
 // Forts and dunes: nobody has to open the door, so they are safe to suggest, but only in daylight.
 const SIGHTS = new Set(['fort', 'dunes']);
+// Both ends are measured from the midnight before the visit, so a visit that runs past midnight is never "in daylight".
 const inDaylight = stop => {
-  const [dawn, dusk] = RULES.daylight.map(toMinutes);
-  return stop.begin % DAY >= dawn && stop.leave % DAY <= dusk;
+  const [dawn, dusk] = RULES.daylight.map(toMinutes), midnight = stop.begin - (stop.begin % DAY);
+  return stop.begin - midnight >= dawn && stop.leave - midnight <= dusk;
 };
+const allInDaylight = (plan, byId) => plan.stops.every(s => !SIGHTS.has(byId.get(s.id).kind) || inDaylight(s));
 
 // Does this visit cover lunch or dinner time, so people will need to eat?
 export function mealsNeeded(trip) {
@@ -130,11 +153,16 @@ export function mealsNeeded(trip) {
 // The numbers we compare plans by, most important first. Bigger is better.
 function score(plan, trip, byId) {
   const places = plan.stops.map(s => byId.get(s.id));
+  // You may stay at the last place until it is time to leave for the train, so it can cover dinner too.
+  const until = (s, i) => (i === places.length - 1
+    ? Math.max(s.leave, Math.min(plan.leaveBy, latestLeave(places[i], trip.date, s.begin))) : s.leave);
   const fed = mealsNeeded(trip).filter(([a, b]) =>
-    plan.stops.some((s, i) => isFood(places[i]) && Math.min(s.leave, b) - Math.max(s.begin, a) >= 15)).length;
+    plan.stops.some((s, i) => isFood(places[i]) && Math.min(until(s, i), b) - Math.max(s.begin, a) >= 15)).length;
   return [
     fed,                                          // somewhere to eat at mealtimes
+    places.filter(p => p.kind === 'festival').length, // the festival, the reason most people take this train
     places.filter(p => p.localOwned).length,      // local businesses visited
+    -Math.floor((plan.idle ?? 0) / 30),           // not hours of waiting for a place to open
     new Set(places.map(p => p.kind)).size,        // different kinds of place, not three cafes
     -plan.driving,                                // less driving
     plan.spare,                                   // more time to spare
@@ -163,8 +191,7 @@ export function suggestPlan(trip, data) {
     if (order.length) {
       const plan = comfyPlan(trip, order, data);
       if (!plan.ok) return; // adding another place cannot rescue it
-      const last = plan.stops.at(-1);
-      if (SIGHTS.has(byId.get(last.id).kind) && !inDaylight(last)) return;
+      if (!allInDaylight(plan, byId)) return; // later places only make it later
       const s = score(plan, trip, byId);
       if (!best || better(s, bestScore)) [best, bestScore] = [{ ...plan, order: [...order] }, s];
     }

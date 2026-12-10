@@ -21,7 +21,7 @@ Local cafes, farms, shops and drivers. The app puts local businesses in the plan
 
 ## Try it
 
-Open the app with `?demo=1`, plan the day, press **Start my day**, then press play: a whole day in 20 seconds. `?demo=1&day=long` shows a long day. The demo never touches a real trip.
+Open the app with `?demo=1`, plan the day, press **Start my day**, then press play: a whole day in about 20 seconds. It presses "We've left" for you, after showing "Leave now". `?demo=1&day=long` shows a long day. The demo never touches a real trip.
 
 ## How it works
 

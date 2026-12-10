@@ -8,22 +8,30 @@
 
 import { RULES } from './rules.js';
 import { DAY, addDays, toMinutes } from './time.js';
-import { bestSubset, comfyPlan, driveMinutes, mustBeBack, runsOn } from './planner.js';
+import { bestSubset, comfyPlan, driveMinutes, latestLeave, mustBeBack, runsOn } from './planner.js';
 
 const toPlace = p => ({ id: p.id, arrive: p.arrive, begin: p.begin, leave: p.leave });
 
+// The latest you should stay at the last place: time for the train, or earlier if it closes
+// or gets dark there. Without this, "Now" would keep you on a dune long after sunset.
+function withLastCall(day, data) {
+  const last = day.stops.at(-1), place = last && data.places.find(p => p.id === last.id);
+  const until = place ? latestLeave(place, day.trip.date, last.begin) : Infinity;
+  return { ...day, lastCall: Math.max(last?.leave ?? 0, Math.min(day.leaveBy, until)) };
+}
+
 export function startDay(trip, order, data) {
   const plan = comfyPlan(trip, order, data);
-  return {
+  return withLastCall({
     trip, leaveStation: plan.start, stops: plan.stops.map(toPlace),
     leaveBy: plan.leaveBy, back: plan.back, left: 0, skipped: [],
-  };
+  }, data);
 }
 
 // Leg 0 leaves the station, leg 1 leaves the first place, ... the last leg goes back to the train.
 const lastLeg = day => day.stops.length;
 const leaveTime = (day, leg) =>
-  leg === lastLeg(day) ? day.leaveBy : leg === 0 ? day.leaveStation : day.stops[leg - 1].leave;
+  leg === lastLeg(day) ? Math.min(day.leaveBy, day.lastCall ?? day.leaveBy) : leg === 0 ? day.leaveStation : day.stops[leg - 1].leave;
 
 // Which leg are we on? People forget to press the button, so once they should have reached
 // the next place we move on for them. But never for the last leg: the train is too important.
@@ -52,7 +60,7 @@ export function statusAt(day, now) {
   const to = leg === final ? null : day.stops[leg].id; // null means "the train"
   const riding = !!from && now < from.arrive;
   let phase = left > RULES.getReady ? 'plenty' : left > 0 ? 'ready' : 'leave';
-  if (leg === final && left <= -RULES.mayMiss) phase = 'miss';
+  if (leg === final && now - day.leaveBy >= RULES.mayMiss) phase = 'miss'; // the train, not the place, decides this
   return { ...base, phase, target, riding, from: from?.id ?? null, to };
 }
 
@@ -65,13 +73,13 @@ function replanAfter(day, leg, at, data) {
   if (!best) { // not even straight back in time: be honest and head for the train now
     const back = at + (driveMinutes(data.drives, here, trip.station) ?? 0);
     const leaveBy = mustBeBack(trip) - (back - at);
-    return { ...day, stops: done, leaveBy, back, skipped: [...day.skipped, ...rest] };
+    return withLastCall({ ...day, stops: done, leaveBy, back, skipped: [...day.skipped, ...rest] }, data);
   }
   const plan = comfyPlan(trip, best.order, data, { id: here, at });
   const next = { ...day, stops: [...done, ...plan.stops.map(toPlace)], leaveBy: plan.leaveBy, back: plan.back,
     skipped: [...day.skipped, ...best.dropped] };
   if (leg === 0) next.leaveStation = at;
-  return next;
+  return withLastCall(next, data);
 }
 
 // "We've left": re-time the rest from this minute.
@@ -99,6 +107,7 @@ export function runLate(day, now, data, extra = RULES.late) {
   const next = replanAfter(base, leg, at, data);
   if (leg > 0 && next.stops.length === leg) { // this is now the last place before the train
     next.stops[leg - 1] = { ...next.stops[leg - 1], leave: Math.min(at, next.leaveBy) };
+    Object.assign(next, withLastCall(next, data));
   }
   return { day: next, moved: true, dropped: next.skipped.slice(day.skipped.length) };
 }

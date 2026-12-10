@@ -7,12 +7,14 @@ import { toMinutes } from './time.js';
 import { usePretendClock } from './clock.js';
 import { isDemo } from './store.js';
 import { time } from './screen-day.js';
+import { startDay, statusAt, markLeft } from './live.js';
 
 const DATE = '2026-12-19'; // a Saturday in the festival timetable
 const LONG = new URLSearchParams(location.search).get('day') === 'long';
 export const demoTrip = isDemo && { station: 'liwa', date: DATE, arrive: LONG ? '09:20' : '15:30', depart: '19:20', people: 4, backBefore: 30 };
 
-const SECONDS = 20;
+const SECONDS = 15; // plus a moment on each "Leave now", so about 20 seconds in all
+const HOLD = 8; // steps (1.6 seconds) to show "Leave now" before the pretend family leaves
 const midnight = Date.UTC(2026, 11, 19) - 4 * 3600000; // midnight in the UAE
 let minute = 0, since = 0, playing = 0;
 
@@ -30,6 +32,10 @@ export function startDemo() {
 export function demoBar(app, update) {
   if (!isDemo) return null;
   const { trip } = app.day, first = trip.arrive - 4, end = trip.depart + 4;
+  const last = trip.depart - 1; // playing stops on the platform, not after the train has gone
+  let held = 0;
+  // Going back in time undoes the "We've left" presses, so the day can be played again.
+  const rewind = to => { if (to < minute) app.setDay(startDay(trip, app.order, app.data.plan)); setMinute(to); };
   const label = el('output', { class: 'demo-time' });
   const slider = el('input', { type: 'range', min: first, max: end, step: 1, 'aria-label': t('clock') });
   const play = el('button', { type: 'button', class: 'demo-play' });
@@ -40,14 +46,19 @@ export function demoBar(app, update) {
     play.setAttribute('aria-label', t(playing ? 'pause' : 'play'));
   };
   const stop = () => { clearInterval(playing); playing = 0; show(); };
-  slider.addEventListener('input', () => { const to = Number(slider.value); stop(); setMinute(to); show(); update(); });
+  slider.addEventListener('input', () => { const to = Number(slider.value); stop(); rewind(to); show(); update(); });
   play.addEventListener('click', () => {
     if (playing) { stop(); return; }
-    if (minute >= end - 1) setMinute(first);
+    if (minute >= last) { rewind(first); update(); }
+    held = 0;
     playing = setInterval(() => {
       if (!play.isConnected) { stop(); return; }
-      setMinute(minute + (end - first) / (SECONDS * 5)); // five steps a second
-      if (minute >= end) { setMinute(end); stop(); }
+      // Nobody presses "We've left" in a demo, so we press it for them, after a moment on "Leave now".
+      const s = statusAt(app.day, minute);
+      if (s.phase === 'leave' && !s.riding && held < HOLD) { held++; return; }
+      if (s.phase === 'leave' && !s.riding) { app.setDay(markLeft(app.day, minute, app.data.plan)); held = 0; }
+      setMinute(Math.min(last, minute + (end - first) / (SECONDS * 5))); // five steps a second
+      if (minute >= last) stop();
       show();
       update();
     }, 200);
