@@ -8,6 +8,7 @@ import { driveEstimate, taxiEstimate } from './rides.js';
 import { startDay } from './live.js';
 import { callLink, sharePlan } from './messages.js';
 import { placesSheet, ridesSheet, tellSheet } from './sheets.js';
+import { comingRow, lostVisits } from './coming.js';
 
 let open = null; // which stop has its buttons showing
 
@@ -91,9 +92,11 @@ export function dayScreen(app) {
       body: [
         el('h2', {}, pick(place.name)),
         el('p', { class: 'sub' }, t('until', { time: time(stop.leave) }),
+          place.example && el('span', { class: 'flag' }, t('madeUp')),
           needsCheck(place) && el('span', { class: 'flag' }, t('checkOpen')),
           place.ownerAgreed === true && el('span', { class: 'flag good' }, t('ownerAgreed'))),
         tell,
+        comingRow(app, place),
       ].filter(Boolean),
       more: [
         opener(stop.id, t('edit', { place: pick(place.name) })),
@@ -146,8 +149,10 @@ export function dayScreen(app) {
     row('train', { at: trip.depart, node: 'train', body: el('h2', {}, t('trainHome')) }));
 
   const ready = plan.ok && plan.stops.length > 0;
+  const top = stub();
+  top.append(...lostVisits(app));
   return el('div', { class: 'day' },
-    stub(),
+    top,
     el('section', { class: 'ticket' }, stops),
     el('div', { class: 'actions' },
       el('button', { class: 'side', type: 'button', onclick: () => ridesSheet(app) }, icon('car'), t('book')),

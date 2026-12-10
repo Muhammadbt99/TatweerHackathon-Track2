@@ -1,0 +1,44 @@
+/* "I'm coming": the button under a place, and the sheet that shows what will be sent. */
+.coming { display: inline-flex; align-items: center; gap: 9px; min-height: 48px; margin: 8px 0 6px; padding: 2px 22px 0 16px; border-radius: 24px; background: var(--palm); color: #fff6e4; font: 400 21px/1 var(--poster); transition: transform .15s var(--ease); }
+[dir=rtl] .coming { padding: 2px 16px 0 22px; }
+.coming:active { transform: scale(.97); }
+.coming .icon { width: 22px; height: 22px; margin-top: -4px; }
+
+.told { display: grid; justify-items: start; padding-top: 4px; }
+.told > p:not(.flag) { display: flex; align-items: center; gap: 10px; color: var(--palm); font-weight: 700; line-height: 1.25; padding-top: 4px; }
+.told p .icon { width: 34px; height: 34px; padding: 7px; border-radius: 50%; background: var(--palm); color: #fff6e4; stroke-width: 3.4; animation: pop .45s var(--ease); }
+.told small { display: block; font-size: 16px; font-weight: 400; color: var(--earth); }
+.told.lost { border-top: 2px dotted #d3b87f; padding-top: 10px; }
+.now-buttons .news { grid-column: 1 / -1; background: var(--on); color: var(--field); border-color: var(--on); font-weight: 700; }
+
+/* --- the sheet --- */
+.coming-sheet { display: grid; gap: 16px; }
+.coming-sheet .intro { font-weight: 600; }
+.coming-sheet .big { background: var(--palm); }
+.coming-sheet button:disabled { opacity: .6; cursor: default; }
+.link.wide { width: 100%; font-weight: 600; }
+.coming-sheet [role=status]:empty { display: none; }
+.failed { padding: 14px 18px; border-radius: 18px; background: #f3d3bd; color: #6b1f07; font-weight: 600; }
+.failed .tell { color: inherit; }
+
+/* a piece of the cafe's board */
+.card { position: relative; padding: 16px 16px 14px; border-radius: 22px; background: #0b1120; color: #f6e8cb; box-shadow: 0 0 0 3px #c8923a, 0 10px 22px rgb(3 7 22 / .3); margin: 3px; display: grid; gap: 12px; justify-items: center; }
+.card-date { font: 400 22px/1 var(--poster); color: var(--brass); padding-top: 4px; }
+.card-when { display: grid; justify-items: center; gap: 8px; }
+.card .flaps { align-items: center; }
+.card .flap { --h: 84px; width: 56px; }
+.card .colon { font-size: 48px; padding: 8px 0 0; width: 18px; }
+.card dl { margin: 0; width: 100%; display: grid; grid-template-columns: repeat(3, auto); justify-content: space-between; gap: 10px; padding: 12px 6px 0; border-top: 2px dotted rgb(229 176 76 / .35); }
+.card dt { font-size: 16px; color: #d9c8a2; }
+.card dd { margin: 0; font: 400 22px/1.15 var(--poster); white-space: nowrap; }
+.stamped { padding-bottom: 20px; }
+.stamp { display: flex; align-items: center; gap: 8px; margin-top: 4px; padding: 7px 18px 4px 14px; border-radius: 12px; border: 3px solid currentColor; color: #8fe0ae; font: 400 25px/1.1 var(--poster); transform: rotate(-3deg); }
+[dir=rtl] .stamp { transform: rotate(3deg); padding: 7px 14px 4px 18px; }
+.stamp .icon { stroke-width: 3.4; margin-top: -3px; }
+.just-sent .stamp { animation: stamp .5s cubic-bezier(.2, 1.4, .4, 1) backwards; }
+@keyframes stamp { from { transform: scale(2.6) rotate(-14deg); opacity: 0; } }
+
+@media (max-width: 380px) {
+  .card .flap { --h: 76px; width: 50px; }
+  .card dd { font-size: 20px; }
+}

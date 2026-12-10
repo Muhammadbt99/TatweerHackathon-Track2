@@ -10,6 +10,7 @@ import { time } from './screen-day.js';
 import { board } from './flaps.js';
 import { dune, palm } from './scene.js';
 import { demoBar } from './demo.js';
+import { boardNews } from './coming.js';
 
 let ticking = 0, wake = () => {};
 
@@ -32,7 +33,7 @@ export function nowScreen(app) {
     const { phase } = s;
     showCount(s);
     // the rest only needs redrawing when something really changed
-    const key = JSON.stringify([bigWords(s), s.leg, s.riding, app.day]);
+    const key = JSON.stringify([bigWords(s), s.leg, s.riding, app.day, app.sent]);
     if (key === last) return;
     if (phase === 'leave' && last && navigator.userActivation?.hasBeenActive) navigator.vibrate?.(200);
     last = key;
@@ -41,7 +42,7 @@ export function nowScreen(app) {
       el('h1', {}, t(`phase.${bigWords(s)}`)),
       el('p', {}, underneath(s)));
     rows.replaceChildren(...rowsFor(s));
-    buttons.replaceChildren(...buttonsFor(s).filter(Boolean));
+    buttons.replaceChildren(...boardNews(app), ...buttonsFor(s).filter(Boolean));
   }
 
   function bigWords(s) {

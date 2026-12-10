@@ -4,8 +4,9 @@
 import { el, icon } from './dom.js';
 import { t } from './words.js';
 import { toMinutes } from './time.js';
-import { usePretendClock } from './clock.js';
+import { now, usePretendClock } from './clock.js';
 import { isDemo } from './store.js';
+import { post } from './post.js';
 import { time } from './screen-day.js';
 
 const DATE = '2026-12-19'; // a Saturday in the festival timetable
@@ -16,7 +17,11 @@ const SECONDS = 20;
 const midnight = Date.UTC(2026, 11, 19) - 4 * 3600000; // midnight in the UAE
 let minute = 0, since = 0, playing = 0;
 
-function setMinute(value) { minute = value; since = Date.now(); }
+function setMinute(value) {
+  minute = value;
+  since = Date.now();
+  post.tick(); // the cafe's board follows the same pretend clock
+}
 
 export function startDemo() {
   if (!isDemo) return;
@@ -24,6 +29,13 @@ export function startDemo() {
   usePretendClock(() => midnight + minute * 60000 + (Date.now() - since));
   document.body.classList.add('is-demo');
   document.body.prepend(el('p', { class: 'example', id: 'example' }, t('example')));
+}
+
+// On the phone: keep any board at the same pretend time.
+export function leadDemo() {
+  if (!isDemo) return;
+  post.keepTime(now);
+  post.tick();
 }
 
 // The slider at the bottom of "Now". Nothing at all when this is not the demo.

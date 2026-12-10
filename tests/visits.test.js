@@ -2,6 +2,9 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { arrival, boardFor, boardSays, cafeDay, cafeNow, canReceive, countsFile, isVisit, makeVisit, newId, sameVisit } from '../js/visits.js';
+import { withExample, EXAMPLE_ID } from '../js/example.js';
+import { shape } from '../js/data.js';
+import { suggestPlan } from '../js/planner.js';
 import { trip } from './fixtures/data.js';
 
 const { good, alsoGood, bad } = JSON.parse(readFileSync(new URL('fixtures/visits.json', import.meta.url), 'utf8'));
@@ -120,4 +123,20 @@ test('the download has counts only', () => {
   assert.equal(countsFile([]), 'date,place,expected,people,came\n');
   assert.equal(countsFile([{ date: '2026-12-19', place: 'palm-cafe', expected: 3, people: 9, came: 4 }]),
     'date,place,expected,people,came\n2026-12-19,palm-cafe,3,9,4\n');
+});
+
+// --- the made-up cafe ---
+
+const read = name => JSON.parse(readFileSync(new URL(`../data/${name}.json`, import.meta.url), 'utf8'));
+const real = () => shape(...['stations', 'places', 'rides', 'drive-times'].map(read));
+
+test('the made-up cafe is in the demo’s plan, and in no data file', () => {
+  const data = real();
+  assert.ok(!data.places.some(p => p.id === EXAMPLE_ID || p.example));
+  for (const [arrive, depart] of [[930, 1160], [560, 1160]]) {
+    const plan = suggestPlan({ station: 'liwa', date: '2026-12-19', arrive, depart, people: 4, backBefore: 30 }, withExample(data).plan);
+    assert.ok(plan.order.includes(EXAMPLE_ID), plan.order.join());
+  }
+  assert.ok(!data.places.some(p => p.example), 'the real data is left alone');
+  assert.ok(!Object.keys(data.drives.minutes).some(pair => pair.includes(EXAMPLE_ID)));
 });

@@ -1,7 +1,7 @@
 // The conductor: loads the data, remembers the trip, and shows one of the three screens.
 import { el, icon } from './dom.js';
 import { t, setLanguage, language, pick } from './words.js';
-import { load, save } from './store.js';
+import { isDemo, load, save } from './store.js';
 import { now } from './clock.js';
 import { toMinutes, departAfter, dubaiDate, dubaiMinutes } from './time.js';
 import { RULES } from './rules.js';
@@ -11,7 +11,9 @@ import { buildScene, setHour } from './scene.js';
 import { trainScreen, trainSky } from './screen-train.js';
 import { dayScreen, daySky } from './screen-day.js';
 import { nowScreen, nowSky } from './screen-now.js';
-import { demoTrip, startDemo } from './demo.js';
+import { demoTrip, leadDemo, startDemo } from './demo.js';
+import { withExample } from './example.js';
+import { forgetOldVisits } from './coming.js';
 
 const $ = id => document.getElementById(id);
 
@@ -25,10 +27,15 @@ export const app = {
   order: load('order') ?? [],   // the places in your day, in order
   planFor: load('planFor'),     // which trip that order was made for
   day: load('day'),             // set once you press "Start my day"
+  sent: load('sent') ?? {},     // the cafes you told "I'm coming": { place: { id, visit } }
 
   saveForm() { save('form', app.form); },
   setOrder(order) { app.order = order; save('order', order); },
   setDay(day) { app.day = day; save('day', day); },
+  setSent(place, value) {
+    if (value) app.sent[place] = value; else delete app.sent[place];
+    save('sent', app.sent);
+  },
 
   // The form as numbers the planner understands, or null if the times are not filled in yet.
   trip() {
@@ -142,6 +149,7 @@ async function start() {
   setLanguage(load('lang') ?? (navigator.language?.startsWith('ar') ? 'ar' : 'en'));
   buildScene($('view'));
   startDemo();
+  leadDemo();
   $('lang').addEventListener('click', () => {
     setLanguage(language() === 'en' ? 'ar' : 'en');
     save('lang', language());
@@ -154,12 +162,14 @@ async function start() {
 
   try {
     app.data = await loadData();
+    if (isDemo) app.data = withExample(app.data);
   } catch (error) {
     console.error(error);
     $('main').replaceChildren(el('section', { class: 'tray' }, el('p', {}, t('loadError')),
       el('button', { class: 'big', type: 'button', onclick: () => location.reload() }, t('retry'))));
     return;
   }
+  forgetOldVisits(app);
   if (app.form.date < dubaiDate(now()) && !app.day) app.form.date = dubaiDate(now()); // an old trip
   if (app.day && !location.hash) { // you closed the app during your day: straight back to "Now"
     const minutes = dubaiMinutes(now(), app.day.trip.date);

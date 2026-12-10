@@ -1,13 +1,13 @@
 // Makes the app work with no signal. We ask the network first, so people always get the
 // newest version, and fall back to the copy saved on the phone if the network is slow or gone.
-const CACHE = 'liwa-by-train-1';
+const CACHE = 'liwa-by-train-2';
 const PATIENCE = 3000; // how long to wait for a slow network, in milliseconds
 
 const FILES = [
   './', 'index.html', 'manifest.webmanifest',
-  'css/base.css', 'css/window.css', 'css/train.css', 'css/day.css', 'css/now.css',
-  'js/app.js', 'js/clock.js', 'js/data.js', 'js/demo.js', 'js/dom.js', 'js/flaps.js', 'js/live.js', 'js/messages.js',
-  'js/planner.js', 'js/rides.js', 'js/rules.js', 'js/scene.js', 'js/screen-day.js', 'js/screen-now.js', 'js/screen-train.js',
+  'css/base.css', 'css/window.css', 'css/train.css', 'css/day.css', 'css/now.css', 'css/coming.css',
+  'js/app.js', 'js/clock.js', 'js/coming.js', 'js/data.js', 'js/demo.js', 'js/dom.js', 'js/example.js', 'js/flaps.js', 'js/live.js', 'js/messages.js',
+  'js/planner.js', 'js/post.js', 'js/post-demo.js', 'js/post-server.js', 'js/rides.js', 'js/rules.js', 'js/scene.js', 'js/screen-day.js', 'js/screen-now.js', 'js/screen-train.js',
   'js/sheets.js', 'js/store.js', 'js/time.js', 'js/visits.js', 'js/words.js',
   'data/stations.json', 'data/places.json', 'data/rides.json', 'data/drive-times.json',
   'docs/sources.md',
@@ -30,7 +30,9 @@ self.addEventListener('activate', event => {
 
 self.addEventListener('fetch', event => {
   const { request } = event;
-  if (request.method !== 'GET' || new URL(request.url).origin !== location.origin) return;
+  const { origin, pathname } = new URL(request.url);
+  if (request.method !== 'GET' || origin !== location.origin) return;
+  if (pathname.startsWith(new URL('api/', location).pathname)) return; // the Visitor Board: never save it, old news is worse than none
   event.respondWith(answer(request));
 });
 

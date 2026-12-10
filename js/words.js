@@ -45,6 +45,37 @@ export const WORDS = {
     nothing: 'Not enough time to go far.', nothingMore: 'Stay near the station.', changeTrain: 'Change my train',
     planned: 'Planned, not confirmed', reported: 'Not checked by us', openSite: 'Open website', goodToKnow: 'Good to know', perDay: 'Dh {low}–{high} a day',
 
+    // "I'm coming": telling a cafe's Visitor Board
+    imComing: 'I’m coming', madeUp: 'Made-up cafe',
+    onlyThis: 'This is all we send:', hereAround: 'Here around',
+    card: { people: 'Group', trainIn: 'Train in', trainBack: 'Train home' },
+    nothingElse: 'Plus a secret code, so only this phone can change or cancel it. No name, no phone number.',
+    send: 'Send', sending: 'Sending…', onBoard: 'On their board', notBooking: 'This is not a booking.',
+    cancel: 'Cancel', cancelVisit: 'Cancel my visit', cancelled: 'Cancelled. They won’t expect you.',
+    stillSays: 'Their board still says {people}, {time}.', sendChange: 'Send the change',
+    stillExpects: '{place} still expects you.',
+    tellNewTime: 'Tell {place}: {time}', tellNotComing: 'Tell {place} you’re not coming',
+    notSent: 'Not sent.', notCancelled: 'Not cancelled.', noReach: 'We couldn’t reach their board.',
+    noBoard: 'No board is open on this computer.', openExample: 'Open the example board',
+    alreadyCame: 'They marked you as here, so this can’t change now.',
+
+    // The Visitor Board, on the cafe's screen
+    board: {
+      title: 'Arrivals', time: 'Expected', people: 'People', train: 'Train', when: 'Arriving', home: 'home {time}',
+      in: 'in {time}', now: 'Any minute', ago: '{time} ago', came: 'Here',
+      theyCame: 'They came', undo: 'Undo',
+      expected: 'people expected today', expectedOne: 'person expected today', cameCount: '{n} came',
+      empty: 'No visitors yet today', emptyMore: 'When someone taps “I’m coming”, they appear here.',
+      later: 'Coming days', live: 'Live', connecting: 'Connecting…',
+      lost: 'Connection lost. This may be out of date.', lostSince: 'Last update {time}.',
+      badKey: 'This board link doesn’t work. Ask the team for a new one.',
+      sound: 'Sound', full: 'Full screen', counts: 'Download counts', notSaved: 'That didn’t save. Try again.',
+      line: '{people}, expected {time}, {train} train',
+      sayNew: 'New: {line}', sayChanged: 'Changed: {line}', sayGone: 'Cancelled: {line}',
+      example: 'Example: a made-up cafe and made-up visitors',
+    },
+    stage: { phone: 'A visitor’s phone', cafe: 'The cafe’s screen', again: 'Start again', title: 'Visitor Board: a live example', example: 'A made-up cafe. No real business has joined yet.' },
+
     // Now
     phase: {
       before: 'Nearly there', early: 'All set', plenty: 'Enjoy it', ready: 'Get ready', leave: 'Leave now',
@@ -114,6 +145,35 @@ export const WORDS = {
     closedInPlan: '{place}: مغلق حينها.', unknownInPlan: 'لا نعرف مدة الطريق إلى {place}.',
     nothing: 'الوقت لا يكفي للذهاب بعيدًا.', nothingMore: 'ابقَ قرب المحطة.', changeTrain: 'غيّر قطاري',
     planned: 'مخطط له وغير مؤكد', reported: 'لم نتحقق منه', openSite: 'افتح الموقع', goodToKnow: 'معلومات مفيدة', perDay: '{low}–{high} درهمًا في اليوم',
+
+    imComing: 'أنا قادم', madeUp: 'مقهى خيالي',
+    onlyThis: 'هذا كل ما نرسله:', hereAround: 'الوصول نحو',
+    card: { people: 'العدد', trainIn: 'قطار الوصول', trainBack: 'قطار العودة' },
+    nothingElse: 'ومعه رمز سري، كي لا يغيّره أو يلغيه إلا هذا الهاتف. لا اسم ولا رقم هاتف.',
+    send: 'أرسل', sending: 'جارٍ الإرسال…', onBoard: 'ظهر على لوحتهم', notBooking: 'هذا ليس حجزًا.',
+    cancel: 'إلغاء', cancelVisit: 'ألغِ زيارتي', cancelled: 'أُلغيت. لن ينتظروك.',
+    stillSays: 'ما زال على لوحتهم: {people}، {time}.', sendChange: 'أرسل التغيير',
+    stillExpects: 'ما زالوا ينتظرونك في {place}.',
+    tellNewTime: 'أخبر {place}: {time}', tellNotComing: 'أخبر {place} أنك لن تأتي',
+    notSent: 'لم يُرسل.', notCancelled: 'لم يُلغَ.', noReach: 'لم نتمكن من الوصول إلى لوحتهم.',
+    noBoard: 'لا توجد لوحة مفتوحة على هذا الجهاز.', openExample: 'افتح لوحة المثال',
+    alreadyCame: 'سجّلوا أنك وصلت، فلا يمكن تغييره الآن.',
+
+    board: {
+      title: 'الوصول', time: 'الوقت المتوقع', people: 'العدد', train: 'القطار', when: 'يصلون', home: 'العودة {time}',
+      in: 'بعد {time}', now: 'في أي لحظة', ago: 'قبل {time}', came: 'وصلوا',
+      theyCame: 'وصلوا', undo: 'تراجع',
+      expected: 'زوار متوقعون اليوم', expectedOne: 'زائر متوقع اليوم', cameCount: 'وصل {n}',
+      empty: 'لا زوار اليوم حتى الآن', emptyMore: 'عندما يضغط أحدهم «أنا قادم»، يظهر هنا.',
+      later: 'الأيام القادمة', live: 'متصل', connecting: 'جارٍ الاتصال…',
+      lost: 'انقطع الاتصال. قد تكون هذه المعلومات قديمة.', lostSince: 'آخر تحديث {time}.',
+      badKey: 'رابط اللوحة لا يعمل. اطلب رابطًا جديدًا من الفريق.',
+      sound: 'الصوت', full: 'ملء الشاشة', counts: 'تنزيل الأعداد', notSaved: 'لم يُحفظ. حاول مجددًا.',
+      line: '{people}، الوصول المتوقع {time}، قطار {train}',
+      sayNew: 'جديد: {line}', sayChanged: 'تغيّر: {line}', sayGone: 'أُلغي: {line}',
+      example: 'مثال: مقهى خيالي وزوار خياليون',
+    },
+    stage: { phone: 'هاتف الزائر', cafe: 'شاشة المقهى', again: 'ابدأ من جديد', title: 'لوحة الزوار: مثال مباشر', example: 'مقهى خيالي. لم ينضم أي نشاط حقيقي بعد.' },
 
     phase: {
       before: 'اقتربت', early: 'كل شيء جاهز', plenty: 'استمتع', ready: 'استعد', leave: 'غادر الآن',
