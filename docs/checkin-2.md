@@ -8,7 +8,7 @@ Paste Box 1 into "Plan" and Box 2 into "First piece of work". If there is only o
 
 ## Box 1: Plan (paste this)
 
-PROBLEM. Passenger trains to Liwa began on 30 November 2026, so people can now visit Al Dhafra without a car. But getting around after the train is hard. Khaleej Times reported that taxis come from Madinat Zayed, about 65 km away. The launch timetable left a day visitor about 3.5 hours in Liwa. One Liwa hotel arranged its own cars because taxis are limited. If visitors cannot get around, we think Al Dhafra's cafes, farms and shops lose customers.
+PROBLEM. Passenger trains to Liwa began on 30 November 2026, so people can now visit Al Dhafra without a car. The journey after the train is not planned for them. Khaleej Times reported that the main options are taxis, whose drivers came from about 65 km away, and rental cars. One Liwa hotel arranged its own cars because taxis are limited. On 10 December the festival's website still said that transport details for train visitors "are being confirmed". Depending on the trains you choose, you get about 4 to 12 hours in Liwa until 3 January. Emirati business owners told Aletihad they want train visitors, and one called good links "essential". We think small businesses lose customers if visitors cannot reach them or do not know what fits in their day.
 
 USERS. Families and friends visiting Al Dhafra by train, and the small local businesses they could visit.
 
@@ -22,7 +22,7 @@ TESTS (planned)
 1. By 14 Dec: about 5 people plan a pretend Liwa trip on their own, and 5 plan the same trip with our app. We check every plan with Google Maps driving times, not our own app's numbers. At least 2 real people will use the app before Milestone 3.
 2. By 14 Dec: ask Al Dhafra businesses if they want to be included. We aim for at least one yes.
 
-LIMITS. A pretend trip is not a real visit, our test is small, and a good plan does not prove that a business earned more. Festival buses are planned and may solve part of the problem, so we will keep checking.
+LIMITS. Four trains a day now run each way, so visitors have more time than when the line opened. The train times after 3 January are not published. A pretend trip is not a real visit, our test is small, and a good plan does not prove that a business earned more. Festival buses are planned and may solve part of the problem, so we will keep checking. We found no same-day train trip from Dubai or Sharjah, so our testers will plan a trip that starts in Abu Dhabi.
 
 ## Box 2: First piece of work (paste this)
 
@@ -30,10 +30,11 @@ RESEARCH DONE
 - We looked for problems in Al Dhafra using English and Arabic news, official statistics and visitor reviews.
 - We dropped a price calculator for home sellers: free Arabic ones already exist, and we found little proof that sellers need one.
 - We dropped a group-order idea: a Liwa date seller already delivers across the UAE, so it would help very little.
-- We chose Liwa by Train because the problem is new and several Al Dhafra news reports describe it. We found no public rival project about it.
+- We chose Liwa by Train because the train is new and several news reports describe how hard it is to plan the journey after it. We found no public rival project about it.
 
 STARTED TODAY
-- The app's code and the list of train, travel and place facts, each with its source and the date we checked it.
+- The app's trip-planning code, with automated tests.
+- A list of train times, taxis, buses, 14 places and driving times, with sources and the date we checked them.
 
 NEXT
 - 12 Dec: a working core that plans a trip and warns you when to leave.
