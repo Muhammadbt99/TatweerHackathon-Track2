@@ -122,7 +122,8 @@ function draw() {
   $('blind-name').textContent = t('appName');
   drawBar();
   app.sky();
-  $('main').replaceChildren(SCREENS[app.screen][0](app));
+  const title = { train: 'myTrain', day: 'myDay' }[app.screen]; // a heading for people using a screen reader
+  $('main').replaceChildren(...[title && el('h1', { class: 'sr' }, t(title)), SCREENS[app.screen][0](app)].filter(Boolean));
 }
 
 function show() {

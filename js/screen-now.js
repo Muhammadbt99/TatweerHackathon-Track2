@@ -1,6 +1,6 @@
 // Screen 3, "Now": one glance on the day. It asks js/live.js what is happening, and shows it.
 import { el, svgEl, icon } from './dom.js';
-import { t, lengthText } from './words.js';
+import { t, dateText, lengthText } from './words.js';
 import { dubaiMinutes } from './time.js';
 import { now } from './clock.js';
 import { statusAt, markLeft, runLate, nextTrain } from './live.js';
@@ -32,22 +32,29 @@ export function nowScreen(app) {
     const { phase } = s;
     showCount(s);
     // the rest only needs redrawing when something really changed
-    const key = JSON.stringify([s.phase, s.leg, s.riding, app.day]);
+    const key = JSON.stringify([bigWords(s), s.leg, s.riding, app.day]);
     if (key === last) return;
     if (phase === 'leave' && last && navigator.userActivation?.hasBeenActive) navigator.vibrate?.(200);
     last = key;
     document.body.dataset.phase = phase;
     words.replaceChildren(
-      el('h1', {}, t(`phase.${phase === 'plenty' && s.riding ? 'returning' : phase}`)),
+      el('h1', {}, t(`phase.${bigWords(s)}`)),
       el('p', {}, underneath(s)));
     rows.replaceChildren(...rowsFor(s));
     buttons.replaceChildren(...buttonsFor(s).filter(Boolean));
   }
 
+  function bigWords(s) {
+    if (s.phase === 'plenty' && s.riding) return 'returning';      // "On your way"
+    if (s.phase === 'before' && s.target - minutesNow() > 60) return 'early'; // "All set"
+    return s.phase;
+  }
+
   function showCount({ phase, target, trainAt }) {
     const to = phase === 'miss' ? trainAt : target;
     const left = Math.max(0, Math.round((to - minutesNow()) * 60)); // seconds
-    if (left >= 3600) count.set(Math.floor(left / 3600), Math.floor(left / 60) % 60, [t('hours'), t('minutes')]);
+    if (left >= 86400) count.set(Math.floor(left / 86400), Math.floor(left / 3600) % 24, [t('days'), t('hours')]);
+    else if (left >= 3600) count.set(Math.floor(left / 3600), Math.floor(left / 60) % 60, [t('hours'), t('minutes')]);
     else count.set(Math.floor(left / 60), left % 60, [t('minutes'), t('seconds')]);
     const say = lengthText(left / 60);
     if (spoken.textContent !== say) spoken.textContent = say;
@@ -57,7 +64,7 @@ export function nowScreen(app) {
 
   // The line under the big words.
   function underneath(s) {
-    if (s.phase === 'before') return t('arriveIn', { time: time(s.target) });
+    if (s.phase === 'before') return `${dateText(app.day.trip.date)}. ${t('arriveIn', { time: time(s.target) })}`;
     if (['miss', 'returning', 'stay'].includes(s.phase)) return t('trainAt', { time: time(s.trainAt) }) + '.' + gates();
     if (s.phase === 'gone') return following() ? '' : t('noNextTrain');
     return s.from ? t('leavePlace', { place: app.placeName(s.from), time: time(s.target) }) : t('leaveStation', { time: time(s.target) });
