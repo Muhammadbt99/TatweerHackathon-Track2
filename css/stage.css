@@ -1,0 +1,31 @@
+/* The stage: a visitor's phone and the cafe's screen, side by side, for a demo or a video. */
+.stage { min-height: 100svh; color: var(--cream); --focus: var(--brass); background: repeating-linear-gradient(90deg, transparent 0 3.9%, rgb(255 255 255 / .04) 3.9% 4%), radial-gradient(circle at 62% 30%, #2c4587, #13214a 55%, #0b1430); }
+.scene { display: grid; grid-template-columns: auto 1fr; grid-template-rows: 1fr auto; gap: 8px 26px; height: 100svh; padding: 14px 26px 12px 22px; }
+iframe { display: block; border: 0; background: #13214a; }
+
+/* the phone: 390 by 844, plus its edge, all multiplied by --size */
+.handset { --edge: 12px; grid-row: 1 / 3; align-self: center; width: calc(414px * var(--size)); height: calc(868px * var(--size)); }
+.handset iframe { box-sizing: content-box; width: 390px; height: 844px; border: 12px solid #070b18; border-radius: 58px; transform: scale(var(--size)); transform-origin: 0 0; box-shadow: 0 0 0 2.5px #c8923a, 0 24px 50px rgb(0 0 0 / .5); }
+
+/* the cafe's screen, in a brass frame like the train window */
+.wall { margin: 13px 13px 10px; border-radius: 30px; min-height: 0; box-shadow: 0 0 0 5px #0a1230, 0 0 0 9px #c8923a, 0 0 0 10.5px #f0cf85, 0 22px 50px rgb(0 0 0 / .5); }
+.wall iframe { width: 100%; height: 100%; border-radius: 30px; }
+.lit { animation: lit 1.6s var(--ease); }
+@keyframes lit { 15% { box-shadow: 0 0 0 5px #0a1230, 0 0 0 9px #f0cf85, 0 0 0 12px #fff1c9, 0 0 90px 26px rgb(255 214 122 / .6); } }
+
+/* the little railway between them */
+.track { display: flex; align-items: center; gap: 14px; padding: 0 8px; min-height: 48px; font-weight: 600; }
+.halt { display: flex; align-items: center; gap: 10px; white-space: nowrap; }
+.halt::before { content: ''; width: 16px; height: 16px; border: 4px solid var(--brass); border-radius: 50%; }
+.line { position: relative; flex: 1; height: 34px; margin-inline-end: 22px; background: linear-gradient(var(--brass), var(--brass)) 0 50% / 100% 3px no-repeat, repeating-linear-gradient(90deg, rgb(229 176 76 / .5) 0 4px, transparent 4px 18px) 0 50% / 100% 13px no-repeat; }
+.line .icon { position: absolute; left: 0; top: 0; width: 34px; height: 34px; padding: 6px; border-radius: 50%; background: var(--brass); color: #1b1a2e; stroke-width: 2.2; }
+.again { display: inline-flex; align-items: center; gap: 8px; min-height: 48px; margin-inline-start: 18px; padding: 0 18px; border-radius: 24px; box-shadow: inset 0 0 0 2px rgb(251 240 218 / .6); font-weight: 600; white-space: nowrap; }
+.again .icon { width: 21px; height: 21px; }
+
+@media (max-width: 899px) {
+  .scene { height: auto; grid-template-columns: 1fr; grid-template-rows: none; justify-items: center; }
+  .handset { grid-row: auto; }
+  .wall { width: calc(100% - 26px); height: 760px; }
+  .track { flex-wrap: wrap; justify-content: center; }
+  .line, .halt { display: none; }
+}

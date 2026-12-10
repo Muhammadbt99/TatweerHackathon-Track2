@@ -30,7 +30,7 @@
 .cafe-board .flap.people { width: calc(var(--tile) * 1.1); }
 .cafe-board .flap.word { font-size: calc(var(--tile) * .58); white-space: nowrap; }
 .cafe-board .flap.word .half > span { padding-top: .15em; }
-.cafe-board .flap.word .half { border-width: .5px; } /* a thick line would look like crossed-out words */
+.cafe-board .flap.word .half { border: 0; } /* a line across words would look like crossed-out words */
 .cafe-board .flap.train { width: calc(var(--tile) * 2); color: var(--brass); }
 .cafe-board .flap.when { width: 100%; }
 .rail-clock .flap { font-size: calc(var(--tile) * .8); color: #f6e8cb; }

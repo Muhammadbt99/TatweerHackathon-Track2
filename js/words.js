@@ -74,7 +74,7 @@ export const WORDS = {
       sayNew: 'New: {line}', sayChanged: 'Changed: {line}', sayGone: 'Cancelled: {line}',
       example: 'Example: a made-up cafe',
     },
-    stage: { phone: 'A visitor’s phone', cafe: 'The cafe’s screen', again: 'Start again', title: 'Visitor Board: a live example', example: 'A made-up cafe. No real business has joined yet.' },
+    stage: { phone: 'A visitor’s phone', cafe: 'The cafe’s screen', again: 'Start again', title: 'Visitor Board: a live example' },
 
     // Now
     phase: {
@@ -173,7 +173,7 @@ export const WORDS = {
       sayNew: 'جديد: {line}', sayChanged: 'تغيّر: {line}', sayGone: 'أُلغي: {line}',
       example: 'مثال: مقهى خيالي',
     },
-    stage: { phone: 'هاتف الزائر', cafe: 'شاشة المقهى', again: 'ابدأ من جديد', title: 'لوحة الزوار: مثال مباشر', example: 'مقهى خيالي. لم ينضم أي نشاط حقيقي بعد.' },
+    stage: { phone: 'هاتف الزائر', cafe: 'شاشة المقهى', again: 'ابدأ من جديد', title: 'لوحة الزوار: مثال مباشر' },
 
     phase: {
       before: 'اقتربت', early: 'كل شيء جاهز', plenty: 'استمتع', ready: 'استعد', leave: 'غادر الآن',

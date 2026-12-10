@@ -4,11 +4,11 @@ const CACHE = 'liwa-by-train-2';
 const PATIENCE = 3000; // how long to wait for a slow network, in milliseconds
 
 const FILES = [
-  './', 'index.html', 'board.html', 'manifest.webmanifest',
-  'css/base.css', 'css/window.css', 'css/train.css', 'css/day.css', 'css/now.css', 'css/coming.css', 'css/board.css',
+  './', 'index.html', 'board.html', 'stage.html', 'manifest.webmanifest',
+  'css/base.css', 'css/window.css', 'css/train.css', 'css/day.css', 'css/now.css', 'css/coming.css', 'css/board.css', 'css/stage.css',
   'js/app.js', 'js/board.js', 'js/clock.js', 'js/coming.js', 'js/data.js', 'js/demo.js', 'js/dom.js', 'js/example.js', 'js/flaps.js', 'js/live.js', 'js/messages.js',
   'js/planner.js', 'js/post.js', 'js/post-demo.js', 'js/post-server.js', 'js/rides.js', 'js/rules.js', 'js/scene.js', 'js/screen-day.js', 'js/screen-now.js', 'js/screen-train.js',
-  'js/sheets.js', 'js/sound.js', 'js/store.js', 'js/time.js', 'js/visits.js', 'js/words.js',
+  'js/sheets.js', 'js/sound.js', 'js/stage.js', 'js/store.js', 'js/time.js', 'js/visits.js', 'js/words.js',
   'data/stations.json', 'data/places.json', 'data/rides.json', 'data/drive-times.json',
   'docs/sources.md',
   'fonts/lalezar.woff2', 'fonts/alexandria.woff2',
