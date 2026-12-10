@@ -1,0 +1,3 @@
+# real visits and the secret keys of the boards: never share these
+private/
+__pycache__/
