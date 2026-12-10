@@ -17,7 +17,7 @@ Passenger trains to Liwa began on 30 November 2026. The hard part is what comes 
 
 ## Who in Al Dhafra gains
 
-Local cafes, farms, shops and drivers. The app puts local businesses in the plan first, and helps visitors call or message them before they come. We only write "Owner agreed" when an owner really has. **So far none has been asked.**
+Local cafes, farms, shops and drivers. The app puts local businesses in the plan first, and helps visitors call or message them before they come. We only write "Owner agreed" when an owner really has. **None has agreed yet.**
 
 ## Try it
 
