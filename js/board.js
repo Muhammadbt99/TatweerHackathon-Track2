@@ -103,6 +103,7 @@ function draw() {
   $('date').textContent = dateText(clock.date);
   clockFlaps.set(Math.floor(clock.minutes));
   $('empty').hidden = visits === null || board.lines.length > 0;
+  $('today').hidden = visits === null; // we do not know yet, so we do not say 0
   $('sign').classList.toggle('old-news', !!trouble);
   drawToday(board);
   drawTrouble();

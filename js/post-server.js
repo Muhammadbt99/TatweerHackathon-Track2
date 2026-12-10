@@ -1,6 +1,6 @@
 // The real way: through serve.py. Many hosts have no such server, so everything here expects
 // to be let down, and says so.
-const LOOK_AGAIN = 2000;  // the board asks for news this often, in milliseconds
+const LOOK_AGAIN = 1500;  // the board asks for news this often, in milliseconds
 const PATIENCE = 6000;
 
 const problem = why => Object.assign(new Error(why), { why });

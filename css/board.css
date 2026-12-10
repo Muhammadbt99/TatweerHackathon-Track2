@@ -28,7 +28,7 @@
 .cafe-board .half.bottom { border-radius: 0 0 calc(var(--tile) * .1) calc(var(--tile) * .1); }
 .cafe-board .colon { font-size: calc(var(--tile) * .6); padding: calc(var(--tile) * .08) 0 0; width: calc(var(--tile) * .26); }
 .cafe-board .flap.people { width: calc(var(--tile) * 1.1); }
-.cafe-board .flap.word { font-size: calc(var(--tile) * .58); white-space: nowrap; }
+.cafe-board .flap.word { font-size: calc(var(--tile) * .58); white-space: nowrap; border-radius: calc(var(--tile) * .1); background: #1d2740; }
 .cafe-board .flap.word .half > span { padding-top: .15em; }
 .cafe-board .flap.word .half { border: 0; } /* a line across words would look like crossed-out words */
 .cafe-board .flap.train { width: calc(var(--tile) * 2); color: var(--brass); }
@@ -49,8 +49,8 @@
 .mark .icon { stroke-width: 3; width: 20px; height: 20px; margin-top: -4px; }
 .here .half { color: #c3b795; }
 .here .mark { background: none; color: #f6e8cb; box-shadow: inset 0 0 0 2px #8b7f62; }
-.flap.when[data-state=came] .half { background: #1c5540; color: #fff6e4; }
-.flap.when[data-state=now] .half { background: #e5b04c; color: #1b1a2e; }
+.flap.when[data-state=came], .flap.when[data-state=came] .half { background: #1c5540; color: #fff6e4; }
+.flap.when[data-state=now], .flap.when[data-state=now] .half { background: #e5b04c; color: #1b1a2e; }
 .flap.when[data-state=ago] .half { color: #f0a07e; }
 .line.blank { opacity: .55; }
 
