@@ -13,7 +13,7 @@ export const WORDS = {
     youHave: 'You have',
     hm: '{h} h {m} min', hOnly: '{h} h', mOnly: '{m} min',
     station: 'My station', coming: 'coming soon',
-    day: 'Day', today: 'Today', tomorrow: 'Tomorrow',
+    day: 'Day', today: 'Today, {date}',
     people: 'people', fewer: 'One fewer', more: 'One more',
     arrives: 'My train arrives', leaves: 'My train home leaves',
     nextDay: 'next day',
@@ -26,7 +26,7 @@ export const WORDS = {
     sources: 'Where our facts come from',
 
     // My day
-    leaveBy: 'Leave by', forTrain: 'for the {time} train',
+    leaveBy: 'For the {time} train, leave by',
     spare: '{time} to spare', noSpare: 'No time to spare',
     taxis: 'Taxis about Dh {cost}', taxisMany: '{cars} taxis, about Dh {cost}', estimate: 'our estimate', taxiThere: 'Taxi there: about Dh {cost}',
     trainArrives: 'You arrive', drive: 'About {n} min drive',
@@ -47,12 +47,12 @@ export const WORDS = {
 
     // Now
     phase: {
-      before: 'Nearly there', plenty: 'Enjoy it', ready: 'Get ready', leave: 'Leave now',
+      before: 'Nearly there', early: 'All set', plenty: 'Enjoy it', ready: 'Get ready', leave: 'Leave now',
       miss: 'You may miss it', returning: 'On your way', stay: 'Stay close', gone: 'Your train has left',
     },
     arriveIn: 'Train arrives {time}',
     leavePlace: 'Leave {place} at {time}', leaveStation: 'Leave the station at {time}', trainAt: 'Train home {time}', gates: 'Gates close {time}.',
-    hours: 'hours', minutes: 'minutes', seconds: 'seconds',
+    days: 'days', hours: 'hours', minutes: 'minutes', seconds: 'seconds',
     leaveForTrain: 'Leave for the train', arriveHere: 'Train arrives',
     weLeft: 'We’ve left', runLate: 'Running late +15', callRide: 'Call your ride',
     nextTrain: 'Next train', noNextTrain: 'Ask for the next train', callRail: 'Call the railway',
@@ -84,7 +84,7 @@ export const WORDS = {
     youHave: 'لديك',
     hm: '{h} س {m} د', hOnly: '{h} س', mOnly: '{m} د',
     station: 'محطتي', coming: 'قريبًا',
-    day: 'اليوم', today: 'اليوم', tomorrow: 'غدًا',
+    day: 'اليوم', today: 'اليوم، {date}',
     people: 'أشخاص', fewer: 'أقل بواحد', more: 'أكثر بواحد',
     arrives: 'يصل قطاري', leaves: 'يغادر قطار العودة',
     nextDay: 'اليوم التالي',
@@ -96,7 +96,7 @@ export const WORDS = {
     small: 'مشروع مدرسي، وليس تطبيقًا رسميًا للقطار.',
     sources: 'مصادر معلوماتنا',
 
-    leaveBy: 'غادر قبل', forTrain: 'لتلحق بقطار {time}',
+    leaveBy: 'لتلحق بقطار {time}، غادر قبل',
     spare: 'وقت إضافي {time}', noSpare: 'لا وقت إضافي',
     taxis: 'التاكسي نحو {cost} درهم', taxisMany: '{cars} سيارات، نحو {cost} درهم', estimate: 'تقديرنا', taxiThere: 'التاكسي إلى هناك: نحو {cost} درهم',
     trainArrives: 'تصل', drive: 'نحو {n} دقيقة بالسيارة',
@@ -116,12 +116,12 @@ export const WORDS = {
     planned: 'مخطط له وغير مؤكد', reported: 'لم نتحقق منه', openSite: 'افتح الموقع', goodToKnow: 'معلومات مفيدة', perDay: '{low}–{high} درهمًا في اليوم',
 
     phase: {
-      before: 'اقتربت', plenty: 'استمتع', ready: 'استعد', leave: 'غادر الآن',
+      before: 'اقتربت', early: 'كل شيء جاهز', plenty: 'استمتع', ready: 'استعد', leave: 'غادر الآن',
       miss: 'قد يفوتك القطار', returning: 'في الطريق', stay: 'ابقَ قريبًا', gone: 'غادر قطارك',
     },
     arriveIn: 'يصل القطار {time}',
     leavePlace: 'غادر {place} عند {time}', leaveStation: 'غادر المحطة عند {time}', trainAt: 'قطار العودة {time}', gates: 'تُغلق البوابات {time}.',
-    hours: 'ساعة', minutes: 'دقيقة', seconds: 'ثانية',
+    days: 'يوم', hours: 'ساعة', minutes: 'دقيقة', seconds: 'ثانية',
     leaveForTrain: 'غادر إلى القطار', arriveHere: 'يصل القطار',
     weLeft: 'غادرنا', runLate: 'تأخرت +15', callRide: 'اتصل بسيارتك',
     nextTrain: 'القطار التالي', noNextTrain: 'اسأل عن القطار التالي', callRail: 'اتصل بالقطار',
@@ -166,8 +166,8 @@ export function lengthText(minutes) {
   return h && m ? t('hm', { h, m }) : h ? t('hOnly', { h }) : t('mOnly', { m });
 }
 
-export function dateText(date, code = lang) {
+export function dateText(date, code = lang, weekday = true) {
   const [y, m, d] = date.split('-').map(Number);
   return new Intl.DateTimeFormat(code === 'ar' ? 'ar-AE-u-nu-latn' : 'en-GB',
-    { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' }).format(Date.UTC(y, m - 1, d));
+    { weekday: weekday ? 'short' : undefined, day: 'numeric', month: 'short', timeZone: 'UTC' }).format(Date.UTC(y, m - 1, d));
 }

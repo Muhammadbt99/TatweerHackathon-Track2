@@ -1,6 +1,6 @@
 // Screen 1, "My train": which station, which day, and the two times on your ticket.
 import { el, svgEl, icon } from './dom.js';
-import { t, pick, dateText, lengthText } from './words.js';
+import { t, pick, dateText, language, lengthText } from './words.js';
 import { tidyTime, toMinutes, addDays, dubaiDate, departAfter } from './time.js';
 import { runsOn } from './planner.js';
 import { now } from './clock.js';
@@ -28,7 +28,7 @@ export function trainScreen(app) {
   const today = dubaiDate(now());
   const dates = Array.from({ length: 30 }, (_, i) => addDays(today, i));
   if (!dates.includes(form.date)) dates.unshift(form.date);
-  const dayName = d => (d === today ? `${t('today')}, ` : '') + dateText(d);
+  const dayName = d => (d === today ? t('today', { date: dateText(d, language(), false) }) : dateText(d));
   const day = el('select', { 'aria-label': t('day'), onchange: () => { form.date = day.value; changed(); app.redraw(); } },
     dates.map(d => el('option', { value: d, selected: d === form.date }, dayName(d))));
 

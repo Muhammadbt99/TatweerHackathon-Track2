@@ -15,6 +15,9 @@ let open = null; // which stop has its buttons showing
 export const time = minutes => `\u2066${clockText(minutes)}\u2069`;
 export const span = ({ low, high }) => `\u2066${low}\u2060–\u2060${high}\u2069`; // and a price never splits over two lines
 
+// After a redraw, put the keyboard back where it was.
+const focusOpener = id => document.querySelector(`[data-opener="${id}"]`)?.focus({ preventScroll: true });
+
 const planOf = app => comfyPlan(app.trip(), app.order, app.data.plan);
 
 // The poster: the one time that matters, as big as it goes.
@@ -23,9 +26,8 @@ export function daySky(app) {
   if (!app.order.length) return el('p', { class: 'sky-big in' }, t('nothing'));
   if (!plan.ok) return el('p', { class: 'sky-big in' }, problemText(app, plan.problems[0]));
   return [
-    el('p', { class: 'sky-small' }, t('leaveBy')),
+    el('p', { class: 'sky-small' }, t('leaveBy', { time: time(trip.depart) })),
     el('p', { class: 'sky-huge in' }, time(plan.leaveBy)),
-    el('p', { class: 'sky-small' }, t('forTrain', { time: time(trip.depart) })),
   ];
 }
 
@@ -38,7 +40,7 @@ function problemText(app, problem) {
 export function dayScreen(app) {
   const trip = app.trip(), plan = planOf(app);
   const byId = new Map(app.data.places.map(p => [p.id, p]));
-  const change = order => { open = null; app.setOrder(order); app.redraw(); };
+  const change = order => { open = null; app.setOrder(order); app.redraw(); document.getElementById('main').focus({ preventScroll: true }); };
 
   // --- the stub at the top of the ticket ---
   function stub() {
@@ -71,14 +73,14 @@ export function dayScreen(app) {
 
   // The round "..." button that opens the buttons for one stop.
   const opener = (id, label) => el('button', { class: 'opener', type: 'button', 'aria-expanded': String(open === id), 'aria-label': label,
-    onclick: () => { open = open === id ? null : id; app.redraw(); document.querySelector(`[data-opener="${id}"]`)?.focus(); }, 'data-opener': id }, icon('dots'));
+    onclick: () => { open = open === id ? null : id; app.redraw(); focusOpener(id); }, 'data-opener': id }, icon('dots'));
 
   const tool = (name, word, action, off = false) =>
     el('button', { class: 'tool', type: 'button', disabled: off, onclick: action }, icon(name), t(word));
 
   function placeRow(stop, i) {
     const place = byId.get(stop.id), at = app.order.indexOf(stop.id);
-    const swapWith = j => { const order = [...app.order]; [order[at], order[j]] = [order[j], order[at]]; app.setOrder(order); app.redraw(); };
+    const swapWith = j => { const order = [...app.order]; [order[at], order[j]] = [order[j], order[at]]; app.setOrder(order); app.redraw(); focusOpener(stop.id); };
     const from = i ? plan.stops[i - 1].id : trip.station;
     const taxi = driveEstimate(trip, app.data.rides, app.data.drives.km, from, stop.id, stop.arrive);
     const tell = place.whatsapp
