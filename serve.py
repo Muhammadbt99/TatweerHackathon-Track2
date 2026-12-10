@@ -60,6 +60,7 @@ def api(book, method, path, key, read):
 
 class Server(ThreadingHTTPServer):
     request_queue_size = 100
+    allow_reuse_address = sys.platform != "win32"  # or Windows lets two servers share one port, and you never know which one answers
 
 
 class Handler(SimpleHTTPRequestHandler):
