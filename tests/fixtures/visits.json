@@ -1,0 +1,16 @@
+{
+  "about": "Good and bad visits. The phone (js/visits.js) and the server (visits.py) must agree on every one.",
+  "good": { "id": "0123456789abcdef0123456789abcdef", "place": "palm-cafe", "date": "2026-12-19", "people": 4, "expected": 955, "trainIn": 930, "trainHome": 1160, "demo": false },
+  "alsoGood": [{ "people": 1 }, { "people": 12 }, { "expected": 240 }, { "expected": 1679 }, { "trainIn": 0 }, { "trainHome": 1439 }],
+  "bad": [
+    { "id": "short" }, { "id": "0123456789ABCDEF0123456789ABCDEF" }, { "id": 5 }, { "id": null },
+    { "id": "0123456789abcdef0123456789abcdef\n" },
+    { "place": "" }, { "place": "Palm Cafe" }, { "place": "../x" }, { "place": null }, { "place": ["palm-cafe"] },
+    { "date": "19/12/2026" }, { "date": "2026-02-31" }, { "date": "2026-13-01" }, { "date": "" }, { "date": 20261219 }, { "date": "2026-12-19\n" },
+    { "people": 0 }, { "people": 13 }, { "people": -1 }, { "people": 2.5 }, { "people": "4" }, { "people": null }, { "people": true },
+    { "expected": 239 }, { "expected": 1680 }, { "expected": 955.5 }, { "expected": "955" },
+    { "trainIn": -1 }, { "trainIn": 1440 }, { "trainHome": 1440 }, { "trainHome": null },
+    { "demo": "no" }, { "demo": null }, { "demo": 0 },
+    { "name": "Aisha" }, { "phone": "+971501234567" }
+  ]
+}

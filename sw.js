@@ -8,7 +8,7 @@ const FILES = [
   'css/base.css', 'css/window.css', 'css/train.css', 'css/day.css', 'css/now.css',
   'js/app.js', 'js/clock.js', 'js/data.js', 'js/demo.js', 'js/dom.js', 'js/flaps.js', 'js/live.js', 'js/messages.js',
   'js/planner.js', 'js/rides.js', 'js/rules.js', 'js/scene.js', 'js/screen-day.js', 'js/screen-now.js', 'js/screen-train.js',
-  'js/sheets.js', 'js/store.js', 'js/time.js', 'js/words.js',
+  'js/sheets.js', 'js/store.js', 'js/time.js', 'js/visits.js', 'js/words.js',
   'data/stations.json', 'data/places.json', 'data/rides.json', 'data/drive-times.json',
   'docs/sources.md',
   'fonts/lalezar.woff2', 'fonts/alexandria.woff2',
