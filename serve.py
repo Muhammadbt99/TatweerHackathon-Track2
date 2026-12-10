@@ -1,5 +1,5 @@
 """Run the app on this computer:  python serve.py   then open http://localhost:8000
-Make a cafe's board:             python serve.py --new-board almaha-cafe
+Make a cafe's board:             python serve.py --new-board <place-id>
 
 Python's built-in server only lets 5 requests wait in line, and Windows refuses the rest.
 The app asks for about 30 files at once, so we make the line longer.

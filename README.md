@@ -29,7 +29,7 @@ A visitor taps **I'm coming**. The cafe's screen shows it straight away: how man
 
 **What is sent, and only when you press Send:** the place, the day, the number of people, the expected time, the two train times, and a secret code so only your phone can change or cancel it. No name, no phone number, no location. The cafe's day ends at 4 in the morning. After that the visit is deleted, and only the day's totals stay.
 
-**For a real cafe:** `python serve.py --new-board almaha-cafe` prints a secret link to its board. Visitors can only send to it when its `ownerAgreed` is true in `data/places.json`, which we only change when the owner has really said yes. The board can download its totals: `date, place, expected` (groups), `people` (in those groups) and `came` (people who came).
+**For a real cafe:** `python serve.py --new-board <place-id>` prints a secret link to its board. Visitors can only send to it when its `ownerAgreed` is true in `data/places.json`, which we only change when the owner has really said yes. The board can download its totals: `date, place, expected` (groups), `people` (in those groups) and `came` (people who came).
 
 ## Try it
 
