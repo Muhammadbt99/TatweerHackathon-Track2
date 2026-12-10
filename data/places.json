@@ -1,0 +1,843 @@
+{
+ "checked": "2026-12-10",
+ "places": [
+  {
+   "id": "tal-moreeb",
+   "name": {
+    "en": "Tal Moreeb dune",
+    "ar": "تل مرعب"
+   },
+   "kind": "dunes",
+   "town": "Liwa desert",
+   "townAr": "صحراء ليوا",
+   "nearestStation": "liwa",
+   "lat": 22.9805,
+   "lon": 53.78659,
+   "minutes": 75,
+   "what": {
+    "en": "One of the tallest dunes in the UAE, with a paved road.",
+    "ar": "من أعلى الكثبان في الإمارات، ويصل إليه طريق معبّد."
+   },
+   "hours": null,
+   "hoursNote": {
+    "en": "Open land, no gate. Festival evenings are crowded and the road is slow.",
+    "ar": "أرض مفتوحة بلا بوابة. أمسيات المهرجان مزدحمة والطريق بطيء."
+   },
+   "phone": null,
+   "whatsapp": null,
+   "localOwned": null,
+   "ownerAgreed": false,
+   "status": "open",
+   "lastChecked": "2026-12-10",
+   "sourceIds": [
+    "offroadpal",
+    "visitad-liwahotel",
+    "kt-getting-around"
+   ]
+  },
+  {
+   "id": "liwa-village",
+   "name": {
+    "en": "Liwa Village (Liwa Festival)",
+    "ar": "قرية ليوا (مهرجان ليوا)"
+   },
+   "kind": "festival",
+   "town": "Liwa desert",
+   "townAr": "صحراء ليوا",
+   "nearestStation": "liwa",
+   "lat": 22.9805,
+   "lon": 53.78659,
+   "minutes": 150,
+   "what": {
+    "en": "Festival rides, food, craft market and shows. Ticket about Dh25.",
+    "ar": "ألعاب ومأكولات وسوق حرف وعروض. التذكرة نحو 25 درهمًا."
+   },
+   "hours": {
+    "sun": [
+     [
+      "16:00",
+      "24:00"
+     ]
+    ],
+    "mon": [
+     [
+      "16:00",
+      "24:00"
+     ]
+    ],
+    "tue": [
+     [
+      "16:00",
+      "24:00"
+     ]
+    ],
+    "wed": [
+     [
+      "16:00",
+      "24:00"
+     ]
+    ],
+    "thu": [
+     [
+      "16:00",
+      "24:00"
+     ]
+    ],
+    "fri": [
+     [
+      "16:00",
+      "02:00"
+     ]
+    ],
+    "sat": [
+     [
+      "16:00",
+      "02:00"
+     ]
+    ]
+   },
+   "hoursNote": {
+    "en": "Only 11 Dec 2026 to 2 Jan 2027. Book tickets online. Map pin is approximate: the festival has not published one.",
+    "ar": "فقط من 11 ديسمبر 2026 إلى 2 يناير 2027. احجز التذاكر عبر الإنترنت. الموقع على الخريطة تقريبي."
+   },
+   "phone": null,
+   "whatsapp": null,
+   "localOwned": null,
+   "ownerAgreed": false,
+   "status": "open",
+   "lastChecked": "2026-12-10",
+   "sourceIds": [
+    "liwavillage-visit",
+    "mediaoffice-festival"
+   ]
+  },
+  {
+   "id": "liwa-dates-store",
+   "name": {
+    "en": "Liwa Dates shop, Liwa",
+    "ar": "متجر تمور ليوا، ليوا"
+   },
+   "kind": "shop",
+   "town": "Mezaira'a, Liwa",
+   "townAr": "مزيرعة، ليوا",
+   "nearestStation": "liwa",
+   "lat": 23.136681,
+   "lon": 53.798838,
+   "minutes": 30,
+   "what": {
+    "en": "Dates, date sweets and coffee from a Liwa date factory.",
+    "ar": "تمور وحلويات تمر وقهوة من مصنع تمور في ليوا."
+   },
+   "hours": {
+    "sun": [
+     [
+      "09:00",
+      "22:00"
+     ]
+    ],
+    "mon": [
+     [
+      "08:00",
+      "22:00"
+     ]
+    ],
+    "tue": [
+     [
+      "08:00",
+      "22:00"
+     ]
+    ],
+    "wed": [
+     [
+      "08:00",
+      "22:00"
+     ]
+    ],
+    "thu": [
+     [
+      "08:00",
+      "22:00"
+     ]
+    ],
+    "fri": [
+     [
+      "08:00",
+      "22:00"
+     ]
+    ],
+    "sat": [
+     [
+      "08:00",
+      "22:00"
+     ]
+    ]
+   },
+   "hoursNote": {
+    "en": "Hours from a business listing; check before you go.",
+    "ar": "المواعيد من دليل الأعمال؛ تأكد قبل الذهاب."
+   },
+   "phone": "+97128820300",
+   "whatsapp": null,
+   "localOwned": true,
+   "ownerAgreed": false,
+   "status": "open",
+   "lastChecked": "2026-12-10",
+   "sourceIds": [
+    "liwadates",
+    "exa-liwadates-liwa"
+   ]
+  },
+  {
+   "id": "durrat-al-nukhba-farm",
+   "name": {
+    "en": "Durrat Al Nukhba date farm",
+    "ar": "مزرعة درة النخبة للتمور الفاخرة"
+   },
+   "kind": "farm",
+   "town": "Mezaira'a, Liwa",
+   "townAr": "مزيرعة، ليوا",
+   "nearestStation": "liwa",
+   "lat": 23.136653,
+   "lon": 53.797064,
+   "minutes": 30,
+   "what": {
+    "en": "Small date farm selling its dates. Ask before you visit.",
+    "ar": "مزرعة تمور صغيرة تبيع إنتاجها. اسأل قبل الزيارة."
+   },
+   "hours": {
+    "sun": [
+     [
+      "08:00",
+      "21:00"
+     ]
+    ],
+    "mon": [
+     [
+      "08:00",
+      "21:00"
+     ]
+    ],
+    "tue": [
+     [
+      "08:00",
+      "21:00"
+     ]
+    ],
+    "wed": [
+     [
+      "08:00",
+      "21:00"
+     ]
+    ],
+    "thu": [
+     [
+      "08:00",
+      "21:00"
+     ]
+    ],
+    "fri": [
+     [
+      "08:00",
+      "21:00"
+     ]
+    ],
+    "sat": [
+     [
+      "08:00",
+      "21:00"
+     ]
+    ]
+   },
+   "hoursNote": {
+    "en": "Hours from a listing. We have not confirmed that it welcomes visitors.",
+    "ar": "المواعيد من دليل أعمال. لم نتأكد من أنها تستقبل الزوار."
+   },
+   "phone": null,
+   "whatsapp": null,
+   "localOwned": null,
+   "ownerAgreed": false,
+   "status": "check",
+   "lastChecked": "2026-12-10",
+   "sourceIds": [
+    "exa-durrat"
+   ]
+  },
+  {
+   "id": "almaha-cafe",
+   "name": {
+    "en": "Almaha Cafe",
+    "ar": "مقهى المها"
+   },
+   "kind": "cafe",
+   "town": "Mezaira'a, Liwa",
+   "townAr": "مزيرعة، ليوا",
+   "nearestStation": "liwa",
+   "lat": 23.134982,
+   "lon": 53.775025,
+   "minutes": 45,
+   "what": {
+    "en": "Heritage-style cafe with a garden feel, coffee, cakes and dates.",
+    "ar": "مقهى بطابع تراثي، قهوة وحلويات وتمور."
+   },
+   "hours": {
+    "sun": [
+     [
+      "08:00",
+      "02:00"
+     ]
+    ],
+    "mon": [
+     [
+      "08:00",
+      "02:00"
+     ]
+    ],
+    "tue": [
+     [
+      "08:00",
+      "02:00"
+     ]
+    ],
+    "wed": [
+     [
+      "08:00",
+      "02:00"
+     ]
+    ],
+    "thu": [
+     [
+      "08:00",
+      "02:00"
+     ]
+    ],
+    "fri": [
+     [
+      "08:00",
+      "02:00"
+     ]
+    ],
+    "sat": [
+     [
+      "08:00",
+      "02:00"
+     ]
+    ]
+   },
+   "hoursNote": {
+    "en": "Hours from a business listing; check before you go.",
+    "ar": "المواعيد من دليل الأعمال؛ تأكد قبل الذهاب."
+   },
+   "phone": null,
+   "whatsapp": null,
+   "localOwned": null,
+   "ownerAgreed": false,
+   "status": "open",
+   "lastChecked": "2026-12-10",
+   "sourceIds": [
+    "exa-almaha"
+   ]
+  },
+  {
+   "id": "zorba-snacks",
+   "name": {
+    "en": "Zorba Snacks",
+    "ar": "زوربا سناكس"
+   },
+   "kind": "cafe",
+   "town": "Mezaira'a, Liwa",
+   "townAr": "مزيرعة، ليوا",
+   "nearestStation": "liwa",
+   "lat": 23.143121,
+   "lon": 53.797224,
+   "minutes": 30,
+   "what": {
+    "en": "Coffee and snacks, including sweet date mahalla bread.",
+    "ar": "قهوة ووجبات خفيفة، منها خبز المحلى بالتمر."
+   },
+   "hours": {
+    "sun": [
+     [
+      "16:00",
+      "02:00"
+     ]
+    ],
+    "mon": [
+     [
+      "16:00",
+      "02:00"
+     ]
+    ],
+    "tue": [
+     [
+      "16:00",
+      "02:00"
+     ]
+    ],
+    "wed": [
+     [
+      "16:00",
+      "02:00"
+     ]
+    ],
+    "thu": [
+     [
+      "16:00",
+      "02:00"
+     ]
+    ],
+    "fri": [
+     [
+      "16:00",
+      "02:00"
+     ]
+    ],
+    "sat": [
+     [
+      "16:00",
+      "02:00"
+     ]
+    ]
+   },
+   "hoursNote": {
+    "en": "Hours from a business listing; check before you go.",
+    "ar": "المواعيد من دليل الأعمال؛ تأكد قبل الذهاب."
+   },
+   "phone": null,
+   "whatsapp": null,
+   "localOwned": null,
+   "ownerAgreed": false,
+   "status": "open",
+   "lastChecked": "2026-12-10",
+   "sourceIds": [
+    "exa-zorba"
+   ]
+  },
+  {
+   "id": "concept-cafe",
+   "name": {
+    "en": "Concept Cafe, Liwa",
+    "ar": "كونسبت كافيه، ليوا"
+   },
+   "kind": "cafe",
+   "town": "Mezaira'a, Liwa",
+   "townAr": "مزيرعة، ليوا",
+   "nearestStation": "liwa",
+   "lat": 23.144192,
+   "lon": 53.796321,
+   "minutes": 30,
+   "what": {
+    "en": "Small coffee shop, open early. Handy before the morning train.",
+    "ar": "مقهى صغير يفتح مبكرًا، مناسب قبل قطار الصباح."
+   },
+   "hours": {
+    "sun": [
+     [
+      "06:30",
+      "23:00"
+     ]
+    ],
+    "mon": [
+     [
+      "06:30",
+      "23:00"
+     ]
+    ],
+    "tue": [
+     [
+      "06:30",
+      "23:00"
+     ]
+    ],
+    "wed": [
+     [
+      "06:30",
+      "23:00"
+     ]
+    ],
+    "thu": [
+     [
+      "06:30",
+      "23:00"
+     ]
+    ],
+    "fri": [
+     [
+      "06:30",
+      "23:00"
+     ]
+    ],
+    "sat": [
+     [
+      "06:30",
+      "23:00"
+     ]
+    ]
+   },
+   "hoursNote": {
+    "en": "Hours from a business listing; check before you go.",
+    "ar": "المواعيد من دليل الأعمال؛ تأكد قبل الذهاب."
+   },
+   "phone": null,
+   "whatsapp": null,
+   "localOwned": null,
+   "ownerAgreed": false,
+   "status": "open",
+   "lastChecked": "2026-12-10",
+   "sourceIds": [
+    "exa-concept"
+   ]
+  },
+  {
+   "id": "mezairaa-fort",
+   "name": {
+    "en": "Mezaira'a Fort",
+    "ar": "قلعة مزيرعة"
+   },
+   "kind": "fort",
+   "town": "Mezaira'a, Liwa",
+   "townAr": "مزيرعة، ليوا",
+   "nearestStation": "liwa",
+   "lat": 23.139025,
+   "lon": 53.780433,
+   "minutes": 30,
+   "what": {
+    "en": "Rebuilt desert fort. Free. Good outside for sunset photos.",
+    "ar": "قلعة صحراوية أعيد بناؤها. مجانية، وجميلة عند الغروب."
+   },
+   "hours": null,
+   "hoursNote": {
+    "en": "The inside may be locked. No published hours we trust; go in daylight.",
+    "ar": "قد تكون مغلقة من الداخل. لا مواعيد مؤكدة؛ اذهب نهارًا."
+   },
+   "phone": null,
+   "whatsapp": null,
+   "localOwned": null,
+   "ownerAgreed": false,
+   "status": "check",
+   "lastChecked": "2026-12-10",
+   "sourceIds": [
+    "exa-mezairaa-fort",
+    "aletihad-forts",
+    "liwafestival-forts"
+   ]
+  },
+  {
+   "id": "dhafeer-fort",
+   "name": {
+    "en": "Dhafeer Fort",
+    "ar": "قلعة الظفير"
+   },
+   "kind": "fort",
+   "town": "Dhafeer, Liwa",
+   "townAr": "الظفير، ليوا",
+   "nearestStation": "liwa",
+   "lat": 23.12676,
+   "lon": 53.75436,
+   "minutes": 30,
+   "what": {
+    "en": "Mudbrick fort beside the road with a view over Liwa.",
+    "ar": "قلعة طينية بجانب الطريق تطل على ليوا."
+   },
+   "hours": null,
+   "hoursNote": {
+    "en": "Reported open and free, but not confirmed for December 2026. Go in daylight.",
+    "ar": "يُقال إنها مفتوحة ومجانية، ولم نتأكد لشهر ديسمبر 2026. اذهب نهارًا."
+   },
+   "phone": null,
+   "whatsapp": null,
+   "localOwned": null,
+   "ownerAgreed": false,
+   "status": "check",
+   "lastChecked": "2026-12-10",
+   "sourceIds": [
+    "osm",
+    "propertyfinder-dhafeer",
+    "aletihad-forts",
+    "national-liwa-guide"
+   ]
+  },
+  {
+   "id": "al-artaa",
+   "name": {
+    "en": "Al Artaa Resort restaurant",
+    "ar": "مطعم منتجع الأرطى"
+   },
+   "kind": "restaurant",
+   "town": "Bu Sadeen, Liwa",
+   "townAr": "بو صادين، ليوا",
+   "nearestStation": "liwa",
+   "lat": 23.128292,
+   "lon": 53.681424,
+   "minutes": 75,
+   "what": {
+    "en": "Emirati dishes such as majboos and harees. Book first.",
+    "ar": "أطباق إماراتية مثل المجبوس والهريس. احجز أولًا."
+   },
+   "hours": null,
+   "hoursNote": {
+    "en": "Restaurant hours are not published. Message first to book a table.",
+    "ar": "مواعيد المطعم غير منشورة. راسلهم أولًا لحجز طاولة."
+   },
+   "phone": "+971501351118",
+   "whatsapp": "+971501351118",
+   "localOwned": null,
+   "ownerAgreed": false,
+   "status": "check",
+   "lastChecked": "2026-12-10",
+   "sourceIds": [
+    "alartaa",
+    "exa-alartaa"
+   ]
+  },
+  {
+   "id": "liwa-hotel",
+   "name": {
+    "en": "Liwa Hotel (restaurant)",
+    "ar": "فندق ليوا (مطعم)"
+   },
+   "kind": "hotel",
+   "town": "Mezaira'a, Liwa",
+   "townAr": "مزيرعة، ليوا",
+   "nearestStation": "liwa",
+   "lat": 23.124491,
+   "lon": 53.775224,
+   "minutes": 75,
+   "what": {
+    "en": "Hotel restaurant and gardens. Easy family meal near town.",
+    "ar": "مطعم فندق وحدائق. وجبة عائلية قريبة من المدينة."
+   },
+   "hours": null,
+   "hoursNote": {
+    "en": "Call to ask whether the restaurant takes day visitors.",
+    "ar": "اتصل للسؤال إن كان المطعم يستقبل زوار اليوم الواحد."
+   },
+   "phone": "+97128948000",
+   "whatsapp": null,
+   "localOwned": null,
+   "ownerAgreed": false,
+   "status": "check",
+   "lastChecked": "2026-12-10",
+   "sourceIds": [
+    "liwahotel",
+    "visitad-liwahotel"
+   ]
+  },
+  {
+   "id": "liwa-station-coffee",
+   "name": {
+    "en": "Coffee trucks at Liwa Station",
+    "ar": "عربات القهوة في محطة ليوا"
+   },
+   "kind": "cafe",
+   "town": "Liwa Station",
+   "townAr": "محطة ليوا",
+   "nearestStation": "liwa",
+   "lat": 23.1265,
+   "lon": 53.8212,
+   "minutes": 30,
+   "what": {
+    "en": "Coffee Dh20 to 35, with seats and dunes outside the station.",
+    "ar": "قهوة من 20 إلى 35 درهمًا ومقاعد بين الكثبان عند المحطة."
+   },
+   "hours": null,
+   "hoursNote": {
+    "en": "Seasonal food trucks. Hours are not published.",
+    "ar": "عربات موسمية. المواعيد غير منشورة."
+   },
+   "phone": null,
+   "whatsapp": null,
+   "localOwned": null,
+   "ownerAgreed": false,
+   "status": "check",
+   "lastChecked": "2026-12-10",
+   "sourceIds": [
+    "kt-getting-around",
+    "national-dhafra"
+   ]
+  },
+  {
+   "id": "latte-cafe",
+   "name": {
+    "en": "Latte Cafe, City Mall",
+    "ar": "لاتيه كافيه، سيتي مول"
+   },
+   "kind": "cafe",
+   "town": "Madinat Zayed",
+   "townAr": "مدينة زايد",
+   "nearestStation": "madinat-zayed",
+   "lat": 23.659486,
+   "lon": 53.704526,
+   "minutes": 45,
+   "what": {
+    "en": "Popular breakfast and coffee place in Madinat Zayed.",
+    "ar": "مقهى معروف للفطور والقهوة في مدينة زايد."
+   },
+   "hours": {
+    "sun": [
+     [
+      "06:00",
+      "24:00"
+     ]
+    ],
+    "mon": [
+     [
+      "06:00",
+      "24:00"
+     ]
+    ],
+    "tue": [
+     [
+      "06:00",
+      "24:00"
+     ]
+    ],
+    "wed": [
+     [
+      "06:00",
+      "24:00"
+     ]
+    ],
+    "thu": [
+     [
+      "06:00",
+      "24:00"
+     ]
+    ],
+    "fri": [
+     [
+      "06:00",
+      "24:00"
+     ]
+    ],
+    "sat": [
+     [
+      "06:00",
+      "24:00"
+     ]
+    ]
+   },
+   "hoursNote": {
+    "en": "Hours from a business listing; check before you go.",
+    "ar": "المواعيد من دليل الأعمال؛ تأكد قبل الذهاب."
+   },
+   "phone": "+97128849444",
+   "whatsapp": null,
+   "localOwned": null,
+   "ownerAgreed": false,
+   "status": "open",
+   "lastChecked": "2026-12-10",
+   "sourceIds": [
+    "exa-latte"
+   ]
+  },
+  {
+   "id": "liwa-dates-mz",
+   "name": {
+    "en": "Liwa Dates shop, Madinat Zayed",
+    "ar": "متجر تمور ليوا، مدينة زايد"
+   },
+   "kind": "shop",
+   "town": "Madinat Zayed",
+   "townAr": "مدينة زايد",
+   "nearestStation": "madinat-zayed",
+   "lat": 23.631812,
+   "lon": 53.711937,
+   "minutes": 30,
+   "what": {
+    "en": "Dates and date sweets to take home.",
+    "ar": "تمور وحلويات تمر تأخذها معك."
+   },
+   "hours": {
+    "sun": [
+     [
+      "09:00",
+      "23:00"
+     ]
+    ],
+    "mon": [
+     [
+      "09:00",
+      "23:00"
+     ]
+    ],
+    "tue": [
+     [
+      "09:00",
+      "23:00"
+     ]
+    ],
+    "wed": [
+     [
+      "09:00",
+      "23:00"
+     ]
+    ],
+    "thu": [
+     [
+      "09:00",
+      "23:00"
+     ]
+    ],
+    "fri": [
+     [
+      "09:00",
+      "23:00"
+     ]
+    ],
+    "sat": [
+     [
+      "09:00",
+      "23:00"
+     ]
+    ]
+   },
+   "hoursNote": {
+    "en": "Hours from a business listing; check before you go.",
+    "ar": "المواعيد من دليل الأعمال؛ تأكد قبل الذهاب."
+   },
+   "phone": null,
+   "whatsapp": null,
+   "localOwned": true,
+   "ownerAgreed": false,
+   "status": "open",
+   "lastChecked": "2026-12-10",
+   "sourceIds": [
+    "liwadates",
+    "exa-liwadates-mz"
+   ]
+  },
+  {
+   "id": "al-dhafra-walk",
+   "name": {
+    "en": "Al Dhafra Walk",
+    "ar": "ممشى الظفرة"
+   },
+   "kind": "souq",
+   "town": "Madinat Zayed",
+   "townAr": "مدينة زايد",
+   "nearestStation": "madinat-zayed",
+   "lat": 23.627429,
+   "lon": 53.71421,
+   "minutes": 75,
+   "what": {
+    "en": "Open-air cafes, small shops and play area in Madinat Zayed.",
+    "ar": "مقاهٍ ومتاجر صغيرة ومنطقة ألعاب في مدينة زايد."
+   },
+   "hours": null,
+   "hoursNote": {
+    "en": "A map listing says about 10:00 to 01:00. Not confirmed for every day.",
+    "ar": "يذكر دليل الخرائط من 10:00 إلى 01:00 تقريبًا. غير مؤكد لكل الأيام."
+   },
+   "phone": "+97126266559",
+   "whatsapp": null,
+   "localOwned": null,
+   "ownerAgreed": false,
+   "status": "check",
+   "lastChecked": "2026-12-10",
+   "sourceIds": [
+    "aldhafrawalk",
+    "2gis-dhafra-walk"
+   ]
+  }
+ ]
+}
