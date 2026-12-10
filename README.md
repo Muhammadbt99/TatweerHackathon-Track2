@@ -35,14 +35,15 @@ Open the app with `?demo=1`, plan the day, press **Start my day**, then press pl
 ## Run it
 
 ```
-python -m http.server 8000     then open http://localhost:8000
-npm test                       needs Node 22, nothing to install
+python serve.py     then open http://localhost:8000
+npm test            needs Node 22, nothing to install
 ```
 
 ## What it cannot do
 
 - **We have no test results yet.** The plan for testing is in [evidence/test-plan.md](evidence/test-plan.md).
 - Our train times end on 3 January 2027. Always use the time on your ticket.
+- **The plan assumes a car is waiting each time you leave.** Book rides early: taxis come from far away.
 - Driving times come from a map service without traffic, and Liwa Station's position is right to about 1 km.
 - Most opening hours come from map listings, not from the owners.
 - It cannot warn you when the app is closed.
