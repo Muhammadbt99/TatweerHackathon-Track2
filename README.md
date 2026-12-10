@@ -25,7 +25,7 @@ Local cafes, farms, shops and drivers. The app puts local businesses in the plan
 
 A visitor taps **I'm coming**. The cafe's screen shows it straight away: how many people, which train, and when to expect them. When they really arrive, the cafe taps **They came**. A tap on a phone proves nothing, but "They came" is a real visit we can count.
 
-**See it now:** run `python serve.py` and open http://localhost:8000/stage.html?demo=1. It needs no internet. The cafe in it is made up, and nothing in the demo is saved or counted.
+**See it now:** run `python serve.py` and open http://localhost:8000/stage.html?demo=1. It needs no internet. The cafe in it is made up, and nothing in the demo is saved or counted. ([The cafe's screen on a busy day](docs/screenshots/9-cafe-screen.png).)
 
 **What is sent, and only when you press Send:** the place, the day, the number of people, the expected time, the two train times, and a secret code so only your phone can change or cancel it. No name, no phone number, no location. The cafe's day ends at 4 in the morning. After that the visit is deleted, and only the day's totals stay.
 
