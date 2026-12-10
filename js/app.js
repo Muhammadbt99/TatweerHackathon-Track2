@@ -9,11 +9,12 @@ import { suggestPlan } from './planner.js';
 import { loadData } from './data.js';
 import { buildScene, setHour } from './scene.js';
 import { trainScreen, trainSky } from './screen-train.js';
+import { dayScreen, daySky } from './screen-day.js';
 
 const $ = id => document.getElementById(id);
 
 // Each screen is two functions: one draws the page, one draws the words in the sky.
-const SCREENS = { train: [trainScreen, trainSky] };
+const SCREENS = { train: [trainScreen, trainSky], day: [dayScreen, daySky] };
 
 export const app = {
   data: null,
@@ -126,8 +127,10 @@ function show() {
   const screen = SCREENS[wanted] && canOpen(wanted) ? wanted : 'train';
   const moved = screen !== app.screen;
   app.screen = screen;
+  app.entering = moved; // the line only lights up when you arrive on the screen
   if ($('sheet').open) $('sheet').close();
   draw();
+  app.entering = false;
   if (moved) { scrollTo(0, 0); $('main').scrollTop = 0; $('main').focus({ preventScroll: true }); }
 }
 

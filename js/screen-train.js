@@ -36,7 +36,9 @@ export function trainScreen(app) {
   const running = app.data.trains.filter(x => runsOn(x, form.date));
   const known = {
     arrive: running.filter(x => x.toStation === form.station).map(x => x.arrives).sort(),
-    depart: running.filter(x => x.fromStation === form.station).map(x => x.departs).sort(),
+    // a train home at 00:55 runs on the next date, so check that date's timetable instead
+    depart: app.data.trains.filter(x => x.fromStation === form.station && runsOn(x, toMinutes(x.departs) < 240 ? addDays(form.date, 1) : form.date))
+      .map(x => x.departs).sort(),
   };
   const boxes = {};
 

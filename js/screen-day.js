@@ -1,0 +1,155 @@
+// Screen 2, "My day": the plan, drawn as a train line on a ticket.
+import { el, icon } from './dom.js';
+import { t, pick, dateText, lengthText } from './words.js';
+import { clockText } from './time.js';
+import { RULES } from './rules.js';
+import { bestSubset, comfyPlan, needsCheck } from './planner.js';
+import { driveEstimate, taxiEstimate } from './rides.js';
+import { startDay } from './live.js';
+import { callLink, sharePlan } from './messages.js';
+import { placesSheet, ridesSheet, tellSheet } from './sheets.js';
+
+let open = null; // which stop has its buttons showing
+
+// Times read left to right even inside Arabic, so we wrap them in invisible "keep this order" marks.
+export const time = minutes => `\u2066${clockText(minutes)}\u2069`;
+export const span = ({ low, high }) => `\u2066${low}\u2060–\u2060${high}\u2069`; // and a price never splits over two lines
+
+const planOf = app => comfyPlan(app.trip(), app.order, app.data.plan);
+
+// The poster: the one time that matters, as big as it goes.
+export function daySky(app) {
+  const plan = planOf(app), trip = app.trip();
+  if (!app.order.length) return el('p', { class: 'sky-big in' }, t('nothing'));
+  if (!plan.ok) return el('p', { class: 'sky-big in' }, problemText(app, plan.problems[0]));
+  return [
+    el('p', { class: 'sky-small' }, t('leaveBy')),
+    el('p', { class: 'sky-huge in' }, time(plan.leaveBy)),
+    el('p', { class: 'sky-small' }, t('forTrain', { time: time(trip.depart) })),
+  ];
+}
+
+function problemText(app, problem) {
+  if (problem.type === 'closed') return t('closedInPlan', { place: app.placeName(problem.id) });
+  if (problem.type === 'unknownDrive') return t('unknownInPlan', { place: app.placeName(problem.id) });
+  return t('tooLong');
+}
+
+export function dayScreen(app) {
+  const trip = app.trip(), plan = planOf(app);
+  const byId = new Map(app.data.places.map(p => [p.id, p]));
+  const change = order => { open = null; app.setOrder(order); app.redraw(); };
+
+  // --- the stub at the top of the ticket ---
+  function stub() {
+    const line = el('p', { class: 'stub-line' }, icon('train'), app.stationName(), ' · ', dateText(trip.date));
+    if (!app.order.length) {
+      return el('section', { class: 'stub' }, line, el('p', {}, t('nothingMore')),
+        el('button', { class: 'plain', type: 'button', onclick: () => app.go('train') }, t('changeTrain')));
+    }
+    if (!plan.ok) {
+      const best = bestSubset(trip, app.order, app.data.plan);
+      const names = (best?.dropped ?? app.order).map(id => app.placeName(id)).join(' + ');
+      return el('section', { class: 'stub' }, line,
+        el('button', { class: 'plain', type: 'button', onclick: () => change(best?.order ?? []) }, icon('close'), t('dropIt', { place: names })));
+    }
+    const cost = taxiEstimate(trip, plan, app.data.rides, app.data.drives.km);
+    return el('section', { class: 'stub' }, line, el('div', { class: 'stub-facts' },
+      el('p', {}, plan.spare > 0 ? t('spare', { time: lengthText(plan.spare) }) : t('noSpare')),
+      cost && el('p', {}, t(cost.cars > 1 ? 'taxisMany' : 'taxis', { cars: cost.cars, cost: span(cost) }), el('small', {}, t('estimate')))));
+  }
+
+  // --- the stops on the line ---
+  let count = 0;
+  const row = (kind, { at = '', node, body, more }) => el('li', { class: `stop ${kind}`, style: `--i:${count++}` },
+    el('span', { class: 'at' }, at === '' ? '' : time(at)),
+    el('span', { class: 'node' }, node && icon(node)),
+    el('div', { class: 'what' }, body),
+    more);
+
+  const ride = minutes => row('ride', { node: 'car', body: t('drive', { n: minutes }) });
+
+  // The round "..." button that opens the buttons for one stop.
+  const opener = (id, label) => el('button', { class: 'opener', type: 'button', 'aria-expanded': String(open === id), 'aria-label': label,
+    onclick: () => { open = open === id ? null : id; app.redraw(); document.querySelector(`[data-opener="${id}"]`)?.focus(); }, 'data-opener': id }, icon('dots'));
+
+  const tool = (name, word, action, off = false) =>
+    el('button', { class: 'tool', type: 'button', disabled: off, onclick: action }, icon(name), t(word));
+
+  function placeRow(stop, i) {
+    const place = byId.get(stop.id), at = app.order.indexOf(stop.id);
+    const swapWith = j => { const order = [...app.order]; [order[at], order[j]] = [order[j], order[at]]; app.setOrder(order); app.redraw(); };
+    const from = i ? plan.stops[i - 1].id : trip.station;
+    const taxi = driveEstimate(trip, app.data.rides, app.data.drives.km, from, stop.id, stop.arrive);
+    const tell = place.whatsapp
+      ? el('button', { class: 'tell', type: 'button', onclick: () => tellSheet(app, place, stop.begin) }, icon('chat'), t('tell'))
+      : place.phone ? el('a', { class: 'tell', href: callLink(place.phone) }, icon('phone'), t('call')) : null;
+    return row('place', {
+      at: stop.begin, node: place.kind,
+      body: [
+        el('h2', {}, pick(place.name)),
+        el('p', { class: 'sub' }, t('until', { time: time(stop.leave) }),
+          needsCheck(place) && el('span', { class: 'flag' }, t('checkOpen')),
+          place.ownerAgreed === true && el('span', { class: 'flag good' }, t('ownerAgreed'))),
+        tell,
+      ].filter(Boolean),
+      more: [
+        opener(stop.id, t('edit', { place: pick(place.name) })),
+        open === stop.id && el('div', { class: 'more' },
+          el('p', {}, pick(place.what)),
+          !place.hours && place.hoursNote && el('p', {}, pick(place.hoursNote)),
+          taxi && el('p', {}, t('taxiThere', { cost: span(taxi) })),
+          el('div', { class: 'tools' },
+            tool('up', 'earlier', () => swapWith(at - 1), at === 0),
+            tool('down', 'later', () => swapWith(at + 1), at === app.order.length - 1),
+            tool('swap', 'swap', () => placesSheet(app, change, at)),
+            tool('close', 'remove', () => change(app.order.filter(x => x !== stop.id))))),
+      ],
+    });
+  }
+
+  function backRow() {
+    const before = Math.max(trip.backBefore ?? 0, RULES.backBefore);
+    const move = by => { app.form.backBefore = before + by; app.saveForm(); app.redraw(); };
+    return row('back', {
+      at: trip.depart - before, node: 'clock',
+      body: [
+        el('h2', {}, t('backAt')),
+        el('p', { class: 'sub' }, t('before', { n: before })),
+      ],
+      more: [
+        opener('back', t('edit', { place: t('backAt') })),
+        open === 'back' && el('div', { class: 'more tools' },
+          tool('up', 'sooner', () => move(10), before + 10 > RULES.backBeforeMax),
+          tool('down', 'later10', () => move(-10), before - 10 < RULES.backBefore)),
+      ],
+    });
+  }
+
+  const addRow = () => row('add', {
+    node: 'plus',
+    body: [
+      plan.ok && plan.spare >= RULES.stillTime && plan.stops.length > 0 && el('p', { class: 'sub' }, t('stillTime', { time: lengthText(plan.spare) })),
+      el('button', { class: 'plain', type: 'button', onclick: () => placesSheet(app, change) }, t('add')),
+    ].filter(Boolean),
+  });
+
+  const stops = el('ol', { class: `route${app.entering ? ' arriving' : ''}` },
+    row('train', { at: trip.arrive, node: 'train', body: el('h2', {}, t('trainArrives')) }),
+    plan.stops.flatMap((stop, i) => [ride(stop.drive), placeRow(stop, i)]),
+    addRow(),
+    plan.stops.length > 0 && plan.ok && row('leave', { at: plan.leaveBy, node: 'go', body: el('h2', {}, t('leaveForTrain')) }),
+    plan.stops.length > 0 && ride(plan.driveBack),
+    backRow(),
+    row('train', { at: trip.depart, node: 'train', body: el('h2', {}, t('trainHome')) }));
+
+  const ready = plan.ok && plan.stops.length > 0;
+  return el('div', { class: 'day' },
+    stub(),
+    el('section', { class: 'ticket' }, stops),
+    el('div', { class: 'actions' },
+      el('button', { class: 'side', type: 'button', onclick: () => ridesSheet(app) }, icon('car'), t('book')),
+      el('button', { class: 'side', type: 'button', disabled: !ready, onclick: () => sharePlan(app, plan) }, icon('share'), t('share')),
+      el('button', { class: 'big', type: 'button', disabled: !ready,
+        onclick: () => { app.setDay(startDay(trip, app.order, app.data.plan)); app.go('now'); } }, t('start'))));
+}
