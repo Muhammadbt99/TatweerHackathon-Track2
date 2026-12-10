@@ -1,0 +1,268 @@
+{
+ "checked": "2026-12-10",
+ "advice": {
+  "en": "Book your taxi out and your taxi back before you board the train.",
+  "ar": "احجز تاكسي الذهاب والعودة قبل أن تركب القطار."
+ },
+ "rides": [
+  {
+   "id": "taxi",
+   "kind": "taxi",
+   "name": {
+    "en": "Abu Dhabi taxi",
+    "ar": "تاكسي أبوظبي"
+   },
+   "status": "confirmed",
+   "phone": "600535353",
+   "url": "https://admobility.gov.ae/en/taxi",
+   "price": {
+    "currency": "AED",
+    "flagfallDay": 5,
+    "flagfallNight": 5.5,
+    "perKm": 1.82,
+    "waitingPerMinute": 0.5,
+    "minimum": 12,
+    "bookingFeeDay": 4,
+    "bookingFeeNight": 5,
+    "dayFrom": "06:00",
+    "dayTo": "22:00"
+   },
+   "seats": 4,
+   "stations": [
+    "liwa",
+    "madinat-zayed"
+   ],
+   "note": {
+    "en": "Book your ride out AND your ride back before you board the train. Drivers at Liwa Station said they come from Madinat Zayed, about 65 km away, and that about 50 taxis are expected to serve the station. A driver quoted about Dh50 one way to Tal Moreeb. Book by phone or the Abu Dhabi Taxi app. Fares are Abu Dhabi's published taxi fares; the page does not list Al Dhafra separately.",
+    "ar": "احجز سيارة الذهاب وسيارة العودة قبل أن تركب القطار. قال السائقون في محطة ليوا إنهم يأتون من مدينة زايد على بعد نحو 65 كم، ومن المتوقع أن تخدم المحطة نحو 50 سيارة. ذكر سائق أن الأجرة إلى تل مرعب نحو 50 درهمًا للاتجاه الواحد. احجز بالهاتف أو عبر تطبيق تاكسي أبوظبي."
+   },
+   "sourceIds": [
+    "adm-taxi",
+    "adm-fares",
+    "kt-getting-around",
+    "kt-first-train"
+   ],
+   "lastChecked": "2026-12-10"
+  },
+  {
+   "id": "app-rides",
+   "kind": "app-taxi",
+   "name": {
+    "en": "Careem, Uber or Yango",
+    "ar": "كريم أو أوبر أو يانغو"
+   },
+   "status": "reported",
+   "phone": null,
+   "url": null,
+   "price": null,
+   "seats": null,
+   "stations": [
+    "liwa",
+    "madinat-zayed"
+   ],
+   "note": {
+    "en": "Reported to be available at both stations. We have not tested whether cars are really nearby, so open the app before you board.",
+    "ar": "ذُكر أنها متوفرة في المحطتين. لم نتحقق من وجود سيارات قريبة، لذا افتح التطبيق قبل ركوب القطار."
+   },
+   "sourceIds": [
+    "emirates247-guide"
+   ],
+   "lastChecked": "2026-12-10"
+  },
+  {
+   "id": "bus-652",
+   "kind": "bus",
+   "name": {
+    "en": "Bus 652: Liwa town",
+    "ar": "حافلة 652: مدينة ليوا"
+   },
+   "status": "confirmed",
+   "phone": null,
+   "url": "https://admobility.gov.ae/ckfinder/userfiles/files/BusService652.pdf",
+   "price": null,
+   "seats": null,
+   "stations": [
+    "liwa"
+   ],
+   "note": {
+    "en": "Every day, 6 buses. From Seeh Al Hadh Street (the station's street) to Mezaira'a bus station in 9 minutes. It does NOT go to Tal Moreeb or the festival, and its times do not match the trains well. A news guide says it stops 30 metres from the station; the official timetable does not name the station, so check the Darbi app.",
+    "ar": "ست حافلات يوميًا من شارع سيح الحاذ (شارع المحطة) إلى محطة حافلات مزيرعة في 9 دقائق. لا تصل إلى تل مرعب أو المهرجان، ومواعيدها لا تناسب القطارات كثيرًا. تأكد من الموقف في تطبيق دربي."
+   },
+   "sourceIds": [
+    "adm-bus652",
+    "emirates247-guide"
+   ],
+   "lastChecked": "2026-12-10",
+   "toTown": [
+    "08:13",
+    "10:58",
+    "13:36",
+    "15:31",
+    "18:13",
+    "20:31"
+   ],
+   "toStation": [
+    "07:34",
+    "10:09",
+    "13:14",
+    "15:05",
+    "17:27",
+    "20:09"
+   ]
+  },
+  {
+   "id": "bus-664",
+   "kind": "bus",
+   "name": {
+    "en": "Bus 664: Madinat Zayed town",
+    "ar": "حافلة 664: مدينة زايد"
+   },
+   "status": "confirmed",
+   "phone": null,
+   "url": "https://admobility.gov.ae/ckfinder/userfiles/files/BusService664.pdf",
+   "price": null,
+   "seats": null,
+   "stations": [
+    "madinat-zayed"
+   ],
+   "note": {
+    "en": "Every day, about every 75 to 105 minutes. A news guide says it stops 30 metres from Madinat Zayed Station; the official timetable does not name the station. It reaches the town bus station about 14 to 16 minutes after the Al Dhafra Road stops. Last bus about 20:43.",
+    "ar": "يوميًا كل 75 إلى 105 دقائق تقريبًا. ذُكر أنها تقف على بعد 30 مترًا من محطة مدينة زايد، لكن الجدول الرسمي لا يذكر المحطة. آخر حافلة نحو 20:43."
+   },
+   "sourceIds": [
+    "adm-bus664",
+    "emirates247-guide"
+   ],
+   "lastChecked": "2026-12-10",
+   "alDhafraRoadTimes": [
+    "06:48",
+    "08:18",
+    "09:48",
+    "11:33",
+    "13:02",
+    "14:33",
+    "16:03",
+    "17:43",
+    "19:13",
+    "20:43"
+   ]
+  },
+  {
+   "id": "festival-shuttle",
+   "kind": "shuttle",
+   "name": {
+    "en": "Festival buses from Liwa Station",
+    "ar": "حافلات المهرجان من محطة ليوا"
+   },
+   "status": "planned",
+   "phone": null,
+   "url": "https://liwavillage.ae/en/visit-us/",
+   "price": null,
+   "seats": null,
+   "stations": [
+    "liwa"
+   ],
+   "note": {
+    "en": "PLANNED, not confirmed. On 10 Dec the festival website still said train-visitor transport details \"are being confirmed\". Do not rely on it. Look at the festival website on the day: a working bus would be cheaper than a taxi.",
+    "ar": "مخطط لها وغير مؤكدة. حتى 10 ديسمبر ذكر موقع المهرجان أن تفاصيل النقل لزوار القطار ما زالت قيد التأكيد. لا تعتمد عليها، وراجع الموقع يوم الزيارة."
+   },
+   "sourceIds": [
+    "national-dhafra",
+    "liwavillage-visit"
+   ],
+   "lastChecked": "2026-12-10"
+  },
+  {
+   "id": "liwa-hotel-car",
+   "kind": "hotel-car",
+   "name": {
+    "en": "Liwa Hotel cars",
+    "ar": "سيارات فندق ليوا"
+   },
+   "status": "reported",
+   "phone": "+97128948000",
+   "url": "https://www.liwahotel.ae/contact.php",
+   "price": null,
+   "seats": null,
+   "stations": [
+    "liwa"
+   ],
+   "note": {
+    "en": "For hotel guests, on request: two vehicles. Not for general day visitors unless the hotel agrees.",
+    "ar": "لنزلاء الفندق عند الطلب: سيارتان. ليست لعامة الزوار إلا بموافقة الفندق."
+   },
+   "sourceIds": [
+    "national-welcome",
+    "liwahotel"
+   ],
+   "lastChecked": "2026-12-10"
+  },
+  {
+   "id": "car-rental",
+   "kind": "rental",
+   "name": {
+    "en": "Car rental at Liwa (Thrifty app)",
+    "ar": "تأجير سيارة في ليوا (تطبيق ثريفتي)"
+   },
+   "status": "confirmed",
+   "phone": null,
+   "url": null,
+   "price": {
+    "currency": "AED",
+    "perDayFrom": 80,
+    "perDayTo": 350,
+    "includedKm": 60
+   },
+   "seats": 5,
+   "stations": [
+    "liwa"
+   ],
+   "note": {
+    "en": "From Dh80 to Dh350 a day, booked in the Thrifty app before you travel. Only 60 km is included in total, so a trip to Tal Moreeb and back uses nearly all of it. You need a driving licence.",
+    "ar": "من 80 إلى 350 درهمًا في اليوم، والحجز عبر تطبيق ثريفتي قبل السفر. يشمل 60 كم فقط، ورحلة تل مرعب ذهابًا وإيابًا تستهلك معظمها. تحتاج رخصة قيادة."
+   },
+   "sourceIds": [
+    "kt-getting-around",
+    "national-dhafra"
+   ],
+   "lastChecked": "2026-12-10"
+  },
+  {
+   "id": "bus-x60",
+   "kind": "bus",
+   "name": {
+    "en": "Bus X60 to Abu Dhabi (if you miss the train)",
+    "ar": "حافلة X60 إلى أبوظبي (إذا فاتك القطار)"
+   },
+   "status": "confirmed",
+   "phone": "80022739",
+   "url": "https://admobility.gov.ae/ckfinder/userfiles/files/BusServiceX60.pdf",
+   "price": {
+    "currency": "AED",
+    "flat": 35
+   },
+   "seats": null,
+   "stations": [
+    "liwa",
+    "madinat-zayed"
+   ],
+   "note": {
+    "en": "Backup only. From Mezaira'a bus station in Liwa town (not the train station), every day. The last bus leaves at 20:30 and reaches Abu Dhabi Bus Station at 23:45. Madinat Zayed bus station 45 minutes later.",
+    "ar": "للطوارئ فقط. من محطة حافلات مزيرعة في مدينة ليوا (وليس محطة القطار) يوميًا. آخر حافلة 20:30 وتصل محطة حافلات أبوظبي 23:45."
+   },
+   "sourceIds": [
+    "adm-x60",
+    "adm-intercity"
+   ],
+   "lastChecked": "2026-12-10",
+   "fromLiwaTown": [
+    "06:30",
+    "08:30",
+    "12:30",
+    "14:30",
+    "16:30",
+    "20:30"
+   ]
+  }
+ ]
+}
