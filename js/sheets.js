@@ -5,6 +5,7 @@ import { RULES } from './rules.js';
 import { tryPlace, comfyPlan } from './planner.js';
 import { taxiEstimate } from './rides.js';
 import { span } from './screen-day.js';
+import { loadSources } from './data.js';
 import { callLink, visitMessage, whatsappLink } from './messages.js';
 
 // Places you could add, or swap in at position `replace`. The ones that fit come first.
@@ -73,12 +74,16 @@ export function ridesSheet(app) {
 }
 
 // Where our facts come from, and when we checked them.
-export function factsSheet(app) {
+export async function factsSheet(app) {
   const { checked, drives } = app.data;
+  const list = el('ul', { class: 'sources' });
   const row = (word, date, extra) => el('li', {}, el('strong', {}, t(word)), ' ', t('checkedOn', { date: dateText(date) }), extra && el('small', {}, extra));
   app.sheet(t('factsTitle'),
     el('ul', { class: 'facts' },
       row('factTrains', checked.trains), row('factPlaces', checked.places),
       row('factRides', checked.rides), row('factDrives', checked.drives, drives.method)),
-    el('p', {}, t('ourChoices', { pct: Math.round((drives.safetyFactor - 1) * 100), n: RULES.backBefore })));
+    el('p', {}, t('ourChoices', { pct: Math.round((drives.safetyFactor - 1) * 100), n: RULES.backBefore })),
+    list);
+  const sources = await loadSources().catch(() => []);
+  list.append(...sources.map(s => el('li', { lang: 'en', dir: 'ltr' }, el('a', { href: s.url, target: '_blank', rel: 'noopener' }, s.name))));
 }

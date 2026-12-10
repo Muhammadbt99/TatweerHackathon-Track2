@@ -9,6 +9,13 @@ export async function loadData() {
   return shape(...await Promise.all(['stations', 'places', 'rides', 'drive-times'].map(read)));
 }
 
+// The web pages our facts came from: every link in docs/sources.md.
+export async function loadSources() {
+  const text = await (await fetch('docs/sources.md')).text();
+  const links = [...text.matchAll(/\[([^\]]+)\]\((https:[^)\s]+)\)/g)].map(([, name, url]) => ({ name, url }));
+  return links.filter((x, i) => links.findIndex(y => y.url === x.url) === i);
+}
+
 // Kept apart from the loading so the tests can use it too.
 export function shape(stations, places, rides, drives) {
   const knownDrives = new Set(Object.keys(drives.minutes).flatMap(k => k.split('|')));

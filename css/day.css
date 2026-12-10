@@ -91,6 +91,9 @@
 summary { min-height: 48px; display: flex; align-items: center; cursor: pointer; color: var(--earth); text-decoration: underline; text-underline-offset: 4px; width: fit-content; }
 .facts { display: grid; gap: 12px; padding-bottom: 16px; }
 .facts small { display: block; font-size: 16px; color: var(--earth); }
+.sources { padding-top: 12px; }
+.sources li { padding: 4px 0; }
+.sources a { display: inline-block; min-height: 48px; padding-block: 10px; font-size: 16px; }
 pre { white-space: pre-wrap; font: inherit; }
 
 @media (min-width: 900px) {
