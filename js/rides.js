@@ -1,8 +1,9 @@
 // What might the taxis cost? Pure functions, and always only an estimate.
+import { RULES } from './rules.js';
 import { DAY, toMinutes } from './time.js';
 
 export const taxiOf = (rides, station) =>
-  rides.find(r => r.kind === 'taxi' && r.price?.perKm && r.seats && r.stations.includes(station)) ?? null;
+  rides.find(r => r.kind === 'taxi' && r.price?.perKm && r.stations.includes(station)) ?? null;
 
 export const carsFor = (people, seats) => Math.max(1, Math.ceil(people / seats));
 
@@ -16,7 +17,11 @@ function fare(price, km, at) {
   return Math.max(price.minimum ?? 0, start + km * price.perKm) + booking;
 }
 
-// One booked taxi for every drive, times the number of cars. Rounded up to the next 5.
+// A price range. The top is the official fare with the booking fee. The bottom is a quarter less,
+// because drivers quoted about Dh50 for a trip where the official fare comes to Dh68.
+const range = total => ({ low: Math.max(5, Math.floor(total * 0.75 / 5) * 5), high: Math.ceil(total / 5) * 5 });
+
+// One booked taxi for every drive, times the number of cars.
 // null if we are missing any distance or price: we would rather say nothing than guess.
 export function taxiEstimate(trip, plan, rides, km) {
   const taxi = taxiOf(rides, trip.station);
@@ -29,6 +34,12 @@ export function taxiEstimate(trip, plan, rides, km) {
     if (d === null) return null;
     total += fare(taxi.price, d, times[i]);
   }
-  const cars = carsFor(trip.people, taxi.seats);
-  return { cars, cost: Math.ceil(total * cars / 5) * 5 };
+  const cars = carsFor(trip.people, taxi.seats ?? RULES.taxiSeats);
+  return { cars, ...range(total * cars) };
+}
+
+// The same for one drive, with one car.
+export function driveEstimate(trip, rides, km, a, b, at) {
+  const taxi = taxiOf(rides, trip.station), d = kmBetween(km, a, b);
+  return taxi && d ? range(fare(taxi.price, d, at)) : null;
 }
