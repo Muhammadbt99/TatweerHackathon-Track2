@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset=".05" stop-color="#2c2f68"/><stop offset=".55" stop-color="#c65f45"/><stop offset=".8" stop-color="#f9b552"/></linearGradient>
+    <clipPath id="w"><rect x="76" y="96" width="360" height="320" rx="112"/></clipPath>
+  </defs>
+  <rect width="512" height="512" fill="#13214a"/>
+  <rect x="58" y="78" width="396" height="356" rx="130" fill="#e5b04c"/>
+  <rect x="66" y="86" width="380" height="340" rx="122" fill="#0a1230"/>
+  <g clip-path="url(#w)">
+    <rect x="76" y="96" width="360" height="320" fill="url(#sky)"/>
+    <circle cx="300" cy="246" r="92" fill="#ffe08c" opacity=".2"/>
+    <circle cx="300" cy="246" r="62" fill="#ffe08c"/>
+    <path d="M60 420C150 400 190 290 232 262c20 40 60 110 220 158Z" fill="#dc8950"/>
+    <path d="M232 262c20 40 60 110 220 158H210c-10-60 52-70 30-118Z" fill="#8a3f34"/>
+    <path d="M40 420C140 412 250 330 330 322c30 40 60 80 140 98Z" fill="#5c282a"/>
+    <path d="M128 416c2-50 6-92 18-128l14 2c-10 38-13 80-12 126Z" fill="#1d1a33"/>
+    <g fill="#1d1a33" transform="translate(153 286)"><path id="l" d="M0 0C22-30 58-28 80 14 56-8 28-8 0 4Z"/><use href="#l" transform="scale(-1 1)"/><use href="#l" transform="rotate(-42)"/><use href="#l" transform="scale(-1 1) rotate(-42)"/><use href="#l" transform="rotate(36) scale(.85)"/><use href="#l" transform="scale(-1 1) rotate(36) scale(.85)"/></g>
+    <path d="M190 80 130 440M228 80 168 440" stroke="#fff" stroke-width="26" opacity=".1"/>
+  </g>
+</svg>
