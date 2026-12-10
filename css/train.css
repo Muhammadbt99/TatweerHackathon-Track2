@@ -37,6 +37,7 @@
 .stick .big { width: auto; flex: 1; font-size: 24px; padding-inline: 10px; }
 .small { font-size: 16px; color: var(--earth); text-align: center; display: grid; gap: 2px; justify-items: center; }
 
+@media (max-width: 380px) { .where select.poster { font-size: 22px; } } /* so "Madinat Zayed" fits */
 @media (min-width: 900px) {
   .tray { margin-top: 10px; min-height: calc(100% - 10px); box-shadow: inset 0 3px 0 #fffaf0; }
   .finjan { display: none; }
