@@ -9,9 +9,9 @@
 
 .label { display: block; font-size: 16px; font-weight: 600; color: var(--earth); }
 
-.where { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); gap: 20px; align-items: end; }
+.where { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 16px; align-items: end; }
 .where select { min-width: 0; width: 100%; min-height: 52px; padding: 0; border: 0; border-bottom: 3px dotted #cdb078; border-radius: 0; background: none; font-weight: 600; text-overflow: ellipsis; cursor: pointer; }
-.where select.poster { font: 400 30px/1 var(--poster); padding-top: 6px; }
+.where select.poster { font: 400 26px/1 var(--poster); padding-top: 6px; }
 
 .times { display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: repeat(4, auto); gap: 0 10px; position: relative; }
 .times::before { content: ''; position: absolute; inset-block: 4px; inset-inline-start: calc(50% - 1px); border-inline-start: 3px dotted #cdb078; }
