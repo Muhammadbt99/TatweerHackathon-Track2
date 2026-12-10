@@ -24,6 +24,6 @@ test('words follow the chosen language, and names fall back to English', () => {
   assert.equal(pick({ en: 'Liwa' }), 'Liwa');
   assert.match(dateText('2026-12-12'), /12/);
   setLanguage('en');
-  assert.equal(t('drive', { n: 9 }), '9 min drive');
+  assert.equal(t('drive', { n: 9 }), 'About 9 min drive');
   assert.equal(pick('Plain'), 'Plain');
 });

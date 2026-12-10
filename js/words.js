@@ -12,12 +12,13 @@ export const WORDS = {
     hero: 'A few hours in {station}?',
     youHave: 'You have',
     hm: '{h} h {m} min', hOnly: '{h} h', mOnly: '{m} min',
-    station: 'My station', coming: 'Coming soon: {list}',
+    station: 'My station', coming: 'coming soon',
     day: 'Day', today: 'Today', tomorrow: 'Tomorrow',
-    people: 'People', fewer: 'One fewer', more: 'One more',
+    people: 'people', fewer: 'One fewer', more: 'One more',
     arrives: 'My train arrives', leaves: 'My train home leaves',
     nextDay: 'next day',
     timesChecked: 'Train times checked {date}',
+    noTimes: 'We have no timetable for this day. Check your ticket.', moreTrains: 'More trains stop here. Type the times on your ticket.',
     planIt: 'Plan my day',
     badTime: 'Type it like 13:50',
     needBoth: 'Type both times first',
@@ -27,14 +28,14 @@ export const WORDS = {
     // My day
     leaveBy: 'Leave by', forTrain: 'for the {time} train',
     spare: '{time} to spare', noSpare: 'No time to spare',
-    taxis: 'Taxi about AED {cost}', taxisMany: '{cars} taxis about AED {cost}', estimate: 'our estimate',
-    trainArrives: 'You arrive', drive: '{n} min drive',
+    taxis: 'Taxis about Dh {cost}', taxisMany: '{cars} taxis, about Dh {cost}', estimate: 'our estimate', taxiThere: 'Taxi there: about Dh {cost}',
+    trainArrives: 'You arrive', drive: 'About {n} min drive',
     until: 'until {time}', checkOpen: 'Check it’s open', ownerAgreed: 'Owner agreed',
     backAt: 'Back at the station', before: '{n} min before your train', sooner: '10 min sooner', later10: '10 min later',
     trainHome: 'Your train home',
     edit: 'Change {place}', earlier: 'Earlier', later: 'Later', swap: 'Swap', remove: 'Remove',
-    add: 'Add a place', addTitle: 'Add a place', swapTitle: 'Instead of {place}',
-    fits: 'Fits', tooShort: 'Needs {n} more min', closedThen: 'Closed then', farAway: 'We don’t know the drive', full: 'Four places is plenty',
+    stillTime: 'You still have {time}', add: 'Add a place', addTitle: 'Add a place', swapTitle: 'Instead of {place}',
+    fits: 'Fits', tooShort: 'Needs {n} more min', closedThen: 'Closed then', farAway: 'We don’t know the drive', full: 'That’s plenty for one day',
     tell: 'Tell them you’re coming', call: 'Call them',
     tellIntro: 'This is the message. You press send.', openWhatsApp: 'Open WhatsApp', callInstead: 'Call {phone}',
     book: 'Book my ride', share: 'Share my plan', start: 'Start my day', close: 'Close',
@@ -82,12 +83,13 @@ export const WORDS = {
     hero: 'عندك ساعات في {station}؟',
     youHave: 'لديك',
     hm: '{h} س {m} د', hOnly: '{h} س', mOnly: '{m} د',
-    station: 'محطتي', coming: 'قريبًا: {list}',
+    station: 'محطتي', coming: 'قريبًا',
     day: 'اليوم', today: 'اليوم', tomorrow: 'غدًا',
-    people: 'عدد الأشخاص', fewer: 'أقل بواحد', more: 'أكثر بواحد',
+    people: 'أشخاص', fewer: 'أقل بواحد', more: 'أكثر بواحد',
     arrives: 'يصل قطاري', leaves: 'يغادر قطار العودة',
     nextDay: 'اليوم التالي',
     timesChecked: 'مواعيد القطار، راجعناها في {date}',
+    noTimes: 'ليس لدينا جدول لهذا اليوم. راجع تذكرتك.', moreTrains: 'تتوقف هنا قطارات أخرى. اكتب الوقت من تذكرتك.',
     planIt: 'خطّط يومي',
     badTime: 'اكتبه هكذا 13:50',
     needBoth: 'اكتب الوقتين أولًا',
@@ -96,14 +98,14 @@ export const WORDS = {
 
     leaveBy: 'غادر قبل', forTrain: 'لتلحق بقطار {time}',
     spare: 'وقت إضافي {time}', noSpare: 'لا وقت إضافي',
-    taxis: 'التاكسي نحو {cost} درهم', taxisMany: '{cars} سيارات نحو {cost} درهم', estimate: 'تقديرنا',
-    trainArrives: 'تصل', drive: '{n} دقيقة بالسيارة',
+    taxis: 'التاكسي نحو {cost} درهم', taxisMany: '{cars} سيارات، نحو {cost} درهم', estimate: 'تقديرنا', taxiThere: 'التاكسي إلى هناك: نحو {cost} درهم',
+    trainArrives: 'تصل', drive: 'نحو {n} دقيقة بالسيارة',
     until: 'حتى {time}', checkOpen: 'تأكد أنه مفتوح', ownerAgreed: 'وافق المالك',
     backAt: 'العودة إلى المحطة', before: 'قبل قطارك بـ {n} دقيقة', sooner: 'أبكر 10 دقائق', later10: 'أحدث 10 دقائق',
     trainHome: 'قطار العودة',
     edit: 'تغيير {place}', earlier: 'قبل', later: 'بعد', swap: 'بدّل', remove: 'احذف',
-    add: 'أضف مكانًا', addTitle: 'أضف مكانًا', swapTitle: 'بدلًا من {place}',
-    fits: 'يناسب وقتك', tooShort: 'ينقصك {n} دقيقة', closedThen: 'مغلق حينها', farAway: 'لا نعرف مدة الطريق', full: 'أربعة أماكن تكفي',
+    stillTime: 'ما زال لديك {time}', add: 'أضف مكانًا', addTitle: 'أضف مكانًا', swapTitle: 'بدلًا من {place}',
+    fits: 'يناسب وقتك', tooShort: 'ينقصك {n} دقيقة', closedThen: 'مغلق حينها', farAway: 'لا نعرف مدة الطريق', full: 'هذا يكفي ليوم واحد',
     tell: 'أخبرهم أنك قادم', call: 'اتصل بهم',
     tellIntro: 'هذه هي الرسالة، وأنت من يرسلها.', openWhatsApp: 'افتح واتساب', callInstead: 'اتصل {phone}',
     book: 'احجز سيارة', share: 'شارك خطتي', start: 'ابدأ يومي', close: 'إغلاق',
@@ -157,6 +159,12 @@ export function t(key, vars = {}, code = lang) {
 // Our data files hold names as { en, ar } or plain text.
 export const pick = (value, code = lang) =>
   (value && typeof value === 'object' ? value[code] ?? value.en : value) ?? '';
+
+// 205 → "3 h 25 min"
+export function lengthText(minutes) {
+  const whole = Math.max(0, Math.floor(minutes)), h = Math.floor(whole / 60), m = whole % 60;
+  return h && m ? t('hm', { h, m }) : h ? t('hOnly', { h }) : t('mOnly', { m });
+}
 
 export function dateText(date, code = lang) {
   const [y, m, d] = date.split('-').map(Number);
