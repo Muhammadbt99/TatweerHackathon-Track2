@@ -108,7 +108,7 @@
    "lastChecked": "2026-12-10",
    "sourceIds": [
     "liwavillage-visit",
-    "mediaoffice-festival"
+    "visitad-festival"
    ]
   },
   {
@@ -276,8 +276,8 @@
    "lon": 53.775025,
    "minutes": 45,
    "what": {
-    "en": "Heritage-style cafe with a garden feel, coffee, cakes and dates.",
-    "ar": "مقهى بطابع تراثي، قهوة وحلويات وتمور."
+    "en": "Heritage-style cafe with indoor and outdoor seats, coffee and dates.",
+    "ar": "مقهى بطابع تراثي، جلسات داخلية وخارجية وقهوة وتمور."
    },
    "hours": {
     "sun": [
@@ -413,81 +413,6 @@
    ]
   },
   {
-   "id": "concept-cafe",
-   "name": {
-    "en": "Concept Cafe, Liwa",
-    "ar": "كونسبت كافيه، ليوا"
-   },
-   "kind": "cafe",
-   "town": "Mezaira'a, Liwa",
-   "townAr": "مزيرعة، ليوا",
-   "nearestStation": "liwa",
-   "lat": 23.144192,
-   "lon": 53.796321,
-   "minutes": 30,
-   "what": {
-    "en": "Small coffee shop, open early. Handy before the morning train.",
-    "ar": "مقهى صغير يفتح مبكرًا، مناسب قبل قطار الصباح."
-   },
-   "hours": {
-    "sun": [
-     [
-      "06:30",
-      "23:00"
-     ]
-    ],
-    "mon": [
-     [
-      "06:30",
-      "23:00"
-     ]
-    ],
-    "tue": [
-     [
-      "06:30",
-      "23:00"
-     ]
-    ],
-    "wed": [
-     [
-      "06:30",
-      "23:00"
-     ]
-    ],
-    "thu": [
-     [
-      "06:30",
-      "23:00"
-     ]
-    ],
-    "fri": [
-     [
-      "06:30",
-      "23:00"
-     ]
-    ],
-    "sat": [
-     [
-      "06:30",
-      "23:00"
-     ]
-    ]
-   },
-   "hoursNote": {
-    "en": "Hours from a business listing; check before you go.",
-    "ar": "المواعيد من دليل الأعمال؛ تأكد قبل الذهاب."
-   },
-   "phone": null,
-   "whatsapp": null,
-   "localOwned": null,
-   "ownerAgreed": false,
-   "status": "open",
-   "lastChecked": "2026-12-10",
-   "sourceIds": [
-    "exa-concept"
-   ]
-  },
-  {
    "id": "mezairaa-fort",
    "name": {
     "en": "Mezaira'a Fort",
@@ -506,8 +431,8 @@
    },
    "hours": null,
    "hoursNote": {
-    "en": "The inside may be locked. No published hours we trust; go in daylight.",
-    "ar": "قد تكون مغلقة من الداخل. لا مواعيد مؤكدة؛ اذهب نهارًا."
+    "en": "Inside may be locked. It may host cafes and pop-up shops during the festival; days not published.",
+    "ar": "قد تكون مغلقة من الداخل. قد تستضيف مقاهي ومتاجر خلال المهرجان؛ الأيام غير منشورة."
    },
    "phone": null,
    "whatsapp": null,
@@ -517,8 +442,10 @@
    "lastChecked": "2026-12-10",
    "sourceIds": [
     "exa-mezairaa-fort",
+    "2gis-mezairaa-fort",
     "aletihad-forts",
-    "liwafestival-forts"
+    "liwafestival-forts",
+    "visitad-festival"
    ]
   },
   {

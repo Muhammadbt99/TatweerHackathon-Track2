@@ -126,8 +126,8 @@
     "madinat-zayed"
    ],
    "note": {
-    "en": "Every day, about every 75 to 105 minutes. A news guide says it stops 30 metres from Madinat Zayed Station; the official timetable does not name the station. It reaches the town bus station about 14 to 16 minutes after the Al Dhafra Road stops. Last bus about 20:43.",
-    "ar": "يوميًا كل 75 إلى 105 دقائق تقريبًا. ذُكر أنها تقف على بعد 30 مترًا من محطة مدينة زايد، لكن الجدول الرسمي لا يذكر المحطة. آخر حافلة نحو 20:43."
+    "en": "Every day, about every 90 to 105 minutes. A news guide says it stops 30 metres from Madinat Zayed Station; the official timetable does not name the station. It reaches the town bus station about 14 to 16 minutes after the Al Dhafra Road stops. Last bus about 20:43.",
+    "ar": "يوميًا كل 90 إلى 105 دقائق تقريبًا. ذُكر أنها تقف على بعد 30 مترًا من محطة مدينة زايد، لكن الجدول الرسمي لا يذكر المحطة. آخر حافلة نحو 20:43."
    },
    "sourceIds": [
     "adm-bus664",
@@ -213,7 +213,7 @@
     "perDayTo": 350,
     "includedKm": 60
    },
-   "seats": 5,
+   "seats": null,
    "stations": [
     "liwa"
    ],
