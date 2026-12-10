@@ -28,14 +28,14 @@ export const WORDS = {
     // My day
     leaveBy: 'Leave by', forTrain: 'for the {time} train',
     spare: '{time} to spare', noSpare: 'No time to spare',
-    taxis: 'Taxis about Dh {cost}', taxisMany: '{cars} taxis, about Dh {cost}', estimate: 'our estimate', taxiThere: 'Taxi there: about Dh {cost}',
+    taxis: 'Taxis about Dh {cost}', taxisMany: '{cars} taxis, about Dh {cost}', estimate: 'our estimate', taxiThere: 'Taxi there: about Dh {cost}',
     trainArrives: 'You arrive', drive: 'About {n} min drive',
     until: 'until {time}', checkOpen: 'Check it’s open', ownerAgreed: 'Owner agreed',
     backAt: 'Back at the station', before: '{n} min before your train', sooner: '10 min sooner', later10: '10 min later',
     trainHome: 'Your train home',
     edit: 'Change {place}', earlier: 'Earlier', later: 'Later', swap: 'Swap', remove: 'Remove',
     stillTime: 'You still have {time}', add: 'Add a place', addTitle: 'Add a place', swapTitle: 'Instead of {place}',
-    fits: 'Fits', tooShort: 'Needs {n} more min', closedThen: 'Closed then', farAway: 'We don’t know the drive', full: 'That’s plenty for one day',
+    tooShort: 'Needs {n} more min', closedThen: 'Closed then', farAway: 'We don’t know the drive', full: 'That’s plenty for one day',
     tell: 'Tell them you’re coming', call: 'Call them',
     tellIntro: 'This is the message. You press send.', openWhatsApp: 'Open WhatsApp', callInstead: 'Call {phone}',
     book: 'Book my ride', share: 'Share my plan', start: 'Start my day', close: 'Close',
@@ -43,7 +43,7 @@ export const WORDS = {
     tooLong: 'Not enough time.', dropIt: 'Take out {place}',
     closedInPlan: '{place} is closed then.', unknownInPlan: 'We don’t know the drive to {place}.',
     nothing: 'Not enough time to go far.', nothingMore: 'Stay near the station.', changeTrain: 'Change my train',
-    planned: 'Planned, not confirmed', reported: 'Not checked by us', openSite: 'Open website', toTown: 'To town', toStation: 'To the station',
+    planned: 'Planned, not confirmed', reported: 'Not checked by us', openSite: 'Open website', goodToKnow: 'Good to know', perDay: 'Dh {low}–{high} a day',
 
     // Now
     phase: {
@@ -105,7 +105,7 @@ export const WORDS = {
     trainHome: 'قطار العودة',
     edit: 'تغيير {place}', earlier: 'قبل', later: 'بعد', swap: 'بدّل', remove: 'احذف',
     stillTime: 'ما زال لديك {time}', add: 'أضف مكانًا', addTitle: 'أضف مكانًا', swapTitle: 'بدلًا من {place}',
-    fits: 'يناسب وقتك', tooShort: 'ينقصك {n} دقيقة', closedThen: 'مغلق حينها', farAway: 'لا نعرف مدة الطريق', full: 'هذا يكفي ليوم واحد',
+    tooShort: 'ينقصك {n} دقيقة', closedThen: 'مغلق حينها', farAway: 'لا نعرف مدة الطريق', full: 'هذا يكفي ليوم واحد',
     tell: 'أخبرهم أنك قادم', call: 'اتصل بهم',
     tellIntro: 'هذه هي الرسالة، وأنت من يرسلها.', openWhatsApp: 'افتح واتساب', callInstead: 'اتصل {phone}',
     book: 'احجز سيارة', share: 'شارك خطتي', start: 'ابدأ يومي', close: 'إغلاق',
@@ -113,7 +113,7 @@ export const WORDS = {
     tooLong: 'الوقت لا يكفي.', dropIt: 'احذف {place}',
     closedInPlan: '{place}: مغلق حينها.', unknownInPlan: 'لا نعرف مدة الطريق إلى {place}.',
     nothing: 'الوقت لا يكفي للذهاب بعيدًا.', nothingMore: 'ابقَ قرب المحطة.', changeTrain: 'غيّر قطاري',
-    planned: 'مخطط له وغير مؤكد', reported: 'لم نتحقق منه', openSite: 'افتح الموقع', toTown: 'إلى المدينة', toStation: 'إلى المحطة',
+    planned: 'مخطط له وغير مؤكد', reported: 'لم نتحقق منه', openSite: 'افتح الموقع', goodToKnow: 'معلومات مفيدة', perDay: '{low}–{high} درهمًا في اليوم',
 
     phase: {
       before: 'اقتربت', plenty: 'استمتع', ready: 'استعد', leave: 'غادر الآن',

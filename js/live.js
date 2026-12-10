@@ -7,6 +7,7 @@
 // `left` is how many times they have told us "we've left" (0 = not yet left the station).
 
 import { RULES } from './rules.js';
+import { DAY, addDays, toMinutes } from './time.js';
 import { bestSubset, comfyPlan, driveMinutes, mustBeBack, runsOn } from './planner.js';
 
 const toPlace = p => ({ id: p.id, arrive: p.arrive, begin: p.begin, leave: p.leave });
@@ -104,9 +105,8 @@ export function runLate(day, now, data, extra = RULES.late) {
 // The next train home we know about after `now`, if our timetable covers that date.
 export function nextTrain(trains, station, date, now) {
   return trains
-    .filter(t => t.fromStation === station && runsOn(t, date))
-    .map(t => ({ ...t, at: Number(t.departs.slice(0, 2)) * 60 + Number(t.departs.slice(3)) }))
-    .flatMap(t => [t, { ...t, at: t.at + 1440 }])
-    .filter(t => t.at > now)
+    .filter(t => t.fromStation === station)
+    .flatMap(t => [0, 1].map(d => ({ ...t, at: toMinutes(t.departs) + d * DAY, date: addDays(date, d) })))
+    .filter(t => t.at > now && runsOn(t, t.date))
     .sort((a, b) => a.at - b.at)[0] ?? null;
 }
