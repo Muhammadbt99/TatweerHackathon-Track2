@@ -1,0 +1,106 @@
+# Where our facts come from
+
+Everything here was looked up on **10 December 2026** on public web pages. We contacted nobody. The Arabic in the data files is a draft and needs a fluent reader.
+
+## Read this first
+
+- **The "only 3.5 hours in Liwa" fact is out of date.** It was true from 30 November to 9 December, when there was one train each way. From 10 December to 3 January there are four each way, so a visitor from Abu Dhabi can have 10 to 12 hours.
+- **After 3 January 2027 we do not know.** No later timetable has been published.
+- **A same-day train trip from Dubai does not work.** The first Dubai train reaches Abu Dhabi at 08:50, after the 08:00 Liwa train has left. The first Liwa evening train gets back to Abu Dhabi at 20:40, after the last Dubai train (18:35).
+- **No bus or shuttle from Liwa Station to the festival is confirmed.** The festival's own page still said on 10 December that details "are being confirmed".
+
+## Time in Liwa for a day visitor from Abu Dhabi
+
+Every day, 10 December to 3 January. This is train time to train time. Take off 20 minutes for being at the station early.
+
+| Arrive in Liwa | Leave 19:20 | Leave 21:20 | Leave 00:55 (next day) |
+| --- | --- | --- | --- |
+| 09:20 | 10 h | 12 h | 15 h 35 |
+| 15:30 | 3 h 50 | 5 h 50 | 9 h 25 |
+| 16:45 | 2 h 35 | 4 h 35 | 8 h 10 |
+| 18:40 | 40 min | 2 h 40 | 6 h 15 |
+
+The booking page was only checked by others for 10, 11 and 12 December. We found no different weekend times, but we have not seen every date.
+
+## The problem itself
+
+| Id | Source | Date | What it supports |
+| --- | --- | --- | --- |
+| `kt-getting-around` | [Khaleej Times: how to get around after you arrive](https://www.khaleejtimes.com/uae/etihad-rail-liwa-station-travel-options-car-rental-taxis) | 4 Dec 2026 | Taxis and rental cars are the main options. Drivers came from Madinat Zayed, about 65 km away. About 50 taxis expected. About Dh50 to Tal Moreeb. Thrifty from Dh80 with 60 km included. Coffee Dh20 to 35. |
+| `kt-first-train` | [Khaleej Times: first train to Liwa](https://www.khaleejtimes.com/uae/transport/first-etihad-rail-passenger-train-journey-abu-dhabi-to-liwa) | 30 Nov 2026 | Taxis waiting, about 65 km from home, 50 expected every day. |
+| `national-dhafra` | [The National: rail service extends to Al Dhafra](https://www.thenationalnews.com/news/uae/2026/11/30/etihad-rail-al-dhafra-liwa/) | 30 Nov 2026 | Festival buses and a public bus are **planned**, details not confirmed. Car rental stand and food trucks at the station. More stations in January. |
+| `national-welcome` | [The National: welcome to Al Dhafra](https://www.thenationalnews.com/news/uae/2026/11/27/etihad-rail-stations-al-dhafra-liwa-madinat-zayed-abu-dhabi/) | 29 Nov 2026 | Liwa Hotel arranged two vehicles for guests, on request, because taxis are limited. |
+| `whatson-launch` | [What's On: two more stations open](https://whatson.ae/2026/11/etihad-rails-madinat-zayed-and-liwa-passenger-train-stations-to-open-on-november-30/) | 30 Nov 2026 | Launch timetable: arrive 15:45, return 19:20. That is 3 h 35 in Liwa. |
+| `aletihad-business` | [Aletihad: tourists and businesses set to throng Liwa festival](https://en.aletihad.ae/news/uae/4710740/with-more-etihad-rail-services--tourists-and-businesses-set) | 7 Dec 2026 | Emirati business owners want train visitors. One says good links from station to festival are "essential". Good evidence for our idea. Not used in the app data. |
+
+## Trains
+
+| Id | Source | Date | What it supports |
+| --- | --- | --- | --- |
+| `er-live` | [Etihad Rail Live Schedule](https://www.etihadrail.ae/live-schedule) (official) | 10 Dec 2026 | Abu Dhabi to Liwa 14:10, 15:25, 17:20. Liwa to Abu Dhabi 19:20, 21:20. Read in the afternoon, so trains that had already run were not shown. |
+| `er-charter` | [Etihad Rail Passenger Charter](https://www.etihadrail.ae/terms-and-conditions?tab=passenger-charter&lang=en) (official) | read 10 Dec 2026 | Arrive 20 minutes early. Gates close 2 minutes before. Help line 800 7245. |
+| `er-inauguration` | [Etihad Rail: stations inaugurated](https://corporate.etihadrail.ae/en/newsroom/press/hamdan-bin-zayed-in-the-presence-of-theyab-bin-mohamed-bin-zayed-inaugurates-liwa-and-madinat-zayed-stations-in-al-dhafra-region) (official) | 27 Nov 2026 | Opening date. Four trains each way to 3 January. Other stations early January. |
+| `kt-8trains` | [Khaleej Times: eight daily trips](https://www.khaleejtimes.com/uae/transport/etihad-rail-8-daily-train-trips-liwa-festival-abu-dhabi) | 6 Dec 2026 | All eight train times, including 08:00, 09:40 and 00:55. |
+| `uaeinform` | [UAE Inform: Etihad Rail guide](https://uaeinform.com/driving-guide/etihad-rail) | 8 Dec 2026 | Same times from the booking engine, Madinat Zayed stop times, Dubai times, and the 14:25 to 14:10 change. An unofficial site. |
+| `gulfnews-launch` | [Gulf News: first day live](https://gulfnews.com/uae/abu-dhabi/etihad-rail-opens-liwa-and-madinat-zayed-stations-train-timings-fares-and-first-journey-1.500765996) | 30 Nov 2026 | Launch timetable. |
+| `emirates247-guide` | [Emirates 24/7 guide, read on Akhbar](https://akhbar.com/en/news/etihad-rail-opens-liwa-and-madinat-zayed-stations-ticket-prices-timings-and-travel-guide/) | 30 Nov 2026 | Station addresses. Buses 652 and 664 stop 30 m from the stations. Careem, Uber and Yango. The only source for these. |
+| `2gis-mz-station` | [2GIS: Madinat Zayed Railway Station](https://2gis.ae/dubai/geo/70030077163605982) | read 10 Dec 2026 | Madinat Zayed station position. |
+
+## Getting around
+
+| Id | Source | Date | What it supports |
+| --- | --- | --- | --- |
+| `adm-taxi` | [Abu Dhabi Mobility: taxi](https://admobility.gov.ae/en/taxi) (official) | no date | Booking number 600 53 53 53. |
+| `adm-fares` | [Abu Dhabi Mobility: taxi fares](https://admobility.gov.ae/en/taxi-fares) (official) | no date | Dh5 start (Dh5.50 at night), Dh1.82 a km, Dh0.50 a minute waiting, Dh12 minimum, Dh4 or Dh5 booking. |
+| `adm-bus652` | [Bus 652 timetable](https://admobility.gov.ae/ckfinder/userfiles/files/BusService652.pdf) (official) | printed 18 Mar 2026 | Six buses a day between Seeh Al Hadh Street and Mezaira'a bus station. Older than the station. |
+| `adm-bus664` | [Bus 664 timetable](https://admobility.gov.ae/ckfinder/userfiles/files/BusService664.pdf) (official) | printed 18 Mar 2026 | Madinat Zayed town bus. Older than the station. |
+| `adm-x60` | [Bus X60 timetable](https://admobility.gov.ae/ckfinder/userfiles/files/BusServiceX60.pdf) (official) | printed 23 Sep 2026 | Last bus from Liwa town to Abu Dhabi 20:30. |
+| `adm-intercity` | [Abu Dhabi Mobility: intercity](https://admobility.gov.ae/en/inter-city-services) (official) | no date | Liwa fare Dh35. |
+| `osrm` | [OSRM public server](https://project-osrm.org/) | 10 Dec 2026 | Driving minutes and km. No traffic. |
+| `osm` | [OpenStreetMap](https://www.openstreetmap.org/) | 10 Dec 2026 | Roads, railway line, Dhafeer Fort, Abu Dhabi station. |
+
+## Places
+
+| Id | Source | What it supports |
+| --- | --- | --- |
+| `liwavillage-visit` | [Liwa Village: plan your visit](https://liwavillage.ae/en/visit-us/) (official) | Dates, hours, ticket prices. Train-visitor transport still "being confirmed" on 10 Dec. |
+| `visitad-festival` | [Visit Abu Dhabi: Liwa festival](https://visitabudhabi.ae/en/events/liwa-international-festival) (official) | Forts host cafes and pop-up shops. **Trap:** its "Take a free shuttle" link goes to a general shuttle page that does not mention Liwa. |
+| `visitad-liwahotel` | [Visit Abu Dhabi: Liwa Hotel](https://visitabudhabi.ae/en/plan-your-trip/where-to-stay/liwa-hotel) (official) | 20 to 30 minutes to Tal Moreeb. |
+| `liwahotel` | [Liwa Hotel](https://www.liwahotel.ae/contact.php) | Phone number. |
+| `offroadpal` | [OffroadPal: Tal Moreeb](https://offroadpal.app/spots/tal-moreeb/) | Paved road to the dune, map point, height is disputed. |
+| `liwadates` | [Liwa Dates](https://liwadates.com/) | UAE date factory in Liwa, phone number. |
+| `exa-liwadates-liwa` | [Listing: Liwa Dates, Liwa](https://exa.ai/library/place/1jzbwng0dkr) | Position, hours. |
+| `exa-liwadates-mz` | [Listing: Liwa Dates, Madinat Zayed](https://exa.ai/library/place/5tlv1x3972z) | Position, hours. |
+| `exa-durrat` | [Listing: Durrat Al Nukhba farm](https://exa.ai/library/place/mhnrzykrzrb) | Position, hours. |
+| `exa-almaha` | [Listing: Almaha Cafe](https://exa.ai/library/place/b1hg08424vp) | Position, hours. |
+| `exa-zorba` | [Listing: Zorba Snacks](https://exa.ai/library/place/t4rkw6lds7v) | Position, hours. |
+| `exa-latte` | [Listing: Latte Cafe](https://exa.ai/library/place/m7kymmpx8p2) | Position, hours, phone. |
+| `exa-mezairaa-fort` | [Listing: Mezairaa Fort](https://exa.ai/library/place/ftjs8w15qhb) | Position. Visitors say the inside can be closed. |
+| `2gis-mezairaa-fort` | [2GIS: Mezair'ah Fort](https://2gis.ae/dubai/firm/70000001050782239) | Position. |
+| `exa-alartaa` | [Listing: Alartaa Resort](https://exa.ai/library/place/q876szd1bd8) | Position. |
+| `alartaa` | [Al Artaa Resort](https://alartaaresort.com/dining-cafe/) | Menu, phone, "message us on WhatsApp". |
+| `aldhafrawalk` | [Al Dhafra Walk](https://www.aldhafrawalk.com/) | Phone, what is there. |
+| `2gis-dhafra-walk` | [2GIS: Al Dhafrah Walk](https://2gis.ae/dubai/firm/70000001066448450) | Position, hours. |
+| `propertyfinder-dhafeer` | [Property Finder: Dhafeer Fort](https://www.propertyfinder.ae/blog/dhafeer-fort/) | Free, no set hours (Aug 2025). |
+| `aletihad-forts` | [Aletihad: Liwa forts](https://en.aletihad.ae/news/culture/4579511/guarding-the-tribes-of-liwa-oasis--a-look-at-the-forts-that) | History (June 2025). |
+| `liwafestival-forts` | [Liwa festival: forts](https://liwainternationalfestival.ae/en/experience-liwa) | Last edition's fort events. |
+| `national-liwa-guide` | [The National: what to see in Liwa](https://www.thenationalnews.com/lifestyle/things-to-do/2026/07/23/liwa-oasis-station-etihad-rail-what-to-see-and-do/) | Dhafeer Fort reachable by taxi (July 2026). |
+
+## What we could NOT confirm
+
+1. **Exactly where Liwa Station is.** We placed it where its published street runs beside the railway. Probably right to about 1 km. Someone should check on a phone map.
+2. **Buses 652 and 664 at the stations.** One news guide says they stop 30 m away. The official timetables are older and do not name the stations.
+3. **Festival shuttle buses.** Planned only. Check the festival page every day: if they start, our idea changes.
+4. **How many taxis are really there**, and whether they wait for the 21:20 and 00:55 trains. The 50 is what drivers expected, not an official number.
+5. **Taxi price to Tal Moreeb.** A driver said about Dh50. Our 32 km route at the official rate gives about Dh64, or Dh68 booked. Tell people Dh50 to Dh70.
+6. **Whether Abu Dhabi's taxi fares are exactly the same in Al Dhafra.** The official page does not say.
+7. **Drive time to Tal Moreeb.** OSRM says 47 minutes from the station. Visit Abu Dhabi says 20 to 30 from Liwa Hotel. We keep the longer one because it is safer. OSRM also gives different distances out (32 km) and back (27 km).
+8. **The last 00:55 train of the season**, and train times on dates after 12 December.
+9. **Opening hours** for most cafes and shops come from map listings, not from the owners.
+10. **The forts.** Khannour and Attab were reported closed for works in 2024, so we left them out. We could not confirm that Mezaira'a or Dhafeer is open now.
+11. **Who owns each cafe.** `localOwned` is blank unless the business says so itself.
+12. **The date farm.** We do not know if it welcomes visitors. Its listed number is a mobile, so we left it out in case it is private.
+13. **Some Arabic names** (Almaha, Zorba, Al Artaa, Dhafeer Fort, Bu Sadeen) are our own spelling.
+14. **Left out:** Al Dhafra Fort museum (about 30 km from Madinat Zayed, and two sources disagree on its hours) and the Al Dhafra camel festival (ended 10 December).
+
+`safetyFactor` 1.25 in `drive-times.json` is **our own choice**, not from a source.
