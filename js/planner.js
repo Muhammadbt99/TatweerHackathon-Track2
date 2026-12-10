@@ -125,7 +125,7 @@ export function mealsNeeded(trip) {
 function score(plan, trip, byId) {
   const places = plan.stops.map(s => byId.get(s.id));
   const fed = mealsNeeded(trip).filter(([a, b]) =>
-    plan.stops.some((s, i) => isFood(places[i]) && s.begin < b && s.leave > a)).length;
+    plan.stops.some((s, i) => isFood(places[i]) && Math.min(s.leave, b) - Math.max(s.begin, a) >= 15)).length;
   return [
     fed,                                          // somewhere to eat at mealtimes
     places.filter(p => p.localOwned).length,      // local businesses visited
