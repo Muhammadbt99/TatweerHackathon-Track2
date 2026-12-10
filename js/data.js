@@ -22,6 +22,7 @@ export function shape(stations, places, rides, drives) {
     stations: stations.stations.filter(s => s.status === 'coming' || knownDrives.has(s.id)),
     trains: stations.trains,
     railPhone: stations.stationRules?.helpPhone ?? null,
+    gatesClose: stations.stationRules?.gatesCloseMinutesBefore ?? null, // minutes before the train
     checked: { trains: stations.checked, places: places.checked, rides: rides.checked ?? places.checked, drives: drives.checked },
   };
 }

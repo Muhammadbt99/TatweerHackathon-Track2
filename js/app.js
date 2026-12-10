@@ -3,23 +3,25 @@ import { el, icon } from './dom.js';
 import { t, setLanguage, language, pick } from './words.js';
 import { load, save } from './store.js';
 import { now } from './clock.js';
-import { toMinutes, departAfter, dubaiDate } from './time.js';
+import { toMinutes, departAfter, dubaiDate, dubaiMinutes } from './time.js';
 import { RULES } from './rules.js';
 import { suggestPlan } from './planner.js';
 import { loadData } from './data.js';
 import { buildScene, setHour } from './scene.js';
 import { trainScreen, trainSky } from './screen-train.js';
 import { dayScreen, daySky } from './screen-day.js';
+import { nowScreen, nowSky } from './screen-now.js';
+import { demoTrip, startDemo } from './demo.js';
 
 const $ = id => document.getElementById(id);
 
 // Each screen is two functions: one draws the page, one draws the words in the sky.
-const SCREENS = { train: [trainScreen, trainSky], day: [dayScreen, daySky] };
+const SCREENS = { train: [trainScreen, trainSky], day: [dayScreen, daySky], now: [nowScreen, nowSky] };
 
 export const app = {
   data: null,
   screen: 'train',
-  form: load('form') ?? { station: 'liwa', date: dubaiDate(now()), arrive: '', depart: '', people: 2, backBefore: RULES.backBefore },
+  form: demoTrip || load('form') || { station: 'liwa', date: dubaiDate(now()), arrive: '', depart: '', people: 2, backBefore: RULES.backBefore },
   order: load('order') ?? [],   // the places in your day, in order
   planFor: load('planFor'),     // which trip that order was made for
   day: load('day'),             // set once you press "Start my day"
@@ -102,7 +104,7 @@ function drawBar() {
   const names = { train: 'myTrain', day: 'myDay', now: 'now' };
   $('nav').replaceChildren(el('ol', {}, Object.entries(names).map(([screen, word]) =>
     el('li', {}, el('button', {
-      type: 'button', 'aria-current': screen === app.screen ? 'step' : null, disabled: !canOpen(screen) || !SCREENS[screen],
+      type: 'button', 'aria-current': screen === app.screen ? 'step' : null, disabled: !canOpen(screen),
       onclick: () => (screen === 'day' ? app.planDay() : app.go(screen)),
     }, t(word))))));
   const other = language() === 'en' ? 'ar' : 'en';
@@ -113,6 +115,7 @@ function drawBar() {
 
 function draw() {
   document.body.dataset.screen = app.screen;
+  if ($('example')) $('example').textContent = t('example');
   document.documentElement.lang = language();
   document.documentElement.dir = language() === 'ar' ? 'rtl' : 'ltr';
   document.title = t('appName');
@@ -137,6 +140,7 @@ function show() {
 async function start() {
   setLanguage(load('lang') ?? (navigator.language?.startsWith('ar') ? 'ar' : 'en'));
   buildScene($('view'));
+  startDemo();
   $('lang').addEventListener('click', () => {
     setLanguage(language() === 'en' ? 'ar' : 'en');
     save('lang', language());
@@ -156,6 +160,11 @@ async function start() {
     return;
   }
   if (app.form.date < dubaiDate(now()) && !app.day) app.form.date = dubaiDate(now()); // an old trip
+  if (app.day && !location.hash) { // you closed the app during your day: straight back to "Now"
+    const minutes = dubaiMinutes(now(), app.day.trip.date);
+    if (minutes > app.day.trip.depart + 240) app.setDay(null); // long over
+    else if (minutes > app.day.trip.arrive - 60) location.replace('#now');
+  }
   if (app.form.arrive) app.sunTo(toMinutes(app.form.arrive));
   show();
 }

@@ -1,0 +1,126 @@
+// Screen 3, "Now": one glance on the day. It asks js/live.js what is happening, and shows it.
+import { el, svgEl, icon } from './dom.js';
+import { t, lengthText } from './words.js';
+import { dubaiMinutes } from './time.js';
+import { now } from './clock.js';
+import { statusAt, markLeft, runLate, nextTrain } from './live.js';
+import { taxiOf } from './rides.js';
+import { callLink } from './messages.js';
+import { time } from './screen-day.js';
+import { board } from './flaps.js';
+import { dune, palm } from './scene.js';
+import { demoBar } from './demo.js';
+
+let ticking = 0, wake = () => {};
+
+export const nowSky = () => null;
+
+export function nowScreen(app) {
+  const root = el('div', { class: 'now' });
+  const words = el('div', { class: 'now-words', role: 'status' });
+  const count = board(), spoken = el('span', { class: 'sr', role: 'timer' });
+  const rows = el('ol', { class: 'rows' }), buttons = el('div', { class: 'now-buttons' });
+  root.append(words, el('div', { class: 'board' }, count.node, spoken, rows), buttons, landscape());
+  const demo = demoBar(app, () => update());
+  if (demo) root.append(demo);
+
+  let last = '';
+  const minutesNow = () => dubaiMinutes(now(), app.day.trip.date);
+
+  function update() {
+    const s = statusAt(app.day, minutesNow());
+    const { phase } = s;
+    showCount(s);
+    // the rest only needs redrawing when something really changed
+    const key = JSON.stringify([s.phase, s.leg, s.riding, app.day]);
+    if (key === last) return;
+    if (phase === 'leave' && last && navigator.userActivation?.hasBeenActive) navigator.vibrate?.(200);
+    last = key;
+    document.body.dataset.phase = phase;
+    words.replaceChildren(
+      el('h1', {}, t(`phase.${phase === 'plenty' && s.riding ? 'returning' : phase}`)),
+      el('p', {}, underneath(s)));
+    rows.replaceChildren(...rowsFor(s));
+    buttons.replaceChildren(...buttonsFor(s).filter(Boolean));
+  }
+
+  function showCount({ phase, target, trainAt }) {
+    const to = phase === 'miss' ? trainAt : target;
+    const left = Math.max(0, Math.round((to - minutesNow()) * 60)); // seconds
+    if (left >= 3600) count.set(Math.floor(left / 3600), Math.floor(left / 60) % 60, [t('hours'), t('minutes')]);
+    else count.set(Math.floor(left / 60), left % 60, [t('minutes'), t('seconds')]);
+    const say = lengthText(left / 60);
+    if (spoken.textContent !== say) spoken.textContent = say;
+  }
+
+  const gates = () => (app.data.gatesClose ? ` ${t('gates', { time: time(app.day.trip.depart - app.data.gatesClose) })}` : '');
+
+  // The line under the big words.
+  function underneath(s) {
+    if (s.phase === 'before') return t('arriveIn', { time: time(s.target) });
+    if (s.phase === 'miss' || s.phase === 'returning') return t('trainAt', { time: time(s.trainAt) }) + '.' + gates();
+    if (s.phase === 'gone') return following() ? '' : t('noNextTrain');
+    return s.from ? t('leavePlace', { place: app.placeName(s.from), time: time(s.target) }) : t('leaveStation', { time: time(s.target) });
+  }
+
+  function following() {
+    const { trip } = app.day;
+    return nextTrain(app.data.trains, trip.station, trip.date, Math.max(minutesNow(), trip.depart));
+  }
+
+  // The next place, the time to leave for the train, and the train itself. Or the next train, if this one is lost.
+  function rowsFor(s) {
+    const { day } = app;
+    const row = (at, text, cls = '') => el('li', { class: cls }, el('span', { class: 'at' }, time(at)), el('span', {}, text));
+    const another = ['miss', 'gone'].includes(s.phase) && following();
+    const anotherRow = another && row(another.at, t('nextTrain'), s.phase === 'gone' ? 'key' : '');
+    if (s.phase === 'gone') return [anotherRow].filter(Boolean);
+    if (s.phase === 'miss') return [row(day.trip.depart, t('trainHome'), 'key'), anotherRow].filter(Boolean);
+    const next = day.stops[s.leg];
+    return [
+      s.phase === 'before' && row(day.trip.arrive, t('arriveHere')),
+      next && row(next.begin, app.placeName(next.id)),
+      s.phase !== 'returning' && row(day.leaveBy, t('leaveForTrain'), 'key'),
+      row(day.trip.depart, t('trainHome')),
+    ].filter(Boolean);
+  }
+
+  function buttonsFor(s) {
+    const taxi = taxiOf(app.data.rides, app.day.trip.station);
+    const press = (word, name, action, cls = 'second') => el('button', { class: cls, type: 'button', onclick: action }, name && icon(name), t(word));
+    const call = cls => taxi?.phone && el('a', { class: cls, href: callLink(taxi.phone) }, icon('phone'), t('callRide'));
+    const rail = cls => app.data.railPhone && el('a', { class: cls, href: callLink(app.data.railPhone) }, icon('phone'), t('callRail'));
+    const left = cls => press('weLeft', null, () => { app.setDay(markLeft(app.day, minutesNow(), app.data.plan)); update(); }, cls);
+    const late = press('runLate', null, () => {
+      const got = runLate(app.day, minutesNow(), app.data.plan);
+      app.setDay(got.day);
+      app.toast(!got.moved ? t('cannotMove', { time: time(got.day.leaveBy) })
+        : got.dropped.length ? t('tookOut', { place: got.dropped.map(id => app.placeName(id)).join(' + ') }) : t('moved'));
+      update();
+    });
+    const end = press('endDay', null, () => { app.setDay(null); app.go('train'); });
+    if (s.phase === 'gone') return [rail('big'), call('second'), end];
+    if (s.phase === 'miss') return [call('big'), s.leg <= app.day.stops.length && left('second'), rail('second')];
+    if (s.phase === 'returning') return [rail('second'), end];
+    if (s.phase === 'before') return [late];
+    if (s.phase === 'plenty') return [left('big'), late];
+    return [left('big'), call('second'), late];
+  }
+
+  clearInterval(ticking);
+  ticking = setInterval(() => { if (root.isConnected) update(); else clearInterval(ticking); }, 1000);
+  wake = () => { if (root.isConnected) update(); };
+  // `last` is still empty, so this first call draws everything
+  queueMicrotask(update);
+  return root;
+}
+
+// The phone may have slept for hours. The moment you look again, the time must be right.
+document.addEventListener('visibilitychange', () => { if (!document.hidden) wake(); });
+
+// Dark dunes and palms along the bottom, tinted by the colour of the moment.
+function landscape() {
+  return svgEl('svg', { class: 'landscape', viewBox: '0 0 400 130', preserveAspectRatio: 'xMidYMax slice', 'aria-hidden': 'true' },
+    svgEl('g', { class: 'far' }, dune(-120, 420, 30, 132, 'd'), dune(180, 380, 50, 132, 'd')),
+    svgEl('g', { class: 'near' }, palm(318, 118, .46), palm(344, 122, .34, -1), dune(-60, 360, 88, 132, 'd'), dune(200, 340, 104, 132, 'd')));
+}

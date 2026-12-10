@@ -9,7 +9,7 @@ const TILE = 1600; // how wide each strip is before it repeats
 // --- the shapes ---
 
 // A dune: a soft sunny slope, a sharp crest, and a shaded side with an S-shaped ridge.
-function dune(x, w, top, base, colour) {
+export function dune(x, w, top, base, colour) {
   const h = base - top, px = x + w * 0.58, f = n => n.toFixed(1);
   const fall = `C${f(px + w * .07)} ${f(top + h * .26)} ${f(px + w * .18)} ${f(top + h * .74)} ${f(x + w)} ${base}`;
   return [
@@ -41,7 +41,7 @@ function leaf() {
 }
 const LEAF = leaf();
 
-function palm(x, y, size, flip = 1) {
+export function palm(x, y, size, flip = 1) {
   const leaves = [[-62, 1], [-30, 1], [2, .95], [34, .8], [-62, -1], [-30, -1], [2, -.95], [34, -.8], [-88, .8]]
     .map(([turn, way]) => s('path', { d: LEAF, transform: `scale(${way} ${Math.abs(way)}) rotate(${turn})` }));
   return s('g', { class: 'tree', transform: `translate(${x} ${y}) scale(${size * flip} ${size})` },
@@ -91,7 +91,7 @@ const STRIPS = [
   [400, 150, h => [dune(-150, 760, 90, h, 'd1'), dune(820, 900, 50, h, 'd1'), dune(420, 620, 150, h, 'd1')].flat()],
   [340, 84, h => {
     const left = [-420, 800, 190, h], right = [640, 980, 150, h];
-    return [dune(60, 900, 170, h, 'd2'), fort(395, 226, .74), palm(250, 232, .4), palm(512, 206, .44), palm(545, 208, .36, -1),
+    return [dune(60, 900, 170, h, 'd2'), fort(395, 246, .78), palm(250, 232, .4), palm(512, 206, .44), palm(545, 208, .36, -1),
       dune(...right, 'd2'), palm(960, ground(right, 960), .42), palm(1000, ground(right, 1000), .34, -1), dune(...left, 'd2')].flat();
   }],
   [330, 48, h => {
