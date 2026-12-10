@@ -39,6 +39,7 @@ We count passes in each group, and write down every plan, including the ones tha
 - A pretend trip is not a real trip.
 - Ten people is a small test. It can show us something, but it is not proof.
 - **It does not show that local businesses earn more.** We would need businesses to tell us that.
+- The Visitor Board can count people who really came, but only once an owner agrees to use it. Visits in the demo never count.
 
 ## Looking after people
 
