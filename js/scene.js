@@ -153,7 +153,7 @@ function paint(root, hour) {
   const isDay = hour > 6.2 && hour < 18.4;
   const along = isDay ? (hour - 6.2) / 12.2 : ((hour + 24 - 18.4) % 24) / 11.8;
   root.style.setProperty('--sun-x', (14 + along * 72).toFixed(2));
-  root.style.setProperty('--sun-y', (70 - Math.sin(Math.PI * along) * 26).toFixed(2));
+  root.style.setProperty('--sun-y', (73 - Math.sin(Math.PI * along) * 20).toFixed(2));
   root.classList.toggle('night', !isDay);
 }
 

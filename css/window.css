@@ -4,7 +4,7 @@
 
 .stars { position: absolute; inset: 0; width: 100%; height: 70%; fill: #fff3d6; opacity: 0; transition: opacity 1s; }
 .night .stars { opacity: .85; }
-.sun { position: absolute; inset: 0; --r: max(9cqh, 34px); transform: translate(calc(var(--sun-x) * 1cqw), calc(var(--sun-y) * 1cqh)); }
+.sun { position: absolute; inset: 0; --r: max(9cqh, 34px); transform: translate(calc(var(--sun-x) * 1cqw), calc((var(--sun-y) + var(--lower, 0)) * 1cqh)); }
 .sun::before { content: ''; position: absolute; width: calc(var(--r) * 2); height: calc(var(--r) * 2); margin: calc(var(--r) * -1); border-radius: 50%; background: var(--sun); box-shadow: 0 0 0 calc(var(--r) * .45) rgb(255 240 190 / .2), 0 0 0 calc(var(--r) * 1.05) rgb(255 240 190 / .12); }
 .night .sun { --r: max(5cqh, 18px); }
 .night .sun::before { box-shadow: 0 0 0 calc(var(--r) * .6) rgb(255 240 210 / .08); }

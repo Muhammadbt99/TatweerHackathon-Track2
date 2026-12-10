@@ -1,6 +1,7 @@
 /* Screen 2: a travel poster on top, a train ticket below, and your day as a train line. */
 
 /* --- the poster --- */
+[data-screen=day] .view { --lower: 11; } /* keep the sun out from behind the big time */
 @media (max-width: 899px) {
 [data-screen=day] .bar { position: absolute; inset-inline: 0; top: 0; z-index: 3; text-shadow: 0 1px 8px rgb(8 14 40 / .8); background: linear-gradient(rgb(8 14 40 / .55), transparent); }
 [data-screen=day] .blind { display: none; }
