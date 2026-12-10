@@ -153,7 +153,7 @@ test('nothing near another station is suggested, but you may still add it', () =
 });
 
 test('the festival is only there while the festival is on', () => {
-  const festival = place('liwa-village', { kind: 'festival' });
+  const festival = place('party', { kind: 'festival', validFrom: '2026-12-11', validTo: '2027-01-02' });
   assert.equal(p.visitStart(festival, '2026-12-12', 1000), 1000);
   assert.equal(p.visitStart(festival, '2026-12-10', 1000), null);
   assert.equal(p.visitStart(festival, '2027-01-03', 1000), null);
@@ -193,6 +193,26 @@ test('too short for anything gives no plan rather than a bad one', () => {
   assert.equal(p.suggestPlan(trip({ depart: 660 }), data()), null);
 });
 
+test('on a long day you stay longer, and the spare time is not hidden', () => {
+  const allDay = trip({ arrive: 560, depart: 1160 }), order = ['farm', 'fort', 'cafe'];
+  const quick = p.timePlan(allDay, order, data()), comfy = p.comfyPlan(allDay, order, data());
+  assert.ok(comfy.ok && comfy.back > quick.back);
+  assert.ok(comfy.spare >= RULES.keepSpare);
+  assert.equal(comfy.stops[0].leave - comfy.stops[0].begin, 45);
+  assert.equal(comfy.leaveBy, quick.leaveBy);
+});
+
+test('on a short day nothing is stretched', () => {
+  assert.deepEqual(p.comfyPlan(trip(), ['farm', 'cafe'], data()), p.timePlan(trip(), ['farm', 'cafe'], data()));
+});
+
+test('staying longer never runs past closing time', () => {
+  const d = data();
+  d.places[1].hours = everyDay([['09:00', '11:15']]);
+  const plan = p.comfyPlan(trip({ arrive: 560, depart: 1160 }), ['farm', 'cafe'], d);
+  assert.ok(plan.ok && plan.stops[1].leave <= 675);
+});
+
 test('a last train after midnight works', () => {
   const plan = p.suggestPlan(trip({ arrive: 1120, depart: 1440 + 55 }), data());
   assert.ok(plan.ok && plan.back <= 1440 + 25);
@@ -219,8 +239,8 @@ test('a place that is closed says so', () => {
   assert.equal(p.tryPlace(trip(), ['farm'], 'cafe', d).reason.type, 'closed');
 });
 
-test('a fifth place is refused', () => {
-  assert.equal(p.tryPlace(trip(), ['farm', 'cafe', 'dune', 'fort'], 'x', data()).reason.type, 'full');
+test('a seventh place is refused', () => {
+  assert.equal(p.tryPlace(trip(), ['a', 'b', 'c', 'd', 'e', 'f'], 'x', data()).reason.type, 'full');
 });
 
 test('swapping keeps the other places where they are', () => {

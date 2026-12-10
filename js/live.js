@@ -7,12 +7,12 @@
 // `left` is how many times they have told us "we've left" (0 = not yet left the station).
 
 import { RULES } from './rules.js';
-import { bestSubset, driveMinutes, mustBeBack, timePlan } from './planner.js';
+import { bestSubset, comfyPlan, driveMinutes, mustBeBack, runsOn } from './planner.js';
 
 const toPlace = p => ({ id: p.id, arrive: p.arrive, begin: p.begin, leave: p.leave });
 
 export function startDay(trip, order, data) {
-  const plan = timePlan(trip, order, data);
+  const plan = comfyPlan(trip, order, data);
   return {
     trip, leaveStation: plan.start, stops: plan.stops.map(toPlace),
     leaveBy: plan.leaveBy, back: plan.back, left: 0, skipped: [],
@@ -59,14 +59,15 @@ function replanAfter(day, leg, at, data) {
   const { trip } = day;
   const here = leg === 0 ? trip.station : day.stops[leg - 1].id;
   const done = day.stops.slice(0, leg), rest = day.stops.slice(leg).map(s => s.id);
-  const plan = bestSubset(trip, rest, data, { id: here, at });
-  if (!plan) { // not even straight back in time: be honest and head for the train now
+  const best = bestSubset(trip, rest, data, { id: here, at });
+  if (!best) { // not even straight back in time: be honest and head for the train now
     const back = at + (driveMinutes(data.drives, here, trip.station) ?? 0);
     const leaveBy = mustBeBack(trip) - (back - at);
     return { ...day, stops: done, leaveBy, back, skipped: [...day.skipped, ...rest] };
   }
+  const plan = comfyPlan(trip, best.order, data, { id: here, at });
   const next = { ...day, stops: [...done, ...plan.stops.map(toPlace)], leaveBy: plan.leaveBy, back: plan.back,
-    skipped: [...day.skipped, ...plan.dropped] };
+    skipped: [...day.skipped, ...best.dropped] };
   if (leg === 0) next.leaveStation = at;
   return next;
 }
@@ -103,13 +104,9 @@ export function runLate(day, now, data, extra = RULES.late) {
 // The next train home we know about after `now`, if our timetable covers that date.
 export function nextTrain(trains, station, date, now) {
   return trains
-    .filter(t => t.fromStation === station && coversDate(t, date))
+    .filter(t => t.fromStation === station && runsOn(t, date))
     .map(t => ({ ...t, at: Number(t.departs.slice(0, 2)) * 60 + Number(t.departs.slice(3)) }))
     .flatMap(t => [t, { ...t, at: t.at + 1440 }])
     .filter(t => t.at > now)
     .sort((a, b) => a.at - b.at)[0] ?? null;
 }
-
-// Does this train run on this date, as far as our copy of the timetable says?
-export const coversDate = (train, date) =>
-  (!train.validFrom || date >= train.validFrom) && (!train.validTo || date <= train.validTo);

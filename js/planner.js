@@ -4,7 +4,7 @@
 // A "trip" is { date, station, arrive, depart, backBefore, people }, with times in minutes.
 // "data" is    { places: [...], drives: { minutes, safetyFactor } }.
 
-import { RULES, SEASONS } from './rules.js';
+import { RULES } from './rules.js';
 import { DAY, toMinutes, weekdayAt } from './time.js';
 
 // ---------- driving ----------
@@ -41,15 +41,18 @@ function openPeriods(place, date, start) {
   }, []);
 }
 
+// Some trains and places only run between two dates.
+export const runsOn = (thing, date) =>
+  (!thing.validFrom || date >= thing.validFrom) && (!thing.validTo || date <= thing.validTo);
+
 // When could a visit begin if you get there at `arrive`? null if it is closed.
-export function visitStart(place, date, arrive) {
+export function visitStart(place, date, arrive, minutes = place.minutes) {
   if (place.status === 'closed') return null;
-  const season = SEASONS[place.id];
-  if (season && (date < season[0] || date > season[1])) return null;
+  if (!runsOn(place, date)) return null; // the festival is only there in its season
   if (!place.hours) return arrive; // unknown hours: allowed, and labelled "check it's open"
   for (const [from, to] of openPeriods(place, date, arrive)) {
     const start = Math.max(arrive, from);
-    if (start - arrive <= RULES.maxWait && start + place.minutes <= to) return start;
+    if (start - arrive <= RULES.maxWait && start + minutes <= to) return start;
   }
   return null;
 }
@@ -62,7 +65,8 @@ export const mustBeBack = trip => trip.depart - Math.max(trip.backBefore ?? 0, R
 
 // Works out every time for the places in this exact order.
 // `from` lets the Now screen re-plan from where you are: { id, at }.
-export function timePlan(trip, order, data, from = null) {
+// `stay` makes every visit longer: 1.5 means half as long again.
+export function timePlan(trip, order, data, from = null, stay = 1) {
   const byId = new Map(data.places.map(p => [p.id, p]));
   let here = from?.id ?? trip.station;
   let now = from?.at ?? trip.arrive + RULES.leaveStation;
@@ -74,9 +78,10 @@ export function timePlan(trip, order, data, from = null) {
     const drive = place ? driveMinutes(data.drives, here, id) : null;
     if (drive === null) { problems.push({ type: 'unknownDrive', id }); continue; }
     const arrive = now + drive;
-    const begin = visitStart(place, trip.date, arrive);
+    const minutes = stay === 1 ? place.minutes : Math.round(place.minutes * stay / 5) * 5;
+    const begin = visitStart(place, trip.date, arrive, minutes);
     if (begin === null) { problems.push({ type: 'closed', id }); continue; }
-    now = begin + place.minutes;
+    now = begin + minutes;
     driving += drive;
     here = id;
     stops.push({ id, drive, arrive, begin, leave: now });
@@ -155,7 +160,7 @@ export function suggestPlan(trip, data) {
   let best = null, bestScore = null;
   const tryFrom = order => {
     if (order.length) {
-      const plan = timePlan(trip, order, data);
+      const plan = comfyPlan(trip, order, data);
       if (!plan.ok) return; // adding another place cannot rescue it
       const last = plan.stops.at(-1);
       if (SIGHTS.has(byId.get(last.id).kind) && !inDaylight(last)) return;
@@ -169,6 +174,20 @@ export function suggestPlan(trip, data) {
   return best; // null: nothing fits
 }
 
+// On a long day there is no need to rush: stay longer at every place, as long as
+// nothing closes, nobody misses a meal and plenty of time is left over.
+export function comfyPlan(trip, order, data, from = null) {
+  const byId = new Map(data.places.map(p => [p.id, p]));
+  const plan = timePlan(trip, order, data, from);
+  if (!plan.ok || plan.spare < RULES.longDay) return plan;
+  const fed = p => score(p, trip, byId)[0];
+  for (let stay = RULES.longStay; stay > 1.05; stay -= 0.1) {
+    const longer = timePlan(trip, order, data, from, stay);
+    if (longer.ok && longer.spare >= RULES.keepSpare && fed(longer) >= fed(plan)) return longer;
+  }
+  return plan;
+}
+
 // ---------- changing a plan ----------
 
 // Where does `id` fit best in this order? If nowhere, why not?
@@ -178,7 +197,7 @@ export function tryPlace(trip, order, id, data, replace = null) {
   const options = replace === null
     ? Array.from({ length: order.length + 1 }, (_, i) => [...order.slice(0, i), id, ...order.slice(i)])
     : [order.map((x, i) => (i === replace ? id : x))];
-  if (replace === null && order.length >= RULES.maxPlaces) return { fits: false, reason: { type: 'full' } };
+  if (replace === null && order.length >= RULES.mostPlaces) return { fits: false, reason: { type: 'full' } };
 
   let best = null, bestScore = null, reason = null;
   for (const option of options) {

@@ -41,11 +41,6 @@ export function departAfter(arrive, depart) {
   return depart <= arrive ? depart + DAY : depart;
 }
 
-export function hoursAndMinutes(minutes) {
-  const whole = Math.max(0, Math.floor(minutes));
-  return { h: Math.floor(whole / 60), m: whole % 60 };
-}
-
 // --- dates ("2026-12-12") ---
 
 function utc(date) {
