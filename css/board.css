@@ -44,12 +44,11 @@
 .cell.train { justify-content: flex-end; }
 .cell.train .home { display: none; }
 .cell.press { grid-column: 1 / -1; }
-.came { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 52px; padding: 3px 18px 0; border-radius: 26px; background: #f6e8cb; color: #17213f; font: 400 22px/1 var(--poster); white-space: nowrap; transition: transform .15s var(--ease); }
-button.came:active { transform: scale(.96); }
-.came .icon { stroke-width: 3; width: 20px; height: 20px; margin-top: -4px; }
-li.came { background: none; width: auto; min-height: 0; font: inherit; border-radius: 0; color: inherit; padding: 12px 2px; white-space: normal; }
-li.came .half { color: #c3b795; }
-li.came button.came { background: none; color: #f6e8cb; box-shadow: inset 0 0 0 2px #8b7f62; }
+.mark { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 52px; padding: 3px 18px 0; border-radius: 26px; background: #f6e8cb; color: #17213f; font: 400 22px/1 var(--poster); white-space: nowrap; transition: transform .15s var(--ease); }
+.mark:active { transform: scale(.96); }
+.mark .icon { stroke-width: 3; width: 20px; height: 20px; margin-top: -4px; }
+.here .half { color: #c3b795; }
+.here .mark { background: none; color: #f6e8cb; box-shadow: inset 0 0 0 2px #8b7f62; }
 .flap.when[data-state=came] .half { background: #1c5540; color: #fff6e4; }
 .flap.when[data-state=now] .half { background: #e5b04c; color: #1b1a2e; }
 .flap.when[data-state=ago] .half { color: #f0a07e; }
@@ -108,9 +107,8 @@ li.came button.came { background: none; color: #f6e8cb; box-shadow: inset 0 0 0 
   .cell.at { grid-area: at; } .cell.people { grid-area: people; } .cell.train { grid-area: train; } .cell.when { grid-area: when; } .cell.press { grid-area: press; }
   .cell.train { justify-content: flex-start; }
   .cell small { display: none; }
-  .came { font-size: clamp(20px, calc(var(--tile) * .34), 42px); min-height: clamp(48px, calc(var(--tile) * .82), 100px); border-radius: 50px; gap: .4em; }
-  .came .icon { width: 1em; height: 1em; }
-  li.came { padding: 1.1svh 4px; }
+  .mark { font-size: clamp(20px, calc(var(--tile) * .34), 42px); min-height: clamp(48px, calc(var(--tile) * .82), 100px); border-radius: 50px; gap: .4em; }
+  .mark .icon { width: 1em; height: 1em; }
   .floor { display: flex; align-items: center; gap: 1.6vw; margin: auto -3.2vw -1.6svh; padding: 4svh 3.2vw 1.6svh; }
   .today { flex: 1; justify-content: flex-start; padding: 0; flex-wrap: nowrap; gap: 2vw; }
   .tools { margin: 0; }

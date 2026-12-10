@@ -1,10 +1,11 @@
 /* "I'm coming": the button under a place, and the sheet that shows what will be sent. */
-.coming { display: inline-flex; align-items: center; gap: 9px; min-height: 48px; margin: 8px 0 6px; padding: 2px 22px 0 16px; border-radius: 24px; background: var(--palm); color: #fff6e4; font: 400 21px/1 var(--poster); transition: transform .15s var(--ease); }
+.coming { display: inline-flex; align-items: center; gap: 9px; min-height: 48px; margin: 8px 0 6px; padding: 2px 22px 0 16px; border-radius: 24px; background: var(--palm); color: #fff6e4; font: 400 21px/1 var(--poster); white-space: nowrap; transition: transform .15s var(--ease); }
 [dir=rtl] .coming { padding: 2px 16px 0 22px; }
 .coming:active { transform: scale(.97); }
 .coming .icon { width: 22px; height: 22px; margin-top: -4px; }
 
-.told { display: grid; justify-items: start; padding-top: 4px; }
+.told { display: grid; justify-items: start; padding-top: 4px; margin-inline-end: -44px; }
+.told.lost { margin: 0; }
 .told > p:not(.flag) { display: flex; align-items: center; gap: 10px; color: var(--palm); font-weight: 700; line-height: 1.25; padding-top: 4px; }
 .told p .icon { width: 34px; height: 34px; padding: 7px; border-radius: 50%; background: var(--palm); color: #fff6e4; stroke-width: 3.4; animation: pop .45s var(--ease); }
 .told small { display: block; font-size: 16px; font-weight: 400; color: var(--earth); }

@@ -36,7 +36,7 @@ const glowing = new Map();
 function makeLine() {
   const at = timeFlaps(), people = flap(), train = flap(), when = flap();
   const words = el('p', { class: 'sr' }), home = el('small', { class: 'home' }), peopleWord = el('small', {}), trainWord = el('small', {});
-  const button = el('button', { class: 'came', type: 'button' });
+  const button = el('button', { class: 'mark', type: 'button' });
   train.node.classList.add('word', 'train');
   when.node.classList.add('word', 'when');
   people.node.classList.add('people');
@@ -63,7 +63,7 @@ function makeLine() {
       if (other) changedAt = Date.now();
       shown = visit;
       node.classList.toggle('blank', blank);
-      node.classList.toggle('came', !!visit?.came);
+      node.classList.toggle('here', !!visit?.came);
       node.classList.toggle('fresh', glowing.has(visit?.key));
       if (blank) node.setAttribute('aria-hidden', 'true'); else node.removeAttribute('aria-hidden');
       button.hidden = blank;
@@ -83,7 +83,7 @@ function makeLine() {
       words.textContent = sentence(visit);
       const word = t(visit.came ? 'board.undo' : 'board.theyCame');
       if (button.textContent !== word) button.replaceChildren(icon(visit.came ? 'undo' : 'check'), word);
-      button.setAttribute('aria-label', `${word}: ${group(visit.people)}, ${time(visit.expected)}`);
+      button.setAttribute('aria-label', `${word}: ${t('pair', { a: group(visit.people), b: time(visit.expected) })}`);
     },
   };
 }
@@ -121,7 +121,7 @@ function drawToday({ expected, came, later }) {
     el('p', { class: 'today-big' }, el('strong', {}, String(expected)), el('span', {}, t(expected === 1 ? 'board.expectedOne' : 'board.expected'))),
     el('p', { class: 'today-came' }, icon('check'), t('board.cameCount', { n: came })),
     later.length > 0 && el('p', { class: 'today-later' }, el('strong', {}, `${t('board.later')}: `),
-      later.map(d => `${dateText(d.date)}, ${group(d.people)}`).join(' · ')),
+      later.map(d => t('pair', { a: dateText(d.date), b: group(d.people) })).join(' · ')),
   ]);
 }
 

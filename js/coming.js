@@ -68,7 +68,7 @@ export function comingRow(app, place) {
   if (state === 'same') {
     const { people, expected } = sentTo(app, place.id);
     return el('div', { class: 'told' },
-      el('p', {}, icon('check'), el('span', {}, t('onBoard'), el('small', {}, `${groupText(people)}, ${time(expected)}`))),
+      el('p', {}, icon('check'), el('span', {}, t('onBoard'), el('small', {}, t('pair', { a: groupText(people), b: time(expected) })))),
       el('button', { class: 'plain', type: 'button', 'data-coming': place.id, onclick: open }, t('cancel')));
   }
   if (state === 'moved') {
