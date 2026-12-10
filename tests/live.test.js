@@ -67,6 +67,12 @@ test('"we’ve left" for the train counts down to the train', () => {
   assert.deepEqual([phase(d, 781), statusAt(d, 781).target], ['returning', 830]);
 });
 
+test('"not yet" undoes a mistaken "we’ve left" and the warnings come back', () => {
+  const d = markLeft(day(), 750, data());
+  assert.equal(phase(d, 783), 'returning');
+  assert.equal(phase({ ...d, left: d.stops.length }, 783), 'leave');
+});
+
 test('leaving far too late for the train is not called fine', () => {
   const d = markLeft(day(), 815, data());
   assert.equal(phase(d, 816), 'miss');
