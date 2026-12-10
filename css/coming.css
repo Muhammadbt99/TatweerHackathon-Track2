@@ -17,7 +17,7 @@
 .coming-sheet .big { background: var(--palm); }
 .coming-sheet button:disabled { opacity: .6; cursor: default; }
 .link.wide { width: 100%; font-weight: 600; }
-.coming-sheet [role=status]:empty { display: none; }
+.coming-sheet [role=status]:empty { margin-bottom: -16px; }
 .failed { padding: 14px 18px; border-radius: 18px; background: #f3d3bd; color: #6b1f07; font-weight: 600; }
 .failed .tell { color: inherit; }
 

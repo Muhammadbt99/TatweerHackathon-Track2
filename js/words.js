@@ -72,7 +72,7 @@ export const WORDS = {
       sound: 'Sound', full: 'Full screen', counts: 'Download counts', notSaved: 'That didn’t save. Try again.',
       line: '{people}, expected {time}, {train} train',
       sayNew: 'New: {line}', sayChanged: 'Changed: {line}', sayGone: 'Cancelled: {line}',
-      example: 'Example: a made-up cafe and made-up visitors',
+      example: 'Example: a made-up cafe',
     },
     stage: { phone: 'A visitor’s phone', cafe: 'The cafe’s screen', again: 'Start again', title: 'Visitor Board: a live example', example: 'A made-up cafe. No real business has joined yet.' },
 
@@ -171,7 +171,7 @@ export const WORDS = {
       sound: 'الصوت', full: 'ملء الشاشة', counts: 'تنزيل الأعداد', notSaved: 'لم يُحفظ. حاول مجددًا.',
       line: '{people}، الوصول المتوقع {time}، قطار {train}',
       sayNew: 'جديد: {line}', sayChanged: 'تغيّر: {line}', sayGone: 'أُلغي: {line}',
-      example: 'مثال: مقهى خيالي وزوار خياليون',
+      example: 'مثال: مقهى خيالي',
     },
     stage: { phone: 'هاتف الزائر', cafe: 'شاشة المقهى', again: 'ابدأ من جديد', title: 'لوحة الزوار: مثال مباشر', example: 'مقهى خيالي. لم ينضم أي نشاط حقيقي بعد.' },
 

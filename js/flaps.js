@@ -13,7 +13,7 @@ export function flap() {
   const top = half('top'), bottom = half('bottom'), foldTop = half('top fold'), foldBottom = half('bottom fold');
   const node = el('span', { class: 'flap' }, top, bottom, foldTop, foldBottom);
   const write = (half, text) => { half.firstChild.textContent = text; };
-  let shown = null, latest = 0;
+  let shown = null, aim = null; // what it says now, and what it is turning towards
 
   function flip(text, ms = HALF) {
     if (text === shown) return;
@@ -30,18 +30,18 @@ export function flap() {
 
   return {
     node,
-    set(text) { latest++; flip(text); },
+    set(text) { aim = text; flip(text); },
     // Like a real station board: wait your turn, rattle past a few numbers, then land.
     async spin(text, wait = 0, turns = 0) {
-      const mine = ++latest;
-      if (text === shown) return;
+      if (text === aim) return;
+      aim = text;
       if (shown === null || still.matches || document.hidden) { flip(text); return; }
       await pause(wait);
-      for (let i = turns; i > 0 && mine === latest; i--) {
+      for (let i = turns; i > 0 && aim === text; i--) {
         flip(/^\d$/.test(text) ? String((Number(text) + 10 - i) % 10) : '', 45);
         await pause(95);
       }
-      if (mine === latest) flip(text, 100);
+      if (aim === text) flip(text, 100);
     },
   };
 }
