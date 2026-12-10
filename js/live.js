@@ -33,18 +33,19 @@ function currentLeg(day, now) {
   return leg;
 }
 
-// phase: before | plenty | ready | leave | miss | returning | gone
+// phase: before | plenty | ready | leave | miss | returning | stay | gone
 // target: the moment the big countdown counts to
 export function statusAt(day, now) {
   const { trip } = day, leg = currentLeg(day, now), final = lastLeg(day);
   const base = { leg, leaveBy: day.leaveBy, trainAt: trip.depart };
 
   if (now >= trip.depart) return { ...base, phase: 'gone', target: trip.depart };
+  if (leg === 0 && now < trip.arrive) return { ...base, phase: 'before', target: trip.arrive };
+  if (!day.stops.length) return { ...base, leg: 1, phase: 'stay', target: trip.depart }; // no time for any place
   if (leg > final) {
     const tooLate = day.back > trip.depart - 5;
     return { ...base, phase: tooLate ? 'miss' : 'returning', target: trip.depart };
   }
-  if (leg === 0 && now < trip.arrive) return { ...base, phase: 'before', target: trip.arrive };
 
   const target = leaveTime(day, leg), left = target - now;
   const from = leg === 0 ? null : day.stops[leg - 1];
@@ -86,7 +87,7 @@ export function markLeft(day, now, data) {
 // The time to leave for the train never moves, because the train does not wait.
 export function runLate(day, now, data, extra = RULES.late) {
   const leg = currentLeg(day, now);
-  if (leg >= lastLeg(day) && day.stops.length) return { day, moved: false, dropped: [] };
+  if (leg >= lastLeg(day)) return { day, moved: false, dropped: [] };
 
   const at = Math.max(leaveTime(day, leg), Math.floor(now)) + extra;
   let base = { ...day, left: leg };

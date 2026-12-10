@@ -58,7 +58,7 @@ export function nowScreen(app) {
   // The line under the big words.
   function underneath(s) {
     if (s.phase === 'before') return t('arriveIn', { time: time(s.target) });
-    if (s.phase === 'miss' || s.phase === 'returning') return t('trainAt', { time: time(s.trainAt) }) + '.' + gates();
+    if (['miss', 'returning', 'stay'].includes(s.phase)) return t('trainAt', { time: time(s.trainAt) }) + '.' + gates();
     if (s.phase === 'gone') return following() ? '' : t('noNextTrain');
     return s.from ? t('leavePlace', { place: app.placeName(s.from), time: time(s.target) }) : t('leaveStation', { time: time(s.target) });
   }
@@ -80,7 +80,7 @@ export function nowScreen(app) {
     return [
       s.phase === 'before' && row(day.trip.arrive, t('arriveHere')),
       next && row(next.begin, app.placeName(next.id)),
-      s.phase !== 'returning' && row(day.leaveBy, t('leaveForTrain'), 'key'),
+      !['returning', 'stay'].includes(s.phase) && day.stops.length > 0 && row(day.leaveBy, t('leaveForTrain'), 'key'),
       row(day.trip.depart, t('trainHome')),
     ].filter(Boolean);
   }
@@ -101,7 +101,7 @@ export function nowScreen(app) {
     const end = press('endDay', null, () => { app.setDay(null); app.go('train'); });
     if (s.phase === 'gone') return [rail('big'), call('second'), end];
     if (s.phase === 'miss') return [call('big'), s.leg <= app.day.stops.length && left('second'), rail('second')];
-    if (s.phase === 'returning') return [rail('second'), end];
+    if (s.phase === 'returning' || s.phase === 'stay') return [rail('second'), end];
     if (s.phase === 'before') return [late];
     if (s.phase === 'plenty') return [left('big'), late];
     return [left('big'), call('second'), late];

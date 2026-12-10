@@ -48,7 +48,7 @@ export const WORDS = {
     // Now
     phase: {
       before: 'Nearly there', plenty: 'Enjoy it', ready: 'Get ready', leave: 'Leave now',
-      miss: 'You may miss it', returning: 'On your way', gone: 'Your train has left',
+      miss: 'You may miss it', returning: 'On your way', stay: 'Stay close', gone: 'Your train has left',
     },
     arriveIn: 'Train arrives {time}',
     leavePlace: 'Leave {place} at {time}', leaveStation: 'Leave the station at {time}', trainAt: 'Train home {time}', gates: 'Gates close {time}.',
@@ -117,7 +117,7 @@ export const WORDS = {
 
     phase: {
       before: 'اقتربت', plenty: 'استمتع', ready: 'استعد', leave: 'غادر الآن',
-      miss: 'قد يفوتك القطار', returning: 'في الطريق', gone: 'غادر قطارك',
+      miss: 'قد يفوتك القطار', returning: 'في الطريق', stay: 'ابقَ قريبًا', gone: 'غادر قطارك',
     },
     arriveIn: 'يصل القطار {time}',
     leavePlace: 'غادر {place} عند {time}', leaveStation: 'غادر المحطة عند {time}', trainAt: 'قطار العودة {time}', gates: 'تُغلق البوابات {time}.',
