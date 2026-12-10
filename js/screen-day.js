@@ -93,6 +93,7 @@ export function dayScreen(app) {
         el('h2', {}, pick(place.name)),
         el('p', { class: 'sub' }, t('until', { time: time(stop.leave) }),
           place.example && el('span', { class: 'flag' }, t('madeUp')),
+          stop.begin - stop.arrive > RULES.maxWait && el('span', { class: 'flag' }, t('opensAt', { time: time(stop.arrive) })),
           needsCheck(place) && el('span', { class: 'flag' }, t('checkOpen')),
           place.ownerAgreed === true && el('span', { class: 'flag good' }, t('ownerAgreed'))),
         tell,

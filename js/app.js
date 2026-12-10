@@ -14,6 +14,7 @@ import { nowScreen, nowSky } from './screen-now.js';
 import { demoTrip, leadDemo, startDemo } from './demo.js';
 import { withExample } from './example.js';
 import { forgetOldVisits } from './coming.js';
+import { startDay } from './live.js';
 
 const $ = id => document.getElementById(id);
 
@@ -47,14 +48,18 @@ export const app = {
 
   // Suggest a fresh plan, but keep your own changes if the trip is still the same.
   planDay() {
+    app.keepPlan();
+    app.go('day');
+  },
+  keepPlan() {
     const trip = app.trip();
+    if (!trip) return;
     const key = JSON.stringify([trip.station, trip.date, trip.arrive, trip.depart]);
     if (key !== app.planFor) {
       app.setOrder(suggestPlan(trip, app.data.plan)?.order ?? []);
       app.planFor = key;
       save('planFor', key);
     }
-    app.go('day');
   },
 
   go(screen) {
@@ -135,6 +140,10 @@ function draw() {
 
 function show() {
   const wanted = location.hash.slice(1);
+  // Opened straight on "My day" (a reload, a saved link): make sure there is a plan to show.
+  if (wanted === 'day' || wanted === 'now') app.keepPlan();
+  // The demo remembers nothing, so a reload on "Now" starts the pretend day again.
+  if (wanted === 'now' && isDemo && !app.day && app.trip()) app.setDay(startDay(app.trip(), app.order, app.data.plan));
   const screen = SCREENS[wanted] && canOpen(wanted) ? wanted : 'train';
   const moved = screen !== app.screen;
   app.screen = screen;

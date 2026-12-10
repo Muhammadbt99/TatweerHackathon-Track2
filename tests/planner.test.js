@@ -264,3 +264,46 @@ test('re-planning can start from where you are now', () => {
 test('if there is no way back in time, we say so', () => {
   assert.equal(p.bestSubset(trip(), [], data(), { id: 'dune', at: 790 }), null);
 });
+
+// --- places that open later (found in testing: the festival showed as "closed" on a morning train) ---
+
+test('a place that opens later is not "closed": you stay longer at the place before', () => {
+  const d = data();
+  d.places[1].hours = everyDay([['16:00', '23:00']]); // the cafe opens at 16:00
+  const plan = p.timePlan(trip({ depart: 1260 }), ['farm', 'cafe'], d);
+  assert.ok(plan.ok);
+  const [farm, cafe] = plan.stops;
+  assert.equal(cafe.begin, 960);
+  assert.equal(cafe.arrive, 960, 'nobody stands at a closed door');
+  assert.equal(farm.leave, 960 - 6, 'you set off from the farm just in time');
+  assert.ok(p.tryPlace(trip({ depart: 1260 }), ['farm'], 'cafe', d).fits);
+});
+
+test('when the first place opens later, you leave the station later', () => {
+  const d = data();
+  d.places[1].hours = everyDay([['16:00', '23:00']]);
+  const plan = p.timePlan(trip({ depart: 1260 }), ['cafe'], d);
+  assert.equal(plan.start, 960 - 18);
+  assert.equal(plan.stops[0].begin, 960);
+});
+
+test('a fort or dune is never planned across midnight', () => {
+  const d = data();
+  d.places[3].hours = null; // the fort: any time
+  const plan = p.suggestPlan(trip({ arrive: 1400, depart: 2000 }), d); // 23:20, home the next morning
+  assert.ok(!ids(plan ?? { stops: [] }).includes('fort'));
+});
+
+test('in its season, the festival comes before a local farm', () => {
+  const d = data();
+  d.places.push(place('fest', { kind: 'festival', localOwned: false, minutes: 120, hours: everyDay([['16:00', '24:00']]) }));
+  Object.assign(d.drives.minutes, { 'st|fest': 30, 'farm|fest': 30, 'cafe|fest': 30, 'dune|fest': 30, 'fort|fest': 30 });
+  assert.ok(ids(p.suggestPlan(trip({ depart: 1320 }), d)).includes('fest'));
+});
+
+test('the latest you can stay: closing time, or dusk for forts and dunes', () => {
+  const d = data();
+  assert.equal(p.latestLeave(d.places[0], '2026-12-12', 700), 1320); // the farm closes at 22:00
+  assert.equal(p.latestLeave(d.places[3], '2026-12-12', 700), 1060); // the fort: 17:40
+  assert.equal(p.latestLeave(d.places[2], '2026-12-12', 700), Infinity); // the dune: no hours, not a "sight"
+});

@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { startDay, statusAt, markLeft, runLate, nextTrain } from '../js/live.js';
 import { dubaiMinutes } from '../js/time.js';
-import { data, trip } from './fixtures/data.js';
+import { data, trip, everyDay } from './fixtures/data.js';
 
 // farm: there 647, leave 677. cafe: there 683, leave 713. Leave by 782. Train 830.
 const day = (extra = {}) => ({ ...startDay(trip(), ['farm', 'cafe'], data()), ...extra });
@@ -118,7 +118,9 @@ test('a late train pushes the whole day', () => {
 });
 
 test('it works across midnight', () => {
-  const d = startDay(trip({ arrive: 1120, depart: 1495 }), ['farm'], data());
+  const late = data();
+  late.places[0].hours = everyDay([['08:00', '02:00']]); // open past midnight, so it is the train that decides
+  const d = startDay(trip({ arrive: 1120, depart: 1495 }), ['farm'], late);
   const oneMinutePast = Date.UTC(2026, 11, 12, 20, 1); // 00:01 on the 13th in the UAE
   assert.equal(dubaiMinutes(oneMinutePast, '2026-12-12'), 1441);
   assert.deepEqual([phase(d, 1437), phase(d, 1441), phase(d, 1454)], ['plenty', 'ready', 'leave']);
@@ -134,4 +136,13 @@ test('the next train home, only from a timetable that covers the date', () => {
   assert.equal(nextTrain(trains, 'st', '2026-12-12', 830).id, 'a');
   assert.equal(nextTrain(trains, 'st', '2026-12-12', 1200).at, 1495);
   assert.equal(nextTrain(trains, 'st', '2027-02-01', 830), null);
+});
+
+test('"Now" does not keep you at the last place after dark, but the train still decides "you may miss it"', () => {
+  // found in testing: "Leave Tal Moreeb dune at 19:58", two hours after sunset
+  const d = startDay(trip({ arrive: 900, depart: 1260 }), ['fort'], data()); // 15:00 to 21:00
+  assert.equal(d.leaveBy, 1260 - 30 - 6);
+  assert.equal(statusAt(d, 1000).target, 1060, 'leave the fort at 17:40, when it gets dark');
+  assert.equal(phase(d, 1070), 'leave');
+  assert.equal(phase(d, d.leaveBy + 10), 'miss');
 });
