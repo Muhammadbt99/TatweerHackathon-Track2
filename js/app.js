@@ -1,0 +1,160 @@
+// The conductor: loads the data, remembers the trip, and shows one of the three screens.
+import { el, icon } from './dom.js';
+import { t, setLanguage, language, pick } from './words.js';
+import { load, save } from './store.js';
+import { now } from './clock.js';
+import { toMinutes, departAfter, dubaiDate } from './time.js';
+import { RULES } from './rules.js';
+import { suggestPlan } from './planner.js';
+import { loadData } from './data.js';
+import { buildScene, setHour } from './scene.js';
+import { trainScreen, trainSky } from './screen-train.js';
+
+const $ = id => document.getElementById(id);
+
+// Each screen is two functions: one draws the page, one draws the words in the sky.
+const SCREENS = { train: [trainScreen, trainSky] };
+
+export const app = {
+  data: null,
+  screen: 'train',
+  form: load('form') ?? { station: 'liwa', date: dubaiDate(now()), arrive: '', depart: '', people: 2, backBefore: RULES.backBefore },
+  order: load('order') ?? [],   // the places in your day, in order
+  planFor: load('planFor'),     // which trip that order was made for
+  day: load('day'),             // set once you press "Start my day"
+
+  saveForm() { save('form', app.form); },
+  setOrder(order) { app.order = order; save('order', order); },
+  setDay(day) { app.day = day; save('day', day); },
+
+  // The form as numbers the planner understands, or null if the times are not filled in yet.
+  trip() {
+    const { station, date, people, backBefore } = app.form;
+    const arrive = toMinutes(app.form.arrive), depart = toMinutes(app.form.depart);
+    if (arrive === null || depart === null) return null;
+    return { station, date, people, backBefore, arrive, depart: departAfter(arrive, depart) };
+  },
+
+  // Suggest a fresh plan, but keep your own changes if the trip is still the same.
+  planDay() {
+    const trip = app.trip();
+    const key = JSON.stringify([trip.station, trip.date, trip.arrive, trip.depart]);
+    if (key !== app.planFor) {
+      app.setOrder(suggestPlan(trip, app.data.plan)?.order ?? []);
+      app.planFor = key;
+      save('planFor', key);
+    }
+    app.go('day');
+  },
+
+  go(screen) {
+    if (location.hash === `#${screen}`) show(); else location.hash = screen;
+  },
+
+  // Redraw the words in the sky of the window.
+  sky() {
+    $('skyline').replaceChildren(...[SCREENS[app.screen][1](app)].flat().filter(Boolean));
+    rest();
+  },
+
+  sunTo(minutes) { setHour($('view'), (minutes % 1440) / 60); },
+  redraw() { draw(); },
+  redrawBar() { drawBar(); },
+
+  toast(text) {
+    const box = $('toast');
+    box.textContent = text;
+    box.classList.add('on');
+    clearTimeout(app.toastTimer);
+    app.toastTimer = setTimeout(() => box.classList.remove('on'), 3200);
+  },
+
+  // A short list that slides up over the screen.
+  sheet(title, ...body) {
+    const box = $('sheet');
+    const close = el('button', { class: 'sheet-close', type: 'button', 'aria-label': t('close'), onclick: () => box.close() }, icon('close'));
+    box.replaceChildren(
+      el('div', { class: 'sheet-head' }, el('h2', { id: 'sheet-title' }, title), close),
+      el('div', { class: 'sheet-body' }, ...body));
+    box.setAttribute('aria-labelledby', 'sheet-title');
+    if (!box.open) box.showModal();
+    return box;
+  },
+
+  placeName(id) { return pick(app.data.places.find(p => p.id === id)?.name) || id; },
+  stationName(id = app.form.station) { return pick(app.data.stations.find(s => s.id === id)?.name) || id; },
+};
+
+// Stop the moving view when nobody can see it, to save the battery.
+function rest() {
+  const hidden = document.hidden || (app.screen === 'now' && innerWidth < 900);
+  $('view').classList.toggle('resting', hidden);
+}
+
+function canOpen(screen) {
+  if (screen === 'day') return !!app.trip();
+  if (screen === 'now') return !!app.day;
+  return true;
+}
+
+function drawBar() {
+  const names = { train: 'myTrain', day: 'myDay', now: 'now' };
+  $('nav').replaceChildren(el('ol', {}, Object.entries(names).map(([screen, word]) =>
+    el('li', {}, el('button', {
+      type: 'button', 'aria-current': screen === app.screen ? 'step' : null, disabled: !canOpen(screen) || !SCREENS[screen],
+      onclick: () => (screen === 'day' ? app.planDay() : app.go(screen)),
+    }, t(word))))));
+  const other = language() === 'en' ? 'ar' : 'en';
+  $('lang').textContent = other === 'ar' ? 'عربي' : 'EN';
+  $('lang').setAttribute('aria-label', t('otherLanguage'));
+  $('lang').lang = other;
+}
+
+function draw() {
+  document.body.dataset.screen = app.screen;
+  document.documentElement.lang = language();
+  document.documentElement.dir = language() === 'ar' ? 'rtl' : 'ltr';
+  document.title = t('appName');
+  $('blind-name').textContent = t('appName');
+  drawBar();
+  app.sky();
+  $('main').replaceChildren(SCREENS[app.screen][0](app));
+}
+
+function show() {
+  const wanted = location.hash.slice(1);
+  const screen = SCREENS[wanted] && canOpen(wanted) ? wanted : 'train';
+  const moved = screen !== app.screen;
+  app.screen = screen;
+  if ($('sheet').open) $('sheet').close();
+  draw();
+  if (moved) { scrollTo(0, 0); $('main').scrollTop = 0; $('main').focus({ preventScroll: true }); }
+}
+
+async function start() {
+  setLanguage(load('lang') ?? (navigator.language?.startsWith('ar') ? 'ar' : 'en'));
+  buildScene($('view'));
+  $('lang').addEventListener('click', () => {
+    setLanguage(language() === 'en' ? 'ar' : 'en');
+    save('lang', language());
+    draw();
+  });
+  document.addEventListener('visibilitychange', rest);
+  addEventListener('hashchange', show);
+  // clicking the dark area around a sheet closes it
+  $('sheet').addEventListener('click', e => { if (e.target === $('sheet')) $('sheet').close(); });
+
+  try {
+    app.data = await loadData();
+  } catch (error) {
+    console.error(error);
+    $('main').replaceChildren(el('section', { class: 'tray' }, el('p', {}, t('loadError')),
+      el('button', { class: 'big', type: 'button', onclick: () => location.reload() }, t('retry'))));
+    return;
+  }
+  if (app.form.date < dubaiDate(now()) && !app.day) app.form.date = dubaiDate(now()); // an old trip
+  if (app.form.arrive) app.sunTo(toMinutes(app.form.arrive));
+  show();
+}
+
+start();

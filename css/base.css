@@ -1,0 +1,74 @@
+/* Colours, letters, buttons: the things every screen shares. */
+@font-face { font-family: Lalezar; src: url(../fonts/lalezar.woff2) format('woff2'); font-display: swap; }
+@font-face { font-family: Alexandria; src: url(../fonts/alexandria.woff2) format('woff2'); font-weight: 400 700; font-display: swap; }
+
+:root {
+  --night: #13214a;
+  --night-deep: #0b1430;
+  --ink: #17213f;
+  --cream: #fbf0da;
+  --paper: #f7e8c9;
+  --earth: #5b4628;   /* quiet text on paper */
+  --terra: #a93a16;
+  --palm: #1c5540;
+  --brass: #e5b04c;
+  --poster: Lalezar, 'Arial Black', sans-serif;
+  --text: Alexandria, system-ui, sans-serif;
+  --focus: #0b1430;
+  --ease: cubic-bezier(.2, .8, .2, 1);
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; background: var(--night); }
+body { margin: 0; font: 400 17px/1.45 var(--text); color: var(--ink); min-height: 100svh; overflow-x: hidden; }
+h1, h2, h3, p, ol, ul, fieldset { margin: 0; padding: 0; border: 0; min-width: 0; }
+ol, ul { list-style: none; }
+button, input, select { font: inherit; color: inherit; }
+button { cursor: pointer; border: 0; background: none; padding: 0; touch-action: manipulation; }
+a { color: inherit; }
+main { outline: none; }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; border-radius: 12px; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+[hidden] { display: none !important; }
+
+.icon { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+[dir=rtl] .icon.flip { transform: scaleX(-1); }
+
+/* The one big button on each screen */
+.big {
+  display: flex; align-items: center; justify-content: center; gap: 12px; width: 100%; min-height: 62px;
+  padding: 4px 24px 0; border-radius: 31px; background: var(--terra); color: #fff6e4;
+  font: 400 27px/1 var(--poster); text-decoration: none; transition: transform .15s var(--ease);
+}
+.big:active { transform: scale(.97); }
+.link { min-height: 48px; text-decoration: underline; text-underline-offset: 4px; }
+
+/* Moving between the three screens: a little train line with three stations */
+.bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 56px; padding: 0 16px; color: var(--cream); --focus: var(--brass); }
+#nav ol { display: flex; align-items: center; }
+#nav li { display: flex; align-items: center; }
+#nav li + li::before { content: ''; width: clamp(10px, 4vw, 26px); border-top: 3px solid currentColor; opacity: .45; }
+#nav button { display: flex; align-items: center; gap: 7px; min-height: 48px; padding: 0 5px; font-size: 16px; white-space: nowrap; }
+#nav button::before { content: ''; width: 14px; height: 14px; border: 3px solid currentColor; border-radius: 50%; }
+#nav button[aria-current] { font-weight: 700; color: var(--brass); }
+#nav button[aria-current]::before { background: currentColor; }
+#nav button:disabled { opacity: .65; cursor: default; }
+.lang { min-width: 48px; min-height: 48px; padding: 0 4px; font-size: 16px; text-decoration: underline; text-underline-offset: 4px; }
+
+/* A sheet that slides up for short lists */
+.sheet { border: 0; padding: 0; margin: auto auto 0; width: 100%; max-width: 560px; max-height: 86svh; color: var(--ink); background: var(--cream); border-radius: 28px 28px 0 0; }
+.sheet[open] { animation: rise .35s var(--ease); }
+.sheet::backdrop { background: rgb(8 14 36 / .62); }
+.sheet-head { position: sticky; top: 0; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-block: 14px 10px; padding-inline: 24px 14px; background: var(--cream); z-index: 1; }
+.sheet-head h2 { font: 400 30px/1.1 var(--poster); }
+.sheet-close { display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%; }
+.sheet-body { padding: 0 24px calc(28px + env(safe-area-inset-bottom)); }
+@keyframes rise { from { transform: translateY(40px); opacity: 0; } }
+@keyframes fade { from { opacity: 0; transform: translateY(10px); } }
+
+.toast { position: fixed; inset-inline: 20px; bottom: calc(96px + env(safe-area-inset-bottom)); margin-inline: auto; width: fit-content; max-width: calc(100% - 40px); padding: 14px 22px; border-radius: 26px; background: var(--night-deep); color: var(--cream); font-weight: 600; opacity: 0; transform: translateY(12px); transition: opacity .25s, transform .25s; pointer-events: none; z-index: 20; }
+.toast.on { opacity: 1; transform: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
