@@ -1,0 +1,50 @@
+// Makes the app work with no signal. We ask the network first, so people always get the
+// newest version, and fall back to the copy saved on the phone if the network is slow or gone.
+const CACHE = 'liwa-by-train-1';
+const PATIENCE = 3000; // how long to wait for a slow network, in milliseconds
+
+const FILES = [
+  './', 'index.html', 'manifest.webmanifest',
+  'css/base.css', 'css/window.css', 'css/train.css', 'css/day.css', 'css/now.css',
+  'js/app.js', 'js/clock.js', 'js/data.js', 'js/demo.js', 'js/dom.js', 'js/flaps.js', 'js/live.js', 'js/messages.js',
+  'js/planner.js', 'js/rides.js', 'js/rules.js', 'js/scene.js', 'js/screen-day.js', 'js/screen-now.js', 'js/screen-train.js',
+  'js/sheets.js', 'js/store.js', 'js/time.js', 'js/words.js',
+  'data/stations.json', 'data/places.json', 'data/rides.json', 'data/drive-times.json',
+  'docs/sources.md',
+  'fonts/lalezar.woff2', 'fonts/alexandria.woff2',
+  'icons/icon.svg', 'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png',
+];
+
+self.addEventListener('install', event => {
+  self.skipWaiting();
+  // one by one, so a single missing file cannot spoil all the others
+  event.waitUntil(caches.open(CACHE).then(cache =>
+    Promise.allSettled(FILES.map(file => cache.add(new Request(file, { cache: 'reload' }))))));
+});
+
+self.addEventListener('activate', event => {
+  event.waitUntil(caches.keys()
+    .then(names => Promise.all(names.filter(n => n.startsWith('liwa-by-train-') && n !== CACHE).map(n => caches.delete(n))))
+    .then(() => self.clients.claim()));
+});
+
+self.addEventListener('fetch', event => {
+  const { request } = event;
+  if (request.method !== 'GET' || new URL(request.url).origin !== location.origin) return;
+  event.respondWith(answer(request));
+});
+
+async function answer(request) {
+  const cache = await caches.open(CACHE);
+  const saved = await cache.match(request, { ignoreSearch: true });
+  const fresh = fetch(request).then(response => {
+    if (response.ok) cache.put(request, response.clone());
+    return response;
+  });
+  if (!saved) {
+    // nothing saved: the network is our only hope. For a page, fall back to the app itself.
+    return fresh.catch(async () => (request.mode === 'navigate' && await cache.match('index.html')) || Response.error());
+  }
+  const slow = new Promise(done => setTimeout(() => done(saved), PATIENCE));
+  return Promise.race([fresh.then(r => (r.ok ? r : saved)).catch(() => saved), slow]);
+}
