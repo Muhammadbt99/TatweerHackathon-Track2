@@ -1,22 +1,305 @@
 {
-  "checked": "2026-12-10",
-  "note": "Festival timetable, 10 Dec 2026 to 3 Jan 2027. Six Liwa times were read on Etihad Rail's own Live Schedule on 10 Dec 2026; the others come from Etihad Rail's booking page as reported on 6-7 Dec. Departure times moved once already (14:25 became 14:10). Always go by the time on your ticket.",
-  "stations": [
-    { "id": "liwa", "name": { "en": "Liwa", "ar": "ليوا" }, "lat": 23.1275, "lon": 53.8215, "status": "open", "opens": "2026-11-30", "note": "Position is our estimate from the railway line and the published street name, right to about 1 km.", "sourceIds": ["er-inauguration", "akhbar-guide", "osm"] },
-    { "id": "madinat-zayed", "name": { "en": "Madinat Zayed", "ar": "مدينة زايد" }, "lat": 23.645, "lon": 53.7445, "status": "open", "opens": "2026-11-30", "note": "Position is our estimate from the railway line, not confirmed.", "sourceIds": ["er-inauguration", "akhbar-guide", "osm"] },
-    { "id": "abu-dhabi", "name": { "en": "Abu Dhabi (Mohamed bin Zayed City)", "ar": "أبوظبي (مدينة محمد بن زايد)" }, "lat": 24.33361, "lon": 54.52934, "status": "open", "opens": "2026-06-30", "sourceIds": ["er-live", "osm"] },
-    { "id": "al-mirfa", "name": { "en": "Al Mirfa", "ar": "المرفأ" }, "lat": null, "lon": null, "status": "coming", "opens": null, "sourceIds": ["er-inauguration", "national-dhafra"] },
-    { "id": "al-dhannah", "name": { "en": "Al Dhannah", "ar": "الظنة" }, "lat": null, "lon": null, "status": "coming", "opens": null, "sourceIds": ["er-inauguration", "national-dhafra"] },
-    { "id": "al-sila", "name": { "en": "Al Sila", "ar": "السلع" }, "lat": null, "lon": null, "status": "coming", "opens": null, "sourceIds": ["er-inauguration", "national-dhafra"] }
-  ],
-  "trains": [
-    { "id": "out-0800", "fromStation": "abu-dhabi", "toStation": "liwa", "departs": "08:00", "arrives": "09:20", "days": "daily", "validFrom": "2026-12-10", "validTo": "2027-01-03", "sourceIds": ["kt-8trains", "uaeinform"] },
-    { "id": "out-1410", "fromStation": "abu-dhabi", "toStation": "liwa", "departs": "14:10", "arrives": "15:30", "days": "daily", "validFrom": "2026-12-10", "validTo": "2027-01-03", "sourceIds": ["er-live", "kt-8trains"] },
-    { "id": "out-1525", "fromStation": "abu-dhabi", "toStation": "liwa", "departs": "15:25", "arrives": "16:45", "days": "daily", "validFrom": "2026-12-10", "validTo": "2027-01-03", "sourceIds": ["er-live", "kt-8trains"] },
-    { "id": "out-1720", "fromStation": "abu-dhabi", "toStation": "liwa", "departs": "17:20", "arrives": "18:40", "days": "daily", "validFrom": "2026-12-10", "validTo": "2027-01-03", "sourceIds": ["er-live", "kt-8trains"] },
-    { "id": "ret-0055", "fromStation": "liwa", "toStation": "abu-dhabi", "departs": "00:55", "arrives": "02:15", "days": "daily, just after midnight", "validFrom": "2026-12-11", "validTo": "2027-01-03", "sourceIds": ["kt-8trains", "uaeinform"] },
-    { "id": "ret-0940", "fromStation": "liwa", "toStation": "abu-dhabi", "departs": "09:40", "arrives": "11:00", "days": "daily", "validFrom": "2026-12-10", "validTo": "2027-01-03", "sourceIds": ["kt-8trains", "uaeinform"] },
-    { "id": "ret-1920", "fromStation": "liwa", "toStation": "abu-dhabi", "departs": "19:20", "arrives": "20:40", "days": "daily", "validFrom": "2026-12-10", "validTo": "2027-01-03", "sourceIds": ["er-live", "kt-8trains"] },
-    { "id": "ret-2120", "fromStation": "liwa", "toStation": "abu-dhabi", "departs": "21:20", "arrives": "22:40", "days": "daily", "validFrom": "2026-12-10", "validTo": "2027-01-03", "sourceIds": ["er-live", "kt-8trains"] }
+ "checked": "2026-12-10",
+ "note": "FESTIVAL timetable: 10 Dec 2026 to 3 Jan 2027. 'official' times were read on Etihad Rail's own Live Schedule page on 10 Dec 2026; 'reported' times come from Etihad Rail's booking page as reported on 6-7 Dec. All trains also stop at Madinat Zayed, but we only found its times for one train each way. LAUNCH timetable (one train each way) ended 9 Dec. No timetable after 3 Jan 2027 has been published. The afternoon train has already moved once (14:25 to 14:10), so always use the time on your ticket. Etihad Rail's Passenger Charter: be at the station at least 20 minutes early; gates close 2 minutes before departure. Help line 800 7245, 24 hours.",
+ "noteAr": "جدول المهرجان من 10 ديسمبر 2026 إلى 3 يناير 2027. اعتمد دائمًا على الوقت المكتوب في تذكرتك. احضر إلى المحطة قبل الموعد بـ20 دقيقة على الأقل، فالبوابات تُغلق قبل المغادرة بدقيقتين. خدمة العملاء: 8007245 على مدار الساعة.",
+ "stationRules": {
+  "arriveMinutesBefore": 20,
+  "gatesCloseMinutesBefore": 2,
+  "helpPhone": "8007245",
+  "sourceIds": [
+   "er-charter"
   ]
+ },
+ "stations": [
+  {
+   "id": "liwa",
+   "name": {
+    "en": "Liwa",
+    "ar": "ليوا"
+   },
+   "lat": 23.1265,
+   "lon": 53.8212,
+   "status": "open",
+   "opens": "2026-11-30",
+   "note": "Map position is our estimate (the published street, Seeh Al Hadh, where it runs beside the railway). Probably right to about 1 km.",
+   "sourceIds": [
+    "er-inauguration",
+    "emirates247-guide",
+    "osm"
+   ]
+  },
+  {
+   "id": "madinat-zayed",
+   "name": {
+    "en": "Madinat Zayed",
+    "ar": "مدينة زايد"
+   },
+   "lat": 23.662922,
+   "lon": 53.741563,
+   "status": "open",
+   "opens": "2026-11-30",
+   "note": "Map position from 2GIS; it sits beside the railway line on OpenStreetMap.",
+   "sourceIds": [
+    "er-inauguration",
+    "2gis-mz-station",
+    "osm"
+   ]
+  },
+  {
+   "id": "abu-dhabi",
+   "name": {
+    "en": "Abu Dhabi (Mohamed bin Zayed City)",
+    "ar": "أبوظبي (مدينة محمد بن زايد)"
+   },
+   "lat": 24.33361,
+   "lon": 54.52934,
+   "status": "open",
+   "opens": "2026-06-30",
+   "sourceIds": [
+    "er-live",
+    "er-inauguration",
+    "osm"
+   ]
+  },
+  {
+   "id": "al-mirfa",
+   "name": {
+    "en": "Al Mirfa",
+    "ar": "المرفأ"
+   },
+   "lat": null,
+   "lon": null,
+   "status": "coming",
+   "opens": null,
+   "note": "Due early January 2027. No exact date published.",
+   "sourceIds": [
+    "er-inauguration",
+    "national-dhafra"
+   ]
+  },
+  {
+   "id": "al-dhannah",
+   "name": {
+    "en": "Al Dhannah",
+    "ar": "الظنة"
+   },
+   "lat": null,
+   "lon": null,
+   "status": "coming",
+   "opens": null,
+   "note": "Due early January 2027. No exact date published.",
+   "sourceIds": [
+    "er-inauguration",
+    "national-dhafra"
+   ]
+  },
+  {
+   "id": "al-sila",
+   "name": {
+    "en": "Al Sila",
+    "ar": "السلع"
+   },
+   "lat": null,
+   "lon": null,
+   "status": "coming",
+   "opens": null,
+   "note": "Due early January 2027. No exact date published.",
+   "sourceIds": [
+    "er-inauguration",
+    "national-dhafra"
+   ]
+  }
+ ],
+ "trains": [
+  {
+   "id": "out-0800",
+   "fromStation": "abu-dhabi",
+   "toStation": "liwa",
+   "departs": "08:00",
+   "arrives": "09:20",
+   "days": "daily",
+   "validFrom": "2026-12-10",
+   "validTo": "2027-01-03",
+   "timetable": "festival",
+   "confidence": "reported",
+   "sourceIds": [
+    "kt-8trains",
+    "uaeinform"
+   ]
+  },
+  {
+   "id": "out-1410",
+   "fromStation": "abu-dhabi",
+   "toStation": "liwa",
+   "departs": "14:10",
+   "arrives": "15:30",
+   "days": "daily",
+   "validFrom": "2026-12-10",
+   "validTo": "2027-01-03",
+   "timetable": "festival",
+   "confidence": "official",
+   "sourceIds": [
+    "er-live",
+    "kt-8trains"
+   ]
+  },
+  {
+   "id": "out-1525",
+   "fromStation": "abu-dhabi",
+   "toStation": "liwa",
+   "departs": "15:25",
+   "arrives": "16:45",
+   "days": "daily",
+   "validFrom": "2026-12-10",
+   "validTo": "2027-01-03",
+   "timetable": "festival",
+   "confidence": "official",
+   "sourceIds": [
+    "er-live",
+    "kt-8trains"
+   ]
+  },
+  {
+   "id": "out-1720",
+   "fromStation": "abu-dhabi",
+   "toStation": "liwa",
+   "departs": "17:20",
+   "arrives": "18:40",
+   "days": "daily",
+   "validFrom": "2026-12-10",
+   "validTo": "2027-01-03",
+   "timetable": "festival",
+   "confidence": "official",
+   "sourceIds": [
+    "er-live",
+    "kt-8trains"
+   ]
+  },
+  {
+   "id": "ret-0055",
+   "fromStation": "liwa",
+   "toStation": "abu-dhabi",
+   "departs": "00:55",
+   "arrives": "02:15",
+   "days": "daily, just after midnight: it belongs to the night before",
+   "validFrom": "2026-12-11",
+   "validTo": "2027-01-03",
+   "timetable": "festival",
+   "confidence": "reported",
+   "sourceIds": [
+    "kt-8trains",
+    "uaeinform"
+   ]
+  },
+  {
+   "id": "ret-0940",
+   "fromStation": "liwa",
+   "toStation": "abu-dhabi",
+   "departs": "09:40",
+   "arrives": "11:00",
+   "days": "daily",
+   "validFrom": "2026-12-10",
+   "validTo": "2027-01-03",
+   "timetable": "festival",
+   "confidence": "reported",
+   "sourceIds": [
+    "kt-8trains",
+    "uaeinform"
+   ]
+  },
+  {
+   "id": "ret-1920",
+   "fromStation": "liwa",
+   "toStation": "abu-dhabi",
+   "departs": "19:20",
+   "arrives": "20:40",
+   "days": "daily",
+   "validFrom": "2026-12-10",
+   "validTo": "2027-01-03",
+   "timetable": "festival",
+   "confidence": "official",
+   "sourceIds": [
+    "er-live",
+    "kt-8trains"
+   ]
+  },
+  {
+   "id": "ret-2120",
+   "fromStation": "liwa",
+   "toStation": "abu-dhabi",
+   "departs": "21:20",
+   "arrives": "22:40",
+   "days": "daily",
+   "validFrom": "2026-12-10",
+   "validTo": "2027-01-03",
+   "timetable": "festival",
+   "confidence": "official",
+   "sourceIds": [
+    "er-live",
+    "kt-8trains"
+   ]
+  },
+  {
+   "id": "out-1410-mz",
+   "fromStation": "abu-dhabi",
+   "toStation": "madinat-zayed",
+   "departs": "14:10",
+   "arrives": "15:02",
+   "days": "daily",
+   "validFrom": "2026-12-10",
+   "validTo": "2027-01-03",
+   "timetable": "festival",
+   "confidence": "reported",
+   "sourceIds": [
+    "uaeinform"
+   ]
+  },
+  {
+   "id": "ret-1946-mz",
+   "fromStation": "madinat-zayed",
+   "toStation": "abu-dhabi",
+   "departs": "19:46",
+   "arrives": "20:40",
+   "days": "daily",
+   "validFrom": "2026-12-10",
+   "validTo": "2027-01-03",
+   "timetable": "festival",
+   "confidence": "reported",
+   "sourceIds": [
+    "uaeinform"
+   ]
+  },
+  {
+   "id": "launch-out-1425",
+   "fromStation": "abu-dhabi",
+   "toStation": "liwa",
+   "departs": "14:25",
+   "arrives": "15:45",
+   "days": "daily",
+   "validFrom": "2026-11-30",
+   "validTo": "2026-12-09",
+   "timetable": "launch",
+   "confidence": "reported",
+   "sourceIds": [
+    "gulfnews-launch",
+    "whatson-launch"
+   ]
+  },
+  {
+   "id": "launch-ret-1920",
+   "fromStation": "liwa",
+   "toStation": "abu-dhabi",
+   "departs": "19:20",
+   "arrives": "20:40",
+   "days": "daily",
+   "validFrom": "2026-11-30",
+   "validTo": "2026-12-09",
+   "timetable": "launch",
+   "confidence": "reported",
+   "sourceIds": [
+    "gulfnews-launch",
+    "whatson-launch"
+   ]
+  }
+ ]
 }
