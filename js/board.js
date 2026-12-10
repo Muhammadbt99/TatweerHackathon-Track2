@@ -160,7 +160,7 @@ function drawTools() {
   $('tools').replaceChildren(...[
     el('p', { class: `dot ${state}` }, trouble ? '' : t(visits ? 'board.live' : 'board.connecting')),
     tool(soundIsOn() ? 'sound' : 'mute', 'board.sound', () => { switchSound(); drawTools(); $('tools').querySelector('.sound').focus(); }, { class: 'tool-button sound', 'aria-pressed': String(soundIsOn()) }),
-    document.fullscreenEnabled && tool('full', 'board.full', () => (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen())),
+    document.fullscreenEnabled && tool('full', 'board.full', () => (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen().catch(() => {}))),
     post.counts && tool('download', 'board.counts', download),
     el('button', { class: 'lang', type: 'button', lang: other, 'aria-label': t('otherLanguage'), onclick: () => {
       setLanguage(other);
