@@ -23,4 +23,4 @@ export function svgEl(tag, attrs = {}, ...children) {
 
 // Icons are drawn once in index.html as <symbol id="i-...">.
 export const icon = name =>
-  svgEl('svg', { class: 'icon', 'aria-hidden': 'true', focusable: 'false' }, svgEl('use', { href: `#i-${name}` }));
+  svgEl('svg', { class: name === 'go' ? 'icon flip' : 'icon', 'aria-hidden': 'true', focusable: 'false' }, svgEl('use', { href: `#i-${name}` }));

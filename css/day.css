@@ -4,14 +4,14 @@
 @media (max-width: 899px) {
 [data-screen=day] .bar { position: absolute; inset-inline: 0; top: 0; z-index: 3; text-shadow: 0 1px 8px rgb(8 14 40 / .8); background: linear-gradient(rgb(8 14 40 / .55), transparent); }
 [data-screen=day] .blind { display: none; }
-[data-screen=day] .window { height: 366px; flex: none; }
+[data-screen=day] .window { height: 340px; flex: none; }
 [data-screen=day] .glass { box-shadow: inset 0 -60px 60px -30px rgb(5 10 30 / .5); }
 [data-screen=day] .skyline { top: 62px; }
 }
 .sky-huge { font: 400 clamp(112px, 36vw, 168px)/.8 var(--poster); padding-top: .1em; margin-bottom: -.04em; direction: ltr; }
 
 /* --- the ticket: two pieces with a row of holes where you would tear it --- */
-.day { position: relative; z-index: 2; margin-top: -92px; padding: 0 14px; filter: drop-shadow(0 10px 18px rgb(3 7 22 / .4)); }
+.day { position: relative; z-index: 2; margin-top: -86px; padding: 0 14px; filter: drop-shadow(0 10px 18px rgb(3 7 22 / .4)); }
 .stub, .ticket { background: var(--paper); padding: 18px 20px; }
 .stub { border-radius: 24px 24px 0 0; display: grid; gap: 8px; border-bottom: 3px dashed #c4a566;
   --hole: 13px;
@@ -30,7 +30,7 @@
 .stop:last-child::before { bottom: auto; height: 24px; }
 .stop.ride::before, .stop.add::before { background: radial-gradient(circle, var(--night) 2.6px, transparent 3.2px) 50% 0 / 6px 11px repeat-y; }
 .at { font: 400 22px/1 var(--poster); padding-top: 13px; direction: ltr; text-align: end; padding-inline-end: 4px; }
-[dir=rtl] .at { text-align: start; }
+[dir=rtl] .stop .at { text-align: start; padding-inline: 6px 0; }
 .node { position: relative; z-index: 1; justify-self: center; display: grid; place-items: center; width: 42px; height: 42px; border-radius: 50%; background: var(--night); color: var(--cream); }
 .node .icon { width: 23px; height: 23px; }
 .what { padding-inline-start: 10px; min-width: 0; }
