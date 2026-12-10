@@ -6,6 +6,7 @@ Everything here was looked up on **10 December 2026** on public web pages. We co
 
 - **The "only 3.5 hours in Liwa" fact is out of date.** It was true from 30 November to 9 December, when there was one train each way. From 10 December to 3 January there are four each way, so a visitor from Abu Dhabi can have 10 to 12 hours.
 - **After 3 January 2027 we do not know.** No later timetable has been published.
+- **The 10 to 12 hours depend on the 08:00 train.** Several sites read it on Etihad Rail's booking page, but we did not see it on the official page ourselves, because we looked in the afternoon. Check it on the Live Schedule in the morning.
 - **A same-day train trip from Dubai does not work.** The first Dubai train reaches Abu Dhabi at 08:50, after the 08:00 Liwa train has left. The first Liwa evening train gets back to Abu Dhabi at 20:40, after the last Dubai train (18:35).
 - **No bus or shuttle from Liwa Station to the festival is confirmed.** The festival's own page still said on 10 December that details "are being confirmed".
 
@@ -88,9 +89,11 @@ The booking page was only checked by others for 10, 11 and 12 December. We found
 
 ## What we could NOT confirm
 
+- **Madinat Zayed train times.** All trains stop there, but we only found the stop time for one train each way. It does not mean there is only one train.
+
 1. **Exactly where Liwa Station is.** We placed it where its published street runs beside the railway. Probably right to about 1 km. Someone should check on a phone map.
 2. **Buses 652 and 664 at the stations.** One news guide says they stop 30 m away. The official timetables are older and do not name the stations.
-3. **Festival shuttle buses.** Planned only. Check the festival page every day: if they start, our idea changes.
+3. **Festival shuttle buses.** Planned only. On 10 December Etihad Rail's own list of shuttle stops showed only Abu Dhabi city stops. Check the festival page every day: if they start, our idea changes.
 4. **How many taxis are really there**, and whether they wait for the 21:20 and 00:55 trains. The 50 is what drivers expected, not an official number.
 5. **Taxi price to Tal Moreeb.** A driver said about Dh50. Our 32 km route at the official rate gives about Dh64, or Dh68 booked. Tell people Dh50 to Dh70.
 6. **Whether Abu Dhabi's taxi fares are exactly the same in Al Dhafra.** The official page does not say.

@@ -27,7 +27,7 @@
     "dayFrom": "06:00",
     "dayTo": "22:00"
    },
-   "seats": 4,
+   "seats": null,
    "stations": [
     "liwa",
     "madinat-zayed"
@@ -76,7 +76,7 @@
     "en": "Bus 652: Liwa town",
     "ar": "حافلة 652: مدينة ليوا"
    },
-   "status": "confirmed",
+   "status": "reported",
    "phone": null,
    "url": "https://admobility.gov.ae/ckfinder/userfiles/files/BusService652.pdf",
    "price": null,
@@ -93,21 +93,32 @@
     "emirates247-guide"
    ],
    "lastChecked": "2026-12-10",
-   "toTown": [
-    "08:13",
-    "10:58",
-    "13:36",
-    "15:31",
-    "18:13",
-    "20:31"
-   ],
-   "toStation": [
-    "07:34",
-    "10:09",
-    "13:14",
-    "15:05",
-    "17:27",
-    "20:09"
+   "timesWarning": "These are times at the named bus stops, NOT at the train station. Do not show them as station times.",
+   "timesByStop": [
+    {
+     "stop": "Seeh Al Hadh St / Liwa Municipality Garage",
+     "towards": "Mezaira'a bus station",
+     "times": [
+      "08:13",
+      "10:58",
+      "13:36",
+      "15:31",
+      "18:13",
+      "20:31"
+     ]
+    },
+    {
+     "stop": "Seeh Al Hadh St / Liwa Municipality Garage",
+     "towards": "Mezaira'a South, coming from Mezaira'a bus station",
+     "times": [
+      "07:34",
+      "10:09",
+      "13:14",
+      "15:05",
+      "17:27",
+      "20:09"
+     ]
+    }
    ]
   },
   {
@@ -117,7 +128,7 @@
     "en": "Bus 664: Madinat Zayed town",
     "ar": "حافلة 664: مدينة زايد"
    },
-   "status": "confirmed",
+   "status": "reported",
    "phone": null,
    "url": "https://admobility.gov.ae/ckfinder/userfiles/files/BusService664.pdf",
    "price": null,
@@ -134,17 +145,24 @@
     "emirates247-guide"
    ],
    "lastChecked": "2026-12-10",
-   "alDhafraRoadTimes": [
-    "06:48",
-    "08:18",
-    "09:48",
-    "11:33",
-    "13:02",
-    "14:33",
-    "16:03",
-    "17:43",
-    "19:13",
-    "20:43"
+   "timesWarning": "These are times at the named bus stop, NOT at the train station. Do not show them as station times.",
+   "timesByStop": [
+    {
+     "stop": "Al Dhafra Rd / TAS-HEEL",
+     "towards": "Madinat Zayed bus station",
+     "times": [
+      "06:48",
+      "08:18",
+      "09:48",
+      "11:33",
+      "13:02",
+      "14:33",
+      "16:03",
+      "17:43",
+      "19:13",
+      "20:43"
+     ]
+    }
    ]
   },
   {

@@ -109,7 +109,9 @@
    "sourceIds": [
     "liwavillage-visit",
     "visitad-festival"
-   ]
+   ],
+   "validFrom": "2026-12-11",
+   "validTo": "2027-01-02"
   },
   {
    "id": "liwa-dates-store",
@@ -739,7 +741,7 @@
     "en": "Al Dhafra Walk",
     "ar": "ممشى الظفرة"
    },
-   "kind": "souq",
+   "kind": "shop",
    "town": "Madinat Zayed",
    "townAr": "مدينة زايد",
    "nearestStation": "madinat-zayed",
