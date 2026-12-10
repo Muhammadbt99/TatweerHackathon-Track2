@@ -57,7 +57,8 @@ export function visitStart(place, date, arrive, minutes = place.minutes) {
   return null;
 }
 
-export const needsCheck = place => !place.hours || place.status === 'check';
+// A dune has no door, so there is nothing to check.
+export const needsCheck = place => place.status === 'check' || (!place.hours && place.kind !== 'dunes');
 
 // ---------- one plan ----------
 

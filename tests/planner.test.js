@@ -104,6 +104,7 @@ test('unknown hours are allowed but flagged; closed places never are', () => {
   assert.equal(p.visitStart(unknown, '2026-12-12', 600), 600);
   assert.ok(p.needsCheck(unknown));
   assert.ok(p.needsCheck(place('y', { status: 'check' })));
+  assert.ok(!p.needsCheck(place('y', { kind: 'dunes', hours: null })));
   assert.equal(p.visitStart(place('z', { status: 'closed' }), '2026-12-12', 600), null);
 });
 
