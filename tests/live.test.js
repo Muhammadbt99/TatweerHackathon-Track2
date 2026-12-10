@@ -1,0 +1,131 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { startDay, statusAt, markLeft, runLate, nextTrain } from '../js/live.js';
+import { dubaiMinutes } from '../js/time.js';
+import { data, trip } from './fixtures/data.js';
+
+// farm: there 647, leave 677. cafe: there 683, leave 713. Leave by 782. Train 830.
+const day = (extra = {}) => ({ ...startDay(trip(), ['farm', 'cafe'], data()), ...extra });
+const phase = (d, now) => statusAt(d, now).phase;
+
+test('the day starts from the plan', () => {
+  const d = day();
+  assert.deepEqual(d.stops.map(s => s.leave), [677, 713]);
+  assert.equal(d.leaveBy, 782);
+  assert.equal(d.leaveStation, 635);
+});
+
+test('before the train arrives we count to the arrival', () => {
+  assert.deepEqual([phase(day(), 600), statusAt(day(), 600).target], ['before', 620]);
+});
+
+test('the words change as the time to leave gets close', () => {
+  const d = day();
+  assert.equal(phase(d, 650), 'plenty');
+  assert.equal(phase(d, 668), 'ready');
+  assert.equal(phase(d, 677), 'leave');
+  assert.equal(statusAt(d, 650).target, 677);
+  assert.equal(statusAt(d, 650).to, 'cafe');
+});
+
+test('on the road it already counts to the next leave time', () => {
+  const s = statusAt(day({ left: 1 }), 640);
+  assert.ok(s.riding);
+  assert.deepEqual([s.from, s.target], ['farm', 677]);
+});
+
+test('if you forget to press the button it moves on by itself', () => {
+  assert.equal(statusAt(day(), 690).from, 'cafe');
+  assert.equal(statusAt(day(), 690).target, 782);
+});
+
+test('the last leg never moves on by itself', () => {
+  const d = day();
+  assert.equal(phase(d, 760), 'plenty');
+  assert.equal(phase(d, 775), 'ready');
+  assert.equal(phase(d, 783), 'leave');
+  assert.equal(phase(d, 792), 'miss');
+  assert.equal(phase(d, 829), 'miss');
+  assert.equal(phase(d, 830), 'gone');
+});
+
+test('a phone that slept for an hour is right when it wakes', () => {
+  const d = day();
+  assert.deepEqual(statusAt(d, 705), statusAt(JSON.parse(JSON.stringify(d)), 705));
+  assert.equal(phase(d, 705), 'plenty');
+  assert.equal(phase(d, 785), 'leave');
+});
+
+test('"we’ve left" early gives the time back', () => {
+  const d = markLeft(day(), 660, data());
+  assert.equal(d.left, 2);
+  assert.deepEqual([d.stops[1].arrive, d.stops[1].leave], [666, 696]);
+});
+
+test('"we’ve left" for the train counts down to the train', () => {
+  const d = markLeft(day(), 780, data());
+  assert.deepEqual([phase(d, 781), statusAt(d, 781).target], ['returning', 830]);
+});
+
+test('leaving far too late for the train is not called fine', () => {
+  const d = markLeft(day(), 815, data());
+  assert.equal(phase(d, 816), 'miss');
+});
+
+test('15 minutes late moves the rest of the day', () => {
+  const got = runLate(day(), 650, data());
+  assert.ok(got.moved);
+  assert.equal(got.day.stops[0].leave, 692);
+  assert.equal(got.day.stops[1].arrive, 698);
+  assert.deepEqual(got.dropped, []);
+});
+
+test('late again and again drops a place, but never breaks the safe margin', () => {
+  let d = day(), dropped = [];
+  for (let i = 0; i < 5; i++) {
+    const got = runLate(d, 650, data());
+    d = got.day;
+    dropped.push(...got.dropped);
+    assert.ok(d.leaveBy + 18 <= 800 || d.stops.length === 1);
+  }
+  assert.deepEqual(dropped, ['cafe']);
+  assert.equal(d.stops.length, 1);
+  assert.equal(d.leaveBy, 830 - 30 - 12);
+  assert.ok(d.stops[0].leave <= d.leaveBy);
+});
+
+test('running late can never move the time to leave for the train', () => {
+  const got = runLate(day(), 770, data());
+  assert.equal(got.moved, false);
+  assert.equal(got.day.leaveBy, 782);
+});
+
+test('late while still on the way there', () => {
+  const got = runLate(day({ left: 1 }), 640, data());
+  assert.deepEqual([got.day.stops[0].arrive, got.day.stops[0].leave], [662, 692]);
+});
+
+test('a late train pushes the whole day', () => {
+  const got = runLate(day(), 610, data());
+  assert.equal(got.day.leaveStation, 650);
+  assert.equal(got.day.stops[0].arrive, 662);
+});
+
+test('it works across midnight', () => {
+  const d = startDay(trip({ arrive: 1120, depart: 1495 }), ['farm'], data());
+  const oneMinutePast = Date.UTC(2026, 11, 12, 20, 1); // 00:01 on the 13th in the UAE
+  assert.equal(dubaiMinutes(oneMinutePast, '2026-12-12'), 1441);
+  assert.equal(phase(d, 1441), 'plenty');
+  assert.equal(d.leaveBy, 1495 - 30 - 12);
+});
+
+test('the next train home, only from a timetable that covers the date', () => {
+  const trains = [
+    { id: 'a', fromStation: 'st', departs: '19:20', validFrom: '2026-12-10', validTo: '2027-01-03' },
+    { id: 'b', fromStation: 'st', departs: '00:55', validFrom: '2026-12-11', validTo: '2027-01-03' },
+    { id: 'c', fromStation: 'other', departs: '15:00' },
+  ];
+  assert.equal(nextTrain(trains, 'st', '2026-12-12', 830).id, 'a');
+  assert.equal(nextTrain(trains, 'st', '2026-12-12', 1200).at, 1495);
+  assert.equal(nextTrain(trains, 'st', '2027-02-01', 830), null);
+});
