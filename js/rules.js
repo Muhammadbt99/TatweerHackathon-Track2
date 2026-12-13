@@ -18,8 +18,8 @@ export const RULES = {
   meals: [['12:00', '14:30'], ['18:30', '21:00']], // lunch and dinner
   mealOverlap: 45,   // only plan a meal if this much of it falls inside the visit
   extraDrive: 45,    // we add at most this much driving just to eat at mealtime or wait less. More, and we ask first.
-  // We only suggest forts and dunes while there is light. NOT CHECKED: 17:40 has no source yet, and dusk
-  // moves through the year. Once a month's times are checked, add them as '01': [dawn, dusk].
+  // We only suggest forts and dunes while there is light. 17:40 is the earliest sunset of the season at Tal
+  // Moreeb (docs/sources.md: tad-sun-moreeb), so it is safe all season; later months may need their own. Once a month's times are checked, add them as '01': [dawn, dusk].
   daylight: ['07:00', '17:40'],
   daylightByMonth: {},
 };

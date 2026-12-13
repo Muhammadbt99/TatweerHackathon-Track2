@@ -54,7 +54,7 @@ Tick a box only when it is really done, and write the evidence where the line sa
 
 - [ ] **14. Choose a host for the Visitor Board.** Read the price on the host's own page and write it, with the date, in [feasibility.md](feasibility.md). No guessed prices. Someone must pay and keep it updated.
 - [ ] **15. Name the data keeper**: the person who checks sources each week and edits `data/` ([feasibility.md](feasibility.md)).
-- [ ] **16. Test the calendar file** (once merged) on a real iPhone and a real Android phone.
+- [ ] **16. Test the calendar file** on a real iPhone and a real Android phone.
 - [ ] **17. Ask permission before putting up any poster** or QR code, at the station or in a cafe.
 
 ## Before submitting and for the final

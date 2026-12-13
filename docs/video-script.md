@@ -39,7 +39,7 @@
 Swap one of these in only if it is live on the site. Keep the total at 90 seconds by shortening shots 1 to 3.
 
 - **Which train should I buy?** On My train, show the comparison: which train pair fits the festival. Good after shot 4.
-- **Calendar alarms.** On My day, tap the calendar button and show the two alarms in the phone's calendar. Good after shot 6.
+- **Calendar alarms.** On Now, tap the calendar button and show the two alarms in the phone's calendar. Good after shot 6.
 - **Ready offline badge.** Show it before airplane mode in shot 10.
 
 If you swap a shot, change the same cue in **both** `.srt` files, so they stay in step.

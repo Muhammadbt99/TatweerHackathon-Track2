@@ -64,7 +64,7 @@ What the problem costs them today: a taxi to Tal Moreeb is about Dh50 one way (`
 ### New in this version
 
 - **Which train should I buy?** On My train, a grid compares every train pair for your day: hours in Liwa, the leave-by time, a taxi estimate and whether the festival fits. If your trains leave no time for the festival, the app says so and offers, in one tap, the train that fixes it.
-- **No zig-zag for lunch.** A meal may add at most 45 minutes of driving (our own rule, in `js/rules.js`). If a busier day is possible, My day shows the cost ("1 h 35 min more driving, taxis about Dh 70–90 more") and lets you choose.
+- **No zig-zag across Liwa.** A meal, a place or less waiting may add at most 45 minutes of driving (our own rule, in `js/rules.js`). The day with less driving may stay longer in one place, such as a long lunch before the Village opens at 16:00. If a busier day is possible, My day shows the cost ("1 h 35 min more driving, taxis about Dh 70–90 more") and lets you choose.
 - **Why this stop.** A short reason under each stop, taken only from our data: "Lunch here · Local business", "Best in daylight", "Open until 22:00".
 - **Village or last train.** On Fridays and Saturdays Liwa Village is open until 02:00, but the last train is 00:55. The plan says so.
 - **Calendar alarms.** On Now, add "get ready" and "leave now" alarms to your phone's calendar. The file is made on your phone and nothing is sent.
@@ -142,7 +142,7 @@ Step by step, and what still needs people: **[docs/scalability.md](docs/scalabil
 
 **Why does every plan include Liwa Dates?** The planner prefers local businesses, and only Liwa Dates' two shops are marked as local, because only they say so themselves (its own website). We will not mark a business as local unless its owner tells us, so we are asking owners. Until then, this bias is real and we show it.
 
-**How will visitors find the app?** **Not solved yet.** Today it is a link, and plans can be shared on WhatsApp. Our ideas: a QR poster at the station or partner cafes, only with permission, and a printable plan. None of these is in place.
+**How will visitors find the app?** **Not solved yet.** Today it is a link, and plans can be shared on WhatsApp. Our idea: a QR poster at the station or partner cafes, only with permission. It is not in place. (The plan already prints on one page, so a printed copy can be handed on.)
 
 ### Limits and honesty
 
@@ -151,7 +151,7 @@ Step by step, and what still needs people: **[docs/scalability.md](docs/scalabil
 - **The plan assumes a car is there each time you leave.** Taxis come from far away, and there may be few.
 - **Drive times come from a map service with no traffic.** The 25% extra and the 30 minutes are our own choices. Liwa Station's position is right to about 1 km.
 - **Most opening hours come from map listings**, not from owners.
-- **It cannot wake a closed phone itself.** The calendar alarms do that job, but we have not yet checked them on every phone's calendar app.
+- **It cannot wake a closed phone itself.** The calendar alarms are meant to do that job, but we have not yet tested them on a real phone.
 - **The Visitor Board runs on one computer today.** It needs a host that both phones and cafes can reach.
 - **"I'm coming" is not a booking**, and we cannot check that people tell the truth.
 - **The Arabic in the app and in [README.ar.md](README.ar.md) is a draft** until a fluent speaker reviews it.

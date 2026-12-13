@@ -47,7 +47,7 @@ No step needs JavaScript. The Arabic names still need a fluent reader.
 | --- | --- | --- |
 | The festival timetable ends on 3 Jan 2027 | Days after it show "We have no timetable for this day. Check your ticket." | Add the new trains when Etihad Rail publishes them |
 | Liwa Village closes on 2 Jan (`validTo` in `data/places.json`) | It is never planned after that date | Nothing. Dunes, forts, cafes and date shops stay. |
-| Sunset gets later (17:52 on 3 Jan, 18:11 on 31 Jan) | The app still ends dune and fort visits at 17:40 (`js/rules.js`), which is too cautious, not unsafe ([sources.md](sources.md): `tad-sun-moreeb`) | Change the single dusk time to a sourced table by month. This is a small code change. |
+| Sunset gets later (17:52 on 3 Jan, 18:11 on 31 Jan) | The app still ends dune and fort visits at 17:40 (`js/rules.js`), which is too cautious, not unsafe ([sources.md](sources.md): `tad-sun-moreeb`) | Add a sourced dusk time for each month to `daylightByMonth` in `js/rules.js`. This is a data edit, not new code. |
 | A festival shuttle starts | Nothing yet | Add it to `data/rides.json` as `confirmed` with its source |
 
 ## Other Etihad Rail stations and towns

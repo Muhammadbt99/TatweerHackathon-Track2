@@ -14,8 +14,8 @@ Written 13 Dec 2026. Facts about Liwa come from [sources.md](sources.md). Facts 
 | Question | Answer | Where to check |
 | --- | --- | --- |
 | Where does it run? | GitHub Pages: https://muhammadbt99.github.io/TatweerHackathon-Track2/ | `.github/workflows/pages.yml` |
-| What does hosting cost? | Nothing while the repo is public. GitHub's plans page lists "GitHub Pages in public repositories" under GitHub Free. | [GitHub's plans](https://docs.github.com/en/get-started/learning-about-github/githubs-plans), read 13 Dec 2026 |
-| Will it fit? | On 13 Dec the published app was 52 files, about 437 KB. GitHub's limits are 1 GB per site and a soft 100 GB of traffic a month. | [GitHub Pages limits](https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits), read 13 Dec 2026 |
+| What does hosting cost? | Nothing once the repo is public (it is private today; making it public is on [humans-todo.md](humans-todo.md)). GitHub's plans page lists "GitHub Pages in public repositories" under GitHub Free. | [GitHub's plans](https://docs.github.com/en/get-started/learning-about-github/githubs-plans), read 13 Dec 2026 |
+| Will it fit? | On 13 Dec the published app was 56 files, about 483 KB. GitHub's limits are 1 GB per site and a soft 100 GB of traffic a month. | [GitHub Pages limits](https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits), read 13 Dec 2026 |
 | Does it need signal in the desert? | Only for the first visit. After that a service worker keeps every file on the phone. | `sw.js`, `tests/offline.test.js` |
 | Does it call anyone else's servers? | No. A test fails if any app file contains a web address (apart from WhatsApp links the user taps). | `tests/offline.test.js` |
 | Accounts, tracking, location? | None. The trip is kept in the phone's own storage. | `js/store.js` |
