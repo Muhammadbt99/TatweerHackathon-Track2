@@ -453,7 +453,13 @@ async function start() {
 
   post.watch({
     place: place.id, key: link.get('key'), show: hear,
-    said: news => { if (!telling) { said = news; showToday(); } }, // our server: what this board said today
+    // what this board said today, from our server after a reload (or nothing, after the stage's "Start again")
+    said: news => {
+      if (telling) return;
+      if (!said && news?.note && !$('say-note').value) $('say-note').value = news.note; // so another tap keeps the line
+      said = news;
+      showToday();
+    },
     lost: why => { trouble = why === 'key' ? 'badKey' : 'lost'; draw(); },
     // our server, or the demo's phone, says what time it really is
     clock: ms => { const got = Date.now(); usePretendClock(() => ms + Date.now() - got); draw(); },

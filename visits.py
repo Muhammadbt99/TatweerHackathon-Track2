@@ -112,6 +112,15 @@ def counts_csv(rows):
     return "\n".join([COUNTS_HEADER, *(",".join(cell(row[c]) for c in COLUMNS) for row in rows)]) + "\n"
 
 
+def between_trains(v):
+    """A visit happens after its train gets in and before its train home. The train in is the last one before the
+    expected time, as train_arrived() counts it (00:30 belongs to that cafe night, an overnight stay's 22:40 to the
+    evening before), and the train home is the first one after that. "Here at 08:20" from a 21:40 train with a
+    23:20 train home is refused: the cafe could say "they came" before any train got in. js/visits.js agrees."""
+    train = v["expected"] - (v["expected"] - v["trainIn"]) % DAY
+    return train + (v["trainHome"] - v["trainIn"]) % DAY >= v["expected"]
+
+
 def is_visit(v):
     """Is this really a visit, with nothing missing and nothing extra? js/visits.js checks the same."""
     def whole(n, low, high):
@@ -122,10 +131,7 @@ def is_visit(v):
 
     if type(v) is not dict or set(v) != {"id", "place", "date", "people", "expected", "trainIn", "trainHome", "demo"}:
         return False
-    # The train gets in on the visit's own date: 00:30 belongs to that cafe night (expected 1470), 02:15 to the small
-    # hours before it. A train from the evening before (expected 08:20, train 21:40) would let the cafe say "they came"
-    # before any train got in. train_arrived() counts back from the expected time in the same way. js/visits.js agrees.
-    if type(v["expected"]) is int and type(v["trainIn"]) is int and (v["expected"] - v["trainIn"]) % DAY > v["expected"]:
+    if all(type(v.get(k)) is int for k in ("expected", "trainIn", "trainHome")) and not between_trains(v):
         return False
     if not (looks(v["id"], r"[0-9a-f]{32}") and looks(v["place"], r"[a-z0-9-]{1,60}") and looks(v["date"], r"\d{4}-\d{2}-\d{2}")):
         return False
@@ -145,7 +151,7 @@ SPACES = re.compile("[\\s\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000
 def clean_note(text):
     """The owner's short line as plain text: no control characters, one space between words, at most NOTE_MOST
     characters. None if it is not text or is too long. js/visits.js does the same."""
-    if type(text) is not str:
+    if type(text) is not str or any(0xD800 <= ord(c) <= 0xDFFF for c in text):  # half an emoji is not text
         return None
     text = "".join(" " if unicodedata.category(c) == "Cc" else c for c in HIDDEN.sub("", text))
     text = SPACES.sub(" ", text).strip(" ")

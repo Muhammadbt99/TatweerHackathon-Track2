@@ -96,9 +96,12 @@ export function dayScreen(app) {
     }
     if (!plan.ok) {
       const best = bestSubset(trip, app.order, app.data.plan);
-      const names = (best?.dropped ?? app.order).map(id => app.placeName(id)).join(' + ');
+      const dropped = best?.dropped ?? app.order;
+      const names = dropped.map(id => app.placeName(id)).join(' + ');
+      // a place that said "Closed today" already has its own line and button above
+      const saidClosed = dropped.every(id => ownerSays(app, id)?.status === 'closed');
       return el('section', { class: 'stub' }, line, ...warnings,
-        el('button', { class: 'plain', type: 'button', onclick: () => change(best?.order ?? []) }, icon('close'), t('dropIt', { place: names })));
+        !saidClosed && el('button', { class: 'plain', type: 'button', onclick: () => change(best?.order ?? []) }, icon('close'), t('dropIt', { place: names })));
     }
     const cost = taxiEstimate(trip, plan, app.data.rides, app.data.drives.km);
     const fix = festivalFix(trip, app.data.trains, app.data.plan);

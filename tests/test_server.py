@@ -543,10 +543,11 @@ class SafeFromOtherWebsites(Running):
 
 
 class AVisitAndItsTrain(Running):
-    def test_the_cafe_cannot_mark_a_visit_whose_train_is_from_the_evening_before(self):
-        self.assertEqual(self.send(expected=500, trainIn=1300), 400)  # "here at 08:20" from the 21:40 train
+    def test_a_visit_must_fall_between_its_train_in_and_its_train_home(self):
+        self.assertEqual(self.send(expected=500, trainIn=1300, trainHome=1400), 400)  # "here at 08:20" from the 21:40, home at 23:20
         self.assertEqual(self.send(expected=1470, trainIn=30), 200)   # the 00:30 train, the same cafe night
         self.assertEqual(self.send(ID2, expected=300, trainIn=135), 200)  # the 02:15 train, then somewhere at 05:00
+        self.assertEqual(self.send("e" * 32, date="2026-12-20", expected=480, trainIn=1360, trainHome=600), 200)  # an overnight stay
 
 
 OWNER = json.loads((ROOT / "tests" / "fixtures" / "owner-says.json").read_text("utf-8"))
@@ -596,7 +597,7 @@ class OwnersSayHowTodayIs(Running):
 
     def test_strange_words_are_refused_and_nothing_changes(self):
         self.tell({"status": "open", "note": "Hello"})
-        for body in OWNER["bad"]:
+        for body in [*OWNER["bad"], {"status": "open", "note": "half an emoji \ud83d"}]:
             self.assertEqual(self.tell(body), 400, body)
         self.assertEqual(self.says()["palm-cafe"]["note"], "Hello")
 

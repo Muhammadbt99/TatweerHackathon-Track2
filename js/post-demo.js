@@ -60,7 +60,7 @@ export function demoPost(channel, patience = PATIENCE) {
     tick() { if (tellTime) say({ type: 'clock', ms: tellTime() }); },
 
     // --- on the board ---
-    watch({ place, show, clock }) {
+    watch({ place, show, clock, said: heardSay }) {
       const visits = new Map();
       const update = () => show([...visits.values()]);
       const answer = (id, change) => {
@@ -73,11 +73,12 @@ export function demoPost(channel, patience = PATIENCE) {
         answer(visit.id, () => visits.set(visit.id, { ...visit, key: visit.id, came: false, cameAt: null }));
       };
       hear.cancel = ({ id }) => answer(id, () => visits.delete(id));
-      hear.reset = () => { visits.clear(); update(); };
       hear.clock = ({ ms }) => clock?.(ms);
       // the owner says how today is; a phone that opens later asks for it. `at` is the board's (pretend) clock.
       let said = null;
       const tellAll = () => { if (said) say({ type: 'says', says: { [place]: said } }); };
+      // the stage's "Start again": a fresh demo, with nobody on the board and nothing said
+      hear.reset = () => { visits.clear(); said = null; heardSay?.(null); update(); };
       hear.asksays = tellAll;
       this.tell = async (status, note, at) => {
         const good = ownerSay({ status, note });

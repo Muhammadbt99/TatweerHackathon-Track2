@@ -51,13 +51,15 @@ export function isVisit(v) {
     && whole(v.expected, DAY_ENDS, DAY_ENDS + DAY - 1)
     && whole(v.trainIn, 0, DAY - 1) && whole(v.trainHome, 0, DAY - 1)
     && typeof v.demo === 'boolean'
-    && trainSameDate(v);
+    && betweenTrains(v);
 }
 
-// The train gets in on the visit's own date: 00:30 belongs to that cafe night (expected 1470), 02:15 to the
-// small hours before it. A train from the evening before (expected 08:20, train 21:40) would let the cafe say
-// "they came" before any train got in. trainArrived() counts back from the expected time in the same way.
-const trainSameDate = v => (((v.expected - v.trainIn) % DAY) + DAY) % DAY <= v.expected;
+// A visit happens after its train gets in and before its train home. The train in is the last one before
+// the expected time, as trainArrived() counts it (00:30 belongs to that cafe night, an overnight stay's 22:40
+// to the evening before), and the train home is the first one after that. "Here at 08:20" from a 21:40 train
+// with a 23:20 train home is refused: the cafe could say "they came" before any train got in. visits.py agrees.
+const after = (a, b) => (((a - b) % DAY) + DAY) % DAY; // minutes from clock time b to clock time a
+const betweenTrains = v => v.expected - after(v.expected, v.trainIn) + after(v.trainHome, v.trainIn) >= v.expected;
 
 function realDate(date) { // 31 February is not a date
   try { return addDays(date, 0) === date; } catch { return false; }
@@ -209,7 +211,7 @@ const SPACES = /[\s\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000]+/g;
 // The owner's line as plain text: no control characters, one space between words, at most NOTE_MOST
 // characters (counted as Python does, so an emoji is one). null if it is not text or is too long.
 export function cleanNote(text) {
-  if (typeof text !== 'string') return null;
+  if (typeof text !== 'string' || /\p{Surrogate}/u.test(text)) return null; // half an emoji is not text
   const clean = text.replace(HIDDEN, '').replace(CONTROL, ' ').replace(SPACES, ' ').replace(/^ +| +$/g, '');
   return [...clean].length <= NOTE_MOST ? clean : null;
 }

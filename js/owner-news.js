@@ -9,7 +9,7 @@ import { cafeNow, todaysSays, withOwnerSays } from './visits.js';
 
 const KEY = 'ownerSays';
 let heard = load(KEY) ?? { says: {}, at: 0 }; // `at`: when we last heard, on the app's clock
-let live = false;   // did the last ask get an answer?
+let live = null;    // did the last ask get an answer? null: not asked yet, so no "no signal" either
 let base = null;    // the planner's data as our files have it
 let closedKey = null;
 
@@ -23,7 +23,7 @@ export function ownerSays(app, id) {
 }
 
 // Minutes since we last heard, when the last ask got no answer. null while we are hearing.
-export const newsAge = () => (!live && heard.at ? Math.max(0, Math.round((now() - heard.at) / 60000)) : null);
+export const newsAge = () => (live === false && heard.at ? Math.max(0, Math.round((now() - heard.at) / 60000)) : null);
 
 // The planner sees "Closed today" as closed. New data only when the closed places change, because the
 // planner remembers its answers for each set of data.
