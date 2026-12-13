@@ -71,7 +71,7 @@ function card(map, g) {
 
 // ---------- the heat strips ----------
 
-// Runs of half hours with something dead, for the words under a strip: "10:30–16:00 (up to 74)".
+// Runs of half hours with something dead, for the words under a strip: "10:30–16:00 (busiest half hour: 74 train windows)".
 function runs(cells) {
   const out = [];
   for (const c of cells) {
