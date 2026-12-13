@@ -6,7 +6,7 @@
 
 The train tells us when visitors arrive and when they must leave. We turn that into **a heads-up for Liwa's cafes**, and **a map of the hours where a local stall would sell**.
 
-[العربية](README.ar.md) · Tatweer Hackathon Edition 2, Track 2: Community · Team TechNebula, GEMS Westminster School Sharjah · A school project, **not an official railway app**.
+Tatweer Hackathon Edition 2, Track 2: Community · Team TechNebula, GEMS Westminster School Sharjah · A school project, **not an official railway app**.
 
 ### Judge path: 3 steps, 3 minutes
 
@@ -167,7 +167,7 @@ Step by step, and what still needs people: **[docs/scalability.md](docs/scalabil
 | Readiness | [Demo that plays itself](https://muhammadbt99.github.io/TatweerHackathon-Track2/demo/) · [Live app](https://muhammadbt99.github.io/TatweerHackathon-Track2/) · [stage demo](https://muhammadbt99.github.io/TatweerHackathon-Track2/stage.html?demo=1) · [gap map](https://muhammadbt99.github.io/TatweerHackathon-Track2/gaps.html) · [tests/](tests/) |
 | Scalability | [docs/scalability.md](docs/scalability.md) · [data/](data/) · [scripts/check-data.js](scripts/check-data.js) · `npm run gaps` |
 | Falsifiability and evidence | [evidence/test-plan.md](evidence/test-plan.md) · `evidence/gaps.md` · `scripts/claim1.js` · [scripts/score-results.js](scripts/score-results.js) · [evidence/contact-log.csv](evidence/contact-log.csv) |
-| Repo documentation | This README · [README.ar.md](README.ar.md) · [docs/pivot.md](docs/pivot.md) · [evidence/README.md](evidence/README.md) |
+| Repo documentation | This README · [docs/pivot.md](docs/pivot.md) · [evidence/README.md](evidence/README.md) |
 | Presentation and live demo (final) | [/demo/](https://muhammadbt99.github.io/TatweerHackathon-Track2/demo/) · [docs/video-script.md](docs/video-script.md) · the stage with its QR code: the audience taps, and the board climbs |
 
 ### Hard questions
@@ -216,7 +216,7 @@ node scripts/claim1.js                  claim 1, scored by the pre-registered ru
 node scripts/score-results.js           claim 3, scored by the pre-registered rule
 python -m unittest discover tests       the board server tests
 node scripts/check-data.js              every fact has a source, a date and a drive time
-node scripts/check-docs.js              every link in the docs works, and both READMEs match
+node scripts/check-docs.js              every link in the docs works, and the README keeps its sections
 ```
 
 The board with no internet: `python serve.py`, then open http://localhost:8000/stage.html?demo=1. The cafe in it is made up, and nothing is saved or counted. For a real cafe: `python serve.py --new-board <place-id>` prints a secret link to its board. Visitors can only send to it once its `ownerAgreed` is true in `data/places.json`. Behind a real web address, start it with `python serve.py --allow-host <that name>`, or its `api/` refuses the requests.

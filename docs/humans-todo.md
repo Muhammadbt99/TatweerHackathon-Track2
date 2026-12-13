@@ -48,7 +48,6 @@ Tick a box only when it is really done, and write the evidence where the line sa
 - [ ] **8. Fluent Arabic review.** A fluent reader goes through:
   - `js/words.js`
   - every `ar` field in `data/`
-  - [README.ar.md](../README.ar.md)
   - [video-captions.ar.srt](video-captions.ar.srt)
   - the Arabic in `evidence/business-message.md`
 
@@ -77,7 +76,7 @@ Tick a box only when it is really done, and write the evidence where the line sa
 
 ## Before submitting and for the final
 
-- [ ] **18. Check the AI tools line** in both READMEs. It names Claude. Add any other AI tools the team used.
-- [ ] **19. Update the FEATURES list** in both READMEs after each feature is merged. Keep the English and Arabic lists the same length: `npm test` checks this.
+- [ ] **18. Check the AI tools line** in the README. It names Claude. Add any other AI tools the team used.
+- [ ] **19. Update the FEATURES list** in the README after each feature is merged.
 - [ ] **20. Rehearse the final twice**, with the hard questions in the README, plus "What did testers get wrong?" Rehearse the QR moment on the venue's Wi-Fi and on mobile data, with a plan B if the hosted board is unreachable: the [stage demo](https://muhammadbt99.github.io/TatweerHackathon-Track2/stage.html?demo=1) runs in one browser with no server.
-- [x] **21. Fill every placeholder** in both READMEs, `docs/` and `evidence/README.md`, from real output only. Done on 13 Dec 2026. Before submitting, search for `FILL:` once more, in case a later change added one. The host's price is still "not known yet" (item B).
+- [x] **21. Fill every placeholder** in the README, `docs/` and `evidence/README.md`, from real output only. Done on 13 Dec 2026. Before submitting, search for `FILL:` once more, in case a later change added one. The host's price is still "not known yet" (item B).

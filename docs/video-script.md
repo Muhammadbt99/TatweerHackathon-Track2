@@ -14,7 +14,7 @@
 - **Say only what is true today.** Cue 13 says the tests with people come next. Change it only once real results are logged in `evidence/`, and then quote them exactly.
 - No voice is needed: the captions carry the words. If you add a voice, read the captions as written.
 - Keep it under 90 seconds. Export at 1920 × 1080, with the phone and the board side by side.
-- When done, put the video link in the "Demo video" row near the top of `README.md` and `README.ar.md`.
+- When done, put the video link in the "Demo video" row near the top of `README.md`.
 
 ## Shot list
 
@@ -49,4 +49,4 @@ If you change a shot, change the same cue in **both** `.srt` files, so they stay
 1. Upload it where judges can watch without signing in (for example an unlisted video, or a file in the repo if it is small).
 2. Add the English and Arabic caption files to the upload.
 3. A fluent Arabic speaker checks [video-captions.ar.srt](video-captions.ar.srt) (it is a draft).
-4. Put the link at the top of both READMEs.
+4. Put the link at the top of the README.
