@@ -55,6 +55,10 @@ describe('pressing buttons', () => {
     // the app wraps words in invisible marks; they do not count as different words
     const send = button('⁦Send⁩');
     assert.equal(press(page({ [SAFE.sendDemo.selector]: send }), 'sendDemo', { href: DEMO, word: () => 'Send' }), true);
+    // just after a language switch, the open sheet can still say it in the other language
+    const arabic = button('أرسل');
+    assert.equal(press(page({ [SAFE.sendDemo.selector]: arabic }), 'sendDemo', { href: DEMO, word: () => ['Send', 'أرسل'] }), true);
+    assert.equal(press(page({ [SAFE.sendDemo.selector]: button('Cancel') }), 'sendDemo', { href: DEMO, word: () => ['Send', 'أرسل'] }), false);
   });
 
   test('"I\'m coming" and Send are not pressed twice once the visit is on the board', () => {
@@ -64,8 +68,8 @@ describe('pressing buttons', () => {
     assert.equal(coming.clicks + send.clicks, 0);
   });
 
-  test('the safe list only moves, plans, and sends the demo visit', () => {
-    assert.deepEqual(Object.keys(SAFE).sort(), ['imComing', 'openPairs', 'openTrain', 'planDay', 'sendDemo', 'startDay']);
+  test('the safe list only moves, plans, sends the demo visit and plays the pretend clock', () => {
+    assert.deepEqual(Object.keys(SAFE).sort(), ['imComing', 'openPairs', 'openTrain', 'planDay', 'playDay', 'sendDemo', 'startDay']);
     for (const { selector } of Object.values(SAFE)) assert.doesNotMatch(selector, /share|print|download|ics|tell|call|wa\.me|api/i);
   });
 });
@@ -74,7 +78,8 @@ describe('the scenes', () => {
   test('nine scenes in the order of the story, about 90 seconds in all', () => {
     assert.deepEqual(SCENES.map(s => s.id), ['home', 'train', 'day', 'coming', 'board', 'arrivals', 'now', 'gaps', 'close']);
     const seconds = SCENES.reduce((sum, s) => sum + s.hold, 0) / 1000;
-    assert.ok(seconds >= 75 && seconds <= 105, `${seconds} s`);
+    // the holds start once a scene's steps are done; the steps add about 10 s
+    assert.ok(seconds >= 65 && seconds <= 85, `${seconds} s`);
   });
 
   test('every press in a scene is on the safe list, and every scene has its caption', () => {
@@ -120,8 +125,9 @@ describe('captions', () => {
   test('a number that could not be read is never shown: the caption falls back', () => {
     const caption = CAPTIONS.day;
     const full = captionText(caption, 'en', { leaveBy: '18:43', depart: '19:20', local: '1' });
-    assert.match(full.main, /18:43.*19:20/);
-    assert.match(full.sub, /: 1\./);
+    assert.equal(clean(full.main), 'A plan that ends on time: leave by 18:43 for the 19:20 train.');
+    assert.ok(full.main.includes('\u206818:43\u2069'), 'each value keeps its own direction');
+    assert.match(clean(full.sub), /: 1\./);
     const none = captionText(caption, 'en', { leaveBy: null, depart: '19:20' });
     assert.equal(none.main, caption.fallback.en);
     assert.equal(none.sub, caption.subFallback.en);

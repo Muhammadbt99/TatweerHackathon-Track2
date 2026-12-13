@@ -1,7 +1,8 @@
 // The rules of the self-playing demo, with no page in them, so a test can check them in Node.
 //
 // The demo presses buttons inside the real app. It may only ever press the few on this list:
-// moving between screens, planning the day, and the demo's own "I'm coming". Never Share, Print,
+// moving between screens, planning the day, the demo's own "I'm coming", and the play button of
+// the demo's pretend clock (it exists only with ?demo=1). Never Share, Print,
 // Download, a real Send or anything else. And only inside a page opened with ?demo=1, where
 // nothing is saved and nothing leaves the browser (js/store.js and js/post-demo.js).
 
@@ -19,6 +20,8 @@ export const SAFE = {
   sendDemo: { selector: '#sheet[open] .coming-sheet > button.big', word: 'send', unless: '#sheet .card.stamped' },
   // My day: "Start my day", which opens Now
   startDay: { selector: '#main .actions button.big', word: 'start' },
+  // Now: play or pause the demo's pretend clock (js/demo.js), so the day runs to "Leave now"
+  playDay: { selector: '#main .now .demo .demo-play' },
 };
 
 // The screens we may move to by changing the end of the address.
@@ -29,7 +32,8 @@ export const isDemoAddress = href => /[?&]demo=1(?:&|$)/.test(String(href ?? '')
 
 // Press one button from SAFE in a page. Returns true if pressed. Anything missing or not allowed
 // is skipped and written to `log`, and the demo carries on.
-//   doc: the page's document   href: its address   word(key): the app's own words, to check the label
+//   doc: the page's document   href: its address
+//   word(key): the app's own words for the label, as one text or a list (the label in either language)
 export function press(doc, name, { href, word = key => key, log = () => {} } = {}) {
   const rule = Object.hasOwn(SAFE, name) ? SAFE[name] : null;
   if (!rule) { log(`demo: "${name}" is not on the safe list, so it was not pressed`); return false; }
@@ -38,8 +42,9 @@ export function press(doc, name, { href, word = key => key, log = () => {} } = {
   const target = doc.querySelector(rule.selector);
   if (!target) { log(`demo: "${name}" was not found, skipped`); return false; }
   if (target.disabled) { log(`demo: "${name}" is switched off, skipped`); return false; }
-  if (rule.word && clean(target.textContent) !== clean(word(rule.word))) {
-    log(`demo: "${name}" says "${clean(target.textContent)}", not "${word(rule.word)}", skipped`);
+  const labels = rule.word ? [word(rule.word)].flat().map(clean) : [];
+  if (rule.word && !labels.includes(clean(target.textContent))) {
+    log(`demo: "${name}" says "${clean(target.textContent)}", not "${labels.join('" or "')}", skipped`);
     return false;
   }
   target.click();
@@ -84,13 +89,14 @@ export function fill(template, values = {}) {
 }
 
 // A caption in one language: the version with numbers if every number was read, else the one without.
-// Never a made-up number.
-export function captionText(caption, lang, values) {
+// Never a made-up number. Each value is isolated, so "22:00–00:00" keeps its order inside Arabic.
+export function captionText(caption, lang, values = {}) {
   const part = key => caption[key]?.[lang] ?? caption[key]?.en ?? '';
+  const isolated = Object.fromEntries(Object.entries(values).map(([k, v]) => [k, v ? `\u2068${v}\u2069` : v]));
   return {
     kicker: part('kicker'),
-    main: fill(part('main'), values) ?? part('fallback'),
-    sub: fill(part('sub'), values) ?? part('subFallback'),
+    main: fill(part('main'), isolated) ?? part('fallback'),
+    sub: fill(part('sub'), isolated) ?? part('subFallback'),
   };
 }
 

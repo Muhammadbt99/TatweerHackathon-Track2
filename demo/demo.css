@@ -67,10 +67,10 @@ iframe { display: block; border: 0; background: #13214a; }
 @keyframes rise { from { opacity: 0; transform: translateY(18px); } }
 
 /* ---------- the bottom: captions and controls ---------- */
-.band { display: flex; align-items: center; gap: 32px; height: clamp(170px, 23vh, 290px); padding: 10px 32px 16px; background: linear-gradient(transparent, rgb(7 11 24 / .7) 30%); }
-.caption { flex: 1; min-width: 0; max-height: 100%; overflow: hidden; display: grid; align-content: center; gap: 6px; transition: opacity .45s var(--ease), transform .45s var(--ease); }
+.band { display: flex; align-items: center; gap: 32px; height: clamp(180px, 25vh, 300px); padding: 10px 32px 16px; background: linear-gradient(transparent, rgb(7 11 24 / .7) 30%); }
+.caption { flex: 1; min-width: 0; max-height: 100%; overflow: hidden; display: grid; align-content: center; gap: 4px; transition: opacity .45s var(--ease), transform .45s var(--ease); }
 .caption.changing { opacity: 0; transform: translateY(10px); }
-.kicker { font-weight: 700; font-size: clamp(15px, 1.15vw, 24px); color: var(--brass); letter-spacing: .02em; }
+.kicker { line-height: 1.3; font-weight: 700; font-size: clamp(15px, 1.15vw, 24px); color: var(--brass); letter-spacing: .02em; }
 .main { font: 400 clamp(26px, 2.8vw, 56px)/1.12 var(--poster); padding-top: .08em; text-wrap: balance; }
 .sub { font-size: clamp(15px, 1.25vw, 26px); line-height: 1.35; color: rgb(251 240 218 / .88); text-wrap: pretty; }
 
@@ -93,7 +93,7 @@ iframe { display: block; border: 0; background: #13214a; }
   .track { order: 3; flex-basis: 100%; }
   .example { white-space: normal; }
   .band { order: 1; height: auto; flex-direction: column; align-items: stretch; gap: 12px; padding: 8px 16px 12px; background: none; }
-  .caption { max-height: none; min-height: 9.5em; align-content: start; }
+  .caption { max-height: none; min-height: 8em; align-content: start; }
   .corner { grid-template-columns: 1fr; justify-items: center; }
   .mini-qr { display: none; }
   .controls { flex-wrap: wrap; justify-content: center; }
@@ -102,8 +102,14 @@ iframe { display: block; border: 0; background: #13214a; }
   .phone-side, .wall-side { align-self: stretch; align-items: center; }
   .wall-side { align-items: stretch; }
   .wall { flex: none; margin: 10px 6px; }
-  .honest { grid-template-columns: 1fr; overflow: auto; padding: 18px; gap: 16px; }
-  .qr img { width: 120px; }
+  /* the frame the story is about comes first, right under the caption */
+  [data-focus=side] .wall-side, [data-focus=close] .wall-side { order: -1; }
+  /* the last card grows to fit, instead of scrolling inside the frame */
+  [data-focus=close] .wall { height: auto !important; }
+  [data-focus=close] .wall iframe { display: none; }
+  .honest { position: static; grid-template-columns: 1fr; padding: 18px; gap: 18px; }
+  .honest-lists { gap: 18px; }
+  .qr img { width: 140px; }
 }
 
 @media (prefers-reduced-motion: reduce) {

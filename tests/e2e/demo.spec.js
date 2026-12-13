@@ -34,15 +34,19 @@ test.describe("demo", () => {
 		page.on("download", (download) => problems.push(`download: ${download.suggestedFilename()}`));
 		await page.addInitScript(() => { window.print = () => { throw new Error("the demo must never print"); }; });
 
-		await open(page, "/demo/?lang=en&speed=5");
+		await open(page, "/demo/?lang=en&speed=3");
 		await reach(page, "home");
 		await expect(page.locator("#main")).toHaveText(CAPTIONS.home.main.en);
 		// the phone shows the real app, on Home, in demo mode
 		await expect(phone(page).locator("#main .home .door").first()).toBeVisible();
 		await expect(phone(page).locator("#example")).toBeVisible();
-
-		const captions = new Set();
-		for (const id of ["train", "day", "coming", "board"]) {
+		// it moves on by itself...
+		await reach(page, "train");
+		// ...and here we pause it and step through with Next, so a slow computer cannot miss a scene
+		await page.getByRole("button", { name: "Pause" }).click();
+		const captions = new Set([await page.locator("#main").textContent()]);
+		for (const id of ["day", "coming", "board"]) {
+			await page.getByRole("button", { name: "Next" }).click();
 			await reach(page, id);
 			captions.add(await page.locator("#main").textContent());
 		}
@@ -104,6 +108,83 @@ test.describe("demo", () => {
 		await page.getByRole("button", { name: "EN", exact: true }).click();
 		await expect(page.locator("html")).toHaveAttribute("dir", "ltr");
 		await expect(phone(page).locator("html")).toHaveAttribute("lang", "en");
+	});
+
+	test("switching language while the phone shows what it will send still sends it", async ({ page }, testInfo) => {
+		desktopOnly(testInfo);
+		test.setTimeout(60_000);
+		await open(page, "/demo/?lang=en&speed=3");
+		await reach(page, "coming");
+		await page.keyboard.press("Space");
+		await page.getByRole("button", { name: "عربي", exact: true }).click();
+		await page.getByRole("button", { name: "التالي" }).click();
+		await reach(page, "board");
+		await expect(page.frameLocator("#board").locator("#lines .line:not(.blank)")).toHaveCount(1);
+		await expect(page.locator("#main")).toContainText(/[1-9]/);
+	});
+
+	test("after the last scene it starts again with fresh example data, round and round", async ({ page }, testInfo) => {
+		desktopOnly(testInfo);
+		test.setTimeout(180_000);
+		const problems = watchProblems(page);
+		await open(page, "/demo/?lang=en&speed=10");
+		await reach(page, "now", 90_000);
+		// the pretend clock runs the day on to "Leave now", and stops there
+		await page.waitForFunction(() => document.getElementById("main").textContent.includes("Leave now"), null, { timeout: 30_000 });
+		await expect(phone(page).locator("body")).toHaveAttribute("data-phase", "leave");
+		await reach(page, "close", 90_000);
+		await expect(page.locator("#honest")).toBeVisible();
+		await reach(page, "home", 30_000);
+		await expect(phone(page).locator("#main .home .door").first()).toBeVisible();
+		await expect(page.frameLocator("#board").locator("#lines .line:not(.blank)")).toHaveCount(0);
+		await reach(page, "board", 60_000);
+		await expect(page.frameLocator("#board").locator("#lines .line:not(.blank)")).toHaveCount(1);
+		expect(problems).toEqual([]);
+	});
+
+	test("works with no signal once it has been opened", async ({ page, context }, testInfo) => {
+		desktopOnly(testInfo);
+		test.setTimeout(90_000);
+		await open(page, "/demo/?lang=en&speed=3");
+		await reach(page, "home");
+		// the app in the phone saves every file listed in sw.js, the demo's own files too
+		await page.evaluate(async () => {
+			const worker = await navigator.serviceWorker.ready;
+			const saved = await new Promise((done) => {
+				const line = new MessageChannel();
+				line.port1.onmessage = ({ data }) => done(data.missing);
+				worker.active.postMessage({ type: "saved?" }, [line.port2]);
+			});
+			if (saved !== 0) throw new Error(`${saved} files not saved`);
+		});
+		await context.setOffline(true);
+		await page.reload({ waitUntil: "domcontentloaded" });
+		await reach(page, "home");
+		await reach(page, "train");
+		await expect(phone(page).locator("#main form.tray")).toBeVisible();
+		await context.setOffline(false);
+	});
+
+	test("the captions fit their space in every scene, at laptop and TV sizes", async ({ page }, testInfo) => {
+		desktopOnly(testInfo);
+		test.setTimeout(180_000);
+		const sizes = [[1280, 800], [1366, 768], [1920, 1080]];
+		for (const lang of ["en", "ar"]) {
+			await open(page, `/demo/?lang=${lang}&speed=4`);
+			await reach(page, "home");
+			await page.keyboard.press("Space");
+			for (const [i, id] of ["home", "train", "day", "coming", "board", "arrivals", "now", "gaps", "close"].entries()) {
+				if (i > 0) {
+					await page.keyboard.press(lang === "ar" ? "ArrowLeft" : "ArrowRight");
+					await reach(page, id, 60_000);
+				}
+				for (const [width, height] of sizes) {
+					await page.setViewportSize({ width, height });
+					const { scroll, client } = await page.locator("#caption").evaluate((n) => ({ scroll: n.scrollHeight, client: n.clientHeight }));
+					expect(scroll, `${lang} ${id} at ${width}×${height}: the caption is cut off`).toBeLessThanOrEqual(client + 1);
+				}
+			}
+		}
 	});
 
 	test("nobody can press the app inside the frames", async ({ page }, testInfo) => {

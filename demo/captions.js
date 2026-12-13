@@ -53,17 +53,18 @@ export const CAPTIONS = {
   },
   now: {
     kicker: { en: 'The visitor · Now', ar: 'الزائر · الآن' },
-    main: { en: 'On the day, one glance: what comes next, with a countdown.', ar: 'في اليوم نفسه، نظرة واحدة: ما التالي، مع عدّ تنازلي.' },
-    sub: { en: 'Leave by {leaveBy}, and nobody misses the last train home. It works with no signal.', ar: 'غادر قبل {leaveBy}، ولن يفوت أحد قطار العودة الأخير. ويعمل بلا إنترنت.' },
-    subFallback: { en: 'Nobody misses the last train home. It works with no signal.', ar: 'لا يفوت أحد قطار العودة الأخير. ويعمل بلا إنترنت.' },
+    main: { en: 'On the day, the phone counts down to each move, then says “{phase}”.', ar: 'في اليوم نفسه، يعدّ الهاتف تنازليًا لكل انتقال، ثم يقول «{phase}».' },
+    fallback: { en: 'On the day, the phone counts down to the moment to leave.', ar: 'في اليوم نفسه، يعدّ الهاتف تنازليًا حتى موعد المغادرة.' },
+    sub: { en: 'Leave by {leaveBy} for the train home on the ticket. It works with no signal.', ar: 'غادر قبل {leaveBy} لتلحق بقطار العودة الذي في التذكرة. ويعمل بلا إنترنت.' },
+    subFallback: { en: 'It works with no signal.', ar: 'ويعمل بلا إنترنت.' },
   },
   gaps: {
     kicker: { en: 'A young local · Gap map', ar: 'شاب من المنطقة · خريطة الفجوات' },
     main: { en: '{town}, {hours}: a stall here fits {windows} train windows.', ar: '{town}، {hours}: كشك هنا يناسب {windows} نافذة قطار.' },
     fallback: { en: 'Where would a stall sell? The hours when visitors are free, and nothing is open.', ar: 'أين يبيع كشك؟ الساعات التي يكون فيها الزوار متفرغين، ولا شيء مفتوح.' },
     sub: {
-      en: '{need}. Worked out from the timetable: it needs no users. Train windows, not people.',
-      ar: '{need}. محسوبة من جدول القطار: لا تحتاج إلى مستخدمين. نوافذ قطار، لا أشخاص.',
+      en: '{need}. From the timetable alone: no users needed. Train windows, not people.',
+      ar: '{need}. من جدول القطار وحده: لا تحتاج إلى مستخدمين. نوافذ قطار، لا أشخاص.',
     },
     subFallback: {
       en: 'Worked out from the timetable: it needs no users. Train windows, not people.',

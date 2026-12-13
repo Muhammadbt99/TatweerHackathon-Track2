@@ -26,7 +26,7 @@ let values = {};      // numbers read off the screen in this round
 let room = '';
 
 const ui = key => UI[lang][key] ?? UI.en[key];
-const word = key => appWord(key, {}, lang);
+const word = key => [appWord(key, {}, 'en'), appWord(key, {}, 'ar')]; // a label may still be in the other language for a moment
 const pause = ms => new Promise(done => setTimeout(done, ms / SPEED));
 
 // ---------- the frames ----------
@@ -42,9 +42,10 @@ function address(name) {
   return `../gaps.html?demo=1&${lang_}`;
 }
 
-// Wait until `check` says yes, or give up after `ms`. Returns whatever `check` last gave.
-async function until(check, ms, my) {
-  const end = Date.now() + ms / Math.min(SPEED, 2);
+// Wait until `check` says yes, or give up after `ms` (shorter when the demo plays faster, unless
+// `real`: the app's own pretend clock does not speed up). Returns whatever `check` last gave.
+async function until(check, ms, my, real = false) {
+  const end = Date.now() + (real ? ms : ms / Math.min(SPEED, 2));
   let got = check();
   while (!got && Date.now() < end && my === run) { await new Promise(done => setTimeout(done, 80)); got = check(); }
   return got;
@@ -52,7 +53,7 @@ async function until(check, ms, my) {
 
 const isReady = {
   phone: () => doc('phone')?.querySelector('#main .home .door'),
-  board: () => doc('board')?.querySelector('#today:not([hidden])'),
+  board: () => doc('board')?.getElementById('place')?.textContent, // its name is drawn just before it starts listening
   gaps: () => doc('gaps')?.body?.dataset.ready === 'true',
 };
 
@@ -77,24 +78,44 @@ async function reset(my) {
 // ---------- one scene ----------
 
 async function step(s, my, fast) {
+  if (fast && s.look) return; // only there to be watched
   if (s.wait) { await pause(fast ? s.wait / 5 : s.wait); return; }
   const name = s.frame ?? 'phone';
   if (s.press) {
     const rule = SAFE[s.press];
     await until(() => doc(name)?.querySelector(rule?.selector ?? 'none'), 4000, my);
+    if (s.only && !doc(name)?.querySelector(s.only)) { log(`demo: "${s.press}" is not needed now, skipped`); return; }
     if (my === run) press(doc(name), s.press, { href: href(name), word, log });
+    return;
+  }
+  if (s.until) {
+    if (!await until(() => doc(name)?.querySelector(s.until), s.ms ?? 4000, my, true)) log(`demo: "${s.until}" never came, carrying on`);
     return;
   }
   if (s.show) {
     const target = await until(() => doc(name)?.querySelector(s.show), 2500, my);
     if (!target) { log(`demo: "${s.show}" was not found to show, skipped`); return; }
-    target.scrollIntoView({ block: s.block ?? 'center', behavior: fast || still.matches ? 'instant' : 'smooth' });
+    scrollTo_(target, s.block ?? 'center', fast || still.matches ? 'instant' : 'smooth');
   }
-  if (s.point && !fast) {
+  if (s.point) {
     const target = await until(() => doc(name)?.querySelector(s.point), 2500, my);
     if (!target) { log(`demo: "${s.point}" was not found to point at, skipped`); return; }
     point(name, target);
   }
+}
+
+// Scroll the box inside the frame that holds `target`, and nothing outside the frame.
+// (scrollIntoView would scroll this page too.)
+function scrollTo_(target, block, behavior) {
+  const page = target.ownerDocument, view = page.defaultView;
+  let box = target.parentElement;
+  while (box && box !== page.body && !(box.scrollHeight > box.clientHeight && /auto|scroll/.test(view.getComputedStyle(box).overflowY))) box = box.parentElement;
+  const scroller = box && box !== page.body ? box : page.scrollingElement;
+  const top = scroller === page.scrollingElement ? 0 : scroller.getBoundingClientRect().top;
+  const room_ = scroller === page.scrollingElement ? view.innerHeight : scroller.clientHeight;
+  const rect = target.getBoundingClientRect();
+  const shift = rect.top - top - (block === 'center' ? (room_ - rect.height) / 2 : 0);
+  scroller.scrollTo({ top: scroller.scrollTop + shift, behavior });
 }
 
 // A ring of light around something on the business screen. The page there is scaled, so its
@@ -118,6 +139,7 @@ async function steps(scene, my, fast) {
 async function readAll(scene, my) {
   await Promise.all(Object.entries(scene.read ?? {}).map(async ([key, r]) => {
     if (r.keep) return;
+    if (r.when && !doc(r.frame)?.querySelector(r.when)) { values[key] = null; return; }
     const read = () => {
       const node = doc(r.frame)?.querySelector(r.selector);
       const value = node && readValue(r.from === 'value' ? node.value : node.textContent, r.kind);
@@ -234,6 +256,7 @@ async function goTo(k) {
   elapsed = 0;
   $('caption').classList.add('changing');
   drawScene();
+  if (SCENES[k].early) drawCaption(); // its steps take a while: say what is happening first
   if (await steps(SCENES[k], my, false)) applied = k + 1;
   if (my !== run) return;
   await readAll(SCENES[k], my);
@@ -280,7 +303,11 @@ async function setLang(code) {
 function onKey(event) {
   if (event.altKey || event.ctrlKey || event.metaKey) return;
   const rtl = lang === 'ar';
-  if (event.key === ' ' || event.key === 'Spacebar') { event.preventDefault(); setPlaying(!playing); }
+  if (event.key === ' ' || event.key === 'Spacebar') {
+    if (event.target.closest?.('button, a')) return; // Space presses the focused button, as usual
+    event.preventDefault();
+    setPlaying(!playing);
+  }
   else if (event.key === 'ArrowRight') { event.preventDefault(); rtl ? back() : next(); }
   else if (event.key === 'ArrowLeft') { event.preventDefault(); rtl ? next() : back(); }
 }
