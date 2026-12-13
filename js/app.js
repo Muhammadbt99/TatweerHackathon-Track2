@@ -125,7 +125,6 @@ function drawBar() {
   $('lang').textContent = other === 'ar' ? 'عربي' : 'EN';
   $('lang').lang = other; // read out in its own language; the name is the word you see, for voice control
   $('lang').title = t('otherLanguage');
-  $('lang').lang = other;
 }
 
 function draw() {

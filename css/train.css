@@ -91,3 +91,8 @@
   .finjan { display: none; }
   .time input { font-size: 54px; }
 }
+/* the smallest phones: "15 h 35" in Arabic was 2px wider than its square */
+@media (max-width: 359px) {
+  .grid { grid-template-columns: 40px repeat(var(--homes), minmax(0, 1fr)); gap: 4px; }
+  .cell strong { font-size: 20px; }
+}
