@@ -19,7 +19,7 @@ The train tells us when visitors arrive and when they must leave. We turn that i
 | --- | --- | --- | --- |
 | ![Home: three doors, I'm visiting by train, I run a place in Liwa, Where would a stall sell?](docs/screenshots/home-en.png) | ![The example board: who is coming today, train by train, with Open, Busy and Closed today](docs/screenshots/board-390.png) | ![My day: the owner says it is closed today, with their line and one tap to take it out of the day](docs/screenshots/day-closed.png) | ![The gap map: the dead hours, in train windows](docs/screenshots/gaps-390.png) |
 
-More: [Home in Arabic](docs/screenshots/home-ar.png) · [the board on a laptop](docs/screenshots/board-1280.png) · [Now: the countdown to leaving](docs/screenshots/now.png) · [the demo page at 1920 × 1080](docs/screenshots/demo-1920.png). All taken from the example (`?demo=1`) on 13 Dec 2026: the cafe, its visitors and the times are made up.
+More: [Home in Arabic](docs/screenshots/home-ar.png) · [the board on a laptop](docs/screenshots/board-1280.png) · [Now: the countdown on the day](docs/screenshots/now.png) · [the demo page at 1920 × 1080](docs/screenshots/demo-1920.png). Taken on 13 Dec 2026. All but the gap map are from the example (`?demo=1`): the cafe, its visitors and the times are made up. The gap map is the real one, worked out from our data.
 
 **Who gains in Al Dhafra:**
 - **Owners of cafes, farms and shops.** They see who is coming today, on which train, and around what time. Then they count who really came.
@@ -124,9 +124,9 @@ Row 1 rests on our list of shops, which is short: a late grocery or petrol stati
 
 **What our tests show about our own model (not about users):** on the real data, every suggested plan for six real train pairs is back 30 minutes before the train, and after ten presses of "running late" the plan drops every place and keeps you at the station (`tests/real-data.test.js`).
 
-**The gap map's own tests** (run on 13 Dec 2026, all passing):
+**The gap map's own tests** (run on 13 Dec 2026, none failing):
 - `tests/gaps.test.js`, **19 tests**: 10 on a small made-up world (what "nearby", "open" and a train window mean; an unchecked place makes a row say "depends", never "open"; the same data always gives the same answer), 7 on our real data (no food near Tal Moreeb at lunch for the 09:20 arrivals, and our own planner agrees by waiting at a cafe in town; no row counts more train windows than exist; the edge days 10 Dec and 3 Jan), 1 that fails if `evidence/gaps.md` or `evidence/gaps.json` differ from a fresh run, and 1 on the claim 2 log.
-- `tests/e2e/gaps.spec.js`, **4 browser tests**, each run in English and Arabic at 320, 390 and 1280 px (**24 runs**): the top card shows the engine's own numbers, nothing sticks out sideways, axe finds no accessibility problems, and the language button works.
+- `tests/e2e/gaps.spec.js`, **4 browser tests**, in English and Arabic at 320, 390 and 1280 px: **20 runs pass, and 4 are skipped on purpose** (the language-button test runs at one size only). They check that the top card shows the engine's own numbers, nothing sticks out sideways, axe finds no accessibility problems, and the language button works.
 
 ## 5. Feasibility and deployment
 
@@ -154,7 +154,7 @@ Step by step, and what still needs people: **[docs/scalability.md](docs/scalabil
 - **Three claims written before testing**, with what makes each one fail: [evidence/test-plan.md](evidence/test-plan.md).
 - **Scripts that score them exactly as written:** `node scripts/claim1.js` for claim 1, and `node scripts/score-results.js` for claim 3.
 - **A gap map anyone can recompute:** `npm run gaps` writes `evidence/gaps.md` from the data in the repo.
-- **Automated tests**, run on 13 Dec 2026: **343 of 343** JavaScript tests pass (`npm test`: the planner, the board, the gap map, the real data, offline use, and the data and docs checks), and **61 of 61** server tests (`python -m unittest discover tests`). The browser tests (`npm run test:e2e`: every page in English and Arabic at 320, 390 and 1280 px, with axe) are **423 runs: 369 passed, 51 skipped** (checks that run at one size only) **and 3 failed**, all in the demo page's own spec (`tests/e2e/demo.spec.js`), where the cafe's count did not climb in time. We say so rather than hide it.
+- **Automated tests**, run on 13 Dec 2026: **343 of 343** JavaScript tests pass (`npm test`: the planner, the board, the gap map, the real data, offline use, and the data and docs checks), and **61 of 61** server tests (`python -m unittest discover tests`). The browser tests (`npm run test:e2e`: every page in English and Arabic at 320, 390 and 1280 px, with axe) are **423 runs: 369 passed, 51 skipped on purpose** (checks that run at one size only, or only at some hours) **and 3 failed**, all in the demo page's own spec (`tests/e2e/demo.spec.js`, at 1280 px). They look for the board's old `#today` counter, which the new owner panel replaced; the demo itself still shows the count climbing. We say so rather than hide it.
 - **Logs that start empty**, so nothing is claimed that isn't written down: [evidence/README.md](evidence/README.md).
 
 **What we do not have yet:** test results, an owner who agreed, a hosted board, a day on the real train, a demo video and a fluent Arabic review. They are on our [list for the team](docs/humans-todo.md).
