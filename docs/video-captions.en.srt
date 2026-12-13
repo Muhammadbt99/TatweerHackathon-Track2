@@ -66,4 +66,4 @@ We will publish every result, even a failure.
 
 15
 00:01:26,000 --> 00:01:30,000
-Try it: muhammadbt99.github.io/TatweerHackathon-Track2
+Try it: track2.technebula.org

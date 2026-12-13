@@ -9,7 +9,7 @@ import { writeFileSync } from "node:fs";
 import { qrcode } from "../demo/vendor/qrcode-generator.mjs";
 import { isMain } from "./main.js";
 
-export const LIVE = "https://muhammadbt99.github.io/TatweerHackathon-Track2/";
+export const LIVE = "https://track2.technebula.org/";
 const QUIET = 4; // the empty border a phone camera needs, in squares
 
 // One path of dark squares on a cream square, with its quiet zone.

@@ -18,7 +18,7 @@ Tick a box only when it is really done, and write the evidence where the line sa
 
 - [ ] **A. Sign one real cafe.** This is the one that matters most. Without it there are no real taps, and claim 1 cannot be tested.
   - Use [evidence/business-message.md](../evidence/business-message.md), public numbers only, and log every message in [evidence/contact-log.csv](../evidence/contact-log.csv).
-  - Explain "I'm coming" and "They came" in person if you can, and show the [stage demo](https://muhammadbt99.github.io/TatweerHackathon-Track2/stage.html?demo=1).
+  - Explain "I'm coming" and "They came" in person if you can, and show the [stage demo](https://track2.technebula.org/stage.html?demo=1).
   - Only when the owner clearly says yes: set `ownerAgreed` to true, run `python serve.py --new-board <place-id>` on the hosted server, and give them the link.
   - Ask them to tap **They came** for every visitor who tapped "I'm coming". Claim 1 depends on it.
 - [ ] **B. Host the board server.** Pick a host, read its price on its own page, and write it with the date in [feasibility.md](feasibility.md) ("Hosting the board"). Name the board keeper. Check the board opens on a phone with mobile data before giving any link to an owner.
@@ -78,5 +78,5 @@ Tick a box only when it is really done, and write the evidence where the line sa
 
 - [ ] **18. Check the AI tools line** in the README. It names Claude. Add any other AI tools the team used.
 - [ ] **19. Update the FEATURES list** in the README after each feature is merged.
-- [ ] **20. Rehearse the final twice**, with the hard questions in the README, plus "What did testers get wrong?" Rehearse the QR moment on the venue's Wi-Fi and on mobile data, with a plan B if the hosted board is unreachable: the [stage demo](https://muhammadbt99.github.io/TatweerHackathon-Track2/stage.html?demo=1) runs in one browser with no server.
+- [ ] **20. Rehearse the final twice**, with the hard questions in the README, plus "What did testers get wrong?" Rehearse the QR moment on the venue's Wi-Fi and on mobile data, with a plan B if the hosted board is unreachable: the [stage demo](https://track2.technebula.org/stage.html?demo=1) runs in one browser with no server.
 - [x] **21. Fill every placeholder** in the README, `docs/` and `evidence/README.md`, from real output only. Done on 13 Dec 2026. Before submitting, search for `FILL:` once more, in case a later change added one. The host's price is still "not known yet" (item B).

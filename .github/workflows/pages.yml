@@ -1,6 +1,6 @@
 name: Website
 
-# Puts the app online at https://muhammadbt99.github.io/TatweerHackathon-Track2/
+# Puts the app online at https://track2.technebula.org/
 # Only the files the app itself uses are published (the list in sw.js). Everything
 # else, such as our test notes and messages, stays in the private repo.
 

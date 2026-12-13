@@ -1,6 +1,6 @@
 # Qadimoon · قادمون
 
-▶ **[Watch the demo](https://muhammadbt99.github.io/TatweerHackathon-Track2/demo/)**: the real app plays the whole story by itself, in about 90 seconds.
+▶ **[Try the app](https://track2.technebula.org/)** · **[Watch the 90-second demo](https://track2.technebula.org/demo/)**, where the real app plays the whole story by itself.
 
 **The train tells Liwa who is coming.**
 
@@ -10,10 +10,10 @@ Tatweer Hackathon Edition 2, Track 2: Community · Team TechNebula, GEMS Westmin
 
 ### Judge path: 3 steps, 3 minutes
 
-0. **No time at all?** [Watch the demo](https://muhammadbt99.github.io/TatweerHackathon-Track2/demo/). It is the real app in frames, played by a script: a visitor plans, taps **I'm coming**, the cafe's board climbs, and the gap map opens. Press nothing; it loops.
-1. **The demo moment.** Open the [stage](https://muhammadbt99.github.io/TatweerHackathon-Track2/stage.html?demo=1): a visitor's phone and a cafe's screen, side by side. On the phone, tap **Plan my day**, then **I'm coming** on the example cafe, then **Send**. The cafe's board climbs at once: "4 people, 1 group", on the right train. Its **Audience QR** shows what the final looks like: there, the audience's own phones make the board climb. **Taps from the stage or the QR never count as evidence.**
-2. **The owner's view.** On the stage, open the cafe's screen. It shows **who is coming today, train by train**, a **They came** button for each visit, and **Open**, **Busy** and **Closed today**. Press **Closed today**, and the visitor's plan says so straight away, with one tap to take the cafe out of the day. (The [example board](https://muhammadbt99.github.io/TatweerHackathon-Track2/board.html?demo=1) on its own starts empty, with no visitors yet.) The cafe is made up, and nothing counts.
-3. **Where a stall would sell.** On the home screen, tap **Where would a stall sell?**, or open the [gap map](https://muhammadbt99.github.io/TatweerHackathon-Track2/gaps.html). Each card says what is missing, where, at which hours, and how many **train windows** it fits. The page works it out on the phone from our data files, and needs no users.
+0. **No time at all?** [Watch the demo](https://track2.technebula.org/demo/). It is the real app in frames, played by a script: a visitor plans, taps **I'm coming**, the cafe's board climbs, and the gap map opens. Press nothing; it loops.
+1. **The demo moment.** Open the [stage](https://track2.technebula.org/stage.html?demo=1): a visitor's phone and a cafe's screen, side by side. On the phone, tap **Plan my day**, then **I'm coming** on the example cafe, then **Send**. The cafe's board climbs at once: "4 people, 1 group", on the right train. Its **Audience QR** shows what the final looks like: there, the audience's own phones make the board climb. **Taps from the stage or the QR never count as evidence.**
+2. **The owner's view.** On the stage, open the cafe's screen. It shows **who is coming today, train by train**, a **They came** button for each visit, and **Open**, **Busy** and **Closed today**. Press **Closed today**, and the visitor's plan says so straight away, with one tap to take the cafe out of the day. (The [example board](https://track2.technebula.org/board.html?demo=1) on its own starts empty, with no visitors yet.) The cafe is made up, and nothing counts.
+3. **Where a stall would sell.** On the home screen, tap **Where would a stall sell?**, or open the [gap map](https://track2.technebula.org/gaps.html). Each card says what is missing, where, at which hours, and how many **train windows** it fits. The page works it out on the phone from our data files, and needs no users.
 
 | Home | The owner's board | My day, after the owner says "Closed today" | The gap map |
 | --- | --- | --- | --- |
@@ -28,8 +28,8 @@ More: [Home in Arabic](docs/screenshots/home-ar.png) · [the board on a laptop](
 
 | | |
 | --- | --- |
-| **Try it now** | **https://muhammadbt99.github.io/TatweerHackathon-Track2/** (works offline after the first visit) |
-| **Demo video** | Script and captions ready: [docs/video-script.md](docs/video-script.md). Until it is recorded, the [self-playing demo](https://muhammadbt99.github.io/TatweerHackathon-Track2/demo/) shows the same story. |
+| **Try it now** | **https://track2.technebula.org/** (works offline after the first visit) |
+| **Demo video** | Script and captions ready: [docs/video-script.md](docs/video-script.md). Until it is recorded, the [self-playing demo](https://track2.technebula.org/demo/) shows the same story. |
 | **Why the new name** | We submitted Check-in 2 as "Liwa by Train". The same app now puts Liwa's businesses first: [docs/pivot.md](docs/pivot.md) |
 | **Our edge** | We found no other entry that plans around **the train timetable**: when visitors arrive, and when they must leave.<sup>[1](#note-1)</sup> |
 
@@ -89,7 +89,7 @@ Passenger trains to Liwa began on 30 November 2026. All facts below are in [docs
 - **Which train should I buy?** On My train, a grid compares every train pair: hours in Liwa, the leave-by time, a taxi estimate and whether the festival fits.
 - **Calendar alarms and a printable plan.** "Get ready" and "leave now" alarms, made on the phone with nothing sent, and a one-page plan in English or Arabic.
 - **Browser and accessibility tests.** Every change is tested in a real browser at 320, 390 and 1280 px wide, in English and Arabic, with axe accessibility checks. Publishing waits for them to pass.
-- **A demo that plays itself** ([/demo/](https://muhammadbt99.github.io/TatweerHackathon-Track2/demo/)). The real pages in frames, driven by a script, with captions in English or Arabic, in about 90 seconds. It works offline too.
+- **A demo that plays itself** ([/demo/](https://track2.technebula.org/demo/)). The real pages in frames, driven by a script, with captions in English or Arabic, in about 90 seconds. It works offline too.
 - **Honest warnings on My day.** If we have no timetable for the day, it says the times are only the ones you typed. If your train home is the next morning, it says the plan does not cover the night.
 - **Never a blank page.** If a file fails to load, every page says "Something didn't load", in English and Arabic, with a **Try again** button.
 - **A safer board server.** Its `api/` answers only to an IP address, `localhost`, or a name added with `--allow-host`, and everything it serves carries a strict Content-Security-Policy that allows only our own files.
@@ -164,11 +164,11 @@ Step by step, and what still needs people: **[docs/scalability.md](docs/scalabil
 | Impact | Sections 2 and 4 · claim 1 (owners) and claim 2 (young locals) in [evidence/test-plan.md](evidence/test-plan.md) · "They came" with `cameAt` (`visits.py`) |
 | Relevance | Section 1 · [docs/pivot.md](docs/pivot.md) · "The problem itself" in [docs/sources.md](docs/sources.md) |
 | Feasibility | [docs/feasibility.md](docs/feasibility.md) · [.github/workflows/pages.yml](.github/workflows/pages.yml) · `serve.py`, `visits.py` |
-| Readiness | [Demo that plays itself](https://muhammadbt99.github.io/TatweerHackathon-Track2/demo/) · [Live app](https://muhammadbt99.github.io/TatweerHackathon-Track2/) · [stage demo](https://muhammadbt99.github.io/TatweerHackathon-Track2/stage.html?demo=1) · [gap map](https://muhammadbt99.github.io/TatweerHackathon-Track2/gaps.html) · [tests/](tests/) |
+| Readiness | [Demo that plays itself](https://track2.technebula.org/demo/) · [Live app](https://track2.technebula.org/) · [stage demo](https://track2.technebula.org/stage.html?demo=1) · [gap map](https://track2.technebula.org/gaps.html) · [tests/](tests/) |
 | Scalability | [docs/scalability.md](docs/scalability.md) · [data/](data/) · [scripts/check-data.js](scripts/check-data.js) · `npm run gaps` |
 | Falsifiability and evidence | [evidence/test-plan.md](evidence/test-plan.md) · `evidence/gaps.md` · `scripts/claim1.js` · [scripts/score-results.js](scripts/score-results.js) · [evidence/contact-log.csv](evidence/contact-log.csv) |
 | Repo documentation | This README · [docs/pivot.md](docs/pivot.md) · [evidence/README.md](evidence/README.md) |
-| Presentation and live demo (final) | [/demo/](https://muhammadbt99.github.io/TatweerHackathon-Track2/demo/) · [docs/video-script.md](docs/video-script.md) · the stage with its QR code: the audience taps, and the board climbs |
+| Presentation and live demo (final) | [/demo/](https://track2.technebula.org/demo/) · [docs/video-script.md](docs/video-script.md) · the stage with its QR code: the audience taps, and the board climbs |
 
 ### Hard questions
 
@@ -202,7 +202,7 @@ Step by step, and what still needs people: **[docs/scalability.md](docs/scalabil
 
 ## 8. How to run or verify it, and tools used
 
-**Use it:** open the [live app](https://muhammadbt99.github.io/TatweerHackathon-Track2/). **Check it works offline:** open it once, turn on airplane mode, and reload.
+**Use it:** open the [live app](https://track2.technebula.org/). **Check it works offline:** open it once, turn on airplane mode, and reload.
 
 **Run it on your own computer** (needs Python 3 and Node 22; only the browser tests need anything installed):
 

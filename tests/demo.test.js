@@ -228,5 +228,5 @@ describe('timing', () => {
 test('demo/qr.svg is the QR code scripts/demo-qr.js draws for the live app', () => {
   const svg = readFileSync(new URL('../demo/qr.svg', import.meta.url), 'utf8');
   assert.equal(svg, qrSvg(), 'run: node scripts/demo-qr.js');
-  assert.match(svg, /^<svg[^>]+viewBox="0 0 41 41"/);
+  assert.match(svg, /^<svg[^>]+viewBox="0 0 37 37"/);
 });

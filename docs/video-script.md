@@ -6,8 +6,8 @@
 
 ## Rules for recording
 
-- **Record real screens**: a real phone, and the board on a laptop or projector. Use the [live app](https://muhammadbt99.github.io/TatweerHackathon-Track2/).
-- **The QR moment needs the hosted board.** On GitHub Pages there is no server, so the [stage demo](https://muhammadbt99.github.io/TatweerHackathon-Track2/stage.html?demo=1) only works inside one browser, and other phones cannot join. For shots 6 and 7 with real phones, the stage must run on our hosted board, where its QR opens `join.html`. If the board is not hosted yet, film the stage demo in one browser instead, and leave its "Example: a made-up cafe" label in shot.
+- **Record real screens**: a real phone, and the board on a laptop or projector. Use the [live app](https://track2.technebula.org/).
+- **The QR moment needs the hosted board.** On GitHub Pages there is no server, so the [stage demo](https://track2.technebula.org/stage.html?demo=1) only works inside one browser, and other phones cannot join. For shots 6 and 7 with real phones, the stage must run on our hosted board, where its QR opens `join.html`. If the board is not hosted yet, film the stage demo in one browser instead, and leave its "Example: a made-up cafe" label in shot.
 - **Stage taps are not evidence.** Taps from the stage or the QR are marked as stage visits and never count toward claim 1. Do not show them as real visits.
 - **Show a real cafe only if it agreed.** Never show a business as a partner unless [evidence/contact-log.csv](../evidence/contact-log.csv) says it said yes. Otherwise use the made-up demo cafe.
 - **No strangers' faces**, no real names, no phone numbers on screen. For the QR shot, film hands and phones from behind, or team members and friends who agreed.
@@ -34,11 +34,11 @@
 | 1:10 to 1:16 | 12 | Tap **عربي**. The whole screen flips to Arabic, right to left. | No account. No names. No location. English and Arabic. |
 | 1:16 to 1:22 | 13 | `evidence/test-plan.md` on GitHub, scrolled to the table of three claims. | Three claims, written before testing, each with what makes it fail. Tested with people next. |
 | 1:22 to 1:26 | 14 | The same page, on "It fails if". | We will publish every result, even a failure. |
-| 1:26 to 1:30 | 15 | End card: the name **Qadimoon · قادمون**, the icon and the link, big. | Try it: muhammadbt99.github.io/TatweerHackathon-Track2 |
+| 1:26 to 1:30 | 15 | End card: the name **Qadimoon · قادمون**, the icon and the link, big. | Try it: track2.technebula.org |
 
 **Check each shot in the real app before you film it.** Button names come from `js/words.js`. On 13 Dec 2026, after the merge, we checked every label in the shot list against it: **I'm visiting by train**, **I run a place in Liwa** and **Where would a stall sell?** (the home doors), **Plan my day**, **Tell them you're coming**, **I'm coming**, **They came**, **No visitors yet today** and **عربي** (the language button). In Arabic the doors read **أنا زائر بالقطار**, **أدير مكانًا في ليوا** and **أين يبيع كشك صغير؟**. If a label changes later, change the shot and both caption files.
 
-**No time to film?** [The demo page](https://muhammadbt99.github.io/TatweerHackathon-Track2/demo/) plays most of this story by itself in the real app, in English or Arabic, at 1920 × 1080. A screen recording of it is an honest fallback, as long as the video says it is the example.
+**No time to film?** [The demo page](https://track2.technebula.org/demo/) plays most of this story by itself in the real app, in English or Arabic, at 1920 × 1080. A screen recording of it is an honest fallback, as long as the video says it is the example.
 
 **At the live final**, do shots 6 and 7 for real with the judges and the audience: show the QR, ask the room to tap, and let the board climb. Then show the partner cafe's real "They came" count, only if there is one in the evidence. If the venue's network fails, switch to the stage demo in one browser and say that it is the example.
 
