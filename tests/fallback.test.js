@@ -26,7 +26,7 @@ test('every page script marks itself started', () => {
 
 test('the note speaks both languages and has a real button', () => {
   const html = note(read('index.html'));
-  assert.match(html, /Something didn't load/);
+  assert.match(html, /Something didn’t load/); // the same curly apostrophe as js/words.js
   assert.match(html, /lang="ar"/);
   assert.match(html, /<button type="button" onclick="location.reload\(\)"/);
 });
