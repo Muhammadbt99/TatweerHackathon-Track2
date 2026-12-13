@@ -109,6 +109,26 @@ export const WORDS = {
     onePerson: '1 person', manyPeople: '{n} people',
     shareTitle: 'Our day in {station}', shareArrive: '{time} train arrives', sharePlace: '{time} {place}',
     shareLeave: '{time} LEAVE for the train', shareTrain: '{time} train home',
+
+    // --- Added: which train to buy, why each stop, the festival and the last train, a day with less driving ---
+    hmShort: '{h} h {m}',
+    pairsTitle: 'Which train should I buy?', pairsIn: 'in', pairsHome: 'home',
+    pairsFest: 'Time for the festival', pairsBest: 'Shortest day with the festival',
+    pairsLeave: 'Leave by', pairsDh: 'Dh', pairsTaxi: 'Taxis (our estimate)', pairsNoFest: 'The festival is not on this day.',
+    pairLabel: 'Train in {arrive}, home {depart}: {length} there.', pairLeave: 'Leave by {time}.', pairTaxi: 'Taxis about Dh {cost}.',
+    pairFest: 'Time for the festival.', pairNoFest: 'No time for the festival.', pairBest: 'The shortest day with the festival.',
+    festNoFit: 'No time for the festival with these trains.',
+    festTakeHome: 'With the {time} train home, there is.', festTakePair: 'With the {arrive} and {depart} trains, there is.',
+    festNoTrain: 'No train this day leaves time for it.',
+    festUseHome: 'Take the {time} train', festUsePair: 'Take those trains',
+    whyLunch: 'Lunch here', whyDinner: 'Dinner here', whyLocal: 'Local business', whyDaylight: 'Best in daylight',
+    whyOpen: 'Open until {time}', whyOnUntil: 'Festival on until {date}',
+    lastTrainNote: 'Open until {close}, but the last train home is {time}.',
+    busierLunch: 'Lunch at {place} means {time} more driving.', busierDinner: 'Dinner at {place} means {time} more driving.',
+    busierPlaces: 'A day with {places} means {time} more driving.', busierOrder: 'Less waiting means {time} more driving.',
+    leanerDay: 'You could drive {time} less.',
+    taxiMore: 'Taxis about Dh {cost} more.', taxiLess: 'Taxis about Dh {cost} less.',
+    useBusier: 'Change my day', useLeaner: 'Drive less',
   },
 
   ar: {
@@ -210,6 +230,26 @@ export const WORDS = {
     onePerson: 'شخص واحد', manyPeople: '{n} أشخاص',
     shareTitle: 'يومنا في {station}', shareArrive: '{time} يصل القطار', sharePlace: '{time} {place}',
     shareLeave: '{time} المغادرة إلى القطار', shareTrain: '{time} قطار العودة',
+
+    // --- أُضيف: أي قطار تحجز، لماذا كل محطة، المهرجان وآخر قطار، يوم بقيادة أقل ---
+    hmShort: '{h} س {m}',
+    pairsTitle: 'أي قطار أحجز؟', pairsIn: 'الوصول', pairsHome: 'العودة',
+    pairsFest: 'وقت كافٍ للمهرجان', pairsBest: 'أقصر يوم مع المهرجان',
+    pairsLeave: 'غادر قبل', pairsDh: 'درهم', pairsTaxi: 'التاكسي (تقديرنا)', pairsNoFest: 'المهرجان غير مقام في هذا اليوم.',
+    pairLabel: 'الوصول {arrive}، والعودة {depart}: {length} هناك.', pairLeave: 'غادر قبل {time}.', pairTaxi: 'التاكسي نحو {cost} درهم.',
+    pairFest: 'وقت كافٍ للمهرجان.', pairNoFest: 'لا وقت للمهرجان.', pairBest: 'أقصر يوم مع المهرجان.',
+    festNoFit: 'لا وقت للمهرجان مع هذين القطارين.',
+    festTakeHome: 'مع قطار العودة {time} يتسع الوقت له.', festTakePair: 'مع قطاري {arrive} و{depart} يتسع الوقت له.',
+    festNoTrain: 'لا يترك أي قطار في هذا اليوم وقتًا له.',
+    festUseHome: 'اختر قطار {time}', festUsePair: 'اختر هذين القطارين',
+    whyLunch: 'غداء هنا', whyDinner: 'عشاء هنا', whyLocal: 'مشروع محلي', whyDaylight: 'الأفضل في ضوء النهار',
+    whyOpen: 'مفتوح حتى {time}', whyOnUntil: 'المهرجان مستمر حتى {date}',
+    lastTrainNote: 'مفتوح حتى {close}، لكن آخر قطار عودة {time}.',
+    busierLunch: 'الغداء في {place} يعني {time} إضافية بالسيارة.', busierDinner: 'العشاء في {place} يعني {time} إضافية بالسيارة.',
+    busierPlaces: 'يوم يشمل {places} يعني {time} إضافية بالسيارة.', busierOrder: 'انتظار أقل يعني {time} إضافية بالسيارة.',
+    leanerDay: 'يمكنك توفير {time} من القيادة.',
+    taxiMore: 'التاكسي نحو {cost} درهم إضافية.', taxiLess: 'التاكسي أقل بنحو {cost} درهم.',
+    useBusier: 'غيّر يومي', useLeaner: 'قيادة أقل',
   },
 };
 

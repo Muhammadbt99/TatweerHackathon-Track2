@@ -1,10 +1,12 @@
 // Screen 1, "My train": which station, which day, and the two times on your ticket.
 import { el, svgEl, icon } from './dom.js';
 import { t, pick, dateText, language, lengthText } from './words.js';
-import { tidyTime, toMinutes, addDays, dubaiDate, departAfter } from './time.js';
-import { runsOn } from './planner.js';
+import { tidyTime, toMinutes, addDays, dubaiDate, departAfter, clockText } from './time.js';
+import { runsOn, trainChoices, bestForFestival, festivalFix, suggestPlan } from './planner.js';
+import { taxiEstimate } from './rides.js';
 import { now } from './clock.js';
 import { factsSheet } from './sheets.js';
+import { time, span, festivalNote } from './screen-day.js';
 
 // The words in the sky: a question first, then your answer.
 export function trainSky(app) {
@@ -82,7 +84,18 @@ export function trainScreen(app) {
     }
     const { note } = boxes.depart;
     if (!note.classList.contains('bad')) note.textContent = app.trip()?.depart >= 1440 ? t('nextDay') : '';
+    // Say straight away when these trains leave no time for the festival, and which ones would.
+    const trip = app.trip(), fix = trip && festivalFix(trip, app.data.trains, app.data.plan);
+    festival.replaceChildren(...(fix ? [festivalNote(fix, useTrains)] : []));
+    pairs?.update();
   }
+
+  const useTrains = ({ arrive, depart }) => {
+    if (arrive != null) accept('arrive', clockText(arrive), true);
+    accept('depart', clockText(depart), true);
+  };
+  const festival = el('div', { class: 'fest-slot', 'aria-live': 'polite' });
+  const pairs = whichTrain(app, useTrains);
 
   // --- people ---
   const count = el('output', {}, String(form.people));
@@ -91,6 +104,7 @@ export function trainScreen(app) {
     count.textContent = form.people;
     less.disabled = form.people === 1;
     changed();
+    pairs?.update();
   };
   const less = el('button', { type: 'button', 'aria-label': t('fewer'), disabled: form.people === 1, onclick: () => step(-1) }, icon('minus'));
   const more = el('button', { type: 'button', 'aria-label': t('more'), onclick: () => step(1) }, icon('plus'));
@@ -113,6 +127,8 @@ export function trainScreen(app) {
     el('div', { class: 'where' }, station, day),
     el('div', { class: 'times' }, timeBox('arrive', 'arrives'), timeBox('depart', 'leaves')),
     advice && el('p', { class: 'small' }, advice),
+    festival,
+    pairs?.node,
     el('div', { class: 'stick' },
       el('div', { class: 'stepper', role: 'group', 'aria-label': t('people') }, less, el('div', {}, count, el('span', {}, t('people'))), more),
       el('button', { class: 'big', type: 'submit' }, t('planIt'))),
@@ -123,6 +139,106 @@ export function trainScreen(app) {
   ].filter(Boolean));
   refresh();
   return root;
+}
+
+// ---------- "Which train should I buy?" ----------
+
+let pairsOpen = null; // null: open until both times are filled in, then as you left it
+const plans = new Map(); // suggested days, so opening the list twice costs nothing
+
+const shortLength = minutes => {
+  const h = Math.floor(minutes / 60), m = minutes % 60;
+  return h && m ? t('hmShort', { h, m }) : h ? t('hOnly', { h }) : t('mOnly', { m });
+};
+
+// A small timetable for the chosen day: trains in down the side, trains home across the top.
+// Each square is one day out: how long you get, when to leave, the taxis, and the festival.
+function whichTrain(app, useTrains) {
+  const { form } = app;
+  const base = { station: form.station, date: form.date, people: form.people, backBefore: form.backBefore };
+  const choices = trainChoices(base, app.data.trains, app.data.plan, false);
+  if (choices.length < 2) return null; // nothing to compare
+  const best = bestForFestival(choices);
+  const ins = [...new Set(choices.map(c => c.arrive))], homes = [...new Set(choices.map(c => c.depart))].sort((a, b) => a - b);
+  const festivalOn = choices.some(c => c.festival !== null);
+  const squares = new Map();
+
+  const square = c => {
+    if (!c) return el('span', { class: 'cell none' });
+    const button = el('button', { type: 'button', class: `cell${c.festival ? ' fest' : ''}${c === best ? ' best' : ''}`, onclick: () => useTrains(c) },
+      el('strong', {}, shortLength(c.depart - c.arrive)),
+      el('span', { class: 'leave' }, icon('go'), el('span', {}, '…')),
+      el('span', { class: 'cost' }, '…'),
+      c.festival && el('span', { class: 'mark' }, icon('festival')));
+    squares.set(c, button);
+    return button;
+  };
+
+  const grid = el('div', { class: 'grid', style: `--homes: ${homes.length}` },
+    el('span', { class: 'corner', 'aria-hidden': 'true' }, icon('train')),
+    homes.map(h => el('span', { class: 'head', 'aria-hidden': 'true' }, el('small', {}, t('pairsHome')), time(h))),
+    ins.flatMap(a => [
+      el('span', { class: 'head side', 'aria-hidden': 'true' }, el('small', {}, t('pairsIn')), time(a)),
+      ...homes.map(h => square(choices.find(c => c.arrive === a && c.depart === h))),
+    ]));
+
+  // The squares say when to leave and what the taxis cost once the days are worked out:
+  // one at a time, so the screen never freezes.
+  const label = (c, plan, cost) => [
+    t('pairLabel', { arrive: clockText(c.arrive), depart: clockText(c.depart), length: lengthText(c.depart - c.arrive) }),
+    plan && t('pairLeave', { time: clockText(plan.leaveBy) }),
+    cost && t('pairTaxi', { cost: `${cost.low}–${cost.high}` }),
+    c.festival === null ? '' : t(c.festival ? 'pairFest' : 'pairNoFest'),
+    c === best && t('pairBest'),
+  ].filter(Boolean).join(' ');
+  const filled = new Map();
+  const fill = c => {
+    const key = JSON.stringify([c.trip.station, c.trip.date, c.arrive, c.depart, c.trip.backBefore]);
+    if (!plans.has(key)) plans.set(key, suggestPlan(c.trip, app.data.plan));
+    filled.set(c, plans.get(key));
+    paint(c);
+  };
+  // the taxis follow the number of people, which can change without a redraw
+  const paint = c => {
+    const plan = filled.get(c), cost = plan && taxiEstimate({ ...c.trip, people: form.people }, plan, app.data.rides, app.data.drives.km);
+    const button = squares.get(c);
+    button.querySelector('.leave span').textContent = plan ? time(plan.leaveBy) : '–';
+    button.querySelector('.cost').textContent = cost ? span(cost) : '–';
+    button.setAttribute('aria-label', label(c, plan, cost));
+  };
+  let filling = false;
+  const fillAll = () => {
+    if (filling) return;
+    filling = true;
+    const queue = [...squares.keys()];
+    const next = () => { if (queue.length && grid.isConnected) { fill(queue.shift()); setTimeout(next, 0); } };
+    setTimeout(next, 0);
+  };
+  for (const c of squares.keys()) squares.get(c).setAttribute('aria-label', label(c, null, null));
+
+  const key = el('ul', { class: 'key' },
+    el('li', {}, icon('go'), t('pairsLeave')),
+    el('li', {}, el('span', { class: 'dh' }, t('pairsDh')), t('pairsTaxi')),
+    festivalOn && el('li', { class: 'fest' }, icon('festival'), t('pairsFest')),
+    best && el('li', { class: 'best' }, el('span', { class: 'ring' }), t('pairsBest')));
+
+  const node = el('details', { class: 'pairs', open: pairsOpen ?? !(form.arrive && form.depart),
+    ontoggle: () => { pairsOpen = node.open; if (node.open) fillAll(); } },
+    el('summary', {}, icon('train'), t('pairsTitle')),
+    grid, key,
+    !festivalOn && el('p', { class: 'quiet' }, t('pairsNoFest')));
+  if (node.open) fillAll();
+
+  return {
+    node,
+    // which square is the trip on the form
+    update() {
+      const arrive = toMinutes(form.arrive), depart = toMinutes(form.depart);
+      const trip = arrive !== null && depart !== null ? { arrive, depart: departAfter(arrive, depart) } : null;
+      for (const [c, button] of squares) button.setAttribute('aria-pressed', String(!!trip && c.arrive === trip.arrive && c.depart === trip.depart));
+      for (const c of filled.keys()) paint(c);
+    },
+  };
 }
 
 // A little coffee cup standing on the tray.

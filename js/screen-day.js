@@ -3,7 +3,7 @@ import { el, icon } from './dom.js';
 import { t, pick, dateText, lengthText } from './words.js';
 import { clockText } from './time.js';
 import { RULES } from './rules.js';
-import { bestSubset, comfyPlan, needsCheck } from './planner.js';
+import { bestSubset, busierDay, comfyPlan, festivalFix, needsCheck, openAfterLastTrain, whyStop } from './planner.js';
 import { driveEstimate, taxiEstimate } from './rides.js';
 import { startDay } from './live.js';
 import { callLink, sharePlan } from './messages.js';
@@ -20,6 +20,35 @@ export const span = ({ low, high }) => `\u2066${low}\u2060–\u2060${high}\u2069
 const focusOpener = id => document.querySelector(`[data-opener="${id}"]`)?.focus({ preventScroll: true });
 
 const planOf = app => comfyPlan(app.trip(), app.order, app.data.plan);
+
+// "No time for the festival with these trains", and the trains that would leave time for it.
+// `fix` comes from festivalFix(); `use` changes the trains.
+export function festivalNote(fix, use) {
+  const say = fix.depart == null ? t('festNoTrain')
+    : fix.arrive == null ? t('festTakeHome', { time: time(fix.depart) })
+      : t('festTakePair', { arrive: time(fix.arrive), depart: time(fix.depart) });
+  return el('div', { class: 'notice fest' }, icon('festival'),
+    el('div', {}, el('p', {}, el('strong', {}, t('festNoFit')), ' ', say),
+      fix.depart != null && el('button', { class: 'plain', type: 'button', onclick: () => use(fix) },
+        fix.arrive == null ? t('festUseHome', { time: time(fix.depart) }) : t('festUsePair'))));
+}
+
+// The busier day we did not suggest takes a moment to work out, so we remember it for each trip.
+const busier = { key: null, value: null };
+function busierFor(trip, data) {
+  const key = JSON.stringify([trip.station, trip.date, trip.arrive, trip.depart, trip.backBefore]);
+  if (busier.key !== key || busier.data !== data) Object.assign(busier, { key, data, value: busierDay(trip, data) });
+  return busier.value;
+}
+
+// A taxi range minus another: "about Dh 70–90 more". null if either is unknown.
+const costGap = (more, less) => more && less && { low: Math.max(0, more.low - less.low), high: Math.max(0, more.high - less.high) };
+
+// Why a stop is here, in a few words: "Lunch here · Local business".
+const why = ({ key, time: at, date }) => ({
+  lunch: () => t('whyLunch'), dinner: () => t('whyDinner'), local: () => t('whyLocal'), daylight: () => t('whyDaylight'),
+  openUntil: () => t('whyOpen', { time: time(at) }), onUntil: () => t('whyOnUntil', { date: dateText(date, undefined, false) }),
+})[key]();
 
 // The poster: the one time that matters, as big as it goes.
 export function daySky(app) {
@@ -57,9 +86,41 @@ export function dayScreen(app) {
         el('button', { class: 'plain', type: 'button', onclick: () => change(best?.order ?? []) }, icon('close'), t('dropIt', { place: names })));
     }
     const cost = taxiEstimate(trip, plan, app.data.rides, app.data.drives.km);
-    return el('section', { class: 'stub' }, line, el('div', { class: 'stub-facts' },
-      el('p', {}, plan.spare > 0 ? t('spare', { time: lengthText(plan.spare) }) : t('noSpare')),
-      cost && el('p', {}, t(cost.cars > 1 ? 'taxisMany' : 'taxis', { cars: cost.cars, cost: span(cost) }), el('small', {}, t('estimate')))));
+    const fix = festivalFix(trip, app.data.trains, app.data.plan);
+    return el('section', { class: 'stub' }, line,
+      fix && festivalNote(fix, useTrains),
+      el('div', { class: 'stub-facts' },
+        el('p', {}, plan.spare > 0 ? t('spare', { time: lengthText(plan.spare) }) : t('noSpare')),
+        cost && el('p', {}, t(cost.cars > 1 ? 'taxisMany' : 'taxis', { cars: cost.cars, cost: span(cost) }), el('small', {}, t('estimate')))),
+      choice(cost));
+  }
+
+  // New trains from the festival note: plan the day again for them.
+  function useTrains({ arrive, depart }) {
+    if (arrive != null) { app.form.arrive = clockText(arrive); app.sunTo(arrive); }
+    app.form.depart = clockText(depart);
+    app.saveForm();
+    open = null;
+    app.keepPlan();
+    app.redraw();
+    document.getElementById('main').focus({ preventScroll: true });
+  }
+
+  // When we chose a day with less driving, offer the busier one, and the other way round.
+  function choice(cost) {
+    const b = busierFor(trip, app.data.plan), now = app.order.join();
+    if (!b || (now !== b.plan.order.join() && now !== b.other.order.join())) return null;
+    const busy = now === b.plan.order.join();
+    const otherCost = taxiEstimate(trip, busy ? b.other : b.plan, app.data.rides, app.data.drives.km);
+    const gap = busy ? costGap(otherCost, cost) : costGap(cost, otherCost);
+    const extra = lengthText(b.extra);
+    const say = !busy ? t('leanerDay', { time: extra })
+      : b.meal ? t(b.meal === 'lunch' ? 'busierLunch' : 'busierDinner', { place: app.placeName(b.at), time: extra })
+        : b.adds.length ? t('busierPlaces', { places: b.adds.map(id => app.placeName(id)).join(' + '), time: extra })
+          : t('busierOrder', { time: extra });
+    return el('div', { class: 'notice choice' }, icon('car'),
+      el('div', {}, el('p', {}, say, gap && el('small', {}, t(busy ? 'taxiMore' : 'taxiLess', { cost: span(gap) }))),
+        el('button', { class: 'plain', type: 'button', onclick: () => change(busy ? b.other.order : b.plan.order) }, t(busy ? 'useBusier' : 'useLeaner'))));
   }
 
   // --- the stops on the line ---
@@ -84,6 +145,9 @@ export function dayScreen(app) {
     const swapWith = j => { const order = [...app.order]; [order[at], order[j]] = [order[j], order[at]]; app.setOrder(order); app.redraw(); focusOpener(stop.id); };
     const from = i ? plan.stops[i - 1].id : trip.station;
     const taxi = driveEstimate(trip, app.data.rides, app.data.drives.km, from, stop.id, stop.arrive);
+    const late = openAfterLastTrain(trip, stop, app.data.trains, app.data.plan);
+    // the note about the last train already says when it closes
+    const reasons = plan.ok ? whyStop(trip, plan, i, app.data.plan).filter(r => late === null || r.key !== 'openUntil') : [];
     const tell = place.whatsapp
       ? el('button', { class: 'tell', type: 'button', onclick: () => tellSheet(app, place, stop.begin) }, icon('chat'), t('tell'))
       : place.phone ? el('a', { class: 'tell', href: callLink(place.phone) }, icon('phone'), t('call')) : null;
@@ -96,6 +160,8 @@ export function dayScreen(app) {
           stop.begin - stop.arrive > RULES.maxWait && el('span', { class: 'flag' }, t('opensAt', { time: time(stop.arrive) })),
           needsCheck(place) && el('span', { class: 'flag' }, t('checkOpen')),
           place.ownerAgreed === true && el('span', { class: 'flag good' }, t('ownerAgreed'))),
+        reasons.length > 0 && el('p', { class: 'why' }, reasons.map(why).join(' · ')),
+        late !== null && el('p', { class: 'late' }, icon('clock'), t('lastTrainNote', { close: time(late), time: time(trip.depart) })),
         tell,
         comingRow(app, place),
       ].filter(Boolean),
