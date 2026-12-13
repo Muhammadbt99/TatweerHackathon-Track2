@@ -11,7 +11,7 @@ const FILES = [
   'js/sheets.js', 'js/sound.js', 'js/stage.js', 'js/store.js', 'js/time.js', 'js/visits.js', 'js/words.js',
   'data/stations.json', 'data/places.json', 'data/rides.json', 'data/drive-times.json',
   'docs/sources.md',
-  'js/gaps.js', // the gap map
+  'gaps.html', 'css/gaps.css', 'js/gaps.js', 'js/gaps-page.js', // the gap map
   'fonts/lalezar.woff2', 'fonts/alexandria.woff2',
   'icons/icon.svg', 'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png',
 ];
