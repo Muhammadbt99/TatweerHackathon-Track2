@@ -13,7 +13,8 @@
 | [drive-check.csv](drive-check.csv) | Our drive times checked by hand on Google Maps | **Header only: nothing logged yet** |
 | [business-message.md](business-message.md) | The message we send to businesses (Arabic is a draft) | Ready |
 | `gaps.md`, `gaps.json` | The gap map's dead hours, written by `npm run gaps`. Computed from our data, not from people. Claim 2 freezes the top 3 from the committed `gaps.md`. | Made by the script |
-| `gap-check.csv`, `gap-check.md` | Claim 2: one row per local we ask, and the summary | **Nothing logged yet** |
+| `gap-check.csv`, `gap-check.md` | Claim 2: one row per local we ask, and the summary. The dead-hours table has only 2 rows, so `gap-check.md` says how "top 3" is read: a person confirms only by naming both. | **Nothing logged yet** |
+| `visits-days.csv` | Claim 1: the partner cafe's day totals from the board server, counts only (`python serve.py --counts`, or "Download counts" on the board) | **Header only: no taps yet** |
 
 ## The three claims, in one line each
 
@@ -26,15 +27,36 @@ Full rules, and what makes each one fail: [test-plan.md](test-plan.md).
 ## Scoring claim 1
 
 ```
-node scripts/claim1.js                  prints the two numbers for claim 1, and pass or fail
+python serve.py --counts > evidence/visits-days.csv     on the board's server: every place's day totals, counts only
+node scripts/claim1.js                                   scores evidence/visits-days.csv
+node scripts/claim1.js other.csv --place <place-id>      another file, or one place only
 ```
 
-It reads the partner cafe's visits from the board server, leaves out stage visits, and uses only the rules in [test-plan.md](test-plan.md). Under 10 taps it says "too few taps to judge".
-<!-- FILL: confirm the claim 1 command and its output after the owner-board branch is merged, and that it uses exactly the test-plan rules (cancelled taps count, last time sent before cameAt, under 10 taps = too few). -->
+It does not read single visits. It reads **day totals**: `--counts` prints every closed day, plus the running totals of days not yet closed. They never include stage or audience taps (`visits.py` leaves them out of every total). It uses only the rules in [test-plan.md](test-plan.md) (`scripts/claim1.js`, tested in `tests/claim1.test.js`):
+- **Taps** are all taps, **cancelled ones included**, counted as taps that did not come: the file's `expected` (taps still on) plus `cancelled`.
+- **On time** is within ±20 minutes of the time on the board when the cafe tapped "They came", which is the **last time the visitor sent** (after "They came", the visitor can no longer change it). How many came within 20 minutes of the **first** time sent is printed too, for information only.
+- It passes only if "They came" is at least 40% of taps **and** on time is at least 70% of those. **Under 10 taps** it says "too few taps to judge", not a pass. Days after 3 January 2027 are left out, and anything before then is marked interim.
+
+The real output on 13 Dec 2026, run on the committed `evidence/visits-days.csv` (header only):
+
+```
+$ node scripts/claim1.js evidence/visits-days.csv
+Claim 1: do "I'm coming" taps turn into real visits, on time? (rules: evidence/test-plan.md)
+
+NOT TESTED: no taps yet.
+There are no rows yet. No partner cafe has a board with taps.
+```
+
+## What the board keeps, and for how long (the 4 am rule)
+
+From `visits.py`. A cafe's day ends at 4 am, UAE time.
+- **Each visit** (place, date, people, the times sent, trains, "They came" and its time `cameAt`, and the marks for a stage tap or a cancelled tap) is kept from when it is sent (up to 31 days ahead) until its cafe day ends. After 4 am, the next time a visitor sends, a board opens on a new day, or someone downloads the counts, finished days are added up and their visits deleted, stage taps included.
+- **The day totals** (taps still on and their people, people who came, taps that came, on time against the last and the first time sent, cancelled taps) stay with no end date. They are what claim 1 is scored from, and they have no names or phone numbers.
+- **The owner's Open, Busy or Closed today, and their short line,** are shown only for the cafe day they were said; old ones are deleted the next time any owner sets one.
 
 ## Scoring claim 2
 
-Before the first conversation, run `npm run gaps` and commit `evidence/gaps.md`. Its first three rows are the top 3 dead hours. Write that commit's hash at the top of `evidence/gap-check.md`. A second team member marks each answer, as [test-plan.md](test-plan.md) says.
+Before the first conversation, run `npm run gaps` and commit `evidence/gaps.md`. Its first three rows are the top 3 dead hours. On 13 Dec 2026 it has only 2 rows: shops near Mezaira'a, 22:00–00:00 (96 train windows), and food, drink and shops near the Liwa desert, 11:00–16:00 (74 train windows, **depends on an unchecked place**, the Liwa Walk food trucks). See `gap-check.md` for what that means for the claim. Write that commit's hash at the top of `evidence/gap-check.md`. A second team member marks each answer, as [test-plan.md](test-plan.md) says.
 
 ## Scoring claim 3 (the planner test)
 

@@ -52,7 +52,10 @@ The gap map (`js/gaps.js`, run by `npm run gaps`) only uses what is in the data 
 4. Before telling anyone to set up a stall, check the top 3 with five locals, the same way as claim 2 ([evidence/test-plan.md](../evidence/test-plan.md)).
 
 **What it can't do by itself:** it counts train windows, not people, because no passenger counts are published. A station with few places in our data will show many "dead hours" that are really places we have not added. That is why step 4 asks locals first.
-<!-- FILL: the gap map's result for Madinat Zayed, if the script runs it for that station too. -->
+**Madinat Zayed, the second station, is already in the run** ([evidence/gaps.md](../evidence/gaps.md), 13 Dec 2026). Our data has only one train pair there, 15:02 in and 19:46 home, so 25 of the 306 train windows. The result:
+- **No dead hours to eat, drink or buy.** Madinat Zayed has no row in that table: in our data, Latte Cafe (City Mall) and the Liwa Dates shop there are open while these visitors are in town.
+- **One gap in things to do:** nothing to do near Madinat Zayed, 15:30–19:00, fitting 25 train windows on 25 days (10 Dec – 3 Jan). It is outside claim 2, which asks only about food, drink and shops.
+- With only three places near Madinat Zayed in our data (two counted as open, and Al Dhafra Walk, not checked) and one train pair, this mostly shows **what we have not added yet**, which is exactly the warning above.
 
 ## Other festivals and seasons
 

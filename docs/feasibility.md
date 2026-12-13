@@ -4,7 +4,7 @@ Written 13 Dec 2026, and updated the same day for the change of name to Qadimoon
 
 ## The short version
 
-- **The trip planner and the gap map cost nothing to run today.** They are plain files on GitHub Pages, with no server, no database, no paid keys and no accounts. The planner was about half a megabyte when measured on 13 Dec.
+- **The trip planner and the gap map cost nothing to run today.** They are plain files on GitHub Pages, with no server, no database, no paid keys and no accounts. Everything the site publishes, the demo page included, was about 0.7 MB when measured on 13 Dec.
 - **Keeping it right takes one person editing data files**, then running `npm run gaps` again. No code changes are needed when trains, places or rides change.
 - **The demand board (the Visitor Board) needs one small server.** We have built and tested it, but it is **not online yet**, and we have **not checked any host's price**.
 - **It also needs an owner who says yes.** No owner has agreed yet. Without one, claim 1 cannot be tested.
@@ -16,11 +16,13 @@ Written 13 Dec 2026, and updated the same day for the change of name to Qadimoon
 | --- | --- | --- |
 | Where does it run? | GitHub Pages: https://muhammadbt99.github.io/TatweerHackathon-Track2/ | `.github/workflows/pages.yml` |
 | What does hosting cost? | Nothing once the repo is public (it is private today; making it public is on [humans-todo.md](humans-todo.md)). GitHub's plans page lists "GitHub Pages in public repositories" under GitHub Free. | [GitHub's plans](https://docs.github.com/en/get-started/learning-about-github/githubs-plans), read 13 Dec 2026 |
-| Will it fit? | On 13 Dec the published app was 56 files, about 483 KB. GitHub's limits are 1 GB per site and a soft 100 GB of traffic a month. | [GitHub Pages limits](https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits), read 13 Dec 2026 |
+| Will it fit? | Late on 13 Dec, with the gap map and the demo page, the published app was 75 files, about 702 KB (the files the publish job copies from the list in `sw.js`). GitHub's limits are 1 GB per site and a soft 100 GB of traffic a month. | [GitHub Pages limits](https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits), read 13 Dec 2026 |
 | Does it need signal in the desert? | Only for the first visit. After that a service worker keeps every file on the phone. | `sw.js`, `tests/offline.test.js` |
 | Does it call anyone else's servers? | No. A test fails if any app file contains a web address (apart from WhatsApp links the user taps). | `tests/offline.test.js` |
 | Accounts, tracking, location? | None. The trip is kept in the phone's own storage. | `js/store.js` |
-| Can a broken change go live? | The publish job runs `npm test` first, and stops if any test fails. | `.github/workflows/pages.yml` |
+| Can a broken change go live? | The publish job runs `npm test` and the browser tests first, and stops if any test fails. The browser tests also run on every pull request. | `.github/workflows/pages.yml`, `.github/workflows/e2e.yml` |
+| What if a file fails to load? | Every page has a small "Something didn't load" note in English and Arabic, with a **Try again** button, that shows if the page's script never starts. So a visitor never sees a blank page. | `tests/fallback.test.js` |
+| What if we have no timetable for the day, or the train home is the next morning? | My day says so above the plan: the times are only the visitor's own, or the plan does not cover the night. | `tripWarnings` in `js/planner.js` |
 
 **So the planner can run for a whole season at no cost.** The only ongoing work is keeping the data true.
 
@@ -28,12 +30,12 @@ Written 13 Dec 2026, and updated the same day for the change of name to Qadimoon
 
 | Question | Answer | Where to check |
 | --- | --- | --- |
-| What does it cost? | Nothing. `npm run gaps` runs the planner over every train pair and day on a laptop, and writes `evidence/gaps.md` and `evidence/gaps.json`. The page `gaps.html` shows the gap map on GitHub Pages, with no server. <!-- FILL: confirm how gaps.html gets its data (precomputed file or computed in the browser). --> | `scripts/gaps.js`, `js/gaps.js` |
+| What does it cost? | Nothing. `npm run gaps` runs the planner over every train pair and day on a laptop, and writes `evidence/gaps.md` and `evidence/gaps.json`. The page `gaps.html` shows the gap map on GitHub Pages, with no server: it works the map out **in the browser**, from the same `data/` files and the same `gapMap()` in `js/gaps.js`, so it needs no precomputed file and works offline. `evidence/gaps.md` and `evidence/gaps.json` are the written copy; a test fails if they differ from a fresh run. | `scripts/gaps.js`, `js/gaps.js`, `js/gaps-page.js`, `tests/gaps.test.js` |
 | Does it need users or a server? | No. It is computed from the data in `data/`, so it works before anyone signs up. | `js/gaps.js` |
 | When must it be run again? | Each time the timetable, a place's hours or a drive time changes. The data keeper does it in the same step as the data edit. | step 3 below |
 | Can anyone check it? | Yes. The same data gives the same result, and both files are in the repo. | `evidence/gaps.md` |
 
-<!-- FILL: how long `npm run gaps` takes on a normal laptop, measured after the gap-map branch is merged. -->
+**How long it takes:** measured on 13 Dec 2026 with `time npm run gaps -- --check` (it works out the whole map and compares it with the committed files, writing nothing): **4.0 to 5.5 seconds** of wall time over three runs (about 2 seconds of CPU), each ending "Gap map evidence is up to date." The machine was a laptop with an 11th Gen Intel Core i7-1185G7 (`x86_64`, 8 threads, 16 GB of memory), on Linux. `npm run gaps`, which also writes the files, does the same work.
 
 ## 3. Keeping the data true
 
@@ -61,13 +63,25 @@ All facts live in four files in `data/`. Each fact has its sources and the date 
 
 - `serve.py` and `visits.py`: a server that uses only what comes with Python, and keeps visits in one SQLite file (`private/visits.db`, which git ignores).
 - Each cafe gets a secret board link (`python serve.py --new-board <place-id>`). Only a scrambled copy of the key is stored (`scramble` in `visits.py`, SHA-256).
-- At 4 in the morning the cafe's day ends: visits are deleted and only the day's totals stay (`close_old_days` in `visits.py`).
+- At 4 in the morning (UAE time) the cafe's day ends. After that, the next time the server is used (a visitor sends, a board opens on a new day, or someone downloads counts), each finished day's visits are added up into one line of counts and then **deleted**, stage taps included (`close_old_days` in `visits.py`). Exactly what is kept, and for how long, is under "What is stored, and for how long" below.
 - Visitors can only send to a place whose `ownerAgreed` is true in `data/places.json`. Today **no place** has it.
 - When the cafe taps **They came**, the server writes down the time (`cameAt`), so claim 1 can compare it with the predicted time.
 - Visits sent from the stage or the audience QR (`join.html`) are marked as stage visits, and claim 1 never counts them.
 - The owner can press **Open**, **Busy** or **Closed today** and add one line of up to 80 characters (`POST api/boards/<place>/status`, with the key). Anyone can read today's answers (`GET api/says`); they are gone at 4 am. The phone keeps the last answer and, with no signal, says how old it is. A place that says it is closed is treated as closed for that date, so the planner leaves it out (`js/owner-news.js`).
 - Tested in `tests/test_server.py` and `tests/visits.test.js`.
-<!-- FILL: confirm where cameAt and the stage mark are stored, and how long per-visit rows are kept for claim 1, after the owner-board branch is merged. -->
+
+### What is stored, and for how long
+
+Everything is in one SQLite file, `private/visits.db` (`visits.py`). There are no names, phone numbers or locations anywhere in it.
+
+| Table | What one row holds | How long it is kept |
+| --- | --- | --- |
+| `visits` | One "I'm coming" tap: a secret id, place, date, number of people, expected time and the **first** time sent (`firstExpected`), train in and train home, `came`, **`cameAt`** (cafe minutes when "They came" was pressed), `demo` (a stage or audience tap) and `cancelled` | From when it is sent (up to 31 days ahead) until its cafe day ends at 4 am. Then, at the next send, first board look of a new day, or counts download, it is counted into `days` and deleted. A cancelled tap stays until then, because the test plan counts it as a tap that did not come. Demo taps are deleted the same way and never counted. |
+| `days` | One place on one date: taps still on (`expected`, cancelled ones left out) and the people on them, people who came, taps that came (`arrived`), on time within ±20 min of the last time sent (`onTime`) and of the first (`onTimeFirst`), and `cancelled`. Demo taps are never in it. | No end date. This is what claim 1 is scored from (`python serve.py --counts`, or "Download counts" on the board, then `node scripts/claim1.js`). Days closed before 13 Dec 2026 have blanks for the newer columns, never zeros. |
+| `says` | One place's Open, Busy or Closed today, its short line (up to 80 characters) and when it was said | Shown only for the cafe day it was said. At most one row per place; an old one is replaced when that owner speaks again, and every old one is deleted the next time any owner sets a status. |
+| `boards` | A place, its board key **scrambled** with SHA-256, and the audience QR code with the time it stops | Until the team makes a new key. A QR code works for 30 minutes. |
+
+The "too many writes" counter (40 a minute from one computer) lives only in memory and is never saved.
 
 ### What it needs to go online
 
@@ -94,7 +108,7 @@ The phone asks the board server at the address `api/...` **on the same site the 
 
 | | |
 | --- | --- |
-| **Cost** | **Not known yet.** A small always-on Linux server is the likely choice. The price goes here only once a team member has read it on the host's own page, with the date. <!-- FILL: host name, monthly price and the date it was read. --> |
+| **Cost** | **Not known yet.** A small always-on Linux server is the likely choice. The price goes here only once a team member has read it on the host's own page, with the date. |
 | **Who pays** | The team decides, before the board goes live. A school team cannot promise to pay for ever, so the season is the first goal: until 3 January 2027, the end of the published timetable. |
 | **Who runs it** | One named team member, the **board keeper**. It can be the same person as the data keeper. |
 | **Weekly upkeep** | Check the board opens on a phone with mobile data. Install the host's security updates. Copy `private/visits.db` somewhere safe. |

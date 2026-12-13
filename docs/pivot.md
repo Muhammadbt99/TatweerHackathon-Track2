@@ -12,7 +12,7 @@ Check-in 2 described a visitor day planner, and named **"local cafes, farms, sho
 | --- | --- | --- |
 | Headline user | The visitor | **The owner** of a cafe, farm or shop, and **young locals** who might sell |
 | Who gains | "Local cafes, farms, shops and drivers" (named, not measured) | The same people. Two parts are now **measured**: real visits counted at one partner cafe, and dead hours checked with five locals |
-| Main screen | Plan my day | A home screen with three doors: visiting, I run a place, where would a stall sell |
+| Main screen | Plan my day | A home screen with three doors: I’m visiting by train, I run a place in Liwa, Where would a stall sell? |
 | Visitor planner | The product | **Kept.** It is now how demand is collected: each plan nudges the visitor to "Tell them you're coming" |
 | Visitor Board | One extra feature | **The demand board:** "who is coming today", grouped by train, plus "They came" with the time of arrival |
 | New | | **The gap map:** the planner run over every train pair and day, to find hours when visitors are free but nothing suitable is open or near |
