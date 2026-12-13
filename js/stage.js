@@ -68,7 +68,8 @@ function showView(next) {
 // The phone is drawn at its real size, then made smaller or bigger to fit this screen.
 function fit() {
   const narrow = innerWidth < 900;
-  const space = narrow ? innerHeight - 132 : innerHeight - 28; // leave room for the tabs and the footer
+  // on a phone, leave room for the tabs above and the buttons below (they wrap, so measure them)
+  const space = narrow ? innerHeight - $('tabs').offsetHeight - document.querySelector('.track').offsetHeight - 30 : innerHeight - 28;
   const across = narrow ? innerWidth - 24 : Infinity;
   const size = Math.max(0.2, Math.min(1.35, space / (PHONE.height + 2 * PHONE.edge), across / (PHONE.width + 2 * PHONE.edge)));
   $('handset').style.setProperty('--size', size.toFixed(4));
@@ -77,7 +78,7 @@ function fit() {
 function words() {
   document.documentElement.lang = language();
   document.documentElement.dir = language() === 'ar' ? 'rtl' : 'ltr';
-  document.title = t('stage.title');
+  document.title = $('stage-title').textContent = t('stage.title');
   $('from').textContent = $('phone').title = t('stage.phone');
   $('to').textContent = $('cafe').title = t('stage.cafe');
   $('show-phone').textContent = t('stage.phone');
@@ -104,7 +105,7 @@ addEventListener('message', event => {
   if (event.data?.type !== 'lang' || !['en', 'ar'].includes(lang)) return;
   const from = [$('phone'), $('cafe')].find(frame => frame.contentWindow === event.source);
   if (!from) return;
-  if (lang !== language()) { setLanguage(lang); words(); }
+  if (lang !== language()) { setLanguage(lang); words(); fit(); }
   tellLang(lang, from);
 });
 
@@ -122,6 +123,7 @@ $('show-cafe').addEventListener('click', () => showView('cafe'));
 $('lang').addEventListener('click', () => {
   setLanguage(language() === 'en' ? 'ar' : 'en');
   words();
+  fit(); // the buttons' words changed width
   tellLang(language());
 });
 addEventListener('resize', fit);
