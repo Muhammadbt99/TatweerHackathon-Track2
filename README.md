@@ -1,5 +1,7 @@
 # Qadimoon · قادمون
 
+▶ **[Watch the demo](https://muhammadbt99.github.io/TatweerHackathon-Track2/demo/)**: the real app plays the whole story by itself, in about 90 seconds.
+
 **The train tells Liwa who is coming.**
 
 The train tells us when visitors arrive and when they must leave. We turn that into **a heads-up for Liwa's cafes**, and **a map of the hours where a local stall would sell**.

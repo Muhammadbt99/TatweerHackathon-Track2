@@ -196,6 +196,8 @@ export const WORDS = {
       how5: 'Nobody typed these numbers: the page works them out from our data files, the same way as the planner.',
       evidence: 'Every gap, with the method and its limits', print: 'Print',
     },
+    // ---- demo ----
+    watchDemo: 'Watch the demo: the app playing itself',
   },
 
   ar: {
@@ -384,6 +386,8 @@ export const WORDS = {
       how5: 'لم يكتب أحد هذه الأرقام يدويًا: الصفحة تحسبها من ملفات بياناتنا، بالطريقة نفسها التي يعمل بها المخطِّط.',
       evidence: 'كل الفجوات، مع الطريقة وحدودها', print: 'اطبع',
     },
+    // ---- demo ----
+    watchDemo: 'شاهد العرض: التطبيق يعمل وحده',
   },
 };
 
