@@ -158,6 +158,7 @@ export const isFood = place => FOOD.has(place.kind);
 
 // Forts and dunes: nobody has to open the door, so they are safe to suggest, but only in daylight.
 const SIGHTS = new Set(['fort', 'dunes']);
+export const isSight = place => SIGHTS.has(place.kind);
 // Both ends are measured from the midnight before the visit, so a visit that runs past midnight is never "in daylight".
 const inDaylight = (stop, date) => {
   const [dawn, dusk] = daylightOn(dateAt(date, stop.begin)).map(x => minutesOf(x)), midnight = stop.begin - (stop.begin % DAY);
@@ -218,6 +219,12 @@ function better(a, b) {
 // Nothing near another station either: an hour in a taxi is no way to spend three.
 export const suggestPlan = (trip, data) => choosePlans(trip, data).plan; // null: nothing fits
 
+// The places we may suggest from this station (the gap map counts the same ones as open).
+export const suggestable = (place, station, drives) =>
+  (place.status === 'open' || (place.status === 'check' && SIGHTS.has(place.kind)))
+  && (!place.nearestStation || place.nearestStation === station)
+  && driveMinutes(drives, station, place.id) !== null;
+
 // The same search, and the busier day we did not pick, if any: { plan, other }.
 // Found in testing: a long day drove out to Tal Moreeb, back to town for lunch and out again, 97 more
 // minutes in a taxi, just to wait less and eat at lunchtime. Meals and less waiting still come first,
@@ -240,11 +247,7 @@ const searches = new WeakMap();
 
 function search(trip, data) {
   const byId = placesById(data.places);
-  const choices = data.places
-    .filter(p => (p.status === 'open' || (p.status === 'check' && SIGHTS.has(p.kind)))
-      && (!p.nearestStation || p.nearestStation === trip.station)
-      && driveMinutes(data.drives, trip.station, p.id) !== null)
-    .map(p => p.id).sort();
+  const choices = data.places.filter(p => suggestable(p, trip.station, data.drives)).map(p => p.id).sort();
 
   let top = null;
   // For each number of meals and festivals ("1|1": one meal and the festival), the plan with the

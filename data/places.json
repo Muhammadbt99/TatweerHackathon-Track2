@@ -767,6 +767,82 @@
     "aldhafrawalk",
     "2gis-dhafra-walk"
    ]
+  },
+  {
+   "id": "liwa-walk",
+   "name": {
+    "en": "Liwa Walk food trucks",
+    "ar": "ليوا ووك (عربات الطعام)"
+   },
+   "kind": "souq",
+   "town": "Liwa desert",
+   "townAr": "صحراء ليوا",
+   "nearestStation": "liwa",
+   "lat": 22.9805,
+   "lon": 53.78659,
+   "minutes": 45,
+   "what": {
+    "en": "Free festival street of food trucks and stalls at Tal Moreeb.",
+    "ar": "شارع مجاني لعربات الطعام والأكشاك في تل مرعب خلال المهرجان."
+   },
+   "hours": {
+    "sun": [
+     [
+      "09:00",
+      "02:00"
+     ]
+    ],
+    "mon": [
+     [
+      "09:00",
+      "02:00"
+     ]
+    ],
+    "tue": [
+     [
+      "09:00",
+      "02:00"
+     ]
+    ],
+    "wed": [
+     [
+      "09:00",
+      "02:00"
+     ]
+    ],
+    "thu": [
+     [
+      "09:00",
+      "02:00"
+     ]
+    ],
+    "fri": [
+     [
+      "09:00",
+      "02:00"
+     ]
+    ],
+    "sat": [
+     [
+      "09:00",
+      "02:00"
+     ]
+    ]
+   },
+   "hoursNote": {
+    "en": "Not checked. One unofficial 2026-27 guide says 09:00 to 02:00 and more than 150 food trucks. The official page still shows last season. Dates not published. Map pin and drives are Tal Moreeb's, where the official site places it.",
+    "ar": "غير مؤكد. يذكر دليل غير رسمي لموسم 2026-27 أنه من 09:00 إلى 02:00 وفيه أكثر من 150 عربة طعام. الصفحة الرسمية ما زالت تعرض الموسم الماضي. التواريخ غير منشورة. الموقع ومدة القيادة هي نفسها لتل مرعب، حيث يضعه الموقع الرسمي."
+   },
+   "phone": null,
+   "whatsapp": null,
+   "localOwned": null,
+   "ownerAgreed": false,
+   "status": "check",
+   "lastChecked": "2026-12-13",
+   "sourceIds": [
+    "lif-liwawalk",
+    "dfl-liwa-guide"
+   ]
   }
  ]
 }
