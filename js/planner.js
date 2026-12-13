@@ -435,10 +435,16 @@ export function whyStop(trip, plan, i, data) {
 
 // A place still open after your train, when it is the last train home that night: the festival
 // is open until 02:00 on Fridays and Saturdays, the last train is 00:55. The closing time, or null.
+// Only where we know several trains home: at Madinat Zayed we found just one, which may not be the last.
 export function openAfterLastTrain(trip, stop, trains, data) {
   const place = data.places.find(p => p.id === stop.id);
   if (!place?.hours || SIGHTS.has(place.kind)) return null;
   const close = latestLeave(place, trip.date, stop.begin), { home } = timetable(trains, trip.station, trip.date);
-  if (!Number.isFinite(close) || close <= trip.depart || !home.length || home.some(h => h > trip.depart)) return null;
+  if (!Number.isFinite(close) || close <= trip.depart || home.length < 2 || home.some(h => h > trip.depart)) return null;
   return close;
 }
+
+// The same, but only for the last stop of the day: you leave a middle stop long before it closes,
+// so its closing time says nothing about the train.
+export const lastTrainNote = (trip, plan, i, trains, data) =>
+  (i === plan.stops.length - 1 ? openAfterLastTrain(trip, plan.stops[i], trains, data) : null);

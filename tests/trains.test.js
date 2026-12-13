@@ -114,6 +114,23 @@ test('Thursday: it closes at midnight, so nothing to say', () => {
   assert.equal(lateNote(THU, '00:55'), null);
 });
 
+test('the last-train note is only for the last stop of the day', () => {
+  // Found in review: Almaha Cafe, left at 18:25, said "open until 02:00, but the last train is 00:55".
+  for (const date of [THU, FRI, SAT]) {
+    const t = trip('15:30', '00:55', date), plan = p.suggestPlan(t, data.plan);
+    plan.stops.forEach((stop, i) => {
+      const note = p.lastTrainNote(t, plan, i, data.trains, data.plan);
+      if (i < plan.stops.length - 1) assert.equal(note, null, `${date}: ${stop.id} is not the last stop`);
+    });
+  }
+});
+
+test('no last-train note where we know only one train home (Madinat Zayed)', () => {
+  const t = { station: 'madinat-zayed', date: SAT, arrive: toMinutes('15:02'), depart: toMinutes('19:46'), backBefore: 30, people: 2 };
+  const plan = p.suggestPlan(t, data.plan);
+  if (plan) plan.stops.forEach((_, i) => assert.equal(p.lastTrainNote(t, plan, i, data.trains, data.plan), null));
+});
+
 test('why each stop: from our data', () => {
   const t = trip('15:30', '21:20'), plan = p.suggestPlan(t, data.plan);
   const keys = plan.stops.map((_, i) => p.whyStop(t, plan, i, data.plan).map(r => r.key));

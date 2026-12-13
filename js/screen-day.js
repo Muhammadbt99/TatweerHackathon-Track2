@@ -3,7 +3,7 @@ import { el, icon } from './dom.js';
 import { t, pick, dateText, lengthText } from './words.js';
 import { clockText } from './time.js';
 import { RULES } from './rules.js';
-import { bestSubset, busierDay, comfyPlan, festivalFix, needsCheck, openAfterLastTrain, whyStop } from './planner.js';
+import { bestSubset, busierDay, comfyPlan, festivalFix, lastTrainNote, needsCheck, whyStop } from './planner.js';
 import { driveEstimate, taxiEstimate } from './rides.js';
 import { startDay } from './live.js';
 import { callLink, sharePlan } from './messages.js';
@@ -137,7 +137,7 @@ export function dayScreen(app) {
     const swapWith = j => { const order = [...app.order]; [order[at], order[j]] = [order[j], order[at]]; app.setOrder(order); app.redraw(); focusOpener(stop.id); };
     const from = i ? plan.stops[i - 1].id : trip.station;
     const taxi = driveEstimate(trip, app.data.rides, app.data.drives.km, from, stop.id, stop.arrive);
-    const late = openAfterLastTrain(trip, stop, app.data.trains, app.data.plan);
+    const late = lastTrainNote(trip, plan, i, app.data.trains, app.data.plan);
     // the note about the last train already says when it closes
     const reasons = plan.ok ? whyStop(trip, plan, i, app.data.plan).filter(r => late === null || r.key !== 'openUntil') : [];
     const tell = place.whatsapp
