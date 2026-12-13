@@ -15,7 +15,7 @@ Written 13 Dec 2026, and updated the same day for the change of name to Qadimoon
 | Question | Answer | Where to check |
 | --- | --- | --- |
 | Where does it run? | GitHub Pages: https://muhammadbt99.github.io/TatweerHackathon-Track2/ | `.github/workflows/pages.yml` |
-| What does hosting cost? | Nothing once the repo is public (it is private today; making it public is on [humans-todo.md](humans-todo.md)). GitHub's plans page lists "GitHub Pages in public repositories" under GitHub Free. | [GitHub's plans](https://docs.github.com/en/get-started/learning-about-github/githubs-plans), read 13 Dec 2026 |
+| What does hosting cost? | Nothing. GitHub's plans page lists "GitHub Pages in public repositories" under GitHub Free. | [GitHub's plans](https://docs.github.com/en/get-started/learning-about-github/githubs-plans), read 13 Dec 2026 |
 | Will it fit? | Late on 13 Dec, with the gap map and the demo page, the published app was 75 files, about 702 KB (the files the publish job copies from the list in `sw.js`). GitHub's limits are 1 GB per site and a soft 100 GB of traffic a month. | [GitHub Pages limits](https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits), read 13 Dec 2026 |
 | Does it need signal in the desert? | Only for the first visit. After that a service worker keeps every file on the phone. | `sw.js`, `tests/offline.test.js` |
 | Does it call anyone else's servers? | No. A test fails if any app file contains a web address (apart from WhatsApp links the user taps). | `tests/offline.test.js` |
