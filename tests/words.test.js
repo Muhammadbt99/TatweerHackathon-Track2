@@ -27,3 +27,21 @@ test('words follow the chosen language, and names fall back to English', () => {
   assert.equal(t('drive', { n: 9 }), 'About 9 min drive');
   assert.equal(pick('Plain'), 'Plain');
 });
+
+// ---- a train home after midnight ----
+
+test('a time after midnight says "next day", and the leave-by line names the date of the train', async () => {
+  const { nextDayText, clockDay, leaveByText } = await import('../js/words.js');
+  setLanguage('en');
+  assert.equal(nextDayText(1439), '');
+  assert.equal(nextDayText(1495), 'next day');
+  assert.equal(clockDay(1495), '00:55 (next day)');
+  assert.equal(clockDay(1400), '23:20');
+  assert.equal(leaveByText({ date: '2026-12-19', depart: 1160 }, '19:20'), 'For the 19:20 train, leave by');
+  assert.equal(leaveByText({ date: '2026-12-19', depart: 1495 }, '00:55'), 'For the 00:55 train on Sun 20 Dec, leave by');
+  assert.equal(leaveByText({ date: '2027-01-02', depart: 1440 + 580 }, '09:40'), 'For the 09:40 train on Sun 3 Jan, leave by');
+  setLanguage('ar');
+  assert.equal(nextDayText(1495), WORDS.ar.nextDay);
+  assert.match(leaveByText({ date: '2026-12-19', depart: 1495 }, '00:55'), /00:55.*20/);
+  setLanguage('en');
+});

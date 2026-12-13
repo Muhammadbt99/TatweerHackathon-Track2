@@ -1,6 +1,7 @@
 // Every word in the app, in both languages, in one place.
 // The Arabic is a DRAFT: a fluent speaker should read it before real people use it.
 // {curly} parts are filled in by the app.
+import { DAY, addDays, clockText } from './time.js';
 
 export const WORDS = {
   en: {
@@ -191,7 +192,7 @@ export const WORDS = {
       pageTitle: 'Gap map', kicker: 'Gap map · for young locals and would-be sellers',
       title: 'Where would a stall sell?',
       lede: 'The hours when train visitors are in Liwa with free time, but nothing to eat, drink or buy is open nearby. Worked out from the train times and opening hours, for every day the trains run.',
-      honest: 'We count train windows, not people. A train window is one day and one pair of trains, in and home. Nobody publishes how many people get off at Liwa.',
+      honest: 'We count train windows, not people. One train window = one day on which a visitor can come on one train and leave on another. Nobody publishes how many people get off at Liwa.',
       ceiling: 'Each train can carry up to 400 people (Etihad Rail). That is a ceiling, not a count.',
       working: 'Working it out…', failed: 'We could not load our data. Open this page once with signal.',
       topTitle: 'The dead hours', topNote: 'Nothing to eat, drink or buy nearby. Gaps we are sure of come first.',
@@ -202,7 +203,8 @@ export const WORDS = {
       near: 'Near {places}', station: '{name} station',
       fits: 'Fits', windows: 'train windows',
       trains: 'Trains', trainLine: 'In {arrive}, home {homes}',
-      days: 'Days', dayRange: '{n} days, {first} to {last}', daySplit: '{sunThu} Sun–Thu, {friSat} Fri–Sat',
+      days: 'Days', dayRange: '{n} days, {first} to {last}',
+      sunThuDays: 'Sun–Thu: {n}', friSatDays: 'Fri–Sat: {n}', allSunThu: 'All on Sun–Thu', allFriSat: 'All on Fri–Sat',
       busiest: 'Busiest', busiestAt: '{time}: {n} train windows',
       also: 'Also, nothing open for {what} near {area}: {hours}, {n} train windows on {days} days',
       unknown: 'What we don’t know',
@@ -226,6 +228,17 @@ export const WORDS = {
       how4: 'Only places we have checked count as open. A place we have not checked is named on the gap, never counted.',
       how5: 'Nobody typed these numbers: the page works them out from our data files, the same way as the planner.',
       evidence: 'Every gap, with the method and its limits', print: 'Print',
+      // what a young local could do next: a plain idea, what to check, who to talk to. No permit names or fees.
+      doTitle: 'What you could do',
+      do: {
+        food: 'A food stall or truck here at these hours would fit these trains.',
+        shop: 'A small stall selling to visitors here at these hours would fit these trains.',
+        do: 'Something for visitors to do here at these hours would fit these trains.',
+        nothing: 'Almost anything open here at these hours would fit these trains: food, drink or a small stall.',
+      },
+      checkFirst: 'Check first: {places} might already be open then.',
+      checkLook: 'Check first: go at these hours and see that nothing has opened since we looked.',
+      talkTo: 'Talk to: the festival organisers or the municipality about a permit.',
     },
     // ---- visual fixes ----
     todayWord: 'Today',
@@ -243,6 +256,13 @@ export const WORDS = {
     },
     // ---- demo ----
     watchDemo: 'Watch the demo: the app playing itself',
+    // ---- final QA fixes ----
+    noteTooLong: 'That would make it longer than {n} characters, so it was not added.',
+    leaveByOn: 'For the {time} train on {date}, leave by',
+    notJoined: 'This place hasn’t joined Qadimoon yet.',
+    nowLater: 'Now starts when your day starts. Plan your day, then press Start my day.',
+    dayLater: 'Choose your trains first.',
+    pairsKeyTime: 'Your time in Liwa', pairsKeyLeave: 'The latest time to set off back to the station',
   },
 
   ar: {
@@ -426,20 +446,21 @@ export const WORDS = {
       pageTitle: 'خريطة الفجوات', kicker: 'خريطة الفجوات · للشباب وأصحاب المشاريع الصغيرة',
       title: 'أين يبيع كشك صغير؟',
       lede: 'الساعات التي يكون فيها زوار القطار في ليوا ولديهم وقت، لكن لا يوجد مكان قريب مفتوح للأكل أو الشرب أو الشراء. محسوبة من مواعيد القطارات وساعات العمل، لكل يوم يعمل فيه القطار.',
-      honest: 'نحن نعدّ نوافذ القطار، لا الأشخاص. نافذة القطار هي يوم واحد وقطاران: الذهاب والعودة. لا أحد ينشر عدد من ينزلون في ليوا.',
+      honest: 'نحن نعدّ نوافذ القطار، لا الأشخاص. نافذة القطار الواحدة = يوم واحد يستطيع فيه الزائر أن يصل بقطار ويعود بآخر. لا أحد ينشر عدد من ينزلون في ليوا.',
       ceiling: 'يتسع كل قطار لـ400 راكب كحد أقصى (قطارات الاتحاد). هذا حد أقصى، وليس عددًا.',
       working: 'جارٍ الحساب…', failed: 'تعذّر تحميل بياناتنا. افتح هذه الصفحة مرة واحدة مع وجود اتصال.',
       topTitle: 'الساعات الميتة', topNote: 'لا شيء قريب للأكل أو الشرب أو الشراء. الفجوات المؤكدة أولًا.',
       fewRows: 'تُظهر بياناتنا {n} ساعات ميتة منفصلة فقط. لا نقسم الفجوة الواحدة لنزيد العدد.',
       todoTitle: 'لا شيء لفعله', todoNote: 'ليست جزءًا من سؤالنا للأهالي، فهو عن الأكل والشرب والمتاجر فقط.',
       need: { food: 'أكل وشرب', shop: 'متاجر', do: 'شيء لفعله', nothing: 'لا شيء إطلاقًا' },
-      missing: 'لا شيء مفتوح لـ',
+      missing: 'غير متوفر',
       near: 'قرب {places}', station: 'محطة {name}',
       fits: 'تناسب', windows: 'نافذة قطار',
       trains: 'القطارات', trainLine: 'الوصول {arrive}، والعودة {homes}',
-      days: 'الأيام', dayRange: '{n} يومًا، من {first} إلى {last}', daySplit: '{sunThu} من الأحد إلى الخميس، {friSat} الجمعة والسبت',
+      days: 'الأيام', dayRange: '{n} يومًا، من {first} إلى {last}',
+      sunThuDays: 'من الأحد إلى الخميس: {n}', friSatDays: 'الجمعة والسبت: {n}', allSunThu: 'كلها من الأحد إلى الخميس', allFriSat: 'كلها في الجمعة والسبت',
       busiest: 'الأكثر ازدحامًا', busiestAt: '{time}: {n} نافذة قطار',
-      also: 'أيضًا، لا شيء مفتوح لـ{what} قرب {area}: {hours}، {n} نافذة قطار في {days} يومًا',
+      also: 'أيضًا، لا يتوفر {what} قرب {area}: {hours}، {n} نافذة قطار في {days} يومًا',
       unknown: 'ما لا نعرفه',
       noPeople: 'عدد الأشخاص: لا تُنشر أعداد الركاب.',
       drives: 'مدة القيادة تقديرية: مسار الخريطة مع زيادة 25%.',
@@ -461,6 +482,17 @@ export const WORDS = {
       how4: 'لا نعدّ مفتوحًا إلا الأماكن التي تحققنا منها. المكان الذي لم نتحقق منه نذكره على الفجوة ولا نعدّه.',
       how5: 'لم يكتب أحد هذه الأرقام يدويًا: الصفحة تحسبها من ملفات بياناتنا، بالطريقة نفسها التي يعمل بها المخطِّط.',
       evidence: 'كل الفجوات، مع الطريقة وحدودها', print: 'اطبع',
+      // ما يمكن أن يفعله شاب من المنطقة: فكرة بسيطة، وما يتحقق منه، ومن يكلّم. بلا أسماء تصاريح أو رسوم.
+      doTitle: 'ماذا يمكنك أن تفعل',
+      do: {
+        food: 'كشك أو عربة طعام هنا في هذه الساعات يناسب هذه القطارات.',
+        shop: 'كشك صغير يبيع للزوار هنا في هذه الساعات يناسب هذه القطارات.',
+        do: 'نشاط للزوار هنا في هذه الساعات يناسب هذه القطارات.',
+        nothing: 'أي شيء مفتوح هنا في هذه الساعات تقريبًا يناسب هذه القطارات: أكل أو شرب أو كشك صغير.',
+      },
+      checkFirst: 'تحقق أولًا: قد يكون {places} مفتوحًا حينها.',
+      checkLook: 'تحقق أولًا: اذهب في هذه الساعات وتأكد أنه لم يُفتح شيء منذ أن نظرنا.',
+      talkTo: 'تحدث مع: منظمي المهرجان أو البلدية بشأن التصريح.',
     },
     // ---- إصلاحات الشكل ----
     todayWord: 'اليوم',
@@ -478,6 +510,13 @@ export const WORDS = {
     },
     // ---- demo ----
     watchDemo: 'شاهد العرض: التطبيق يعمل وحده',
+    // ---- إصلاحات الجولة الأخيرة ----
+    noteTooLong: 'سيصبح السطر أطول من {n} حرفًا، لذلك لم يُضف.',
+    leaveByOn: 'لتلحق بقطار {time} يوم {date}، غادر قبل',
+    notJoined: 'هذا المكان لم ينضم إلى قادمون بعد.',
+    nowLater: 'تبدأ شاشة «الآن» عندما يبدأ يومك. خطط ليومك، ثم اضغط «ابدأ يومي».',
+    dayLater: 'اختر قطاريك أولًا.',
+    pairsKeyTime: 'وقتك في ليوا', pairsKeyLeave: 'آخر وقت لتنطلق عائدًا إلى المحطة',
   },
 };
 
@@ -508,4 +547,16 @@ export function dateText(date, code = lang, weekday = true) {
   const [y, m, d] = date.split('-').map(Number);
   return new Intl.DateTimeFormat(code === 'ar' ? 'ar-AE-u-nu-latn' : 'en-GB',
     { weekday: weekday ? 'short' : undefined, day: 'numeric', month: 'short', timeZone: 'UTC' }).format(Date.UTC(y, m - 1, d));
+}
+
+// A train home after midnight belongs to the next day: say so wherever its time shows.
+// Minutes count from midnight at the start of the trip's date, so 1495 is 00:55 the next day.
+export const nextDayText = minutes => (minutes >= DAY ? t('nextDay') : '');
+// "00:55 (next day)", for plain text such as a shared plan.
+export const clockDay = minutes => (minutes >= DAY ? `${clockText(minutes)} (${nextDayText(minutes)})` : clockText(minutes));
+
+// "For the 00:55 train on Sun 20 Dec, leave by": the date too, when the train home is after midnight.
+export function leaveByText(trip, timeText) {
+  if (trip.depart < DAY) return t('leaveBy', { time: timeText });
+  return t('leaveByOn', { time: timeText, date: dateText(addDays(trip.date, Math.floor(trip.depart / DAY))) });
 }
