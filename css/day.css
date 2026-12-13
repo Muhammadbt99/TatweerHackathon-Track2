@@ -50,6 +50,11 @@
 [dir=rtl] .invite { margin: 8px 0 4px -44px; }
 .invite .coming { margin: 10px 0 6px; }
 .invite p { font-size: 16px; line-height: 1.35; color: var(--earth); }
+.invite .coming { max-width: 100%; white-space: normal; text-align: start; line-height: 1.05; }
+@media (max-width: 359px) { /* the smallest phones: the button keeps one line */
+  .invite { padding-inline: 10px; }
+  .invite .coming { font-size: 19px; gap: 6px; padding-inline: 10px 12px; }
+}
 .late { display: flex; gap: 6px; align-items: flex-start; padding-top: 4px; font-size: 16px; font-weight: 600; line-height: 1.35; color: var(--terra); }
 .late .icon { width: 18px; height: 18px; margin-top: 2px; }
 
