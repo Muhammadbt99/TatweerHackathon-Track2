@@ -27,6 +27,7 @@
     <symbol id="i-full" viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></symbol>
     <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v11M8 11.500l4 4 4-4M5 19.500h14"/></symbol>
     <symbol id="i-clear" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M7 7l1 13h8l1-13M10 11v5M14 11v5"/></symbol>
+    <symbol id="i-qr" viewBox="0 0 24 24"><path d="M4 4h6v6H4ZM14 4h6v6h-6ZM4 14h6v6H4ZM14 14h2.500v2.500H14ZM17.500 17.500H20V20h-2.500ZM14 20h.01M20 14h.01"/></symbol>
   </defs>
 </svg>
 
@@ -34,6 +35,9 @@
 
 <main class="hall">
   <h1 id="place"></h1>
+  <div class="boards">
+  <!-- For the owner: who is coming today, train by train. On a phone it comes first; on a big screen, beside the sign. -->
+  <section class="owner" id="owner" aria-labelledby="owner-title" hidden></section>
   <section class="sign" id="sign" aria-labelledby="place">
     <div class="rail">
       <p class="rail-title"><svg class="icon" aria-hidden="true"><use href="#i-train"/></svg><span lang="en" dir="ltr">Arrivals</span><span lang="ar" dir="rtl">الوصول</span></p>
@@ -47,11 +51,12 @@
       <div class="empty" id="empty" hidden></div>
     </div>
   </section>
+  </div>
   <div class="floor">
-    <section class="today" id="today"></section>
     <div class="tools" id="tools"></div>
   </div>
 </main>
+<dialog class="qr-box" id="qr-box" aria-labelledby="qr-title"></dialog>
 <p class="sr" id="say" role="status"></p>
 
 <noscript><p>This board needs JavaScript.</p></noscript>

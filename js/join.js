@@ -1,0 +1,141 @@
+// Audience mode: someone at a live demo scans the owner's QR code and says "I'm coming" to one place,
+// on the next train, in two taps (how many of you, then the button). It is the same visit as
+// js/coming.js sends, through the same post, but always with demo: true. The board shows it, marked as
+// a demo, and our server never counts it (visits.py).
+//
+//   join.html#place=palm-cafe&door=...   on our server; the door is the short code in the owner's QR code
+//   join.html?demo=1&room=...            in the example: over the stage's BroadcastChannel, this browser only
+import { el, icon } from './dom.js';
+import { t, pick, setLanguage, language } from './words.js';
+import { isDemo, load, save } from './store.js';
+import { now } from './clock.js';
+import { clockText } from './time.js';
+import { loadData } from './data.js';
+import { startDemo } from './demo.js';
+import { exampleCafe, withExample } from './example.js';
+import { cafeNow, makeVisit, newId, nextTrain } from './visits.js';
+import { timeFlaps } from './flaps.js';
+import { post } from './post.js';
+
+const $ = id => document.getElementById(id);
+const MOST = 6; // buttons for 1 to 6 people; a bigger group is not a demo
+const link = new URLSearchParams(location.hash.slice(1));
+const params = new URLSearchParams(location.search);
+const time = minutes => `⁦${clockText(minutes)}⁩`; // times read left to right, even inside Arabic
+const group = n => (n === 1 ? t('onePerson') : t('manyPeople', { n }));
+const WHY = { key: 'join.closed', busy: 'join.busy', nobody: 'join.nobody', came: 'alreadyCame' };
+
+let data = null, place = null;
+let people = 2, busy = false, why = null;
+let sent = null;  // { id, visit } once it is on the board
+let trying = null; // the secret number of a send that failed, so trying again never makes two
+
+const key = () => `join.${place.id}`;
+
+function draw(focus = null) {
+  document.documentElement.lang = language();
+  document.documentElement.dir = language() === 'ar' ? 'rtl' : 'ltr';
+  document.title = `${t('join.title')} · ${pick(place?.name) || t('appName')}`;
+  if (isDemo) $('example').textContent = t('board.example');
+  $('place').textContent = pick(place?.name);
+  $('ask').replaceChildren(icon('train'), t('join.ask'));
+  const other = language() === 'en' ? 'ar' : 'en';
+  $('lang').textContent = other === 'ar' ? 'عربي' : 'EN';
+  $('lang').lang = other;
+  $('lang').setAttribute('aria-label', t('otherLanguage'));
+
+  if (!place || !data) return show(el('p', { class: 'join-problem' }, t(place ? 'loadError' : 'join.badLink')));
+  const station = pick(data.stations.find(s => s.id === place.nearestStation)?.name);
+  if (sent) return show(card(sent.visit, station, true), el('button', { class: 'link wide', type: 'button', onclick: cancel }, t('cancelVisit')), note());
+  const plan = nextTrain(place, data, cafeNow(now()), people);
+  if (!plan) return show(el('p', { class: 'join-problem' }, t('join.noTrain', { station })));
+  const visit = makeVisit({ id: 'x', place: place.id, trip: plan.trip, begin: plan.begin, demo: true });
+  show(card(visit, station),
+    el('fieldset', { class: 'join-people' }, el('legend', {}, t('join.howMany')),
+      el('div', { class: 'chips' }, Array.from({ length: MOST }, (_, i) => i + 1).map(n =>
+        el('button', { type: 'button', 'aria-pressed': String(n === people), 'aria-label': group(n), onclick: () => { people = n; draw(n); } }, String(n))))),
+    why && el('p', { class: 'join-problem' }, t(WHY[why] ?? 'noReach')),
+    el('button', { class: 'big join-send', type: 'button', disabled: busy, onclick: send }, icon('bell'), busy ? t('sending') : t('join.send')),
+    note());
+  if (typeof focus === 'number') $('body').querySelector(`.chips button:nth-child(${focus})`)?.focus();
+  if (focus === 'send') $('body').querySelector('.join-send')?.focus();
+}
+
+const show = (...children) => $('body').replaceChildren(...children.filter(Boolean));
+const note = () => el('p', { class: 'join-note' }, t('join.note'));
+
+// A piece of the cafe's board: the train, when you would be there, and how many of you.
+function card(visit, station, stamped = false) {
+  const flaps = timeFlaps();
+  flaps.set(visit.expected);
+  return el('div', { class: `join-card${stamped ? ' stamped' : ''}` },
+    el('p', { class: 'join-train' }, t('join.train', { time: time(visit.trainIn), station })),
+    el('p', { class: 'join-when' }, el('span', {}, t('join.here')), el('span', { class: 'sr' }, time(visit.expected)), flaps.node),
+    el('p', { class: 'join-group' }, group(visit.people)),
+    stamped && el('p', { class: 'stamp' }, icon('check'), t('onBoard')));
+}
+
+async function send() {
+  const plan = !busy && nextTrain(place, data, cafeNow(now()), people);
+  if (!plan) return;
+  const visit = makeVisit({ id: trying ??= newId(), place: place.id, trip: plan.trip, begin: plan.begin, demo: true });
+  busy = true;
+  why = null;
+  draw('send');
+  try {
+    await post.send(visit, link.get('door'));
+    sent = { id: visit.id, visit };
+    trying = null;
+    save(key(), sent);
+    $('say').textContent = t('onBoard');
+  } catch (error) { why = error.why; }
+  busy = false;
+  draw(sent ? null : 'send');
+  if (sent) $('body').querySelector('.link')?.focus();
+}
+
+async function cancel() {
+  if (busy) return;
+  busy = true;
+  try {
+    await post.cancel(sent.visit);
+    sent = null;
+    save(key(), null);
+    $('say').textContent = t('cancelled');
+  } catch (error) { why = error.why; }
+  busy = false;
+  draw('send');
+}
+
+function setLang(lang) {
+  setLanguage(lang);
+  save('joinLang', lang);
+  draw();
+}
+
+async function start() {
+  setLanguage(params.get('lang') ?? load('joinLang') ?? (navigator.language?.startsWith('ar') ? 'ar' : 'en'));
+  startDemo(); // the example's pretend clock, the same as the stage's board starts with
+  // the stage sends its language choice to its pages
+  addEventListener('message', event => {
+    if (event.source !== window && event.data?.type === 'lang' && ['en', 'ar'].includes(event.data.lang)) setLang(event.data.lang);
+  });
+  $('lang').addEventListener('click', () => {
+    setLang(language() === 'en' ? 'ar' : 'en');
+    parent.postMessage({ type: 'lang', lang: language() }, '*');
+    $('lang').focus();
+  });
+  const loaded = await loadData().catch(() => null);
+  data = loaded && (isDemo ? withExample(loaded) : loaded);
+  place = isDemo ? exampleCafe : loaded?.places.find(p => p.id === link.get('place')) ?? null;
+  if (place && !isDemo && !link.get('door')) place = null; // without the code from the QR code, the board would say no
+  if (place) {
+    const saved = load(key());
+    if (saved?.visit?.date === cafeNow(now()).date) sent = saved;
+  }
+  draw();
+  setInterval(() => { if (!busy && !sent && !document.activeElement?.closest('#body')) draw(); }, 30000); // the next train moves on
+}
+
+start();
+navigator.serviceWorker?.register('sw.js').catch(() => {});

@@ -195,7 +195,7 @@ function penalty(dark) {
 export function qrSvg(text, label) {
   const dark = qrMatrix(text), edge = 4, size = dark.length + 2 * edge;
   const path = dark.flatMap((row, y) => row.flatMap((on, x) => (on ? [`M${x + edge} ${y + edge}h1v1h-1z`] : []))).join('');
-  return svgEl('svg', { class: 'qr', viewBox: `0 0 ${size} ${size}`, role: 'img', 'aria-label': label, 'shape-rendering': 'crispEdges' },
+  return svgEl('svg', { class: 'qr-svg', viewBox: `0 0 ${size} ${size}`, role: 'img', 'aria-label': label, 'shape-rendering': 'crispEdges' },
     svgEl('rect', { width: size, height: size, fill: '#fff' }),
     svgEl('path', { d: path, fill: '#000' }));
 }

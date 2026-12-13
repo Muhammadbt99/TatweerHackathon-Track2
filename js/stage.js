@@ -1,7 +1,10 @@
 // One screen for the judges: a visitor's phone on the left, the cafe's board on the right.
 // Both are the real pages in demo mode, talking to each other inside this browser.
-import { icon } from './dom.js';
+// "Audience QR" shows the link to join.html for this stage's room. A BroadcastChannel never leaves
+// this browser, so the QR code is for show; "Try it on the phone" puts join.html in the handset instead.
+import { el, icon } from './dom.js';
 import { t, setLanguage, language } from './words.js';
+import { qrSvg } from './qr.js';
 
 const $ = id => document.getElementById(id);
 const PHONE = { width: 390, height: 844, edge: 12 };
@@ -25,6 +28,27 @@ channel.onmessage = ({ data }) => {
 function travel() {
   if (still.matches) return;
   $('engine').animate([{ left: '0%', opacity: 1 }, { left: '100%', opacity: 1 }], { duration: 900, easing: 'cubic-bezier(.45, 0, .3, 1)', fill: 'forwards' });
+}
+
+function showQr() {
+  const href = new URL(page('join.html'), location.href).href;
+  $('qr-box').replaceChildren(
+    el('h2', { id: 'qr-title' }, t('audience.title')),
+    el('div', { class: 'qr-code' }, qrSvg(href, t('audience.code', { link: href }))),
+    el('p', {}, t('audience.intro')),
+    el('p', { class: 'qr-warn' }, t('audience.demoOnly')),
+    el('div', { class: 'qr-actions' },
+      el('button', { class: 'qr-button main', type: 'button', onclick: tryOnPhone }, t('audience.tryPhone')),
+      el('a', { class: 'qr-button', href, target: '_blank', rel: 'noopener' }, t('audience.openHere')),
+      el('button', { class: 'qr-button', type: 'button', onclick: () => $('qr-box').close() }, t('close'))));
+  $('qr-box').showModal();
+}
+
+// The handset becomes an audience member's phone. "Start again" brings the visitor's app back.
+function tryOnPhone() {
+  $('qr-box').close();
+  $('phone').contentWindow.location.replace(page('join.html', `&again=${++times}`));
+  showView('phone');
 }
 
 function startAgain() {
@@ -59,6 +83,8 @@ function words() {
   $('show-phone').textContent = t('stage.phone');
   $('show-cafe').textContent = t('stage.cafe');
   $('again').replaceChildren(icon('again'), t('stage.again'));
+  $('qr').replaceChildren(icon('qr'), t('audience.show'));
+  if ($('qr-box').open) showQr();
   const other = language() === 'en' ? 'ar' : 'en';
   $('lang').textContent = other === 'ar' ? 'عربي' : 'EN';
   $('lang').setAttribute('aria-label', t('otherLanguage'));
@@ -89,6 +115,8 @@ fit();
 $('cafe').src = page('board.html');
 $('phone').src = page('index.html');
 $('again').addEventListener('click', startAgain);
+$('qr').addEventListener('click', showQr);
+$('qr-box').addEventListener('close', () => $('qr').focus());
 $('show-phone').addEventListener('click', () => showView('phone'));
 $('show-cafe').addEventListener('click', () => showView('cafe'));
 $('lang').addEventListener('click', () => {
