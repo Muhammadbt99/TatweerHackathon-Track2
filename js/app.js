@@ -117,15 +117,24 @@ function canOpen(screen) {
   return true;
 }
 
+// Why a step is not open yet.
+const LATER = { day: 'dayLater', now: 'nowLater' };
+
 function drawBar() {
   const names = { train: 'myTrain', day: 'myDay', now: 'now' };
+  // Only rebuilt when something in it changes: leaving a time box redraws the screen, and a button
+  // replaced between finger down and finger up would never get the tap.
+  const key = JSON.stringify([app.screen, language(), Object.keys(names).map(canOpen)]);
+  if ($('nav').dataset.key === key) return;
+  $('nav').dataset.key = key;
   // Home is not a step of the trip, so it stands before the line, as a small mark with its name for screen readers.
   const home = el('button', { class: 'home-mark', type: 'button', 'aria-label': t('home'), title: t('home'),
     'aria-current': app.screen === 'home' ? 'page' : null, onclick: () => app.go('home') }, icon('home'));
   $('nav').replaceChildren(home, el('ol', {}, Object.entries(names).map(([screen, word]) =>
+    // a step you cannot open yet still answers a tap, with a word on why (a disabled button would say nothing)
     el('li', {}, el('button', {
-      type: 'button', 'aria-current': screen === app.screen ? 'step' : null, disabled: !canOpen(screen),
-      onclick: () => (screen === 'day' ? app.planDay() : app.go(screen)),
+      type: 'button', 'aria-current': screen === app.screen ? 'step' : null, 'aria-disabled': canOpen(screen) ? null : 'true',
+      onclick: () => (!canOpen(screen) ? app.toast(t(LATER[screen])) : screen === 'day' ? app.planDay() : app.go(screen)),
     }, t(word))))));
   const other = language() === 'en' ? 'ar' : 'en';
   $('lang').textContent = other === 'ar' ? 'عربي' : 'EN';
@@ -155,6 +164,7 @@ function show() {
   if (wanted === 'now' && isDemo && !app.day && app.trip()) app.setDay(startDay(app.trip(), app.order, app.data.plan));
   // Nothing asked for: Home. "My day" or "Now" with no trip yet: My train, where a trip starts.
   const screen = SCREENS[wanted] && canOpen(wanted) ? wanted : SCREENS[wanted] ? 'train' : 'home';
+  if (LATER[wanted] && screen !== wanted) setTimeout(() => app.toast(t(LATER[wanted])), 0); // say why we are not there
   const moved = screen !== app.screen;
   app.screen = screen;
   app.entering = moved; // the line only lights up when you arrive on the screen

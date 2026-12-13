@@ -120,6 +120,7 @@ html[lang="ar"] .rail-title span[lang="en"] { display: none; }
 .say-row input::placeholder { color: #a99c7f; }
 .say-save { flex: 0 0 auto; min-height: 48px; padding: 2px 16px 0; border-radius: 24px; background: #f6e8cb; color: #17213f; font-weight: 600; font-size: 16px; }
 .say-left { font-size: 14px; color: #d9c8a2; padding: 0 4px; }
+.say-left.over { color: #ffd98a; font-weight: 700; } /* a paste that did not fit: said, never cut */
 .say-now { padding: 8px 4px 0; font-size: 16px; font-weight: 600; color: #ffe2a1; overflow-wrap: anywhere; }
 .say-now q { font-weight: 400; color: #f6e8cb; }
 .today .owner-note { padding: 4px 4px 0; }

@@ -5,7 +5,7 @@ import { el, icon } from './dom.js';
 import { t, pick, setLanguage, language, dateText } from './words.js';
 import { load, save, started } from './store.js';
 import { loadData } from './data.js';
-import { gapMap, NEAR } from './gaps.js';
+import { daySplit, gapMap, nextStep, NEAR } from './gaps.js';
 import { RULES } from './rules.js';
 import { clockText } from './time.js';
 
@@ -60,13 +60,25 @@ function card(map, g) {
     el('dl', { class: 'facts' },
       fact('gaps.trains', ...trainLines(g.pairs)),
       fact('gaps.days', t('gaps.dayRange', { n: g.days.n, first: day(g.days.first), last: day(g.days.last) }),
-        t('gaps.daySplit', { sunThu: g.days.sunThu ?? 0, friSat: g.days.friSat ?? 0 })),
+        daySplit(g.days).map(part => t(`gaps.${part.key}`, part)).join(' · ')),
       fact('gaps.busiest', t('gaps.busiestAt', { time: hours(g.busiest.at, g.busiest.at + 30), n: g.busiest.n }))),
     g.related.length > 0 && el('ul', { class: 'also' }, g.related.map(r => el('li', {}, t('gaps.also', {
       what: needsText(r.needs).toLocaleLowerCase(language()), area: pick(areaOf(map, r.area).town), hours: hours(r.start, r.end), n: r.windows, days: r.days,
     })))),
+    doNext(g),
     el('h4', {}, t('gaps.unknown')),
     el('ul', { class: 'unknown' }, unknown));
+}
+
+// "What you could do": an idea for this kind of gap, what to check first, and who to talk to.
+function doNext(g) {
+  const step = nextStep(g);
+  return el('div', { class: 'do-next' },
+    el('h4', {}, t('gaps.doTitle')),
+    el('p', {}, t(`gaps.${step.idea}`)),
+    el('ul', {},
+      el('li', {}, t(`gaps.${step.check.key}`, { places: step.check.places.map(placeName).join(' · ') })),
+      el('li', {}, t(`gaps.${step.talk}`))));
 }
 
 // ---------- the heat strips ----------

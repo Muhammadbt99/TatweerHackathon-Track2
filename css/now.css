@@ -99,3 +99,5 @@ body:has(.demo) .now { padding-bottom: 150px; }
   .now-keep { order: 1; } /* the demo's play bar stays in sight, above it */
   body:has(.demo) .now { padding-bottom: 20px; }
 }
+.rows .next-day { background: rgb(229 176 76 / .2); color: #f6dfa6; }
+.rows .key .next-day { background: rgb(19 33 74 / .16); color: inherit; }

@@ -39,6 +39,8 @@ let staleShown = false;   // whether the "clear old" tool is on screen
 let door = null;          // audience mode on our server: { door, until } while its QR code is shown
 let said = null;          // what the owner told visitors about today: { status, note, at }, or null
 let telling = false;      // while that is on its way
+let goodNote = '';        // the owner's line as it last fitted, to go back to if a paste is too long
+let tooLong = false;      // the last thing typed or pasted did not fit, so it was not taken
 const link = new URLSearchParams(location.hash.slice(1));
 const params = new URLSearchParams(location.search);
 
@@ -165,8 +167,9 @@ const groups = n => t(n === 1 ? 'owner.groupOne' : 'owner.groupMany', { n });
 // What an owner acts on at a glance: today's totals, then every train that gets in today, with the
 // people who tapped for it. A train with nobody on it still shows when visitors could reach you.
 function drawOwner(board, clock) {
-  $('owner').hidden = !place;
-  if (!place) return;
+  // a bad key: the buttons and the summary cannot work without one, so only the notice shows
+  $('owner').hidden = !place || trouble === 'badKey';
+  if ($('owner').hidden) return;
   const station = data?.stations.find(s => s.id === place.nearestStation) ?? null;
   const arrivals = station ? timetable(data.trains, station.id, clock.date).arrive : [];
   const reach = data ? reachMinutes(place, data.drives) : null;
@@ -217,12 +220,34 @@ function drawToday() {
     el('form', { class: 'say-note', onsubmit: event => { event.preventDefault(); tell(saidToday()?.status ?? null); } },
       el('label', { for: 'say-note' }, t('ownerSays.noteLabel')),
       el('div', { class: 'say-row' },
-        el('input', { id: 'say-note', type: 'text', maxLength: NOTE_MOST, value: typed, placeholder: t('ownerSays.notePlaceholder'),
-          dir: 'auto', autocomplete: 'off', 'aria-describedby': 'say-left', oninput: showToday }),
+        // no maxLength: the browser counts an emoji as two and cuts a long paste without a word
+        el('input', { id: 'say-note', type: 'text', value: typed, placeholder: t('ownerSays.notePlaceholder'),
+          dir: 'auto', autocomplete: 'off', 'aria-describedby': 'say-left', oninput: noteTyped }),
         el('button', { class: 'say-save', type: 'submit' }, t('ownerSays.save'))),
       el('p', { class: 'say-left', id: 'say-left' })),
     el('p', { class: 'say-now', id: 'say-now' }),
     el('p', { class: 'owner-note' }, t('ownerSays.intro')));
+  goodNote = typed;
+  showToday();
+}
+
+// Put a line in the box from our side (the server's copy, or what was saved).
+function setNote(text) {
+  $('say-note').value = goodNote = text;
+  tooLong = false;
+}
+
+// Characters are counted as the server counts them (an emoji is one). Anything that would go over
+// NOTE_MOST is not taken at all, and the line under the box says why: nothing is ever cut silently.
+function noteTyped() {
+  const box = $('say-note');
+  tooLong = [...box.value].length > NOTE_MOST;
+  if (tooLong) {
+    const at = Math.max(0, (box.selectionStart ?? goodNote.length) - (box.value.length - goodNote.length));
+    box.value = goodNote;
+    box.setSelectionRange(at, at);
+    say(t('noteTooLong', { n: NOTE_MOST }));
+  } else goodNote = box.value;
   showToday();
 }
 
@@ -231,8 +256,10 @@ function showToday() {
   if (!$('say-note')) return;
   const today = saidToday();
   for (const button of $('today').querySelectorAll('[data-status]')) button.setAttribute('aria-pressed', String(today?.status === button.dataset.status));
-  const left = t('ownerSays.left', { n: Math.max(0, NOTE_MOST - [...$('say-note').value].length) });
+  const n = Math.max(0, NOTE_MOST - [...$('say-note').value].length);
+  const left = [t('ownerSays.left', { n }), tooLong && t('noteTooLong', { n: NOTE_MOST })].filter(Boolean).join(' · ');
   if ($('say-left').textContent !== left) $('say-left').textContent = left;
+  $('say-left').classList.toggle('over', tooLong);
   put($('say-now'), JSON.stringify([today, language()]), today
     ? [el('span', {}, t('ownerSays.now', { status: t(`ownerSays.${today.status}`), time: saidTime(today.at) })), today.note && ' ', today.note && el('q', { dir: 'auto' }, today.note)]
     : [t('ownerSays.none')]);
@@ -245,7 +272,7 @@ async function tell(status) {
   telling = true;
   try {
     said = await post.tell(status, note, now()); // our server keeps its own time; the demo uses the board's
-    $('say-note').value = said.note;
+    setNote(said.note);
     say(t('ownerSays.saved', { status: t(`ownerSays.${status}`) }));
   } catch { say(t('ownerSays.failed'), true); }
   telling = false;
@@ -457,7 +484,7 @@ async function start() {
     // what this board said today, from our server after a reload (or nothing, after the stage's "Start again")
     said: news => {
       if (telling) return;
-      if (!said && news?.note && !$('say-note').value) $('say-note').value = news.note; // so another tap keeps the line
+      if (!said && news?.note && !$('say-note').value) setNote(news.note); // so another tap keeps the line
       said = news;
       showToday();
     },

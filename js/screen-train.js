@@ -1,6 +1,6 @@
 // Screen 1, "My train": which station, which day, and the two times on your ticket.
 import { el, svgEl, icon } from './dom.js';
-import { t, pick, dateText, language, lengthText } from './words.js';
+import { t, pick, dateText, language, lengthText, clockDay } from './words.js';
 import { tidyTime, toMinutes, addDays, dubaiDate, departAfter, clockText } from './time.js';
 import { runsOn, trainChoices, bestForFestival, festivalFix, suggestPlan } from './planner.js';
 import { taxiEstimate } from './rides.js';
@@ -143,9 +143,9 @@ export function trainScreen(app) {
       return;
     }
     shown = true;
-    const box = times.getBoundingClientRect();
     const bottom = Math.min(innerHeight, root.closest('main')?.getBoundingClientRect().bottom ?? innerHeight); // a desktop's panel scrolls by itself
-    bar.classList.toggle('waits', box.top < bottom && box.bottom > bottom - bar.offsetHeight);
+    const covers = node => { const box = node.getBoundingClientRect(); return box.height > 0 && box.top < bottom && box.bottom > bottom - bar.offsetHeight; };
+    bar.classList.toggle('waits', covers(times));
   }
   addEventListener('scroll', place, { capture: true, passive: true }); // capture: the desktop panel's own scrolling too
   addEventListener('resize', place);
@@ -193,7 +193,8 @@ function whichTrain(app, useTrains) {
     if (!c) return el('span', { class: 'cell none' });
     const button = el('button', { type: 'button', class: `cell${c.festival ? ' fest' : ''}${c === best ? ' best' : ''}`, onclick: () => useTrains(c) },
       el('strong', {}, shortLength(c.depart - c.arrive)),
-      el('span', { class: 'leave' }, icon('go'), el('span', {}, '…')),
+      // "leave by", in words: an arrow alone read like the time the train gets in
+      el('span', { class: 'leave' }, el('small', {}, t('pairsLeave')), el('span', {}, '…')),
       el('span', { class: 'cost' }, '…'),
       c.festival && el('span', { class: 'mark' }, icon('festival')));
     squares.set(c, button);
@@ -202,7 +203,8 @@ function whichTrain(app, useTrains) {
 
   const grid = el('div', { class: 'grid', style: `--homes: ${homes.length}` },
     el('span', { class: 'corner', 'aria-hidden': 'true' }, icon('train')),
-    homes.map(h => el('span', { class: 'head', 'aria-hidden': 'true' }, el('small', {}, t('pairsHome')), time(h))),
+    homes.map(h => el('span', { class: 'head', 'aria-hidden': 'true' }, el('small', {}, t('pairsHome')), time(h),
+      h >= 1440 && el('small', { class: 'nd' }, t('nextDay')))), // a train home after midnight
     ins.flatMap(a => [
       el('span', { class: 'head side', 'aria-hidden': 'true' }, el('small', {}, t('pairsIn')), time(a)),
       ...homes.map(h => square(choices.find(c => c.arrive === a && c.depart === h))),
@@ -211,7 +213,7 @@ function whichTrain(app, useTrains) {
   // The squares say when to leave and what the taxis cost once the days are worked out:
   // one at a time, so the screen never freezes.
   const label = (c, plan, cost) => [
-    t('pairLabel', { arrive: clockText(c.arrive), depart: clockText(c.depart), length: lengthText(c.depart - c.arrive) }),
+    t('pairLabel', { arrive: clockText(c.arrive), depart: clockDay(c.depart), length: lengthText(c.depart - c.arrive) }),
     plan && t('pairLeave', { time: clockText(plan.leaveBy) }),
     cost && t('pairTaxi', { cost: `${cost.low}–${cost.high}` }),
     c.festival === null ? '' : t(c.festival ? 'pairFest' : 'pairNoFest'),
@@ -242,8 +244,10 @@ function whichTrain(app, useTrains) {
   };
   for (const c of squares.keys()) squares.get(c).setAttribute('aria-label', label(c, null, null));
 
+  // the key comes first, so each square can be read on the way down
   const key = el('ul', { class: 'key' },
-    el('li', {}, icon('go'), t('pairsLeave')),
+    el('li', {}, el('strong', { class: 'k' }, shortLength(600)), t('pairsKeyTime')),
+    el('li', {}, el('span', { class: 'k' }, t('pairsLeave')), t('pairsKeyLeave')),
     el('li', {}, el('span', { class: 'dh' }, t('pairsDh')), t('pairsTaxi')),
     festivalOn && el('li', { class: 'fest' }, icon('festival'), t('pairsFest')),
     best && el('li', { class: 'best' }, el('span', { class: 'ring' }), t('pairsBest')));
@@ -251,7 +255,7 @@ function whichTrain(app, useTrains) {
   const node = el('details', { class: 'pairs', open: pairsOpen ?? !(form.arrive && form.depart),
     ontoggle: () => { pairsOpen = node.open; if (node.open) fillAll(); } },
     el('summary', {}, icon('train'), t('pairsTitle')),
-    grid, key,
+    key, grid,
     !festivalOn && el('p', { class: 'quiet' }, t('pairsNoFest')));
   if (node.open) fillAll();
 

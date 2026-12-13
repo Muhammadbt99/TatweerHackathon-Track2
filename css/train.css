@@ -57,14 +57,16 @@
 .grid { display: grid; grid-template-columns: 46px repeat(var(--homes), minmax(0, 1fr)); gap: 6px; padding-top: 4px; }
 .grid .head { display: grid; justify-items: center; align-content: end; font: 400 21px/1 var(--poster); direction: ltr; padding-bottom: 2px; }
 .grid .head small { font: 400 15px/1.2 var(--text); color: var(--earth); }
+.grid .head small.nd { font-size: 11px; font-weight: 600; white-space: nowrap; padding-top: 2px; }
 .grid .side { align-content: center; justify-items: start; padding-inline-start: 2px; }
 [dir=rtl] .grid .side { justify-items: end; }
 .grid .corner { display: grid; place-items: end start; color: #b89a5e; padding: 0 0 6px 4px; }
 .cell { position: relative; display: grid; justify-items: center; align-content: center; gap: 3px; min-width: 0; min-height: 86px; padding: 20px 2px 8px; border-radius: 16px; background: rgb(91 70 40 / .09); transition: transform .15s var(--ease), background-color .2s; }
 .cell:active { transform: scale(.96); }
 .cell strong { font: 400 22px/1 var(--poster); padding-top: 3px; white-space: nowrap; }
-.cell .leave { display: flex; align-items: center; gap: 2px; font-size: 15px; font-weight: 600; line-height: 1.1; }
-.cell .leave .icon { width: 14px; height: 14px; stroke-width: 2.8; }
+.cell .leave { display: grid; justify-items: center; font-size: 15px; font-weight: 600; line-height: 1.1; }
+.cell .leave small { font-size: 11px; font-weight: 600; line-height: 1.2; color: var(--earth); white-space: nowrap; }
+.cell[aria-pressed=true] .leave small { color: rgb(251 240 218 / .8); }
 .cell .cost { font-size: 14px; line-height: 1.1; color: var(--earth); white-space: nowrap; }
 .cell .mark { position: absolute; top: 4px; inset-inline: 0; display: grid; justify-items: center; color: var(--palm); }
 .cell .mark .icon { width: 15px; height: 15px; stroke-width: 2.3; }
@@ -76,7 +78,9 @@
 .cell[aria-pressed=true] strong, .cell[aria-pressed=true] .mark { color: var(--brass); }
 .cell[aria-pressed=true] .cost { color: rgb(251 240 218 / .8); }
 .cell.none { background: none; border: 2px dashed rgb(91 70 40 / .18); }
-.key { display: flex; flex-wrap: wrap; gap: 4px 16px; padding-top: 12px; font-size: 15px; color: var(--earth); }
+.key { display: flex; flex-wrap: wrap; gap: 4px 16px; padding-block: 4px 12px; font-size: 15px; color: var(--earth); }
+.key .k { flex: none; padding: 1px 6px; border-radius: 6px; background: rgb(91 70 40 / .09); color: var(--ink); font-size: 13px; font-weight: 700; }
+.key strong.k { font: 400 16px/1.2 var(--poster); padding-top: 3px; }
 .key li { display: flex; align-items: center; gap: 6px; }
 .key .icon { width: 16px; height: 16px; stroke-width: 2.4; }
 .key .fest .icon { color: var(--palm); }
@@ -121,6 +125,12 @@
 }
 /* the smallest phones: "15 h 35" in Arabic was 2px wider than its square */
 @media (max-width: 359px) {
-  .grid { grid-template-columns: 40px repeat(var(--homes), minmax(0, 1fr)); gap: 4px; }
+  .grid { grid-template-columns: 42px repeat(var(--homes), minmax(0, 1fr)); gap: 4px; }
   .cell strong { font-size: 20px; }
+  .grid .side { font-size: 17px; } /* "15:30" down the side was clipped at 320px */
+  .grid .side small { font-size: 12px; }
+  /* "Plan my day" on one line: a slimmer bar edge and people count, the buttons still 44px */
+  .stick { gap: 8px; margin-inline: -12px; padding-inline: 12px; }
+  .stepper div { min-width: 50px; }
+  .stick .big { white-space: nowrap; padding-inline: 8px; font-size: 20px; }
 }

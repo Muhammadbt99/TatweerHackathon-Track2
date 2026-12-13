@@ -43,7 +43,7 @@ test.describe("a file that fails to load", () => {
 		await page.route("**/js/planner.js", (route) => { tries++; return route.abort(); });
 		await page.goto("/");
 		await expect(oops(page)).toBeVisible();
-		await expect(oops(page)).toContainText("Something didn't load");
+		await expect(oops(page)).toContainText("Something didn’t load");
 		await expect(oops(page).locator('[lang="ar"]').first()).toBeVisible();
 		await expect(tryAgain(page)).toBeVisible();
 		await page.waitForTimeout(1500); // no reload loop

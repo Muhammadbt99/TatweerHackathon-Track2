@@ -1,7 +1,7 @@
 // The plan on one sheet of paper, for "Print" or "Save as PDF". Paper still works when the
 // phone is flat. css/print.css shows only this when printing.
 import { el } from './dom.js';
-import { t, pick, dateText } from './words.js';
+import { t, pick, dateText, leaveByText, nextDayText } from './words.js';
 import { clockText } from './time.js';
 import { comfyPlan } from './planner.js';
 
@@ -25,7 +25,7 @@ export function paperPlan(app) {
     title: t('appName'),
     small: t('small'),
     where: `${app.stationName(trip.station)} · ${dateText(trip.date)}`,
-    lead: t('leaveBy', { time: clockText(trip.depart) }),
+    lead: leaveByText(trip, clockText(trip.depart)),
     leaveBy,
     gates: data.gatesClose ? t('gates', { time: clockText(trip.depart - data.gatesClose) }) : null,
     rows: [
@@ -61,7 +61,7 @@ export function fillPaper(app) {
     el('p', { class: 'paper-time', dir: 'ltr' }, clockText(p.leaveBy)),
     p.gates && el('p', { class: 'paper-gates' }, p.gates),
     el('ol', { class: 'paper-rows' }, p.rows.map(r => el('li', { class: r.key ? 'key' : null },
-      at(r.at), el('span', {}, el('strong', {}, r.text), r.note && el('small', {}, r.note)), r.phone ? phone(r.phone) : el('span')))),
+      at(r.at), el('span', {}, el('strong', {}, r.text), nextDayText(r.at) && el('small', {}, nextDayText(r.at)), r.note && el('small', {}, r.note)), r.phone ? phone(r.phone) : el('span')))),
     p.phones.length > 0 && el('section', { class: 'paper-phones' }, el('h2', {}, t('book')),
       el('ul', {}, p.phones.map(x => el('li', {}, el('span', {}, x.name, x.flag && el('small', {}, x.flag)), phone(x.phone))))),
     el('footer', {}, p.foot.map(line => el('p', {}, line))));

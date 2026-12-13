@@ -134,3 +134,6 @@ pre { white-space: pre-wrap; font: inherit; }
 .owner-says.closed .owner-note { padding-inline-start: 0; }
 .owner-age { display: flex; gap: 6px; align-items: flex-start; padding-top: 4px; font-size: 15px; color: var(--earth); }
 .owner-age .icon { flex: none; width: 16px; height: 16px; margin-top: 3px; }
+/* "next day" beside a time after midnight: a train home at 00:55 is tomorrow's */
+.next-day { display: inline-block; margin-inline-start: 8px; padding: 1px 8px; border-radius: 999px; background: var(--ink); color: var(--cream); font-size: 13px; font-weight: 600; line-height: 1.5; vertical-align: middle; white-space: nowrap; }
+.what > .next-day { margin: 4px 0 2px; }
