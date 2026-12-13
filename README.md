@@ -67,4 +67,4 @@ python -m unittest discover tests     tests the server
 
 An AI assistant helped us write the code and look up the facts. We choose what goes in, and we check it.
 
-Code: [Apache 2.0](LICENSE). Fonts: Lalezar and Alexandria, [SIL Open Font License](fonts/).
+Fonts: Lalezar and Alexandria, [SIL Open Font License](fonts/).
