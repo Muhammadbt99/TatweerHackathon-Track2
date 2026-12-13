@@ -61,18 +61,16 @@ What the problem costs them today: a taxi to Tal Moreeb is about Dh50 one way (`
 **Also built:** English and Arabic with a right-to-left layout · works with no signal after the first visit · no account, no tracking, no location · share your plan on WhatsApp · message a business before you come · a demo mode that never touches a real trip · "Where our facts come from" inside the app · reduced motion for people who ask for it.
 
 <!-- FEATURES -->
-### Being added now
+### New in this version
 
-Other team members are building these. **The list is updated after each one is merged.** Until then, treat each line as "in progress".
-
-- **Which train should I buy?** Compare every train pair for your day: hours in Liwa, whether the festival fits, and the leave-by time. *(in progress)*
-- **Lunch or less driving.** When a meal stop adds a lot of driving, the plan shows the trade-off instead of hiding it. *(in progress)*
-- **Why this stop.** One short reason under each stop, such as "lunch time" or "local business". *(in progress)*
-- **Village or last train.** A note when Liwa Village stays open later than your last train. *(in progress)*
-- **Calendar alarms.** Download a calendar file with "get ready" and "leave now" alarms, so you are warned even when the app is closed. *(in progress)*
-- **Ready offline.** A badge that shows the app is saved on your phone for no signal. *(in progress)*
-- **Printable plan.** My day prints on one page, in case your phone dies. *(in progress)*
-- **Browser and accessibility tests.** The app is tested in a real browser at phone size, in English and Arabic, on every change. *(in progress)*
+- **Which train should I buy?** On My train, a grid compares every train pair for your day: hours in Liwa, the leave-by time, a taxi estimate and whether the festival fits. If your trains leave no time for the festival, the app says so and offers, in one tap, the train that fixes it.
+- **No zig-zag for lunch.** A meal may add at most 45 minutes of driving (our own rule, in `js/rules.js`). If a busier day is possible, My day shows the cost ("1 h 35 min more driving, taxis about Dh 70–90 more") and lets you choose.
+- **Why this stop.** A short reason under each stop, taken only from our data: "Lunch here · Local business", "Best in daylight", "Open until 22:00".
+- **Village or last train.** On Fridays and Saturdays Liwa Village is open until 02:00, but the last train is 00:55. The plan says so.
+- **Calendar alarms.** On Now, add "get ready" and "leave now" alarms to your phone's calendar. The file is made on your phone and nothing is sent.
+- **Ready offline.** "Ready offline · works with no signal" appears only after the app has checked every file is saved on your phone.
+- **Printable plan.** Print or save as PDF: one page with your leave-by time, every stop and the phone numbers, in English or Arabic.
+- **Browser and accessibility tests.** Every change is tested in a real browser at 320, 390 and 1280 px wide, in English and Arabic: the main flow, running late, the language switch, offline reload, no sideways scrolling, and axe accessibility checks. Publishing waits for them to pass.
 <!-- /FEATURES -->
 
 ## 4. Impact and testable claims
@@ -153,7 +151,7 @@ Step by step, and what still needs people: **[docs/scalability.md](docs/scalabil
 - **The plan assumes a car is there each time you leave.** Taxis come from far away, and there may be few.
 - **Drive times come from a map service with no traffic.** The 25% extra and the 30 minutes are our own choices. Liwa Station's position is right to about 1 km.
 - **Most opening hours come from map listings**, not from owners.
-- **It cannot warn you while the app is closed** (calendar alarms are being added).
+- **It cannot wake a closed phone itself.** The calendar alarms do that job, but we have not yet checked them on every phone's calendar app.
 - **The Visitor Board runs on one computer today.** It needs a host that both phones and cafes can reach.
 - **"I'm coming" is not a booking**, and we cannot check that people tell the truth.
 - **The Arabic in the app and in [README.ar.md](README.ar.md) is a draft** until a fluent speaker reviews it.
