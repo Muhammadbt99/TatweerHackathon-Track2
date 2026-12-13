@@ -2,7 +2,9 @@
 //   focus    which frame to light up: 'phone', 'side' (the business screen), or 'close' (the last card)
 //   side     which business screen shows: 'board' (the cafe's screen) or 'gaps' (the gap map)
 //   steps    what happens, in order:
-//              { press }  a button from the SAFE list in runner.js (only: and only if this is on the page)
+//              { press }  a button from the SAFE list in runner.js (only: and only if this is on the page;
+//                         after: and not before this is on the page; took: what shows the press worked,
+//                         and retry: how many times to press again if it does not come)
 //              { show }   scroll something into view (to the middle, or block: 'start')
 //              { point }  put a ring of light around something
 //              { until }  wait until something is on the page (up to `ms`)
@@ -13,8 +15,11 @@
 //            kind is how it must look (see readValue in runner.js); from: 'value' reads an input;
 //            settle: true waits until it is there and is not 0; when: read only if this is on the page;
 //            keep: true uses the value read in an earlier scene.
-//   caption  the id of its words in captions.js. early: true shows it before the steps, not after.
+//   caption  the id of its words in captions.js. It shows as the scene starts, without its numbers,
+//            and they are filled in once read.
 //   hold     how long the scene stays once its steps are done, in milliseconds
+const LEAVE = 'body[data-phase="leave"]'; // the phone says "Leave now"
+
 export const SCENES = [
   {
     id: 'home', focus: 'phone', side: 'board', caption: 'home', hold: 7500,
@@ -55,19 +60,27 @@ export const SCENES = [
   },
   {
     id: 'arrivals', focus: 'side', side: 'board', caption: 'arrivals', hold: 7500,
-    steps: [{ point: '#lines .line:not(.blank) .cell.train', frame: 'board', look: true }],
+    // the arrivals sit below the totals: bring them into the frame, then point (once the scroll ends)
+    steps: [{ show: '#lines .line:not(.blank)', frame: 'board', look: true },
+      { point: '#lines .line:not(.blank) .cell.train', frame: 'board', look: true }],
     read: {
       line: { frame: 'board', selector: '#lines .line:not(.blank) > p.sr', kind: 'text', settle: true },
     },
   },
   {
     // The demo's pretend clock runs the day on, until the phone says "Leave now", then stops there.
-    id: 'now', focus: 'phone', side: 'board', caption: 'now', early: true, hold: 6500,
+    // Now draws its clock's play button with the screen, so: press it only once Now has counted
+    // (data-phase), check the clock really started (the button turns to pause), else press again.
+    id: 'now', focus: 'phone', side: 'board', caption: 'now', hold: 7500,
     steps: [{ press: 'startDay' }, { wait: 1200 },
-      { press: 'playDay', look: true }, { until: 'body[data-phase="leave"]', ms: 20000, look: true },
+      { press: 'playDay', after: 'body[data-phase]', took: '#main .demo-play use[href="#i-pause"], body[data-phase="leave"]', retry: 1, look: true },
+      { until: 'body[data-phase="leave"]', ms: 20000, look: true },
       { press: 'playDay', only: 'body[data-phase="leave"]', look: true }],
     read: {
-      phase: { frame: 'phone', selector: '#main .now-words h1', kind: 'text', when: 'body[data-phase="leave"]' },
+      phase: { frame: 'phone', selector: '#main .now-words h1', kind: 'text', when: LEAVE },
+      // the next move: "Leave the station at 15:45", to the next place on the list
+      moveAt: { frame: 'phone', selector: '#main .now-words p', kind: 'timeIn', when: LEAVE },
+      place: { frame: 'phone', selector: '#main .now .rows li.key > span:last-child', kind: 'text', when: LEAVE },
       leaveBy: { frame: 'phone', keep: true }, // read on My day
     },
   },

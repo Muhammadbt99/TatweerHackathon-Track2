@@ -106,6 +106,26 @@ export function captionText(caption, lang, values = {}) {
 export const nextScene = (at, count) => (at + 1) % count;
 export const backScene = (at, count) => (at - 1 + count) % count;
 
+// Where Back and Next are heading. A scene can take seconds to get ready, so each press moves on
+// from the last press, not from the scene on screen: three quick Backs go back three scenes.
+export function aim(count, start = 0) {
+  let target = start;
+  return {
+    get target() { return target; },
+    to: k => (target = k),
+    next: () => (target = nextScene(target, count)),
+    back: () => (target = backScene(target, count)),
+  };
+}
+
+// What the frames must do to show scene k, when the first `applied` scenes have happened in them:
+// start fresh if they are already past it, then replay the scenes in between quickly.
+export function catchUp(applied, k) {
+  const reset = applied > k;
+  const from = reset ? 0 : applied;
+  return { reset, replay: Array.from({ length: Math.max(0, k - from) }, (_, i) => from + i) };
+}
+
 // How full the progress bar is: one part per scene, the current one filling up as it plays.
 export function progress(at, elapsed, hold, count) {
   const part = Math.min(1, Math.max(0, hold > 0 ? elapsed / hold : 1));

@@ -6,7 +6,7 @@
 // The page can press only the buttons on the SAFE list in runner.js.
 import { SCENES } from './scenes.js';
 import { CAPTIONS, HONEST, UI } from './captions.js';
-import { SAFE, press, readValue, captionText, nextScene, backScene, progress } from './runner.js';
+import { SAFE, press, readValue, captionText, progress, aim, catchUp } from './runner.js';
 import { t as appWord } from '../js/words.js';
 
 const $ = id => document.getElementById(id);
@@ -15,10 +15,12 @@ const SPEED = Math.min(20, Math.max(0.25, Number(params.get('speed')) || 1)); //
 const still = matchMedia('(prefers-reduced-motion: reduce)');
 const PHONE = { width: 414, height: 868 }; // 390 × 844 and its edge
 const WIDE = { board: 1280, gaps: 1100 }; // the width each business page is drawn at, before it is scaled
+const SLIM = 400; // on a phone they are drawn at a phone's width instead, so their words can be read
 const log = text => console.info(text);
 
 let lang = ['en', 'ar'].includes(params.get('lang')) ? params.get('lang') : navigator.language?.startsWith('ar') ? 'ar' : 'en';
 let at = 0;           // the scene on screen
+const heading = aim(SCENES.length); // the scene Back and Next are heading for, which `at` catches up with
 let applied = 0;      // how many scenes have fully happened in the frames since they were loaded
 let run = 0;          // goes up on every jump, so an old scene stops halfway
 let playing = true, ready = false, elapsed = 0, last = 0;
@@ -83,9 +85,16 @@ async function step(s, my, fast) {
   const name = s.frame ?? 'phone';
   if (s.press) {
     const rule = SAFE[s.press];
-    await until(() => doc(name)?.querySelector(rule?.selector ?? 'none'), 4000, my);
+    // after: wait for this too, so the button is not pressed while the screen is still being drawn
+    await until(() => doc(name)?.querySelector(rule?.selector ?? 'none') && (!s.after || doc(name).querySelector(s.after)), 4000, my);
     if (s.only && !doc(name)?.querySelector(s.only)) { log(`demo: "${s.press}" is not needed now, skipped`); return; }
     if (my === run) press(doc(name), s.press, { href: href(name), word, log });
+    // took: what shows the press worked. If it does not come, the button was redrawn under us: press it again
+    for (let tries = 0; s.took && tries < (s.retry ?? 0) && my === run; tries++) {
+      if (await until(() => doc(name)?.querySelector(s.took), 2500, my, true)) return;
+      log(`demo: "${s.press}" did not take, pressing it again`);
+      if (my === run) press(doc(name), s.press, { href: href(name), word, log });
+    }
     return;
   }
   if (s.until) {
@@ -95,14 +104,31 @@ async function step(s, my, fast) {
   if (s.show) {
     const target = await until(() => doc(name)?.querySelector(s.show), 2500, my);
     if (!target) { log(`demo: "${s.show}" was not found to show, skipped`); return; }
-    scrollTo_(target, s.block ?? 'center', fast || still.matches ? 'instant' : 'smooth');
+    const behavior = fast || still.matches ? 'instant' : 'smooth';
+    scrollTo_(target, s.block ?? 'center', behavior);
+    // a page that redraws itself can cut a smooth scroll short: if it did, jump the rest of the way
+    if (behavior === 'smooth') await holdStill(target, my);
+    if (!inView(target)) scrollTo_(target, s.block ?? 'center', 'instant');
   }
   if (s.point) {
     const target = await until(() => doc(name)?.querySelector(s.point), 2500, my);
     if (!target) { log(`demo: "${s.point}" was not found to point at, skipped`); return; }
-    point(name, target);
+    await holdStill(target, my); // so the ring lands on it, not where a scroll was passing
+    if (my === run) point(name, target);
   }
 }
+
+// Wait until something in a frame stops moving (a smooth scroll has ended), up to 2 seconds.
+async function holdStill(target, my) {
+  let top = NaN;
+  await until(() => { const now = target.getBoundingClientRect().top; const same = now === top; top = now; return same; }, 2000, my, true);
+}
+
+// Is it all inside its frame's window?
+const inView = target => {
+  const { top, bottom } = target.getBoundingClientRect();
+  return top >= 0 && bottom <= target.ownerDocument.defaultView.innerHeight;
+};
 
 // Scroll the box inside the frame that holds `target`, and nothing outside the frame.
 // (scrollIntoView would scroll this page too.)
@@ -121,7 +147,7 @@ function scrollTo_(target, block, behavior) {
 // A ring of light around something on the business screen. The page there is scaled, so its
 // sizes are multiplied by the same scale.
 function point(name, target) {
-  const box = target.getBoundingClientRect(), scale = $('wall').clientWidth / WIDE[name];
+  const box = target.getBoundingClientRect(), scale = $('wall').clientWidth / frame(name).offsetWidth;
   Object.assign($('spot').style, { left: `${box.left * scale - 8}px`, top: `${box.top * scale - 8}px`, width: `${box.width * scale + 16}px`, height: `${box.height * scale + 16}px` });
   $('spot').hidden = false;
 }
@@ -136,7 +162,7 @@ async function steps(scene, my, fast) {
 
 // Read the numbers the caption needs. Anything that cannot be read stays empty, and the caption
 // falls back to its words without a number.
-async function readAll(scene, my) {
+async function readAll(scene, my, fast = false) {
   await Promise.all(Object.entries(scene.read ?? {}).map(async ([key, r]) => {
     if (r.keep) return;
     if (r.when && !doc(r.frame)?.querySelector(r.when)) { values[key] = null; return; }
@@ -145,20 +171,26 @@ async function readAll(scene, my) {
       const value = node && readValue(r.from === 'value' ? node.value : node.textContent, r.kind);
       return value && !(r.settle && value === '0') ? value : null;
     };
-    values[key] = r.settle ? await until(read, 3000, my) : read();
+    values[key] = r.settle ? await until(read, fast ? 600 : 3000, my) : read();
     if (!values[key]) log(`demo: could not read ${key}, so the caption leaves it out`);
   }));
 }
 
 // ---------- drawing ----------
 
+// Only the lines that change are rewritten, and only they fade in, so a number arriving does not
+// make the whole caption blink.
 function drawCaption() {
-  const scene = SCENES[at];
-  const { kicker, main, sub } = captionText(CAPTIONS[scene.caption], lang, values);
-  $('kicker').textContent = kicker;
-  $('main').textContent = main;
-  $('sub').textContent = sub;
-  $('caption').classList.remove('changing');
+  const words = captionText(CAPTIONS[SCENES[at].caption], lang, values);
+  for (const [id, text] of Object.entries(words)) {
+    const line = $(id);
+    if (line.textContent === text) continue;
+    line.textContent = text;
+    line.classList.remove('fresh');
+    void line.offsetWidth; // so the fade starts again
+    line.classList.add('fresh');
+  }
+  if (narrow()) fit(); // on a phone the frame below is sized to the room the caption leaves
 }
 
 function drawHonest() {
@@ -243,30 +275,43 @@ function drawPlay() {
 
 // ---------- moving between scenes ----------
 
+// Go to scene k. A newer press stops this one wherever it is (`run` goes up), and starts from there.
 async function goTo(k) {
+  heading.to(k);
   const my = ++run;
-  ready = false;
-  if (applied > k || !room) await reset(my);
-  // the scenes in between happen quickly, so the frames are where scene k expects them
-  for (let i = applied; i < k && my === run; i++) {
-    if (await steps(SCENES[i], my, true)) applied = i + 1;
-  }
-  if (my !== run) return;
+  setReady(false);
+  // The counter, the progress and the caption move at once, and together. Until its numbers are
+  // read off the screen, the caption says its words without them.
   at = k;
   elapsed = 0;
-  $('caption').classList.add('changing');
   drawScene();
-  if (SCENES[k].early) drawCaption(); // its steps take a while: say what is happening first
+  drawCaption();
+  // the scenes in between happen quickly, so the frames are where scene k expects them
+  const { reset: fresh, replay } = catchUp(applied, k);
+  if (fresh || !room) await reset(my);
+  for (const i of replay) {
+    if (my !== run) return;
+    if (await steps(SCENES[i], my, true)) applied = i + 1;
+    await readAll(SCENES[i], my, true); // a later caption may use its numbers (keep: true)
+  }
+  if (my !== run) return;
   if (await steps(SCENES[k], my, false)) applied = k + 1;
   if (my !== run) return;
   await readAll(SCENES[k], my);
   if (my !== run) return;
   drawCaption();
-  ready = true;
+  setReady(true);
 }
 
-const next = () => goTo(nextScene(at, SCENES.length));
-const back = () => goTo(backScene(at, SCENES.length));
+// Ready: the scene's steps are done and its caption has its numbers. Only then does its time run.
+// (data-ready lets a test wait for it.)
+function setReady(on) {
+  ready = on;
+  document.body.dataset.ready = String(on);
+}
+
+const next = () => goTo(heading.next());
+const back = () => goTo(heading.back());
 
 function setPlaying(on) {
   playing = on;
@@ -279,7 +324,7 @@ function tick(time) {
   last = time;
   if (playing && ready) {
     elapsed += gap * SPEED;
-    if (elapsed >= SCENES[at].hold) { ready = false; next(); }
+    if (elapsed >= SCENES[at].hold) { setReady(false); next(); }
   }
   drawProgress();
   requestAnimationFrame(tick);
@@ -315,7 +360,11 @@ function onKey(event) {
 addEventListener('keydown', onKey);
 // The frames are inert, but if one ever gets the keyboard, the keys still work.
 for (const name of ['phone', 'board', 'gaps']) {
-  frame(name).addEventListener('load', () => frame(name).contentWindow?.addEventListener('keydown', onKey));
+  // A frame that failed to open shows the browser's own error page, which we may not touch.
+  frame(name).addEventListener('load', () => {
+    try { frame(name).contentWindow.addEventListener('keydown', onKey); }
+    catch { log(`demo: the ${name} frame did not open, so only this page listens for keys`); }
+  });
 }
 $('pause').addEventListener('click', () => setPlaying(!playing));
 $('back').addEventListener('click', back);
@@ -326,17 +375,24 @@ $('lang').addEventListener('click', () => setLang(lang === 'en' ? 'ar' : 'en'));
 
 // The phone is drawn at its real size and scaled to fit; the business pages are drawn at a desk
 // width and scaled to the frame, so they look the same on a laptop and on a big TV.
+// On a phone only one frame shows at a time (demo.css), under the caption, sized to fill the rest
+// of the screen, so it starts above the fold. The buttons come after it.
+const narrow = () => innerWidth < 900;
+
 function fit() {
-  const narrow = innerWidth < 900;
-  const room_ = narrow ? Math.min(innerWidth - 40, 440) / PHONE.width
+  const slim = narrow();
+  // on a phone: the height left under the caption, less the frame's label and a margin
+  const free = innerHeight - $('stage').offsetTop - 56;
+  const room_ = slim ? Math.min((innerWidth - 40) / PHONE.width, free / PHONE.height)
     : (innerHeight - $('top').offsetHeight - $('band').offsetHeight - 70) / PHONE.height;
-  const phone = Math.max(0.3, Math.min(1.25, narrow ? Math.min(room_, innerHeight * 0.78 / PHONE.height) : room_));
+  const phone = Math.max(0.3, Math.min(1.25, room_));
   document.body.style.setProperty('--phone', phone.toFixed(4));
   const wall = $('wall');
-  if (narrow) wall.style.height = `${Math.round(wall.clientWidth * 0.72)}px`; else wall.style.height = '';
+  wall.style.height = slim ? `${Math.max(280, Math.round(free - 20))}px` : '';
+  if (!wall.clientWidth) return; // hidden on a phone while the phone shows: sized when it shows
   for (const name of ['board', 'gaps']) {
-    const scale = wall.clientWidth / WIDE[name];
-    Object.assign(frame(name).style, { width: `${WIDE[name]}px`, height: `${Math.ceil(wall.clientHeight / scale)}px`, transform: `scale(${scale.toFixed(4)})` });
+    const scale = wall.clientWidth / (slim ? SLIM : WIDE[name]);
+    Object.assign(frame(name).style, { width: `${slim ? SLIM : WIDE[name]}px`, height: `${Math.ceil(wall.clientHeight / scale)}px`, transform: `scale(${scale.toFixed(4)})` });
   }
 }
 
