@@ -80,6 +80,7 @@ export function checkData({ stations, places, rides, drives, sources }) {
 	}
 
 	cite("drive-times", drives.sourceIds);
+	if (!drives.method?.en || !drives.method?.ar) say("drive-times: method needs both en and ar, as the app shows it in both");
 	const known = new Set([...stationIds, ...places.places.map((p) => p.id)]);
 	for (const pair of Object.keys(drives.minutes)) {
 		for (const end of pair.split("|")) if (!known.has(end)) say(`drive ${pair}: "${end}" is not a station or place`);

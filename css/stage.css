@@ -4,7 +4,8 @@
 iframe { display: block; border: 0; background: #13214a; }
 
 /* the phone: 390 by 844, plus its edge, all multiplied by --size */
-.handset { --edge: 12px; grid-row: 1 / 3; align-self: center; width: calc(414px * var(--size)); height: calc(868px * var(--size)); border-radius: calc(58px * var(--size)); overflow: hidden; box-shadow: 0 0 0 2.5px #c8923a, 0 24px 50px rgb(0 0 0 / .5); }
+.handset { --edge: 12px; grid-row: 1 / 3; align-self: center; width: calc(414px * var(--size)); height: calc(868px * var(--size)); border-radius: calc(58px * var(--size)); overflow: hidden; box-shadow: 0 0 0 2.5px #c8923a, 0 24px 50px rgb(0 0 0 / .5); direction: ltr; }
+/* ltr inside the case, even on an Arabic stage: the frame must sit at the top left, where it is scaled from */
 .handset iframe { box-sizing: content-box; width: 390px; height: 844px; border: 12px solid #070b18; border-radius: 58px; transform: scale(var(--size)); transform-origin: 0 0; }
 
 /* the cafe's screen, in a brass frame like the train window */

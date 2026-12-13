@@ -1,6 +1,9 @@
 {
  "checked": "2026-12-10",
- "method": "Public OSRM demo server, driving profile, OpenStreetMap roads. No traffic, no waiting for a car.",
+ "method": {
+  "en": "Public OSRM demo server, driving profile, OpenStreetMap roads. No traffic, no waiting for a car.",
+  "ar": "خادم OSRM التجريبي العام، بحساب القيادة بالسيارة، على طرق OpenStreetMap. لا يحسب الازدحام ولا انتظار السيارة."
+ },
  "safetyFactor": 1.25,
  "safetyFactorNote": "Our own choice, not from a source: we add 25% to every drive. Festival nights on the Tal Moreeb road can be slower still. On a normal day the Tal Moreeb figure already looks slow: Visit Abu Dhabi says 20 to 30 minutes from Liwa Hotel, OSRM says 47.",
  "sourceIds": [

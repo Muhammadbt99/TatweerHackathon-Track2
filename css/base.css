@@ -49,33 +49,31 @@ main { outline: none; }
 #nav ol { display: flex; align-items: center; }
 #nav li { display: flex; align-items: center; }
 #nav li + li::before { content: ''; width: clamp(10px, 4vw, 26px); border-top: 3px solid currentColor; opacity: .45; }
-#nav button { display: flex; align-items: center; gap: 7px; min-height: 48px; padding: 0 5px; font-size: 16px; white-space: nowrap; }
+#nav button { display: flex; align-items: center; justify-content: center; gap: 7px; min-width: 44px; min-height: 48px; padding: 0 5px; font-size: 16px; white-space: nowrap; }
 #nav button::before { content: ''; width: 14px; height: 14px; border: 3px solid currentColor; border-radius: 50%; }
 #nav button[aria-current] { font-weight: 700; color: var(--brass); }
 #nav button[aria-current]::before { background: currentColor; }
 #nav button:disabled { opacity: .65; cursor: default; }
 /* Home stands before the line: a small house, lit like a station when you are there */
-#nav .home-mark { display: grid; place-items: center; width: 40px; min-height: 48px; padding: 0; }
+#nav .home-mark { display: grid; place-items: center; flex: none; width: 44px; min-height: 48px; padding: 0; } /* never under 44px wide */
 #nav .home-mark::before { content: none; }
 #nav .home-mark[aria-current] { color: var(--brass); }
 #nav .home-mark[aria-current] .icon { stroke-width: 2.6; }
 .lang { min-width: 48px; min-height: 48px; padding: 0 4px; font-size: 16px; text-decoration: underline; text-underline-offset: 4px; }
 /* phones: Home stands before the line too, so everything sits a little closer */
 @media (max-width: 429px) {
-  .bar { padding: 0 10px; gap: 4px; }
+  .bar { padding: 0 6px; gap: 4px; }
   #nav li + li::before { width: clamp(8px, 2.6vw, 26px); }
   #nav button { gap: 5px; padding: 0 3px; }
   #nav button::before { width: 12px; height: 12px; }
-  #nav .home-mark { width: 34px; }
 }
 /* the desktop panel is 432px wide, so the line between stations stays short */
 @media (min-width: 900px) { #nav li + li::before { width: 16px; } }
 /* the smallest phones: tighter, so the line and the language button still fit in 320px */
 @media (max-width: 359px) {
-  .bar { padding: 0 8px; gap: 4px; }
-  #nav li + li::before { width: 7px; }
-  #nav button { gap: 5px; padding: 0 3px; }
-  #nav .home-mark { width: 26px; }
+  .bar { padding: 0 4px; gap: 2px; }
+  #nav li + li::before { width: 6px; }
+  #nav button { gap: 4px; padding: 0 2px; }
   #nav button { font-size: 15px; }
   #nav button::before { width: 10px; height: 10px; border-width: 2.5px; }
   .lang { min-width: 44px; }

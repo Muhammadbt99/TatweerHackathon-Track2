@@ -89,7 +89,7 @@ export async function factsSheet(app) {
   app.sheet(t('factsTitle'),
     el('ul', { class: 'facts' },
       row('factTrains', checked.trains), row('factPlaces', checked.places),
-      row('factRides', checked.rides), row('factDrives', checked.drives, drives.method)),
+      row('factRides', checked.rides), row('factDrives', checked.drives, pick(drives.method))),
     el('p', {}, t('ourChoices', { pct: Math.round((drives.safetyFactor - 1) * 100), n: RULES.backBefore })),
     list);
   const sources = await loadSources().catch(() => []);
