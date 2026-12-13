@@ -13,7 +13,7 @@ function fakeApp(extra = {}) {
   const all = {
     places: d.places, plan: d, gatesClose: 2, railPhone: '8000000', checked: { trains: '2026-12-10' },
     rides: [
-      { name: { en: 'Taxi', ar: 'تاكسي' }, phone: '600000000', status: 'confirmed', stations: ['st'] },
+      { name: { en: 'Taxi', ar: 'تاكسي' }, kind: 'taxi', phone: '600000000', status: 'confirmed', stations: ['st'] },
       { name: { en: 'Hotel cars', ar: 'سيارات الفندق' }, phone: '+97120000000', status: 'reported', stations: ['st'] },
       { name: { en: 'App rides' }, phone: null, status: 'reported', stations: ['st'] },
       { name: { en: 'Elsewhere' }, phone: '111', status: 'confirmed', stations: ['other'] },
@@ -40,7 +40,7 @@ test('the paper has the phone numbers: places, rides at this station, and the ra
   const p = paperPlan(fakeApp());
   assert.deepEqual(p.rows.map(r => r.phone ?? null), [null, '+971500000001', '+971500000002', null, null]);
   assert.deepEqual(p.phones, [
-    { name: 'Taxi', phone: '600000000', flag: null },
+    { name: 'Taxi', phone: '600000000', flag: 'Not checked that it sends cars to the station' }, // found in review
     { name: 'Hotel cars', phone: '+97120000000', flag: 'Not checked by us' },
     { name: 'Call the railway', phone: '8000000', flag: null },
   ]);

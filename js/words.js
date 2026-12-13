@@ -118,6 +118,7 @@ export const WORDS = {
     alarmsNote: 'Made on this phone. Nothing is sent. If your plan changes, add it again.',
     printPlan: 'Print my plan', paperTicket: 'Always use the times on your ticket.',
     savedOffline: 'Ready offline · works with no signal',
+    taxiUnchecked: 'Not checked that it sends cars to the station',
     notAllSaved: 'Not all saved for no signal yet. Open the app again when you have signal.',
     // --- Added: which train to buy, why each stop, the festival and the last train, a day with less driving ---
     hmShort: '{h} h {m}',
@@ -248,6 +249,7 @@ export const WORDS = {
     alarmsNote: 'يُصنع الملف على هذا الهاتف، ولا يُرسل شيء. إذا تغيّرت خطتك، أضفها مرة أخرى.',
     printPlan: 'اطبع خطتي', paperTicket: 'اعتمد دائمًا على المواعيد المكتوبة في تذكرتك.',
     savedOffline: 'جاهز دون إنترنت · يعمل بلا إشارة',
+    taxiUnchecked: 'لم نتحقق من أنه يرسل سيارات إلى المحطة',
     notAllSaved: 'لم يُحفظ كل شيء بعد للعمل دون إشارة. افتح التطبيق مرة أخرى عند توفر الإشارة.',
     // --- أُضيف: أي قطار تحجز، لماذا كل محطة، المهرجان وآخر قطار، يوم بقيادة أقل ---
     hmShort: '{h} س {m}',

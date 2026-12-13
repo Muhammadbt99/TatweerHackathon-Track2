@@ -38,7 +38,8 @@ export function paperPlan(app) {
       { at: trip.depart, text: t('trainHome') },
     ],
     phones: [
-      ...rides.map(r => ({ name: pick(r.name), phone: r.phone, flag: flag[r.status] ?? null })),
+      // the taxi number is real, but we have not checked it sends cars to the station, so the paper says so too
+      ...rides.map(r => ({ name: pick(r.name), phone: r.phone, flag: r.kind === 'taxi' ? t('taxiUnchecked') : flag[r.status] ?? null })),
       data.railPhone && { name: t('callRail'), phone: data.railPhone, flag: null },
     ].filter(Boolean),
     foot: [t('timesChecked', { date: dateText(data.checked.trains) }), t('paperTicket')],
