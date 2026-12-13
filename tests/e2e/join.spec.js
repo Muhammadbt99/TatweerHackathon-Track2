@@ -74,10 +74,17 @@ for (const lang of LANGS) {
 			await page.goto(`/stage.html?demo=1&lang=${lang}`);
 			await page.getByRole("button", { name: w("audience.show") }).click();
 			await expect(page.locator("#qr-box").getByRole("img")).toHaveAttribute("aria-label", /join\.html\?demo=1&room=/);
+			const wide = async () => {
+				const { scrollWidth, innerWidth } = await horizontalOverflow(page);
+				expect(scrollWidth, `the stage is ${scrollWidth}px wide in a ${innerWidth}px window`).toBeLessThanOrEqual(innerWidth);
+			};
+			await wide();
+			expect(await seriousProblems(page), "serious or critical accessibility problems").toBe("");
 			await page.getByRole("button", { name: w("audience.tryPhone") }).click();
 			const phone = page.frameLocator("#phone");
 			await phone.getByRole("button", { name: w("join.send") }).click();
 			await expect(phone.locator(".stamp")).toBeVisible();
+			await wide();
 			const cafe = page.frameLocator("#cafe");
 			await expect(cafe.locator(".line:not(.blank)")).toHaveCount(1);
 		});

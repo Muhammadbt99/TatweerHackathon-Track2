@@ -141,6 +141,12 @@ html[lang="ar"] .rail-title span[lang="en"] { display: none; }
   .cafe-board .flap.when.long { font-size: min(calc(var(--tile) * .42), 5.4vw); }
 }
 
+/* the smallest phones: smaller tiles, so "in 29 min" and the train fit, and "Train" sits above its flap */
+@media (max-width: 359px) {
+  .lines-box { --tile: 48px; }
+  .cell.train { flex-wrap: wrap; row-gap: 2px; }
+}
+
 /* --- a tablet, a laptop, a television: one line for each group --- */
 @media (min-width: 700px) {
   .cafe-board { --tile: clamp(44px, min(6vw, 37svh / var(--lines, 4)), 124px); }
