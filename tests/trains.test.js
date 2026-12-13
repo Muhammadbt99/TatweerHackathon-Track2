@@ -76,6 +76,14 @@ for (const [a, b] of [['09:20', '21:20'], ['09:20', '00:55']]) {
   });
 }
 
+// A tighter version of "a long day ... is not mostly driving" in real-data.test.js, whose limit let 219 minutes through.
+test('the 09:20 to 19:20 day is mostly time in places, not in a taxi', () => {
+  const t = trip('09:20', '19:20', '2026-12-12'), plan = p.suggestPlan(t, data.plan);
+  const there = plan.stops.reduce((sum, s) => sum + s.leave - s.begin, 0);
+  assert.ok(there > plan.driving * 2, `${there} min there, ${plan.driving} min driving`);
+  assert.ok(plan.driving <= (t.depart - t.arrive) / 4, `${plan.driving} min driving in a ${t.depart - t.arrive} min day`);
+});
+
 test('the long day offers the busier day with Tal Moreeb, and says what it costs', () => {
   const t = trip('09:20', '21:20'), busy = p.busierDay(t, data.plan);
   assert.ok(busy.adds.includes('tal-moreeb'));

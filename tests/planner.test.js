@@ -330,7 +330,7 @@ test('a month with its own dusk moves when forts and dunes must end', () => {
   } finally {
     delete RULES.daylightByMonth['01'];
   }
-  assert.ok(!ids(p.suggestPlan(trip({ date: '2027-01-02', arrive: 1000, depart: 1260 }), d)).includes('fort'));
+  assert.ok(!ids(p.suggestPlan(trip({ date: '2027-01-02', arrive: 1000, depart: 1260 }), data())).includes('fort'));
 });
 
 // --- a meal, or less waiting, is not worth any amount of driving ---

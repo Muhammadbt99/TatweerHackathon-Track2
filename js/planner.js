@@ -225,6 +225,20 @@ export const suggestPlan = (trip, data) => choosePlans(trip, data).plan; // null
 // day with less driving, and keep the busier one as `other`, so "My day" can offer the choice.
 // The day with less driving may stay longer in one place, but never waits at a closed door.
 export function choosePlans(trip, data) {
+  // The search takes a moment, and the same trip is asked about from several places, so we keep a few
+  // answers for each set of data. Our data never changes while the app runs.
+  const key = JSON.stringify([trip.station, trip.date, trip.arrive, trip.depart, trip.backBefore]);
+  const seen = searches.get(data) ?? new Map();
+  searches.set(data, seen);
+  if (!seen.has(key)) {
+    if (seen.size > 40) seen.clear();
+    seen.set(key, search(trip, data));
+  }
+  return seen.get(key);
+}
+const searches = new WeakMap();
+
+function search(trip, data) {
   const byId = placesById(data.places);
   const choices = data.places
     .filter(p => (p.status === 'open' || (p.status === 'check' && SIGHTS.has(p.kind)))

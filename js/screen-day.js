@@ -33,14 +33,6 @@ export function festivalNote(fix, use) {
         fix.arrive == null ? t('festUseHome', { time: time(fix.depart) }) : t('festUsePair'))));
 }
 
-// The busier day we did not suggest takes a moment to work out, so we remember it for each trip.
-const busier = { key: null, value: null };
-function busierFor(trip, data) {
-  const key = JSON.stringify([trip.station, trip.date, trip.arrive, trip.depart, trip.backBefore]);
-  if (busier.key !== key || busier.data !== data) Object.assign(busier, { key, data, value: busierDay(trip, data) });
-  return busier.value;
-}
-
 // A taxi range minus another: "about Dh 70–90 more". null if either is unknown.
 const costGap = (more, less) => more && less && { low: Math.max(0, more.low - less.low), high: Math.max(0, more.high - less.high) };
 
@@ -108,7 +100,7 @@ export function dayScreen(app) {
 
   // When we chose a day with less driving, offer the busier one, and the other way round.
   function choice(cost) {
-    const b = busierFor(trip, app.data.plan), now = app.order.join();
+    const b = busierDay(trip, app.data.plan), now = app.order.join();
     if (!b || (now !== b.plan.order.join() && now !== b.other.order.join())) return null;
     const busy = now === b.plan.order.join();
     const otherCost = taxiEstimate(trip, busy ? b.other : b.plan, app.data.rides, app.data.drives.km);
