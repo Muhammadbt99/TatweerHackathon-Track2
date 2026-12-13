@@ -97,3 +97,20 @@ test('the words: a promise when saved, a warning when not, and silence when we c
   assert.equal(savedWords(false), WORDS.en.notAllSaved);
   assert.equal(savedWords(null), '');
 });
+
+// --- the rebrand: Liwa by Train became Qadimoon, so the old caches must go ---
+test('sw.js keeps only its own new cache, and leaves other apps\' caches alone', async () => {
+  const listeners = {}, names = ['liwa-by-train-2', 'liwa-by-train-3', 'qadimoon-0', 'qadimoon-1', 'someone-else-1'];
+  let claimed = false;
+  vm.runInNewContext(source, {
+    self: { addEventListener: (type, fn) => { listeners[type] = fn; }, clients: { claim: async () => { claimed = true; } } },
+    caches: { keys: async () => [...names], delete: async n => names.splice(names.indexOf(n), 1) },
+    location: {},
+  });
+  let done;
+  listeners.activate({ waitUntil: p => { done = p; } });
+  await done;
+  assert.deepEqual(names, ['qadimoon-1', 'someone-else-1']);
+  assert.match(source, /const CACHE = 'qadimoon-1'/);
+  assert.ok(claimed);
+});

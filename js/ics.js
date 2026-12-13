@@ -52,10 +52,10 @@ export function alarmFile({ trip, leaveBy, from = '', gates = null, made, lang }
     'BEGIN:VALARM', 'ACTION:DISPLAY', `TRIGGER:${before ? `-PT${before}M` : 'PT0M'}`, `DESCRIPTION:${words(key, vars)}`, 'END:VALARM',
   ];
   const lines = [
-    'BEGIN:VCALENDAR', 'VERSION:2.0', `PRODID:-//Liwa by Train//${lang.toUpperCase()}`, 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH',
+    'BEGIN:VCALENDAR', 'VERSION:2.0', `PRODID:-//Qadimoon//${lang.toUpperCase()}`, 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH',
     'BEGIN:VEVENT',
     // the same trip always gets the same id, so adding it again changes the old one
-    `UID:${trip.date}-${trip.station}-${trip.depart}@liwa-by-train`,
+    `UID:${trip.date}-${trip.station}-${trip.depart}@qadimoon`,
     `DTSTAMP:${stamp(made)}`,
     `DTSTART:${stamp(dubaiMoment(trip.date, leaveBy))}`,
     `DTEND:${stamp(dubaiMoment(trip.date, trip.depart))}`,
@@ -69,4 +69,4 @@ export function alarmFile({ trip, leaveBy, from = '', gates = null, made, lang }
   return lines.map(fold).join('\r\n') + '\r\n';
 }
 
-export const alarmFileName = trip => `liwa-by-train-${trip.date}.ics`;
+export const alarmFileName = trip => `qadimoon-${trip.date}.ics`;

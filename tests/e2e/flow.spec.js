@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
-import { LANGS, SCREENS, chooseTrain, horizontalOverflow, openApp, waitForScreen, walkToNow, watchProblems, words } from "./helpers.js";
+import { t } from "../../js/words.js";
+import { LANGS, SCREENS, TRIP_SCREENS, chooseTrain, horizontalOverflow, openApp, waitForScreen, walkToNow, watchProblems, words } from "./helpers.js";
 
 for (const lang of LANGS) {
 	const w = words(lang);
@@ -38,7 +39,27 @@ for (const lang of LANGS) {
 			await expect.poll(() => rows.innerText()).not.toBe(before);
 		});
 
-		for (const screen of [...SCREENS, "list"]) {
+		test("My day says Locally owned only where our data says so, and I'm coming stands out", async ({ page, request }) => {
+			const { places } = await (await request.get("/data/places.json")).json();
+			const name = (p) => (typeof p.name === "object" ? p.name[lang] ?? p.name.en : p.name);
+			await openApp(page, lang, "day");
+			const rows = page.locator(".ticket .stop.place");
+			let local = 0;
+			for (let i = 0; i < await rows.count(); i++) {
+				const row = rows.nth(i), title = await row.locator("h2").innerText();
+				const place = places.find((p) => name(p) === title);
+				if (!place) { // the made-up demo cafe: it has a board, and we never call it local
+					await expect(row.locator(".invite .coming")).toBeVisible();
+					await expect(row.locator(".flag.local")).toHaveCount(0);
+					continue;
+				}
+				await expect(row.locator(".flag.local"), title).toHaveCount(place.localOwned === true ? 1 : 0);
+				if (place.localOwned === true) local++;
+			}
+			await expect(page.locator(".helps p").first()).toHaveText(t("localCount", { n: local }, lang) + (local ? "" : w("localNone")));
+		});
+
+		for (const screen of [...TRIP_SCREENS, "list"]) {
 			test(`no sideways scrolling on the ${screen} screen`, async ({ page }, info) => {
 				await openApp(page, lang, screen === "list" ? "day" : screen);
 				if (screen === "list") { // the "Add a place" list that slides up over My day
@@ -56,8 +77,9 @@ for (const lang of LANGS) {
 				await openApp(page, lang, screen);
 				await page.locator("#lang").click();
 				await waitForScreen(page, other, screen);
-				await expect(page).toHaveURL(screen === "train" ? /\/\?demo=1&lang=\w+$/ : new RegExp(`#${screen}$`));
-				await expect(page.locator("#nav button[aria-current=step]")).toHaveText(words(other)({ train: "myTrain", day: "myDay", now: "now" }[screen]));
+				await expect(page).toHaveURL(new RegExp(`#${screen}$`));
+				if (screen === "home") await expect(page.locator("#nav .home-mark")).toHaveAttribute("aria-current", "page");
+				else await expect(page.locator("#nav button[aria-current=step]")).toHaveText(words(other)({ train: "myTrain", day: "myDay", now: "now" }[screen]));
 				// and back again
 				await page.locator("#lang").click();
 				await waitForScreen(page, lang, screen);
