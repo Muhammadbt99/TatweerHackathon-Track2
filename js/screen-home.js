@@ -34,6 +34,7 @@ export function homeScreen(app) {
       el('ol', {}, [['train', 'how1'], ['bell', 'how2'], ['board', 'how3']].map(([node, word]) =>
         el('li', {}, el('span', { class: 'how-node' }, icon(node)), el('p', {}, t(word)))))),
     el('div', { class: 'small' },
+      el('p', {}, el('a', { class: 'link', href: `demo/?${lang}` }, t('watchDemo'))), // the app playing itself, for judges
       el('p', {}, t('small')),
       el('button', { class: 'link', type: 'button', onclick: () => factsSheet(app) }, t('sources'))));
 }

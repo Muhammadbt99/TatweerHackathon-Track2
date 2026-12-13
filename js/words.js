@@ -241,6 +241,8 @@ export const WORDS = {
       saidAt: 'Said at {time}', remove: 'Take it out of my day', removed: '{place} is out of your day.',
       old: 'What owners said, as of {time} ago. No signal now.',
     },
+    // ---- demo ----
+    watchDemo: 'Watch the demo: the app playing itself',
   },
 
   ar: {
@@ -474,6 +476,8 @@ export const WORDS = {
       saidAt: 'قالها الساعة {time}', remove: 'احذفه من يومي', removed: 'حُذف {place} من يومك.',
       old: 'ما قاله أصحاب الأماكن قبل {time}. لا توجد إشارة الآن.',
     },
+    // ---- demo ----
+    watchDemo: 'شاهد العرض: التطبيق يعمل وحده',
   },
 };
 

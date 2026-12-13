@@ -85,8 +85,17 @@ class Running(unittest.TestCase):
 
 class OnlyWhatTheAppNeeds(Running):
     def test_it_serves_the_app(self):
-        for path in ["/", "/index.html", "/?demo=1", "/board.html", "/stage.html?demo=1", "/js/app.js?x=1", "/data/places.json", "/docs/sources.md", "/sw.js"]:
+        for path in ["/", "/index.html", "/?demo=1", "/board.html", "/stage.html?demo=1", "/js/app.js?x=1", "/data/places.json", "/docs/sources.md", "/sw.js", "/demo/", "/demo/?lang=ar"]:
             self.assertEqual(self.ask("GET", path)[0], 200, path)
+
+    def test_a_folder_without_its_slash_moves_to_the_slash(self):
+        for path, where in [("/demo", "/demo/"), ("/demo?lang=ar", "/demo/?lang=ar")]:
+            line = http.client.HTTPConnection("127.0.0.1", self.server.server_port, timeout=5)
+            self.addCleanup(line.close)
+            line.request("GET", path)
+            answer = line.getresponse()
+            answer.read()
+            self.assertEqual((answer.status, answer.getheader("Location")), (301, where), path)
 
     def test_every_file_on_the_list_is_there(self):
         for name in serve.public_files(ROOT):

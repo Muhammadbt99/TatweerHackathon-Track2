@@ -133,7 +133,14 @@ class Handler(SimpleHTTPRequestHandler):
 
     # Both GET and HEAD come through here. Only an exact name on the list gets a file.
     def send_head(self):
-        name = unquote(urlsplit(self.path).path).removeprefix("/")
+        address = urlsplit(self.path)
+        name = unquote(address.path).removeprefix("/")
+        if name and f"{name}/" in self.files:  # a folder on the list, asked for without its last slash: /demo
+            self.send_response(301)
+            self.send_header("Location", f"/{name}/" + (f"?{address.query}" if address.query else ""))
+            self.send_header("Content-Length", "0")
+            self.end_headers()
+            return None
         if name and name not in self.files:
             self.send_error(404)
             return None

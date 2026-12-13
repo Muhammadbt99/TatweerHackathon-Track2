@@ -13,6 +13,7 @@ const FILES = [
   'data/stations.json', 'data/places.json', 'data/rides.json', 'data/drive-times.json',
   'docs/sources.md',
   'gaps.html', 'css/gaps.css', 'js/gaps.js', 'js/gaps-page.js', 'evidence/gaps.md', // the gap map
+  'demo/', 'demo/index.html', 'demo/demo.css', 'demo/demo.js', 'demo/runner.js', 'demo/scenes.js', 'demo/captions.js', 'demo/qr.svg', // the self-playing demo
   'fonts/lalezar.woff2', 'fonts/alexandria.woff2',
   'icons/icon.svg', 'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png',
   'join.html', 'css/join.css', 'js/join.js', 'js/qr.js', // audience mode: the QR code and the page it opens

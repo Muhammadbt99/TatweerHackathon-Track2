@@ -39,7 +39,7 @@ jobs:
           mkdir site
           node -e "
             const list = require('fs').readFileSync('sw.js', 'utf8').match(/const FILES = \[([\s\S]*?)\];/)[1];
-            for (const [, file] of list.matchAll(/'([^']+)'/g)) if (file !== './') console.log(file);
+            for (const [, file] of list.matchAll(/'([^']+)'/g)) if (file !== './' && !file.endsWith('/')) console.log(file); // a folder (demo/) comes with its files
           " > files.txt
           test "$(wc -l < files.txt)" -gt 40
           cp --parents $(cat files.txt) sw.js site/
