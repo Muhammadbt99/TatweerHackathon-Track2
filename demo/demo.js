@@ -146,10 +146,26 @@ function scrollTo_(target, block, behavior) {
 
 // A ring of light around something on the business screen. The page there is scaled, so its
 // sizes are multiplied by the same scale.
+// It follows its target if the page in the frame still scrolls or moves after it is placed.
+let ringed = null; // { name, target }: what the ring is around
+const watched = new WeakSet(); // the frame windows we already follow
+
 function point(name, target) {
+  ringed = { name, target };
+  place();
+  $('spot').hidden = false;
+  const view = target.ownerDocument.defaultView;
+  if (!watched.has(view)) {
+    watched.add(view);
+    for (const type of ['scroll', 'resize']) view.addEventListener(type, () => { if (!$('spot').hidden) place(); }, { passive: true });
+  }
+}
+
+function place() {
+  const { name, target } = ringed ?? {};
+  if (!target?.isConnected) return;
   const box = target.getBoundingClientRect(), scale = $('wall').clientWidth / frame(name).offsetWidth;
   Object.assign($('spot').style, { left: `${box.left * scale - 8}px`, top: `${box.top * scale - 8}px`, width: `${box.width * scale + 16}px`, height: `${box.height * scale + 16}px` });
-  $('spot').hidden = false;
 }
 
 async function steps(scene, my, fast) {
