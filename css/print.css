@@ -26,7 +26,7 @@ body.has-paper > :not(.paper) { display: none !important; }
 [dir=rtl] .paper-rows .at { text-align: end; }
 .paper-rows strong { font-size: 13pt; }
 .paper-rows small { display: block; font-size: 10pt; color: #333; }
-.paper-rows .key { display: revert; padding-top: revert; font-size: inherit; color: #000; } /* not the train grid's legend (.key in train.css) */
+.paper-rows .key { display: grid; padding-top: revert; font-size: inherit; color: #000; } /* undo the train grid's legend (.key in train.css), but stay a grid row like the others */
 .paper-rows .key { border: 2pt solid #000; border-radius: 6pt; padding-inline: 6pt; margin-block: 3pt; } /* 6pt + the border lines up with the other rows */
 .paper-rows .key strong { text-transform: uppercase; }
 
