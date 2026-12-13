@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { LANGS, SCREENS, chooseTrain, horizontalOverflow, openApp, waitForScreen, walkToNow, watchProblems, words } from "./helpers.js";
+import { LANGS, SCREENS, TRIP_SCREENS, chooseTrain, horizontalOverflow, openApp, waitForScreen, walkToNow, watchProblems, words } from "./helpers.js";
 
 for (const lang of LANGS) {
 	const w = words(lang);
@@ -38,7 +38,7 @@ for (const lang of LANGS) {
 			await expect.poll(() => rows.innerText()).not.toBe(before);
 		});
 
-		for (const screen of [...SCREENS, "list"]) {
+		for (const screen of [...TRIP_SCREENS, "list"]) {
 			test(`no sideways scrolling on the ${screen} screen`, async ({ page }, info) => {
 				await openApp(page, lang, screen === "list" ? "day" : screen);
 				if (screen === "list") { // the "Add a place" list that slides up over My day
@@ -56,8 +56,9 @@ for (const lang of LANGS) {
 				await openApp(page, lang, screen);
 				await page.locator("#lang").click();
 				await waitForScreen(page, other, screen);
-				await expect(page).toHaveURL(screen === "train" ? /\/\?demo=1&lang=\w+$/ : new RegExp(`#${screen}$`));
-				await expect(page.locator("#nav button[aria-current=step]")).toHaveText(words(other)({ train: "myTrain", day: "myDay", now: "now" }[screen]));
+				await expect(page).toHaveURL(new RegExp(`#${screen}$`));
+				if (screen === "home") await expect(page.locator("#nav .home-mark")).toHaveAttribute("aria-current", "page");
+				else await expect(page.locator("#nav button[aria-current=step]")).toHaveText(words(other)({ train: "myTrain", day: "myDay", now: "now" }[screen]));
 				// and back again
 				await page.locator("#lang").click();
 				await waitForScreen(page, lang, screen);

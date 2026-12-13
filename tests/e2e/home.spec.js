@@ -1,0 +1,109 @@
+// Home: the first screen a new visitor sees. Three doors in, and "how it works".
+import AxeBuilder from "@axe-core/playwright";
+import { expect, test } from "@playwright/test";
+import { LANGS, horizontalOverflow, openApp, waitForScreen, watchProblems, words } from "./helpers.js";
+
+// The three doors, by where they go.
+const DOORS = { visit: /#train$/, owner: /board\.html\?demo=1&lang=(en|ar)$/, gaps: /gaps\.html\?lang=(en|ar)$/ };
+
+for (const lang of LANGS) {
+	const w = words(lang);
+
+	test.describe(`[${lang}] home`, () => {
+		test("a first visit opens on Home, with the new name and the three doors", async ({ page }) => {
+			const problems = watchProblems(page);
+			await page.goto(`/?demo=1&lang=${lang}`);
+			await waitForScreen(page, lang, "home");
+			await expect(page).toHaveURL(/#home$/);
+			await expect(page).toHaveTitle(/Qadimoon/);
+			await expect(page).toHaveTitle(/قادمون/);
+			await expect(page.locator("#blind-name")).toHaveText(w("appName"));
+			await expect(page.locator(".skyline .sky-tag")).toHaveText(w("tagline"));
+			await expect(page.locator("#nav .home-mark")).toHaveAttribute("aria-current", "page");
+			await expect(page.getByRole("link", { name: w("doorVisit") })).toBeVisible();
+			await expect(page.getByRole("link", { name: w("doorOwner") })).toBeVisible();
+			await expect(page.getByRole("link", { name: w("doorGaps") })).toBeVisible();
+			await expect(page.locator(".how li")).toHaveCount(3);
+			expect(problems).toEqual([]);
+		});
+
+		test("no sideways scrolling on Home", async ({ page }) => {
+			await openApp(page, lang, "home");
+			const { scrollWidth, innerWidth } = await horizontalOverflow(page);
+			expect(scrollWidth, `Home is ${scrollWidth}px wide in a ${innerWidth}px window`).toBeLessThanOrEqual(innerWidth);
+			// and the bar at the top still fits: the house, the three steps and the language button
+			const nav = await page.locator("#nav").evaluate((n) => n.scrollWidth - n.clientWidth);
+			expect(nav, "the nav is wider than its space").toBeLessThanOrEqual(0);
+		});
+
+		test("axe: Home has no serious or critical problems", async ({ page }) => {
+			await openApp(page, lang, "home");
+			const { violations } = await new AxeBuilder({ page }).analyze();
+			const serious = violations.filter((v) => ["serious", "critical"].includes(v.impact));
+			expect(serious.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(" ")).join(", ")}`)).toEqual([]);
+		});
+
+		test("all three doors can be reached with the keyboard, and the first opens My train", async ({ page }) => {
+			await openApp(page, lang, "home");
+			const reached = {};
+			for (let i = 0; i < 25 && Object.keys(reached).length < 3; i++) {
+				await page.keyboard.press("Tab");
+				const href = await page.evaluate(() => document.activeElement?.closest(".door")?.getAttribute("href") ?? null);
+				const door = href && Object.entries(DOORS).find(([, where]) => where.test(href))?.[0];
+				if (door) reached[door] = href;
+			}
+			expect(Object.keys(reached).sort()).toEqual(Object.keys(DOORS).sort());
+
+			await page.getByRole("link", { name: w("doorVisit") }).focus();
+			await page.keyboard.press("Enter");
+			await waitForScreen(page, lang, "train");
+			// and the house in the bar goes back
+			await page.locator("#nav .home-mark").click();
+			await waitForScreen(page, lang, "home");
+		});
+
+		test("the owner's door opens the example board, which works on its own", async ({ page }) => {
+			const problems = watchProblems(page);
+			await openApp(page, lang, "home");
+			await page.getByRole("link", { name: w("doorOwner") }).click();
+			await expect(page).toHaveURL(/board\.html\?demo=1/);
+			await expect(page.locator("html")).toHaveAttribute("lang", lang);
+			await expect(page.locator("#trouble")).toBeHidden();
+			await expect(page).toHaveTitle(/·/);
+			expect(problems).toEqual([]);
+		});
+
+		test("the judges' stage starts the phone on My train, not Home", async ({ page }) => {
+			await page.goto(`/?demo=1&room=test&lang=${lang}`);
+			await waitForScreen(page, lang, "train");
+		});
+	});
+}
+
+// Outside the demo the app remembers, so people who come back land where they were.
+test.describe("coming back", () => {
+	const trip = { station: "liwa", date: "2026-12-19", arrive: "15:30", depart: "19:20", people: 2, backBefore: 30 };
+	const open = async (page, saved) => {
+		await page.addInitScript((items) => {
+			if (sessionStorage.seeded) return; // only before the first load
+			sessionStorage.seeded = 1;
+			for (const [key, value] of Object.entries(items)) localStorage.setItem(`liwa.${key}`, JSON.stringify(value));
+		}, { lang: "en", ...saved });
+		await page.goto("/");
+	};
+
+	test("a first visit with nothing saved opens Home", async ({ page }) => {
+		await open(page, {});
+		await waitForScreen(page, "en", "home");
+	});
+
+	test("with a trip, it opens the screen you were on", async ({ page }) => {
+		await open(page, { form: trip, screen: "day" });
+		await waitForScreen(page, "en", "day");
+	});
+
+	test("a trip saved before Home existed opens My train, as before", async ({ page }) => {
+		await open(page, { form: trip });
+		await waitForScreen(page, "en", "train");
+	});
+});
