@@ -33,6 +33,13 @@ export function trainScreen(app) {
   const dayName = d => (d === today ? t('today', { date: dateText(d, language(), false) }) : dateText(d));
   const day = el('select', { 'aria-label': t('day'), onchange: () => { form.date = day.value; changed(); app.redraw(); } },
     dates.map(d => el('option', { value: d, selected: d === form.date }, dayName(d))));
+  // "Wednesday, 23 December" is too wide for one line on a small phone, so the chosen day is shown
+  // on two lines over the select ("Today" / "19 Dec"). The select itself stays the real control.
+  const [y, m, d] = form.date.split('-').map(Number);
+  const weekday = new Intl.DateTimeFormat(language() === 'ar' ? 'ar-AE' : 'en-GB', { weekday: 'long', timeZone: 'UTC' }).format(Date.UTC(y, m - 1, d));
+  const dayPick = el('div', { class: 'day-pick' }, day,
+    el('span', { class: 'day-shown', 'aria-hidden': 'true' },
+      el('small', {}, form.date === today ? t('todayWord') : weekday), el('span', {}, dateText(form.date, language(), false))));
 
   // --- the two times ---
   const running = app.data.trains.filter(x => runsOn(x, form.date));
@@ -88,6 +95,7 @@ export function trainScreen(app) {
     const trip = app.trip(), fix = trip && festivalFix(trip, app.data.trains, app.data.plan);
     festival.replaceChildren(...(fix ? [festivalNote(fix, useTrains)] : []));
     pairs?.update();
+    requestAnimationFrame(place); // the chips may now take more rows
   }
 
   const useTrains = ({ arrive, depart }) => {
@@ -122,16 +130,34 @@ export function trainScreen(app) {
   const trains = known.arrive.length + known.depart.length;
   const advice = trains === 0 ? t('noTimes') : known.arrive.length < 2 ? t('moreTrains') : '';
 
+  // The bar with "Plan my day" floats at the bottom of the screen, but never over the train times:
+  // while it would cover them, it waits in its own place lower down (.waits) until they scroll clear.
+  const times = el('div', { class: 'times' }, timeBox('arrive', 'arrives'), timeBox('depart', 'leaves'));
+  const bar = el('div', { class: 'stick' },
+    el('div', { class: 'stepper', role: 'group', 'aria-label': t('people') }, less, el('div', {}, count, el('span', {}, t('people'))), more),
+    el('button', { class: 'big', type: 'submit' }, t('planIt')));
+  let shown = false;
+  function place() {
+    if (!root.isConnected) { // not drawn yet, or gone: once gone, stop listening
+      if (shown) { removeEventListener('scroll', place, true); removeEventListener('resize', place); }
+      return;
+    }
+    shown = true;
+    const box = times.getBoundingClientRect();
+    const bottom = Math.min(innerHeight, root.closest('main')?.getBoundingClientRect().bottom ?? innerHeight); // a desktop's panel scrolls by itself
+    bar.classList.toggle('waits', box.top < bottom && box.bottom > bottom - bar.offsetHeight);
+  }
+  addEventListener('scroll', place, { capture: true, passive: true }); // capture: the desktop panel's own scrolling too
+  addEventListener('resize', place);
+
   root.append(...[
     finjan(),
-    el('div', { class: 'where' }, station, day),
-    el('div', { class: 'times' }, timeBox('arrive', 'arrives'), timeBox('depart', 'leaves')),
+    el('div', { class: 'where' }, station, dayPick),
+    times,
     advice && el('p', { class: 'small' }, advice),
     festival,
     pairs?.node,
-    el('div', { class: 'stick' },
-      el('div', { class: 'stepper', role: 'group', 'aria-label': t('people') }, less, el('div', {}, count, el('span', {}, t('people'))), more),
-      el('button', { class: 'big', type: 'submit' }, t('planIt'))),
+    bar,
     el('div', { class: 'small' },
       trains > 0 && el('p', {}, t('timesChecked', { date: dateText(app.data.checked.trains) })),
       el('p', {}, t('small')),

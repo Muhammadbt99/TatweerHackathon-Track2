@@ -215,7 +215,7 @@ export const WORDS = {
       heatTitle: 'Hour by hour',
       heatNote: 'Each square is half an hour. Darker means more train windows with a visitor here and nothing of that kind open nearby.',
       legendDead: 'Visitors could be here, nothing open', legendUnsure: 'Nothing open that we have checked; an unchecked place might be', legendServed: 'Visitors could be here, something open', legendNone: 'No train visitor can be here',
-      stripRuns: 'Nothing open {runs}', stripRun: '{hours} (up to {n})', stripNone: 'Always something open while visitors are here',
+      stripRuns: 'Nothing open {runs}', stripRun: '{hours} (busiest half hour: {n} train windows)', stripNone: 'Always something open while visitors are here',
       stripUnsure: 'Hatched: not checked, {places} might be open then.',
       sameDays: 'Sun–Thu and Fri–Sat have the same dead hours in our data, so there is no day filter.',
       dayFilter: 'Days', all: 'All days', sunThu: 'Sun–Thu', friSat: 'Fri–Sat',
@@ -227,6 +227,8 @@ export const WORDS = {
       how5: 'Nobody typed these numbers: the page works them out from our data files, the same way as the planner.',
       evidence: 'Every gap, with the method and its limits', print: 'Print',
     },
+    // ---- visual fixes ----
+    todayWord: 'Today',
   },
 
   ar: {
@@ -434,7 +436,7 @@ export const WORDS = {
       heatTitle: 'ساعة بساعة',
       heatNote: 'كل مربع نصف ساعة. كلما كان أغمق، زاد عدد نوافذ القطار التي يكون فيها زائر هنا ولا شيء من هذا النوع مفتوح قريبًا.',
       legendDead: 'قد يكون الزوار هنا، ولا شيء مفتوح', legendUnsure: 'لا شيء مفتوح مما تحققنا منه؛ قد يكون مكان لم نتحقق منه مفتوحًا', legendServed: 'قد يكون الزوار هنا، وهناك شيء مفتوح', legendNone: 'لا يمكن لزائر القطار أن يكون هنا',
-      stripRuns: 'لا شيء مفتوح {runs}', stripRun: '{hours} (حتى {n})', stripNone: 'هناك دائمًا شيء مفتوح أثناء وجود الزوار',
+      stripRuns: 'لا شيء مفتوح {runs}', stripRun: '{hours} (أكثر نصف ساعة ازدحامًا: {n} نافذة قطار)', stripNone: 'هناك دائمًا شيء مفتوح أثناء وجود الزوار',
       stripUnsure: 'المخطط: غير مؤكد، قد يكون {places} مفتوحًا حينها.',
       sameDays: 'الساعات الميتة نفسها من الأحد إلى الخميس وفي الجمعة والسبت في بياناتنا، لذلك لا يوجد فلتر للأيام.',
       dayFilter: 'الأيام', all: 'كل الأيام', sunThu: 'الأحد–الخميس', friSat: 'الجمعة–السبت',
@@ -446,6 +448,8 @@ export const WORDS = {
       how5: 'لم يكتب أحد هذه الأرقام يدويًا: الصفحة تحسبها من ملفات بياناتنا، بالطريقة نفسها التي يعمل بها المخطِّط.',
       evidence: 'كل الفجوات، مع الطريقة وحدودها', print: 'اطبع',
     },
+    // ---- إصلاحات الشكل ----
+    todayWord: 'اليوم',
   },
 };
 
