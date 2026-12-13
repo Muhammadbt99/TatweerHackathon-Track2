@@ -43,3 +43,5 @@
   .card .flap { --h: 76px; width: 50px; }
   .card dd { font-size: 20px; }
 }
+/* a place whose owner has not joined: said quietly, never as a problem */
+.not-joined { padding-top: 4px; font-size: 15px; line-height: 1.35; color: var(--earth); }
