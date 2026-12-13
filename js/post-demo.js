@@ -64,15 +64,17 @@ export function demoPost(channel, patience = PATIENCE) {
       };
       hear.visit = ({ visit }) => {
         if (!isVisit(visit) || !visit.demo) return;
-        answer(visit.id, () => visits.set(visit.id, { ...visit, key: visit.id, came: false }));
+        answer(visit.id, () => visits.set(visit.id, { ...visit, key: visit.id, came: false, cameAt: null }));
       };
       hear.cancel = ({ id }) => answer(id, () => visits.delete(id));
       hear.reset = () => { visits.clear(); update(); };
       hear.clock = ({ ms }) => clock?.(ms);
-      this.mark = async (key, came) => {
+      // `at`: the board's cafe minutes, so the demo can show who came on time (our server uses its own clock)
+      this.mark = async (key, came, at = null) => {
         const visit = visits.get(key);
         if (!visit || visit.came === came) return;
         visit.came = came;
+        visit.cameAt = came ? at : null;
         update();
         say({ type: 'came', id: visit.id, came });
       };

@@ -7,9 +7,10 @@
 .is-demo .hall { min-height: calc(100svh - 28px); }
 .hall h1 { font: 400 clamp(38px, 11vw, 60px)/1 var(--poster); text-align: center; padding: 8px 12px 2px; text-shadow: 0 1px 2px rgb(8 14 40 / .5), 0 2px 22px rgb(8 14 40 / .6); text-wrap: balance; }
 
-/* --- the sign, on its two rods --- */
-.sign { position: relative; margin-top: 34px; border-radius: 22px; background: #0b1120; color: #f6e8cb; box-shadow: 0 0 0 3px #c8923a, 0 0 0 4.5px #f0cf85, 0 18px 40px rgb(0 0 0 / .45); }
-.sign::before { content: ''; position: absolute; z-index: -1; inset-inline: 7%; bottom: 100%; height: 100vh; border-inline: 6px solid #c8923a; }
+/* --- the sign and the owner's summary, each on its two rods --- */
+.boards { display: grid; gap: 34px; margin-top: 34px; }
+.sign, .owner { position: relative; min-width: 0; border-radius: 22px; background: #0b1120; color: #f6e8cb; box-shadow: 0 0 0 3px #c8923a, 0 0 0 4.5px #f0cf85, 0 18px 40px rgb(0 0 0 / .45); }
+.sign::before, .owner::before { content: ''; position: absolute; z-index: -1; inset-inline: 7%; bottom: 100%; height: 100vh; border-inline: 6px solid #c8923a; }
 .hall h1 { position: relative; }
 .rail { display: flex; align-items: center; gap: 10px; padding: 7px 12px; border-radius: 20px 20px 0 0; background: linear-gradient(#f1c768, #dfa640); color: #1b1a2e; font: 400 25px/1.1 var(--poster); }
 .rail-title { display: flex; align-items: center; gap: 9px; padding-top: .12em; }
@@ -70,14 +71,36 @@ html[lang="ar"] .rail-title span[lang="en"] { display: none; }
 .empty strong { font: 400 clamp(25px, 3.4vw, 54px)/1.1 var(--poster); }
 .empty span { font-size: clamp(16px, 1.5vw, 24px); color: #e6d8b6; }
 
-/* --- the totals, over the sand --- */
+/* an audience tap from a live demo */
+.tag { flex: none; align-self: center; padding: 3px 9px 1px; border-radius: 10px; background: #3d2f63; color: #f3e6ff; font: 600 15px/1.3 var(--text); }
+.tag.wide { display: none; }
+
+/* --- the owner's summary: who is coming today, train by train --- */
+.owner { padding-bottom: 14px; }
+.owner-rail h2 { font: inherit; padding-top: .12em; }
+.totals { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 0; padding: 12px 10px 4px; gap: 8px; }
+.stat { display: flex; flex-direction: column; gap: 2px; min-width: 0; padding: 8px 10px; border-radius: 14px; background: #161f36; }
+.stat dt { font-size: 15px; color: #d9c8a2; }
+.stat dd { margin: 0; display: flex; flex-direction: column; }
+.stat strong { font: 400 23px/1.1 var(--poster); padding-top: .12em; color: #ffe2a1; overflow-wrap: anywhere; }
+.stat span { font-size: 15px; line-height: 1.25; color: #e6d8b6; }
+.owner h3 { padding: 12px 18px 4px; font-size: 16px; font-weight: 600; color: #d9c8a2; }
+.trains { padding: 0 10px; }
+.trains li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 12px; align-items: baseline; padding: 9px 8px; border-radius: 12px; }
+.trains li + li { border-top: 2px dotted rgb(229 176 76 / .3); }
+.train-time { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; font: 400 23px/1.15 var(--poster); padding-top: .12em; color: var(--brass); white-space: nowrap; }
+.train-people { justify-self: end; text-align: end; font: 400 23px/1.15 var(--poster); padding-top: .12em; color: #ffe2a1; white-space: nowrap; }
+.train-more { grid-column: 1 / -1; font-size: 16px; color: #e6d8b6; }
+.train-more:empty { display: none; }
+.trains .in { opacity: .72; }
+.trains .next { background: rgb(229 176 76 / .12); box-shadow: inset 0 0 0 2px rgb(240 207 133 / .55); }
+.badge { padding: 3px 9px 1px; border-radius: 10px; background: #e5b04c; color: #1b1a2e; font: 600 14px/1.3 var(--text); }
+.trains .in .badge { background: #3a4561; color: #f6e8cb; }
+.owner-note, .owner-later { padding: 8px 18px 0; font-size: 15px; line-height: 1.4; color: #e6d8b6; }
+.owner-later { font-size: 16px; }
+
+/* --- the tools, over the sand --- */
 .floor { overflow: clip; margin: auto -10px calc(-10px - env(safe-area-inset-bottom)); padding: 46px 10px calc(10px + env(safe-area-inset-bottom)); background: linear-gradient(rgb(11 20 48 / 0), rgb(11 20 48 / .72) 60%); }
-.today { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 4px 22px; padding: 18px 8px 8px; text-shadow: 0 1px 3px rgb(8 14 40 / .8), 0 2px 18px rgb(8 14 40 / .8); }
-.today-big { display: flex; align-items: center; gap: 14px; font: 400 25px/1.05 var(--poster); }
-.today-big strong { font: 400 84px/.8 var(--poster); padding-top: .12em; color: #ffe2a1; }
-.today-came { white-space: nowrap; display: flex; align-items: center; gap: 8px; padding: 7px 16px 5px; border-radius: 22px; background: rgb(8 14 40 / .72); font-weight: 600; text-shadow: none; }
-.today-came .icon { width: 19px; height: 19px; stroke-width: 3.2; color: #8fe0ae; }
-.today-later { flex-basis: 100%; text-align: center; }
 .tools { display: flex; align-items: center; gap: 2px 6px; width: fit-content; margin-inline: auto; padding: 2px 12px; border-radius: 26px; background: rgb(8 14 40 / .78); }
 .tool-button { display: inline-flex; align-items: center; gap: 8px; min-height: 48px; padding: 0 10px; font-size: 16px; }
 .tool-button .icon { width: 23px; height: 23px; }
@@ -89,9 +112,39 @@ html[lang="ar"] .rail-title span[lang="en"] { display: none; }
 .dot.live::before { animation: breathe 2s ease-in-out infinite alternate; }
 @keyframes breathe { to { opacity: .35; } }
 
+/* --- the audience QR code --- */
+.qr-box { width: min(440px, calc(100% - 24px)); max-height: calc(100svh - 24px); border: 0; border-radius: 24px; padding: 20px; background: var(--cream); color: var(--ink); --focus: var(--ink); text-align: center; }
+.qr-box::backdrop { background: rgb(8 14 36 / .72); }
+.qr-box h2 { font: 400 28px/1.15 var(--poster); padding-top: .12em; text-wrap: balance; }
+.qr-code { margin: 12px auto; width: min(300px, 100%); }
+.qr-svg { display: block; width: 100%; height: auto; border-radius: 8px; }
+.qr-box p { margin-top: 8px; font-size: 16px; text-wrap: pretty; }
+.qr-link { font-size: 15px; overflow-wrap: anywhere; color: var(--earth); }
+.qr-warn { font-weight: 600; color: var(--terra); }
+.qr-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 14px; }
+.qr-button { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 2px 20px 0; border-radius: 24px; box-shadow: inset 0 0 0 2px var(--ink); font-weight: 600; text-decoration: none; }
+.qr-button.main { background: var(--ink); color: var(--cream); }
+
+/* a phone: the totals as three short lines, so the sign is not far below */
+@media (max-width: 559px) {
+  .totals { grid-template-columns: 1fr; gap: 0; padding: 8px 10px 0; }
+  .stat { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; gap: 0 10px; padding: 6px 8px; border-radius: 0; background: none; }
+  .stat + .stat { border-top: 2px dotted rgb(229 176 76 / .3); }
+  .stat dd { display: contents; }
+  .stat strong { grid-column: 2; grid-row: 1; text-align: end; font-size: 21px; }
+  .stat span { grid-column: 1 / -1; font-size: 14px; }
+  .stat dt { grid-row: 1; font-size: 16px; color: #f6e8cb; }
+}
+
 @media (max-width: 699px) {
   .cafe-board .flap.when { font-size: calc(var(--tile) * .5); }
   .cafe-board .flap.when.long { font-size: min(calc(var(--tile) * .42), 5.4vw); }
+}
+
+/* the smallest phones: smaller tiles, so "in 29 min" and the train fit, and "Train" sits above its flap */
+@media (max-width: 359px) {
+  .lines-box { --tile: 48px; }
+  .cell.train { flex-wrap: wrap; row-gap: 2px; }
 }
 
 /* --- a tablet, a laptop, a television: one line for each group --- */
@@ -99,8 +152,14 @@ html[lang="ar"] .rail-title span[lang="en"] { display: none; }
   .cafe-board { --tile: clamp(44px, min(6vw, 37svh / var(--lines, 4)), 124px); }
   .hall { padding: 2.2svh 3.2vw 1.6svh; }
   .hall h1 { font-size: min(6.4vw, 10svh); padding: .1em 0 0; }
-  .sign { margin-top: 2.2svh; }
-  .sign::before { inset-inline: 9%; border-inline-width: 8px; }
+  .boards { margin-top: 2.2svh; gap: 2.2svh 1.6vw; }
+  .sign::before, .owner::before { inset-inline: 9%; border-inline-width: 8px; }
+  .owner-rail { font-size: clamp(22px, min(2.4vw, 4svh), 44px); }
+  .trains { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 0 8px; }
+  .trains li { grid-template-columns: 1fr; }
+  .train-people { justify-self: start; text-align: start; }
+  .train-more { font-size: 15px; }
+  .trains li + li { border-top: 0; }
   .rail { padding: .7svh 1.6vw; font-size: clamp(25px, min(3vw, 5svh), 58px); gap: 1.6vw; }
   .rail-title { gap: .5em; }
   .rail-date { display: block; font-size: clamp(16px, 1.6vw, 30px); }
@@ -111,14 +170,26 @@ html[lang="ar"] .rail-title span[lang="en"] { display: none; }
   .line { grid-template-areas: 'at people train when press'; padding: 1.1svh 4px; }
   .cell.at { grid-area: at; } .cell.people { grid-area: people; } .cell.train { grid-area: train; } .cell.when { grid-area: when; } .cell.press { grid-area: press; }
   .cell.train { justify-content: flex-start; }
-  .cell small { display: none; }
+  .cell small, .tag.narrow { display: none; }
+  /* a sticker on the train's flap, so the line keeps its columns */
+  .cell.train { position: relative; }
+  .tag.wide { display: block; position: absolute; z-index: 1; top: -.5em; inset-inline-end: -.3em; transform: rotate(4deg); font-size: clamp(15px, calc(var(--tile) * .24), 26px); box-shadow: 0 2px 6px rgb(0 0 0 / .45); }
+  .cafe-board .flap.when.long { font-size: min(calc(var(--tile) * .46), 2.6vw); }
   .mark { font-size: clamp(20px, calc(var(--tile) * .34), 42px); min-height: clamp(48px, calc(var(--tile) * .82), 100px); border-radius: 50px; gap: .4em; }
   .mark .icon { width: 1em; height: 1em; }
-  .floor { display: flex; align-items: center; gap: 1.6vw; margin: auto -3.2vw -1.6svh; padding: 4svh 3.2vw 1.6svh; }
-  .today { flex: 1; justify-content: flex-start; padding: 0; flex-wrap: nowrap; gap: 2vw; }
-  .tools { margin: 0; }
-  .today-big { font-size: clamp(25px, min(3.2vw, 5.4svh), 60px); gap: .5em; }
-  .today-big strong { font-size: min(12vw, 16svh); }
-  .today-came { font-size: clamp(18px, 1.7vw, 32px); }
-  .today-later { flex-basis: auto; text-align: start; font-size: clamp(16px, 1.3vw, 24px); }
+  .floor { margin: auto -3.2vw -1.6svh; padding: 4svh 3.2vw 1.6svh; }
+}
+
+/* --- a big screen: the summary beside the sign --- */
+@media (min-width: 1400px) {
+  .cafe-board { --tile: clamp(44px, min(4.4vw, 37svh / var(--lines, 4)), 112px); }
+  .boards { grid-template-columns: minmax(0, 1fr) minmax(340px, 28vw); align-items: start; }
+  .sign { grid-column: 1; grid-row: 1; }
+  .owner { grid-column: 2; grid-row: 1; }
+  .trains { display: block; }
+  .trains li { grid-template-columns: minmax(0, 1fr) auto; }
+  .train-people { justify-self: end; text-align: end; }
+  .trains li + li { border-top: 2px dotted rgb(229 176 76 / .3); }
+  .stat strong, .train-time, .train-people { font-size: clamp(23px, 1.7vw, 36px); }
+  .stat dt, .stat span, .owner-note, .train-more, .owner h3 { font-size: clamp(15px, 1.05vw, 21px); }
 }

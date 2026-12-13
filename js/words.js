@@ -141,6 +141,35 @@ export const WORDS = {
     leanerDay: 'You could drive {time} less.',
     taxiMore: 'Taxis about Dh {cost} more.', taxiLess: 'Taxis about Dh {cost} less.',
     useBusier: 'Change my day', useLeaner: 'Drive less',
+    // ---- demand board and audience mode ----
+    owner: {
+      title: 'Who is coming today', expected: 'Expected', arrived: 'Arrived', onTime: 'On time',
+      groupOne: '1 group', groupMany: '{n} groups', onTimeOf: '{n} of {of} groups', onTimeNone: 'No one yet',
+      onTimeRule: 'Within 20 min of their time', trainsTitle: 'Trains reaching {station} today',
+      train: '{time} train', reachFrom: 'Could reach you from about {time}', reachUnknown: 'We don’t know the drive from the station.',
+      noTaps: 'No taps yet', most: 'Most around {time}', next: 'Next', in: 'Got in', notTimetable: 'Not in our timetable',
+      notPeople: 'A train arriving is not people coming. Only “I’m coming” taps are people.',
+      noTimetable: 'We have no train timetable for today.', demoTaps: '{n} from an audience: a demo, never counted.',
+      row: '{train}: {people}, most around {time}', rowEmpty: '{train}: no taps yet',
+    },
+    audience: {
+      show: 'Audience QR', title: 'Scan, then tap “I’m coming”', code: 'QR code for this link: {link}',
+      intro: 'For a live demo. People scan this and tap “I’m coming” for the next train. Their taps show on the board, marked as a demo, and never count in our results.',
+      until: 'Works until {time}.', hide: 'Stop audience taps', hidden: 'Audience taps stopped.',
+      localOnly: 'This address only works on this computer. Phones need the board on a server they can reach.',
+      demoOnly: 'Example: this only works inside this browser, so open it here.',
+      openHere: 'Open it in a new tab', tryPhone: 'Try it on the phone', failed: 'Couldn’t start audience taps. Check the connection.',
+      tag: 'Demo',
+    },
+    join: {
+      title: 'I’m coming', ask: 'Coming on the next train?', train: 'The {time} train reaches {station}', here: 'You’d be here around',
+      howMany: 'How many of you?', send: 'I’m coming',
+      note: 'A demo tap: it shows on their board, and never counts in our results. No name, no phone number.',
+      noTrain: 'No more trains reach {station} today.', closed: 'This QR code has stopped working. Ask for a new one.',
+      busy: 'Lots of people at once. Wait a moment and try again.',
+      nobody: 'No board is open in this browser. Open the example board first, on this computer.',
+      badLink: 'This link is not complete. Scan the QR code again.',
+    },
 
     // ---- rebrand and home ----
     home: 'Home', brandMeans: 'means “they are coming”',
@@ -331,6 +360,35 @@ export const WORDS = {
     leanerDay: 'يمكنك توفير {time} من القيادة.',
     taxiMore: 'التاكسي نحو {cost} درهم إضافية.', taxiLess: 'التاكسي أقل بنحو {cost} درهم.',
     useBusier: 'غيّر يومي', useLeaner: 'قيادة أقل',
+    // ---- demand board and audience mode ----
+    owner: {
+      title: 'من القادم اليوم', expected: 'متوقعون', arrived: 'وصلوا', onTime: 'في الموعد',
+      groupOne: 'مجموعة واحدة', groupMany: '{n} مجموعات', onTimeOf: '{n} من {of} مجموعات', onTimeNone: 'لا أحد بعد',
+      onTimeRule: 'خلال 20 دقيقة من موعدهم', trainsTitle: 'القطارات التي تصل {station} اليوم',
+      train: 'قطار {time}', reachFrom: 'قد يصلون إليك من نحو {time}', reachUnknown: 'لا نعرف مدة الطريق من المحطة.',
+      noTaps: 'لا ضغطات بعد', most: 'أغلبهم نحو {time}', next: 'التالي', in: 'وصل', notTimetable: 'ليس في جدولنا',
+      notPeople: 'وصول القطار لا يعني قدوم الناس. فقط ضغطات «أنا قادم» تعني أشخاصًا.',
+      noTimetable: 'لا يوجد لدينا جدول قطارات لليوم.', demoTaps: '{n} من الجمهور: تجربة لا تُحتسب أبدًا.',
+      row: '{train}: {people}، أغلبهم نحو {time}', rowEmpty: '{train}: لا ضغطات بعد',
+    },
+    audience: {
+      show: 'رمز QR للجمهور', title: 'امسح الرمز ثم اضغط «أنا قادم»', code: 'رمز QR لهذا الرابط: {link}',
+      intro: 'لعرض مباشر. يمسح الحضور الرمز ويضغطون «أنا قادم» للقطار التالي. تظهر ضغطاتهم على اللوحة بعلامة تجربة، ولا تُحتسب أبدًا في نتائجنا.',
+      until: 'يعمل حتى {time}.', hide: 'أوقف ضغطات الجمهور', hidden: 'أُوقفت ضغطات الجمهور.',
+      localOnly: 'هذا العنوان يعمل على هذا الجهاز فقط. تحتاج الهواتف إلى لوحة على خادم يمكنها الوصول إليه.',
+      demoOnly: 'مثال: يعمل داخل هذا المتصفح فقط، فافتحه هنا.',
+      openHere: 'افتحه في علامة تبويب جديدة', tryPhone: 'جرّبه على الهاتف', failed: 'تعذّر بدء ضغطات الجمهور. تحقق من الاتصال.',
+      tag: 'تجربة',
+    },
+    join: {
+      title: 'أنا قادم', ask: 'قادم بالقطار التالي؟', train: 'قطار {time} يصل {station}', here: 'ستصل نحو',
+      howMany: 'كم عددكم؟', send: 'أنا قادم',
+      note: 'ضغطة تجريبية: تظهر على لوحتهم ولا تُحتسب أبدًا في نتائجنا. بلا اسم وبلا رقم هاتف.',
+      noTrain: 'لا قطارات أخرى تصل {station} اليوم.', closed: 'توقف رمز QR هذا عن العمل. اطلب رمزًا جديدًا.',
+      busy: 'عدد كبير في الوقت نفسه. انتظر قليلًا ثم حاول مجددًا.',
+      nobody: 'لا توجد لوحة مفتوحة في هذا المتصفح. افتح لوحة المثال أولًا على هذا الجهاز.',
+      badLink: 'هذا الرابط غير مكتمل. امسح رمز QR مرة أخرى.',
+    },
 
     // ---- إعادة التسمية والصفحة الرئيسية ----
     home: 'الرئيسية', brandMeans: 'تعني «إنهم في الطريق»',

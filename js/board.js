@@ -1,5 +1,6 @@
 // The Visitor Board: the screen in the cafe. It looks like a station's arrivals board, and the
-// people on it are visitors who pressed "I'm coming" on their phone.
+// people on it are visitors who pressed "I'm coming" on their phone. Beside it (on a phone, above it)
+// the owner's summary: who is coming today, train by train, and the trains that could bring people.
 //
 // The link looks like  board.html#place=palm-cafe&key=...   Browsers keep the part after # to
 // themselves, so the key is never in a web address that travels or gets written down.
@@ -11,8 +12,10 @@ import { clockText, dubaiDate, dubaiMinutes } from './time.js';
 import { loadData } from './data.js';
 import { buildScene, setHour } from './scene.js';
 import { startDemo } from './demo.js';
-import { exampleCafe } from './example.js';
-import { arrival, boardFor, cafeNow, countsFile, trainArrived, NOT_COMING } from './visits.js';
+import { exampleCafe, withExample } from './example.js';
+import { timetable } from './planner.js';
+import { arrival, boardFor, cafeNow, countsFile, reachMinutes, trainArrived, trainsToday, NOT_COMING } from './visits.js';
+import { qrSvg } from './qr.js';
 import { flap, timeFlaps } from './flaps.js';
 import { post } from './post.js';
 import { ding, soundIsOn, switchSound } from './sound.js';
@@ -25,6 +28,7 @@ const time = minutes => `\u2066${clockText(minutes)}\u2069`; // times read left 
 const group = n => (n === 1 ? t('onePerson') : t('manyPeople', { n }));
 
 let place = null;
+let data = null;          // our data files: the timetable and the drives, for the owner's summary
 let visits = null;        // null until we first hear from the post
 let trouble = null;       // null, 'lost' or 'badKey'
 let heardAt = 0;          // when we last heard something
@@ -32,12 +36,17 @@ const lines = [];         // the lines on the board, top to bottom
 const glowing = new Map();
 const hidden = new Map(); // key → expected|people, for old rows the cafe chose to hide
 let staleShown = false;   // whether the "clear old" tool is on screen
+let door = null;          // audience mode on our server: { door, until } while its QR code is shown
+const link = new URLSearchParams(location.hash.slice(1));
+const params = new URLSearchParams(location.search);
 
 // ---------- one line of flaps ----------
 
 function makeLine() {
   const at = timeFlaps(), people = flap(), train = flap(), when = flap();
   const words = el('p', { class: 'sr' }), home = el('small', { class: 'home' }), peopleWord = el('small', {}), trainWord = el('small', {});
+  // an audience tap from a live demo: shown, never counted. One mark for a phone's card, one for a wide line.
+  const tags = [el('span', { class: 'tag narrow' }), el('span', { class: 'tag wide' })];
   const button = el('button', { class: 'mark', type: 'button' });
   train.node.classList.add('word', 'train');
   when.node.classList.add('word', 'when');
@@ -45,8 +54,8 @@ function makeLine() {
   const node = el('li', { class: 'line' }, words,
     el('div', { class: 'cell at', 'aria-hidden': 'true' }, at.node),
     el('div', { class: 'cell when', 'aria-hidden': 'true' }, when.node),
-    el('div', { class: 'cell people', 'aria-hidden': 'true' }, people.node, peopleWord),
-    el('div', { class: 'cell train', 'aria-hidden': 'true' }, trainWord, train.node, home),
+    el('div', { class: 'cell people', 'aria-hidden': 'true' }, people.node, peopleWord, tags[0]),
+    el('div', { class: 'cell train', 'aria-hidden': 'true' }, trainWord, train.node, home, tags[1]),
     el('div', { class: 'cell press' }, button));
   let shown = null, changedAt = 0, busy = false;
 
@@ -59,7 +68,8 @@ function makeLine() {
       return;
     }
     busy = true;
-    try { await post.mark(shown.key, !shown.came); say(''); } catch (error) { say(error.why === 'early' ? t('board.waitTrain', { time: time(shown.trainIn) }) : t('board.notSaved'), true); }
+    // the minute they came is kept for claim 1; our server uses its own clock, the demo uses this one
+    try { await post.mark(shown.key, !shown.came, Math.floor(cafeNow(now()).minutes)); say(''); } catch (error) { say(error.why === 'early' ? t('board.waitTrain', { time: time(shown.trainIn) }) : t('board.notSaved'), true); }
     busy = false;
   });
 
@@ -84,6 +94,10 @@ function makeLine() {
       when.node.classList.toggle('long', wait.length > 10);
       when.node.dataset.state = state ?? '';
       home.textContent = blank ? '' : t('board.home', { time: time(visit.trainHome) });
+      for (const tag of tags) {
+        tag.hidden = !visit?.demo || isDemo; // in the example every line is pretend, so no need to say so
+        tag.textContent = t('audience.tag');
+      }
       if (blank) { words.textContent = ''; return; }
       peopleWord.textContent = t('board.people');
       trainWord.textContent = t('board.train');
@@ -99,7 +113,8 @@ function makeLine() {
   };
 }
 
-const sentence = v => t('board.line', { people: group(v.people), time: time(v.expected), train: time(v.trainIn) });
+const sentence = v => t('board.line', { people: group(v.people), time: time(v.expected), train: time(v.trainIn) })
+  + (v.demo && !isDemo ? ` (${t('audience.tag')})` : '');
 const oldSig = v => `${v.expected}|${v.people}`;
 const isHidden = (v, minutes) => !v.came && minutes - v.expected > NOT_COMING && hidden.get(v.key) === oldSig(v);
 const isStale = (v, minutes) => !v.came && minutes - v.expected > NOT_COMING;
@@ -124,9 +139,8 @@ function draw() {
     el('strong', {}, t(visits.length ? 'board.emptyNow' : 'board.empty')),
     el('span', {}, t('board.emptyMore')),
   ]);
-  $('today').hidden = visits === null; // we do not know yet, so we do not say 0
   $('sign').classList.toggle('old-news', !!trouble);
-  drawToday(board);
+  drawOwner(board, clock);
   drawTrouble();
 
   // the "clear old" action appears when the first row gets old, and leaves when none is left
@@ -141,14 +155,88 @@ function put(node, key, children) {
   node.replaceChildren(...children.filter(Boolean));
 }
 
-function drawToday({ expected, came, later }) {
-  const key = JSON.stringify([expected, came, later, language()]);
-  put($('today'), key, [
-    el('p', { class: 'today-big' }, el('strong', {}, String(expected)), el('span', {}, t(expected === 1 ? 'board.expectedOne' : 'board.expected'))),
-    el('p', { class: 'today-came' }, icon('check'), t('board.cameCount', { n: came })),
-    later.length > 0 && el('p', { class: 'today-later' }, el('strong', {}, `${t('board.later')}: `),
-      later.map(d => t('pair', { a: dateText(d.date), b: group(d.people) })).join(' · ')),
+// ---------- the owner's summary ----------
+
+const groups = n => t(n === 1 ? 'owner.groupOne' : 'owner.groupMany', { n });
+
+// What an owner acts on at a glance: today's totals, then every train that gets in today, with the
+// people who tapped for it. A train with nobody on it still shows when visitors could reach you.
+function drawOwner(board, clock) {
+  $('owner').hidden = !place;
+  if (!place) return;
+  const station = data?.stations.find(s => s.id === place.nearestStation) ?? null;
+  const arrivals = station ? timetable(data.trains, station.id, clock.date).arrive : [];
+  const reach = data ? reachMinutes(place, data.drives) : null;
+  const rows = trainsToday(visits ?? [], clock, { arrivals, reach });
+  const known = visits !== null; // until we hear, we do not say 0
+  const key = JSON.stringify([rows, known && board, language()]);
+  const stat = (word, big, small) => el('div', { class: 'stat' }, el('dt', {}, t(word)), el('dd', {}, el('strong', {}, big), el('span', {}, small)));
+  put($('owner'), key, [
+    el('div', { class: 'rail owner-rail' }, el('h2', { id: 'owner-title' }, t('owner.title'))),
+    known && el('dl', { class: 'totals' },
+      stat('owner.expected', group(board.expected), groups(board.groups)),
+      stat('owner.arrived', group(board.came), groups(board.arrived)),
+      stat('owner.onTime', board.arrived ? t('owner.onTimeOf', { n: board.onTime, of: board.arrived }) : t('owner.onTimeNone'), t('owner.onTimeRule'))),
+    station && el('h3', {}, t('owner.trainsTitle', { station: pick(station.name) })),
+    data && !arrivals.length && el('p', { class: 'owner-note' }, t('owner.noTimetable')),
+    data && reach === null && el('p', { class: 'owner-note' }, t('owner.reachUnknown')),
+    rows.length > 0 && el('ol', { class: 'trains' }, rows.map(r => el('li', { class: r.state },
+      el('p', { class: 'train-time' }, t('owner.train', { time: time(r.train) }), r.state !== 'later' && el('span', { class: 'badge' }, t(`owner.${r.state}`))),
+      r.people > 0 && el('p', { class: 'train-people' }, group(r.people)),
+      el('p', { class: 'train-more' }, [
+        !r.people && t('owner.noTaps'),
+        r.timetable && r.reachFrom !== null && t('owner.reachFrom', { time: time(r.reachFrom) }),
+        r.around !== null && t('owner.most', { time: time(r.around) }),
+        !r.timetable && t('owner.notTimetable'),
+      ].filter(Boolean).join(' · '))))),
+    arrivals.length > 0 && el('p', { class: 'owner-note' }, t('owner.notPeople')),
+    known && board.demo > 0 && !isDemo && el('p', { class: 'owner-note' }, t('owner.demoTaps', { n: board.demo })),
+    known && board.later.length > 0 && el('p', { class: 'owner-later' }, el('strong', {}, `${t('board.later')}: `),
+      board.later.map(d => t('pair', { a: dateText(d.date), b: group(d.people) })).join(' · ')),
   ]);
+}
+
+// ---------- audience mode: a QR code for join.html ----------
+
+// The link the audience opens. In the example it carries this stage's room, so it only works in this
+// browser. On our server it carries the short code that lets demo taps in for half an hour.
+function joinLink() {
+  const url = new URL('join.html', location.href);
+  url.search = '';
+  url.hash = '';
+  if (isDemo) url.search = new URLSearchParams({ demo: 1, room: params.get('room') ?? '', lang: language(), ...(params.get('day') && { day: params.get('day') }) });
+  else url.hash = new URLSearchParams({ place: place.id, door: door.door });
+  return url.href;
+}
+
+async function showQr() {
+  if (!isDemo) {
+    try { door = await post.audience(true); } catch { say(t('audience.failed'), true); return; }
+  }
+  drawQr();
+  if (!$('qr-box').open) $('qr-box').showModal();
+}
+
+async function hideQr() {
+  try { await post.audience(false); door = null; $('qr-box').close(); say(t('audience.hidden')); } catch { say(t('audience.failed'), true); }
+}
+
+function drawQr() {
+  const href = joinLink();
+  const local = !isDemo && ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname);
+  const until = door && Math.floor(dubaiMinutes(door.until, dubaiDate(door.until)));
+  $('qr-box').replaceChildren(...[
+    el('h2', { id: 'qr-title' }, t('audience.title')),
+    el('div', { class: 'qr-code' }, qrSvg(href, t('audience.code', { link: href }))),
+    el('p', { class: 'qr-link', dir: 'ltr', lang: 'en' }, href),
+    el('p', {}, t('audience.intro')),
+    door && el('p', {}, t('audience.until', { time: time(until) })),
+    (isDemo || local) && el('p', { class: 'qr-warn' }, t(isDemo ? 'audience.demoOnly' : 'audience.localOnly')),
+    el('div', { class: 'qr-actions' },
+      isDemo && el('a', { class: 'qr-button', href, target: '_blank', rel: 'noopener' }, t('audience.openHere')),
+      door && el('button', { class: 'qr-button', type: 'button', onclick: hideQr }, t('audience.hide')),
+      el('button', { class: 'qr-button main', type: 'button', onclick: () => $('qr-box').close() }, t('close'))),
+  ].filter(Boolean));
 }
 
 function drawTrouble() {
@@ -174,6 +262,7 @@ function drawWords() {
   delete $('trouble').dataset.key;
   draw();
   drawTools();
+  if ($('qr-box').open) drawQr();
 }
 
 function drawTools() {
@@ -187,8 +276,10 @@ function drawTools() {
     tool(soundIsOn() ? 'sound' : 'mute', 'board.sound', () => { switchSound(); drawTools(); $('tools').querySelector('.sound').focus(); }, { class: 'tool-button sound', 'aria-pressed': String(soundIsOn()) }),
     document.fullscreenEnabled && tool('full', 'board.full', () => (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen().catch(() => {}))),
     post.counts && tool('download', 'board.counts', download),
+    place && (isDemo || post.audience) && tool('qr', 'audience.show', showQr, { class: 'tool-button qr' }),
     hasStale && tool('clear', 'board.clearOld', clearOld),
-    el('button', { class: 'lang', type: 'button', lang: other, 'aria-label': t('otherLanguage'), onclick: () => {
+    // its name is the word you see, for voice control (the same as the app's)
+    el('button', { class: 'lang', type: 'button', lang: other, title: t('otherLanguage'), onclick: () => {
       setLanguage(other);
       save('boardLang', other);
       drawWords();
@@ -255,9 +346,10 @@ function shine() {
 async function download() {
   try {
     const text = countsFile(await post.counts());
-    const link = el('a', { href: URL.createObjectURL(new Blob([text], { type: 'text/csv' })), download: `visitors-${place.id}.csv` });
-    link.click();
-    setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+    // the same columns as evidence/visits-days.csv, so scripts/claim1.js reads it as it is
+    const file = el('a', { href: URL.createObjectURL(new Blob([text], { type: 'text/csv' })), download: `visits-days-${place.id}.csv` });
+    file.click();
+    setTimeout(() => URL.revokeObjectURL(file.href), 1000);
   } catch { say(t('board.lost'), true); }
 }
 
@@ -279,7 +371,7 @@ function clearOld() {
 const clockFlaps = timeFlaps();
 
 async function start() {
-  const wantedLang = new URLSearchParams(location.search).get('lang');
+  const wantedLang = params.get('lang');
   setLanguage(wantedLang ?? load('boardLang') ?? (navigator.language?.startsWith('ar') ? 'ar' : 'en'));
   addEventListener('message', event => {
     const lang = event.data?.lang;
@@ -293,9 +385,11 @@ async function start() {
   buildScene($('view'));
   setHour($('view'), (cafeNow(now()).minutes % 1440) / 60);
 
-  const link = new URLSearchParams(location.hash.slice(1));
-  place = isDemo ? exampleCafe : (await loadData().catch(() => null))?.places.find(p => p.id === link.get('place')) ?? null;
+  const loaded = await loadData().catch(() => null);
+  data = loaded && (isDemo ? withExample(loaded) : loaded); // the made-up cafe borrows a real neighbour's drives
+  place = isDemo ? exampleCafe : loaded?.places.find(p => p.id === link.get('place')) ?? null;
   if (!place) trouble = 'badKey';
+  $('qr-box').addEventListener('close', () => $('tools').querySelector('.qr')?.focus());
   drawWords();
   if (!place) return;
 

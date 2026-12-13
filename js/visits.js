@@ -3,13 +3,18 @@
 //
 // A "visit" is all that is ever sent: no name, no phone number, no location.
 // { id, place, date, people, expected, trainIn, trainHome, demo }, with times in minutes.
+// demo: true is a pretend visit. In ?demo=1 it never leaves the browser; on our server it is an audience
+// tap from join.html, which needs the owner's QR code, shows on the board and never counts.
 
 import { DAY, addDays, dubaiDate, dubaiMinutes } from './time.js';
+import { RULES } from './rules.js';
+import { driveMinutes, timePlan, timetable } from './planner.js';
 
 const DAY_ENDS = 4 * 60;     // a cafe's day ends at 4 in the morning, so 00:30 is still "tonight"
 const ANY_MINUTE = 10;       // this many minutes after the expected time we still say "any minute"
 export const NOT_COMING = 60; // after this many, the line moves down, and can be cleared from the board
 const MOST_PEOPLE = 12;      // the same as on the My train screen
+export const ON_TIME = 20;   // minutes either side of the expected time that count as on time (claim 1). visits.py checks the same.
 
 // ---------- the cafe's clock ----------
 
@@ -96,7 +101,12 @@ export function arrival(visit, minutes) {
 
 const total = visits => visits.reduce((sum, v) => sum + v.people, 0);
 
+// Did they come within ON_TIME minutes of the time on the board? `cameAt` is when the cafe pressed
+// "They came", on the same scale as `expected`. visits.py checks the same.
+export const onTime = v => v.came === true && Number.isInteger(v.cameAt) && Math.abs(v.cameAt - v.expected) <= ON_TIME;
+
 // Everything on the board at this moment. Who comes next is always at the top.
+// `expected` and `came` are people; `groups`, `arrived` and `onTime` are taps, as in claim 1.
 export function boardFor(visits, { date, minutes }) {
   const today = visits.filter(v => v.date === date);
   const pile = v => (v.came ? 2 : minutes - v.expected > NOT_COMING ? 1 : 0);
@@ -105,12 +115,76 @@ export function boardFor(visits, { date, minutes }) {
     lines: today.sort((a, b) => pile(a) - pile(b) || a.expected - b.expected || (a.key < b.key ? -1 : 1)),
     expected: total(today),
     came: total(today.filter(v => v.came)),
+    groups: today.length,
+    arrived: today.filter(v => v.came).length,
+    onTime: today.filter(onTime).length,
+    demo: today.filter(v => v.demo).length,
     later: later.map(day => ({ date: day, people: total(visits.filter(v => v.date === day)) })),
   };
 }
 
+// ---------- the owner's summary: who is coming today, train by train ----------
+
+// Minutes from a train getting in to a visitor reaching this place: out of the station, then the
+// drive (with our safety margin). null if we do not know the drive, and then we never guess.
+export function reachMinutes(place, drives) {
+  const drive = driveMinutes(drives, place.nearestStation, place.id);
+  return drive === null ? null : RULES.leaveStation + drive;
+}
+
+// Cafe minutes for a clock time: a train at 00:30 belongs to the evening before.
+const cafeMinute = clock => (clock < DAY_ENDS ? clock + DAY : clock);
+
+// The time "most" of a train's people are expected: the middle person, rounded to 5 minutes.
+function middle(visits) {
+  const people = visits.flatMap(v => Array(v.people).fill(v.expected)).sort((a, b) => a - b);
+  return people.length ? Math.round(people[Math.floor((people.length - 1) / 2)] / 5) * 5 : null;
+}
+
+// One row for every train that gets in today, from the timetable, even if nobody has tapped yet; plus
+// any train a visitor named that is not in our timetable. A train is not people: `people` only counts taps.
+//   arrivals: the timetable's arrival times today, in minutes. reach: reachMinutes(...) or null.
+export function trainsToday(visits, { date, minutes }, { arrivals = [], reach = null } = {}) {
+  const today = visits.filter(v => v.date === date);
+  const trains = [...new Set([...arrivals, ...today.map(v => v.trainIn)].map(cafeMinute))].sort((a, b) => a - b);
+  const next = trains.find(train => train >= minutes);
+  return trains.map(train => {
+    const on = today.filter(v => cafeMinute(v.trainIn) === train);
+    return {
+      train, // cafe minutes: 1470 is 00:30
+      reachFrom: reach === null ? null : train + reach,
+      people: total(on), groups: on.length, came: total(on.filter(v => v.came)), demo: on.some(v => v.demo),
+      around: middle(on),
+      timetable: arrivals.some(a => cafeMinute(a) === train),
+      state: train === next ? 'next' : train < minutes ? 'in' : 'later',
+    };
+  });
+}
+
+// ---------- audience mode (join.html): "I'm coming" on the next train, in two taps ----------
+
+// The next train in today that leaves time for this place, the first train home after it that
+// works, and when the visit would begin. null if no train today fits.
+export function nextTrain(place, data, { date, minutes }, people) {
+  const station = place.nearestStation;
+  const { arrive, home } = timetable(data.trains, station, date);
+  for (const a of arrive.filter(a => a >= minutes)) {
+    for (const depart of home.filter(h => h > a)) {
+      const trip = { station, date, arrive: a, depart, people, backBefore: RULES.backBefore };
+      const plan = timePlan(trip, [place.id], data.plan);
+      if (plan.ok) return { trip, begin: plan.stops[0].begin };
+    }
+  }
+  return null;
+}
+
 // ---------- the proof ----------
 
-// Counts only, for a spreadsheet: how many taps, how many people that is, and how many really came.
+// Counts only, for a spreadsheet and evidence/visits-days.csv: how many taps still on (expected), how
+// many people that is, how many people came, how many taps came (arrived), how many of those came within
+// ON_TIME minutes of the board's time and of the first time sent, and how many taps were cancelled.
+// A blank cell: a day closed before we kept that number. visits.py writes the same file (serve.py --counts).
+const COLUMNS = ['date', 'place', 'expected', 'people', 'came', 'arrived', 'onTime', 'onTimeFirst', 'cancelled'];
+export const COUNTS_HEADER = 'date,place,expected,people,came,arrived,on_time,on_time_first,cancelled';
 export const countsFile = rows =>
-  ['date,place,expected,people,came', ...rows.map(r => [r.date, r.place, r.expected, r.people, r.came].join())].join('\n') + '\n';
+  [COUNTS_HEADER, ...rows.map(r => COLUMNS.map(c => r[c] ?? '').join())].join('\n') + '\n';

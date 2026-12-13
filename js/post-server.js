@@ -4,14 +4,14 @@ const LOOK_AGAIN = 1500;  // the board asks for news this often, in milliseconds
 const PATIENCE = 6000;
 
 const problem = why => Object.assign(new Error(why), { why });
-const WHY = { 403: 'key', 409: 'came', 425: 'early' };
+const WHY = { 403: 'key', 409: 'came', 425: 'early', 429: 'busy' };
 
-async function ask(method, path, { body, key } = {}) {
+async function ask(method, path, { body, key, door } = {}) {
   let response;
   try {
     response = await fetch(`api/${path}`, {
       method, cache: 'no-store', signal: AbortSignal.timeout(PATIENCE),
-      headers: { ...(body && { 'Content-Type': 'application/json' }), ...(key && { 'X-Board-Key': key }) },
+      headers: { ...(body && { 'Content-Type': 'application/json' }), ...(key && { 'X-Board-Key': key }), ...(door && { 'X-Join-Door': door }) },
       body: body && JSON.stringify(body),
     });
   } catch { throw problem('offline'); }
@@ -49,8 +49,9 @@ export function serverPost() {
       const answer = await ask('GET', 'boards').catch(() => null);
       return Array.isArray(answer?.boards) ? answer.boards : [];
     },
-    async send({ id, ...visit }) {
-      try { await ask('PUT', `visits/${id}`, { body: visit }); mine.set(id, false); }
+    // `door` is the code from an owner's audience QR code: only for demo taps from join.html
+    async send({ id, ...visit }, door) {
+      try { await ask('PUT', `visits/${id}`, { body: visit, door }); mine.set(id, false); }
       catch (error) {
         // a 409 means the cafe already marked them here; tell the phone even if it missed the poll
         if (error.why === 'came') { mine.set(id, true); follow?.({ id, came: true }); }
@@ -84,6 +85,8 @@ export function serverPost() {
       };
       this.mark = async (n, came) => { changes++; await ask('POST', `${path}/came`, { key, body: { key: n, came } }); changes++; await look(); };
       this.counts = async () => (await ask('GET', `${path}/counts`, { key })).counts;
+      // audience mode: show (true) or hide (false) the QR code's short code → { door, until } or null
+      this.audience = async open => (await ask('POST', `${path}/audience`, { key, body: { open } })).audience;
       const wake = () => { if (!document.hidden) look(); };
       document.addEventListener('visibilitychange', wake);
       look();

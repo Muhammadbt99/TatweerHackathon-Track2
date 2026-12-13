@@ -11,6 +11,8 @@
     { "expected": 239 }, { "expected": 1680 }, { "expected": 955.5 }, { "expected": "955" },
     { "trainIn": -1 }, { "trainIn": 1440 }, { "trainHome": 1440 }, { "trainHome": null },
     { "demo": "no" }, { "demo": null }, { "demo": 0 },
-    { "name": "Aisha" }, { "phone": "+971501234567" }
-  ]
+    { "name": "Aisha" }, { "phone": "+971501234567" }, { "source": "stage" }
+  ],
+  "aboutOnTime": "[expected, cameAt, on time?]: within 20 minutes either side of the time on the board. null means no time was kept.",
+  "onTime": [[955, 955, true], [955, 975, true], [955, 976, false], [955, 935, true], [955, 934, false], [1470, 1490, true], [955, null, false], [955, 965.5, false]]
 }
