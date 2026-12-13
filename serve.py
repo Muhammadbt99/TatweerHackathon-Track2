@@ -13,6 +13,9 @@ the files the app needs: the list in sw.js, which a test keeps complete.
 Addresses that start with /api/ are the Visitor Board. The rules behind them are in visits.py.
 """
 import argparse
+import base64
+import hashlib
+import html
 import ipaddress
 import json
 import re
@@ -29,15 +32,22 @@ HERE = Path(__file__).resolve().parent
 BIGGEST = 1000  # bytes. A visit is about 170.
 
 # What the pages may load: only our own files. Inline styles are allowed because the screens set small style
-# values (a stop's place in the slide-in, for example); there is no inline script anywhere.
-SAFETY = {
-    "Content-Security-Policy": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; "
-                               "font-src 'self'; connect-src 'self'; frame-src 'self'; frame-ancestors 'self'; object-src 'none'; "
-                               "base-uri 'none'; form-action 'self'",
-    "X-Frame-Options": "SAMEORIGIN",  # stage.html shows the phone and the board in frames from this same server
-    "Referrer-Policy": "no-referrer",
-    "X-Content-Type-Options": "nosniff",
-}
+# values (a stop's place in the slide-in, for example). The only inline script is the odd one-line handler in
+# our own pages (index.html reloads once if app.js fails to load); each is allowed by its exact hash, worked
+# out when the server starts, so changing one can never quietly let other code run.
+def safety_headers(folder, files):
+    handlers = {html.unescape(m) for name in sorted(files) if name.endswith(".html")
+                for m in re.findall(r'\son[a-z]+="([^"]*)"', (folder / name).read_text("utf-8"))}
+    hashes = "".join(f" 'sha256-{base64.b64encode(hashlib.sha256(h.encode()).digest()).decode()}'" for h in sorted(handlers))
+    script = f"'self' 'unsafe-hashes'{hashes}" if hashes else "'self'"
+    return {
+        "Content-Security-Policy": f"default-src 'self'; script-src {script}; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; "
+                                   "font-src 'self'; connect-src 'self'; frame-src 'self'; frame-ancestors 'self'; object-src 'none'; "
+                                   "base-uri 'none'; form-action 'self'",
+        "X-Frame-Options": "SAMEORIGIN",  # stage.html shows the phone and the board in frames from this same server
+        "Referrer-Policy": "no-referrer",
+        "X-Content-Type-Options": "nosniff",
+    }
 
 
 def host_allowed(host, port, names=()):
@@ -112,8 +122,8 @@ class Handler(SimpleHTTPRequestHandler):
     version_string = staticmethod(lambda: "Qadimoon")  # never tell the world which Python we run
     timeout = 20  # nobody can hold a line open and say nothing
 
-    def __init__(self, *args, files, book, patience, **kwargs):
-        self.files, self.book, self.patience = files, book, patience
+    def __init__(self, *args, files, book, patience, safety, **kwargs):
+        self.files, self.book, self.patience, self.safety = files, book, patience, safety
         super().__init__(*args, **kwargs)
 
     # ---------- files ----------
@@ -128,7 +138,7 @@ class Handler(SimpleHTTPRequestHandler):
         return super().send_head()
 
     def end_headers(self):
-        for name, value in SAFETY.items():
+        for name, value in self.safety.items():
             self.send_header(name, value)
         super().end_headers()
 
@@ -210,7 +220,8 @@ class Handler(SimpleHTTPRequestHandler):
 
 def make_server(port, folder=HERE, book=None, host="127.0.0.1", allow_hosts=()):
     book = book or Book(folder / "private" / "visits.db", folder / "data" / "places.json")
-    handler = partial(Handler, directory=folder, files=public_files(folder), book=book, patience=Patience())
+    files = public_files(folder)
+    handler = partial(Handler, directory=folder, files=files, book=book, patience=Patience(), safety=safety_headers(folder, files))
     server = Server((host, port), handler)
     server.allowed_hosts = tuple(name.lower() for name in allow_hosts)
     return server

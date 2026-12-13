@@ -535,6 +535,12 @@ class SafeFromOtherWebsites(Running):
             self.assertEqual(answer.getheader("X-Content-Type-Options"), "nosniff", path)
             self.assertEqual(answer.getheader("Server"), "Qadimoon", path)
 
+    def test_the_only_inline_scripts_allowed_are_our_own_handlers_by_hash(self):
+        policy = serve.safety_headers(ROOT, serve.public_files(ROOT))["Content-Security-Policy"]
+        script = next(part for part in policy.split("; ") if part.startswith("script-src"))
+        self.assertNotIn("'unsafe-inline'", script)
+        self.assertIn("'sha256-O6nrBEnID8GK7kpMG0gXA0fvoDn0ExfhM12Cp++RWyQ='", script)  # index.html: reload once if app.js fails
+
 
 class AVisitAndItsTrain(Running):
     def test_the_cafe_cannot_mark_a_visit_whose_train_is_from_the_evening_before(self):
