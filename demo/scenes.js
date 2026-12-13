@@ -50,7 +50,7 @@ export const SCENES = [
     // a language switch closes the phone's sheet, so open it again first if it is closed
     steps: [{ press: 'imComing', only: '#sheet:not([open])' }, { wait: 500 }, { press: 'sendDemo' }, { wait: 1200 }],
     read: {
-      expectedToday: { frame: 'board', selector: '#today .today-big strong', kind: 'count', settle: true },
+      expectedToday: { frame: 'board', selector: '#owner-sum .totals .stat:first-child dd strong', kind: 'number', settle: true },
     },
   },
   {

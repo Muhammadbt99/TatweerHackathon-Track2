@@ -53,7 +53,7 @@ test.describe("demo", () => {
 		expect(captions.size, "every scene has its own caption").toBe(4);
 		// the numbers in the captions come off the real screens
 		await expect(page.locator("#main")).toContainText(/\d+/);
-		await expect(page.frameLocator("#board").locator("#today .today-big strong")).not.toHaveText("0");
+		await expect(page.frameLocator("#board").locator("#owner-sum .totals .stat:first-child dd strong")).toHaveText(/[1-9]/);
 		await expect(phone(page).locator("#sheet .card.stamped")).toBeVisible(); // the demo visit is on the board
 
 		expect(api, "the demo never talks to the Visitor Board server").toEqual([]);
@@ -91,7 +91,7 @@ test.describe("demo", () => {
 		await expect(phone(page).locator("#sheet .coming-sheet")).toBeVisible();
 		await page.keyboard.press("ArrowRight");
 		await reach(page, "board");
-		await expect(page.frameLocator("#board").locator("#today .today-big strong")).toHaveText(/^[1-9]\d*$/);
+		await expect(page.frameLocator("#board").locator("#owner-sum .totals .stat:first-child dd strong")).toHaveText(/[1-9]/);
 		await expect(page.frameLocator("#board").locator("#lines .line:not(.blank)")).toHaveCount(1);
 	});
 
@@ -135,8 +135,10 @@ test.describe("demo", () => {
 		await reach(page, "close", 90_000);
 		await expect(page.locator("#honest")).toBeVisible();
 		await reach(page, "home", 30_000);
+		await page.keyboard.press("Space"); // pause on the first scene, so a busy machine cannot race past it
 		await expect(phone(page).locator("#main .home .door").first()).toBeVisible();
 		await expect(page.frameLocator("#board").locator("#lines .line:not(.blank)")).toHaveCount(0);
+		await page.keyboard.press("Space");
 		await reach(page, "board", 60_000);
 		await expect(page.frameLocator("#board").locator("#lines .line:not(.blank)")).toHaveCount(1);
 		expect(problems).toEqual([]);
