@@ -1,5 +1,7 @@
 """Run the app on this computer:  python serve.py   then open http://localhost:8000
 Make a cafe's board:             python serve.py --new-board <place-id>
+The totals, for evidence/:       python serve.py --counts > evidence/visits-days.csv
+Let phones on this Wi-Fi in:     python serve.py --host 0.0.0.0   (for audience mode in a live demo)
 
 Python's built-in server only lets 5 requests wait in line, and Windows refuses the rest.
 The app asks for about 30 files at once, so we make the line longer.
@@ -19,7 +21,7 @@ from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import unquote, urlsplit
 
-from visits import Book, Patience, Problem
+from visits import Book, Patience, Problem, counts_csv
 
 HERE = Path(__file__).resolve().parent
 BIGGEST = 1000  # bytes. A visit is about 170.
@@ -32,7 +34,8 @@ def public_files(folder):
 
 # ---------- the Visitor Board: what each address does ----------
 
-def api(book, method, path, key, read):
+def api(book, method, path, headers, read):
+    key = headers.get("X-Board-Key", "")
     if (method, path) == ("GET", "boards"):
         return {"boards": book.receiving()}
 
@@ -40,13 +43,13 @@ def api(book, method, path, key, read):
         if method == "GET":
             return book.status(found[1])
         if method == "PUT":
-            book.send({**read(), "id": found[1]})
+            book.send({**read(), "id": found[1]}, door=headers.get("X-Join-Door"))  # the door: only for audience taps
             return {}
         if method == "DELETE":
             book.cancel(found[1])
             return {}
 
-    if found := re.fullmatch(r"boards/([a-z0-9-]{1,60})(/came|/counts)?", path):
+    if found := re.fullmatch(r"boards/([a-z0-9-]{1,60})(/came|/counts|/audience)?", path):
         place, what = found.groups()
         if (method, what) == ("GET", None):
             return {"visits": book.look(place, key), "now": int(book.clock() * 1000)}
@@ -56,6 +59,8 @@ def api(book, method, path, key, read):
             body = read()
             book.mark(place, key, body.get("key"), body.get("came"))
             return {}
+        if (method, what) == ("POST", "/audience"):
+            return {"audience": book.audience(place, key, read().get("open"))}
 
     raise Problem(404)
 
@@ -108,7 +113,7 @@ class Handler(SimpleHTTPRequestHandler):
                 raise Problem(404)
             if method != "GET":
                 self.check_writing()
-            status, answer = 200, {"ok": True, **api(self.book, method, path.removeprefix("/api/"), self.headers.get("X-Board-Key", ""), self.read_json)}
+            status, answer = 200, {"ok": True, **api(self.book, method, path.removeprefix("/api/"), self.headers, self.read_json)}
         except Problem as problem:
             status, answer = problem.status, {"ok": False}
         except sqlite3.Error as error:
@@ -156,10 +161,10 @@ class Handler(SimpleHTTPRequestHandler):
             print(text % args)  # like the usual message, but without the visitor's address
 
 
-def make_server(port, folder=HERE, book=None):
+def make_server(port, folder=HERE, book=None, host="127.0.0.1"):
     book = book or Book(folder / "private" / "visits.db", folder / "data" / "places.json")
     handler = partial(Handler, directory=folder, files=public_files(folder), book=book, patience=Patience())
-    return Server(("127.0.0.1", port), handler)
+    return Server((host, port), handler)
 
 
 def new_board(place, port, book):
@@ -179,11 +184,20 @@ def main():
     options = argparse.ArgumentParser(description="Run Liwa by Train on this computer.")
     options.add_argument("port", nargs="?", type=int, default=8000)
     options.add_argument("--new-board", metavar="PLACE", help="print a new secret link for this place's Visitor Board")
+    options.add_argument("--counts", action="store_true", help="print every place's daily totals as CSV, for evidence/visits-days.csv")
+    options.add_argument("--host", default="127.0.0.1", help="who can reach it: 0.0.0.0 lets phones on the same Wi-Fi in")
     chosen = options.parse_args()
+    book = Book(HERE / "private" / "visits.db", HERE / "data" / "places.json")
     if chosen.new_board:
-        new_board(chosen.new_board, chosen.port, Book(HERE / "private" / "visits.db", HERE / "data" / "places.json"))
+        new_board(chosen.new_board, chosen.port, book)
         return
-    server = make_server(chosen.port)
+    if chosen.counts:
+        sys.stdout.write(counts_csv(book.all_counts()))  # scripts/csv.js reads Windows line endings too
+        return
+    server = make_server(chosen.port, book=book, host=chosen.host)
+    if chosen.host != "127.0.0.1":
+        print(f"Phones on this network can reach it, at this computer's address on port {chosen.port}. "
+              "Anyone there can send visits too, so only do this for a demo.", flush=True)
     print(f"Open http://localhost:{chosen.port}   (Ctrl+C to stop)", flush=True)
     server.serve_forever()
 

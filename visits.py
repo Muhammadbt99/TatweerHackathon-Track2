@@ -2,6 +2,10 @@
 
 We keep no names, no phone numbers and no addresses. When a cafe's day is over (4 in the morning)
 its visits are deleted, and only the day's totals stay.
+
+Those totals are our proof for claim 1: how many "I'm coming" taps became "They came", and how many
+of those came within ON_TIME minutes of the time on the board. Demo taps from an audience (audience
+mode, join.html) are shown on the board but never reach the totals.
 """
 import hashlib
 import hmac
@@ -20,7 +24,11 @@ MOST_PEOPLE = 12
 FURTHEST = 31           # days ahead
 MOST_A_DAY = 200        # visits for one place on one day
 WRITES_A_MINUTE = 40    # from one computer
+ON_TIME = 20            # minutes either side of the expected time that count as "on time". js/visits.js checks the same.
+MOST_ON_STAGE = 60      # demo visits from an audience, for one place on one day. They never use up MOST_A_DAY.
+STAGE_MINUTES = 30      # how long an audience QR code keeps working after the owner shows it
 
+# The first shape of the file. Newer columns are added by ADDED, so an old file and a new one end up the same.
 TABLES = """
 CREATE TABLE IF NOT EXISTS visits (
   key INTEGER PRIMARY KEY AUTOINCREMENT, id TEXT UNIQUE NOT NULL, place TEXT NOT NULL, date TEXT NOT NULL,
@@ -31,6 +39,26 @@ CREATE TABLE IF NOT EXISTS days (
   PRIMARY KEY (date, place));
 CREATE TABLE IF NOT EXISTS boards (place TEXT PRIMARY KEY, key TEXT NOT NULL);
 """
+
+# Added on 13 Dec 2026, for claim 1 and audience mode. A day closed before then gets NULL ("we don't know"), never 0.
+ADDED = {
+    "visits": ["cameAt INTEGER",          # cafe minutes when "They came" was pressed, on the same scale as expected
+               "firstExpected INTEGER",   # the first time the visitor sent, before any "running late"
+               "demo INTEGER NOT NULL DEFAULT 0"],  # an audience tap: shown, never counted
+    "days": ["arrived INTEGER",           # taps marked "They came"
+             "onTime INTEGER",            # ...of those, within ON_TIME minutes of the time on the board
+             "onTimeFirst INTEGER"],      # ...of those, within ON_TIME minutes of the first time sent
+    "boards": ["door TEXT", "doorUntil REAL"],  # the audience QR code's short code, and when it stops working
+}
+
+# One day's totals from the visits themselves. Taps and arrivals are counted in visits, `people` and `came` in people.
+TOTALS = """SELECT date, place, COUNT(*) AS expected, SUM(people) AS people, SUM(people * came) AS came, SUM(came) AS arrived,
+  SUM(came AND cameAt IS NOT NULL AND ABS(cameAt - expected) <= :near) AS onTime,
+  SUM(came AND cameAt IS NOT NULL AND firstExpected IS NOT NULL AND ABS(cameAt - firstExpected) <= :near) AS onTimeFirst
+  FROM visits WHERE NOT demo"""
+COLUMNS = ["date", "place", "expected", "people", "came", "arrived", "onTime", "onTimeFirst"]
+# The same columns in the spreadsheet, as js/visits.js writes them. evidence/visits-days.csv starts with this line.
+COUNTS_HEADER = "date,place,expected,people,came,arrived,on_time,on_time_first"
 
 
 class Problem(Exception):
@@ -63,6 +91,17 @@ def train_arrived(visit, now):
     return cafe_minutes(now) >= train
 
 
+def is_on_time(came_at, expected):
+    """Did they come within ON_TIME minutes of the time on the board? js/visits.js checks the same."""
+    return type(came_at) is int and abs(came_at - expected) <= ON_TIME
+
+
+def counts_csv(rows):
+    """Counts only, for a spreadsheet. A blank cell means a day closed before we kept that number."""
+    cell = lambda v: "" if v is None else str(v)
+    return "\n".join([COUNTS_HEADER, *(",".join(cell(row[c]) for c in COLUMNS) for row in rows)]) + "\n"
+
+
 def is_visit(v):
     """Is this really a visit, with nothing missing and nothing extra? js/visits.js checks the same."""
     def whole(n, low, high):
@@ -90,8 +129,13 @@ class Book:
         self.file, self.places_file, self.clock = file, places_file, clock
         self.tidied = None  # the last day we tidied up
         file.parent.mkdir(parents=True, exist_ok=True)
-        with closing(self.open()) as db:
+        with closing(self.open()) as db, db:
             db.executescript(TABLES)
+            for table, columns in ADDED.items():
+                have = {row["name"] for row in db.execute(f"PRAGMA table_info({table})")}
+                for column in columns:
+                    if column.split()[0] not in have:
+                        db.execute(f"ALTER TABLE {table} ADD COLUMN {column}")
 
     def open(self):
         db = sqlite3.connect(self.file, timeout=10)
@@ -104,20 +148,22 @@ class Book:
     def close_old_days(self, db):
         """Turn finished days into totals, and delete the visits themselves."""
         today = cafe_today(self.clock()).isoformat()
-        db.execute("""INSERT INTO days SELECT date, place, COUNT(*), SUM(people), SUM(people * came) FROM visits WHERE date < ? GROUP BY date, place
-                      ON CONFLICT (date, place) DO UPDATE SET expected = expected + excluded.expected,
-                        people = people + excluded.people, came = came + excluded.came""", (today,))
-        db.execute("DELETE FROM visits WHERE date < ?", (today,))
+        # A NULL (a day closed before we kept arrivals) stays NULL: half a count would be worse than none.
+        db.execute(f"""INSERT INTO days ({", ".join(COLUMNS)}) {TOTALS} AND date < :today GROUP BY date, place
+                       ON CONFLICT (date, place) DO UPDATE SET {", ".join(f"{c} = {c} + excluded.{c}" for c in COLUMNS[2:])}""",
+                   {"today": today, "near": ON_TIME})
+        db.execute("DELETE FROM visits WHERE date < ?", (today,))  # demo visits too
 
     # ---------- boards and their keys ----------
 
     def new_board(self, place):
-        """Makes the secret key for a place's board. An older key stops working."""
+        """Makes the secret key for a place's board. An older key, and any audience QR code, stop working."""
         if place not in self.places():
             raise Problem(404)
         key = secrets.token_urlsafe(24)
         with closing(self.open()) as db, db:
-            db.execute("INSERT INTO boards VALUES (?, ?) ON CONFLICT (place) DO UPDATE SET key = excluded.key", (place, scramble(key)))
+            db.execute("""INSERT INTO boards (place, key) VALUES (?, ?)
+                          ON CONFLICT (place) DO UPDATE SET key = excluded.key, door = NULL, doorUntil = NULL""", (place, scramble(key)))
         return key
 
     def check_key(self, db, place, key):
@@ -134,27 +180,62 @@ class Book:
         with closing(self.open()) as db:
             return self.boards(db)
 
+    def check_door(self, db, place, door):
+        """An audience tap needs the short code from the QR code the owner is showing, while it still works."""
+        row = db.execute("SELECT door, doorUntil FROM boards WHERE place = ?", (place,)).fetchone()
+        if not row or not row["door"] or row["doorUntil"] < self.clock() or not hmac.compare_digest(row["door"], str(door)):
+            raise Problem(403)
+
+    # ---------- audience mode, for a live demo ----------
+
+    def audience(self, place, key, open):
+        """The owner shows (or hides) a QR code that lets an audience send demo taps for STAGE_MINUTES.
+        Showing it again keeps the same code, so a QR code already on a screen keeps working."""
+        if type(open) is not bool:
+            raise Problem(400)
+        now = self.clock()
+        with closing(self.open()) as db, db:
+            db.execute("BEGIN IMMEDIATE")
+            self.check_key(db, place, key)
+            if not open:
+                db.execute("UPDATE boards SET door = NULL, doorUntil = NULL WHERE place = ?", (place,))
+                return None
+            row = db.execute("SELECT door, doorUntil FROM boards WHERE place = ?", (place,)).fetchone()
+            # A short code that only works for half an hour, for one place, and only for demo taps; so it is kept as it is.
+            door = row["door"] if row["door"] and row["doorUntil"] >= now else secrets.token_urlsafe(9)
+            until = now + STAGE_MINUTES * 60
+            db.execute("UPDATE boards SET door = ?, doorUntil = ? WHERE place = ?", (door, until, place))
+            return {"door": door, "until": int(until * 1000)}
+
     # ---------- for visitors ----------
 
-    def send(self, visit):
-        """Adds a visit, or replaces the one with the same secret number."""
-        if not is_visit(visit) or visit["demo"]:
+    def send(self, visit, door=None):
+        """Adds a visit, or replaces the one with the same secret number.
+        A demo visit (demo: true) is an audience tap: only for today, and only with the code from the owner's QR code."""
+        if not is_visit(visit):
             raise Problem(400)
         today = cafe_today(self.clock())
-        if not today <= date.fromisoformat(visit["date"]) <= today + timedelta(days=FURTHEST):
+        day = date.fromisoformat(visit["date"])
+        if not today <= day <= today + timedelta(days=FURTHEST) or (visit["demo"] and day != today):
             raise Problem(400)
         with closing(self.open()) as db, db:
             db.execute("BEGIN IMMEDIATE")
             self.close_old_days(db)
             if visit["place"] not in self.boards(db):
                 raise Problem(404)
+            if visit["demo"]:
+                self.check_door(db, visit["place"], door)
             old = db.execute("SELECT * FROM visits WHERE id = ?", (visit["id"],)).fetchone()
             if old and old["came"]:
                 raise Problem(409)  # too late to change it: they are here
-            if not old and db.execute("SELECT COUNT(*) FROM visits WHERE place = ? AND date = ?", (visit["place"], visit["date"])).fetchone()[0] >= MOST_A_DAY:
+            if old and bool(old["demo"]) != visit["demo"]:
+                raise Problem(400)  # a demo tap never turns into a real one, or back
+            most = MOST_ON_STAGE if visit["demo"] else MOST_A_DAY
+            if not old and db.execute("SELECT COUNT(*) FROM visits WHERE place = ? AND date = ? AND demo = ?",
+                                      (visit["place"], visit["date"], visit["demo"])).fetchone()[0] >= most:
                 raise Problem(429)
-            db.execute("""INSERT INTO visits (id, place, date, people, expected, trainIn, trainHome)
-                          VALUES (:id, :place, :date, :people, :expected, :trainIn, :trainHome)
+            db.execute("""INSERT INTO visits (id, place, date, people, expected, trainIn, trainHome, firstExpected, demo)
+                          VALUES (:id, :place, :date, :people, :expected, :trainIn, :trainHome, :expected, :demo)
                           ON CONFLICT (id) DO UPDATE SET place = :place, date = :date, people = :people,
                             expected = :expected, trainIn = :trainIn, trainHome = :trainHome""", visit)
 
@@ -184,9 +265,9 @@ class Book:
             if self.tidied != today:  # the first look of a new day
                 self.close_old_days(db)
                 self.tidied = today
-            rows = db.execute("""SELECT key, date, people, expected, trainIn, trainHome, came FROM visits
+            rows = db.execute("""SELECT key, date, people, expected, trainIn, trainHome, came, cameAt, demo FROM visits
                                  WHERE place = ? AND date >= ? ORDER BY date, expected, key""", (place, today))
-            return [{**row, "came": bool(row["came"])} for row in map(dict, rows)]
+            return [{**row, "came": bool(row["came"]), "demo": bool(row["demo"])} for row in map(dict, rows)]
 
     def mark(self, place, key, number, came):
         if type(number) is not int or type(came) is not bool or not 0 < number < 2 ** 53:
@@ -196,21 +277,35 @@ class Book:
             row = db.execute("SELECT date, expected, trainIn, came FROM visits WHERE key = ? AND place = ?", (number, place)).fetchone()
             if not row:
                 raise Problem(404)
+            if came == bool(row["came"]):
+                return  # pressed twice: the first press keeps its time
+            now = self.clock()
             # The cafe cannot welcome someone whose train has not arrived yet. Undoing a mistake is always allowed.
-            if came and not row["came"] and not train_arrived(dict(row), self.clock()):
+            if came and not train_arrived(dict(row), now):
                 raise Problem(425)
-            db.execute("UPDATE visits SET came = ? WHERE key = ? AND place = ?", (came, number, place))
+            # When they came, in cafe minutes from the start of the visit's own day, like `expected`.
+            came_at = cafe_minutes(now) + DAY * (cafe_today(now) - date.fromisoformat(row["date"])).days if came else None
+            db.execute("UPDATE visits SET came = ?, cameAt = ? WHERE key = ? AND place = ?", (came, came_at, number, place))
 
     def counts(self, place, key):
-        """One line for each day: how many taps, how many people that is, and how many of them came."""
+        """One line for each day: how many taps, how many people that is, how many came, and how many came on time."""
         with closing(self.open()) as db, db:
             db.execute("BEGIN IMMEDIATE")
             self.check_key(db, place, key)
-            self.close_old_days(db)
-            rows = db.execute("""SELECT date, place, expected, people, came FROM days WHERE place = :place UNION ALL
-                                 SELECT date, place, COUNT(*), SUM(people), SUM(people * came) FROM visits WHERE place = :place GROUP BY date
-                                 ORDER BY date""", {"place": place})
-            return [dict(row) for row in rows]
+            return self.totals(db, place)
+
+    def all_counts(self):
+        """Every place's lines, for whoever runs the server (python serve.py --counts)."""
+        with closing(self.open()) as db, db:
+            db.execute("BEGIN IMMEDIATE")
+            return self.totals(db)
+
+    def totals(self, db, place=None):
+        self.close_old_days(db)
+        which = "place = :place" if place else "1"
+        rows = db.execute(f"""SELECT {", ".join(COLUMNS)} FROM days WHERE {which} UNION ALL
+                              {TOTALS} AND {which} GROUP BY date, place ORDER BY date, place""", {"place": place, "near": ON_TIME})
+        return [dict(row) for row in rows]
 
 
 # If somebody ever got hold of the file, they would still not have the keys.

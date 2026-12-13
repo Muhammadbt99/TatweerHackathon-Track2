@@ -1,14 +1,16 @@
 """Tests for serve.py and visits.py. Run them with:  python -m unittest discover tests"""
 import http.client
+import io
 import json
 import sqlite3
 import sys
 import tempfile
 import threading
 import unittest
-from contextlib import closing
+from contextlib import closing, redirect_stdout
 from datetime import datetime, timezone
 from pathlib import Path
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
@@ -58,10 +60,14 @@ class Running(unittest.TestCase):
         status, answer = self.ask(method, f"/api/{path}", text, {"Content-Type": "application/json", **headers})
         return status, json.loads(answer)
 
-    def send(self, id=GOOD["id"], **changes):
+    def send(self, id=GOOD["id"], door=None, **changes):
         visit = {**GOOD, **changes}
         del visit["id"]
-        return self.api("PUT", f"visits/{id}", visit)[0]
+        return self.api("PUT", f"visits/{id}", visit, **({"X-Join-Door": door} if door else {}))[0]
+
+    def audience(self, open=True, place="palm-cafe", key=None):
+        status, answer = self.api("POST", f"boards/{place}/audience", {"open": open}, **{"X-Board-Key": key or self.keys[place]})
+        return answer["audience"] if status == 200 else status
 
     def board(self, place="palm-cafe", key=None):
         status, answer = self.api("GET", f"boards/{place}", **{"X-Board-Key": key or self.keys[place]})
@@ -150,8 +156,9 @@ class SendingAVisit(Running):
         for place in ["said-nothing", "no-board", "odd", "nowhere"]:
             self.assertEqual(self.send(place=place), 404, place)
 
-    def test_a_demo_visit_is_refused(self):
-        self.assertEqual(self.send(demo=True), 400)
+    def test_a_demo_visit_is_refused_without_the_audience_code(self):
+        self.assertEqual(self.send(demo=True), 403)
+        self.assertEqual(self.send(demo=True, door="made-up"), 403)
         self.assertEqual(self.board(), [])
 
     def test_strange_visits_are_refused(self):
@@ -263,7 +270,7 @@ class AfterTheDay(Running):
         self.time = AFTER
         self.mark(next(v["key"] for v in self.board() if v["people"] == 2), True)
         self.time = NOON
-        expected = [{"date": "2026-12-19", "place": "palm-cafe", "expected": 2, "people": 5, "came": 2}]
+        expected = [{"date": "2026-12-19", "place": "palm-cafe", "expected": 2, "people": 5, "came": 2, "arrived": 1, "onTime": 1, "onTimeFirst": 1}]  # came at 16:00 for 15:55
         self.assertEqual(self.counts(), expected)
         self.time += 16 * HOUR - 60  # 03:59 at night: still the same evening
         self.assertEqual(len(self.board()), 2)
@@ -280,7 +287,157 @@ class AfterTheDay(Running):
 
     def test_the_totals_have_no_secrets(self):
         self.send()
-        self.assertEqual(set(self.counts()[0]), {"date", "place", "expected", "people", "came"})
+        self.assertEqual(set(self.counts()[0]), {"date", "place", "expected", "people", "came", "arrived", "onTime", "onTimeFirst"})
+
+
+class ClaimOne(Running):
+    """Claim 1: at least 40% of taps become "They came", and at least 70% of those within 20 minutes of the board's time."""
+
+    def at(self, hhmm):  # a time on GOOD's day in the UAE
+        h, m = map(int, hhmm.split(":"))
+        return NOON + (h - 12) * HOUR + m * 60
+
+    def test_the_minute_they_came_is_kept_and_undo_forgets_it(self):
+        self.send()  # expected 15:55
+        number = self.board()[0]["key"]
+        self.assertIsNone(self.board()[0]["cameAt"])
+        self.time = self.at("16:05")
+        self.mark(number, True)
+        self.assertEqual(self.board()[0]["cameAt"], 965)
+        self.time = self.at("16:30")
+        self.mark(number, True)  # pressed again later: the first press keeps its time
+        self.assertEqual(self.board()[0]["cameAt"], 965)
+        self.mark(number, False)
+        self.assertIsNone(self.board()[0]["cameAt"])
+        self.mark(number, True)
+        self.assertEqual(self.board()[0]["cameAt"], 990)
+
+    def test_after_midnight_it_is_still_the_same_evening(self):
+        self.send(expected=1470, trainIn=1410, trainHome=55)  # 00:30, after the 23:30 train
+        self.time = self.at("00:40") + 24 * HOUR
+        self.mark(self.board()[0]["key"], True)
+        self.assertEqual(self.board()[0]["cameAt"], 1480)
+
+    def test_on_time_means_within_twenty_minutes_either_side(self):
+        for expected, came_at, on_time in SAMPLES["onTime"]:
+            self.assertIs(visits.is_on_time(came_at, expected), on_time, (expected, came_at))
+
+    def test_the_totals_count_taps_arrivals_and_on_time(self):
+        # four taps, for 1 + 2 + 3 + 4 people, all expected at 15:55
+        ids = [f"{i:032x}" for i in range(1, 5)]
+        for n, id in enumerate(ids, 1):
+            self.send(id, people=n)
+        self.send(ids[3], expected=1000)  # the last group says it is running late: now 16:40
+        number = {v["people"]: v["key"] for v in self.board()}
+        for people, hhmm in [(1, "16:10"), (2, "16:20"), (4, "16:45")]:  # 15 and 25 minutes after 15:55, 5 after 16:40
+            self.time = self.at(hhmm)
+            self.mark(number[people], True)
+        self.assertEqual(self.counts(), [{"date": "2026-12-19", "place": "palm-cafe", "expected": 4, "people": 10, "came": 7,
+                                          "arrived": 3, "onTime": 2, "onTimeFirst": 1}])
+        self.time += 24 * HOUR  # the next day: the visits are gone and the same totals stay
+        self.assertEqual(self.board(), [])
+        self.assertEqual(self.counts()[0]["onTimeFirst"], 1)
+
+    def test_the_spreadsheet_matches_the_evidence_header(self):
+        header = (ROOT / "evidence" / "visits-days.csv").read_text("utf-8")
+        self.assertEqual(visits.counts_csv([]), header)
+        self.assertEqual(visits.counts_csv([{"date": "2026-12-19", "place": "palm-cafe", "expected": 3, "people": 9, "came": 4,
+                                             "arrived": 2, "onTime": 1, "onTimeFirst": None}]), header + "2026-12-19,palm-cafe,3,9,4,2,1,\n")
+
+    def test_whoever_runs_the_server_can_print_every_place(self):
+        self.send()
+        self.send(ID2, place="other-cafe")
+        printed = io.StringIO()
+        with mock.patch.object(serve, "Book", lambda *args: self.book), mock.patch.object(sys, "argv", ["serve.py", "--counts"]), redirect_stdout(printed):
+            serve.main()
+        self.assertEqual(printed.getvalue().splitlines(), [visits.COUNTS_HEADER, "2026-12-19,other-cafe,1,4,0,0,0,0", "2026-12-19,palm-cafe,1,4,0,0,0,0"])
+
+
+class AnOldVisitsFile(unittest.TestCase):
+    def test_a_file_from_before_claim_one_is_brought_up_to_date(self):
+        spare = tempfile.TemporaryDirectory(ignore_cleanup_errors=True)
+        self.addCleanup(spare.cleanup)
+        folder = Path(spare.name)
+        places = folder / "places.json"
+        places.write_text(json.dumps({"places": [{"id": "palm-cafe", "ownerAgreed": True}]}), "utf-8")
+        file = folder / "visits.db"
+        with closing(sqlite3.connect(file)) as db, db:
+            db.executescript(visits.TABLES)
+            db.execute("INSERT INTO days VALUES ('2026-12-01', 'palm-cafe', 5, 12, 6)")
+            db.execute("INSERT INTO visits (id, place, date, people, expected, trainIn, trainHome, came) VALUES (?, 'palm-cafe', '2026-12-18', 2, 955, 930, 1160, 1)", (ID2,))
+            db.execute("INSERT INTO boards VALUES ('palm-cafe', ?)", (visits.scramble("old-key"),))
+        book = visits.Book(file, places, clock=lambda: NOON)
+        visits.Book(file, places, clock=lambda: NOON)  # opening it twice changes nothing
+        self.assertEqual(book.counts("palm-cafe", "old-key"), [
+            # a day closed before: we never knew its arrivals, so they stay blank, not 0
+            {"date": "2026-12-01", "place": "palm-cafe", "expected": 5, "people": 12, "came": 6, "arrived": None, "onTime": None, "onTimeFirst": None},
+            # a visit marked "came" before we kept the minute: it came, but we cannot say it was on time
+            {"date": "2026-12-18", "place": "palm-cafe", "expected": 1, "people": 2, "came": 2, "arrived": 1, "onTime": 0, "onTimeFirst": 0},
+        ])
+
+
+class AudienceMode(Running):
+    """A live demo: the owner shows a QR code, and the audience taps "I'm coming". Shown, never counted."""
+
+    def test_only_the_owner_can_show_the_code(self):
+        self.assertEqual(self.audience(key="wrong"), 403)
+        self.assertEqual(self.api("POST", "boards/palm-cafe/audience", {"open": "yes"}, **{"X-Board-Key": self.keys["palm-cafe"]})[0], 400)
+        door = self.audience()
+        self.assertRegex(door["door"], r"^[A-Za-z0-9_-]{12}$")
+        self.assertEqual(door["until"], int((NOON + visits.STAGE_MINUTES * 60) * 1000))
+
+    def test_an_audience_tap_shows_on_the_board_and_never_in_the_totals(self):
+        door = self.audience()["door"]
+        self.assertEqual(self.send(demo=True, door=door), 200)
+        line, = self.board()
+        self.assertIs(line["demo"], True)
+        self.time = AFTER
+        self.assertEqual(self.mark(line["key"], True), 200)  # the presenter can press "They came" on stage
+        self.assertEqual(self.counts(), [])
+        self.time += 24 * HOUR
+        self.assertEqual(self.board(), [])
+        self.assertEqual(self.counts(), [])
+        with closing(sqlite3.connect(self.book.file)) as db:
+            self.assertEqual(db.execute("SELECT COUNT(*) FROM visits").fetchone(), (0,))
+
+    def test_the_code_works_for_one_place_for_half_an_hour(self):
+        door = self.audience()["door"]
+        self.assertEqual(self.send(place="other-cafe", demo=True, door=door), 403)
+        self.assertEqual(self.audience()["door"], door)  # shown again: the same code, so a QR code on screen keeps working
+        self.time += visits.STAGE_MINUTES * 60 + 1
+        self.assertEqual(self.send(demo=True, door=door), 403)
+        self.assertNotEqual(self.audience()["door"], door)  # an old code never comes back
+
+    def test_hiding_the_code_or_a_new_board_link_closes_it(self):
+        door = self.audience()["door"]
+        self.assertIsNone(self.audience(open=False))
+        self.assertEqual(self.send(demo=True, door=door), 403)
+        door = self.audience()["door"]
+        self.keys["palm-cafe"] = self.book.new_board("palm-cafe")
+        self.assertEqual(self.send(demo=True, door=door), 403)
+
+    def test_audience_taps_are_for_today_only_and_stay_what_they_are(self):
+        door = self.audience()["door"]
+        self.assertEqual(self.send(demo=True, door=door, date="2026-12-20"), 400)
+        self.assertEqual(self.send(demo=True, door=door), 200)
+        self.assertEqual(self.send(demo=False), 400)  # the same secret number cannot turn into a real visit
+        self.assertEqual(self.send(ID2), 200)
+        self.assertEqual(self.send(ID2, demo=True, door=door), 400)
+
+    def test_an_audience_cannot_crowd_out_real_visitors(self):
+        usual = visits.MOST_A_DAY, visits.MOST_ON_STAGE
+        visits.MOST_A_DAY, visits.MOST_ON_STAGE = 2, 3
+        try:
+            door = self.audience()["door"]
+            self.assertEqual([self.send(f"{i:032x}", demo=True, door=door) for i in range(4)], [200, 200, 200, 429])
+            self.assertEqual([self.send(f"{i:032x}") for i in range(10, 13)], [200, 200, 429])
+        finally:
+            visits.MOST_A_DAY, visits.MOST_ON_STAGE = usual
+
+    def test_one_crowd_on_one_wifi_still_has_the_usual_limit(self):
+        self.server.RequestHandlerClass.keywords["patience"].most = 3
+        door = self.audience()["door"]  # showing the code is a write too
+        self.assertEqual([self.send(f"{i:032x}", demo=True, door=door) for i in range(3)], [200, 200, 429])
 
 
 if __name__ == "__main__":
