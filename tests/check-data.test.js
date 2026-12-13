@@ -2,7 +2,7 @@
 // someone add a station or a place as data alone (docs/scalability.md).
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { checkData, loadRepo, readSources } from "../scripts/check-data.js";
+import { checkData, loadRepo, planEveryStation, readSources } from "../scripts/check-data.js";
 
 const SOURCES = [
 	"| Id | Source | Date | What |",
@@ -69,5 +69,11 @@ describe("checking a data pack", () => {
 	it("lets a coming station wait for its trains and places, but not an open one without a position", () => {
 		const problems = checkData(pack((p) => { p.stations.stations[0] = { id: "st", status: "open" }; return p; }));
 		assert.match(problems.join(), /an open station needs lat and lon/);
+	});
+
+	it("plans a real day from every station people can pick, not just Liwa", () => {
+		const plans = planEveryStation(loadRepo());
+		assert.deepEqual(plans.map((p) => p.station).sort(), ["liwa", "madinat-zayed"]);
+		for (const p of plans) assert.ok(p.order.length > 0, `${p.station} gets at least one place`);
 	});
 });

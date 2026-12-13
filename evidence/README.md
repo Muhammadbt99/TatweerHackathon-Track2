@@ -9,8 +9,8 @@
 | [test-plan.md](test-plan.md) | Our claim and how we test it. Written on 10 Dec, before testing anybody. Changed once on 13 Dec (15 to 20 minutes), still before testing. | Ready |
 | [observer-sheet.md](observer-sheet.md) | One sheet per tester, filled in on paper | Ready |
 | [results.csv](results.csv) | One row per tester (codes P01, P02..., no names) | **Header only: not yet tested** |
-| [contact-log.csv](contact-log.csv) | Every business we message, including "no reply" | **Header only: nobody contacted yet** |
-| [drive-check.csv](drive-check.csv) | Our drive times checked by hand on Google Maps | **Header only: not yet checked** |
+| [contact-log.csv](contact-log.csv) | Every business we message, including "no reply" | **Header only: nothing logged yet** |
+| [drive-check.csv](drive-check.csv) | Our drive times checked by hand on Google Maps | **Header only: nothing logged yet** |
 | [business-message.md](business-message.md) | The message we send to businesses (Arabic is a draft) | Ready |
 
 ## Scoring the test

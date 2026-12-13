@@ -12,7 +12,7 @@
 // We work the pass out again from these three, and say so if the marker's "pass" column disagrees.
 
 import { readFileSync, writeFileSync, existsSync } from "node:fs";
-import { fileURLToPath } from "node:url";
+import { isMain } from "./main.js";
 import { readTable } from "./csv.js";
 
 export const BACK_BY = "19:00";
@@ -21,7 +21,7 @@ export const PLANNED_PEOPLE = 10; // five in each group, from the test plan
 export const LEAST_PEOPLE = 2; // the fewest the plan allows for Milestone 3
 
 const minutes = (text) => {
-	const found = /^(\d{1,2}):(\d{2})$/.exec(text ?? "");
+	const found = /^(\d{1,2}):(\d{2})(?::\d{2})?$/.exec(text ?? ""); // Excel may add seconds
 	if (!found || Number(found[1]) > 23 || Number(found[2]) > 59) return null;
 	return Number(found[1]) * 60 + Number(found[2]);
 };
@@ -170,4 +170,4 @@ function main(args) {
 	return summary.problems.length ? 1 : 0;
 }
 
-if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) process.exitCode = main(process.argv.slice(2));
+if (isMain(import.meta.url)) process.exitCode = main(process.argv.slice(2));

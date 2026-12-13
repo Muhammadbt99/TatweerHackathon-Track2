@@ -14,7 +14,7 @@
 
 1. **Open the [live app](https://muhammadbt99.github.io/TatweerHackathon-Track2/).** Tap a train in (say 15:30) and a train home (19:20), then **Plan my day**. You get places, a taxi estimate and a big **leave by** time.
 2. **Open the [demo mode](https://muhammadbt99.github.io/TatweerHackathon-Track2/?demo=1)**: press **Plan my day**, **Start my day**, then ▶ **Play the day**. A whole day passes in about 20 seconds, with "Leave now" at the right moment. Nothing is saved.
-3. **Try running late.** On the **Now** screen, press **Running late +15**. The stops move later, and the time to leave for the train does not, because the train will not wait.
+3. **Try running late.** On the **Now** screen, drag the time slider back to the start, then press **Running late +15**. The stops move later, and the time to leave for the train does not, because the train will not wait.
 
 Bonus: the [Visitor Board demo](https://muhammadbt99.github.io/TatweerHackathon-Track2/stage.html?demo=1) shows a visitor's phone and a cafe's screen side by side.
 
@@ -94,7 +94,7 @@ Other team members are building these. **The list is updated after each one is m
 
 ## 5. Feasibility and deployment
 
-- **The planner costs nothing to run.** It is about 437 KB of plain files on GitHub Pages: no server, no paid keys, no accounts. GitHub Free includes Pages for public repos.
+- **The planner costs nothing to run.** It is about half a megabyte of plain files on GitHub Pages (measured 13 Dec): no server, no paid keys, no accounts. GitHub Free includes Pages for public repos.
 - **One data keeper keeps it right** by editing JSON files. No code changes. Tests run before every publish.
 - **The Visitor Board needs one small server** (`serve.py`, Python only, one SQLite file). It is built and tested, but **not online yet**, and we have **not checked any host's price**.
 - **The biggest risks are outside the app:** too few taxis, no confirmed shuttle, the timetable ends on 3 January, and no owner has agreed yet.

@@ -9,7 +9,7 @@
 //   - both have the <!-- FEATURES --> ... <!-- /FEATURES --> block, with the same number of lines in it
 
 import { existsSync, readdirSync, readFileSync } from "node:fs";
-import { fileURLToPath } from "node:url";
+import { isMain } from "./main.js";
 
 export const FEATURES = /<!-- FEATURES -->([\s\S]*?)<!-- \/FEATURES -->/;
 
@@ -75,4 +75,4 @@ function main() {
 	return 0;
 }
 
-if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) process.exitCode = main();
+if (isMain(import.meta.url)) process.exitCode = main();

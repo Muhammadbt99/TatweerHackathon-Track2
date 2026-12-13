@@ -4,7 +4,7 @@ Written 13 Dec 2026. Facts about Liwa come from [sources.md](sources.md). Facts 
 
 ## The short version
 
-- **The trip planner costs nothing to run today.** It is about 437 KB of plain files on GitHub Pages, with no server, no database, no paid keys and no accounts.
+- **The trip planner costs nothing to run today.** It is about half a megabyte of plain files on GitHub Pages (measured 13 Dec), with no server, no database, no paid keys and no accounts.
 - **Keeping it right takes one person editing data files.** No code changes are needed when trains, places or rides change.
 - **The Visitor Board needs one small server.** We have built and tested it, but it is **not online yet**, and we have **not checked any host's price**.
 - **The biggest risks are outside the app:** taxis, no confirmed shuttle, a timetable that ends on 3 January, and no business owner has agreed yet.
@@ -15,7 +15,7 @@ Written 13 Dec 2026. Facts about Liwa come from [sources.md](sources.md). Facts 
 | --- | --- | --- |
 | Where does it run? | GitHub Pages: https://muhammadbt99.github.io/TatweerHackathon-Track2/ | `.github/workflows/pages.yml` |
 | What does hosting cost? | Nothing while the repo is public. GitHub's plans page lists "GitHub Pages in public repositories" under GitHub Free. | [GitHub's plans](https://docs.github.com/en/get-started/learning-about-github/githubs-plans), read 13 Dec 2026 |
-| Will it fit? | The published app is 52 files, about 437 KB. GitHub's limits are 1 GB per site and a soft 100 GB of traffic a month. | [GitHub Pages limits](https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits), read 13 Dec 2026 |
+| Will it fit? | On 13 Dec the published app was 52 files, about 437 KB. GitHub's limits are 1 GB per site and a soft 100 GB of traffic a month. | [GitHub Pages limits](https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits), read 13 Dec 2026 |
 | Does it need signal in the desert? | Only for the first visit. After that a service worker keeps every file on the phone. | `sw.js`, `tests/offline.test.js` |
 | Does it call anyone else's servers? | No. A test fails if any app file contains a web address (apart from WhatsApp links the user taps). | `tests/offline.test.js` |
 | Accounts, tracking, location? | None. The trip is kept in the phone's own storage. | `js/store.js` |

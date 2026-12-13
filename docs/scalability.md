@@ -26,9 +26,9 @@ A station appears in the station list as soon as it is `coming`, or once it has 
 
 ## Proof that it is not Liwa-only
 
-- **Madinat Zayed already works.** On 13 Dec we ran the real planner on the real data for Madinat Zayed, 09:20 to 19:20 on 17 Dec. It suggested Liwa Dates (Madinat Zayed), then Latte Cafe. Its limit is data, not code: we only found its stop times for one train each way, so people type the times from their ticket.
+- **Madinat Zayed already works.** `node scripts/check-data.js` plans a 10:00 to 18:00 day from every station you can pick in the app, and a test (`tests/check-data.test.js`) fails if any station gets no place. On 13 Dec it planned Liwa Dates (Madinat Zayed), then Latte Cafe. Its limit is data, not code: we only found its stop times for one train each way, so people type the times from their ticket.
 - **The tests check both stations.** `tests/real-data.test.js` checks that both stations are open and both have a taxi.
-- **The data check guards new packs.** `node scripts/check-data.js` (tests in `tests/check-data.test.js`) refuses a new place with no source, no checked date, or no drive time from its station. It also refuses a ride called "confirmed" with only one unofficial source.
+- **The data check guards new packs.** The same script refuses a new place with no source, no checked date, or no drive time from its station. It also refuses a ride called "confirmed" with only one unofficial source.
 
 ## How to add a station (for example Al Mirfa, once it opens)
 

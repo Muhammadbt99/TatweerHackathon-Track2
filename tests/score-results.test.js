@@ -35,6 +35,7 @@ describe("marking one plan", () => {
 	it("passes a plan that visits a place, is back by 19:00 and finds everything open", () => {
 		assert.equal(one().result, "pass");
 		assert.equal(one({ back: "19:00" }).result, "pass");
+		assert.equal(one({ back: "19:00:00" }).result, "pass", "Excel may add seconds");
 	});
 
 	it("fails a plan that is back at 19:01, even though the train is at 19:20", () => {

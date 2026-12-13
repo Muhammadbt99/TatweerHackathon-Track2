@@ -8,9 +8,12 @@
 //   - every place has a date it was checked, a station we know, and a drive time from that station
 //   - every train runs between stations we know, with a first and last date
 //   - a ride may only say "confirmed" with an official source or at least two sources
+//   - every station people can pick gets a real plan, so a new station is proven, not just listed
 
 import { readFileSync } from "node:fs";
-import { fileURLToPath } from "node:url";
+import { isMain } from "./main.js";
+import { shape } from "../js/data.js";
+import { suggestPlan } from "../js/planner.js";
 
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
 const RIDE_STATUS = ["confirmed", "reported", "planned"];
@@ -84,6 +87,17 @@ export function checkData({ stations, places, rides, drives, sources }) {
 	return problems;
 }
 
+// Proof that the planner is not Liwa-only: every station you can pick in the app must get a plan
+// with at least one place on an ordinary day out (10:00 to 18:00, first day of the timetable).
+export function planEveryStation({ stations, places, rides, drives }) {
+	const data = shape(stations, places, rides, drives);
+	const date = stations.trains.map((t) => t.validFrom).sort()[0];
+	return data.stations.filter((s) => s.status === "open").map((s) => {
+		const plan = suggestPlan({ station: s.id, date, arrive: 600, depart: 1080, backBefore: 30, people: 2 }, data.plan);
+		return { station: s.id, date, order: plan?.order ?? [] };
+	});
+}
+
 export function loadRepo(root = new URL("../", import.meta.url)) {
 	const json = (name) => JSON.parse(readFileSync(new URL(`data/${name}.json`, root), "utf8"));
 	return {
@@ -102,10 +116,17 @@ function main() {
 		console.log(`${problems.length} problem(s) in the data:\n${problems.map((p) => `  - ${p}`).join("\n")}`);
 		return 1;
 	}
+	const plans = planEveryStation(repo);
+	const empty = plans.filter((p) => !p.order.length);
+	if (empty.length) {
+		console.log(`No plan from: ${empty.map((p) => p.station).join(", ")}. Every station people can pick needs places near it.`);
+		return 1;
+	}
+	for (const p of plans) console.log(`  ${p.station}, ${p.date}, 10:00 to 18:00: ${p.order.join(" > ")}`);
 	const open = repo.stations.stations.filter((s) => s.status === "open").length;
 	console.log(`Data OK: ${open} open stations, ${repo.stations.trains.length} trains, ${repo.places.places.length} places, `
 		+ `${repo.rides.rides.length} rides, ${Object.keys(repo.drives.minutes).length} drive times, every one with a source.`);
 	return 0;
 }
 
-if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) process.exitCode = main();
+if (isMain(import.meta.url)) process.exitCode = main();
