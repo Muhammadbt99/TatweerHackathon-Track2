@@ -56,6 +56,15 @@ body[data-screen=now] { background: var(--field); transition: background-color .
 .landscape .near { opacity: .26; }
 .landscape .tree, .landscape .dates { fill: #000; }
 
+/* the smallest phones: the four flaps still fit side by side */
+@media (max-width: 359px) {
+  .now { padding-inline: 12px; }
+  .board { padding-inline: 10px; }
+  .flap { --h: 30vw; width: 16.5vw; }
+  .colon { width: 14px; font-size: 54px; }
+  .rows li { grid-template-columns: 66px 1fr; }
+}
+
 /* --- demo only --- */
 .example { position: fixed; inset-inline: 0; top: 0; z-index: 30; height: 28px; background: #fff4de; color: #1b1a2e; font-size: 16px; line-height: 28px; font-weight: 600; text-align: center; }
 .is-demo { padding-top: 28px; }

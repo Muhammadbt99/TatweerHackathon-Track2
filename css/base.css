@@ -54,6 +54,13 @@ main { outline: none; }
 #nav button[aria-current]::before { background: currentColor; }
 #nav button:disabled { opacity: .65; cursor: default; }
 .lang { min-width: 48px; min-height: 48px; padding: 0 4px; font-size: 16px; text-decoration: underline; text-underline-offset: 4px; }
+/* the smallest phones: tighter, so the line and the language button still fit in 320px */
+@media (max-width: 359px) {
+  .bar { padding: 0 8px; gap: 4px; }
+  #nav li + li::before { width: 8px; }
+  #nav button { gap: 5px; padding: 0 3px; }
+  .lang { min-width: 44px; }
+}
 
 /* A sheet that slides up for short lists */
 .sheet { border: 0; padding: 0; margin: auto auto 0; width: 100%; max-width: 560px; max-height: 86svh; color: var(--ink); background: var(--cream); border-radius: 28px 28px 0 0; }
