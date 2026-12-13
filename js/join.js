@@ -7,7 +7,7 @@
 //   join.html?demo=1&room=...            in the example: over the stage's BroadcastChannel, this browser only
 import { el, icon } from './dom.js';
 import { t, pick, setLanguage, language } from './words.js';
-import { isDemo, load, save } from './store.js';
+import { isDemo, load, save, started } from './store.js';
 import { now } from './clock.js';
 import { clockText } from './time.js';
 import { loadData } from './data.js';
@@ -134,6 +134,7 @@ async function start() {
     if (saved?.visit?.date === cafeNow(now()).date) sent = saved;
   }
   draw();
+  started();
   setInterval(() => { if (!busy && !sent && !document.activeElement?.closest('#body')) draw(); }, 30000); // the next train moves on
 }
 

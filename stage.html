@@ -40,6 +40,31 @@
 <dialog class="qr-box" id="qr-box" aria-labelledby="qr-title"></dialog>
 
 <noscript><p>This page needs JavaScript.</p></noscript>
+<!-- If the page cannot start (a file lost on a bad signal, or missing offline), say so instead of showing a blank page.
+     The words and styles are written here, not in js/words.js or css/, because those may be the files that failed.
+     This block is the same in every page; tests/fallback.test.js checks that. -->
+<div id="oops" role="alert" dir="ltr" hidden style="position:fixed;inset:0;z-index:2147483647;display:grid;place-content:center;gap:1rem;padding:1.5rem;background:#13214a;color:#fff;font:1.125rem/1.5 system-ui,sans-serif;text-align:center">
+  <p style="margin:0">Something didn't load.<br><span lang="ar" dir="rtl">لم يكتمل تحميل الصفحة.</span></p>
+  <button type="button" onclick="location.reload()" style="min-height:48px;padding:.5rem 1.5rem;border:0;border-radius:999px;background:#fff;color:#13214a;font:inherit;font-weight:700;cursor:pointer">Try again · <span lang="ar" dir="rtl">حاول مرة أخرى</span></button>
+</div>
+<style>#oops[hidden], html[data-started] #oops { display: none !important; }</style>
+<script>
+// Until the page marks itself started (js/store.js started()): a script that fails to load gets one
+// reload, then this note. A crash, or a long wait with nothing drawn, also shows it. It never loops.
+(function () {
+  var done = function () { return document.documentElement.hasAttribute('data-started'); };
+  var oops = function () { if (!done()) document.getElementById('oops').hidden = false; };
+  addEventListener('error', function (e) {
+    if (done()) return;
+    if (e.target && e.target.tagName === 'SCRIPT') {
+      try { if (!sessionStorage.triedAgain) { sessionStorage.triedAgain = 1; location.reload(); return; } } catch (x) { /* no storage: no reload */ }
+    } else if (e.target !== window) return; // an image or a font: the page still works
+    oops();
+  }, true);
+  addEventListener('unhandledrejection', oops);
+  setTimeout(oops, 8000);
+})();
+</script>
 <script type="module" src="js/stage.js"></script>
 </body>
 </html>

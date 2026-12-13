@@ -6,7 +6,7 @@
 // themselves, so the key is never in a web address that travels or gets written down.
 import { el, icon } from './dom.js';
 import { t, pick, setLanguage, language, dateText, lengthText } from './words.js';
-import { isDemo, load, save } from './store.js';
+import { isDemo, load, save, started } from './store.js';
 import { now, usePretendClock } from './clock.js';
 import { clockText, dubaiDate, dubaiMinutes } from './time.js';
 import { loadData } from './data.js';
@@ -391,6 +391,7 @@ async function start() {
   if (!place) trouble = 'badKey';
   $('qr-box').addEventListener('close', () => $('tools').querySelector('.qr')?.focus());
   drawWords();
+  started(); // the board, or its "bad link" message, is on screen
   if (!place) return;
 
   post.watch({

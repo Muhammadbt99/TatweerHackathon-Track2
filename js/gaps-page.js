@@ -3,7 +3,7 @@
 // can never drift from the data. Nobody typed them: evidence/gaps.md is the same answer, written by a script.
 import { el, icon } from './dom.js';
 import { t, pick, setLanguage, language, dateText } from './words.js';
-import { load, save } from './store.js';
+import { load, save, started } from './store.js';
 import { loadData } from './data.js';
 import { gapMap, NEAR } from './gaps.js';
 import { RULES } from './rules.js';
@@ -178,6 +178,7 @@ async function start() {
     $('lang').focus();
   });
   drawWords();
+  started();
   $('status').textContent = t('gaps.working');
   try {
     data = await loadData();

@@ -5,6 +5,7 @@
 import { el, icon } from './dom.js';
 import { t, setLanguage, language } from './words.js';
 import { qrSvg } from './qr.js';
+import { started } from './store.js';
 
 const $ = id => document.getElementById(id);
 const PHONE = { width: 390, height: 844, edge: 12 };
@@ -112,6 +113,7 @@ setLanguage(params.get('lang') ?? (navigator.language?.startsWith('ar') ? 'ar' :
 words();
 showView(params.get('view') === 'cafe' ? 'cafe' : 'phone');
 fit();
+started();
 $('cafe').src = page('board.html');
 $('phone').src = page('index.html');
 $('again').addEventListener('click', startAgain);
