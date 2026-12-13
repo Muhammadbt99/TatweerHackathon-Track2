@@ -1,7 +1,7 @@
 // Screen 2, "My day": the plan, drawn as a train line on a ticket.
 import { el, icon } from './dom.js';
 import { t, pick, dateText, lengthText } from './words.js';
-import { clockText } from './time.js';
+import { clockText, dubaiDate, dubaiMinutes } from './time.js';
 import { RULES } from './rules.js';
 import { bestSubset, busierDay, comfyPlan, festivalFix, lastTrainNote, needsCheck, tripWarnings, whyStop } from './planner.js';
 import { driveEstimate, taxiEstimate } from './rides.js';
@@ -9,6 +9,7 @@ import { startDay } from './live.js';
 import { callLink, sharePlan } from './messages.js';
 import { placesSheet, ridesSheet, tellSheet } from './sheets.js';
 import { canTell, comingRow, lostVisits } from './coming.js';
+import { newsAge, ownerSays } from './owner-news.js';
 
 let open = null; // which stop has its buttons showing
 
@@ -20,6 +21,24 @@ export const span = ({ low, high }) => `\u2066${low}\u2060–\u2060${high}\u2069
 const focusOpener = id => document.querySelector(`[data-opener="${id}"]`)?.focus({ preventScroll: true });
 
 const planOf = app => comfyPlan(app.trip(), app.order, app.data.plan);
+
+// When an owner said something, as a time of day in the UAE.
+const saidAt = ms => time(Math.floor(dubaiMinutes(ms, dubaiDate(ms))));
+
+// An owner's short line: their own words, always as text, in whichever language they wrote it.
+const ownerNote = note => note && el('p', { class: 'owner-note' }, el('q', { dir: 'auto' }, note));
+
+// Under a stop: what its owner said about today on their board, if anything. "Closed today" is never
+// here, because a closed place is not in the plan: the stub says it, with a way to take it out.
+function ownerLine(app, place) {
+  const said = ownerSays(app, place.id);
+  if (!said || said.status === 'closed') return null;
+  const open = said.status === 'open';
+  return el('div', { class: `owner-says ${said.status}` },
+    el('p', {}, icon(open ? 'check' : 'clock'), el('span', {}, t(open ? 'ownerSays.isOpen' : 'ownerSays.isBusy', { place: pick(place.name) }),
+      el('small', {}, t('ownerSays.saidAt', { time: saidAt(said.at) })))),
+    ownerNote(said.note));
+}
 
 // Only where our data says so, and never the made-up demo cafe. Unknown (null) is never "local".
 export const isLocal = place => place?.localOwned === true && !place.example;
@@ -70,16 +89,19 @@ export function dayScreen(app) {
   // --- the stub at the top of the ticket ---
   function stub() {
     const line = el('p', { class: 'stub-line' }, icon('train'), app.stationName(), ' · ', dateText(trip.date));
-    const warnings = tripWarnings(trip, app.data.trains).map(key => el('p', { class: 'late' }, icon('clock'), t(key)));
+    const warnings = [...tripWarnings(trip, app.data.trains).map(key => el('p', { class: 'late' }, icon('clock'), t(key))), ...ownerNews()];
     if (!app.order.length) {
       return el('section', { class: 'stub' }, line, ...warnings, el('p', {}, t('nothingMore')),
         el('button', { class: 'plain', type: 'button', onclick: () => app.go('train') }, t('changeTrain')));
     }
     if (!plan.ok) {
       const best = bestSubset(trip, app.order, app.data.plan);
-      const names = (best?.dropped ?? app.order).map(id => app.placeName(id)).join(' + ');
+      const dropped = best?.dropped ?? app.order;
+      const names = dropped.map(id => app.placeName(id)).join(' + ');
+      // a place that said "Closed today" already has its own line and button above
+      const saidClosed = dropped.every(id => ownerSays(app, id)?.status === 'closed');
       return el('section', { class: 'stub' }, line, ...warnings,
-        el('button', { class: 'plain', type: 'button', onclick: () => change(best?.order ?? []) }, icon('close'), t('dropIt', { place: names })));
+        !saidClosed && el('button', { class: 'plain', type: 'button', onclick: () => change(best?.order ?? []) }, icon('close'), t('dropIt', { place: names })));
     }
     const cost = taxiEstimate(trip, plan, app.data.rides, app.data.drives.km);
     const fix = festivalFix(trip, app.data.trains, app.data.plan);
@@ -90,6 +112,23 @@ export function dayScreen(app) {
         el('p', {}, plan.spare > 0 ? t('spare', { time: lengthText(plan.spare) }) : t('noSpare')),
         cost && el('p', {}, t(cost.cars > 1 ? 'taxisMany' : 'taxis', { cars: cost.cars, cost: span(cost) }), el('small', {}, t('estimate')))),
       choice(cost));
+  }
+
+  // Places in your day whose owner said "Closed today", each with one tap to take it out; and, with no
+  // signal, how old the owners' news is.
+  function ownerNews() {
+    const closed = app.order.filter(id => ownerSays(app, id)?.status === 'closed').map(id => {
+      const name = app.placeName(id);
+      const remove = () => { change(app.order.filter(x => x !== id)); app.toast(t('ownerSays.removed', { place: name })); };
+      return el('div', { class: 'notice owner-says closed' }, icon('close'),
+        el('div', {}, el('p', {}, el('strong', {}, t('ownerSays.isClosed', { place: name }))),
+          ownerNote(ownerSays(app, id).note),
+          el('button', { class: 'plain', type: 'button', onclick: remove }, t('ownerSays.remove'))));
+    });
+    const age = newsAge();
+    const old = age !== null && app.order.some(id => ownerSays(app, id))
+      && el('p', { class: 'owner-age' }, icon('clock'), t('ownerSays.old', { time: lengthText(age) }));
+    return [...closed, old].filter(Boolean);
   }
 
   // Who in Liwa your day helps: the local businesses in it, and the places that can see you coming.
@@ -169,6 +208,7 @@ export function dayScreen(app) {
           stop.begin - stop.arrive > RULES.maxWait && el('span', { class: 'flag' }, t('opensAt', { time: time(stop.arrive) })),
           needsCheck(place) && el('span', { class: 'flag' }, t('checkOpen')),
           place.ownerAgreed === true && el('span', { class: 'flag good' }, t('ownerAgreed'))),
+        ownerLine(app, place),
         reasons.length > 0 && el('p', { class: 'why' }, reasons.map(why).join(' · ')),
         late !== null && el('p', { class: 'late' }, icon('clock'), t('lastTrainNote', { close: time(late), time: time(trip.depart) })),
         comingRow(app, place), // first: the tap that tells the place's own screen

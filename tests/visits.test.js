@@ -1,11 +1,11 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { arrival, boardFor, boardSays, cafeDay, cafeNow, canReceive, countsFile, isVisit, makeVisit, newId, nextTrain, onTime, reachMinutes,
-  sameVisit, sentEntry, trainArrived, trainsToday } from '../js/visits.js';
+import { arrival, boardFor, boardSays, cafeDay, cafeNow, canReceive, cleanNote, countsFile, isVisit, makeVisit, newId, nextTrain, onTime, ownerSay,
+  reachMinutes, sameVisit, sentEntry, todaysSays, trainArrived, trainsToday, withOwnerSays } from '../js/visits.js';
 import { withExample, exampleCafe, EXAMPLE_ID } from '../js/example.js';
 import { shape } from '../js/data.js';
-import { suggestPlan } from '../js/planner.js';
+import { suggestPlan, timePlan } from '../js/planner.js';
 import { trip } from './fixtures/data.js';
 
 const { good, alsoGood, bad, onTime: onTimeSamples } = JSON.parse(readFileSync(new URL('fixtures/visits.json', import.meta.url), 'utf8'));
@@ -234,4 +234,55 @@ test('the made-up cafe is in the demo’s plan, and in no data file', () => {
   }
   assert.ok(!data.places.some(p => p.example), 'the real data is left alone');
   assert.ok(!Object.keys(data.drives.minutes).some(pair => pair.includes(EXAMPLE_ID)));
+});
+
+// ---------- what owners say about today ----------
+
+const owner = JSON.parse(readFileSync(new URL('fixtures/owner-says.json', import.meta.url), 'utf8'));
+
+test('an owner may say open, busy or closed, with a short plain line, and nothing else', () => {
+  for (const body of owner.good) assert.ok(ownerSay(body), JSON.stringify(body));
+  for (const body of owner.bad) assert.equal(ownerSay(body), null, JSON.stringify(body));
+  for (const odd of [null, undefined, [], '', 5, 'open']) assert.equal(ownerSay(odd), null);
+  assert.deepEqual(ownerSay({ status: 'busy' }), { status: 'busy', note: '' });
+});
+
+test('the owner’s line is cleaned exactly as the server cleans it', () => {
+  for (const [typed, shown] of owner.notes) assert.equal(cleanNote(typed), shown, JSON.stringify(typed));
+});
+
+test('a phone keeps only today’s well-formed statuses: yesterday’s is no status', () => {
+  const at = Date.UTC(2026, 11, 19, 11, 0); // 15:00 in the UAE on the 19th
+  const night = Date.UTC(2026, 11, 19, 23, 59); // 03:59 on the 20th: still the 19th's cafe day
+  const heard = {
+    'palm-cafe': { status: 'closed', note: ' Back\ntomorrow ', at },
+    'late-cafe': { status: 'busy', note: '', at: night },
+    'old-cafe': { status: 'closed', note: '', at: at - 24 * 3600000 },
+    'odd-cafe': { status: 'shut', note: '', at },
+    'no-time': { status: 'open', note: '' },
+    'Bad Id': { status: 'open', note: '', at },
+    'long-cafe': { status: 'open', note: 'x'.repeat(81), at },
+  };
+  assert.deepEqual(todaysSays(heard, '2026-12-19'), {
+    'palm-cafe': { status: 'closed', note: 'Back tomorrow', at },
+    'late-cafe': { status: 'busy', note: '', at: night },
+  });
+  assert.deepEqual(todaysSays(heard, '2026-12-20'), {});
+  for (const odd of [null, undefined, 'x', 5]) assert.deepEqual(todaysSays(odd, '2026-12-19'), {});
+});
+
+test('"Closed today" takes a place out of today’s suggestions, and a day that has it says so', () => {
+  const real = withExample(shape(...['stations', 'places', 'rides', 'drive-times'].map(name =>
+    JSON.parse(readFileSync(new URL(`../data/${name}.json`, import.meta.url), 'utf8'))))).plan;
+  const day = { station: 'liwa', date: '2026-12-19', arrive: 930, depart: 1160, people: 4, backBefore: 30 };
+  assert.ok(suggestPlan(day, real).order.includes(EXAMPLE_ID));
+  const at = Date.UTC(2026, 11, 19, 11, 0);
+  for (const status of ['open', 'busy']) assert.equal(withOwnerSays(real, { [EXAMPLE_ID]: { status, note: '', at } }, day.date), real);
+  const shut = withOwnerSays(real, { [EXAMPLE_ID]: { status: 'closed', note: '', at } }, day.date);
+  assert.notEqual(shut, real);
+  assert.ok(!suggestPlan(day, shut).order.includes(EXAMPLE_ID));
+  assert.deepEqual(timePlan(day, [EXAMPLE_ID], shut).problems, [{ type: 'closed', id: EXAMPLE_ID }]);
+  // only for that day: tomorrow it is open again, and the data itself is never changed
+  assert.ok(timePlan({ ...day, date: '2026-12-20' }, [EXAMPLE_ID], shut).ok);
+  assert.equal(real.places.find(p => p.id === EXAMPLE_ID).closedOn, undefined);
 });

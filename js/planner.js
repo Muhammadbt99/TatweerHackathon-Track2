@@ -77,6 +77,7 @@ export const runsOn = (thing, date) =>
 // `wait` is how long we would stand outside for it to open.
 export function visitStart(place, date, arrive, minutes = place.minutes, wait = RULES.maxWait) {
   if (place.status === 'closed') return null;
+  if (place.closedOn === date) return null; // its owner said "Closed today" on its board (js/owner-news.js)
   if (!runsOn(place, date)) return null; // the festival is only there in its season
   if (!place.hours) return arrive; // unknown hours: allowed, and labelled "check it's open"
   for (const [from, to] of openPeriods(place, date, arrive)) {

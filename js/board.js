@@ -14,7 +14,7 @@ import { buildScene, setHour } from './scene.js';
 import { startDemo } from './demo.js';
 import { exampleCafe, withExample } from './example.js';
 import { timetable } from './planner.js';
-import { arrival, boardFor, cafeNow, countsFile, reachMinutes, trainArrived, trainsToday, NOT_COMING } from './visits.js';
+import { arrival, boardFor, cafeNow, cleanNote, countsFile, reachMinutes, trainArrived, trainsToday, NOT_COMING, NOTE_MOST, STATUSES } from './visits.js';
 import { qrSvg } from './qr.js';
 import { flap, timeFlaps } from './flaps.js';
 import { post } from './post.js';
@@ -37,6 +37,8 @@ const glowing = new Map();
 const hidden = new Map(); // key → expected|people, for old rows the cafe chose to hide
 let staleShown = false;   // whether the "clear old" tool is on screen
 let door = null;          // audience mode on our server: { door, until } while its QR code is shown
+let said = null;          // what the owner told visitors about today: { status, note, at }, or null
+let telling = false;      // while that is on its way
 const link = new URLSearchParams(location.hash.slice(1));
 const params = new URLSearchParams(location.search);
 
@@ -141,6 +143,7 @@ function draw() {
   ]);
   $('sign').classList.toggle('old-news', !!trouble);
   drawOwner(board, clock);
+  showToday();
   drawTrouble();
 
   // the "clear old" action appears when the first row gets old, and leaves when none is left
@@ -171,8 +174,7 @@ function drawOwner(board, clock) {
   const known = visits !== null; // until we hear, we do not say 0
   const key = JSON.stringify([rows, known && board, language()]);
   const stat = (word, big, small) => el('div', { class: 'stat' }, el('dt', {}, t(word)), el('dd', {}, el('strong', {}, big), el('span', {}, small)));
-  put($('owner'), key, [
-    el('div', { class: 'rail owner-rail' }, el('h2', { id: 'owner-title' }, t('owner.title'))),
+  put($('owner-sum'), key, [
     known && el('dl', { class: 'totals' },
       stat('owner.expected', group(board.expected), groups(board.groups)),
       stat('owner.arrived', group(board.came), groups(board.arrived)),
@@ -194,6 +196,60 @@ function drawOwner(board, clock) {
     known && board.later.length > 0 && el('p', { class: 'owner-later' }, el('strong', {}, `${t('board.later')}: `),
       board.later.map(d => t('pair', { a: dateText(d.date), b: group(d.people) })).join(' · ')),
   ]);
+}
+
+// ---------- Open, Busy or Closed today ----------
+
+// Three big buttons and one short line. Visitors planning today see it (js/owner-news.js), and their plan
+// leaves out a place that says it is closed. It is gone at 4 in the morning, like the day's visits.
+const saidToday = () => (said && cafeNow(said.at).date === cafeNow(now()).date ? said : null);
+const saidTime = ms => time(Math.floor(dubaiMinutes(ms, dubaiDate(ms))));
+
+// Drawn again only when the language changes, keeping whatever the owner has typed.
+function drawToday() {
+  const box = $('today');
+  const typed = $('say-note')?.value ?? saidToday()?.note ?? '';
+  box.replaceChildren(
+    el('h3', { id: 'today-title' }, t('ownerSays.title')),
+    el('div', { class: 'say-buttons', role: 'group', 'aria-labelledby': 'today-title' },
+      STATUSES.map(status => el('button', { class: `say ${status}`, type: 'button', 'data-status': status, 'aria-pressed': 'false', onclick: () => tell(status) },
+        icon('check'), el('span', {}, t(`ownerSays.${status}`))))),
+    el('form', { class: 'say-note', onsubmit: event => { event.preventDefault(); tell(saidToday()?.status ?? null); } },
+      el('label', { for: 'say-note' }, t('ownerSays.noteLabel')),
+      el('div', { class: 'say-row' },
+        el('input', { id: 'say-note', type: 'text', maxLength: NOTE_MOST, value: typed, placeholder: t('ownerSays.notePlaceholder'),
+          dir: 'auto', autocomplete: 'off', 'aria-describedby': 'say-left', oninput: showToday }),
+        el('button', { class: 'say-save', type: 'submit' }, t('ownerSays.save'))),
+      el('p', { class: 'say-left', id: 'say-left' })),
+    el('p', { class: 'say-now', id: 'say-now' }),
+    el('p', { class: 'owner-note' }, t('ownerSays.intro')));
+  showToday();
+}
+
+// Which button is pressed, the characters left, and what visitors see now. Cheap, so draw() calls it every second.
+function showToday() {
+  if (!$('say-note')) return;
+  const today = saidToday();
+  for (const button of $('today').querySelectorAll('[data-status]')) button.setAttribute('aria-pressed', String(today?.status === button.dataset.status));
+  const left = t('ownerSays.left', { n: Math.max(0, NOTE_MOST - [...$('say-note').value].length) });
+  if ($('say-left').textContent !== left) $('say-left').textContent = left;
+  put($('say-now'), JSON.stringify([today, language()]), today
+    ? [el('span', {}, t('ownerSays.now', { status: t(`ownerSays.${today.status}`), time: saidTime(today.at) })), today.note && ' ', today.note && el('q', { dir: 'auto' }, today.note)]
+    : [t('ownerSays.none')]);
+}
+
+async function tell(status) {
+  if (!status) { say(t('ownerSays.pickFirst'), true); return; }
+  const note = cleanNote($('say-note').value);
+  if (telling || note === null || !post.tell) return;
+  telling = true;
+  try {
+    said = await post.tell(status, note, now()); // our server keeps its own time; the demo uses the board's
+    $('say-note').value = said.note;
+    say(t('ownerSays.saved', { status: t(`ownerSays.${status}`) }));
+  } catch { say(t('ownerSays.failed'), true); }
+  telling = false;
+  showToday();
 }
 
 // ---------- audience mode: a QR code for join.html ----------
@@ -258,6 +314,8 @@ function drawWords() {
   document.title = `${t('board.title')} · ${name}`;
   $('place').textContent = name;
   if (isDemo) $('example').textContent = t('board.example');
+  $('owner-title').textContent = t('owner.title');
+  if (place) drawToday();
   $('heads').replaceChildren(...['time', 'people', 'train', 'when'].map(word => el('span', { class: word }, t(`board.${word}`))), el('span', {}));
   delete $('trouble').dataset.key;
   draw();
@@ -396,6 +454,13 @@ async function start() {
 
   post.watch({
     place: place.id, key: link.get('key'), show: hear,
+    // what this board said today, from our server after a reload (or nothing, after the stage's "Start again")
+    said: news => {
+      if (telling) return;
+      if (!said && news?.note && !$('say-note').value) $('say-note').value = news.note; // so another tap keeps the line
+      said = news;
+      showToday();
+    },
     lost: why => { trouble = why === 'key' ? 'badKey' : 'lost'; draw(); },
     // our server, or the demo's phone, says what time it really is
     clock: ms => { const got = Date.now(); usePretendClock(() => ms + Date.now() - got); draw(); },

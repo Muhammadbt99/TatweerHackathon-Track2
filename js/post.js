@@ -3,7 +3,8 @@
 //
 //   on the phone:  boards() → the places that can receive a visit     send(visit)    cancel(visit)
 //                  follow({ id, came }) → the cafe marked a visit as here
-//   on the board:  watch({ show, lost, clock }) → stop                mark(key, came)
+//                  ownerNews(says) → what owners said about today: open, busy or closed
+//   on the board:  watch({ show, lost, clock, said }) → stop          mark(key, came)   tell(status, note, at)
 //
 // Anything that goes wrong is an Error whose `why` is: nobody, offline, key, came or refused.
 import { isDemo } from './store.js';

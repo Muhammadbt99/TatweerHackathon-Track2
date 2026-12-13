@@ -65,6 +65,7 @@ All facts live in four files in `data/`. Each fact has its sources and the date 
 - Visitors can only send to a place whose `ownerAgreed` is true in `data/places.json`. Today **no place** has it.
 - When the cafe taps **They came**, the server writes down the time (`cameAt`), so claim 1 can compare it with the predicted time.
 - Visits sent from the stage or the audience QR (`join.html`) are marked as stage visits, and claim 1 never counts them.
+- The owner can press **Open**, **Busy** or **Closed today** and add one line of up to 80 characters (`POST api/boards/<place>/status`, with the key). Anyone can read today's answers (`GET api/says`); they are gone at 4 am. The phone keeps the last answer and, with no signal, says how old it is. A place that says it is closed is treated as closed for that date, so the planner leaves it out (`js/owner-news.js`).
 - Tested in `tests/test_server.py` and `tests/visits.test.js`.
 <!-- FILL: confirm where cameAt and the stage mark are stored, and how long per-visit rows are kept for claim 1, after the owner-board branch is merged. -->
 
@@ -75,7 +76,8 @@ The phone asks the board server at the address `api/...` **on the same site the 
 - The GitHub Pages copy can plan days, but it cannot send "I'm coming". It never even asks, because no owner has agreed.
 - To go live, the **whole app** must also be served by `serve.py` on one host, with HTTPS in front of it.
 - `serve.py` only listens on the computer itself (`127.0.0.1`), so the host needs a web server in front of it (for example Caddy or nginx) that adds HTTPS and passes requests on. That needs no code change.
-- The host needs a disk that keeps `private/visits.db` between restarts.
+- The host needs a disk that keeps `private/visits.db` between restarts (or another file, with `--db PATH`).
+- The board's `api/` only answers when the address typed was an IP address or `localhost`, so another website cannot point its own name at the server (DNS rebinding). On a real host, add its public name: `python serve.py --allow-host qadimoon.example` (repeat it for more names). Every answer also carries a Content-Security-Policy that only allows our own files, `X-Frame-Options: SAMEORIGIN`, `Referrer-Policy: no-referrer` and `nosniff`.
 - `--new-board` prints a `localhost` link. On a real host, the team swaps in the host's address before giving the link to the owner.
 
 ### Hosting options (prices not checked)

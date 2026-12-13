@@ -2,6 +2,7 @@
 Make a cafe's board:             python serve.py --new-board <place-id>
 The totals, for evidence/:       python serve.py --counts > evidence/visits-days.csv
 Let phones on this Wi-Fi in:     python serve.py --host 0.0.0.0   (for audience mode in a live demo)
+Behind a public web address:     python serve.py --allow-host qadimoon.example   (the name people type)
 
 Python's built-in server only lets 5 requests wait in line, and Windows refuses the rest.
 The app asks for about 30 files at once, so we make the line longer.
@@ -12,6 +13,10 @@ the files the app needs: the list in sw.js, which a test keeps complete.
 Addresses that start with /api/ are the Visitor Board. The rules behind them are in visits.py.
 """
 import argparse
+import base64
+import hashlib
+import html
+import ipaddress
 import json
 import re
 import sqlite3
@@ -26,6 +31,46 @@ from visits import Book, Patience, Problem, counts_csv
 HERE = Path(__file__).resolve().parent
 BIGGEST = 1000  # bytes. A visit is about 170.
 
+# What the pages may load: only our own files. Inline styles are allowed because the screens set small style
+# values (a stop's place in the slide-in, for example). The only inline scripts are our own small ones
+# (each page's "Something didn't load" fallback, and any one-line handler); each is allowed by its exact hash,
+# worked out when the server starts, so changing one can never quietly let other code run.
+def safety_headers(folder, files):
+    handlers = {html.unescape(m) for name in sorted(files) if name.endswith(".html")
+                for m in re.findall(r'\son[a-z]+="([^"]*)"', (folder / name).read_text("utf-8"))}
+    # and the small inline <script> blocks that show "Something didn't load" when a page cannot start
+    blocks = {m for name in sorted(files) if name.endswith(".html")
+              for m in re.findall(r"<script>(.*?)</script>", (folder / name).read_text("utf-8"), re.S)}
+    hashes = "".join(f" 'sha256-{base64.b64encode(hashlib.sha256(h.encode()).digest()).decode()}'" for h in sorted(handlers | blocks))
+    script = f"'self' 'unsafe-hashes'{hashes}" if hashes else "'self'"
+    return {
+        "Content-Security-Policy": f"default-src 'self'; script-src {script}; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; "
+                                   "font-src 'self'; connect-src 'self'; frame-src 'self'; frame-ancestors 'self'; object-src 'none'; "
+                                   "base-uri 'none'; form-action 'self'",
+        "X-Frame-Options": "SAMEORIGIN",  # stage.html shows the phone and the board in frames from this same server
+        "Referrer-Policy": "no-referrer",
+        "X-Content-Type-Options": "nosniff",
+    }
+
+
+def host_allowed(host, port, names=()):
+    """Another website can point its own name at this computer (DNS rebinding) and then talk to the Visitor Board
+    as if it were us. Its name is in the Host header, so we only answer to an address (127.0.0.1, a Wi-Fi address,
+    [::1]) or localhost on our port, or a name the person running the server allowed with --allow-host."""
+    try:
+        parts = urlsplit(f"//{host}")
+        name, asked = (parts.hostname or "").lower(), parts.port or 80
+    except ValueError:
+        return False
+    if name in names:
+        return True
+    if name != "localhost":
+        try:
+            ipaddress.ip_address(name)
+        except ValueError:
+            return False
+    return asked == port
+
 
 def public_files(folder):
     listed = re.search(r"const FILES = \[(.*?)\];", (folder / "sw.js").read_text("utf-8"), re.S).group(1)
@@ -38,6 +83,8 @@ def api(book, method, path, headers, read):
     key = headers.get("X-Board-Key", "")
     if (method, path) == ("GET", "boards"):
         return {"boards": book.receiving()}
+    if (method, path) == ("GET", "says"):  # what owners said about today: public, no key
+        return {"says": book.says(), "now": int(book.clock() * 1000)}
 
     if found := re.fullmatch(r"visits/([0-9a-f]{32})", path):
         if method == "GET":
@@ -49,10 +96,10 @@ def api(book, method, path, headers, read):
             book.cancel(found[1])
             return {}
 
-    if found := re.fullmatch(r"boards/([a-z0-9-]{1,60})(/came|/counts|/audience)?", path):
+    if found := re.fullmatch(r"boards/([a-z0-9-]{1,60})(/came|/counts|/audience|/status)?", path):
         place, what = found.groups()
         if (method, what) == ("GET", None):
-            return {"visits": book.look(place, key), "now": int(book.clock() * 1000)}
+            return {"visits": book.look(place, key), "say": book.own_say(place), "now": int(book.clock() * 1000)}
         if (method, what) == ("GET", "/counts"):
             return {"counts": book.counts(place, key)}
         if (method, what) == ("POST", "/came"):
@@ -61,21 +108,25 @@ def api(book, method, path, headers, read):
             return {}
         if (method, what) == ("POST", "/audience"):
             return {"audience": book.audience(place, key, read().get("open"))}
+        if (method, what) == ("POST", "/status"):  # open, busy or closed today, and a short line
+            return {"say": book.tell(place, key, read())}
 
     raise Problem(404)
 
 
 class Server(ThreadingHTTPServer):
     request_queue_size = 100
+    allowed_hosts = ()  # names from --allow-host, besides addresses and localhost
     allow_reuse_address = sys.platform != "win32"  # or Windows lets two servers share one port, and you never know which one answers
 
 
 class Handler(SimpleHTTPRequestHandler):
     extensions_map = {**SimpleHTTPRequestHandler.extensions_map, ".js": "text/javascript"}  # some Windows PCs get this wrong
+    version_string = staticmethod(lambda: "Qadimoon")  # never tell the world which Python we run
     timeout = 20  # nobody can hold a line open and say nothing
 
-    def __init__(self, *args, files, book, patience, **kwargs):
-        self.files, self.book, self.patience = files, book, patience
+    def __init__(self, *args, files, book, patience, safety, **kwargs):
+        self.files, self.book, self.patience, self.safety = files, book, patience, safety
         super().__init__(*args, **kwargs)
 
     # ---------- files ----------
@@ -88,6 +139,11 @@ class Handler(SimpleHTTPRequestHandler):
             return None
         self.path = f"/{name or 'index.html'}"
         return super().send_head()
+
+    def end_headers(self):
+        for name, value in self.safety.items():
+            self.send_header(name, value)
+        super().end_headers()
 
     # ---------- the Visitor Board ----------
 
@@ -111,6 +167,8 @@ class Handler(SimpleHTTPRequestHandler):
             path = urlsplit(self.path).path
             if not path.startswith("/api/"):
                 raise Problem(404)
+            if not host_allowed(self.headers.get("Host", ""), self.server.server_address[1], self.server.allowed_hosts):
+                raise Problem(403)
             if method != "GET":
                 self.check_writing()
             status, answer = 200, {"ok": True, **api(self.book, method, path.removeprefix("/api/"), self.headers, self.read_json)}
@@ -119,13 +177,15 @@ class Handler(SimpleHTTPRequestHandler):
         except sqlite3.Error as error:
             print("The visits file has a problem:", error, file=sys.stderr)
             status, answer = 503, {"ok": False}
+        except Exception as error:  # anything we did not expect: a plain "no", and the server keeps going
+            print("Something went wrong:", type(error).__name__, file=sys.stderr)
+            status, answer = 500, {"ok": False}
         body = json.dumps(answer).encode()
         self.close_connection = True
         self.send_response(status)
         self.send_header("Content-Type", "application/json")
         self.send_header("Content-Length", str(len(body)))
         self.send_header("Cache-Control", "no-store")
-        self.send_header("X-Content-Type-Options", "nosniff")
         self.end_headers()
         self.wfile.write(body)
 
@@ -161,10 +221,13 @@ class Handler(SimpleHTTPRequestHandler):
             print(text % args)  # like the usual message, but without the visitor's address
 
 
-def make_server(port, folder=HERE, book=None, host="127.0.0.1"):
+def make_server(port, folder=HERE, book=None, host="127.0.0.1", allow_hosts=()):
     book = book or Book(folder / "private" / "visits.db", folder / "data" / "places.json")
-    handler = partial(Handler, directory=folder, files=public_files(folder), book=book, patience=Patience())
-    return Server((host, port), handler)
+    files = public_files(folder)
+    handler = partial(Handler, directory=folder, files=files, book=book, patience=Patience(), safety=safety_headers(folder, files))
+    server = Server((host, port), handler)
+    server.allowed_hosts = tuple(name.lower() for name in allow_hosts)
+    return server
 
 
 def new_board(place, port, book):
@@ -186,15 +249,18 @@ def main():
     options.add_argument("--new-board", metavar="PLACE", help="print a new secret link for this place's Visitor Board")
     options.add_argument("--counts", action="store_true", help="print every place's daily totals as CSV, for evidence/visits-days.csv")
     options.add_argument("--host", default="127.0.0.1", help="who can reach it: 0.0.0.0 lets phones on the same Wi-Fi in")
+    options.add_argument("--allow-host", action="append", default=[], metavar="NAME",
+                         help="a web address name the Visitor Board answers to, such as qadimoon.example (any number of times)")
+    options.add_argument("--db", type=Path, default=HERE / "private" / "visits.db", help="where the visits file is kept")
     chosen = options.parse_args()
-    book = Book(HERE / "private" / "visits.db", HERE / "data" / "places.json")
+    book = Book(chosen.db, HERE / "data" / "places.json")
     if chosen.new_board:
         new_board(chosen.new_board, chosen.port, book)
         return
     if chosen.counts:
         sys.stdout.write(counts_csv(book.all_counts()))  # scripts/csv.js reads Windows line endings too
         return
-    server = make_server(chosen.port, book=book, host=chosen.host)
+    server = make_server(chosen.port, book=book, host=chosen.host, allow_hosts=chosen.allow_host)
     if chosen.host != "127.0.0.1":
         print(f"Phones on this network can reach it, at this computer's address on port {chosen.port}. "
               "Anyone there can send visits too, so only do this for a demo.", flush=True)

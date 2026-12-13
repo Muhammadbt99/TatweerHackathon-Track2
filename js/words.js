@@ -229,6 +229,18 @@ export const WORDS = {
     },
     // ---- visual fixes ----
     todayWord: 'Today',
+    // ---- owner status: open, busy or closed today ----
+    ownerSays: {
+      title: 'Tell visitors about today', open: 'Open', busy: 'Busy', closed: 'Closed today',
+      noteLabel: 'One short line for visitors (optional)', notePlaceholder: 'Fresh rutab today', save: 'Save the line',
+      left: '{n} characters left', none: 'Visitors see nothing from you today.', now: 'Visitors see: {status}, since {time}.',
+      saved: 'Saved. Visitors planning today see: {status}.', pickFirst: 'Choose Open, Busy or Closed today first.',
+      failed: 'Not saved. Check the connection and try again.',
+      intro: 'Only visitors planning today see it. It clears at 4 in the morning. No names, no numbers.',
+      isClosed: '{place} says it is closed today', isBusy: '{place} says it is busy right now', isOpen: '{place} says it is open',
+      saidAt: 'Said at {time}', remove: 'Take it out of my day', removed: '{place} is out of your day.',
+      old: 'What owners said, as of {time} ago. No signal now.',
+    },
   },
 
   ar: {
@@ -450,6 +462,18 @@ export const WORDS = {
     },
     // ---- إصلاحات الشكل ----
     todayWord: 'اليوم',
+    // ---- حالة المكان: مفتوح أو مزدحم أو مغلق اليوم ----
+    ownerSays: {
+      title: 'أخبر الزوار عن اليوم', open: 'مفتوح', busy: 'مزدحم', closed: 'مغلق اليوم',
+      noteLabel: 'سطر قصير للزوار (اختياري)', notePlaceholder: 'رطب طازج اليوم', save: 'احفظ السطر',
+      left: 'بقي {n} حرفًا', none: 'لا يرى الزوار منك شيئًا اليوم.', now: 'يرى الزوار: {status}، منذ {time}.',
+      saved: 'تم الحفظ. يرى من يخطط لزيارة اليوم: {status}.', pickFirst: 'اختر أولًا: مفتوح أو مزدحم أو مغلق اليوم.',
+      failed: 'لم يُحفظ. تحقق من الاتصال وحاول مرة أخرى.',
+      intro: 'لا يراه إلا من يخطط لزيارة اليوم. يُمسح في الرابعة صباحًا. بلا أسماء ولا أرقام.',
+      isClosed: '{place} يقول إنه مغلق اليوم', isBusy: '{place} يقول إنه مزدحم الآن', isOpen: '{place} يقول إنه مفتوح',
+      saidAt: 'قالها الساعة {time}', remove: 'احذفه من يومي', removed: 'حُذف {place} من يومك.',
+      old: 'ما قاله أصحاب الأماكن قبل {time}. لا توجد إشارة الآن.',
+    },
   },
 };
 
