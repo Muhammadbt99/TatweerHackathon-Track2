@@ -1,0 +1,5522 @@
+{
+  "about": "The gap map: hours when train visitors could be in an area with nothing of a kind open nearby. Counts are TRAIN WINDOWS (one date and one pair of trains), not people. Written by npm run gaps; do not edit.",
+  "method": {
+    "slotMinutes": 30,
+    "nearbyMinutesEachWay": 22,
+    "leaveStation": 15,
+    "backBefore": 30,
+    "extraDrive": 45,
+    "daylight": [
+      "07:00",
+      "17:40"
+    ],
+    "driveSafetyFactor": 1.25
+  },
+  "dataChecked": {
+    "trains": "2026-12-10",
+    "places": "2026-12-10",
+    "rides": "2026-12-10",
+    "drives": "2026-12-10"
+  },
+  "season": {
+    "first": "2026-11-30",
+    "last": "2027-01-03",
+    "dates": 35
+  },
+  "trainWindows": {
+    "total": 306,
+    "byStation": {
+      "liwa": 281,
+      "madinat-zayed": 25
+    },
+    "byDayType": {
+      "sunThu": 208,
+      "friSat": 98
+    },
+    "byTimetable": {
+      "launch": 10,
+      "festival": 296
+    }
+  },
+  "dayTypesDiffer": false,
+  "areas": [
+    {
+      "id": "liwa-desert",
+      "station": "liwa",
+      "town": {
+        "en": "Liwa desert",
+        "ar": "صحراء ليوا"
+      },
+      "places": [
+        "tal-moreeb",
+        "liwa-village",
+        "liwa-walk"
+      ],
+      "draws": [
+        "tal-moreeb",
+        "liwa-village"
+      ],
+      "nearby": [
+        "tal-moreeb",
+        "liwa-village",
+        "liwa-walk"
+      ],
+      "driveIn": 59,
+      "driveOut": 52
+    },
+    {
+      "id": "mezaira-a-liwa",
+      "station": "liwa",
+      "town": {
+        "en": "Mezaira'a, Liwa",
+        "ar": "مزيرعة، ليوا"
+      },
+      "places": [
+        "liwa-dates-store",
+        "durrat-al-nukhba-farm",
+        "almaha-cafe",
+        "zorba-snacks",
+        "mezairaa-fort",
+        "liwa-hotel"
+      ],
+      "draws": [
+        "liwa-dates-store",
+        "almaha-cafe",
+        "zorba-snacks",
+        "mezairaa-fort"
+      ],
+      "nearby": [
+        "liwa-dates-store",
+        "durrat-al-nukhba-farm",
+        "almaha-cafe",
+        "zorba-snacks",
+        "mezairaa-fort",
+        "dhafeer-fort",
+        "al-artaa",
+        "liwa-hotel",
+        "liwa-station-coffee"
+      ],
+      "driveIn": 9,
+      "driveOut": 7
+    },
+    {
+      "id": "dhafeer-liwa",
+      "station": "liwa",
+      "town": {
+        "en": "Dhafeer, Liwa",
+        "ar": "الظفير، ليوا"
+      },
+      "places": [
+        "dhafeer-fort"
+      ],
+      "draws": [
+        "dhafeer-fort"
+      ],
+      "nearby": [
+        "liwa-dates-store",
+        "durrat-al-nukhba-farm",
+        "almaha-cafe",
+        "zorba-snacks",
+        "mezairaa-fort",
+        "dhafeer-fort",
+        "al-artaa",
+        "liwa-hotel",
+        "liwa-station-coffee"
+      ],
+      "driveIn": 12,
+      "driveOut": 10
+    },
+    {
+      "id": "madinat-zayed",
+      "station": "madinat-zayed",
+      "town": {
+        "en": "Madinat Zayed",
+        "ar": "مدينة زايد"
+      },
+      "places": [
+        "latte-cafe",
+        "liwa-dates-mz",
+        "al-dhafra-walk"
+      ],
+      "draws": [
+        "latte-cafe",
+        "liwa-dates-mz"
+      ],
+      "nearby": [
+        "latte-cafe",
+        "liwa-dates-mz",
+        "al-dhafra-walk"
+      ],
+      "driveIn": 8,
+      "driveOut": 9
+    }
+  ],
+  "deadHours": [
+    {
+      "rank": 1,
+      "area": "mezaira-a-liwa",
+      "station": "liwa",
+      "needs": [
+        "shop"
+      ],
+      "start": "22:00",
+      "end": "00:00",
+      "startMinutes": 1320,
+      "endMinutes": 1440,
+      "trainWindows": 96,
+      "busiest": {
+        "at": "22:00",
+        "trainWindows": 96
+      },
+      "trains": [
+        {
+          "in": "09:20",
+          "home": "00:55",
+          "trainWindows": 24
+        },
+        {
+          "in": "15:30",
+          "home": "00:55",
+          "trainWindows": 24
+        },
+        {
+          "in": "16:45",
+          "home": "00:55",
+          "trainWindows": 24
+        },
+        {
+          "in": "18:40",
+          "home": "00:55",
+          "trainWindows": 24
+        }
+      ],
+      "days": {
+        "n": 24,
+        "first": "2026-12-10",
+        "last": "2027-01-02",
+        "sunThu": 16,
+        "friSat": 8,
+        "dates": [
+          "2026-12-10",
+          "2026-12-11",
+          "2026-12-12",
+          "2026-12-13",
+          "2026-12-14",
+          "2026-12-15",
+          "2026-12-16",
+          "2026-12-17",
+          "2026-12-18",
+          "2026-12-19",
+          "2026-12-20",
+          "2026-12-21",
+          "2026-12-22",
+          "2026-12-23",
+          "2026-12-24",
+          "2026-12-25",
+          "2026-12-26",
+          "2026-12-27",
+          "2026-12-28",
+          "2026-12-29",
+          "2026-12-30",
+          "2026-12-31",
+          "2027-01-01",
+          "2027-01-02"
+        ]
+      },
+      "dependsOnUnchecked": false,
+      "notChecked": [],
+      "nearestOpen": {
+        "id": "liwa-village",
+        "minutes": 52
+      },
+      "also": [
+        {
+          "area": "dhafeer-liwa",
+          "needs": [
+            "shop"
+          ],
+          "start": "22:00",
+          "end": "00:00",
+          "windows": 96,
+          "days": 24,
+          "dependsOnUnchecked": false
+        }
+      ]
+    },
+    {
+      "rank": 2,
+      "area": "liwa-desert",
+      "station": "liwa",
+      "needs": [
+        "food",
+        "shop"
+      ],
+      "start": "11:00",
+      "end": "16:00",
+      "startMinutes": 660,
+      "endMinutes": 960,
+      "trainWindows": 74,
+      "busiest": {
+        "at": "11:00",
+        "trainWindows": 74
+      },
+      "trains": [
+        {
+          "in": "09:20",
+          "home": "19:20",
+          "trainWindows": 25
+        },
+        {
+          "in": "09:20",
+          "home": "21:20",
+          "trainWindows": 25
+        },
+        {
+          "in": "09:20",
+          "home": "00:55",
+          "trainWindows": 24
+        }
+      ],
+      "days": {
+        "n": 25,
+        "first": "2026-12-10",
+        "last": "2027-01-03",
+        "sunThu": 17,
+        "friSat": 8,
+        "dates": [
+          "2026-12-10",
+          "2026-12-11",
+          "2026-12-12",
+          "2026-12-13",
+          "2026-12-14",
+          "2026-12-15",
+          "2026-12-16",
+          "2026-12-17",
+          "2026-12-18",
+          "2026-12-19",
+          "2026-12-20",
+          "2026-12-21",
+          "2026-12-22",
+          "2026-12-23",
+          "2026-12-24",
+          "2026-12-25",
+          "2026-12-26",
+          "2026-12-27",
+          "2026-12-28",
+          "2026-12-29",
+          "2026-12-30",
+          "2026-12-31",
+          "2027-01-01",
+          "2027-01-02",
+          "2027-01-03"
+        ]
+      },
+      "dependsOnUnchecked": true,
+      "notChecked": [
+        "liwa-walk"
+      ],
+      "nearestOpen": {
+        "id": "almaha-cafe",
+        "minutes": 52
+      },
+      "also": [
+        {
+          "area": "liwa-desert",
+          "needs": [
+            "food",
+            "shop"
+          ],
+          "start": "11:00",
+          "end": "23:30",
+          "windows": 24,
+          "days": 12,
+          "dependsOnUnchecked": true
+        },
+        {
+          "area": "liwa-desert",
+          "needs": [
+            "nothing"
+          ],
+          "start": "18:00",
+          "end": "23:30",
+          "windows": 10,
+          "days": 2,
+          "dependsOnUnchecked": true
+        }
+      ]
+    }
+  ],
+  "nothingToDo": [
+    {
+      "rank": 1,
+      "area": "mezaira-a-liwa",
+      "station": "liwa",
+      "needs": [
+        "do"
+      ],
+      "start": "18:00",
+      "end": "00:00",
+      "startMinutes": 1080,
+      "endMinutes": 1440,
+      "trainWindows": 281,
+      "busiest": {
+        "at": "18:00",
+        "trainWindows": 232
+      },
+      "trains": [
+        {
+          "in": "09:20",
+          "home": "19:20",
+          "trainWindows": 25
+        },
+        {
+          "in": "09:20",
+          "home": "21:20",
+          "trainWindows": 25
+        },
+        {
+          "in": "09:20",
+          "home": "00:55",
+          "trainWindows": 24
+        },
+        {
+          "in": "15:30",
+          "home": "19:20",
+          "trainWindows": 25
+        },
+        {
+          "in": "15:30",
+          "home": "21:20",
+          "trainWindows": 25
+        },
+        {
+          "in": "15:30",
+          "home": "00:55",
+          "trainWindows": 24
+        },
+        {
+          "in": "15:45",
+          "home": "19:20",
+          "trainWindows": 10
+        },
+        {
+          "in": "16:45",
+          "home": "19:20",
+          "trainWindows": 25
+        },
+        {
+          "in": "16:45",
+          "home": "21:20",
+          "trainWindows": 25
+        },
+        {
+          "in": "16:45",
+          "home": "00:55",
+          "trainWindows": 24
+        },
+        {
+          "in": "18:40",
+          "home": "21:20",
+          "trainWindows": 25
+        },
+        {
+          "in": "18:40",
+          "home": "00:55",
+          "trainWindows": 24
+        }
+      ],
+      "days": {
+        "n": 35,
+        "first": "2026-11-30",
+        "last": "2027-01-03",
+        "sunThu": 25,
+        "friSat": 10,
+        "dates": [
+          "2026-11-30",
+          "2026-12-01",
+          "2026-12-02",
+          "2026-12-03",
+          "2026-12-04",
+          "2026-12-05",
+          "2026-12-06",
+          "2026-12-07",
+          "2026-12-08",
+          "2026-12-09",
+          "2026-12-10",
+          "2026-12-11",
+          "2026-12-12",
+          "2026-12-13",
+          "2026-12-14",
+          "2026-12-15",
+          "2026-12-16",
+          "2026-12-17",
+          "2026-12-18",
+          "2026-12-19",
+          "2026-12-20",
+          "2026-12-21",
+          "2026-12-22",
+          "2026-12-23",
+          "2026-12-24",
+          "2026-12-25",
+          "2026-12-26",
+          "2026-12-27",
+          "2026-12-28",
+          "2026-12-29",
+          "2026-12-30",
+          "2026-12-31",
+          "2027-01-01",
+          "2027-01-02",
+          "2027-01-03"
+        ]
+      },
+      "dependsOnUnchecked": false,
+      "notChecked": [
+        "durrat-al-nukhba-farm"
+      ],
+      "nearestOpen": {
+        "id": "liwa-village",
+        "minutes": 52
+      },
+      "also": [
+        {
+          "area": "dhafeer-liwa",
+          "needs": [
+            "do"
+          ],
+          "start": "18:00",
+          "end": "00:00",
+          "windows": 281,
+          "days": 35,
+          "dependsOnUnchecked": false
+        }
+      ]
+    },
+    {
+      "rank": 2,
+      "area": "madinat-zayed",
+      "station": "madinat-zayed",
+      "needs": [
+        "do"
+      ],
+      "start": "15:30",
+      "end": "19:00",
+      "startMinutes": 930,
+      "endMinutes": 1140,
+      "trainWindows": 25,
+      "busiest": {
+        "at": "15:30",
+        "trainWindows": 25
+      },
+      "trains": [
+        {
+          "in": "15:02",
+          "home": "19:46",
+          "trainWindows": 25
+        }
+      ],
+      "days": {
+        "n": 25,
+        "first": "2026-12-10",
+        "last": "2027-01-03",
+        "sunThu": 17,
+        "friSat": 8,
+        "dates": [
+          "2026-12-10",
+          "2026-12-11",
+          "2026-12-12",
+          "2026-12-13",
+          "2026-12-14",
+          "2026-12-15",
+          "2026-12-16",
+          "2026-12-17",
+          "2026-12-18",
+          "2026-12-19",
+          "2026-12-20",
+          "2026-12-21",
+          "2026-12-22",
+          "2026-12-23",
+          "2026-12-24",
+          "2026-12-25",
+          "2026-12-26",
+          "2026-12-27",
+          "2026-12-28",
+          "2026-12-29",
+          "2026-12-30",
+          "2026-12-31",
+          "2027-01-01",
+          "2027-01-02",
+          "2027-01-03"
+        ]
+      },
+      "dependsOnUnchecked": false,
+      "notChecked": [],
+      "nearestOpen": null,
+      "also": []
+    },
+    {
+      "rank": 3,
+      "area": "liwa-desert",
+      "station": "liwa",
+      "needs": [
+        "do"
+      ],
+      "start": "18:00",
+      "end": "23:30",
+      "startMinutes": 1080,
+      "endMinutes": 1410,
+      "trainWindows": 10,
+      "busiest": {
+        "at": "18:00",
+        "trainWindows": 9
+      },
+      "trains": [
+        {
+          "in": "09:20",
+          "home": "21:20",
+          "trainWindows": 2
+        },
+        {
+          "in": "09:20",
+          "home": "00:55",
+          "trainWindows": 1
+        },
+        {
+          "in": "15:30",
+          "home": "21:20",
+          "trainWindows": 2
+        },
+        {
+          "in": "15:30",
+          "home": "00:55",
+          "trainWindows": 1
+        },
+        {
+          "in": "16:45",
+          "home": "21:20",
+          "trainWindows": 2
+        },
+        {
+          "in": "16:45",
+          "home": "00:55",
+          "trainWindows": 1
+        },
+        {
+          "in": "18:40",
+          "home": "00:55",
+          "trainWindows": 1
+        }
+      ],
+      "days": {
+        "n": 2,
+        "first": "2026-12-10",
+        "last": "2027-01-03",
+        "sunThu": 2,
+        "dates": [
+          "2026-12-10",
+          "2027-01-03"
+        ]
+      },
+      "dependsOnUnchecked": false,
+      "notChecked": [],
+      "nearestOpen": null,
+      "also": []
+    }
+  ],
+  "overall": [
+    {
+      "rank": 1,
+      "area": "mezaira-a-liwa",
+      "station": "liwa",
+      "needs": [
+        "do"
+      ],
+      "start": "18:00",
+      "end": "00:00",
+      "startMinutes": 1080,
+      "endMinutes": 1440,
+      "trainWindows": 281,
+      "busiest": {
+        "at": "18:00",
+        "trainWindows": 232
+      },
+      "trains": [
+        {
+          "in": "09:20",
+          "home": "19:20",
+          "trainWindows": 25
+        },
+        {
+          "in": "09:20",
+          "home": "21:20",
+          "trainWindows": 25
+        },
+        {
+          "in": "09:20",
+          "home": "00:55",
+          "trainWindows": 24
+        },
+        {
+          "in": "15:30",
+          "home": "19:20",
+          "trainWindows": 25
+        },
+        {
+          "in": "15:30",
+          "home": "21:20",
+          "trainWindows": 25
+        },
+        {
+          "in": "15:30",
+          "home": "00:55",
+          "trainWindows": 24
+        },
+        {
+          "in": "15:45",
+          "home": "19:20",
+          "trainWindows": 10
+        },
+        {
+          "in": "16:45",
+          "home": "19:20",
+          "trainWindows": 25
+        },
+        {
+          "in": "16:45",
+          "home": "21:20",
+          "trainWindows": 25
+        },
+        {
+          "in": "16:45",
+          "home": "00:55",
+          "trainWindows": 24
+        },
+        {
+          "in": "18:40",
+          "home": "21:20",
+          "trainWindows": 25
+        },
+        {
+          "in": "18:40",
+          "home": "00:55",
+          "trainWindows": 24
+        }
+      ],
+      "days": {
+        "n": 35,
+        "first": "2026-11-30",
+        "last": "2027-01-03",
+        "sunThu": 25,
+        "friSat": 10,
+        "dates": [
+          "2026-11-30",
+          "2026-12-01",
+          "2026-12-02",
+          "2026-12-03",
+          "2026-12-04",
+          "2026-12-05",
+          "2026-12-06",
+          "2026-12-07",
+          "2026-12-08",
+          "2026-12-09",
+          "2026-12-10",
+          "2026-12-11",
+          "2026-12-12",
+          "2026-12-13",
+          "2026-12-14",
+          "2026-12-15",
+          "2026-12-16",
+          "2026-12-17",
+          "2026-12-18",
+          "2026-12-19",
+          "2026-12-20",
+          "2026-12-21",
+          "2026-12-22",
+          "2026-12-23",
+          "2026-12-24",
+          "2026-12-25",
+          "2026-12-26",
+          "2026-12-27",
+          "2026-12-28",
+          "2026-12-29",
+          "2026-12-30",
+          "2026-12-31",
+          "2027-01-01",
+          "2027-01-02",
+          "2027-01-03"
+        ]
+      },
+      "dependsOnUnchecked": false,
+      "notChecked": [
+        "durrat-al-nukhba-farm"
+      ],
+      "nearestOpen": {
+        "id": "liwa-village",
+        "minutes": 52
+      },
+      "also": [
+        {
+          "area": "dhafeer-liwa",
+          "needs": [
+            "do"
+          ],
+          "start": "18:00",
+          "end": "00:00",
+          "windows": 281,
+          "days": 35,
+          "dependsOnUnchecked": false
+        }
+      ]
+    },
+    {
+      "rank": 2,
+      "area": "mezaira-a-liwa",
+      "station": "liwa",
+      "needs": [
+        "shop"
+      ],
+      "start": "22:00",
+      "end": "00:00",
+      "startMinutes": 1320,
+      "endMinutes": 1440,
+      "trainWindows": 96,
+      "busiest": {
+        "at": "22:00",
+        "trainWindows": 96
+      },
+      "trains": [
+        {
+          "in": "09:20",
+          "home": "00:55",
+          "trainWindows": 24
+        },
+        {
+          "in": "15:30",
+          "home": "00:55",
+          "trainWindows": 24
+        },
+        {
+          "in": "16:45",
+          "home": "00:55",
+          "trainWindows": 24
+        },
+        {
+          "in": "18:40",
+          "home": "00:55",
+          "trainWindows": 24
+        }
+      ],
+      "days": {
+        "n": 24,
+        "first": "2026-12-10",
+        "last": "2027-01-02",
+        "sunThu": 16,
+        "friSat": 8,
+        "dates": [
+          "2026-12-10",
+          "2026-12-11",
+          "2026-12-12",
+          "2026-12-13",
+          "2026-12-14",
+          "2026-12-15",
+          "2026-12-16",
+          "2026-12-17",
+          "2026-12-18",
+          "2026-12-19",
+          "2026-12-20",
+          "2026-12-21",
+          "2026-12-22",
+          "2026-12-23",
+          "2026-12-24",
+          "2026-12-25",
+          "2026-12-26",
+          "2026-12-27",
+          "2026-12-28",
+          "2026-12-29",
+          "2026-12-30",
+          "2026-12-31",
+          "2027-01-01",
+          "2027-01-02"
+        ]
+      },
+      "dependsOnUnchecked": false,
+      "notChecked": [],
+      "nearestOpen": {
+        "id": "liwa-village",
+        "minutes": 52
+      },
+      "also": [
+        {
+          "area": "dhafeer-liwa",
+          "needs": [
+            "shop"
+          ],
+          "start": "22:00",
+          "end": "00:00",
+          "windows": 96,
+          "days": 24,
+          "dependsOnUnchecked": false
+        }
+      ]
+    },
+    {
+      "rank": 3,
+      "area": "madinat-zayed",
+      "station": "madinat-zayed",
+      "needs": [
+        "do"
+      ],
+      "start": "15:30",
+      "end": "19:00",
+      "startMinutes": 930,
+      "endMinutes": 1140,
+      "trainWindows": 25,
+      "busiest": {
+        "at": "15:30",
+        "trainWindows": 25
+      },
+      "trains": [
+        {
+          "in": "15:02",
+          "home": "19:46",
+          "trainWindows": 25
+        }
+      ],
+      "days": {
+        "n": 25,
+        "first": "2026-12-10",
+        "last": "2027-01-03",
+        "sunThu": 17,
+        "friSat": 8,
+        "dates": [
+          "2026-12-10",
+          "2026-12-11",
+          "2026-12-12",
+          "2026-12-13",
+          "2026-12-14",
+          "2026-12-15",
+          "2026-12-16",
+          "2026-12-17",
+          "2026-12-18",
+          "2026-12-19",
+          "2026-12-20",
+          "2026-12-21",
+          "2026-12-22",
+          "2026-12-23",
+          "2026-12-24",
+          "2026-12-25",
+          "2026-12-26",
+          "2026-12-27",
+          "2026-12-28",
+          "2026-12-29",
+          "2026-12-30",
+          "2026-12-31",
+          "2027-01-01",
+          "2027-01-02",
+          "2027-01-03"
+        ]
+      },
+      "dependsOnUnchecked": false,
+      "notChecked": [],
+      "nearestOpen": null,
+      "also": []
+    },
+    {
+      "rank": 4,
+      "area": "liwa-desert",
+      "station": "liwa",
+      "needs": [
+        "do"
+      ],
+      "start": "18:00",
+      "end": "23:30",
+      "startMinutes": 1080,
+      "endMinutes": 1410,
+      "trainWindows": 10,
+      "busiest": {
+        "at": "18:00",
+        "trainWindows": 9
+      },
+      "trains": [
+        {
+          "in": "09:20",
+          "home": "21:20",
+          "trainWindows": 2
+        },
+        {
+          "in": "09:20",
+          "home": "00:55",
+          "trainWindows": 1
+        },
+        {
+          "in": "15:30",
+          "home": "21:20",
+          "trainWindows": 2
+        },
+        {
+          "in": "15:30",
+          "home": "00:55",
+          "trainWindows": 1
+        },
+        {
+          "in": "16:45",
+          "home": "21:20",
+          "trainWindows": 2
+        },
+        {
+          "in": "16:45",
+          "home": "00:55",
+          "trainWindows": 1
+        },
+        {
+          "in": "18:40",
+          "home": "00:55",
+          "trainWindows": 1
+        }
+      ],
+      "days": {
+        "n": 2,
+        "first": "2026-12-10",
+        "last": "2027-01-03",
+        "sunThu": 2,
+        "dates": [
+          "2026-12-10",
+          "2027-01-03"
+        ]
+      },
+      "dependsOnUnchecked": false,
+      "notChecked": [],
+      "nearestOpen": null,
+      "also": [
+        {
+          "area": "liwa-desert",
+          "needs": [
+            "nothing"
+          ],
+          "start": "18:00",
+          "end": "23:30",
+          "windows": 10,
+          "days": 2,
+          "dependsOnUnchecked": true
+        }
+      ]
+    },
+    {
+      "rank": 5,
+      "area": "liwa-desert",
+      "station": "liwa",
+      "needs": [
+        "food",
+        "shop"
+      ],
+      "start": "11:00",
+      "end": "16:00",
+      "startMinutes": 660,
+      "endMinutes": 960,
+      "trainWindows": 74,
+      "busiest": {
+        "at": "11:00",
+        "trainWindows": 74
+      },
+      "trains": [
+        {
+          "in": "09:20",
+          "home": "19:20",
+          "trainWindows": 25
+        },
+        {
+          "in": "09:20",
+          "home": "21:20",
+          "trainWindows": 25
+        },
+        {
+          "in": "09:20",
+          "home": "00:55",
+          "trainWindows": 24
+        }
+      ],
+      "days": {
+        "n": 25,
+        "first": "2026-12-10",
+        "last": "2027-01-03",
+        "sunThu": 17,
+        "friSat": 8,
+        "dates": [
+          "2026-12-10",
+          "2026-12-11",
+          "2026-12-12",
+          "2026-12-13",
+          "2026-12-14",
+          "2026-12-15",
+          "2026-12-16",
+          "2026-12-17",
+          "2026-12-18",
+          "2026-12-19",
+          "2026-12-20",
+          "2026-12-21",
+          "2026-12-22",
+          "2026-12-23",
+          "2026-12-24",
+          "2026-12-25",
+          "2026-12-26",
+          "2026-12-27",
+          "2026-12-28",
+          "2026-12-29",
+          "2026-12-30",
+          "2026-12-31",
+          "2027-01-01",
+          "2027-01-02",
+          "2027-01-03"
+        ]
+      },
+      "dependsOnUnchecked": true,
+      "notChecked": [
+        "liwa-walk"
+      ],
+      "nearestOpen": {
+        "id": "almaha-cafe",
+        "minutes": 52
+      },
+      "also": [
+        {
+          "area": "liwa-desert",
+          "needs": [
+            "food",
+            "shop"
+          ],
+          "start": "11:00",
+          "end": "23:30",
+          "windows": 24,
+          "days": 12,
+          "dependsOnUnchecked": true
+        }
+      ]
+    }
+  ],
+  "otherReaches": [
+    {
+      "nearbyMinutesEachWay": 45,
+      "deadHours": [
+        {
+          "rank": 1,
+          "area": "mezaira-a-liwa",
+          "station": "liwa",
+          "needs": [
+            "shop"
+          ],
+          "start": "22:00",
+          "end": "00:00",
+          "startMinutes": 1320,
+          "endMinutes": 1440,
+          "trainWindows": 96,
+          "busiest": {
+            "at": "22:00",
+            "trainWindows": 96
+          },
+          "trains": [
+            {
+              "in": "09:20",
+              "home": "00:55",
+              "trainWindows": 24
+            },
+            {
+              "in": "15:30",
+              "home": "00:55",
+              "trainWindows": 24
+            },
+            {
+              "in": "16:45",
+              "home": "00:55",
+              "trainWindows": 24
+            },
+            {
+              "in": "18:40",
+              "home": "00:55",
+              "trainWindows": 24
+            }
+          ],
+          "days": {
+            "n": 24,
+            "first": "2026-12-10",
+            "last": "2027-01-02",
+            "sunThu": 16,
+            "friSat": 8,
+            "dates": [
+              "2026-12-10",
+              "2026-12-11",
+              "2026-12-12",
+              "2026-12-13",
+              "2026-12-14",
+              "2026-12-15",
+              "2026-12-16",
+              "2026-12-17",
+              "2026-12-18",
+              "2026-12-19",
+              "2026-12-20",
+              "2026-12-21",
+              "2026-12-22",
+              "2026-12-23",
+              "2026-12-24",
+              "2026-12-25",
+              "2026-12-26",
+              "2026-12-27",
+              "2026-12-28",
+              "2026-12-29",
+              "2026-12-30",
+              "2026-12-31",
+              "2027-01-01",
+              "2027-01-02"
+            ]
+          },
+          "dependsOnUnchecked": false,
+          "notChecked": [],
+          "nearestOpen": {
+            "id": "liwa-village",
+            "minutes": 52
+          },
+          "also": [
+            {
+              "area": "dhafeer-liwa",
+              "needs": [
+                "shop"
+              ],
+              "start": "22:00",
+              "end": "00:00",
+              "windows": 96,
+              "days": 24,
+              "dependsOnUnchecked": false
+            }
+          ]
+        },
+        {
+          "rank": 2,
+          "area": "liwa-desert",
+          "station": "liwa",
+          "needs": [
+            "food",
+            "shop"
+          ],
+          "start": "11:00",
+          "end": "16:00",
+          "startMinutes": 660,
+          "endMinutes": 960,
+          "trainWindows": 74,
+          "busiest": {
+            "at": "11:00",
+            "trainWindows": 74
+          },
+          "trains": [
+            {
+              "in": "09:20",
+              "home": "19:20",
+              "trainWindows": 25
+            },
+            {
+              "in": "09:20",
+              "home": "21:20",
+              "trainWindows": 25
+            },
+            {
+              "in": "09:20",
+              "home": "00:55",
+              "trainWindows": 24
+            }
+          ],
+          "days": {
+            "n": 25,
+            "first": "2026-12-10",
+            "last": "2027-01-03",
+            "sunThu": 17,
+            "friSat": 8,
+            "dates": [
+              "2026-12-10",
+              "2026-12-11",
+              "2026-12-12",
+              "2026-12-13",
+              "2026-12-14",
+              "2026-12-15",
+              "2026-12-16",
+              "2026-12-17",
+              "2026-12-18",
+              "2026-12-19",
+              "2026-12-20",
+              "2026-12-21",
+              "2026-12-22",
+              "2026-12-23",
+              "2026-12-24",
+              "2026-12-25",
+              "2026-12-26",
+              "2026-12-27",
+              "2026-12-28",
+              "2026-12-29",
+              "2026-12-30",
+              "2026-12-31",
+              "2027-01-01",
+              "2027-01-02",
+              "2027-01-03"
+            ]
+          },
+          "dependsOnUnchecked": true,
+          "notChecked": [
+            "liwa-walk"
+          ],
+          "nearestOpen": {
+            "id": "almaha-cafe",
+            "minutes": 52
+          },
+          "also": [
+            {
+              "area": "liwa-desert",
+              "needs": [
+                "food",
+                "shop"
+              ],
+              "start": "11:00",
+              "end": "23:30",
+              "windows": 24,
+              "days": 12,
+              "dependsOnUnchecked": true
+            },
+            {
+              "area": "liwa-desert",
+              "needs": [
+                "nothing"
+              ],
+              "start": "18:00",
+              "end": "23:30",
+              "windows": 10,
+              "days": 2,
+              "dependsOnUnchecked": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "nearbyMinutesEachWay": 60,
+      "deadHours": [
+        {
+          "rank": 1,
+          "area": "liwa-desert",
+          "station": "liwa",
+          "needs": [
+            "shop"
+          ],
+          "start": "22:00",
+          "end": "23:30",
+          "startMinutes": 1320,
+          "endMinutes": 1410,
+          "trainWindows": 4,
+          "busiest": {
+            "at": "22:00",
+            "trainWindows": 4
+          },
+          "trains": [
+            {
+              "in": "09:20",
+              "home": "00:55",
+              "trainWindows": 1
+            },
+            {
+              "in": "15:30",
+              "home": "00:55",
+              "trainWindows": 1
+            },
+            {
+              "in": "16:45",
+              "home": "00:55",
+              "trainWindows": 1
+            },
+            {
+              "in": "18:40",
+              "home": "00:55",
+              "trainWindows": 1
+            }
+          ],
+          "days": {
+            "n": 1,
+            "first": "2026-12-10",
+            "last": "2026-12-10",
+            "sunThu": 1,
+            "dates": [
+              "2026-12-10"
+            ]
+          },
+          "dependsOnUnchecked": true,
+          "notChecked": [
+            "liwa-walk"
+          ],
+          "nearestOpen": null,
+          "also": [
+            {
+              "area": "mezaira-a-liwa",
+              "needs": [
+                "shop"
+              ],
+              "start": "22:00",
+              "end": "00:00",
+              "windows": 4,
+              "days": 1,
+              "dependsOnUnchecked": true
+            },
+            {
+              "area": "dhafeer-liwa",
+              "needs": [
+                "shop"
+              ],
+              "start": "22:00",
+              "end": "00:00",
+              "windows": 4,
+              "days": 1,
+              "dependsOnUnchecked": true
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "gaps": [
+    {
+      "area": "mezaira-a-liwa",
+      "station": "liwa",
+      "needs": [
+        "do"
+      ],
+      "start": "18:00",
+      "end": "00:00",
+      "startMinutes": 1080,
+      "endMinutes": 1440,
+      "trainWindows": 281,
+      "busiest": {
+        "at": "18:00",
+        "trainWindows": 232
+      },
+      "trains": [
+        {
+          "in": "09:20",
+          "home": "19:20",
+          "trainWindows": 25
+        },
+        {
+          "in": "09:20",
+          "home": "21:20",
+          "trainWindows": 25
+        },
+        {
+          "in": "09:20",
+          "home": "00:55",
+          "trainWindows": 24
+        },
+        {
+          "in": "15:30",
+          "home": "19:20",
+          "trainWindows": 25
+        },
+        {
+          "in": "15:30",
+          "home": "21:20",
+          "trainWindows": 25
+        },
+        {
+          "in": "15:30",
+          "home": "00:55",
+          "trainWindows": 24
+        },
+        {
+          "in": "15:45",
+          "home": "19:20",
+          "trainWindows": 10
+        },
+        {
+          "in": "16:45",
+          "home": "19:20",
+          "trainWindows": 25
+        },
+        {
+          "in": "16:45",
+          "home": "21:20",
+          "trainWindows": 25
+        },
+        {
+          "in": "16:45",
+          "home": "00:55",
+          "trainWindows": 24
+        },
+        {
+          "in": "18:40",
+          "home": "21:20",
+          "trainWindows": 25
+        },
+        {
+          "in": "18:40",
+          "home": "00:55",
+          "trainWindows": 24
+        }
+      ],
+      "days": {
+        "n": 35,
+        "first": "2026-11-30",
+        "last": "2027-01-03",
+        "sunThu": 25,
+        "friSat": 10,
+        "dates": [
+          "2026-11-30",
+          "2026-12-01",
+          "2026-12-02",
+          "2026-12-03",
+          "2026-12-04",
+          "2026-12-05",
+          "2026-12-06",
+          "2026-12-07",
+          "2026-12-08",
+          "2026-12-09",
+          "2026-12-10",
+          "2026-12-11",
+          "2026-12-12",
+          "2026-12-13",
+          "2026-12-14",
+          "2026-12-15",
+          "2026-12-16",
+          "2026-12-17",
+          "2026-12-18",
+          "2026-12-19",
+          "2026-12-20",
+          "2026-12-21",
+          "2026-12-22",
+          "2026-12-23",
+          "2026-12-24",
+          "2026-12-25",
+          "2026-12-26",
+          "2026-12-27",
+          "2026-12-28",
+          "2026-12-29",
+          "2026-12-30",
+          "2026-12-31",
+          "2027-01-01",
+          "2027-01-02",
+          "2027-01-03"
+        ]
+      },
+      "dependsOnUnchecked": false,
+      "notChecked": [
+        "durrat-al-nukhba-farm"
+      ],
+      "nearestOpen": {
+        "id": "liwa-village",
+        "minutes": 52
+      },
+      "also": []
+    },
+    {
+      "area": "dhafeer-liwa",
+      "station": "liwa",
+      "needs": [
+        "do"
+      ],
+      "start": "18:00",
+      "end": "00:00",
+      "startMinutes": 1080,
+      "endMinutes": 1440,
+      "trainWindows": 281,
+      "busiest": {
+        "at": "18:00",
+        "trainWindows": 232
+      },
+      "trains": [
+        {
+          "in": "09:20",
+          "home": "19:20",
+          "trainWindows": 25
+        },
+        {
+          "in": "09:20",
+          "home": "21:20",
+          "trainWindows": 25
+        },
+        {
+          "in": "09:20",
+          "home": "00:55",
+          "trainWindows": 24
+        },
+        {
+          "in": "15:30",
+          "home": "19:20",
+          "trainWindows": 25
+        },
+        {
+          "in": "15:30",
+          "home": "21:20",
+          "trainWindows": 25
+        },
+        {
+          "in": "15:30",
+          "home": "00:55",
+          "trainWindows": 24
+        },
+        {
+          "in": "15:45",
+          "home": "19:20",
+          "trainWindows": 10
+        },
+        {
+          "in": "16:45",
+          "home": "19:20",
+          "trainWindows": 25
+        },
+        {
+          "in": "16:45",
+          "home": "21:20",
+          "trainWindows": 25
+        },
+        {
+          "in": "16:45",
+          "home": "00:55",
+          "trainWindows": 24
+        },
+        {
+          "in": "18:40",
+          "home": "21:20",
+          "trainWindows": 25
+        },
+        {
+          "in": "18:40",
+          "home": "00:55",
+          "trainWindows": 24
+        }
+      ],
+      "days": {
+        "n": 35,
+        "first": "2026-11-30",
+        "last": "2027-01-03",
+        "sunThu": 25,
+        "friSat": 10,
+        "dates": [
+          "2026-11-30",
+          "2026-12-01",
+          "2026-12-02",
+          "2026-12-03",
+          "2026-12-04",
+          "2026-12-05",
+          "2026-12-06",
+          "2026-12-07",
+          "2026-12-08",
+          "2026-12-09",
+          "2026-12-10",
+          "2026-12-11",
+          "2026-12-12",
+          "2026-12-13",
+          "2026-12-14",
+          "2026-12-15",
+          "2026-12-16",
+          "2026-12-17",
+          "2026-12-18",
+          "2026-12-19",
+          "2026-12-20",
+          "2026-12-21",
+          "2026-12-22",
+          "2026-12-23",
+          "2026-12-24",
+          "2026-12-25",
+          "2026-12-26",
+          "2026-12-27",
+          "2026-12-28",
+          "2026-12-29",
+          "2026-12-30",
+          "2026-12-31",
+          "2027-01-01",
+          "2027-01-02",
+          "2027-01-03"
+        ]
+      },
+      "dependsOnUnchecked": false,
+      "notChecked": [
+        "durrat-al-nukhba-farm"
+      ],
+      "nearestOpen": {
+        "id": "liwa-village",
+        "minutes": 49
+      },
+      "also": []
+    },
+    {
+      "area": "mezaira-a-liwa",
+      "station": "liwa",
+      "needs": [
+        "shop"
+      ],
+      "start": "22:00",
+      "end": "00:00",
+      "startMinutes": 1320,
+      "endMinutes": 1440,
+      "trainWindows": 96,
+      "busiest": {
+        "at": "22:00",
+        "trainWindows": 96
+      },
+      "trains": [
+        {
+          "in": "09:20",
+          "home": "00:55",
+          "trainWindows": 24
+        },
+        {
+          "in": "15:30",
+          "home": "00:55",
+          "trainWindows": 24
+        },
+        {
+          "in": "16:45",
+          "home": "00:55",
+          "trainWindows": 24
+        },
+        {
+          "in": "18:40",
+          "home": "00:55",
+          "trainWindows": 24
+        }
+      ],
+      "days": {
+        "n": 24,
+        "first": "2026-12-10",
+        "last": "2027-01-02",
+        "sunThu": 16,
+        "friSat": 8,
+        "dates": [
+          "2026-12-10",
+          "2026-12-11",
+          "2026-12-12",
+          "2026-12-13",
+          "2026-12-14",
+          "2026-12-15",
+          "2026-12-16",
+          "2026-12-17",
+          "2026-12-18",
+          "2026-12-19",
+          "2026-12-20",
+          "2026-12-21",
+          "2026-12-22",
+          "2026-12-23",
+          "2026-12-24",
+          "2026-12-25",
+          "2026-12-26",
+          "2026-12-27",
+          "2026-12-28",
+          "2026-12-29",
+          "2026-12-30",
+          "2026-12-31",
+          "2027-01-01",
+          "2027-01-02"
+        ]
+      },
+      "dependsOnUnchecked": false,
+      "notChecked": [],
+      "nearestOpen": {
+        "id": "liwa-village",
+        "minutes": 52
+      },
+      "also": []
+    },
+    {
+      "area": "dhafeer-liwa",
+      "station": "liwa",
+      "needs": [
+        "shop"
+      ],
+      "start": "22:00",
+      "end": "00:00",
+      "startMinutes": 1320,
+      "endMinutes": 1440,
+      "trainWindows": 96,
+      "busiest": {
+        "at": "22:00",
+        "trainWindows": 96
+      },
+      "trains": [
+        {
+          "in": "09:20",
+          "home": "00:55",
+          "trainWindows": 24
+        },
+        {
+          "in": "15:30",
+          "home": "00:55",
+          "trainWindows": 24
+        },
+        {
+          "in": "16:45",
+          "home": "00:55",
+          "trainWindows": 24
+        },
+        {
+          "in": "18:40",
+          "home": "00:55",
+          "trainWindows": 24
+        }
+      ],
+      "days": {
+        "n": 24,
+        "first": "2026-12-10",
+        "last": "2027-01-02",
+        "sunThu": 16,
+        "friSat": 8,
+        "dates": [
+          "2026-12-10",
+          "2026-12-11",
+          "2026-12-12",
+          "2026-12-13",
+          "2026-12-14",
+          "2026-12-15",
+          "2026-12-16",
+          "2026-12-17",
+          "2026-12-18",
+          "2026-12-19",
+          "2026-12-20",
+          "2026-12-21",
+          "2026-12-22",
+          "2026-12-23",
+          "2026-12-24",
+          "2026-12-25",
+          "2026-12-26",
+          "2026-12-27",
+          "2026-12-28",
+          "2026-12-29",
+          "2026-12-30",
+          "2026-12-31",
+          "2027-01-01",
+          "2027-01-02"
+        ]
+      },
+      "dependsOnUnchecked": false,
+      "notChecked": [],
+      "nearestOpen": {
+        "id": "liwa-village",
+        "minutes": 49
+      },
+      "also": []
+    },
+    {
+      "area": "madinat-zayed",
+      "station": "madinat-zayed",
+      "needs": [
+        "do"
+      ],
+      "start": "15:30",
+      "end": "19:00",
+      "startMinutes": 930,
+      "endMinutes": 1140,
+      "trainWindows": 25,
+      "busiest": {
+        "at": "15:30",
+        "trainWindows": 25
+      },
+      "trains": [
+        {
+          "in": "15:02",
+          "home": "19:46",
+          "trainWindows": 25
+        }
+      ],
+      "days": {
+        "n": 25,
+        "first": "2026-12-10",
+        "last": "2027-01-03",
+        "sunThu": 17,
+        "friSat": 8,
+        "dates": [
+          "2026-12-10",
+          "2026-12-11",
+          "2026-12-12",
+          "2026-12-13",
+          "2026-12-14",
+          "2026-12-15",
+          "2026-12-16",
+          "2026-12-17",
+          "2026-12-18",
+          "2026-12-19",
+          "2026-12-20",
+          "2026-12-21",
+          "2026-12-22",
+          "2026-12-23",
+          "2026-12-24",
+          "2026-12-25",
+          "2026-12-26",
+          "2026-12-27",
+          "2026-12-28",
+          "2026-12-29",
+          "2026-12-30",
+          "2026-12-31",
+          "2027-01-01",
+          "2027-01-02",
+          "2027-01-03"
+        ]
+      },
+      "dependsOnUnchecked": false,
+      "notChecked": [],
+      "nearestOpen": null,
+      "also": []
+    },
+    {
+      "area": "liwa-desert",
+      "station": "liwa",
+      "needs": [
+        "do"
+      ],
+      "start": "18:00",
+      "end": "23:30",
+      "startMinutes": 1080,
+      "endMinutes": 1410,
+      "trainWindows": 10,
+      "busiest": {
+        "at": "18:00",
+        "trainWindows": 9
+      },
+      "trains": [
+        {
+          "in": "09:20",
+          "home": "21:20",
+          "trainWindows": 2
+        },
+        {
+          "in": "09:20",
+          "home": "00:55",
+          "trainWindows": 1
+        },
+        {
+          "in": "15:30",
+          "home": "21:20",
+          "trainWindows": 2
+        },
+        {
+          "in": "15:30",
+          "home": "00:55",
+          "trainWindows": 1
+        },
+        {
+          "in": "16:45",
+          "home": "21:20",
+          "trainWindows": 2
+        },
+        {
+          "in": "16:45",
+          "home": "00:55",
+          "trainWindows": 1
+        },
+        {
+          "in": "18:40",
+          "home": "00:55",
+          "trainWindows": 1
+        }
+      ],
+      "days": {
+        "n": 2,
+        "first": "2026-12-10",
+        "last": "2027-01-03",
+        "sunThu": 2,
+        "dates": [
+          "2026-12-10",
+          "2027-01-03"
+        ]
+      },
+      "dependsOnUnchecked": false,
+      "notChecked": [],
+      "nearestOpen": null,
+      "also": []
+    },
+    {
+      "area": "liwa-desert",
+      "station": "liwa",
+      "needs": [
+        "food"
+      ],
+      "start": "11:00",
+      "end": "16:00",
+      "startMinutes": 660,
+      "endMinutes": 960,
+      "trainWindows": 74,
+      "busiest": {
+        "at": "11:00",
+        "trainWindows": 74
+      },
+      "trains": [
+        {
+          "in": "09:20",
+          "home": "19:20",
+          "trainWindows": 25
+        },
+        {
+          "in": "09:20",
+          "home": "21:20",
+          "trainWindows": 25
+        },
+        {
+          "in": "09:20",
+          "home": "00:55",
+          "trainWindows": 24
+        }
+      ],
+      "days": {
+        "n": 25,
+        "first": "2026-12-10",
+        "last": "2027-01-03",
+        "sunThu": 17,
+        "friSat": 8,
+        "dates": [
+          "2026-12-10",
+          "2026-12-11",
+          "2026-12-12",
+          "2026-12-13",
+          "2026-12-14",
+          "2026-12-15",
+          "2026-12-16",
+          "2026-12-17",
+          "2026-12-18",
+          "2026-12-19",
+          "2026-12-20",
+          "2026-12-21",
+          "2026-12-22",
+          "2026-12-23",
+          "2026-12-24",
+          "2026-12-25",
+          "2026-12-26",
+          "2026-12-27",
+          "2026-12-28",
+          "2026-12-29",
+          "2026-12-30",
+          "2026-12-31",
+          "2027-01-01",
+          "2027-01-02",
+          "2027-01-03"
+        ]
+      },
+      "dependsOnUnchecked": true,
+      "notChecked": [
+        "liwa-walk"
+      ],
+      "nearestOpen": {
+        "id": "almaha-cafe",
+        "minutes": 52
+      },
+      "also": []
+    },
+    {
+      "area": "liwa-desert",
+      "station": "liwa",
+      "needs": [
+        "shop"
+      ],
+      "start": "11:00",
+      "end": "16:00",
+      "startMinutes": 660,
+      "endMinutes": 960,
+      "trainWindows": 74,
+      "busiest": {
+        "at": "11:00",
+        "trainWindows": 74
+      },
+      "trains": [
+        {
+          "in": "09:20",
+          "home": "19:20",
+          "trainWindows": 25
+        },
+        {
+          "in": "09:20",
+          "home": "21:20",
+          "trainWindows": 25
+        },
+        {
+          "in": "09:20",
+          "home": "00:55",
+          "trainWindows": 24
+        }
+      ],
+      "days": {
+        "n": 25,
+        "first": "2026-12-10",
+        "last": "2027-01-03",
+        "sunThu": 17,
+        "friSat": 8,
+        "dates": [
+          "2026-12-10",
+          "2026-12-11",
+          "2026-12-12",
+          "2026-12-13",
+          "2026-12-14",
+          "2026-12-15",
+          "2026-12-16",
+          "2026-12-17",
+          "2026-12-18",
+          "2026-12-19",
+          "2026-12-20",
+          "2026-12-21",
+          "2026-12-22",
+          "2026-12-23",
+          "2026-12-24",
+          "2026-12-25",
+          "2026-12-26",
+          "2026-12-27",
+          "2026-12-28",
+          "2026-12-29",
+          "2026-12-30",
+          "2026-12-31",
+          "2027-01-01",
+          "2027-01-02",
+          "2027-01-03"
+        ]
+      },
+      "dependsOnUnchecked": true,
+      "notChecked": [
+        "liwa-walk"
+      ],
+      "nearestOpen": {
+        "id": "liwa-dates-store",
+        "minutes": 54
+      },
+      "also": []
+    },
+    {
+      "area": "liwa-desert",
+      "station": "liwa",
+      "needs": [
+        "food"
+      ],
+      "start": "11:00",
+      "end": "23:30",
+      "startMinutes": 660,
+      "endMinutes": 1410,
+      "trainWindows": 24,
+      "busiest": {
+        "at": "17:00",
+        "trainWindows": 20
+      },
+      "trains": [
+        {
+          "in": "09:20",
+          "home": "19:20",
+          "trainWindows": 2
+        },
+        {
+          "in": "09:20",
+          "home": "21:20",
+          "trainWindows": 2
+        },
+        {
+          "in": "09:20",
+          "home": "00:55",
+          "trainWindows": 1
+        },
+        {
+          "in": "15:30",
+          "home": "19:20",
+          "trainWindows": 2
+        },
+        {
+          "in": "15:30",
+          "home": "21:20",
+          "trainWindows": 2
+        },
+        {
+          "in": "15:30",
+          "home": "00:55",
+          "trainWindows": 1
+        },
+        {
+          "in": "15:45",
+          "home": "19:20",
+          "trainWindows": 10
+        },
+        {
+          "in": "16:45",
+          "home": "21:20",
+          "trainWindows": 2
+        },
+        {
+          "in": "16:45",
+          "home": "00:55",
+          "trainWindows": 1
+        },
+        {
+          "in": "18:40",
+          "home": "00:55",
+          "trainWindows": 1
+        }
+      ],
+      "days": {
+        "n": 12,
+        "first": "2026-11-30",
+        "last": "2027-01-03",
+        "sunThu": 10,
+        "friSat": 2,
+        "dates": [
+          "2026-11-30",
+          "2026-12-01",
+          "2026-12-02",
+          "2026-12-03",
+          "2026-12-04",
+          "2026-12-05",
+          "2026-12-06",
+          "2026-12-07",
+          "2026-12-08",
+          "2026-12-09",
+          "2026-12-10",
+          "2027-01-03"
+        ]
+      },
+      "dependsOnUnchecked": true,
+      "notChecked": [
+        "liwa-walk"
+      ],
+      "nearestOpen": {
+        "id": "almaha-cafe",
+        "minutes": 52
+      },
+      "also": []
+    },
+    {
+      "area": "liwa-desert",
+      "station": "liwa",
+      "needs": [
+        "shop"
+      ],
+      "start": "11:00",
+      "end": "23:30",
+      "startMinutes": 660,
+      "endMinutes": 1410,
+      "trainWindows": 24,
+      "busiest": {
+        "at": "17:00",
+        "trainWindows": 20
+      },
+      "trains": [
+        {
+          "in": "09:20",
+          "home": "19:20",
+          "trainWindows": 2
+        },
+        {
+          "in": "09:20",
+          "home": "21:20",
+          "trainWindows": 2
+        },
+        {
+          "in": "09:20",
+          "home": "00:55",
+          "trainWindows": 1
+        },
+        {
+          "in": "15:30",
+          "home": "19:20",
+          "trainWindows": 2
+        },
+        {
+          "in": "15:30",
+          "home": "21:20",
+          "trainWindows": 2
+        },
+        {
+          "in": "15:30",
+          "home": "00:55",
+          "trainWindows": 1
+        },
+        {
+          "in": "15:45",
+          "home": "19:20",
+          "trainWindows": 10
+        },
+        {
+          "in": "16:45",
+          "home": "21:20",
+          "trainWindows": 2
+        },
+        {
+          "in": "16:45",
+          "home": "00:55",
+          "trainWindows": 1
+        },
+        {
+          "in": "18:40",
+          "home": "00:55",
+          "trainWindows": 1
+        }
+      ],
+      "days": {
+        "n": 12,
+        "first": "2026-11-30",
+        "last": "2027-01-03",
+        "sunThu": 10,
+        "friSat": 2,
+        "dates": [
+          "2026-11-30",
+          "2026-12-01",
+          "2026-12-02",
+          "2026-12-03",
+          "2026-12-04",
+          "2026-12-05",
+          "2026-12-06",
+          "2026-12-07",
+          "2026-12-08",
+          "2026-12-09",
+          "2026-12-10",
+          "2027-01-03"
+        ]
+      },
+      "dependsOnUnchecked": true,
+      "notChecked": [
+        "liwa-walk"
+      ],
+      "nearestOpen": {
+        "id": "liwa-dates-store",
+        "minutes": 54
+      },
+      "also": []
+    },
+    {
+      "area": "liwa-desert",
+      "station": "liwa",
+      "needs": [
+        "nothing"
+      ],
+      "start": "18:00",
+      "end": "23:30",
+      "startMinutes": 1080,
+      "endMinutes": 1410,
+      "trainWindows": 10,
+      "busiest": {
+        "at": "18:00",
+        "trainWindows": 9
+      },
+      "trains": [
+        {
+          "in": "09:20",
+          "home": "21:20",
+          "trainWindows": 2
+        },
+        {
+          "in": "09:20",
+          "home": "00:55",
+          "trainWindows": 1
+        },
+        {
+          "in": "15:30",
+          "home": "21:20",
+          "trainWindows": 2
+        },
+        {
+          "in": "15:30",
+          "home": "00:55",
+          "trainWindows": 1
+        },
+        {
+          "in": "16:45",
+          "home": "21:20",
+          "trainWindows": 2
+        },
+        {
+          "in": "16:45",
+          "home": "00:55",
+          "trainWindows": 1
+        },
+        {
+          "in": "18:40",
+          "home": "00:55",
+          "trainWindows": 1
+        }
+      ],
+      "days": {
+        "n": 2,
+        "first": "2026-12-10",
+        "last": "2027-01-03",
+        "sunThu": 2,
+        "dates": [
+          "2026-12-10",
+          "2027-01-03"
+        ]
+      },
+      "dependsOnUnchecked": true,
+      "notChecked": [
+        "liwa-walk"
+      ],
+      "nearestOpen": null,
+      "also": []
+    }
+  ],
+  "strips": [
+    {
+      "area": "liwa-desert",
+      "need": "food",
+      "cells": [
+        [
+          "09:30",
+          0,
+          0
+        ],
+        [
+          "10:00",
+          0,
+          0
+        ],
+        [
+          "10:30",
+          0,
+          0
+        ],
+        [
+          "11:00",
+          74,
+          74
+        ],
+        [
+          "11:30",
+          74,
+          74
+        ],
+        [
+          "12:00",
+          74,
+          74
+        ],
+        [
+          "12:30",
+          74,
+          74
+        ],
+        [
+          "13:00",
+          74,
+          74
+        ],
+        [
+          "13:30",
+          74,
+          74
+        ],
+        [
+          "14:00",
+          74,
+          74
+        ],
+        [
+          "14:30",
+          74,
+          74
+        ],
+        [
+          "15:00",
+          74,
+          74
+        ],
+        [
+          "15:30",
+          74,
+          74
+        ],
+        [
+          "16:00",
+          74,
+          5
+        ],
+        [
+          "16:30",
+          74,
+          5
+        ],
+        [
+          "17:00",
+          158,
+          20
+        ],
+        [
+          "17:30",
+          98,
+          6
+        ],
+        [
+          "18:00",
+          147,
+          9
+        ],
+        [
+          "18:30",
+          147,
+          9
+        ],
+        [
+          "19:00",
+          147,
+          9
+        ],
+        [
+          "19:30",
+          72,
+          3
+        ],
+        [
+          "20:00",
+          96,
+          4
+        ],
+        [
+          "20:30",
+          96,
+          4
+        ],
+        [
+          "21:00",
+          96,
+          4
+        ],
+        [
+          "21:30",
+          96,
+          4
+        ],
+        [
+          "22:00",
+          96,
+          4
+        ],
+        [
+          "22:30",
+          96,
+          4
+        ],
+        [
+          "23:00",
+          96,
+          4
+        ],
+        [
+          "23:30",
+          0,
+          0
+        ],
+        [
+          "00:00",
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "area": "liwa-desert",
+      "need": "shop",
+      "cells": [
+        [
+          "09:30",
+          0,
+          0
+        ],
+        [
+          "10:00",
+          0,
+          0
+        ],
+        [
+          "10:30",
+          0,
+          0
+        ],
+        [
+          "11:00",
+          74,
+          74
+        ],
+        [
+          "11:30",
+          74,
+          74
+        ],
+        [
+          "12:00",
+          74,
+          74
+        ],
+        [
+          "12:30",
+          74,
+          74
+        ],
+        [
+          "13:00",
+          74,
+          74
+        ],
+        [
+          "13:30",
+          74,
+          74
+        ],
+        [
+          "14:00",
+          74,
+          74
+        ],
+        [
+          "14:30",
+          74,
+          74
+        ],
+        [
+          "15:00",
+          74,
+          74
+        ],
+        [
+          "15:30",
+          74,
+          74
+        ],
+        [
+          "16:00",
+          74,
+          5
+        ],
+        [
+          "16:30",
+          74,
+          5
+        ],
+        [
+          "17:00",
+          158,
+          20
+        ],
+        [
+          "17:30",
+          98,
+          6
+        ],
+        [
+          "18:00",
+          147,
+          9
+        ],
+        [
+          "18:30",
+          147,
+          9
+        ],
+        [
+          "19:00",
+          147,
+          9
+        ],
+        [
+          "19:30",
+          72,
+          3
+        ],
+        [
+          "20:00",
+          96,
+          4
+        ],
+        [
+          "20:30",
+          96,
+          4
+        ],
+        [
+          "21:00",
+          96,
+          4
+        ],
+        [
+          "21:30",
+          96,
+          4
+        ],
+        [
+          "22:00",
+          96,
+          4
+        ],
+        [
+          "22:30",
+          96,
+          4
+        ],
+        [
+          "23:00",
+          96,
+          4
+        ],
+        [
+          "23:30",
+          0,
+          0
+        ],
+        [
+          "00:00",
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "area": "liwa-desert",
+      "need": "do",
+      "cells": [
+        [
+          "09:30",
+          0,
+          0
+        ],
+        [
+          "10:00",
+          0,
+          0
+        ],
+        [
+          "10:30",
+          0,
+          0
+        ],
+        [
+          "11:00",
+          74,
+          0
+        ],
+        [
+          "11:30",
+          74,
+          0
+        ],
+        [
+          "12:00",
+          74,
+          0
+        ],
+        [
+          "12:30",
+          74,
+          0
+        ],
+        [
+          "13:00",
+          74,
+          0
+        ],
+        [
+          "13:30",
+          74,
+          0
+        ],
+        [
+          "14:00",
+          74,
+          0
+        ],
+        [
+          "14:30",
+          74,
+          0
+        ],
+        [
+          "15:00",
+          74,
+          0
+        ],
+        [
+          "15:30",
+          74,
+          0
+        ],
+        [
+          "16:00",
+          74,
+          0
+        ],
+        [
+          "16:30",
+          74,
+          0
+        ],
+        [
+          "17:00",
+          158,
+          0
+        ],
+        [
+          "17:30",
+          98,
+          0
+        ],
+        [
+          "18:00",
+          147,
+          9
+        ],
+        [
+          "18:30",
+          147,
+          9
+        ],
+        [
+          "19:00",
+          147,
+          9
+        ],
+        [
+          "19:30",
+          72,
+          3
+        ],
+        [
+          "20:00",
+          96,
+          4
+        ],
+        [
+          "20:30",
+          96,
+          4
+        ],
+        [
+          "21:00",
+          96,
+          4
+        ],
+        [
+          "21:30",
+          96,
+          4
+        ],
+        [
+          "22:00",
+          96,
+          4
+        ],
+        [
+          "22:30",
+          96,
+          4
+        ],
+        [
+          "23:00",
+          96,
+          4
+        ],
+        [
+          "23:30",
+          0,
+          0
+        ],
+        [
+          "00:00",
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "area": "liwa-desert",
+      "need": "nothing",
+      "cells": [
+        [
+          "09:30",
+          0,
+          0
+        ],
+        [
+          "10:00",
+          0,
+          0
+        ],
+        [
+          "10:30",
+          0,
+          0
+        ],
+        [
+          "11:00",
+          74,
+          0
+        ],
+        [
+          "11:30",
+          74,
+          0
+        ],
+        [
+          "12:00",
+          74,
+          0
+        ],
+        [
+          "12:30",
+          74,
+          0
+        ],
+        [
+          "13:00",
+          74,
+          0
+        ],
+        [
+          "13:30",
+          74,
+          0
+        ],
+        [
+          "14:00",
+          74,
+          0
+        ],
+        [
+          "14:30",
+          74,
+          0
+        ],
+        [
+          "15:00",
+          74,
+          0
+        ],
+        [
+          "15:30",
+          74,
+          0
+        ],
+        [
+          "16:00",
+          74,
+          0
+        ],
+        [
+          "16:30",
+          74,
+          0
+        ],
+        [
+          "17:00",
+          158,
+          0
+        ],
+        [
+          "17:30",
+          98,
+          0
+        ],
+        [
+          "18:00",
+          147,
+          9
+        ],
+        [
+          "18:30",
+          147,
+          9
+        ],
+        [
+          "19:00",
+          147,
+          9
+        ],
+        [
+          "19:30",
+          72,
+          3
+        ],
+        [
+          "20:00",
+          96,
+          4
+        ],
+        [
+          "20:30",
+          96,
+          4
+        ],
+        [
+          "21:00",
+          96,
+          4
+        ],
+        [
+          "21:30",
+          96,
+          4
+        ],
+        [
+          "22:00",
+          96,
+          4
+        ],
+        [
+          "22:30",
+          96,
+          4
+        ],
+        [
+          "23:00",
+          96,
+          4
+        ],
+        [
+          "23:30",
+          0,
+          0
+        ],
+        [
+          "00:00",
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "area": "mezaira-a-liwa",
+      "need": "food",
+      "cells": [
+        [
+          "09:30",
+          0,
+          0
+        ],
+        [
+          "10:00",
+          74,
+          0
+        ],
+        [
+          "10:30",
+          74,
+          0
+        ],
+        [
+          "11:00",
+          74,
+          0
+        ],
+        [
+          "11:30",
+          74,
+          0
+        ],
+        [
+          "12:00",
+          74,
+          0
+        ],
+        [
+          "12:30",
+          74,
+          0
+        ],
+        [
+          "13:00",
+          74,
+          0
+        ],
+        [
+          "13:30",
+          74,
+          0
+        ],
+        [
+          "14:00",
+          74,
+          0
+        ],
+        [
+          "14:30",
+          74,
+          0
+        ],
+        [
+          "15:00",
+          74,
+          0
+        ],
+        [
+          "15:30",
+          74,
+          0
+        ],
+        [
+          "16:00",
+          148,
+          0
+        ],
+        [
+          "16:30",
+          158,
+          0
+        ],
+        [
+          "17:00",
+          158,
+          0
+        ],
+        [
+          "17:30",
+          232,
+          0
+        ],
+        [
+          "18:00",
+          232,
+          0
+        ],
+        [
+          "18:30",
+          147,
+          0
+        ],
+        [
+          "19:00",
+          147,
+          0
+        ],
+        [
+          "19:30",
+          196,
+          0
+        ],
+        [
+          "20:00",
+          196,
+          0
+        ],
+        [
+          "20:30",
+          96,
+          0
+        ],
+        [
+          "21:00",
+          96,
+          0
+        ],
+        [
+          "21:30",
+          96,
+          0
+        ],
+        [
+          "22:00",
+          96,
+          0
+        ],
+        [
+          "22:30",
+          96,
+          0
+        ],
+        [
+          "23:00",
+          96,
+          0
+        ],
+        [
+          "23:30",
+          96,
+          0
+        ],
+        [
+          "00:00",
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "area": "mezaira-a-liwa",
+      "need": "shop",
+      "cells": [
+        [
+          "09:30",
+          0,
+          0
+        ],
+        [
+          "10:00",
+          74,
+          0
+        ],
+        [
+          "10:30",
+          74,
+          0
+        ],
+        [
+          "11:00",
+          74,
+          0
+        ],
+        [
+          "11:30",
+          74,
+          0
+        ],
+        [
+          "12:00",
+          74,
+          0
+        ],
+        [
+          "12:30",
+          74,
+          0
+        ],
+        [
+          "13:00",
+          74,
+          0
+        ],
+        [
+          "13:30",
+          74,
+          0
+        ],
+        [
+          "14:00",
+          74,
+          0
+        ],
+        [
+          "14:30",
+          74,
+          0
+        ],
+        [
+          "15:00",
+          74,
+          0
+        ],
+        [
+          "15:30",
+          74,
+          0
+        ],
+        [
+          "16:00",
+          148,
+          0
+        ],
+        [
+          "16:30",
+          158,
+          0
+        ],
+        [
+          "17:00",
+          158,
+          0
+        ],
+        [
+          "17:30",
+          232,
+          0
+        ],
+        [
+          "18:00",
+          232,
+          0
+        ],
+        [
+          "18:30",
+          147,
+          0
+        ],
+        [
+          "19:00",
+          147,
+          0
+        ],
+        [
+          "19:30",
+          196,
+          0
+        ],
+        [
+          "20:00",
+          196,
+          0
+        ],
+        [
+          "20:30",
+          96,
+          0
+        ],
+        [
+          "21:00",
+          96,
+          0
+        ],
+        [
+          "21:30",
+          96,
+          0
+        ],
+        [
+          "22:00",
+          96,
+          96
+        ],
+        [
+          "22:30",
+          96,
+          96
+        ],
+        [
+          "23:00",
+          96,
+          96
+        ],
+        [
+          "23:30",
+          96,
+          96
+        ],
+        [
+          "00:00",
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "area": "mezaira-a-liwa",
+      "need": "do",
+      "cells": [
+        [
+          "09:30",
+          0,
+          0
+        ],
+        [
+          "10:00",
+          74,
+          0
+        ],
+        [
+          "10:30",
+          74,
+          0
+        ],
+        [
+          "11:00",
+          74,
+          0
+        ],
+        [
+          "11:30",
+          74,
+          0
+        ],
+        [
+          "12:00",
+          74,
+          0
+        ],
+        [
+          "12:30",
+          74,
+          0
+        ],
+        [
+          "13:00",
+          74,
+          0
+        ],
+        [
+          "13:30",
+          74,
+          0
+        ],
+        [
+          "14:00",
+          74,
+          0
+        ],
+        [
+          "14:30",
+          74,
+          0
+        ],
+        [
+          "15:00",
+          74,
+          0
+        ],
+        [
+          "15:30",
+          74,
+          0
+        ],
+        [
+          "16:00",
+          148,
+          0
+        ],
+        [
+          "16:30",
+          158,
+          0
+        ],
+        [
+          "17:00",
+          158,
+          0
+        ],
+        [
+          "17:30",
+          232,
+          0
+        ],
+        [
+          "18:00",
+          232,
+          232
+        ],
+        [
+          "18:30",
+          147,
+          147
+        ],
+        [
+          "19:00",
+          147,
+          147
+        ],
+        [
+          "19:30",
+          196,
+          196
+        ],
+        [
+          "20:00",
+          196,
+          196
+        ],
+        [
+          "20:30",
+          96,
+          96
+        ],
+        [
+          "21:00",
+          96,
+          96
+        ],
+        [
+          "21:30",
+          96,
+          96
+        ],
+        [
+          "22:00",
+          96,
+          96
+        ],
+        [
+          "22:30",
+          96,
+          96
+        ],
+        [
+          "23:00",
+          96,
+          96
+        ],
+        [
+          "23:30",
+          96,
+          96
+        ],
+        [
+          "00:00",
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "area": "mezaira-a-liwa",
+      "need": "nothing",
+      "cells": [
+        [
+          "09:30",
+          0,
+          0
+        ],
+        [
+          "10:00",
+          74,
+          0
+        ],
+        [
+          "10:30",
+          74,
+          0
+        ],
+        [
+          "11:00",
+          74,
+          0
+        ],
+        [
+          "11:30",
+          74,
+          0
+        ],
+        [
+          "12:00",
+          74,
+          0
+        ],
+        [
+          "12:30",
+          74,
+          0
+        ],
+        [
+          "13:00",
+          74,
+          0
+        ],
+        [
+          "13:30",
+          74,
+          0
+        ],
+        [
+          "14:00",
+          74,
+          0
+        ],
+        [
+          "14:30",
+          74,
+          0
+        ],
+        [
+          "15:00",
+          74,
+          0
+        ],
+        [
+          "15:30",
+          74,
+          0
+        ],
+        [
+          "16:00",
+          148,
+          0
+        ],
+        [
+          "16:30",
+          158,
+          0
+        ],
+        [
+          "17:00",
+          158,
+          0
+        ],
+        [
+          "17:30",
+          232,
+          0
+        ],
+        [
+          "18:00",
+          232,
+          0
+        ],
+        [
+          "18:30",
+          147,
+          0
+        ],
+        [
+          "19:00",
+          147,
+          0
+        ],
+        [
+          "19:30",
+          196,
+          0
+        ],
+        [
+          "20:00",
+          196,
+          0
+        ],
+        [
+          "20:30",
+          96,
+          0
+        ],
+        [
+          "21:00",
+          96,
+          0
+        ],
+        [
+          "21:30",
+          96,
+          0
+        ],
+        [
+          "22:00",
+          96,
+          0
+        ],
+        [
+          "22:30",
+          96,
+          0
+        ],
+        [
+          "23:00",
+          96,
+          0
+        ],
+        [
+          "23:30",
+          96,
+          0
+        ],
+        [
+          "00:00",
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "area": "dhafeer-liwa",
+      "need": "food",
+      "cells": [
+        [
+          "09:30",
+          0,
+          0
+        ],
+        [
+          "10:00",
+          74,
+          0
+        ],
+        [
+          "10:30",
+          74,
+          0
+        ],
+        [
+          "11:00",
+          74,
+          0
+        ],
+        [
+          "11:30",
+          74,
+          0
+        ],
+        [
+          "12:00",
+          74,
+          0
+        ],
+        [
+          "12:30",
+          74,
+          0
+        ],
+        [
+          "13:00",
+          74,
+          0
+        ],
+        [
+          "13:30",
+          74,
+          0
+        ],
+        [
+          "14:00",
+          74,
+          0
+        ],
+        [
+          "14:30",
+          74,
+          0
+        ],
+        [
+          "15:00",
+          74,
+          0
+        ],
+        [
+          "15:30",
+          74,
+          0
+        ],
+        [
+          "16:00",
+          148,
+          0
+        ],
+        [
+          "16:30",
+          158,
+          0
+        ],
+        [
+          "17:00",
+          158,
+          0
+        ],
+        [
+          "17:30",
+          232,
+          0
+        ],
+        [
+          "18:00",
+          232,
+          0
+        ],
+        [
+          "18:30",
+          147,
+          0
+        ],
+        [
+          "19:00",
+          147,
+          0
+        ],
+        [
+          "19:30",
+          196,
+          0
+        ],
+        [
+          "20:00",
+          196,
+          0
+        ],
+        [
+          "20:30",
+          96,
+          0
+        ],
+        [
+          "21:00",
+          96,
+          0
+        ],
+        [
+          "21:30",
+          96,
+          0
+        ],
+        [
+          "22:00",
+          96,
+          0
+        ],
+        [
+          "22:30",
+          96,
+          0
+        ],
+        [
+          "23:00",
+          96,
+          0
+        ],
+        [
+          "23:30",
+          96,
+          0
+        ],
+        [
+          "00:00",
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "area": "dhafeer-liwa",
+      "need": "shop",
+      "cells": [
+        [
+          "09:30",
+          0,
+          0
+        ],
+        [
+          "10:00",
+          74,
+          0
+        ],
+        [
+          "10:30",
+          74,
+          0
+        ],
+        [
+          "11:00",
+          74,
+          0
+        ],
+        [
+          "11:30",
+          74,
+          0
+        ],
+        [
+          "12:00",
+          74,
+          0
+        ],
+        [
+          "12:30",
+          74,
+          0
+        ],
+        [
+          "13:00",
+          74,
+          0
+        ],
+        [
+          "13:30",
+          74,
+          0
+        ],
+        [
+          "14:00",
+          74,
+          0
+        ],
+        [
+          "14:30",
+          74,
+          0
+        ],
+        [
+          "15:00",
+          74,
+          0
+        ],
+        [
+          "15:30",
+          74,
+          0
+        ],
+        [
+          "16:00",
+          148,
+          0
+        ],
+        [
+          "16:30",
+          158,
+          0
+        ],
+        [
+          "17:00",
+          158,
+          0
+        ],
+        [
+          "17:30",
+          232,
+          0
+        ],
+        [
+          "18:00",
+          232,
+          0
+        ],
+        [
+          "18:30",
+          147,
+          0
+        ],
+        [
+          "19:00",
+          147,
+          0
+        ],
+        [
+          "19:30",
+          196,
+          0
+        ],
+        [
+          "20:00",
+          196,
+          0
+        ],
+        [
+          "20:30",
+          96,
+          0
+        ],
+        [
+          "21:00",
+          96,
+          0
+        ],
+        [
+          "21:30",
+          96,
+          0
+        ],
+        [
+          "22:00",
+          96,
+          96
+        ],
+        [
+          "22:30",
+          96,
+          96
+        ],
+        [
+          "23:00",
+          96,
+          96
+        ],
+        [
+          "23:30",
+          96,
+          96
+        ],
+        [
+          "00:00",
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "area": "dhafeer-liwa",
+      "need": "do",
+      "cells": [
+        [
+          "09:30",
+          0,
+          0
+        ],
+        [
+          "10:00",
+          74,
+          0
+        ],
+        [
+          "10:30",
+          74,
+          0
+        ],
+        [
+          "11:00",
+          74,
+          0
+        ],
+        [
+          "11:30",
+          74,
+          0
+        ],
+        [
+          "12:00",
+          74,
+          0
+        ],
+        [
+          "12:30",
+          74,
+          0
+        ],
+        [
+          "13:00",
+          74,
+          0
+        ],
+        [
+          "13:30",
+          74,
+          0
+        ],
+        [
+          "14:00",
+          74,
+          0
+        ],
+        [
+          "14:30",
+          74,
+          0
+        ],
+        [
+          "15:00",
+          74,
+          0
+        ],
+        [
+          "15:30",
+          74,
+          0
+        ],
+        [
+          "16:00",
+          148,
+          0
+        ],
+        [
+          "16:30",
+          158,
+          0
+        ],
+        [
+          "17:00",
+          158,
+          0
+        ],
+        [
+          "17:30",
+          232,
+          0
+        ],
+        [
+          "18:00",
+          232,
+          232
+        ],
+        [
+          "18:30",
+          147,
+          147
+        ],
+        [
+          "19:00",
+          147,
+          147
+        ],
+        [
+          "19:30",
+          196,
+          196
+        ],
+        [
+          "20:00",
+          196,
+          196
+        ],
+        [
+          "20:30",
+          96,
+          96
+        ],
+        [
+          "21:00",
+          96,
+          96
+        ],
+        [
+          "21:30",
+          96,
+          96
+        ],
+        [
+          "22:00",
+          96,
+          96
+        ],
+        [
+          "22:30",
+          96,
+          96
+        ],
+        [
+          "23:00",
+          96,
+          96
+        ],
+        [
+          "23:30",
+          96,
+          96
+        ],
+        [
+          "00:00",
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "area": "dhafeer-liwa",
+      "need": "nothing",
+      "cells": [
+        [
+          "09:30",
+          0,
+          0
+        ],
+        [
+          "10:00",
+          74,
+          0
+        ],
+        [
+          "10:30",
+          74,
+          0
+        ],
+        [
+          "11:00",
+          74,
+          0
+        ],
+        [
+          "11:30",
+          74,
+          0
+        ],
+        [
+          "12:00",
+          74,
+          0
+        ],
+        [
+          "12:30",
+          74,
+          0
+        ],
+        [
+          "13:00",
+          74,
+          0
+        ],
+        [
+          "13:30",
+          74,
+          0
+        ],
+        [
+          "14:00",
+          74,
+          0
+        ],
+        [
+          "14:30",
+          74,
+          0
+        ],
+        [
+          "15:00",
+          74,
+          0
+        ],
+        [
+          "15:30",
+          74,
+          0
+        ],
+        [
+          "16:00",
+          148,
+          0
+        ],
+        [
+          "16:30",
+          158,
+          0
+        ],
+        [
+          "17:00",
+          158,
+          0
+        ],
+        [
+          "17:30",
+          232,
+          0
+        ],
+        [
+          "18:00",
+          232,
+          0
+        ],
+        [
+          "18:30",
+          147,
+          0
+        ],
+        [
+          "19:00",
+          147,
+          0
+        ],
+        [
+          "19:30",
+          196,
+          0
+        ],
+        [
+          "20:00",
+          196,
+          0
+        ],
+        [
+          "20:30",
+          96,
+          0
+        ],
+        [
+          "21:00",
+          96,
+          0
+        ],
+        [
+          "21:30",
+          96,
+          0
+        ],
+        [
+          "22:00",
+          96,
+          0
+        ],
+        [
+          "22:30",
+          96,
+          0
+        ],
+        [
+          "23:00",
+          96,
+          0
+        ],
+        [
+          "23:30",
+          96,
+          0
+        ],
+        [
+          "00:00",
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "area": "madinat-zayed",
+      "need": "food",
+      "cells": [
+        [
+          "09:30",
+          0,
+          0
+        ],
+        [
+          "10:00",
+          0,
+          0
+        ],
+        [
+          "10:30",
+          0,
+          0
+        ],
+        [
+          "11:00",
+          0,
+          0
+        ],
+        [
+          "11:30",
+          0,
+          0
+        ],
+        [
+          "12:00",
+          0,
+          0
+        ],
+        [
+          "12:30",
+          0,
+          0
+        ],
+        [
+          "13:00",
+          0,
+          0
+        ],
+        [
+          "13:30",
+          0,
+          0
+        ],
+        [
+          "14:00",
+          0,
+          0
+        ],
+        [
+          "14:30",
+          0,
+          0
+        ],
+        [
+          "15:00",
+          0,
+          0
+        ],
+        [
+          "15:30",
+          25,
+          0
+        ],
+        [
+          "16:00",
+          25,
+          0
+        ],
+        [
+          "16:30",
+          25,
+          0
+        ],
+        [
+          "17:00",
+          25,
+          0
+        ],
+        [
+          "17:30",
+          25,
+          0
+        ],
+        [
+          "18:00",
+          25,
+          0
+        ],
+        [
+          "18:30",
+          25,
+          0
+        ],
+        [
+          "19:00",
+          0,
+          0
+        ],
+        [
+          "19:30",
+          0,
+          0
+        ],
+        [
+          "20:00",
+          0,
+          0
+        ],
+        [
+          "20:30",
+          0,
+          0
+        ],
+        [
+          "21:00",
+          0,
+          0
+        ],
+        [
+          "21:30",
+          0,
+          0
+        ],
+        [
+          "22:00",
+          0,
+          0
+        ],
+        [
+          "22:30",
+          0,
+          0
+        ],
+        [
+          "23:00",
+          0,
+          0
+        ],
+        [
+          "23:30",
+          0,
+          0
+        ],
+        [
+          "00:00",
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "area": "madinat-zayed",
+      "need": "shop",
+      "cells": [
+        [
+          "09:30",
+          0,
+          0
+        ],
+        [
+          "10:00",
+          0,
+          0
+        ],
+        [
+          "10:30",
+          0,
+          0
+        ],
+        [
+          "11:00",
+          0,
+          0
+        ],
+        [
+          "11:30",
+          0,
+          0
+        ],
+        [
+          "12:00",
+          0,
+          0
+        ],
+        [
+          "12:30",
+          0,
+          0
+        ],
+        [
+          "13:00",
+          0,
+          0
+        ],
+        [
+          "13:30",
+          0,
+          0
+        ],
+        [
+          "14:00",
+          0,
+          0
+        ],
+        [
+          "14:30",
+          0,
+          0
+        ],
+        [
+          "15:00",
+          0,
+          0
+        ],
+        [
+          "15:30",
+          25,
+          0
+        ],
+        [
+          "16:00",
+          25,
+          0
+        ],
+        [
+          "16:30",
+          25,
+          0
+        ],
+        [
+          "17:00",
+          25,
+          0
+        ],
+        [
+          "17:30",
+          25,
+          0
+        ],
+        [
+          "18:00",
+          25,
+          0
+        ],
+        [
+          "18:30",
+          25,
+          0
+        ],
+        [
+          "19:00",
+          0,
+          0
+        ],
+        [
+          "19:30",
+          0,
+          0
+        ],
+        [
+          "20:00",
+          0,
+          0
+        ],
+        [
+          "20:30",
+          0,
+          0
+        ],
+        [
+          "21:00",
+          0,
+          0
+        ],
+        [
+          "21:30",
+          0,
+          0
+        ],
+        [
+          "22:00",
+          0,
+          0
+        ],
+        [
+          "22:30",
+          0,
+          0
+        ],
+        [
+          "23:00",
+          0,
+          0
+        ],
+        [
+          "23:30",
+          0,
+          0
+        ],
+        [
+          "00:00",
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "area": "madinat-zayed",
+      "need": "do",
+      "cells": [
+        [
+          "09:30",
+          0,
+          0
+        ],
+        [
+          "10:00",
+          0,
+          0
+        ],
+        [
+          "10:30",
+          0,
+          0
+        ],
+        [
+          "11:00",
+          0,
+          0
+        ],
+        [
+          "11:30",
+          0,
+          0
+        ],
+        [
+          "12:00",
+          0,
+          0
+        ],
+        [
+          "12:30",
+          0,
+          0
+        ],
+        [
+          "13:00",
+          0,
+          0
+        ],
+        [
+          "13:30",
+          0,
+          0
+        ],
+        [
+          "14:00",
+          0,
+          0
+        ],
+        [
+          "14:30",
+          0,
+          0
+        ],
+        [
+          "15:00",
+          0,
+          0
+        ],
+        [
+          "15:30",
+          25,
+          25
+        ],
+        [
+          "16:00",
+          25,
+          25
+        ],
+        [
+          "16:30",
+          25,
+          25
+        ],
+        [
+          "17:00",
+          25,
+          25
+        ],
+        [
+          "17:30",
+          25,
+          25
+        ],
+        [
+          "18:00",
+          25,
+          25
+        ],
+        [
+          "18:30",
+          25,
+          25
+        ],
+        [
+          "19:00",
+          0,
+          0
+        ],
+        [
+          "19:30",
+          0,
+          0
+        ],
+        [
+          "20:00",
+          0,
+          0
+        ],
+        [
+          "20:30",
+          0,
+          0
+        ],
+        [
+          "21:00",
+          0,
+          0
+        ],
+        [
+          "21:30",
+          0,
+          0
+        ],
+        [
+          "22:00",
+          0,
+          0
+        ],
+        [
+          "22:30",
+          0,
+          0
+        ],
+        [
+          "23:00",
+          0,
+          0
+        ],
+        [
+          "23:30",
+          0,
+          0
+        ],
+        [
+          "00:00",
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "area": "madinat-zayed",
+      "need": "nothing",
+      "cells": [
+        [
+          "09:30",
+          0,
+          0
+        ],
+        [
+          "10:00",
+          0,
+          0
+        ],
+        [
+          "10:30",
+          0,
+          0
+        ],
+        [
+          "11:00",
+          0,
+          0
+        ],
+        [
+          "11:30",
+          0,
+          0
+        ],
+        [
+          "12:00",
+          0,
+          0
+        ],
+        [
+          "12:30",
+          0,
+          0
+        ],
+        [
+          "13:00",
+          0,
+          0
+        ],
+        [
+          "13:30",
+          0,
+          0
+        ],
+        [
+          "14:00",
+          0,
+          0
+        ],
+        [
+          "14:30",
+          0,
+          0
+        ],
+        [
+          "15:00",
+          0,
+          0
+        ],
+        [
+          "15:30",
+          25,
+          0
+        ],
+        [
+          "16:00",
+          25,
+          0
+        ],
+        [
+          "16:30",
+          25,
+          0
+        ],
+        [
+          "17:00",
+          25,
+          0
+        ],
+        [
+          "17:30",
+          25,
+          0
+        ],
+        [
+          "18:00",
+          25,
+          0
+        ],
+        [
+          "18:30",
+          25,
+          0
+        ],
+        [
+          "19:00",
+          0,
+          0
+        ],
+        [
+          "19:30",
+          0,
+          0
+        ],
+        [
+          "20:00",
+          0,
+          0
+        ],
+        [
+          "20:30",
+          0,
+          0
+        ],
+        [
+          "21:00",
+          0,
+          0
+        ],
+        [
+          "21:30",
+          0,
+          0
+        ],
+        [
+          "22:00",
+          0,
+          0
+        ],
+        [
+          "22:30",
+          0,
+          0
+        ],
+        [
+          "23:00",
+          0,
+          0
+        ],
+        [
+          "23:30",
+          0,
+          0
+        ],
+        [
+          "00:00",
+          0,
+          0
+        ]
+      ]
+    }
+  ],
+  "plannerCheck": [
+    {
+      "station": "liwa",
+      "date": "2026-12-11",
+      "arrive": "09:20",
+      "depart": "19:20",
+      "stops": [
+        {
+          "id": "liwa-dates-store",
+          "begin": "09:44",
+          "leave": "10:29"
+        },
+        {
+          "id": "mezairaa-fort",
+          "begin": "10:36",
+          "leave": "11:21"
+        },
+        {
+          "id": "almaha-cafe",
+          "begin": "11:25",
+          "leave": "12:35"
+        },
+        {
+          "id": "tal-moreeb",
+          "begin": "13:27",
+          "leave": "15:22"
+        }
+      ],
+      "idle": 0,
+      "other": null
+    },
+    {
+      "station": "liwa",
+      "date": "2026-12-11",
+      "arrive": "09:20",
+      "depart": "21:20",
+      "stops": [
+        {
+          "id": "liwa-dates-store",
+          "begin": "09:44",
+          "leave": "10:14"
+        },
+        {
+          "id": "mezairaa-fort",
+          "begin": "10:21",
+          "leave": "10:51"
+        },
+        {
+          "id": "almaha-cafe",
+          "begin": "10:55",
+          "leave": "15:08"
+        },
+        {
+          "id": "liwa-village",
+          "begin": "16:00",
+          "leave": "18:30"
+        }
+      ],
+      "idle": 208,
+      "other": {
+        "stops": [
+          {
+            "id": "liwa-dates-store",
+            "begin": "09:44",
+            "leave": "10:14"
+          },
+          {
+            "id": "tal-moreeb",
+            "begin": "11:08",
+            "leave": "12:23"
+          },
+          {
+            "id": "almaha-cafe",
+            "begin": "13:15",
+            "leave": "15:08"
+          },
+          {
+            "id": "liwa-village",
+            "begin": "16:00",
+            "leave": "18:30"
+          }
+        ],
+        "idle": 68,
+        "extraDrive": 95
+      }
+    },
+    {
+      "station": "liwa",
+      "date": "2026-12-11",
+      "arrive": "09:20",
+      "depart": "00:55",
+      "stops": [
+        {
+          "id": "liwa-dates-store",
+          "begin": "09:44",
+          "leave": "10:29"
+        },
+        {
+          "id": "mezairaa-fort",
+          "begin": "10:36",
+          "leave": "11:21"
+        },
+        {
+          "id": "almaha-cafe",
+          "begin": "11:25",
+          "leave": "15:08"
+        },
+        {
+          "id": "liwa-village",
+          "begin": "16:00",
+          "leave": "19:45"
+        }
+      ],
+      "idle": 153,
+      "other": {
+        "stops": [
+          {
+            "id": "liwa-dates-store",
+            "begin": "09:44",
+            "leave": "10:29"
+          },
+          {
+            "id": "tal-moreeb",
+            "begin": "11:23",
+            "leave": "13:18"
+          },
+          {
+            "id": "almaha-cafe",
+            "begin": "14:10",
+            "leave": "15:20"
+          },
+          {
+            "id": "liwa-village",
+            "begin": "16:12",
+            "leave": "19:57"
+          }
+        ],
+        "idle": 0,
+        "extraDrive": 95
+      }
+    },
+    {
+      "station": "liwa",
+      "date": "2026-12-11",
+      "arrive": "15:30",
+      "depart": "19:20",
+      "stops": [
+        {
+          "id": "almaha-cafe",
+          "begin": "15:55",
+          "leave": "16:40"
+        },
+        {
+          "id": "dhafeer-fort",
+          "begin": "16:43",
+          "leave": "17:13"
+        },
+        {
+          "id": "liwa-dates-store",
+          "begin": "17:22",
+          "leave": "17:52"
+        }
+      ],
+      "idle": 0,
+      "other": null
+    },
+    {
+      "station": "liwa",
+      "date": "2026-12-11",
+      "arrive": "15:30",
+      "depart": "21:20",
+      "stops": [
+        {
+          "id": "liwa-dates-store",
+          "begin": "15:54",
+          "leave": "16:24"
+        },
+        {
+          "id": "liwa-village",
+          "begin": "17:18",
+          "leave": "19:48"
+        }
+      ],
+      "idle": 0,
+      "other": null
+    },
+    {
+      "station": "liwa",
+      "date": "2026-12-11",
+      "arrive": "15:30",
+      "depart": "00:55",
+      "stops": [
+        {
+          "id": "liwa-dates-store",
+          "begin": "15:54",
+          "leave": "16:34"
+        },
+        {
+          "id": "mezairaa-fort",
+          "begin": "16:41",
+          "leave": "17:21"
+        },
+        {
+          "id": "almaha-cafe",
+          "begin": "17:25",
+          "leave": "18:25"
+        },
+        {
+          "id": "liwa-village",
+          "begin": "19:17",
+          "leave": "22:32"
+        }
+      ],
+      "idle": 0,
+      "other": null
+    },
+    {
+      "station": "liwa",
+      "date": "2026-12-11",
+      "arrive": "16:45",
+      "depart": "19:20",
+      "stops": [
+        {
+          "id": "zorba-snacks",
+          "begin": "17:12",
+          "leave": "17:42"
+        },
+        {
+          "id": "liwa-dates-store",
+          "begin": "17:45",
+          "leave": "18:15"
+        }
+      ],
+      "idle": 0,
+      "other": null
+    },
+    {
+      "station": "liwa",
+      "date": "2026-12-11",
+      "arrive": "16:45",
+      "depart": "21:20",
+      "stops": [
+        {
+          "id": "liwa-dates-store",
+          "begin": "17:09",
+          "leave": "17:54"
+        },
+        {
+          "id": "zorba-snacks",
+          "begin": "17:59",
+          "leave": "18:44"
+        }
+      ],
+      "idle": 0,
+      "other": null
+    },
+    {
+      "station": "liwa",
+      "date": "2026-12-11",
+      "arrive": "16:45",
+      "depart": "00:55",
+      "stops": [
+        {
+          "id": "liwa-dates-store",
+          "begin": "17:09",
+          "leave": "17:39"
+        },
+        {
+          "id": "almaha-cafe",
+          "begin": "17:46",
+          "leave": "18:31"
+        },
+        {
+          "id": "liwa-village",
+          "begin": "19:23",
+          "leave": "21:53"
+        }
+      ],
+      "idle": 0,
+      "other": null
+    },
+    {
+      "station": "liwa",
+      "date": "2026-12-11",
+      "arrive": "18:40",
+      "depart": "21:20",
+      "stops": [
+        {
+          "id": "zorba-snacks",
+          "begin": "19:07",
+          "leave": "19:37"
+        },
+        {
+          "id": "liwa-dates-store",
+          "begin": "19:40",
+          "leave": "20:10"
+        }
+      ],
+      "idle": 0,
+      "other": null
+    },
+    {
+      "station": "liwa",
+      "date": "2026-12-11",
+      "arrive": "18:40",
+      "depart": "00:55",
+      "stops": [
+        {
+          "id": "liwa-dates-store",
+          "begin": "19:04",
+          "leave": "19:34"
+        },
+        {
+          "id": "liwa-village",
+          "begin": "20:28",
+          "leave": "22:58"
+        }
+      ],
+      "idle": 0,
+      "other": null
+    },
+    {
+      "station": "madinat-zayed",
+      "date": "2026-12-11",
+      "arrive": "15:02",
+      "depart": "19:46",
+      "stops": [
+        {
+          "id": "liwa-dates-mz",
+          "begin": "15:29",
+          "leave": "16:14"
+        },
+        {
+          "id": "latte-cafe",
+          "begin": "16:22",
+          "leave": "17:32"
+        }
+      ],
+      "idle": 0,
+      "other": null
+    },
+    {
+      "station": "liwa",
+      "date": "2026-12-13",
+      "arrive": "09:20",
+      "depart": "19:20",
+      "stops": [
+        {
+          "id": "liwa-dates-store",
+          "begin": "09:44",
+          "leave": "10:29"
+        },
+        {
+          "id": "mezairaa-fort",
+          "begin": "10:36",
+          "leave": "11:21"
+        },
+        {
+          "id": "almaha-cafe",
+          "begin": "11:25",
+          "leave": "12:35"
+        },
+        {
+          "id": "tal-moreeb",
+          "begin": "13:27",
+          "leave": "15:22"
+        }
+      ],
+      "idle": 0,
+      "other": null
+    },
+    {
+      "station": "liwa",
+      "date": "2026-12-13",
+      "arrive": "09:20",
+      "depart": "21:20",
+      "stops": [
+        {
+          "id": "liwa-dates-store",
+          "begin": "09:44",
+          "leave": "10:14"
+        },
+        {
+          "id": "mezairaa-fort",
+          "begin": "10:21",
+          "leave": "10:51"
+        },
+        {
+          "id": "almaha-cafe",
+          "begin": "10:55",
+          "leave": "15:08"
+        },
+        {
+          "id": "liwa-village",
+          "begin": "16:00",
+          "leave": "18:30"
+        }
+      ],
+      "idle": 208,
+      "other": {
+        "stops": [
+          {
+            "id": "liwa-dates-store",
+            "begin": "09:44",
+            "leave": "10:14"
+          },
+          {
+            "id": "tal-moreeb",
+            "begin": "11:08",
+            "leave": "12:23"
+          },
+          {
+            "id": "almaha-cafe",
+            "begin": "13:15",
+            "leave": "15:08"
+          },
+          {
+            "id": "liwa-village",
+            "begin": "16:00",
+            "leave": "18:30"
+          }
+        ],
+        "idle": 68,
+        "extraDrive": 95
+      }
+    },
+    {
+      "station": "liwa",
+      "date": "2026-12-13",
+      "arrive": "09:20",
+      "depart": "00:55",
+      "stops": [
+        {
+          "id": "liwa-dates-store",
+          "begin": "09:44",
+          "leave": "10:29"
+        },
+        {
+          "id": "mezairaa-fort",
+          "begin": "10:36",
+          "leave": "11:21"
+        },
+        {
+          "id": "almaha-cafe",
+          "begin": "11:25",
+          "leave": "15:08"
+        },
+        {
+          "id": "liwa-village",
+          "begin": "16:00",
+          "leave": "19:45"
+        }
+      ],
+      "idle": 153,
+      "other": {
+        "stops": [
+          {
+            "id": "liwa-dates-store",
+            "begin": "09:44",
+            "leave": "10:29"
+          },
+          {
+            "id": "tal-moreeb",
+            "begin": "11:23",
+            "leave": "13:18"
+          },
+          {
+            "id": "almaha-cafe",
+            "begin": "14:10",
+            "leave": "15:20"
+          },
+          {
+            "id": "liwa-village",
+            "begin": "16:12",
+            "leave": "19:57"
+          }
+        ],
+        "idle": 0,
+        "extraDrive": 95
+      }
+    },
+    {
+      "station": "liwa",
+      "date": "2026-12-13",
+      "arrive": "15:30",
+      "depart": "19:20",
+      "stops": [
+        {
+          "id": "almaha-cafe",
+          "begin": "15:55",
+          "leave": "16:40"
+        },
+        {
+          "id": "dhafeer-fort",
+          "begin": "16:43",
+          "leave": "17:13"
+        },
+        {
+          "id": "liwa-dates-store",
+          "begin": "17:22",
+          "leave": "17:52"
+        }
+      ],
+      "idle": 0,
+      "other": null
+    },
+    {
+      "station": "liwa",
+      "date": "2026-12-13",
+      "arrive": "15:30",
+      "depart": "21:20",
+      "stops": [
+        {
+          "id": "liwa-dates-store",
+          "begin": "15:54",
+          "leave": "16:24"
+        },
+        {
+          "id": "liwa-village",
+          "begin": "17:18",
+          "leave": "19:48"
+        }
+      ],
+      "idle": 0,
+      "other": null
+    },
+    {
+      "station": "liwa",
+      "date": "2026-12-13",
+      "arrive": "15:30",
+      "depart": "00:55",
+      "stops": [
+        {
+          "id": "liwa-dates-store",
+          "begin": "15:54",
+          "leave": "16:34"
+        },
+        {
+          "id": "mezairaa-fort",
+          "begin": "16:41",
+          "leave": "17:21"
+        },
+        {
+          "id": "almaha-cafe",
+          "begin": "17:25",
+          "leave": "18:25"
+        },
+        {
+          "id": "liwa-village",
+          "begin": "19:17",
+          "leave": "22:32"
+        }
+      ],
+      "idle": 0,
+      "other": null
+    },
+    {
+      "station": "liwa",
+      "date": "2026-12-13",
+      "arrive": "16:45",
+      "depart": "19:20",
+      "stops": [
+        {
+          "id": "zorba-snacks",
+          "begin": "17:12",
+          "leave": "17:42"
+        },
+        {
+          "id": "liwa-dates-store",
+          "begin": "17:45",
+          "leave": "18:15"
+        }
+      ],
+      "idle": 0,
+      "other": null
+    },
+    {
+      "station": "liwa",
+      "date": "2026-12-13",
+      "arrive": "16:45",
+      "depart": "21:20",
+      "stops": [
+        {
+          "id": "liwa-dates-store",
+          "begin": "17:09",
+          "leave": "17:54"
+        },
+        {
+          "id": "zorba-snacks",
+          "begin": "17:59",
+          "leave": "18:44"
+        }
+      ],
+      "idle": 0,
+      "other": null
+    },
+    {
+      "station": "liwa",
+      "date": "2026-12-13",
+      "arrive": "16:45",
+      "depart": "00:55",
+      "stops": [
+        {
+          "id": "liwa-dates-store",
+          "begin": "17:09",
+          "leave": "17:39"
+        },
+        {
+          "id": "almaha-cafe",
+          "begin": "17:46",
+          "leave": "18:31"
+        },
+        {
+          "id": "liwa-village",
+          "begin": "19:23",
+          "leave": "21:53"
+        }
+      ],
+      "idle": 0,
+      "other": null
+    },
+    {
+      "station": "liwa",
+      "date": "2026-12-13",
+      "arrive": "18:40",
+      "depart": "21:20",
+      "stops": [
+        {
+          "id": "zorba-snacks",
+          "begin": "19:07",
+          "leave": "19:37"
+        },
+        {
+          "id": "liwa-dates-store",
+          "begin": "19:40",
+          "leave": "20:10"
+        }
+      ],
+      "idle": 0,
+      "other": null
+    },
+    {
+      "station": "liwa",
+      "date": "2026-12-13",
+      "arrive": "18:40",
+      "depart": "00:55",
+      "stops": [
+        {
+          "id": "liwa-dates-store",
+          "begin": "19:04",
+          "leave": "19:34"
+        },
+        {
+          "id": "liwa-village",
+          "begin": "20:28",
+          "leave": "22:58"
+        }
+      ],
+      "idle": 0,
+      "other": null
+    },
+    {
+      "station": "madinat-zayed",
+      "date": "2026-12-13",
+      "arrive": "15:02",
+      "depart": "19:46",
+      "stops": [
+        {
+          "id": "liwa-dates-mz",
+          "begin": "15:29",
+          "leave": "16:14"
+        },
+        {
+          "id": "latte-cafe",
+          "begin": "16:22",
+          "leave": "17:32"
+        }
+      ],
+      "idle": 0,
+      "other": null
+    }
+  ]
+}

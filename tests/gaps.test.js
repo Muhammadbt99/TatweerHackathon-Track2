@@ -1,0 +1,198 @@
+// The gap map (js/gaps.js): first its rules on a tiny made-up world, then on our real data.
+import { test, describe } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import * as g from '../js/gaps.js';
+import { RULES } from '../js/rules.js';
+import { toMinutes } from '../js/time.js';
+import { everyDay } from './fixtures/data.js';
+import { buildEvidence, readData, FILES } from '../scripts/gaps.js';
+
+// ---------- a tiny made-up world ----------
+// One station. Trains in at 09:00 and home at 20:00 on Thu 17 and Fri 18 Dec.
+// "Desert": a dune 40 min away, and a festival there that opens at 16:00, only on Friday.
+// "Town": a cafe, a shop and an unchecked fort, 5 min away.
+const THU = '2026-12-17', FRI = '2026-12-18';
+const spot = (id, kind, town, extra = {}) => ({
+  id, kind, town, name: { en: id, ar: id }, nearestStation: 'st', status: 'open', minutes: 30, hours: everyDay([['08:00', '22:00']]), ...extra,
+});
+function world(change = x => x) {
+  const desert = ['dune', 'fest', 'truck'], town = ['cafe', 'shop', 'fort', 'shed'];
+  const minutes = {};
+  for (const id of desert) minutes[`st|${id}`] = 40;
+  for (const id of town) minutes[`st|${id}`] = 5;
+  for (const a of desert) for (const b of town) minutes[`${a}|${b}`] = 40;
+  for (const [a, b] of [['dune', 'fest'], ['dune', 'truck'], ['fest', 'truck']]) minutes[`${a}|${b}`] = 0;
+  for (const [a, b] of [['cafe', 'shop'], ['cafe', 'fort'], ['shop', 'fort'], ['cafe', 'shed'], ['shop', 'shed'], ['fort', 'shed']]) minutes[`${a}|${b}`] = 2;
+  const places = [
+    spot('dune', 'dunes', 'Desert', { hours: null }),
+    spot('fest', 'festival', 'Desert', { hours: everyDay([['16:00', '24:00']]), validFrom: FRI, validTo: FRI }),
+    spot('cafe', 'cafe', 'Town'),
+    spot('shop', 'shop', 'Town', { hours: everyDay([['09:00', '21:00']]) }),
+    spot('fort', 'fort', 'Town', { status: 'check', hours: null }),
+  ];
+  const drives = { safetyFactor: 1, minutes };
+  const trains = [
+    { id: 'in', fromStation: 'far', toStation: 'st', departs: '07:00', arrives: '09:00', validFrom: THU, validTo: FRI, timetable: 'test' },
+    { id: 'home', fromStation: 'st', toStation: 'far', departs: '20:00', arrives: '22:00', validFrom: THU, validTo: FRI, timetable: 'test' },
+  ];
+  const data = { places, drives, trains, stations: [{ id: 'st', status: 'open', name: { en: 'St' } }] };
+  change(data);
+  return { ...data, plan: { places: data.places, drives: data.drives } };
+}
+const at = text => toMinutes(text);
+
+describe('the gap map on a made-up world', () => {
+  test('"nearby" is half the extra driving the planner accepts, there and back', () => {
+    assert.equal(g.NEAR, Math.floor(RULES.extraDrive / 2));
+  });
+
+  test('a train window is one date and one pair of trains, with the planner\'s free time', () => {
+    const windows = g.trainWindows(world());
+    assert.deepEqual(windows.map(w => [w.date, w.dayType]), [[THU, 'sunThu'], [FRI, 'friSat']]);
+    assert.equal(windows[0].from, at('09:00') + RULES.leaveStation);
+    assert.equal(windows[0].to, at('20:00') - RULES.backBefore);
+    assert.deepEqual(g.seasonDates(world().trains), [THU, FRI]);
+  });
+
+  test('open means published hours, festival dates and daylight; unchecked means "maybe", never open', () => {
+    const data = world(), byId = new Map(data.places.map(p => [p.id, p]));
+    const state = (id, date, time) => g.placeState(byId.get(id), date, at(time), 'st', data.drives);
+    assert.equal(state('fest', THU, '17:00'), 'closed', 'not its date');
+    assert.equal(state('fest', FRI, '15:30'), 'closed', 'opens at 16:00, after this half hour');
+    assert.equal(state('fest', FRI, '16:00'), 'open');
+    assert.equal(state('dune', THU, '17:30'), 'open', 'light until 17:40');
+    assert.equal(state('dune', THU, '18:00'), 'closed', 'dark');
+    assert.equal(state('fort', THU, '12:00'), 'open', 'a fort has no door: the planner may suggest it in daylight');
+    const shed = spot('shed', 'cafe', 'Town', { status: 'check' });
+    assert.equal(g.placeState(shed, THU, at('12:00'), 'st', data.drives), 'maybe', 'not checked');
+    assert.equal(g.placeState({ ...shed, status: 'open', hours: null }, THU, at('12:00'), 'st', data.drives), 'maybe', 'no hours');
+  });
+
+  test('no food near the dune until the festival opens: one row for food and shops, counted in train windows', () => {
+    const map = g.gapMap(world());
+    const [row] = map.top;
+    assert.equal(row.area, 'desert');
+    assert.deepEqual(row.needs, ['food', 'shop'], 'the festival is food and a market, so both are missing together');
+    // 09:15 off the train + 40 min drive = 09:55, so the first whole half hour there is 10:00
+    assert.deepEqual([row.start, row.end], [at('10:00'), at('16:00')]);
+    assert.equal(row.windows, 2, 'Thursday and Friday: two train windows, not two people');
+    assert.deepEqual(row.days.dates, [THU, FRI]);
+    // On Thursday there is no festival at all, so it runs all evening, and after dark there is nothing at all.
+    // The same chance seen again: folded in, not new rows.
+    assert.deepEqual(row.related.map(r => [r.needs, r.start, r.end, r.windows]),
+      [[['food', 'shop'], at('10:00'), at('18:30'), 1], [['nothing'], at('18:00'), at('18:30'), 1]]);
+    assert.equal(map.top.length, 1);
+  });
+
+  test('nothing to do after dark is its own list, and the half hour with the sunset still counts as light', () => {
+    const { todo } = g.gapMap(world());
+    const town = todo.find(r => r.area === 'town');
+    assert.deepEqual([town.start, town.end, town.windows], [at('18:00'), at('19:00'), 2]);
+  });
+
+  test('a gap one unchecked place could fill says so, and comes after the gaps we are sure of', () => {
+    const map = g.gapMap(world(d => d.places.push(spot('truck', 'souq', 'Desert', { status: 'check', hours: everyDay([['09:00', '02:00']]) }))));
+    const desert = map.top.find(r => r.area === 'desert');
+    assert.equal(desert.dependsOnUnchecked, true);
+    assert.deepEqual(desert.maybe, ['truck']);
+    const firstUnsure = map.gaps.findIndex(x => x.dependsOnUnchecked);
+    assert.ok(map.gaps.slice(firstUnsure).every(x => x.dependsOnUnchecked), 'sure gaps first');
+    assert.equal(map.todo.find(r => r.area === 'town').dependsOnUnchecked, false);
+  });
+
+  test('the nearest open place says how far "nearby" would have to stretch', () => {
+    const { top } = g.gapMap(world());
+    assert.deepEqual(top[0].nearest, { id: 'cafe', minutes: 40 });
+  });
+
+  test('Sun–Thu and Fri–Sat only "differ" when the open hours do, not when the number of days does', () => {
+    assert.equal(g.gapMap(world()).dayTypesDiffer, true, 'the festival is only on the Friday');
+    const both = world(d => { d.places[1] = { ...d.places[1], validFrom: THU }; });
+    assert.equal(g.gapMap(both).dayTypesDiffer, false);
+  });
+
+  test('a day type can be looked at alone', () => {
+    const map = g.gapMap(world(), { dayType: 'friSat' });
+    assert.equal(map.windows.total, 1);
+    assert.deepEqual(map.top[0].days.dates, [FRI]);
+  });
+
+  test('the same data always gives the same answer', () => {
+    assert.deepEqual(g.gapMap(world()), g.gapMap(world()));
+  });
+});
+
+// ---------- our real data ----------
+
+describe('the gap map on our real data', () => {
+  const data = readData();
+  const map = g.gapMap(data);
+  const desertFood = map.top.find(r => r.area === 'liwa-desert' && r.needs.includes('food'));
+
+  test('the long day: no food near Tal Moreeb at lunch, for every train window that arrives at 09:20', () => {
+    assert.ok(desertFood, 'found');
+    assert.ok(desertFood.start <= at('12:00') && desertFood.end >= at('14:30'), 'covers lunch');
+    assert.ok(desertFood.end <= at('16:00'), 'Liwa Village opens at 16:00');
+    assert.deepEqual([...new Set(desertFood.pairs.map(p => p.arrive))], [at('09:20')]);
+    const morning = g.trainWindows(data).filter(w => w.station === 'liwa' && w.arrive === at('09:20'));
+    assert.equal(desertFood.windows, morning.length, 'every 09:20 window on every date');
+  });
+
+  test('...and our own planner agrees: it waits at a cafe in town from about 11:00 until the Village opens', () => {
+    const day = g.plannerDays(data, '2026-12-12').find(d => d.station === 'liwa' && d.arrive === at('09:20') && d.depart === at('21:20'));
+    const cafe = day.stops.findIndex(s => s.id === 'almaha-cafe');
+    assert.ok(cafe >= 0 && day.stops[cafe].begin <= at('11:00') && day.stops[cafe].leave >= at('15:00'));
+    assert.deepEqual([day.stops[cafe + 1].id, day.stops[cafe + 1].begin], ['liwa-village', at('16:00')]);
+    assert.ok(day.idle > 180, `${day.idle} minutes waiting`);
+  });
+
+  test('the Liwa Walk food trucks are not checked, so that gap is marked as depending on them', () => {
+    assert.equal(desertFood.dependsOnUnchecked, true);
+    assert.ok(desertFood.maybe.includes('liwa-walk'));
+    const firstUnsure = map.top.findIndex(r => r.dependsOnUnchecked);
+    assert.ok(firstUnsure === -1 || map.top.slice(firstUnsure).every(r => r.dependsOnUnchecked));
+  });
+
+  test('the edge days: no Village on 10 Dec and 3 Jan, and no 00:55 train on the night of 3 Jan', () => {
+    const allEvening = desertFood.related.find(r => r.end > at('16:00'));
+    assert.ok(allEvening, 'without the Village, the gap runs into the evening');
+    const evening = map.gaps.find(x => x.area === 'liwa-desert' && x.need === 'food' && x.end === allEvening.end);
+    assert.ok(evening.days.dates.includes('2026-12-10') && evening.days.dates.includes('2027-01-03'));
+    assert.ok(!evening.days.dates.some(d => d >= '2026-12-11' && d <= '2027-01-02'), 'never on a Village day');
+    assert.ok(!g.trainWindows(data).some(w => w.date === '2027-01-03' && w.depart === 1440 + 55));
+  });
+
+  test('counts are train windows, and no row counts more windows than exist', () => {
+    const total = map.windows.total;
+    assert.equal(total, g.trainWindows(data).length);
+    for (const r of map.gaps) {
+      assert.ok(r.windows <= total, r.id);
+      assert.equal(r.pairs.reduce((n, p) => n + p.n, 0), r.windows, `${r.id}: trains add up`);
+    }
+  });
+
+  test('the dead hours are food, drinks and shops only; things to do have their own list', () => {
+    assert.ok(map.top.every(r => r.needs.every(n => g.STALL.includes(n))));
+    assert.ok(map.todo.every(r => r.needs.every(n => n === 'do')));
+  });
+
+  test('Sun–Thu and Fri–Sat have the same dead hours in our data, so the page needs no day filter', () => {
+    assert.equal(map.dayTypesDiffer, false);
+  });
+});
+
+// ---------- the committed evidence can never go stale ----------
+
+test('evidence/gaps.md and evidence/gaps.json match a fresh run (run "npm run gaps" if this fails)', () => {
+  const fresh = buildEvidence();
+  for (const [kind, file] of Object.entries(FILES)) {
+    assert.equal(readFileSync(new URL(`../${file}`, import.meta.url), 'utf8'), fresh[kind], `${file} is out of date`);
+  }
+});
+
+test('the claim 2 log has its columns and no real rows yet', () => {
+  const lines = readFileSync(new URL('../evidence/gap-check.csv', import.meta.url), 'utf8').trim().split('\n');
+  assert.equal(lines[0], 'date,who,area,named_before_shown,top3_named,matched,notes');
+  assert.ok(lines.slice(1).every(l => l.startsWith('#')), 'only the example row');
+});
