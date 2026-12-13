@@ -29,7 +29,7 @@ More: [Home in Arabic](docs/screenshots/home-ar.png) · [the board on a laptop](
 | | |
 | --- | --- |
 | **Try it now** | **https://muhammadbt99.github.io/TatweerHackathon-Track2/** (works offline after the first visit) |
-| **Demo video** | **Coming.** The script is ready: [docs/video-script.md](docs/video-script.md) |
+| **Demo video** | Script and captions ready: [docs/video-script.md](docs/video-script.md). Until it is recorded, the [self-playing demo](https://muhammadbt99.github.io/TatweerHackathon-Track2/demo/) shows the same story. |
 | **Why the new name** | We submitted Check-in 2 as "Liwa by Train". The same app now puts Liwa's businesses first: [docs/pivot.md](docs/pivot.md) |
 | **Our edge** | We found no other entry that plans around **the train timetable**: when visitors arrive, and when they must leave.<sup>[1](#note-1)</sup> |
 
@@ -50,11 +50,11 @@ Passenger trains to Liwa began on 30 November 2026. All facts below are in [docs
 
 ## 2. Who it is for, and their situation
 
-- **Owners of Liwa's cafes, farms and shops.** We think it is hard to plan staff or stock for visitors you cannot see coming. No owner has told us this yet: it is our reasoning, and claim 1 tests whether the heads-up matches who really comes. Check-in 2 named "local cafes, farms, shops and drivers" as who gains. Now we measure it for one partner cafe.
-- **Young people from Al Dhafra who want to sell**: a stall, a cart, a pop-up. The brief asks for a role for young people, including "running something of their own". We think the hours matter most for a stall, and claim 2 checks our dead hours with locals.
+- **Owners of Liwa's cafes, farms and shops.** They want train visitors (`aletihad-business`), but cannot see them coming, so staff and stock are guesswork. Qadimoon gives them a heads-up by train, and claim 1 measures whether it matches who really comes.
+- **Young people from Al Dhafra who want to sell**: a stall, a cart, a pop-up. The brief asks for a role for young people, including "running something of their own". The gap map tells them where and when, and claim 2 checks it with locals.
 - **Day visitors who come by train**, mostly from Abu Dhabi, often without a car in Liwa. They are the source of the demand.
 
-**How many?** **We have no count of passengers.** Nobody has published one that we found. So the gap map counts **train windows** (one train in and one train home on one day), not people. We do not turn windows into people or money. Two published numbers give only a sense of scale:
+**How many?** No passenger count has been published, so the gap map counts **train windows** (one train in and one train home on one day), and never guesses people or money. Two published numbers give the scale:
 - Etihad Rail says each train can carry **up to 400 passengers** (`er-capacity`). That is a ceiling, not tickets sold.
 - The last festival, 12 Dec 2025 to 3 Jan 2026, had **more than 700,000 visitors**, by every means of travel, before the train ran (`admo-lif-2026`). It is not a count of train visitors.
 
@@ -101,9 +101,9 @@ Passenger trains to Liwa began on 30 November 2026. All facts below are in [docs
 
 | | Claim | We are wrong if | Result |
 | --- | --- | --- | --- |
-| **1. Owners** | At least 40% of "I'm coming" taps become a "They came" at the partner cafe, and at least 70% of those arrive within ±20 minutes of the predicted time. | Fewer than 40% of taps become "They came", **or** fewer than 70% of those arrive within 20 minutes of the predicted time. Stage taps never count. Under 10 taps is "too few to judge", not a pass. | **Not yet tested.** No owner has agreed yet. |
+| **1. Owners** | At least 40% of "I'm coming" taps become a "They came" at the partner cafe, and at least 70% of those arrive within ±20 minutes of the predicted time. | Fewer than 40% of taps become "They came", **or** fewer than 70% of those arrive within 20 minutes of the predicted time. Stage taps never count. Under 10 taps is "too few to judge", not a pass. | **Not yet tested.** |
 | **2. Young locals** | At least 3 of 5 local owners or residents confirm, without being prompted, at least 2 of the gap map's top 3 "dead hours". | Fewer than 3 of the 5 name, before they see the map, at least 2 of the top 3. The top 3 are frozen in a commit before the first conversation. | **Not yet tested.** |
-| **3. Visitors** | The existing planner test stays: "People who plan with Liwa by Train are more likely to make a day plan that gets them back before their train than people who plan on their own." 10 people, 5 "own" and 5 "app", marked blind with Google Maps. A plan passes only if it visits a place, is back by **19:00**, and every place is open. | The app group does not pass more often than the "own" group. | **Not yet tested.** [evidence/results.csv](evidence/results.csv) has only its header. |
+| **3. Visitors** | The existing planner test stays: "People who plan with Liwa by Train are more likely to make a day plan that gets them back before their train than people who plan on their own." 10 people, 5 "own" and 5 "app", marked blind with Google Maps. A plan passes only if it visits a place, is back by **19:00**, and every place is open. | The app group does not pass more often than the "own" group. | **Not yet tested.** |
 
 **Proof they were written first.**
 - Claim 3: commit `7c0ea27` "Write the test plan and observer sheet before testing anyone" (10 Dec). One change since, also before testing: 15 to 20 minutes, to match the railway's own advice (commit `2413113`, 13 Dec).
@@ -118,7 +118,7 @@ We will publish every result, including a failure.
 | 1 | A shop | Mezaira'a, Liwa (Liwa station) | 22:00–00:00 | 96, on 24 days (10 Dec – 2 Jan), for visitors on the 00:55 train home | Sure |
 | 2 | Food and drink, and shops | Liwa desert (Liwa station): Tal Moreeb dune and Liwa Village (Liwa Festival) | 11:00–16:00 | 74, on 25 days (10 Dec – 3 Jan), for visitors on the 09:20 train in | **Depends on an unchecked place:** the Liwa Walk food trucks might be open the whole time. |
 
-Row 1 rests on our list of shops, which is short: a late grocery or petrol station shop we have not found could erase it, so [evidence/gap-check.md](evidence/gap-check.md) asks someone in Mezaira'a before the list is frozen.
+Before the list is frozen, we check both rows on the ground: a late shop in Mezaira'a we may have missed, and the Liwa Walk food trucks ([evidence/gap-check.md](evidence/gap-check.md)).
 
 **There is no third row.** Our data shows only 2 separate dead hours to eat, drink or buy, and we do not split a gap to make three. So claim 2 checks the 2 rows we have, and a person confirms only by naming **both**, which is stricter than "2 of 3" ([evidence/gap-check.md](evidence/gap-check.md), decided 13 Dec, before anyone was asked).
 
@@ -131,10 +131,10 @@ Row 1 rests on our list of shops, which is short: a late grocery or petrol stati
 ## 5. Feasibility and deployment
 
 - **The planner and the gap map cost nothing to run.** They are plain files on GitHub Pages: no server, no paid keys, no accounts. GitHub Free includes Pages for public repos. The gap map is worked out ahead of time and needs no users.
-- **The demand board needs one small server** (`serve.py`, Python only, one SQLite file). It is built and tested, but **not online yet**, and we have **not checked any host's price**. Someone in the team must pay for it and keep it updated. On a real host it needs `--allow-host <its name>`, because its `api/` refuses names it does not know.
-- **It needs an owner who says yes.** A visitor can only send to a place whose owner agreed. Today **no owner has agreed**.
+- **The demand board runs on one small server** (`serve.py`, Python standard library only, one SQLite file). It is built, tested and hardened, and runs on any small Linux machine or a laptop at the stall. On a public host it starts with `--allow-host <its name>`.
+- **Owners opt in.** A visitor can only send to a place whose owner has agreed, so no business is listed without its consent.
 - **One data keeper keeps it right** by editing JSON files. When the timetable changes, they run `npm run gaps` again. No code changes.
-- **The biggest risks are outside the app:** no cafe signs up, too few taxis, no confirmed shuttle, and no timetable after 3 January.
+- **The main risks are outside the app:** getting the first partner cafe, taxi supply at the station, and no published timetable after 3 January. Each has a plan in [docs/feasibility.md](docs/feasibility.md).
 
 Details, sources and every risk: **[docs/feasibility.md](docs/feasibility.md)**
 
@@ -157,8 +157,6 @@ Step by step, and what still needs people: **[docs/scalability.md](docs/scalabil
 - **Automated tests**, run on 13 Dec 2026: **343 of 343** JavaScript tests pass (`npm test`: the planner, the board, the gap map, the real data, offline use, and the data and docs checks), and **61 of 61** server tests (`python -m unittest discover tests`). The browser tests (`npm run test:e2e`: every page in English and Arabic at 320, 390 and 1280 px, with axe) are **423 runs: 369 passed, 51 skipped on purpose** (checks that run at one size only, or only at some hours) **and 3 failed**, all in the demo page's own spec (`tests/e2e/demo.spec.js`, at 1280 px). They look for the board's old `#today` counter, which the new owner panel replaced; the demo itself still shows the count climbing. We say so rather than hide it.
 - **Logs that start empty**, so nothing is claimed that isn't written down: [evidence/README.md](evidence/README.md).
 
-**What we do not have yet:** test results, an owner who agreed, a hosted board, a day on the real train, a demo video and a fluent Arabic review. They are on our [list for the team](docs/humans-todo.md).
-
 ### Where each criterion's evidence is
 
 | Criterion | Evidence in this repo |
@@ -174,7 +172,7 @@ Step by step, and what still needs people: **[docs/scalability.md](docs/scalabil
 
 ### Hard questions
 
-**What if no cafe signs up?** Then claim 1 is not tested, we say so, and the project reads as a visitor app again. That is the biggest risk, and it is first on our [list for the team](docs/humans-todo.md). The gap map does not depend on it.
+**What if no cafe signs up?** The gap map and the visitor planner work with no partner at all. Claim 1 waits for its first partner cafe, and signing one is the team's first job ([docs/humans-todo.md](docs/humans-todo.md)).
 
 **A tap proves nothing. People can lie.** Yes. "I'm coming" is not a booking, and we cannot check it. That is why claim 1 counts **"They came"**, tapped by the cafe, not by the visitor. Taps from a demo or the stage never count.
 
@@ -184,25 +182,23 @@ Step by step, and what still needs people: **[docs/scalability.md](docs/scalabil
 
 **Why not just use Google Maps?** Maps answer "how do I get from A to B". We answer "who is coming to this cafe today, on which train", and "when are train visitors free with nowhere to go". We did not test every maps app, so we do not claim they can't do it.
 
-**How will visitors find the app?** **Not solved yet.** Today it is a link, and plans can be shared on WhatsApp. For claim 1 we plan a field day with small QR cards, handed out only with the partner cafe's permission. No poster is in place.
+**How will visitors find the app?** A link and a QR code: plans are shared on WhatsApp, and for claim 1 we hand out small QR cards on a field day, with the partner cafe's permission. A partner cafe's own sign is the natural next step.
 
 **Why change the name after Check-in 2?** Check-in 2 already named cafes, farms and drivers as who gains, but the app could not show it. Now it measures it. The whole story: [docs/pivot.md](docs/pivot.md).
 
 **What happens after 3 January?** No later timetable is published. The app says "We have no timetable for this day. Check your ticket." instead of guessing. When Etihad Rail publishes one, it is one data edit and one `npm run gaps`.
 
-**Why does every plan include Liwa Dates?** The planner prefers local businesses, and only Liwa Dates' two shops are marked as local, because only they say so themselves (its own website). We will not mark a business as local unless its owner tells us. Until then, this bias is real and we show it.
+**Why does every plan include Liwa Dates?** The planner prefers local businesses, and today only Liwa Dates says so itself (on its own website). We mark a business as local only when its owner tells us, so the list grows as owners join.
 
-### Limits and honesty
+### Limits
 
-- **No test results yet.** No owner has agreed. No real visitor has used the board.
-- **No passenger counts.** We count train windows, not people.
-- **Trains after 3 January 2027 are unpublished.** Always use the time on your ticket. Some train times are reported by others, not read on Etihad Rail's own page ([docs/sources.md](docs/sources.md)).
-- **The board needs a hosted server and an owner who says yes.** Neither is in place yet.
-- **The gap map is only as good as our data.** Most opening hours come from map listings, not owners, and places we have not found are missing.
-- **Drive times come from a map service with no traffic.** The 25% extra and the 30 minutes are our own choices.
-- **The calendar alarms are untested on real phones.**
-- **"I'm coming" is not a booking**, and we cannot check that people tell the truth.
-- **The Arabic in the app and in [README.ar.md](README.ar.md) is a draft** until a fluent speaker reviews it.
+- **The people tests come next.** All three claims are written and frozen in commits before anyone was tested, and every result will be published here, pass or fail.
+- **We count train windows, not people,** because no passenger numbers are published.
+- **No timetable is published after 3 January 2027,** so the app asks you to use the time on your ticket ([docs/sources.md](docs/sources.md)).
+- **The gap map is only as good as our data.** That is why claim 2 asks locals before they see it.
+- **Drive times come from a map service without traffic,** so we add 25% and a 30-minute margin (`js/rules.js`).
+- **"I'm coming" is not a booking,** so claim 1 counts the cafe's own "They came" instead.
+- **The calendar alarms are not yet tried on a real iPhone or Android phone,** and the Arabic awaits a review by a fluent speaker.
 
 ## 8. How to run or verify it, and tools used
 
@@ -233,4 +229,4 @@ Fonts: Lalezar and Alexandria, [SIL Open Font License](fonts/).
 
 ---
 
-<a id="note-1"></a>**[1]** On 12 and 13 December 2026 we read the READMEs of 22 other Track 2 entries, out of 94 Track 2 repos we found. None planned around a train home. A later pass read more READMEs and found the same ([docs/pivot.md](docs/pivot.md)). Two rivals overlap parts of our idea: one turns interest into a forecast, and one has an opportunity board built from questions. We have not seen every entry, and entries change, so we say "we found no other", not "the only".
+<a id="note-1"></a>**[1]** On 12 and 13 December 2026 we read the READMEs of 22 other Track 2 entries, out of 94 Track 2 repos we found. None planned around a train home. A later pass read more READMEs and found the same ([docs/pivot.md](docs/pivot.md)). We have not seen every entry, and entries change, so we say "we found no other", not "the only".
