@@ -17,6 +17,7 @@
 <link rel="stylesheet" href="css/day.css">
 <link rel="stylesheet" href="css/now.css">
 <link rel="stylesheet" href="css/coming.css">
+<link rel="stylesheet" href="css/print.css" media="print">
 </head>
 <body data-screen="train">
 
@@ -50,6 +51,7 @@
     <symbol id="i-bell" viewBox="0 0 24 24"><path d="M4 17.500a8 8 0 0 1 16 0ZM3 20.500h18M12 9.500V6.500M9.800 6.500h4.400"/></symbol>
     <symbol id="i-check" viewBox="0 0 24 24"><path d="M4.500 12.500l5 5L19.500 7"/></symbol>
     <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7v5.500l3.5 2"/></symbol>
+    <symbol id="i-print" viewBox="0 0 24 24"><path d="M7 9V3.500h10V9M7 17.500H4.500v-7A1.5 1.5 0 0 1 6 9h12a1.5 1.5 0 0 1 1.5 1.500v7H17M7 14h10v6.500H7Z"/></symbol>
   </defs>
 </svg>
 
@@ -70,6 +72,8 @@
 
 <dialog class="sheet" id="sheet"></dialog>
 <div class="toast" id="toast" role="status"></div>
+<!-- The plan on paper, filled in by js/print.js just before printing -->
+<section class="paper" id="paper"></section>
 <noscript><p>Liwa by Train needs JavaScript.</p></noscript>
 <!-- If one file got lost on a bad signal, try once more instead of showing a blank page -->
 <script type="module" src="js/app.js" onerror="if (!sessionStorage.triedAgain) { sessionStorage.triedAgain = 1; location.reload(); }"></script>

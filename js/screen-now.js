@@ -11,6 +11,9 @@ import { board } from './flaps.js';
 import { dune, palm } from './scene.js';
 import { demoBar } from './demo.js';
 import { boardNews, visitCame } from './coming.js';
+import { alarmsSheet } from './sheets.js';
+import { fillPaper } from './print.js';
+import { savedNote } from './offline.js';
 
 let ticking = 0, wake = () => {};
 
@@ -21,7 +24,12 @@ export function nowScreen(app) {
   const words = el('div', { class: 'now-words', role: 'status' });
   const count = board(), spoken = el('span', { class: 'sr', role: 'timer' });
   const rows = el('ol', { class: 'rows' }), buttons = el('div', { class: 'now-buttons' });
-  root.append(words, el('div', { class: 'board' }, count.node, spoken, rows), buttons, landscape());
+  // Ways to keep the plan when the app is closed or the phone is flat. Not part of the redraw below.
+  const alarms = el('button', { class: 'plain', type: 'button', onclick: () => alarmsSheet(app) }, icon('bell'), t('alarms'));
+  const keep = el('div', { class: 'now-keep' }, el('div', {}, alarms,
+    el('button', { class: 'plain', type: 'button', onclick: () => { fillPaper(app); window.print(); } }, icon('print'), t('printPlan'))),
+  savedNote());
+  root.append(words, el('div', { class: 'board' }, count.node, spoken, rows), buttons, keep, landscape());
   const demo = demoBar(app, () => update());
   if (demo) root.append(demo);
 
@@ -43,6 +51,9 @@ export function nowScreen(app) {
       el('p', {}, underneath(s)));
     rows.replaceChildren(...rowsFor(s));
     buttons.replaceChildren(...boardNews(app), ...buttonsFor(s).filter(Boolean));
+    // calendar alarms only help before it is time to leave for the train
+    alarms.hidden = !app.day.stops.length || minutesNow() >= app.day.leaveBy;
+    keep.hidden = phase === 'gone';
   }
 
   function bigWords(s) {

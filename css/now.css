@@ -49,6 +49,18 @@ body[data-screen=now] { background: var(--field); transition: background-color .
 .second { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 54px; padding: 4px 10px; border-radius: 27px; border: 2.5px solid currentColor; font-weight: 600; text-decoration: none; text-align: center; line-height: 1.15; }
 .second:only-child, .second:last-child:nth-child(even):not(.big ~ .second ~ .second) { grid-column: 1 / -1; }
 
+/* keep the plan when the app is closed or the phone is flat, and say when it works with no signal */
+.now-keep { display: grid; gap: 4px; justify-items: center; padding-top: 8px; border-top: 2px dotted color-mix(in srgb, currentColor 35%, transparent); }
+.now-keep > div { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 20px; }
+.now-keep .plain { font-size: 16px; }
+
+/* the alarms sheet */
+.alarm-list { margin: 16px 0; border-block: 2px dotted #d3b87f; }
+.alarm-list li { display: grid; grid-template-columns: 78px 1fr; gap: 10px; align-items: center; min-height: 54px; font-weight: 600; font-size: 19px; }
+.alarm-list li + li { border-top: 2px dotted #d3b87f; }
+.alarm-list .at { font-size: 27px; padding: 6px 0 0; text-align: start; color: var(--terra); }
+.alarm-list + .big { margin-bottom: 10px; }
+
 .now > .landscape { position: absolute; inset-inline: 0; bottom: 0; width: 100%; height: 190px; z-index: 0; }
 .landscape .d { fill: #000; }
 .landscape .shade, .landscape .leaflight { display: none; }

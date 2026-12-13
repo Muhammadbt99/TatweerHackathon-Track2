@@ -26,3 +26,74 @@ test('the app only ever talks to its own files', () => {
     assert.ok(!/innerHTML|insertAdjacentHTML|document\.write|\beval\(/.test(text), `${f} puts text in as code`);
   }
 });
+
+// --- "Ready offline": the app asks sw.js, and sw.js checks its saved copy of every file ---
+import vm from 'node:vm';
+import { askSaved, savedWords } from '../js/offline.js';
+import { WORDS, setLanguage } from '../js/words.js';
+
+// Runs sw.js with a pretend cache holding `saved`. `online` files can still be fetched.
+function worker(saved, online = []) {
+  const listeners = {}, stored = new Set(saved);
+  const cache = {
+    match: async file => (stored.has(file) ? {} : undefined),
+    add: async request => { if (!online.includes(request.url)) throw new Error('no signal'); stored.add(request.url); },
+  };
+  vm.runInNewContext(source, {
+    self: { addEventListener: (type, fn) => { listeners[type] = fn; }, skipWaiting() {} },
+    caches: { open: async () => cache, keys: async () => [] },
+    Request: class { constructor(url) { this.url = url; } },
+    URL, setTimeout, Promise, location: { origin: 'http://localhost' },
+  });
+  // what the page gets back when it asks (copied out of the worker's own little world)
+  const ask = () => new Promise((done, fail) => {
+    const event = { data: { type: 'saved?' }, ports: [{ postMessage: m => done({ ...m }) }], waitUntil: p => p.catch(fail) };
+    listeners.message(event);
+  });
+  return { ask, stored };
+}
+
+test('sw.js says nothing is missing only when every file is saved', async () => {
+  assert.deepEqual(await worker(files.concat('./')).ask(), { missing: 0 });
+  assert.deepEqual(await worker(files.filter(f => f !== 'js/ics.js').concat('./')).ask(), { missing: 1 });
+  assert.deepEqual(await worker([]).ask(), { missing: files.length + 1 });
+});
+
+test('a file that failed on a bad signal gets one more try before sw.js answers', async () => {
+  const w = worker(files.filter(f => f !== 'css/print.css').concat('./'), ['css/print.css']);
+  assert.deepEqual(await w.ask(), { missing: 0 });
+  assert.ok(w.stored.has('css/print.css'));
+});
+
+test('sw.js ignores other messages', () => {
+  const listeners = {};
+  vm.runInNewContext(source, { self: { addEventListener: (type, fn) => { listeners[type] = fn; } }, caches: {}, location: {} });
+  let asked = false;
+  listeners.message({ data: { type: 'hello' }, ports: [{ postMessage: () => { asked = true; } }], waitUntil: () => { asked = true; } });
+  assert.equal(asked, false);
+});
+
+// A pretend service worker on the page side, answering through a real MessageChannel.
+const fakeWorker = reply => ({
+  ready: Promise.resolve({ active: { postMessage: (message, [port]) => {
+    assert.equal(message.type, 'saved?');
+    if (reply !== undefined) port.postMessage(reply);
+  } } }),
+});
+
+test('the app only says "ready offline" when sw.js says nothing is missing', async () => {
+  assert.equal(await askSaved(fakeWorker({ missing: 0 })), true);
+  assert.equal(await askSaved(fakeWorker({ missing: 3 })), false);
+  assert.equal(await askSaved(fakeWorker({ nonsense: true })), null);
+  assert.equal(await askSaved(fakeWorker(undefined), 30), null, 'an old sw.js that never answers');
+  assert.equal(await askSaved(undefined), null, 'no service worker at all');
+});
+
+test('the words: a promise when saved, a warning when not, and silence when we cannot know', () => {
+  setLanguage('ar');
+  assert.equal(savedWords(true), WORDS.ar.savedOffline);
+  setLanguage('en');
+  assert.equal(savedWords(true), 'Ready offline · works with no signal');
+  assert.equal(savedWords(false), WORDS.en.notAllSaved);
+  assert.equal(savedWords(null), '');
+});

@@ -1,13 +1,13 @@
 // Makes the app work with no signal. We ask the network first, so people always get the
 // newest version, and fall back to the copy saved on the phone if the network is slow or gone.
-const CACHE = 'liwa-by-train-2';
+const CACHE = 'liwa-by-train-3';
 const PATIENCE = 3000; // how long to wait for a slow network, in milliseconds
 
 const FILES = [
   './', 'index.html', 'board.html', 'stage.html', 'manifest.webmanifest',
-  'css/base.css', 'css/window.css', 'css/train.css', 'css/day.css', 'css/now.css', 'css/coming.css', 'css/board.css', 'css/stage.css',
-  'js/app.js', 'js/board.js', 'js/clock.js', 'js/coming.js', 'js/data.js', 'js/demo.js', 'js/dom.js', 'js/example.js', 'js/flaps.js', 'js/live.js', 'js/messages.js',
-  'js/planner.js', 'js/post.js', 'js/post-demo.js', 'js/post-server.js', 'js/rides.js', 'js/rules.js', 'js/scene.js', 'js/screen-day.js', 'js/screen-now.js', 'js/screen-train.js',
+  'css/base.css', 'css/window.css', 'css/train.css', 'css/day.css', 'css/now.css', 'css/coming.css', 'css/board.css', 'css/stage.css', 'css/print.css',
+  'js/app.js', 'js/board.js', 'js/clock.js', 'js/coming.js', 'js/data.js', 'js/demo.js', 'js/dom.js', 'js/example.js', 'js/flaps.js', 'js/ics.js', 'js/live.js', 'js/messages.js', 'js/offline.js',
+  'js/planner.js', 'js/post.js', 'js/post-demo.js', 'js/post-server.js', 'js/print.js', 'js/rides.js', 'js/rules.js', 'js/scene.js', 'js/screen-day.js', 'js/screen-now.js', 'js/screen-train.js',
   'js/sheets.js', 'js/sound.js', 'js/stage.js', 'js/store.js', 'js/time.js', 'js/visits.js', 'js/words.js',
   'data/stations.json', 'data/places.json', 'data/rides.json', 'data/drive-times.json',
   'docs/sources.md',
@@ -15,11 +15,29 @@ const FILES = [
   'icons/icon.svg', 'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png',
 ];
 
+// one by one, so a single missing file cannot spoil all the others
+const saveAll = (cache, files) => Promise.allSettled(files.map(file => cache.add(new Request(file, { cache: 'reload' }))));
+
 self.addEventListener('install', event => {
   self.skipWaiting();
-  // one by one, so a single missing file cannot spoil all the others
-  event.waitUntil(caches.open(CACHE).then(cache =>
-    Promise.allSettled(FILES.map(file => cache.add(new Request(file, { cache: 'reload' }))))));
+  event.waitUntil(caches.open(CACHE).then(cache => saveAll(cache, FILES)));
+});
+
+// The files we do not have yet.
+async function missing(cache) {
+  const found = await Promise.all(FILES.map(file => cache.match(file)));
+  return FILES.filter((file, i) => !found[i]);
+}
+
+// The app asks "is everything saved?" before it says "works with no signal". A file that failed
+// on a bad signal gets one more try first. The answer is how many files are still missing.
+self.addEventListener('message', event => {
+  if (event.data?.type !== 'saved?' || !event.ports[0]) return;
+  event.waitUntil(caches.open(CACHE).then(async cache => {
+    const before = await missing(cache);
+    if (before.length) await saveAll(cache, before);
+    event.ports[0].postMessage({ missing: (await missing(cache)).length });
+  }));
 });
 
 self.addEventListener('activate', event => {

@@ -1,0 +1,39 @@
+/* Print or "Save as PDF": the plan on one sheet of paper (js/print.js), in black ink.
+   Logical sides (start, end) so Arabic reads right to left on paper too. */
+@page { size: A4; margin: 14mm 16mm; }
+
+html { background: #fff; }
+
+body.has-paper { display: block; min-height: 0; background: none; color: #000; }
+body.has-paper > :not(.paper) { display: none !important; }
+.has-paper .paper { display: block; font: 400 12pt/1.4 var(--text); }
+.paper * { animation: none !important; }
+
+.paper header { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding-bottom: 6pt; border-bottom: 1.5pt solid #000; }
+.paper header strong { font: 400 20pt/1 var(--poster); padding-top: 3pt; }
+.paper header span { font-size: 10pt; }
+.paper-where { margin-top: 10pt; font-weight: 600; font-size: 13pt; }
+
+/* the one time that matters, as big as on the phone */
+.paper-lead { margin-top: 14pt; font-size: 15pt; font-weight: 600; }
+.paper-time { font: 400 92pt/.9 var(--poster); padding-top: 10pt; text-align: start; }
+[dir=rtl] .paper-time { text-align: end; } /* the time reads left to right, but sits on the reader's starting side */
+.paper-gates { font-size: 12pt; }
+
+.paper-rows { margin-top: 14pt; border-top: 1pt solid #000; }
+.paper-rows li { display: grid; grid-template-columns: 22mm 1fr auto; gap: 4mm; align-items: baseline; padding: 6pt 0; border-bottom: .75pt dotted #555; break-inside: avoid; }
+.paper-rows .at { font: 400 17pt/1 var(--poster); padding: 0; direction: ltr; text-align: start; }
+[dir=rtl] .paper-rows .at { text-align: end; }
+.paper-rows strong { font-size: 13pt; }
+.paper-rows small { display: block; font-size: 10pt; color: #333; }
+.paper-rows .key { border: 2pt solid #000; border-radius: 6pt; padding-inline: 6pt; margin: 3pt -8pt; }
+.paper-rows .key strong { text-transform: uppercase; }
+
+.phone { font-weight: 600; font-variant-numeric: tabular-nums; unicode-bidi: isolate; }
+
+.paper-phones { margin-top: 14pt; break-inside: avoid; }
+.paper-phones h2 { font: 400 15pt/1.1 var(--poster); padding-top: 3pt; }
+.paper-phones li { display: flex; justify-content: space-between; gap: 12px; padding: 4pt 0; border-bottom: .75pt dotted #555; }
+.paper-phones small { margin-inline-start: 8px; font-size: 10pt; color: #333; }
+
+.paper footer { margin-top: 14pt; font-size: 10pt; color: #333; }
