@@ -1,0 +1,122 @@
+// "Which train should I buy?", the festival, the last train and the long day, checked on our real data.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { shape } from '../js/data.js';
+import * as p from '../js/planner.js';
+import { taxiEstimate } from '../js/rides.js';
+import { toMinutes, departAfter } from '../js/time.js';
+import { RULES } from '../js/rules.js';
+
+const read = name => JSON.parse(readFileSync(new URL(`../data/${name}.json`, import.meta.url), 'utf8'));
+const data = shape(...['stations', 'places', 'rides', 'drive-times'].map(read));
+const byId = new Map(data.places.map(x => [x.id, x]));
+const SAT = '2026-12-19', THU = '2026-12-17', FRI = '2026-12-18';
+const trip = (arrive, depart, date = SAT) => {
+  const a = toMinutes(arrive);
+  return { station: 'liwa', date, arrive: a, depart: departAfter(a, toMinutes(depart)), backBefore: 30, people: 4 };
+};
+const fix = (a, b, date) => p.festivalFix(trip(a, b, date), data.trains, data.plan);
+
+test('15:30 to 19:20 has no time for the festival, and the 21:20 home would', () => {
+  assert.equal(p.festivalFits(trip('15:30', '19:20'), data.plan), false);
+  assert.deepEqual(fix('15:30', '19:20'), { depart: toMinutes('21:20') });
+  assert.equal(fix('15:30', '21:20'), null, '15:30 to 21:20 fits');
+});
+
+test('arriving 16:45 or 18:40, the festival needs the 00:55', () => {
+  assert.deepEqual(fix('16:45', '21:20'), { depart: 1440 + 55 });
+  assert.deepEqual(fix('18:40', '21:20'), { depart: 1440 + 55 });
+  assert.equal(fix('18:40', '00:55'), null);
+});
+
+test('the 00:55 counts as the next day, and nobody is sent home the next morning', () => {
+  const pairs = p.trainPairs(data.trains, 'liwa', SAT);
+  assert.ok(pairs.some(x => x.depart === 1440 + 55));
+  assert.ok(pairs.every(x => x.depart > x.arrive && x.depart < 1440 + 240), 'no 09:40 the next morning');
+  assert.equal(pairs.length, 11);
+});
+
+for (const date of [THU, FRI, SAT]) {
+  test(`on ${date}, the grid and the suggested day agree about the festival`, () => {
+    for (const c of p.trainChoices({ station: 'liwa', date, people: 4, backBefore: 30 }, data.trains, data.plan)) {
+      assert.equal(c.plan?.order.includes('liwa-village') ?? false, c.festival, `${c.arrive} to ${c.depart}`);
+      if (c.plan) assert.ok(taxiEstimate(c.trip, c.plan, data.rides, data.drives.km).high > 0);
+    }
+  });
+}
+
+test('the shortest day with the festival is 15:30 to 21:20', () => {
+  const best = p.bestForFestival(p.trainChoices({ station: 'liwa', date: SAT, people: 4, backBefore: 30 }, data.trains, data.plan, false));
+  assert.deepEqual([best.arrive, best.depart], [toMinutes('15:30'), toMinutes('21:20')]);
+});
+
+test('no festival advice before it opens, after it closes, or at Madinat Zayed', () => {
+  assert.equal(fix('15:30', '19:20', '2026-12-10'), null);
+  assert.equal(fix('15:30', '19:20', '2027-01-03'), null);
+  assert.ok(p.trainChoices({ station: 'liwa', date: '2027-01-03', people: 2 }, data.trains, data.plan, false).every(c => c.festival === null));
+  const mz = { station: 'madinat-zayed', date: SAT, arrive: toMinutes('15:02'), depart: toMinutes('19:46'), backBefore: 30, people: 2 };
+  assert.equal(p.festivalFix(mz, data.trains, data.plan), null);
+});
+
+// --- the long day (found in testing: Moreeb, back to town for lunch, Moreeb again) ---
+
+for (const [a, b] of [['09:20', '21:20'], ['09:20', '00:55']]) {
+  test(`the long day ${a} to ${b} does not zig-zag`, () => {
+    const t = trip(a, b), plan = p.suggestPlan(t, data.plan);
+    assert.ok(plan.driving <= (t.depart - t.arrive) / 5, `${plan.driving} min driving`);
+    // no other order of the same places saves more than our limit
+    const orders = list => (list.length < 2 ? [list] : list.flatMap((x, i) => orders(list.filter((_, j) => j !== i)).map(rest => [x, ...rest])));
+    for (const order of orders(plan.order)) {
+      const other = p.comfyPlan(t, order, data.plan);
+      if (other.ok) assert.ok(plan.driving - other.driving <= RULES.extraDrive, order.join(' > '));
+    }
+    assert.equal(p.mealsNeeded(t).length, 2);
+    assert.ok(plan.order.includes('liwa-village') && plan.order.some(id => byId.get(id).localOwned === true));
+  });
+}
+
+// A tighter version of "a long day ... is not mostly driving" in real-data.test.js, whose limit let 219 minutes through.
+test('the 09:20 to 19:20 day is mostly time in places, not in a taxi', () => {
+  const t = trip('09:20', '19:20', '2026-12-12'), plan = p.suggestPlan(t, data.plan);
+  const there = plan.stops.reduce((sum, s) => sum + s.leave - s.begin, 0);
+  assert.ok(there > plan.driving * 2, `${there} min there, ${plan.driving} min driving`);
+  assert.ok(plan.driving <= (t.depart - t.arrive) / 4, `${plan.driving} min driving in a ${t.depart - t.arrive} min day`);
+});
+
+test('the long day offers the busier day with Tal Moreeb, and says what it costs', () => {
+  const t = trip('09:20', '21:20'), busy = p.busierDay(t, data.plan);
+  assert.ok(busy.adds.includes('tal-moreeb'));
+  assert.equal(busy.extra, busy.other.driving - busy.plan.driving);
+  assert.ok(busy.extra > RULES.extraDrive);
+  const cost = x => taxiEstimate(t, x, data.rides, data.drives.km);
+  assert.ok(cost(busy.other).low > cost(busy.plan).low);
+});
+
+test('a short day has nothing to trade', () => {
+  assert.equal(p.busierDay(trip('15:30', '19:20'), data.plan), null);
+});
+
+// --- the festival is open after the last train on Fridays and Saturdays ---
+
+const lateNote = (date, depart) => {
+  const t = trip('18:40', depart, date), plan = p.suggestPlan(t, data.plan);
+  const stop = plan.stops.find(s => s.id === 'liwa-village');
+  return stop ? p.openAfterLastTrain(t, stop, data.trains, data.plan) : 'no festival in the plan';
+};
+
+test('Friday and Saturday: open until 02:00, but the last train is 00:55', () => {
+  assert.equal(lateNote(FRI, '00:55'), 1440 + 120);
+  assert.equal(lateNote(SAT, '00:55'), 1440 + 120);
+});
+
+test('Thursday: it closes at midnight, so nothing to say', () => {
+  assert.equal(lateNote(THU, '00:55'), null);
+});
+
+test('why each stop: from our data', () => {
+  const t = trip('15:30', '21:20'), plan = p.suggestPlan(t, data.plan);
+  const keys = plan.stops.map((_, i) => p.whyStop(t, plan, i, data.plan).map(r => r.key));
+  assert.deepEqual(plan.order, ['liwa-dates-store', 'liwa-village']);
+  assert.deepEqual(keys, [['local', 'openUntil'], ['dinner', 'onUntil']]);
+});

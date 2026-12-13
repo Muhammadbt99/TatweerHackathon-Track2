@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { RULES } from '../js/rules.js';
+import { RULES, daylightOn } from '../js/rules.js';
 import * as p from '../js/planner.js';
 import { data, trip, place, everyDay } from './fixtures/data.js';
 
@@ -309,4 +309,151 @@ test('the latest you can stay: closing time, or dusk for forts and dunes', () =>
   assert.equal(p.latestLeave(d.places[0], '2026-12-12', 700), 1320); // the farm closes at 22:00
   assert.equal(p.latestLeave(d.places[3], '2026-12-12', 700), 1060); // the fort: 17:40
   assert.equal(p.latestLeave(d.places[2], '2026-12-12', 700), Infinity); // the dune: no hours, not a "sight"
+});
+
+// --- dusk can change with the date (17:40 is not checked yet, so every month uses it for now) ---
+
+test('dusk is the same every month until someone adds a checked time', () => {
+  assert.deepEqual(daylightOn('2026-12-19'), RULES.daylight);
+  assert.deepEqual(daylightOn('2027-06-01'), RULES.daylight);
+});
+
+test('a month with its own dusk moves when forts and dunes must end', () => {
+  const d = data();
+  RULES.daylightByMonth['01'] = ['07:00', '18:00'];
+  try {
+    assert.equal(p.latestLeave(d.places[3], '2027-01-02', 700), 1080); // the fort, January
+    assert.equal(p.latestLeave(d.places[3], '2026-12-12', 700), 1060); // still 17:40 in December
+    assert.equal(p.latestLeave(d.places[3], '2026-12-31', 1440 + 700), 1440 + 1080, 'the next morning is already January');
+    const lateFort = trip({ date: '2027-01-02', arrive: 1000, depart: 1260 }); // 16:40 to 21:00
+    assert.ok(ids(p.suggestPlan(lateFort, d)).includes('fort'));
+  } finally {
+    delete RULES.daylightByMonth['01'];
+  }
+  assert.ok(!ids(p.suggestPlan(trip({ date: '2027-01-02', arrive: 1000, depart: 1260 }), data())).includes('fort'));
+});
+
+// --- a meal, or less waiting, is not worth any amount of driving ---
+
+// The only cafe is far away, so lunch costs a long drive. (It is not local: we never give up a local place.)
+const farCafe = () => {
+  const d = data();
+  d.places[1].localOwned = false;
+  for (const key of Object.keys(d.drives.minutes)) if (key.includes('cafe')) d.drives.minutes[key] = 60;
+  return d;
+};
+
+test('lunch that costs a long drive is offered, not forced', () => {
+  const lunchtime = trip({ arrive: 660, depart: 900 }); // 11:00 to 15:00
+  const { plan, other } = p.choosePlans(lunchtime, farCafe());
+  assert.ok(!plan.order.includes('cafe'), plan.order.join());
+  assert.ok(other.order.includes('cafe'));
+  assert.ok(other.driving - plan.driving > RULES.extraDrive);
+  const busy = p.busierDay(lunchtime, farCafe());
+  assert.deepEqual([busy.meal, busy.at, busy.extra], ['lunch', 'cafe', other.driving - plan.driving]);
+  assert.deepEqual(p.suggestPlan(lunchtime, farCafe()).order, plan.order);
+});
+
+test('lunch close by is simply planned', () => {
+  const lunchtime = trip({ arrive: 660, depart: 900 });
+  const { plan, other } = p.choosePlans(lunchtime, data());
+  assert.ok(plan.order.includes('cafe'));
+  assert.equal(other, null);
+  assert.equal(p.busierDay(lunchtime, data()), null);
+});
+
+// --- which train should I buy? ---
+
+const timetable = [
+  { fromStation: 'x', toStation: 'st', arrives: '09:20' },
+  { fromStation: 'x', toStation: 'st', arrives: '15:30' },
+  { fromStation: 'x', toStation: 'st', arrives: '18:40', validTo: '2026-12-11' },
+  { fromStation: 'st', toStation: 'x', departs: '09:40' },
+  { fromStation: 'st', toStation: 'x', departs: '19:20' },
+  { fromStation: 'st', toStation: 'x', departs: '21:20' },
+  { fromStation: 'st', toStation: 'x', departs: '00:55', validTo: '2026-12-13' },
+];
+
+test('train pairs are day trips: home the same evening or just after midnight', () => {
+  assert.deepEqual(p.timetable(timetable, 'st', '2026-12-12'), { arrive: [560, 930], home: [580, 1160, 1280, 1495] });
+  const pairs = p.trainPairs(timetable, 'st', '2026-12-12').map(x => `${x.arrive}-${x.depart}`);
+  assert.deepEqual(pairs, ['560-1160', '560-1280', '560-1495', '930-1160', '930-1280', '930-1495']);
+  // 09:20 to 09:40 is too short, and 15:30 to 09:40 the next morning is not a day out
+  assert.ok(!pairs.includes('560-580') && !pairs.some(x => x.endsWith('-580')));
+});
+
+test('a train after midnight is checked against the next date’s timetable', () => {
+  assert.ok(p.timetable(timetable, 'st', '2026-12-12').home.includes(1495)); // runs on the 13th
+  assert.ok(!p.timetable(timetable, 'st', '2026-12-13').home.includes(1495)); // the 14th is past its last day
+});
+
+const withFestival = () => {
+  const d = data();
+  d.places.push(place('fest', { kind: 'festival', localOwned: false, minutes: 120, hours: everyDay([['16:00', '24:00']]), validFrom: '2026-12-11', validTo: '2027-01-02' }));
+  Object.assign(d.drives.minutes, { 'st|fest': 30, 'farm|fest': 30, 'cafe|fest': 30, 'dune|fest': 30, 'fort|fest': 30 });
+  return d;
+};
+
+test('when the festival does not fit, we say which train home would make it fit', () => {
+  const d = withFestival(), short = trip({ arrive: 930, depart: 1160 }); // 15:30 to 19:20
+  assert.equal(p.festivalFits(short, d), false);
+  assert.deepEqual(p.festivalFix(short, timetable, d), { depart: 1280 });
+  assert.equal(p.festivalFix(trip({ arrive: 930, depart: 1280 }), timetable, d), null);
+});
+
+test('if no later train home helps, we suggest other trains, or say none will do', () => {
+  const d = withFestival();
+  const late = trip({ arrive: 1200, depart: 1495 }); // a typed time: 20:00, too late to arrive for it
+  d.places.at(-1).hours = everyDay([['16:00', '21:00']]);
+  assert.deepEqual(p.festivalFix(late, timetable, d), { arrive: 930, depart: 1280 });
+  d.places.at(-1).hours = everyDay([['16:00', '17:00']]);
+  assert.deepEqual(p.festivalFix(late, timetable, d), {});
+});
+
+test('no festival that day means no festival advice', () => {
+  const d = withFestival();
+  assert.equal(p.festivalFix(trip({ date: '2026-12-10', arrive: 930, depart: 1160 }), timetable, d), null);
+  assert.equal(p.festivalFix(trip({ arrive: 930, depart: 1160 }), timetable, data()), null);
+  assert.ok(p.trainChoices(trip({ date: '2026-12-10' }), timetable, d).every(c => c.festival === null));
+});
+
+test('every pair of trains gets a day, and the shortest day with the festival stands out', () => {
+  const choices = p.trainChoices(trip(), timetable, withFestival());
+  assert.equal(choices.length, 6);
+  assert.ok(choices.every(c => c.plan && c.plan.ok && c.trip.depart === c.depart));
+  const best = p.bestForFestival(choices);
+  assert.deepEqual([best.arrive, best.depart], [930, 1280]);
+  assert.ok(choices.filter(c => c.festival).every(c => c.depart - c.arrive >= best.depart - best.arrive));
+  assert.ok(p.trainChoices(trip(), timetable, withFestival(), false).every(c => !('plan' in c)));
+});
+
+// --- explaining a plan ---
+
+test('each stop says why it is there, from the data', () => {
+  const lunchtime = trip({ arrive: 660, depart: 900 });
+  const plan = p.comfyPlan(lunchtime, ['fort', 'cafe'], data());
+  assert.deepEqual(p.whyStop(lunchtime, plan, 0, data()), [{ key: 'daylight' }]);
+  assert.deepEqual(p.whyStop(lunchtime, plan, 1, data()).map(r => r.key), ['lunch', 'local']);
+  const farm = p.comfyPlan(trip(), ['farm'], data());
+  assert.deepEqual(p.whyStop(trip(), farm, 0, data()), [{ key: 'local' }, { key: 'openUntil', time: 1320 }]);
+});
+
+test('the festival says how long it is on', () => {
+  const d = withFestival(), t = trip({ arrive: 930, depart: 1280 });
+  const plan = p.comfyPlan(t, ['fest'], d);
+  assert.deepEqual(p.whyStop(t, plan, 0, d)[1], { key: 'onUntil', date: '2027-01-02' });
+});
+
+test('a place open after the last train home says so', () => {
+  const d = withFestival();
+  d.places.at(-1).hours = { ...everyDay([['16:00', '24:00']]), sat: [['16:00', '02:00']] };
+  const night = (date, depart) => {
+    const t = trip({ date, arrive: 1120, depart });
+    return p.openAfterLastTrain(t, p.timePlan(t, ['fest'], d).stops[0], timetable, d);
+  };
+  assert.equal(night('2026-12-12', 1495), 1560, 'Saturday: open until 02:00, last train 00:55');
+  assert.equal(night('2026-12-11', 1495), null, 'Friday here: it closes at midnight, before the train');
+  assert.equal(night('2026-12-12', 1280), null, 'there is a later train than the 21:20');
+  const t = trip({ arrive: 1120, depart: 1495 });
+  assert.equal(p.openAfterLastTrain(t, p.timePlan(t, ['fest'], d).stops[0], [], d), null, 'no timetable: we cannot say it is the last');
 });

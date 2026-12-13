@@ -39,6 +39,9 @@
 .sub { font-size: 16px; color: var(--earth); display: flex; flex-wrap: wrap; gap: 2px 12px; }
 .flag { color: var(--terra); font-weight: 600; font-size: 16px; }
 .flag.good { color: var(--palm); }
+.why { font-size: 16px; color: var(--palm); padding-top: 2px; }
+.late { display: flex; gap: 6px; align-items: flex-start; padding-top: 4px; font-size: 16px; font-weight: 600; line-height: 1.35; color: var(--terra); }
+.late .icon { width: 18px; height: 18px; margin-top: 2px; }
 
 .ride { color: var(--earth); font-size: 16px; align-items: center; min-height: 50px; }
 .ride .node { background: var(--paper); color: var(--earth); width: 34px; height: 34px; }
