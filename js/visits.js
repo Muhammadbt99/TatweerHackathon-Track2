@@ -50,8 +50,14 @@ export function isVisit(v) {
     && whole(v.people, 1, MOST_PEOPLE)
     && whole(v.expected, DAY_ENDS, DAY_ENDS + DAY - 1)
     && whole(v.trainIn, 0, DAY - 1) && whole(v.trainHome, 0, DAY - 1)
-    && typeof v.demo === 'boolean';
+    && typeof v.demo === 'boolean'
+    && trainSameDate(v);
 }
+
+// The train gets in on the visit's own date: 00:30 belongs to that cafe night (expected 1470), 02:15 to the
+// small hours before it. A train from the evening before (expected 08:20, train 21:40) would let the cafe say
+// "they came" before any train got in. trainArrived() counts back from the expected time in the same way.
+const trainSameDate = v => (((v.expected - v.trainIn) % DAY) + DAY) % DAY <= v.expected;
 
 function realDate(date) { // 31 February is not a date
   try { return addDays(date, 0) === date; } catch { return false; }
@@ -188,3 +194,55 @@ const COLUMNS = ['date', 'place', 'expected', 'people', 'came', 'arrived', 'onTi
 export const COUNTS_HEADER = 'date,place,expected,people,came,arrived,on_time,on_time_first,cancelled';
 export const countsFile = rows =>
   [COUNTS_HEADER, ...rows.map(r => COLUMNS.map(c => r[c] ?? '').join())].join('\n') + '\n';
+
+// ---------- what owners say about today: open, busy or closed ----------
+
+// An owner presses Open, Busy or Closed today on their board, and may add one short line. Visitors'
+// plans for today use it. It is for one cafe day only. visits.py checks the same things.
+export const STATUSES = ['open', 'busy', 'closed'];
+export const NOTE_MOST = 80; // characters
+// Invisible characters that could hide text or turn it round. (Arabic needs the joiners, U+200C and U+200D, so they stay.)
+const HIDDEN = /[\u200e\u200f\u202a-\u202e\u2066-\u2069\ufeff]/g;
+const CONTROL = /[\u0000-\u001f\u007f-\u009f]/g;
+const SPACES = /[\s\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000]+/g;
+
+// The owner's line as plain text: no control characters, one space between words, at most NOTE_MOST
+// characters (counted as Python does, so an emoji is one). null if it is not text or is too long.
+export function cleanNote(text) {
+  if (typeof text !== 'string') return null;
+  const clean = text.replace(HIDDEN, '').replace(CONTROL, ' ').replace(SPACES, ' ').replace(/^ +| +$/g, '');
+  return [...clean].length <= NOTE_MOST ? clean : null;
+}
+
+// What an owner sends: { status, note }, the note optional. { status, note } cleaned, or null.
+export function ownerSay(body) {
+  if (!body || typeof body !== 'object' || Array.isArray(body)) return null;
+  const keys = Object.keys(body);
+  if (!keys.includes('status') || keys.some(k => k !== 'status' && k !== 'note')) return null;
+  const note = cleanNote(body.note ?? '');
+  if (!STATUSES.includes(body.status) || note === null || body.note === null) return null;
+  return { status: body.status, note };
+}
+
+// What a phone heard, from our server or the demo's board, kept only if it is well formed and was said
+// on today's cafe day. A status from yesterday is no status. `today` is cafeNow(...).date.
+export function todaysSays(says, today) {
+  const out = {};
+  if (!says || typeof says !== 'object') return out;
+  for (const [place, said] of Object.entries(says)) {
+    const good = said && ownerSay({ status: said.status, note: said.note ?? '' });
+    if (!good || !looks(place, /^[a-z0-9-]{1,60}$/) || !Number.isInteger(said.at) || cafeNow(said.at).date !== today) continue;
+    out[place] = { ...good, at: said.at };
+  }
+  return out;
+}
+
+// The planner's data with every place whose owner said "Closed today" closed on `date` (today's cafe
+// day). The planner already treats a closed place as unavailable, so it is never suggested, and a day
+// that has it says so. The scoring rules stay as they are. Nothing closed: the same data, so the
+// planner's remembered answers still count.
+export function withOwnerSays(data, says, date) {
+  const closed = new Set(Object.keys(says).filter(id => says[id].status === 'closed'));
+  if (!closed.size) return data;
+  return { ...data, places: data.places.map(p => (closed.has(p.id) ? { ...p, closedOn: date } : p)) };
+}

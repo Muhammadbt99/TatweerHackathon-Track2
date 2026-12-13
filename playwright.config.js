@@ -1,5 +1,7 @@
 // Browser tests. `npm test` stays the zero-dependency unit tests; these run with `npm run test:e2e`.
 import { spawnSync } from "node:child_process";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { defineConfig, devices } from "@playwright/test";
 
 const PORT = Number(process.env.PORT ?? 8137); // PORT=8xxx lets two copies of the repo test at once
@@ -29,7 +31,8 @@ export default defineConfig({
 		use: { ...devices["Desktop Chrome"], viewport: { width, height } },
 	})),
 	webServer: {
-		command: `${python} serve.py ${PORT}`,
+		// the visits file goes in the system's temporary folder, never in the repo's private/
+		command: `${python} serve.py ${PORT} --db "${join(tmpdir(), `qadimoon-e2e-${PORT}`, "visits.db")}"`,
 		url: `http://127.0.0.1:${PORT}/`,
 		reuseExistingServer: !CI,
 		timeout: 30_000,

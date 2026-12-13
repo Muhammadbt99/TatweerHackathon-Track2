@@ -7,7 +7,7 @@ import sys
 import tempfile
 import threading
 import unittest
-from contextlib import closing, redirect_stdout
+from contextlib import closing, redirect_stderr, redirect_stdout
 from datetime import datetime, timezone
 from pathlib import Path
 from unittest import mock
@@ -471,6 +471,154 @@ class AudienceMode(Running):
         self.server.RequestHandlerClass.keywords["patience"].most = 3
         door = self.audience()["door"]  # showing the code is a write too
         self.assertEqual([self.send(f"{i:032x}", demo=True, door=door) for i in range(3)], [200, 200, 429])
+
+
+class SafeFromOtherWebsites(Running):
+    """Found by a server attack test: strange headers, other websites' names, and the headers every page gets."""
+
+    def raw(self, method, path, body=b"", headers=()):
+        line = http.client.HTTPConnection("127.0.0.1", self.server.server_port, timeout=5)
+        self.addCleanup(line.close)
+        line.putrequest(method, path, skip_host=True, skip_accept_encoding=True)
+        for name, value in headers:
+            line.putheader(name, value)
+        line.putheader("Content-Length", str(len(body)))
+        line.endheaders(body)
+        answer = line.getresponse()
+        return answer.status, answer.read()
+
+    def test_a_door_code_with_strange_letters_is_refused_and_the_server_lives_on(self):
+        self.audience()
+        visit = {**GOOD, "demo": True}
+        del visit["id"]
+        host = ("Host", f"127.0.0.1:{self.server.server_port}")
+        status, body = self.raw("PUT", f"/api/visits/{GOOD['id']}", json.dumps(visit).encode(),
+                                [host, ("Content-Type", "application/json"), ("X-Join-Door", "caf\xe9".encode("latin-1"))])
+        self.assertEqual((status, json.loads(body)), (403, {"ok": False}))
+        self.assertEqual(self.api("GET", "boards")[0], 200)
+
+    def test_anything_unexpected_is_a_plain_500_without_details(self):
+        with mock.patch.object(self.book, "receiving", side_effect=RuntimeError("secret detail")), redirect_stderr(io.StringIO()):
+            status, body = self.ask("GET", "/api/boards")
+        self.assertEqual((status, json.loads(body)), (500, {"ok": False}))
+        self.assertEqual(self.api("GET", "boards")[0], 200)
+
+    def test_another_websites_name_is_refused(self):
+        port = self.server.server_port
+        visit = {**GOOD}
+        del visit["id"]
+        for host in ["evil.example", f"evil.example:{port}", f"127.0.0.1.evil.example:{port}", f"127.0.0.1:{port + 1}", "", "[bad"]:
+            for method, path, body in [("GET", "/api/boards", b""), ("PUT", f"/api/visits/{GOOD['id']}", json.dumps(visit).encode())]:
+                status, _ = self.raw(method, path, body, [("Host", host), ("Origin", f"http://{host}"), ("Content-Type", "application/json")])
+                self.assertEqual(status, 403, (host, method))
+        self.assertEqual(self.board(), [])
+        for host in [f"127.0.0.1:{port}", f"localhost:{port}", f"[::1]:{port}", f"192.168.1.20:{port}"]:
+            self.assertEqual(self.raw("GET", "/api/boards", headers=[("Host", host)])[0], 200, host)
+
+    def test_a_public_name_works_when_it_is_allowed(self):
+        self.assertTrue(serve.host_allowed("Qadimoon.example", 8000, ("qadimoon.example",)))
+        self.assertTrue(serve.host_allowed("qadimoon.example:443", 8000, ("qadimoon.example",)))
+        self.assertFalse(serve.host_allowed("qadimoon.example", 8000))
+        self.assertTrue(serve.host_allowed("127.0.0.1", 80))
+
+    def test_every_answer_has_the_safety_headers_and_no_python_version(self):
+        for path in ["/", "/board.html", "/js/app.js", "/api/boards", "/nothing-here"]:
+            line = http.client.HTTPConnection("127.0.0.1", self.server.server_port, timeout=5)
+            self.addCleanup(line.close)
+            line.request("GET", path)
+            answer = line.getresponse()
+            answer.read()
+            self.assertIn("default-src 'self'", answer.getheader("Content-Security-Policy"), path)
+            self.assertIn("frame-ancestors 'self'", answer.getheader("Content-Security-Policy"), path)
+            self.assertEqual(answer.getheader("X-Frame-Options"), "SAMEORIGIN", path)
+            self.assertEqual(answer.getheader("Referrer-Policy"), "no-referrer", path)
+            self.assertEqual(answer.getheader("X-Content-Type-Options"), "nosniff", path)
+            self.assertEqual(answer.getheader("Server"), "Qadimoon", path)
+
+
+class AVisitAndItsTrain(Running):
+    def test_the_cafe_cannot_mark_a_visit_whose_train_is_from_the_evening_before(self):
+        self.assertEqual(self.send(expected=500, trainIn=1300), 400)  # "here at 08:20" from the 21:40 train
+        self.assertEqual(self.send(expected=1470, trainIn=30), 200)   # the 00:30 train, the same cafe night
+        self.assertEqual(self.send(ID2, expected=300, trainIn=135), 200)  # the 02:15 train, then somewhere at 05:00
+
+
+OWNER = json.loads((ROOT / "tests" / "fixtures" / "owner-says.json").read_text("utf-8"))
+
+
+class WhatAnOwnerMaySay(unittest.TestCase):
+    def test_the_server_agrees_with_the_phone(self):
+        for body in OWNER["good"]:
+            self.assertIsNotNone(visits.owner_say(body), body)
+        for body in OWNER["bad"]:
+            self.assertIsNone(visits.owner_say(body), body)
+        for typed, shown in OWNER["notes"]:
+            self.assertEqual(visits.clean_note(typed), shown, repr(typed))
+        for odd in [None, [], "", 5, "open"]:
+            self.assertIsNone(visits.owner_say(odd))
+
+
+class OwnersSayHowTodayIs(Running):
+    """Open, busy or closed today, and a short line: from the owner, with the key; read by anyone."""
+
+    def tell(self, body, place="palm-cafe", key=None):
+        status, answer = self.api("POST", f"boards/{place}/status", body, **{"X-Board-Key": key or self.keys[place]})
+        return answer["say"] if status == 200 else status
+
+    def says(self):
+        status, answer = self.api("GET", "says")
+        self.assertEqual(status, 200)
+        return answer["says"]
+
+    def test_only_the_owner_can_say_it_and_anyone_can_read_it(self):
+        self.assertEqual(self.says(), {})
+        self.assertEqual(self.tell({"status": "closed"}, key="wrong"), 403)
+        self.assertEqual(self.tell({"status": "closed"}, place="no-board", key="x"), 403)
+        said = self.tell({"status": "closed", "note": "  Back\ntomorrow \u202e"})
+        self.assertEqual(said, {"status": "closed", "note": "Back tomorrow", "at": int(NOON * 1000)})
+        status, answer = self.ask("GET", "/api/says")  # no key, no special header
+        self.assertEqual(status, 200)
+        self.assertEqual(json.loads(answer)["says"], {"palm-cafe": said})
+        self.assertEqual(self.api("GET", "boards/palm-cafe", **{"X-Board-Key": self.keys["palm-cafe"]})[1]["say"], said)
+        self.assertIsNone(self.api("GET", "boards/other-cafe", **{"X-Board-Key": self.keys["other-cafe"]})[1]["say"])
+
+    def test_a_new_word_replaces_the_old_one(self):
+        self.tell({"status": "busy", "note": "Fresh rutab today"})
+        self.time += 600
+        self.tell({"status": "open"})
+        self.assertEqual(self.says(), {"palm-cafe": {"status": "open", "note": "", "at": int((NOON + 600) * 1000)}})
+
+    def test_strange_words_are_refused_and_nothing_changes(self):
+        self.tell({"status": "open", "note": "Hello"})
+        for body in OWNER["bad"]:
+            self.assertEqual(self.tell(body), 400, body)
+        self.assertEqual(self.says()["palm-cafe"]["note"], "Hello")
+
+    def test_it_is_gone_when_the_cafe_day_ends_at_four(self):
+        self.tell({"status": "closed"})
+        midnight = datetime(2026, 12, 19, 20, 0, tzinfo=timezone.utc).timestamp()  # 00:00 in the UAE on the 20th
+        self.time = midnight + 3 * HOUR + 59 * 60  # 03:59: still the 19th's night
+        self.assertIn("palm-cafe", self.says())
+        self.time = midnight + 4 * HOUR  # 04:00: a new day
+        self.assertEqual(self.says(), {})
+        self.assertIsNone(self.api("GET", "boards/palm-cafe", **{"X-Board-Key": self.keys["palm-cafe"]})[1]["say"])
+        self.tell({"status": "open"}, place="other-cafe")  # the next word tidies yesterday away
+        with closing(sqlite3.connect(self.book.file)) as db:
+            self.assertEqual(db.execute("SELECT place FROM says").fetchall(), [("other-cafe",)])
+
+    def test_only_places_visitors_can_send_to_are_public(self):
+        self.tell({"status": "open"}, place="said-nothing")  # it has a board, but its owner has not agreed in places.json
+        self.assertEqual(self.says(), {})
+
+    def test_no_personal_data_and_the_usual_limits(self):
+        self.assertEqual(self.tell({"status": "open", "name": "Aisha"}), 400)
+        self.assertEqual(self.api("POST", "boards/palm-cafe/status", {"status": "open"},
+                                  **{"X-Board-Key": self.keys["palm-cafe"], "Origin": "https://evil.example"})[0], 403)
+        self.server.RequestHandlerClass.keywords["patience"].most = 2
+        self.assertEqual([self.tell({"status": "open"}) if i < 2 else self.tell({"status": "busy"}) for i in range(3)][2], 429)
+        with closing(sqlite3.connect(self.book.file)) as db:
+            columns = [row[1] for row in db.execute("PRAGMA table_info(says)")]
+        self.assertEqual(columns, ["place", "date", "status", "note", "at"])
 
 
 if __name__ == "__main__":

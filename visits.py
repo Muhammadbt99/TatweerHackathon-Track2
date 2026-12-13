@@ -13,6 +13,7 @@ import json
 import re
 import secrets
 import sqlite3
+import unicodedata
 import time
 from collections import defaultdict, deque
 from contextlib import closing
@@ -27,6 +28,8 @@ WRITES_A_MINUTE = 40    # from one computer
 ON_TIME = 20            # minutes either side of the expected time that count as "on time". js/visits.js checks the same.
 MOST_ON_STAGE = 60      # demo visits from an audience, for one place on one day. They never use up MOST_A_DAY.
 STAGE_MINUTES = 30      # how long an audience QR code keeps working after the owner shows it
+STATUSES = ("open", "busy", "closed")  # what an owner can say about today. js/visits.js checks the same.
+NOTE_MOST = 80          # characters in the owner's short line for visitors
 
 # The first shape of the file. Newer columns are added by ADDED, so an old file and a new one end up the same.
 TABLES = """
@@ -38,6 +41,8 @@ CREATE TABLE IF NOT EXISTS days (
   date TEXT NOT NULL, place TEXT NOT NULL, expected INTEGER NOT NULL, people INTEGER NOT NULL, came INTEGER NOT NULL,
   PRIMARY KEY (date, place));
 CREATE TABLE IF NOT EXISTS boards (place TEXT PRIMARY KEY, key TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS says (
+  place TEXT PRIMARY KEY, date TEXT NOT NULL, status TEXT NOT NULL, note TEXT NOT NULL, at INTEGER NOT NULL);
 """
 
 # Added on 13 Dec 2026, for claim 1 and audience mode. A day closed before then gets NULL ("we don't know"), never 0.
@@ -117,6 +122,11 @@ def is_visit(v):
 
     if type(v) is not dict or set(v) != {"id", "place", "date", "people", "expected", "trainIn", "trainHome", "demo"}:
         return False
+    # The train gets in on the visit's own date: 00:30 belongs to that cafe night (expected 1470), 02:15 to the small
+    # hours before it. A train from the evening before (expected 08:20, train 21:40) would let the cafe say "they came"
+    # before any train got in. train_arrived() counts back from the expected time in the same way. js/visits.js agrees.
+    if type(v["expected"]) is int and type(v["trainIn"]) is int and (v["expected"] - v["trainIn"]) % DAY > v["expected"]:
+        return False
     if not (looks(v["id"], r"[0-9a-f]{32}") and looks(v["place"], r"[a-z0-9-]{1,60}") and looks(v["date"], r"\d{4}-\d{2}-\d{2}")):
         return False
     try:
@@ -125,6 +135,32 @@ def is_visit(v):
         return False
     return (whole(v["people"], 1, MOST_PEOPLE) and whole(v["expected"], DAY_ENDS, DAY_ENDS + DAY - 1)
             and whole(v["trainIn"], 0, DAY - 1) and whole(v["trainHome"], 0, DAY - 1) and type(v["demo"]) is bool)
+
+
+# Invisible characters that could hide text or turn it round: removed. (Arabic needs the joiners, U+200C and U+200D, so they stay.)
+HIDDEN = re.compile("[\u200e\u200f\u202a-\u202e\u2066-\u2069\ufeff]")
+SPACES = re.compile("[\\s\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000]+")
+
+
+def clean_note(text):
+    """The owner's short line as plain text: no control characters, one space between words, at most NOTE_MOST
+    characters. None if it is not text or is too long. js/visits.js does the same."""
+    if type(text) is not str:
+        return None
+    text = "".join(" " if unicodedata.category(c) == "Cc" else c for c in HIDDEN.sub("", text))
+    text = SPACES.sub(" ", text).strip(" ")
+    return text if len(text) <= NOTE_MOST else None
+
+
+def owner_say(body):
+    """What an owner sends: {"status": "open" | "busy" | "closed", "note": "..."}, the note optional.
+    (status, note), or None if anything is wrong or extra. js/visits.js checks the same."""
+    if type(body) is not dict or not {"status"} <= set(body) <= {"status", "note"}:
+        return None
+    note = clean_note(body.get("note", ""))
+    if body["status"] not in STATUSES or type(body["status"]) is not str or note is None:
+        return None
+    return body["status"], note
 
 
 class Book:
@@ -188,7 +224,8 @@ class Book:
     def check_door(self, db, place, door):
         """An audience tap needs the short code from the QR code the owner is showing, while it still works."""
         row = db.execute("SELECT door, doorUntil FROM boards WHERE place = ?", (place,)).fetchone()
-        if not row or not row["door"] or row["doorUntil"] < self.clock() or not hmac.compare_digest(row["door"], str(door)):
+        # compared as bytes: a header can hold any character, and compare_digest refuses non-ASCII text
+        if not row or not row["door"] or row["doorUntil"] < self.clock() or not hmac.compare_digest(row["door"].encode(), str(door).encode()):
             raise Problem(403)
 
     # ---------- audience mode, for a live demo ----------
@@ -211,6 +248,39 @@ class Book:
             until = now + STAGE_MINUTES * 60
             db.execute("UPDATE boards SET door = ?, doorUntil = ? WHERE place = ?", (door, until, place))
             return {"door": door, "until": int(until * 1000)}
+
+    # ---------- what owners say about today: open, busy or closed ----------
+
+    def tell(self, place, key, body):
+        """The owner says how today is. It is for this cafe day only: at 4 in the morning it is gone."""
+        said = owner_say(body)
+        if said is None:
+            raise Problem(400)
+        today, at = cafe_today(self.clock()).isoformat(), int(self.clock() * 1000)
+        with closing(self.open()) as db, db:
+            db.execute("BEGIN IMMEDIATE")
+            self.check_key(db, place, key)
+            db.execute("DELETE FROM says WHERE date < ?", (today,))
+            db.execute("""INSERT INTO says (place, date, status, note, at) VALUES (?, ?, ?, ?, ?)
+                          ON CONFLICT (place) DO UPDATE SET date = excluded.date, status = excluded.status,
+                            note = excluded.note, at = excluded.at""", (place, today, *said, at))
+        return {"status": said[0], "note": said[1], "at": at}
+
+    def said_today(self, db, place=None):
+        today = cafe_today(self.clock()).isoformat()
+        rows = db.execute("SELECT place, status, note, at FROM says WHERE date = ? AND (? IS NULL OR place = ?)", (today, place, place))
+        return {row["place"]: {"status": row["status"], "note": row["note"], "at": row["at"]} for row in rows}
+
+    def says(self):
+        """Today's word from every place visitors can send to. Public: the owner chose to publish it."""
+        with closing(self.open()) as db:
+            boards = set(self.boards(db))
+            return {place: said for place, said in self.said_today(db).items() if place in boards}
+
+    def own_say(self, place):
+        """What this board itself said today, or None. Only after check_key."""
+        with closing(self.open()) as db:
+            return self.said_today(db, place).get(place)
 
     # ---------- for visitors ----------
 
