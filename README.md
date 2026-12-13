@@ -49,8 +49,8 @@ Passenger trains to Liwa began on 30 November 2026. All facts below are in [docs
 
 ## 2. Who it is for, and their situation
 
-- **Owners of Liwa's cafes, farms and shops.** They cannot plan staff or stock for visitors they cannot see coming. Today they find out when people walk in. Check-in 2 named "local cafes, farms, shops and drivers" as who gains. Now we measure it.
-- **Young people from Al Dhafra who want to sell**: a stall, a cart, a pop-up. The brief asks for a role for young people, including "running something of their own". Picking the wrong hours means selling nothing.
+- **Owners of Liwa's cafes, farms and shops.** We think it is hard to plan staff or stock for visitors you cannot see coming. No owner has told us this yet: it is our reasoning, and claim 1 tests whether the heads-up matches who really comes. Check-in 2 named "local cafes, farms, shops and drivers" as who gains. Now we measure it for one partner cafe.
+- **Young people from Al Dhafra who want to sell**: a stall, a cart, a pop-up. The brief asks for a role for young people, including "running something of their own". We think the hours matter most for a stall, and claim 2 checks our dead hours with locals.
 - **Day visitors who come by train**, mostly from Abu Dhabi, often without a car in Liwa. They are the source of the demand.
 
 **How many?** **We have no count of passengers.** Nobody has published one that we found. So the gap map counts **train windows** (one train in and one train home on one day), not people. We do not turn windows into people or money.
@@ -159,6 +159,8 @@ Step by step, and what still needs people: **[docs/scalability.md](docs/scalabil
 **How many visitors is that?** We don't know. **No passenger count** is published that we found. We count train windows, and we never turn them into people or money.
 
 **Why not just use Google Maps?** Maps answer "how do I get from A to B". We answer "who is coming to this cafe today, on which train", and "when are train visitors free with nowhere to go". We did not test every maps app, so we do not claim they can't do it.
+
+**How will visitors find the app?** **Not solved yet.** Today it is a link, and plans can be shared on WhatsApp. For claim 1 we plan a field day with small QR cards, handed out only with the partner cafe's permission. No poster is in place.
 
 **Why change the name after Check-in 2?** Check-in 2 already named cafes, farms and drivers as who gains, but the app could not show it. Now it measures it. The whole story: [docs/pivot.md](docs/pivot.md).
 

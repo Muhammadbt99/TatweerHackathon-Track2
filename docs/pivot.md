@@ -11,7 +11,7 @@ Check-in 2 described a visitor day planner, and named **"local cafes, farms, sho
 | | Check-in 2 (10 Dec): Liwa by Train | Now: Qadimoon |
 | --- | --- | --- |
 | Headline user | The visitor | **The owner** of a cafe, farm or shop, and **young locals** who might sell |
-| Who gains | "Local cafes, farms, shops and drivers" (named, not measured) | The same people, now **measured**: real visits counted at a partner cafe, and dead hours checked with locals |
+| Who gains | "Local cafes, farms, shops and drivers" (named, not measured) | The same people. Two parts are now **measured**: real visits counted at one partner cafe, and dead hours checked with five locals |
 | Main screen | Plan my day | A home screen with three doors: visiting, I run a place, where would a stall sell |
 | Visitor planner | The product | **Kept.** It is now how demand is collected: each plan nudges the visitor to "Tell them you're coming" |
 | Visitor Board | One extra feature | **The demand board:** "who is coming today", grouped by train, plus "They came" with the time of arrival |
@@ -26,7 +26,7 @@ The Track 2 brief asks how "the people of Al Dhafra" can turn visits into lastin
 
 ## Why: the rival field
 
-Four research passes on 13 Dec looked at the other Track 2 entries. Their counts differ because each read a different number of repos, so we name the file each comes from.
+Our research read the other Track 2 entries more than once: for our README on 12 and 13 Dec, then again for `idea-candidates.md` on 13 Dec, including a critic's check. The counts differ because each pass read a different number of repos, so we name where each comes from.
 
 - **The field is crowded with marketplaces and AI guides.** [research/idea-candidates.md](../research/idea-candidates.md) sorted 93 Track 2 rival repos (about 87 distinct projects): 38 producer marketplaces, QR reorder or AI seller apps, and 17 AI guides, trip planners or maps.
 - **No rival plans around the train.** Our README's note 1 says we read 22 of 94 Track 2 repos on 12 and 13 Dec and found none built around a train home. The critic in `idea-candidates.md` read 100 rival READMEs and says this still **held**.
@@ -60,4 +60,5 @@ We did not change who we are helping. Check-in 2's box "Who in Al Dhafra gains" 
 - We have **no passenger counts**. The gap map counts **train windows** (a train in and a train home), not people.
 - The timetable is published only until **3 January 2027**.
 - **No owner has agreed yet.** The board needs a hosted server and an owner who says yes.
+- **Farms and drivers are not measured.** Check-in 2 named them, and they are still on the board and in plans, but no claim tests what they gain. Claim 1 measures one partner cafe.
 - The Arabic is a draft until a fluent speaker reviews it.

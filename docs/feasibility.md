@@ -28,7 +28,7 @@ Written 13 Dec 2026, and updated the same day for the change of name to Qadimoon
 
 | Question | Answer | Where to check |
 | --- | --- | --- |
-| What does it cost? | Nothing. `npm run gaps` runs the planner over every train pair and day on a laptop, and writes `evidence/gaps.md` and `evidence/gaps.json`. The page `gaps.html` reads the result as a plain file. | `scripts/gaps.js`, `js/gaps.js` |
+| What does it cost? | Nothing. `npm run gaps` runs the planner over every train pair and day on a laptop, and writes `evidence/gaps.md` and `evidence/gaps.json`. The page `gaps.html` shows the gap map on GitHub Pages, with no server. <!-- FILL: confirm how gaps.html gets its data (precomputed file or computed in the browser). --> | `scripts/gaps.js`, `js/gaps.js` |
 | Does it need users or a server? | No. It is computed from the data in `data/`, so it works before anyone signs up. | `js/gaps.js` |
 | When must it be run again? | Each time the timetable, a place's hours or a drive time changes. The data keeper does it in the same step as the data edit. | step 3 below |
 | Can anyone check it? | Yes. The same data gives the same result, and both files are in the repo. | `evidence/gaps.md` |

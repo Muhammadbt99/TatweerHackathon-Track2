@@ -11,7 +11,7 @@ Tick a box only when it is really done, and write the evidence where the line sa
   - decide whether `research/` goes public (it names other teams)
   - fix the comment in `.github/workflows/pages.yml` that says the files stay "in the private repo"
 - [ ] **2. Pull before you work** (`git pull`). Old copies cause merge pain.
-- [ ] **3. Keep the proof commits.** Do not squash or rebase the commits "Write the test plan and observer sheet before testing anyone" (`7c0ea27`) and "Test plan: be back 20 minutes before the train, not 15" (`2413113`). The READMEs quote their hashes. If a merge changes a hash, update both READMEs.
+- [ ] **3. Keep the proof commits.** Do not squash or rebase the commits "Write the test plan and observer sheet before testing anyone" (`7c0ea27`) and "Test plan: be back 20 minutes before the train, not 15" (`2413113`), and "Add claims 1 and 2 to the test plan, written before any testing" (`650de58`). The READMEs quote their hashes. If a merge changes a hash, update both READMEs.
 - [ ] **4. Check the real Edition 2 deadline.** The handbook we have describes the June Al Qua'a edition.
 
 ## This week: evidence (it moves the most points)
@@ -30,7 +30,8 @@ Tick a box only when it is really done, and write the evidence where the line sa
 - [ ] **E. A field day with QR cards**, only with a parent or guardian, and only with the partner cafe's permission. Hand visitors a small card with a QR code to the app, so they can tap "I'm coming" for the cafe.
   - Never ask for names or phone numbers. Team members and their families must not tap for the partner cafe.
   - Write down how many cards you handed out, where and when.
-  - Afterwards run `node scripts/claim1.js` and commit what it prints, pass or fail.
+  - The QR on the cards must open the normal app, **not** `join.html`, or the taps are marked as stage visits and do not count.
+  - Afterwards run `node scripts/claim1.js` and commit what it prints, labelled "interim" with its dates. The final result for claim 1 is on 3 January 2027, as the test plan says. Publish it pass or fail.
 
 - [ ] **5. Run the pre-registered test** with at least 10 people (5 "own", 5 "app"), exactly as [evidence/test-plan.md](../evidence/test-plan.md) says.
   - A parent's OK for anyone under 18. Codes only, no names.
