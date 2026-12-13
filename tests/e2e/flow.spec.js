@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { t } from "../../js/words.js";
 import { LANGS, SCREENS, TRIP_SCREENS, chooseTrain, horizontalOverflow, openApp, waitForScreen, walkToNow, watchProblems, words } from "./helpers.js";
 
 for (const lang of LANGS) {
@@ -36,6 +37,26 @@ for (const lang of LANGS) {
 			await expect(page.locator("#toast")).toHaveClass(/on/);
 			await expect(page.locator("#toast")).not.toBeEmpty();
 			await expect.poll(() => rows.innerText()).not.toBe(before);
+		});
+
+		test("My day says Locally owned only where our data says so, and I'm coming stands out", async ({ page, request }) => {
+			const { places } = await (await request.get("/data/places.json")).json();
+			const name = (p) => (typeof p.name === "object" ? p.name[lang] ?? p.name.en : p.name);
+			await openApp(page, lang, "day");
+			const rows = page.locator(".ticket .stop.place");
+			let local = 0;
+			for (let i = 0; i < await rows.count(); i++) {
+				const row = rows.nth(i), title = await row.locator("h2").innerText();
+				const place = places.find((p) => name(p) === title);
+				if (!place) { // the made-up demo cafe: it has a board, and we never call it local
+					await expect(row.locator(".invite .coming")).toBeVisible();
+					await expect(row.locator(".flag.local")).toHaveCount(0);
+					continue;
+				}
+				await expect(row.locator(".flag.local"), title).toHaveCount(place.localOwned === true ? 1 : 0);
+				if (place.localOwned === true) local++;
+			}
+			await expect(page.locator(".helps p").first()).toHaveText(t("localCount", { n: local }, lang) + (local ? "" : w("localNone")));
 		});
 
 		for (const screen of [...TRIP_SCREENS, "list"]) {

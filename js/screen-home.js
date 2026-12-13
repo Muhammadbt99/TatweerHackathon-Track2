@@ -7,7 +7,7 @@ import { finjan } from './screen-train.js';
 
 // The words in the sky: the Arabic name and what it means, then what it does.
 export function homeSky() {
-  return [el('p', { class: 'sky-small' }, el('span', { lang: 'ar' }, 'قادمون'), ' ', t('brandMeans')),
+  return [el('p', { class: 'sky-small' }, el('span', { lang: 'ar' }, t('appName', {}, 'ar')), ' ', t('brandMeans')),
     el('p', { class: 'sky-big sky-tag in' }, t('tagline'))];
 }
 
