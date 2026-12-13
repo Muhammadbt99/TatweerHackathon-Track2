@@ -4,8 +4,36 @@
 // A "trip" is { date, station, arrive, depart, backBefore, people }, with times in minutes.
 // "data" is    { places: [...], drives: { minutes, safetyFactor } }.
 
-import { RULES } from './rules.js';
-import { DAY, toMinutes, weekdayAt } from './time.js';
+import { RULES, daylightOn } from './rules.js';
+import { DAY, addDays, toMinutes, weekdayAt } from './time.js';
+
+// The planner tries thousands of orders, so it remembers small answers instead of working them out again.
+const remember = fn => {
+  const seen = new Map();
+  return key => {
+    let value = seen.get(key);
+    if (value === undefined) seen.set(key, value = fn(key));
+    return value;
+  };
+};
+const minutesOf = remember(toMinutes);
+// The days around a date, from the day before: weekdays and dates.
+const AROUND = [-1, 0, 1, 2, 3];
+const weekdaysAround = remember(date => AROUND.map(d => weekdayAt(date, d * DAY)));
+const datesAround = remember(date => AROUND.map(d => addDays(date, d)));
+const weekday = (date, d) => weekdaysAround(date)[d + 1] ?? weekdayAt(date, d * DAY);
+
+// The date a minute falls on: minute 1500 is already the next day.
+const dateAt = (date, minutes) => {
+  const d = Math.floor(minutes / DAY);
+  return datesAround(date)[d + 1] ?? addDays(date, d);
+};
+// Every place by its id, worked out once for each list of places.
+const byIds = new WeakMap();
+const placesById = places => {
+  if (!byIds.has(places)) byIds.set(places, new Map(places.map(p => [p.id, p])));
+  return byIds.get(places);
+};
 
 // ---------- driving ----------
 
@@ -25,8 +53,8 @@ function openPeriods(place, date, start) {
   const day = Math.floor(start / DAY);
   const periods = [];
   for (let d = day - 1; d <= day + 1; d++) {
-    for (const [from, to] of place.hours[weekdayAt(date, d * DAY)] ?? []) {
-      let a = toMinutes(from), b = to === '24:00' ? DAY : toMinutes(to);
+    for (const [from, to] of place.hours[weekday(date, d)] ?? []) {
+      let a = minutesOf(from), b = to === '24:00' ? DAY : minutesOf(to);
       if (b <= a) b += DAY;
       periods.push([a + d * DAY, b + d * DAY]);
     }
@@ -61,7 +89,7 @@ export function visitStart(place, date, arrive, minutes = place.minutes, wait = 
 // The latest you should stay at a place you reached at stop.begin: when it closes,
 // or when it gets dark for forts and dunes. Infinity if nothing says you must go.
 export function latestLeave(place, date, begin) {
-  if (SIGHTS.has(place.kind)) return begin - (begin % DAY) + toMinutes(RULES.daylight[1]);
+  if (SIGHTS.has(place.kind)) return begin - (begin % DAY) + minutesOf(daylightOn(dateAt(date, begin))[1]);
   if (!place.hours) return Infinity;
   return openPeriods(place, date, begin).find(([from, to]) => from <= begin && begin < to)?.[1] ?? Infinity;
 }
@@ -77,7 +105,7 @@ export const mustBeBack = trip => trip.depart - Math.max(trip.backBefore ?? 0, R
 // `from` lets the Now screen re-plan from where you are: { id, at }.
 // `stay` makes every visit longer: 1.5 means half as long again.
 export function timePlan(trip, order, data, from = null, stay = 1) {
-  const byId = new Map(data.places.map(p => [p.id, p]));
+  const byId = placesById(data.places);
   let here = from?.id ?? trip.station;
   let now = from?.at ?? trip.arrive + RULES.leaveStation;
   let start = now;
@@ -131,11 +159,11 @@ export const isFood = place => FOOD.has(place.kind);
 // Forts and dunes: nobody has to open the door, so they are safe to suggest, but only in daylight.
 const SIGHTS = new Set(['fort', 'dunes']);
 // Both ends are measured from the midnight before the visit, so a visit that runs past midnight is never "in daylight".
-const inDaylight = stop => {
-  const [dawn, dusk] = RULES.daylight.map(toMinutes), midnight = stop.begin - (stop.begin % DAY);
+const inDaylight = (stop, date) => {
+  const [dawn, dusk] = daylightOn(dateAt(date, stop.begin)).map(x => minutesOf(x)), midnight = stop.begin - (stop.begin % DAY);
   return stop.begin - midnight >= dawn && stop.leave - midnight <= dusk;
 };
-const allInDaylight = (plan, byId) => plan.stops.every(s => !SIGHTS.has(byId.get(s.id).kind) || inDaylight(s));
+const allInDaylight = (plan, byId, date) => plan.stops.every(s => !SIGHTS.has(byId.get(s.id).kind) || inDaylight(s, date));
 
 // Does this visit cover lunch or dinner time, so people will need to eat?
 export function mealsNeeded(trip) {
@@ -143,23 +171,33 @@ export function mealsNeeded(trip) {
   const meals = [];
   for (const day of [0, DAY]) {
     for (const [a, b] of RULES.meals) {
-      const start = toMinutes(a) + day, end = toMinutes(b) + day;
+      const start = minutesOf(a) + day, end = minutesOf(b) + day;
       if (Math.min(to, end) - Math.max(from, start) >= RULES.mealOverlap) meals.push([start, end]);
     }
   }
   return meals;
 }
 
-// The numbers we compare plans by, most important first. Bigger is better.
-function score(plan, trip, byId) {
+// Which mealtimes this plan feeds, and where: [{ meal: [start, end], id }].
+function mealsFed(plan, trip, byId) {
   const places = plan.stops.map(s => byId.get(s.id));
   // You may stay at the last place until it is time to leave for the train, so it can cover dinner too.
   const until = (s, i) => (i === places.length - 1
     ? Math.max(s.leave, Math.min(plan.leaveBy, latestLeave(places[i], trip.date, s.begin))) : s.leave);
-  const fed = mealsNeeded(trip).filter(([a, b]) =>
-    plan.stops.some((s, i) => isFood(places[i]) && Math.min(until(s, i), b) - Math.max(s.begin, a) >= 15)).length;
+  return mealsNeeded(trip).flatMap(([a, b]) => {
+    const at = plan.stops.find((s, i) => isFood(places[i]) && Math.min(until(s, i), b) - Math.max(s.begin, a) >= 15);
+    return at ? [{ meal: [a, b], id: at.id }] : [];
+  });
+}
+
+// 'lunch' or 'dinner'
+const mealName = ([start]) => (start % DAY < minutesOf(RULES.meals[1][0]) ? 'lunch' : 'dinner');
+
+// The numbers we compare plans by, most important first. Bigger is better.
+function score(plan, trip, byId) {
+  const places = plan.stops.map(s => byId.get(s.id));
   return [
-    fed,                                          // somewhere to eat at mealtimes
+    mealsFed(plan, trip, byId).length,           // somewhere to eat at mealtimes
     places.filter(p => p.kind === 'festival').length, // the festival, the reason most people take this train
     places.filter(p => p.localOwned).length,      // local businesses visited
     -Math.floor((plan.idle ?? 0) / 30),           // not hours of waiting for a place to open
@@ -178,34 +216,74 @@ function better(a, b) {
 // We only suggest places we believe are open, plus forts and dunes you can enjoy from outside.
 // People can still add any other place themselves.
 // Nothing near another station either: an hour in a taxi is no way to spend three.
-export function suggestPlan(trip, data) {
-  const byId = new Map(data.places.map(p => [p.id, p]));
+export const suggestPlan = (trip, data) => choosePlans(trip, data).plan; // null: nothing fits
+
+// The same search, and the busier day we did not pick, if any: { plan, other }.
+// Found in testing: a long day drove out to Tal Moreeb, back to town for lunch and out again, 97 more
+// minutes in a taxi, just to wait less and eat at lunchtime. Meals and less waiting still come first,
+// but not at any price. When they cost more than RULES.extraDrive minutes of driving, we suggest the
+// day with less driving, and keep the busier one as `other`, so "My day" can offer the choice.
+// The day with less driving may stay longer in one place, but never waits at a closed door.
+export function choosePlans(trip, data) {
+  const byId = placesById(data.places);
   const choices = data.places
     .filter(p => (p.status === 'open' || (p.status === 'check' && SIGHTS.has(p.kind)))
       && (!p.nearestStation || p.nearestStation === trip.station)
       && driveMinutes(data.drives, trip.station, p.id) !== null)
     .map(p => p.id).sort();
 
-  let best = null, bestScore = null;
+  let top = null;
+  // For each number of meals and festivals ("1|1": one meal and the festival), the plan with the
+  // least driving, after local places and different kinds. Waiting does not count here.
+  const lean = new Map();
+  const leanScore = (plan, s) => [s[2], s[4], -plan.driving, plan.spare];
   const tryFrom = order => {
     if (order.length) {
       const plan = comfyPlan(trip, order, data);
       if (!plan.ok) return; // adding another place cannot rescue it
-      if (!allInDaylight(plan, byId)) return; // later places only make it later
-      const s = score(plan, trip, byId);
-      if (!best || better(s, bestScore)) [best, bestScore] = [{ ...plan, order: [...order] }, s];
+      if (!allInDaylight(plan, byId, trip.date)) return; // later places only make it later
+      const s = score(plan, trip, byId), key = `${s[0]}|${s[1]}`, old = lean.get(key);
+      if (!top || better(s, top.score)) top = { plan: { ...plan, order: [...order] }, score: s };
+      if (plan.stops.every(x => x.begin - x.arrive <= RULES.maxWait) && (!old || better(leanScore(plan, s), old.score))) {
+        lean.set(key, { plan: { ...plan, order: [...order] }, score: leanScore(plan, s) });
+      }
     }
     if (order.length === RULES.maxPlaces) return;
     for (const id of choices) if (!order.includes(id)) tryFrom([...order, id]);
   };
   tryFrom([]);
-  return best; // null: nothing fits
+  if (!top) return { plan: null, other: null };
+
+  // First the same meals with less driving, then one meal fewer. Never fewer local places.
+  const [fed, festival, local] = top.score;
+  let plan = top.plan;
+  for (const key of [`${fed}|${festival}`, `${fed - 1}|${festival}`]) {
+    const lighter = lean.get(key);
+    if (lighter && lighter.score[0] >= local && plan.driving - lighter.plan.driving > RULES.extraDrive) plan = lighter.plan;
+  }
+  return { plan, other: plan === top.plan ? null : top.plan };
+}
+
+// The busier day we did not suggest, and what it would cost: { plan, other, extra, adds, meal, at }.
+// extra: minutes more driving. adds: places only in the busier day.
+// meal: 'lunch' or 'dinner' if the busier day has a meal ours does not, eaten at place `at`.
+export function busierDay(trip, data) {
+  const { plan, other } = choosePlans(trip, data);
+  if (!other) return null;
+  const byId = placesById(data.places);
+  const had = new Set(mealsFed(plan, trip, byId).map(m => m.meal[0]));
+  const gained = mealsFed(other, trip, byId).find(m => !had.has(m.meal[0]));
+  return {
+    plan, other, extra: other.driving - plan.driving,
+    adds: other.order.filter(id => !plan.order.includes(id)),
+    meal: gained ? mealName(gained.meal) : null, at: gained?.id ?? null,
+  };
 }
 
 // On a long day there is no need to rush: stay longer at every place, as long as
 // nothing closes, nobody misses a meal and plenty of time is left over.
 export function comfyPlan(trip, order, data, from = null) {
-  const byId = new Map(data.places.map(p => [p.id, p]));
+  const byId = placesById(data.places);
   const plan = timePlan(trip, order, data, from);
   if (!plan.ok || plan.spare < RULES.longDay) return plan;
   const fed = p => score(p, trip, byId)[0];
@@ -221,7 +299,7 @@ export function comfyPlan(trip, order, data, from = null) {
 // Where does `id` fit best in this order? If nowhere, why not?
 // `replace` swaps the place at that position instead of adding one.
 export function tryPlace(trip, order, id, data, replace = null) {
-  const byId = new Map(data.places.map(p => [p.id, p]));
+  const byId = placesById(data.places);
   const options = replace === null
     ? Array.from({ length: order.length + 1 }, (_, i) => [...order.slice(0, i), id, ...order.slice(i)])
     : [order.map((x, i) => (i === replace ? id : x))];
@@ -252,7 +330,7 @@ export function tryPlace(trip, order, id, data, replace = null) {
 
 // The fewest places to drop so the rest works, keeping the same order.
 export function bestSubset(trip, order, data, from = null) {
-  const byId = new Map(data.places.map(p => [p.id, p]));
+  const byId = placesById(data.places);
   let best = null, bestScore = null;
   for (let mask = 0; mask < 2 ** order.length; mask++) {
     const keep = order.filter((_, i) => mask & (1 << i));
@@ -262,4 +340,91 @@ export function bestSubset(trip, order, data, from = null) {
     if (!best || better(s, bestScore)) [best, bestScore] = [{ ...plan, order: keep, dropped: order.filter(x => !keep.includes(x)) }, s];
   }
   return best; // null: you cannot even get straight back in time
+}
+
+// ---------- which trains ----------
+
+const NIGHT = 240; // a train home before 04:00 belongs to the night before
+const SHORTEST = 60; // less than an hour between trains is no day out
+
+// The trains in and home for one station on one date, as minutes, earliest first.
+// A train home after midnight counts from the night before, so 00:55 is 1495.
+export function timetable(trains, station, date) {
+  const sorted = list => [...new Set(list)].sort((a, b) => a - b);
+  const arrive = trains.filter(x => x.toStation === station && runsOn(x, date)).map(x => toMinutes(x.arrives));
+  const home = trains.filter(x => x.fromStation === station).flatMap(x => {
+    const at = toMinutes(x.departs), late = at < NIGHT;
+    return runsOn(x, late ? addDays(date, 1) : date) ? [late ? at + DAY : at] : [];
+  });
+  return { arrive: sorted(arrive), home: sorted(home) };
+}
+
+// Every day out these trains allow: in, and home the same evening or just after midnight.
+export function trainPairs(trains, station, date) {
+  const { arrive, home } = timetable(trains, station, date);
+  return arrive.flatMap(a => home.filter(h => h - a >= SHORTEST).map(h => ({ arrive: a, depart: h })));
+}
+
+// The festival you could visit from this station on this date, or null.
+export const festivalFor = (trip, data) => data.places.find(p => p.kind === 'festival' && p.status === 'open'
+  && runsOn(p, trip.date) && (!p.nearestStation || p.nearestStation === trip.station)
+  && driveMinutes(data.drives, trip.station, p.id) !== null) ?? null;
+
+// Is there time for the festival with these trains, if you went for nothing else?
+export const festivalFits = (trip, data, festival = festivalFor(trip, data)) =>
+  !!festival && timePlan(trip, [festival.id], data).ok;
+
+// "Which train should I buy?": every pair of trains, whether the festival fits (null: no festival
+// that day), and the suggested day. Suggesting takes a moment, so `withPlans` can leave it for later.
+export function trainChoices(base, trains, data, withPlans = true) {
+  const festival = festivalFor(base, data);
+  return trainPairs(trains, base.station, base.date).map(pair => {
+    const trip = { ...base, ...pair };
+    return { ...pair, trip, festival: festival ? festivalFits(trip, data, festival) : null,
+      ...(withPlans && { plan: suggestPlan(trip, data) }) };
+  });
+}
+
+// The shortest day out that still has time for the festival.
+const shortest = (a, b) => (a.depart - a.arrive) - (b.depart - b.arrive) || a.depart - b.depart;
+export const bestForFestival = choices => choices.filter(c => c.festival).sort(shortest)[0] ?? null;
+
+// When the festival does not fit your trains, the trains that would make it fit.
+// null: it fits, or there is no festival. { depart }: the same train in, a later one home.
+// { arrive, depart }: other trains. {}: no trains that day leave time for it.
+export function festivalFix(trip, trains, data) {
+  const festival = festivalFor(trip, data);
+  if (!festival || festivalFits(trip, data, festival)) return null;
+  const fits = trainPairs(trains, trip.station, trip.date).filter(p => festivalFits({ ...trip, ...p }, data, festival));
+  const same = fits.find(p => p.arrive === trip.arrive && p.depart > trip.depart);
+  if (same) return { depart: same.depart };
+  const best = fits.sort(shortest)[0];
+  return best ? { arrive: best.arrive, depart: best.depart } : {};
+}
+
+// ---------- explaining a plan ----------
+
+// Why a stop is in the plan, from our data, most useful first: [{ key, ...blanks }], at most two.
+export function whyStop(trip, plan, i, data) {
+  const byId = placesById(data.places);
+  const stop = plan.stops[i], place = byId.get(stop.id);
+  const meal = mealsFed(plan, trip, byId).find(m => m.id === stop.id);
+  const close = latestLeave(place, trip.date, stop.begin);
+  return [
+    meal && { key: mealName(meal.meal) },
+    place.kind === 'festival' && place.validTo && { key: 'onUntil', date: place.validTo },
+    place.localOwned === true && { key: 'local' },
+    SIGHTS.has(place.kind) && { key: 'daylight' },
+    !SIGHTS.has(place.kind) && Number.isFinite(close) && { key: 'openUntil', time: close },
+  ].filter(Boolean).slice(0, 2);
+}
+
+// A place still open after your train, when it is the last train home that night: the festival
+// is open until 02:00 on Fridays and Saturdays, the last train is 00:55. The closing time, or null.
+export function openAfterLastTrain(trip, stop, trains, data) {
+  const place = data.places.find(p => p.id === stop.id);
+  if (!place?.hours || SIGHTS.has(place.kind)) return null;
+  const close = latestLeave(place, trip.date, stop.begin), { home } = timetable(trains, trip.station, trip.date);
+  if (!Number.isFinite(close) || close <= trip.depart || !home.length || home.some(h => h > trip.depart)) return null;
+  return close;
 }

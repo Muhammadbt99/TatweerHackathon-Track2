@@ -61,7 +61,8 @@ test('a long day has a meal, unhurried stops and is not mostly driving', () => {
   const cafe = comfy.stops.find(s => byId.get(s.id).kind === 'cafe');
   assert.ok(cafe.begin < 870 && cafe.leave > 720, 'lunch');
   const there = comfy.stops.reduce((sum, s) => sum + s.leave - s.begin, 0);
-  assert.ok(there > comfy.driving * 1.5, `${there} min there, ${comfy.driving} min driving`);
+  assert.ok(there > comfy.driving * 2, `${there} min there, ${comfy.driving} min driving`);
+  assert.ok(comfy.driving <= (t.depart - t.arrive) / 4, `${comfy.driving} min driving in a ${t.depart - t.arrive} min day`);
   assert.ok(comfy.stops.every(s => s.leave - s.begin >= byId.get(s.id).minutes));
 });
 

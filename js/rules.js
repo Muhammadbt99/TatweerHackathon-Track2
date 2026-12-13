@@ -17,6 +17,13 @@ export const RULES = {
   late: 15,          // one press of "running late"
   meals: [['12:00', '14:30'], ['18:30', '21:00']], // lunch and dinner
   mealOverlap: 45,   // only plan a meal if this much of it falls inside the visit
-  daylight: ['07:00', '17:40'], // we only suggest forts and dunes while there is light (December)
+  extraDrive: 45,    // we add at most this much driving just to eat at mealtime or wait less. More, and we ask first.
+  // We only suggest forts and dunes while there is light. NOT CHECKED: 17:40 has no source yet, and dusk
+  // moves through the year. Once a month's times are checked, add them as '01': [dawn, dusk].
+  daylight: ['07:00', '17:40'],
+  daylightByMonth: {},
 };
+
+// [dawn, dusk] on a date such as "2026-12-19".
+export const daylightOn = date => RULES.daylightByMonth[date.slice(5, 7)] ?? RULES.daylight;
 
