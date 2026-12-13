@@ -20,7 +20,7 @@ const pack = (change = (x) => x) => change({
 	},
 	places: { places: [{ id: "cafe", nearestStation: "st", lastChecked: "2026-12-10", localOwned: null, ownerAgreed: false, sourceIds: ["news"] }] },
 	rides: { rides: [{ id: "taxi", status: "confirmed", stations: ["st"], lastChecked: "2026-12-10", sourceIds: ["gov"] }] },
-	drives: { sourceIds: ["news"], minutes: { "st|cafe": 5 } },
+	drives: { sourceIds: ["news"], method: { en: "A map server", ar: "خادم خرائط" }, minutes: { "st|cafe": 5 } },
 	sources: SOURCES,
 });
 
@@ -37,6 +37,11 @@ describe("checking a data pack", () => {
 		const { ids, official } = readSources(SOURCES);
 		assert.deepEqual([...ids], ["gov", "news", "blog"]);
 		assert.deepEqual([...official], ["gov"]);
+	});
+
+	it("refuses a drive-time method in one language only", () => {
+		const problems = checkData(pack((p) => { p.drives.method = "A map server"; return p; }));
+		assert.match(problems.join(), /method needs both en and ar/);
 	});
 
 	it("refuses a fact whose source is not in docs/sources.md", () => {
