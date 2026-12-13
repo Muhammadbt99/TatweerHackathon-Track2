@@ -1,7 +1,10 @@
 """Tests for serve.py and visits.py. Run them with:  python -m unittest discover tests"""
+import base64
+import hashlib
 import http.client
 import io
 import json
+import re
 import sqlite3
 import sys
 import tempfile
@@ -539,7 +542,11 @@ class SafeFromOtherWebsites(Running):
         policy = serve.safety_headers(ROOT, serve.public_files(ROOT))["Content-Security-Policy"]
         script = next(part for part in policy.split("; ") if part.startswith("script-src"))
         self.assertNotIn("'unsafe-inline'", script)
-        self.assertIn("'sha256-O6nrBEnID8GK7kpMG0gXA0fvoDn0ExfhM12Cp++RWyQ='", script)  # index.html: reload once if app.js fails
+        # index.html's "Something didn't load" fallback, and its Try again button, are allowed by their exact hashes
+        page = (ROOT / "index.html").read_text("utf-8")
+        for inline in [*re.findall(r"<script>(.*?)</script>", page, re.S), "location.reload()"]:
+            digest = base64.b64encode(hashlib.sha256(inline.encode()).digest()).decode()
+            self.assertIn(f"'sha256-{digest}'", script)
 
 
 class AVisitAndItsTrain(Running):
