@@ -123,7 +123,8 @@ function drawBar() {
     }, t(word))))));
   const other = language() === 'en' ? 'ar' : 'en';
   $('lang').textContent = other === 'ar' ? 'عربي' : 'EN';
-  $('lang').setAttribute('aria-label', t('otherLanguage'));
+  $('lang').lang = other; // read out in its own language; the name is the word you see, for voice control
+  $('lang').title = t('otherLanguage');
   $('lang').lang = other;
 }
 

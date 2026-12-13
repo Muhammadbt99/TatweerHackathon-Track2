@@ -82,7 +82,7 @@
 .pick { display: grid; grid-template-columns: 30px 1fr 24px; gap: 12px; align-items: center; width: 100%; min-height: 64px; padding: 10px 0; text-align: start; }
 .pick strong { display: block; font: 400 22px/1.1 var(--poster); }
 .pick small { font-size: 16px; line-height: 1.35; color: var(--earth); display: block; }
-.pick.no strong, .pick.no > .icon { opacity: .62; }
+.pick.no strong, .pick.no > .icon { opacity: .72; }
 .chips.two { margin-bottom: 14px; }
 .message { padding: 16px 18px; border-radius: 20px 20px 20px 4px; background: #e3edd3; }
 .message[dir=rtl] { border-radius: 20px 20px 4px 20px; }

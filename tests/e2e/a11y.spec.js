@@ -7,23 +7,7 @@ import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 import { LANGS, SCREENS, openApp, settle, words } from "./helpers.js";
 
-const KNOWN = [
-	{
-		name: "the language button's name contains the words you see on it",
-		rule: "label-content-name-mismatch",
-		where: /^#lang$/,
-		screen: "train",
-		why: "#lang shows EN or عربي but is named English or العربية, so voice control cannot find it by what it says (js/app.js drawBar)",
-	},
-	{
-		name: "closed places in the list are readable",
-		rule: "color-contrast",
-		where: /\.no\.pick/,
-		screen: "list",
-		why: "places that do not fit are drawn at 62% opacity, which is 4.35:1 where 4.5:1 is needed (css/day.css .pick.no strong). "
-			+ "At phone sizes axe cannot measure these rows (it reports them as 'incomplete'), so this is only proven at 1280px.",
-	},
-];
+const KNOWN = []; // none left: the language button and the closed-place contrast were fixed
 
 async function openScreen(page, lang, screen) {
 	await openApp(page, lang, screen === "list" ? "day" : screen);
