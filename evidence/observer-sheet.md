@@ -21,4 +21,4 @@ App group only: **"What would you change?"**
 
 ---
 Filled in later by the marker, who must not know the group:
-**Back by Google Maps times:** ____  **Back by 19:05?** yes / no  **All places open?** yes / no  **Pass?** yes / no
+**Back by Google Maps times:** ____  **Back by 19:00?** yes / no  **All places open?** yes / no  **Pass?** yes / no
