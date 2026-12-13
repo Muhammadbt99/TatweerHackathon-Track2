@@ -2,7 +2,7 @@
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { SAFE, press, readValue, fill, captionText, nextScene, backScene, progress, clean, isDemoAddress } from '../demo/runner.js';
+import { SAFE, press, readValue, fill, captionText, nextScene, backScene, progress, clean, isDemoAddress, aim, catchUp } from '../demo/runner.js';
 import { SCENES } from '../demo/scenes.js';
 import { CAPTIONS, HONEST, UI } from '../demo/captions.js';
 import { qrSvg } from '../scripts/demo-qr.js';
@@ -168,6 +168,53 @@ describe('timing', () => {
     assert.equal(nextScene(8, 9), 0);
     assert.equal(backScene(0, 9), 8);
     assert.equal(backScene(3, 9), 2);
+  });
+
+  test('quick presses add up: each one moves on from the last press, not from the scene on screen', () => {
+    const ids = SCENES.map(s => s.id), n = ids.length;
+    const heading = aim(n, ids.indexOf('arrivals'));
+    for (let i = 0; i < 3; i++) heading.back();
+    assert.equal(ids[heading.target], 'day');
+    heading.to(0);
+    for (let i = 0; i < 20; i++) heading.next();
+    assert.equal(heading.target, 20 % n); // round and round
+    heading.to(ids.indexOf('arrivals'));
+    for (let i = 0; i < 20; i++) heading.back();
+    assert.equal(heading.target, ((5 - 20) % n + n) % n);
+  });
+
+  test('the newest press wins, even while an older scene is still getting ready', async () => {
+    // a pretend goTo like demo.js: slow scenes, stopped by a newer press (run goes up)
+    let run = 0, at = 0;
+    const heading = aim(9, 5);
+    const goTo = async k => {
+      heading.to(k);
+      const my = ++run;
+      await new Promise(done => setTimeout(done, 20 + Math.random() * 30));
+      if (my === run) at = k;
+    };
+    await Promise.all([goTo(heading.back()), goTo(heading.back()), goTo(heading.back())]);
+    assert.equal(at, 2);
+  });
+
+  test('catching up: replay the scenes in between, or start fresh when the frames are past it', () => {
+    assert.deepEqual(catchUp(0, 0), { reset: false, replay: [] });
+    assert.deepEqual(catchUp(2, 5), { reset: false, replay: [2, 3, 4] });
+    assert.deepEqual(catchUp(6, 2), { reset: true, replay: [0, 1] });
+    assert.deepEqual(catchUp(3, 3), { reset: false, replay: [] });
+  });
+
+  test('the arrivals scene scrolls the arrivals into the frame before pointing at them', () => {
+    const { steps } = SCENES.find(s => s.id === 'arrivals');
+    const show = steps.findIndex(s => s.show?.includes('#lines')), point = steps.findIndex(s => s.point);
+    assert.ok(show >= 0 && show < point, 'show comes before point');
+    assert.equal(steps[show].frame, 'board');
+  });
+
+  test('Now presses play only once the screen has counted, checks it took, and may press once more', () => {
+    const play = SCENES.find(s => s.id === 'now').steps.find(s => s.press === 'playDay' && !s.only);
+    assert.ok(play.after && play.took);
+    assert.equal(play.retry, 1);
   });
 
   test('the progress bar fills one part per scene', () => {

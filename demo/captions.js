@@ -53,10 +53,14 @@ export const CAPTIONS = {
   },
   now: {
     kicker: { en: 'The visitor · Now', ar: 'الزائر · الآن' },
-    main: { en: 'On the day, the phone counts down to each move, then says “{phase}”.', ar: 'في اليوم نفسه، يعدّ الهاتف تنازليًا لكل انتقال، ثم يقول «{phase}».' },
-    fallback: { en: 'On the day, the phone counts down to the moment to leave.', ar: 'في اليوم نفسه، يعدّ الهاتف تنازليًا حتى موعد المغادرة.' },
-    sub: { en: 'Leave by {leaveBy} for the train home on the ticket. It works with no signal.', ar: 'غادر قبل {leaveBy} لتلحق بقطار العودة الذي في التذكرة. ويعمل بلا إنترنت.' },
-    subFallback: { en: 'It works with no signal.', ar: 'ويعمل بلا إنترنت.' },
+    main: { en: 'On the day, the phone counts down to every move, then says “{phase}”.', ar: 'في اليوم نفسه، يعدّ الهاتف تنازليًا لكل انتقال، ثم يقول «{phase}».' },
+    fallback: { en: 'On the day, the phone counts down to every move, and to the train home.', ar: 'في اليوم نفسه، يعدّ الهاتف تنازليًا لكل انتقال، ولقطار العودة.' },
+    // two "leave" times on screen: the next move, and the train home. Say which is which.
+    sub: {
+      en: 'This move: leave for {place} at {moveAt}. The train home: leave by {leaveBy}.',
+      ar: 'هذا الانتقال: غادر إلى {place} عند {moveAt}. قطار العودة: غادر قبل {leaveBy}.',
+    },
+    subFallback: { en: 'Each move has its own time to leave, and so does the train home.', ar: 'لكل انتقال وقت مغادرة، ولقطار العودة وقته أيضًا.' },
   },
   gaps: {
     kicker: { en: 'A young local · Gap map', ar: 'شاب من المنطقة · خريطة الفجوات' },

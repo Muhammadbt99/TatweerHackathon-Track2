@@ -9,14 +9,21 @@ const scene = (page) => page.evaluate(() => document.body.dataset.scene);
 const progress = (page) => page.locator("#progress").getAttribute("aria-valuenow").then(Number);
 const phone = (page) => page.frameLocator("#phone");
 
-// Wait for a scene to be on screen with its caption drawn.
+// Wait for a scene to be on screen, its steps done and its caption's numbers read (data-ready).
 async function reach(page, id, timeout = 40_000) {
 	await page.waitForFunction(
-		(id) => document.body.dataset.scene === id && !document.getElementById("caption").classList.contains("changing"),
+		(id) => document.body.dataset.scene === id && document.body.dataset.ready === "true",
 		id,
 		{ timeout },
 	);
 }
+const IDS = ["home", "train", "day", "coming", "board", "arrivals", "now", "gaps", "close"];
+
+// The middle of a box lies inside another box.
+const inside = (box, outer) => {
+	const x = box.x + box.width / 2, y = box.y + box.height / 2;
+	return x >= outer.x && x <= outer.x + outer.width && y >= outer.y && y <= outer.y + outer.height;
+};
 
 // Open the demo. Not waiting for every frame to load, or the first scene could be over already.
 const open = (page, url) => page.goto(url, { waitUntil: "domcontentloaded" });
@@ -99,10 +106,11 @@ test.describe("demo", () => {
 		desktopOnly(testInfo);
 		await open(page, "/demo/?lang=en&speed=3");
 		await reach(page, "home");
+		await page.keyboard.press("Space"); // stay on Home, so a busy machine cannot move on mid-check
 		await page.getByRole("button", { name: "عربي", exact: true }).click();
 		await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
 		await expect(page.locator("#main")).toHaveText(CAPTIONS.home.main.ar);
-		await expect(page.locator("#pause")).toContainText("إيقاف");
+		await expect(page.locator("#pause")).toContainText("تشغيل"); // paused, so it offers to play
 		await expect(phone(page).locator("html")).toHaveAttribute("lang", "ar");
 		await expect(page.frameLocator("#board").locator("html")).toHaveAttribute("lang", "ar");
 		await page.getByRole("button", { name: "EN", exact: true }).click();
@@ -216,21 +224,102 @@ test.describe("demo", () => {
 		});
 	}
 
-	test("on a phone, the captions, the phone and the cafe's screen stack, with no sideways scrolling", async ({ page }, testInfo) => {
+	test("on a phone, the caption and then one frame, the one the scene is about, fitting the screen", async ({ page }, testInfo) => {
 		test.skip(testInfo.project.name === "desktop-1280", "a phone-sized window");
-		await open(page, "/demo/?lang=en&speed=3");
-		await reach(page, "home");
-		const { scrollWidth, innerWidth } = await horizontalOverflow(page);
-		expect(scrollWidth).toBeLessThanOrEqual(innerWidth);
-		const caption = await page.locator("#caption").boundingBox();
-		const handset = await page.locator("#handset").boundingBox();
-		const wall = await page.locator("#wall").boundingBox();
-		expect(caption.y).toBeLessThan(handset.y);
-		expect(handset.y + handset.height).toBeLessThanOrEqual(wall.y);
-		expect(handset.x).toBeGreaterThanOrEqual(0);
-		expect(handset.x + handset.width).toBeLessThanOrEqual(innerWidth);
-		await expect(page.getByRole("button", { name: "Pause" })).toBeVisible();
+		test.setTimeout(90_000);
+		for (const lang of ["en", "ar"]) {
+			await open(page, `/demo/?lang=${lang}&speed=4`);
+			await reach(page, "home");
+			await page.keyboard.press("Space");
+			for (const [id, shown, hidden] of [["home", "#handset", "#wall"], ["board", "#wall", "#handset"]]) {
+				if (id !== "home") {
+					for (let i = 0; i < 4; i++) await page.keyboard.press(lang === "ar" ? "ArrowLeft" : "ArrowRight");
+					await reach(page, id, 60_000);
+				}
+				await page.evaluate(() => scrollTo(0, 0));
+				const { scrollWidth, innerWidth } = await horizontalOverflow(page);
+				expect(scrollWidth, `${lang} ${id}: sideways scrolling`).toBeLessThanOrEqual(innerWidth);
+				await expect(page.locator(hidden)).toBeHidden();
+				const caption = await page.locator("#caption").boundingBox();
+				const box = await page.locator(shown).boundingBox();
+				const height = page.viewportSize().height;
+				expect(caption.y + caption.height, `${lang} ${id}: the caption is above the frame`).toBeLessThanOrEqual(box.y + 1);
+				expect(box.x).toBeGreaterThanOrEqual(0);
+				expect(box.x + box.width).toBeLessThanOrEqual(innerWidth);
+				expect(box.y + box.height, `${lang} ${id}: the whole frame is on the first screen`).toBeLessThanOrEqual(height + 1);
+			}
+			// the board is drawn at a phone's width, so its words are a readable size
+			const scale = await page.locator("#board").evaluate((n) => n.getBoundingClientRect().width / n.offsetWidth);
+			expect(scale).toBeGreaterThan(0.6);
+		}
 	});
+
+	test("quick presses all count: 3 Backs, 20 Nexts, 20 Backs, and Next during the slow Now", async ({ page }, testInfo) => {
+		desktopOnly(testInfo);
+		test.setTimeout(120_000);
+		const problems = watchProblems(page);
+		await open(page, "/demo/?lang=en&speed=2");
+		await reach(page, "home");
+		await page.keyboard.press("Space");
+		for (let i = 0; i < 5; i++) await page.keyboard.press("ArrowRight");
+		await reach(page, "arrivals", 60_000);
+		// each press moves on from the last press, even while a scene is getting ready
+		for (let i = 0; i < 3; i++) await page.locator("#back").click();
+		await expect(page.locator("#count")).toHaveText("Scene 3 of 9"); // at once
+		await reach(page, "day", 60_000);
+		for (let i = 0; i < 20; i++) await page.locator("#next").click();
+		await reach(page, IDS[(2 + 20) % 9], 60_000);
+		for (let i = 0; i < 20; i++) await page.locator("#back").click();
+		await reach(page, IDS[(((4 - 20) % 9) + 9) % 9], 60_000);
+		// Now takes seconds (the day plays on to "Leave now"); Next answers at once all the same
+		for (let i = 0; i < 4; i++) await page.keyboard.press("ArrowRight");
+		await page.waitForFunction(() => document.body.dataset.scene === "now");
+		await page.waitForTimeout(800);
+		await page.keyboard.press("ArrowRight");
+		await expect(page.locator("#count")).toHaveText("Scene 8 of 9", { timeout: 500 });
+		await reach(page, "gaps", 60_000);
+		expect(problems).toEqual([]);
+	});
+
+	test("the arrivals scene shows the arrival line, with the ring around its train", async ({ page }, testInfo) => {
+		desktopOnly(testInfo);
+		test.setTimeout(150_000);
+		for (const [width, height] of [[1920, 1080], [1280, 800]]) {
+			for (const lang of ["en", "ar"]) {
+				await page.setViewportSize({ width, height });
+				await open(page, `/demo/?lang=${lang}&speed=3`);
+				await reach(page, "home");
+				await page.keyboard.press("Space");
+				for (let i = 0; i < 5; i++) await page.keyboard.press(lang === "ar" ? "ArrowLeft" : "ArrowRight");
+				await reach(page, "arrivals", 60_000);
+				const wall = await page.locator("#wall").boundingBox();
+				const line = await page.frameLocator("#board").locator("#lines .line:not(.blank)").boundingBox();
+				const spot = await page.locator("#spot").boundingBox();
+				expect(inside(line, wall), `${lang} ${width}: the arrival line is in the frame`).toBe(true);
+				expect(spot, `${lang} ${width}: the ring shows`).not.toBeNull();
+				expect(inside(spot, wall), `${lang} ${width}: the ring is in the frame`).toBe(true);
+				expect(inside(spot, line), `${lang} ${width}: the ring is on the line`).toBe(true);
+			}
+		}
+	});
+
+	for (const name of ["board", "gaps"]) {
+		test(`if ${name}.html fails to open, nothing throws and the keys still work`, async ({ page }, testInfo) => {
+			desktopOnly(testInfo);
+			test.setTimeout(60_000);
+			const errors = [];
+			page.on("pageerror", (error) => errors.push(error.message));
+			await page.route(`**/${name}.html*`, (route) => route.abort());
+			await open(page, "/demo/?lang=en&speed=3");
+			await reach(page, "home", 30_000);
+			await page.keyboard.press("Space");
+			await page.keyboard.press("ArrowRight");
+			await reach(page, "train", 30_000);
+			await page.keyboard.press("ArrowLeft");
+			await expect(page.locator("#count")).toHaveText("Scene 1 of 9");
+			expect(errors).toEqual([]);
+		});
+	}
 
 	test("prefers-reduced-motion: the captions change without moving", async ({ page }, testInfo) => {
 		desktopOnly(testInfo);

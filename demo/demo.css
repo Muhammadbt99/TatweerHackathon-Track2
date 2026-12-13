@@ -68,8 +68,10 @@ iframe { display: block; border: 0; background: #13214a; }
 
 /* ---------- the bottom: captions and controls ---------- */
 .band { display: flex; align-items: center; gap: 32px; height: clamp(180px, 25vh, 300px); padding: 10px 32px 16px; background: linear-gradient(transparent, rgb(7 11 24 / .7) 30%); }
-.caption { flex: 1; min-width: 0; max-height: 100%; overflow: hidden; display: grid; align-content: center; gap: 4px; transition: opacity .45s var(--ease), transform .45s var(--ease); }
-.caption.changing { opacity: 0; transform: translateY(10px); }
+.caption { flex: 1; min-width: 0; max-height: 100%; overflow: hidden; display: grid; align-content: center; gap: 4px; }
+/* a line that has just changed fades in (demo.js restarts it) */
+.caption .fresh { animation: fresh .45s var(--ease); }
+@keyframes fresh { from { opacity: 0; } } /* no moving: it would push the text past the band's edge */
 .kicker { line-height: 1.3; font-weight: 700; font-size: clamp(15px, 1.15vw, 24px); color: var(--brass); letter-spacing: .02em; }
 .main { font: 400 clamp(26px, 2.8vw, 56px)/1.12 var(--poster); padding-top: .08em; text-wrap: balance; }
 .sub { font-size: clamp(15px, 1.25vw, 26px); line-height: 1.35; color: rgb(251 240 218 / .88); text-wrap: pretty; }
@@ -82,28 +84,33 @@ iframe { display: block; border: 0; background: #13214a; }
 .controls button:hover { background: rgb(251 240 218 / .1); }
 .controls .pause { background: var(--brass); color: #1b1a2e; box-shadow: none; }
 .controls .pause .icon { stroke-width: 2.6; }
+.controls .pause:hover { background: #f0cf85; } /* stays brass: the plain hover above would hide it */
 .paused .controls .pause .icon { fill: currentColor; }
 .controls .lang { font-weight: 600; }
 .keys { grid-column: 2; font-size: 13px; color: rgb(251 240 218 / .75); }
 
-/* ---------- small screens: one column, and the page scrolls ---------- */
+/* ---------- small screens: caption, then one frame sized to the rest of the screen, then the buttons ---------- */
 @media (max-width: 899px) {
   .show { height: auto; min-height: 100svh; overflow: visible; }
   .top { flex-wrap: wrap; gap: 8px 14px; padding: 12px 16px 6px; }
   .track { order: 3; flex-basis: 100%; }
   .example { white-space: normal; }
-  .band { order: 1; height: auto; flex-direction: column; align-items: stretch; gap: 12px; padding: 8px 16px 12px; background: none; }
-  .caption { max-height: none; min-height: 8em; align-content: start; }
-  .corner { grid-template-columns: 1fr; justify-items: center; }
+  /* the band's two halves go either side of the frame */
+  .band { display: contents; }
+  .caption { order: 1; max-height: none; min-height: 6.5em; align-content: start; padding: 4px 16px 6px; }
+  .main { font-size: 23px; }
+  .sub { font-size: 15px; }
+  .corner { order: 3; grid-template-columns: 1fr; justify-items: center; padding: 4px 16px 20px; }
   .mini-qr { display: none; }
   .controls { flex-wrap: wrap; justify-content: center; }
   .keys { grid-column: 1; text-align: center; }
-  .stage { order: 2; flex-direction: column; align-items: center; gap: 20px; padding: 0 16px 24px; }
+  .stage { order: 2; flex: none; flex-direction: column; align-items: center; gap: 8px; padding: 0 16px 8px; }
   .phone-side, .wall-side { align-self: stretch; align-items: center; }
   .wall-side { align-items: stretch; }
   .wall { flex: none; margin: 10px 6px; }
-  /* the frame the story is about comes first, right under the caption */
-  [data-focus=side] .wall-side, [data-focus=close] .wall-side { order: -1; }
+  /* only the frame the story is about: the other is not dimmed beside it, it is not there */
+  [data-focus=phone] .wall-side, [data-focus=side] .phone-side, [data-focus=close] .phone-side { display: none; }
+  [data-focus] .phone-side, [data-focus] .wall-side { opacity: 1; filter: none; }
   /* the last card grows to fit, instead of scrolling inside the frame */
   [data-focus=close] .wall { height: auto !important; }
   [data-focus=close] .wall iframe { display: none; }
@@ -114,5 +121,5 @@ iframe { display: block; border: 0; background: #13214a; }
 
 @media (prefers-reduced-motion: reduce) {
   .caption, .phone-side, .wall-side, .wall iframe { transition: none; }
-  .honest, .spot, [data-focus=phone] .handset, [data-focus=side] .wall { animation: none; }
+  .honest, .spot, .caption .fresh, [data-focus=phone] .handset, [data-focus=side] .wall { animation: none; }
 }
