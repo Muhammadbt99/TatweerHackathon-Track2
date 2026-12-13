@@ -20,7 +20,7 @@ On 13 Dec 2026 the dead-hours table in [gaps.md](gaps.md) has **only 2 rows**, n
 - re-run after the checks below, which may change the rows;
 - or change the claim in test-plan.md, before any testing, saying why.
 
-Decision: `________`  Date: `________`
+Decision: **check the rows we have, and say so.** If the frozen table has 3 or more rows, use the first 3 as written. If it has fewer, a person confirms only by naming **every** row, which is stricter than "2 of 3". The pass line stays at 3 of 5 people. We do not split a gap to make more rows, and we do not add "things to do" rows, because the open question asks about eating, drinking and buying.  Date: **13 Dec 2026**, before anyone was asked. (Written by the AI helper on the team's instruction to decide. The team may change it only before the first conversation, in its own dated commit.)
 
 ## Before you freeze the list: check these first
 
@@ -40,7 +40,7 @@ Checking places is fine. Asking a local about the gap map is not, until the prot
    > On a day when the train brings visitors to Liwa, at what times, and in which areas, would a visitor find nothing open nearby to eat, drink or buy?
 4. **Write the answer down word for word** in `named_before_shown`. No hints. Do not name any place or time. "Anything else?" is the only follow-up allowed.
 5. **Only then show the map**, and write what they say in `notes`. That part never counts toward the claim.
-6. **Marking.** A second team member, who did not hear the conversation, reads each written answer next to the frozen top 3. An answer confirms a row if it names the same area (the area named in gaps.md) **and** a time that overlaps its hours. The marker writes the row numbers in `top3_named`. They set `matched` to `y` if two or more rows were named, otherwise `n`.
+6. **Marking.** A second team member, who did not hear the conversation, reads each written answer next to the frozen top 3. An answer confirms a row if it names the same area (the area named in gaps.md) **and** a time that overlaps its hours. The marker writes the row numbers in `top3_named`. They set `matched` to `y` if two or more rows were named (or every row, when the frozen table has fewer than 3), otherwise `n`.
 
 ## The log
 
