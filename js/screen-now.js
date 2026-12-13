@@ -1,12 +1,12 @@
 // Screen 3, "Now": one glance on the day. It asks js/live.js what is happening, and shows it.
 import { el, svgEl, icon } from './dom.js';
-import { t, dateText, lengthText } from './words.js';
+import { t, dateText, lengthText, nextDayText } from './words.js';
 import { dubaiMinutes } from './time.js';
 import { now } from './clock.js';
 import { statusAt, markLeft, runLate, nextTrain } from './live.js';
 import { taxiOf } from './rides.js';
 import { callLink } from './messages.js';
-import { time } from './screen-day.js';
+import { time, nextDay } from './screen-day.js';
 import { board } from './flaps.js';
 import { dune, palm } from './scene.js';
 import { demoBar } from './demo.js';
@@ -77,7 +77,10 @@ export function nowScreen(app) {
   // The line under the big words.
   function underneath(s) {
     if (s.phase === 'before') return `${dateText(app.day.trip.date)}. ${t('arriveIn', { time: time(s.target) })}`;
-    if (['miss', 'returning', 'stay'].includes(s.phase)) return t('trainAt', { time: time(s.trainAt) }) + '.' + gates();
+    if (['miss', 'returning', 'stay'].includes(s.phase)) {
+      const after = nextDayText(s.trainAt); // a train after midnight is the next day's
+      return t('trainAt', { time: time(s.trainAt) + (after && ` (${after})`) }) + '.' + gates();
+    }
     if (s.phase === 'gone') return following() ? '' : t('noNextTrain');
     return s.from ? t('leavePlace', { place: app.placeName(s.from), time: time(s.target) }) : t('leaveStation', { time: time(s.target) });
   }
@@ -90,7 +93,7 @@ export function nowScreen(app) {
   // The next place, the time to leave for the train, and the train itself. Or the next train, if this one is lost.
   function rowsFor(s) {
     const { day } = app;
-    const row = (at, text, cls = '') => el('li', { class: cls }, el('span', { class: 'at' }, time(at)), el('span', {}, text));
+    const row = (at, text, cls = '') => el('li', { class: cls }, el('span', { class: 'at' }, time(at)), el('span', {}, text, nextDay(at)));
     const another = ['miss', 'gone'].includes(s.phase) && following();
     const anotherRow = another && row(another.at, t('nextTrain'), s.phase === 'gone' ? 'key' : '');
     if (s.phase === 'gone') return [anotherRow].filter(Boolean);

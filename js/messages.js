@@ -1,5 +1,5 @@
 // The messages we write for people: to a business, and to their friends.
-import { t, dateText, pick } from './words.js';
+import { t, dateText, pick, clockDay } from './words.js';
 import { clockText } from './time.js';
 
 const digits = phone => phone.replace(/\D/g, '');
@@ -19,9 +19,9 @@ export function planText(app, plan) {
   return [
     `${t('shareTitle', { station: app.stationName() })}, ${dateText(trip.date)}`,
     t('shareArrive', { time: clockText(trip.arrive) }),
-    ...plan.stops.map(s => t('sharePlace', { time: clockText(s.begin), place: app.placeName(s.id) })),
-    t('shareLeave', { time: clockText(plan.leaveBy) }),
-    t('shareTrain', { time: clockText(trip.depart) }),
+    ...plan.stops.map(s => t('sharePlace', { time: clockDay(s.begin), place: app.placeName(s.id) })),
+    t('shareLeave', { time: clockDay(plan.leaveBy) }),
+    t('shareTrain', { time: clockDay(trip.depart) }), // a train after midnight says "(next day)"
   ].join('\n');
 }
 

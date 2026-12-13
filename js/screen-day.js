@@ -1,6 +1,6 @@
 // Screen 2, "My day": the plan, drawn as a train line on a ticket.
 import { el, icon } from './dom.js';
-import { t, pick, dateText, lengthText } from './words.js';
+import { t, pick, dateText, lengthText, leaveByText, nextDayText } from './words.js';
 import { clockText, dubaiDate, dubaiMinutes } from './time.js';
 import { RULES } from './rules.js';
 import { bestSubset, busierDay, comfyPlan, festivalFix, lastTrainNote, needsCheck, tripWarnings, whyStop } from './planner.js';
@@ -15,6 +15,8 @@ let open = null; // which stop has its buttons showing
 
 // Times read left to right even inside Arabic, so we wrap them in invisible "keep this order" marks.
 export const time = minutes => `\u2066${clockText(minutes)}\u2069`;
+// A small "next day" tag beside a time after midnight (outside the time, so it reads in its own language), or nothing.
+export const nextDay = minutes => (nextDayText(minutes) ? el('small', { class: 'next-day' }, nextDayText(minutes)) : null);
 export const span = ({ low, high }) => `\u2066${low}\u2060–\u2060${high}\u2069`; // and a price never splits over two lines
 
 // After a redraw, put the keyboard back where it was.
@@ -70,7 +72,7 @@ export function daySky(app) {
   if (!app.order.length) return el('p', { class: 'sky-big in' }, t('nothing'));
   if (!plan.ok) return el('p', { class: 'sky-big in' }, problemText(app, plan.problems[0]));
   return [
-    el('p', { class: 'sky-small' }, t('leaveBy', { time: time(trip.depart) })),
+    el('p', { class: 'sky-small' }, leaveByText(trip, time(trip.depart))),
     el('p', { class: 'sky-huge in' }, time(plan.leaveBy)),
   ];
 }
@@ -173,7 +175,7 @@ export function dayScreen(app) {
   const row = (kind, { at = '', node, body, more }) => el('li', { class: `stop ${kind}`, style: `--i:${count++}` },
     el('span', { class: 'at' }, at === '' ? '' : time(at)),
     el('span', { class: 'node' }, node && icon(node)),
-    el('div', { class: 'what' }, body),
+    el('div', { class: 'what' }, ...[body].flat().slice(0, 1), at !== '' && nextDay(at), ...[body].flat().slice(1)), // the tag sits under the heading
     more);
 
   const ride = minutes => row('ride', { node: 'car', body: t('drive', { n: minutes }) });

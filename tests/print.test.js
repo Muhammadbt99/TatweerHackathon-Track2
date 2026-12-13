@@ -70,3 +70,8 @@ test('the paper speaks Arabic too', () => {
   assert.equal(p.phones[0].name, 'تاكسي');
   assert.equal(p.foot.at(-1), WORDS.ar.paperTicket);
 });
+
+test('a train home after midnight: the paper names its date and marks the times that are the next day', () => {
+  const p = paperPlan(fakeApp({ trip: () => trip({ depart: 1495 }) }));
+  assert.match(p.lead, /^For the 00:55 train on Sun 13 Dec, leave by$/);
+});
