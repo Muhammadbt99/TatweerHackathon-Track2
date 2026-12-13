@@ -7,6 +7,7 @@
 //   - each README links to the other
 //   - both READMEs have the same numbered sections (## 1. to ## 8.)
 //   - both have the <!-- FEATURES --> ... <!-- /FEATURES --> block, with the same number of lines in it
+//   - the English and Arabic video captions have the same cues at the same times
 
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { isMain } from "./main.js";
@@ -30,6 +31,11 @@ export function featureLines(markdown) {
 	return block ? block[1].split("\n").filter((l) => /^\s*- /.test(l)).length : null;
 }
 
+// The start and end times of every caption cue, in order.
+export const cueTimes = (srt) => [...srt.matchAll(/^\d\d:\d\d:\d\d,\d{3} --> \d\d:\d\d:\d\d,\d{3}$/gm)].map((m) => m[0]);
+
+export const CAPTIONS = ["docs/video-captions.en.srt", "docs/video-captions.ar.srt"];
+
 // files: { "README.md": text, ... }. exists(path) says whether a repo path is real.
 export function checkDocs(files, exists) {
 	const problems = [];
@@ -51,6 +57,10 @@ export function checkDocs(files, exists) {
 	const [fe, fa] = [featureLines(en), featureLines(ar)];
 	if (fe === null || fa === null) problems.push("both READMEs need the <!-- FEATURES --> ... <!-- /FEATURES --> block");
 	else if (fe !== fa) problems.push(`the FEATURES block has ${fe} lines in English but ${fa} in Arabic`);
+	const [ce, ca] = CAPTIONS.map((path) => files[path]);
+	if (ce !== undefined && ca !== undefined && cueTimes(ce).join() !== cueTimes(ca).join()) {
+		problems.push(`the video captions are out of step: ${cueTimes(ce).length} cues in English, ${cueTimes(ca).length} in Arabic, and their times must match`);
+	}
 	return problems;
 }
 
@@ -61,6 +71,7 @@ export function loadDocs(root = new URL("../", import.meta.url)) {
 	for (const folder of ["docs", "evidence"]) {
 		for (const name of readdirSync(new URL(`${folder}/`, root)).filter((n) => n.endsWith(".md"))) add(`${folder}/${name}`);
 	}
+	for (const path of CAPTIONS) if (existsSync(new URL(path, root))) add(path);
 	return { files, exists: (path) => existsSync(new URL(path, root)) };
 }
 

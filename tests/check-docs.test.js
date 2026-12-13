@@ -1,7 +1,7 @@
 // Judges read the docs first: no broken links, and the English and Arabic READMEs must match.
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { checkDocs, featureLines, loadDocs, localLinks, sections } from "../scripts/check-docs.js";
+import { checkDocs, cueTimes, featureLines, loadDocs, localLinks, sections } from "../scripts/check-docs.js";
 
 const body = (other) => [
 	`[other](${other})`,
@@ -41,6 +41,17 @@ describe("checking the docs", () => {
 		const problems = checkDocs({ "README.md": body("README.ar.md"), "README.ar.md": ar }, exists);
 		assert.ok(problems.some((p) => /README.ar.md: sections should be/.test(p)));
 		assert.ok(problems.some((p) => /2 lines in English but 1 in Arabic/.test(p)));
+	});
+
+	it("notices when the Arabic captions fall out of step with the English ones", () => {
+		const cue = (n, from, to) => `${n}\n00:00:${from},000 --> 00:00:${to},000\nWords\n`;
+		const en = cue(1, "00", "05") + "\n" + cue(2, "05", "09");
+		assert.deepEqual(cueTimes(en), ["00:00:00,000 --> 00:00:05,000", "00:00:05,000 --> 00:00:09,000"]);
+		const readmes = { "README.md": body("README.ar.md"), "README.ar.md": body("README.md") };
+		const same = { ...readmes, "docs/video-captions.en.srt": en, "docs/video-captions.ar.srt": en };
+		assert.deepEqual(checkDocs(same, exists), []);
+		const late = { ...same, "docs/video-captions.ar.srt": cue(1, "00", "05") + "\n" + cue(2, "06", "09") };
+		assert.ok(checkDocs(late, exists).some((p) => /captions are out of step: 2 cues in English, 2 in Arabic/.test(p)));
 	});
 
 	it("needs each README to link to the other", () => {
