@@ -44,7 +44,7 @@ body { display: flex; flex-direction: column; background: repeating-linear-gradi
 .bar { order: 0; }
 .window { order: 1; }
 main { order: 2; }
-[data-screen=train] .window { height: clamp(270px, 38svh, 460px); margin: 6px 20px 0; border-radius: 58px; box-shadow: 0 0 0 6px #0a1230, 0 0 0 10px #c8923a, 0 0 0 11.5px #f0cf85, 0 0 0 17px #192a5c, 0 20px 34px 10px rgb(3 7 22 / .5); }
+[data-screen=train] .window, [data-screen=home] .window { height: clamp(270px, 38svh, 460px); margin: 6px 20px 0; border-radius: 58px; box-shadow: 0 0 0 6px #0a1230, 0 0 0 10px #c8923a, 0 0 0 11.5px #f0cf85, 0 0 0 17px #192a5c, 0 20px 34px 10px rgb(3 7 22 / .5); }
 @media (max-width: 899px) { [data-screen=now] .window { display: none; } }
 
 /* --- desktop: the window fills the screen, the tray becomes a panel beside you --- */
