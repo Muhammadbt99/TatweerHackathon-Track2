@@ -1,6 +1,6 @@
 # Scalability: more stations, more towns, after the festival
 
-Written 13 Dec 2026. Facts about trains and stations come from [sources.md](sources.md). Facts about the code come from the files named.
+Written 13 Dec 2026, and updated the same day for the change of name to Qadimoon ([pivot.md](pivot.md)). Facts about trains and stations come from [sources.md](sources.md). Facts about the code come from the files named.
 
 ## The short version
 
@@ -8,6 +8,7 @@ Written 13 Dec 2026. Facts about trains and stations come from [sources.md](sour
 - **We already run two stations.** Liwa and Madinat Zayed both plan days today.
 - **Three more are waiting in the data.** Al Mirfa, Al Dhannah and Al Sila are in `data/stations.json` as "coming", and the app shows them as "coming soon". Sources say more stations open in "early January" ([sources.md](sources.md): `er-inauguration`, `national-dhafra`). We do not know the dates.
 - **After 3 January the timetable is unknown.** The app says so and does not guess. A new timetable is one data edit.
+- **The gap map and the demand board move with the data.** Both work from the same data pack as the planner, so a new station gets them too.
 
 ## What a data pack is
 
@@ -41,6 +42,30 @@ A station appears in the station list as soon as it is `coming`, or once it has 
 
 No step needs JavaScript. The Arabic names still need a fluent reader.
 
+## The gap map for any station's timetable
+
+The gap map (`js/gaps.js`, run by `npm run gaps`) only uses what is in the data pack: the trains, the places and their hours, and the drive times. It has no station or place names in it. So for any station that has a data pack:
+
+1. Add or update the station's trains, places and drive times, as above.
+2. Run `npm run gaps`. It runs the planner over every train pair and every day the trains are valid, and writes `evidence/gaps.md` and `evidence/gaps.json`.
+3. Read the top rows: "a stall here, at these hours, fits N train windows".
+4. Before telling anyone to set up a stall, check the top 3 with five locals, the same way as claim 2 ([evidence/test-plan.md](../evidence/test-plan.md)).
+
+**What it can't do by itself:** it counts train windows, not people, because no passenger counts are published. A station with few places in our data will show many "dead hours" that are really places we have not added. That is why step 4 asks locals first.
+<!-- FILL: the gap map's result for Madinat Zayed, if the script runs it for that station too. -->
+
+## Other festivals and seasons
+
+The idea works wherever **visitors arrive and leave at known times, and the places worth visiting are a ride away.** For a new event, the steps are the same: add the trains for its dates, add its places and hours with sources, run `npm run gaps`, and sign one owner for the board.
+
+| What changes | What stays the same | What needs people |
+| --- | --- | --- |
+| The trains for the event's dates (`validFrom`, `validTo`) | The planner, the gap map, the demand board, the words in two languages | Sources for every new fact, and owners who say yes |
+| Places that only open for the event, with their own `validTo` (as Liwa Village has today) | Privacy: no accounts, no names, no location | Five locals to check the gap map's top 3 |
+| | | Someone to host the board for the event |
+
+We do not have a timetable for any other event yet, so this is a plan, not something we have run.
+
 ## After the festival season
 
 | What changes | What happens in the app | What we would do |
@@ -57,12 +82,13 @@ The idea works anywhere the trouble is the same: **you arrive by train, the last
 - the planner (`js/planner.js`) and the "on the day" logic (`js/live.js`), which only use ids and minutes
 - English and Arabic words, kept in one file (`js/words.js`)
 - offline use, with no account and no location
-- the Visitor Board, which works for any place in `data/places.json`
+- the demand board, which works for any place in `data/places.json`
+- the gap map, which works for any station with a data pack
 
 What does **not** move by itself, and needs people:
 
 - **Sources.** Every new fact needs a source and a date. That is slow, on purpose.
 - **Owners.** Each business must agree before visitors can send to its board.
 - **Drive times** need fetching (see step 4 above).
-- **The Visitor Board server** is one small Python program with one SQLite file. **We have not load-tested it**, so we make no claim about how many cafes it can carry.
+- **The board server** is one small Python program with one SQLite file. **We have not load-tested it**, so we make no claim about how many cafes it can carry.
 - **Time zone.** The app works in UAE time (`js/time.js`). Every Etihad Rail station is in the UAE, so this only matters outside the country.

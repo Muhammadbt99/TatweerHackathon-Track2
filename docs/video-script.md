@@ -2,47 +2,46 @@
 
 **Status: not recorded yet.** The team records it. Captions are ready: [English](video-captions.en.srt) and [Arabic, draft](video-captions.ar.srt). Both have the same 15 cues with the same times, so they line up with this script.
 
+**The story in one line:** the train tells Liwa who is coming. The key moment is shots 6 and 7: **people scan a QR code, tap "I'm coming", and the cafe's board climbs live.**
+
 ## Rules for recording
 
-- **Record a real phone screen**, not a laptop pretending to be a phone. Use the [live app](https://muhammadbt99.github.io/TatweerHackathon-Track2/).
-- **Use demo mode (`?demo=1`) for the "on the day" shots**, so nothing real is saved and the pretend clock moves fast. Its plan has a made-up cafe, and the screen says "Example, not a real trip". Leave that label in shot.
-- **No strangers' faces**, no real names, no phone numbers on screen.
-- **Say only what is true today.** Cue 14 says "Not yet tested with real people". Change it only once `node scripts/score-results.js` shows real results. Never show a business as a partner unless `evidence/contact-log.csv` says it agreed.
+- **Record real screens**: a real phone, and the board on a laptop or projector. Use the [live app](https://muhammadbt99.github.io/TatweerHackathon-Track2/).
+- **The QR moment needs the hosted board.** On GitHub Pages there is no server, so the [stage demo](https://muhammadbt99.github.io/TatweerHackathon-Track2/stage.html?demo=1) only works inside one browser, and other phones cannot join. For shots 6 and 7 with real phones, the stage must run on our hosted board, where its QR opens `join.html`. If the board is not hosted yet, film the stage demo in one browser instead, and leave its "Example: a made-up cafe" label in shot.
+- **Stage taps are not evidence.** Taps from the stage or the QR are marked as stage visits and never count toward claim 1. Do not show them as real visits.
+- **Show a real cafe only if it agreed.** Never show a business as a partner unless [evidence/contact-log.csv](../evidence/contact-log.csv) says it said yes. Otherwise use the made-up demo cafe.
+- **No strangers' faces**, no real names, no phone numbers on screen. For the QR shot, film hands and phones from behind, or team members and friends who agreed.
+- **Say only what is true today.** Cue 13 says "Not yet tested with real people". Change it only once real results are logged in `evidence/`, and then quote them exactly.
 - No voice is needed: the captions carry the words. If you add a voice, read the captions as written.
-- Keep it under 90 seconds. Export at 1080 × 1920 (phone) or 1920 × 1080 with the phone in the middle.
+- Keep it under 90 seconds. Export at 1920 × 1080, with the phone and the board side by side.
 - When done, put the video link at the top of `README.md` and `README.ar.md`, where they say "Coming".
 
 ## Shot list
 
 | Time | Cue | Shot (what the camera shows) | Caption (English) |
 | --- | --- | --- | --- |
-| 0:00 to 0:04 | 1 | **Opening.** If you have it, a real clip of the train at Liwa Station (with permission, no faces). If not, the app's **My train** screen with its moving desert. | Passenger trains reached Liwa on 30 November 2026. |
-| 0:04 to 0:09 | 2 | The same, or a slow zoom on the empty road outside. | After the train, taxis come from about 65 km away. |
-| 0:09 to 0:14 | 3 | The **My train** screen. | No festival bus is confirmed. And the train home won't wait. |
-| 0:14 to 0:20 | 4 | Tap **15:30** under "My train arrives" and **19:20** under "My train home leaves". | Liwa by Train: type two times from your ticket. |
-| 0:20 to 0:27 | 5 | Tap **Plan my day**. Scroll slowly through the stops. | It plans places that are open, and gets you back 30 minutes before your train. |
-| 0:27 to 0:34 | 6 | Stop on the taxi estimate, then on the big **leave by** time. | It shows what taxis may cost. And, loudly: when to leave. |
-| 0:34 to 0:42 | 7 | Open `?demo=1`, then **Plan my day**, **Start my day**, and ▶ **Play the day**. The countdown runs. | On the day, Now counts down to your next move. |
-| 0:42 to 0:48 | 8 | Let it play until the screen says **Leave now**. | Leave now. Right on time. |
-| 0:48 to 0:56 | 9 | Drag the slider back to the start (this resets the day). Press **Running late +15**. The first stop moves 15 minutes later; "Leave for the train" stays the same. | Running late? The stops move. The time to leave for the train never does. |
-| 0:56 to 1:03 | 10 | Swipe down and turn on **airplane mode**. Reload the app. It opens. (Open the app once with signal before recording.) | No signal in the desert? It still works. |
-| 1:03 to 1:08 | 11 | Tap **عربي**. The whole screen flips to Arabic, right to left. | No account. No tracking. No location. English and Arabic. |
-| 1:08 to 1:15 | 12 | Open [the Visitor Board demo](https://muhammadbt99.github.io/TatweerHackathon-Track2/stage.html?demo=1). On the phone side, plan the day, tap **I'm coming**, then **Send**. The cafe's screen flips in the new visitor. | Tap "I'm coming", and the cafe's screen shows you are on the way. |
-| 1:15 to 1:21 | 13 | On the phone side, press **Start my day** and drag the time slider past 15:30 (the cafe can only mark a visit after the train gets in). On the cafe side, tap **They came**. | When you arrive, the cafe taps "They came": a real visit we can count. |
-| 1:21 to 1:26 | 14 | `evidence/test-plan.md` on GitHub, scrolled to "Our claim". | Not yet tested with real people. Our test plan is in the repo. |
-| 1:26 to 1:30 | 15 | End card: the app's icon and the link, big. | Try it: muhammadbt99.github.io/TatweerHackathon-Track2 |
+| 0:00 to 0:05 | 1 | **Opening.** If you have it, a real clip of the train at Liwa Station (with permission, no faces). If not, the app's home screen. | Passenger trains reached Liwa on 30 November 2026. |
+| 0:05 to 0:11 | 2 | On My train, the grid of train pairs: arrival and leave-by times. | The train tells us when visitors arrive, and when they must leave. |
+| 0:11 to 0:17 | 3 | A cafe's board with nobody on it yet ("No visitors yet today"). | But a Liwa cafe can't see who is coming. So the value leaves on the train home. |
+| 0:17 to 0:22 | 4 | The home screen, with its three doors: visiting, I run a place, where would a stall sell. | Qadimoon: the train tells Liwa who is coming. |
+| 0:22 to 0:29 | 5 | On the phone: type 15:30 and 19:20, **Plan my day**, then **Tell them you're coming** and **I'm coming** for the cafe. | A visitor plans a day around their train, and taps "I'm coming". |
+| 0:29 to 0:36 | 6 | **The demo moment.** The stage on the projector with its QR code. Hands raise phones and scan it. A phone shows `join.html`, and a thumb taps **I'm coming**. | Your turn. Scan the code. Tap "I'm coming". |
+| 0:36 to 0:44 | 7 | The cafe's board: **who is coming today, grouped by train**. The numbers climb as each tap lands. Hold on it. | The cafe's board climbs, live: how many, on which train, around what time. |
+| 0:44 to 0:50 | 8 | On the board, tap **They came** on one visit. The time it was tapped shows. (On the stage demo, first drag the phone's time slider past the train's arrival.) | When they arrive, the cafe taps "They came", with the time. A real visit we can count. |
+| 0:50 to 0:55 | 9 | Close-up of the stage label, or of the line in `evidence/test-plan.md` that says stage taps never count. | Taps from a demo never count as evidence. |
+| 0:55 to 1:03 | 10 | Tap **Where would a stall sell?** The gap map opens. | The gap map runs the planner over every train pair and every day. |
+| 1:03 to 1:10 | 11 | Scroll to the top rows: "a stall here, at these hours, fits N train windows". | It finds the hours when visitors are free, but nothing is open nearby: where a stall would sell. |
+| 1:10 to 1:16 | 12 | Tap **عربي**. The whole screen flips to Arabic, right to left. | No account. No names. No location. English and Arabic. |
+| 1:16 to 1:22 | 13 | `evidence/test-plan.md` on GitHub, scrolled to the table of three claims. | Three claims, written before testing. Not yet tested with real people. |
+| 1:22 to 1:26 | 14 | The same page, on "It fails if". | We will publish every result, even a failure. |
+| 1:26 to 1:30 | 15 | End card: the name **Qadimoon · قادمون**, the icon and the link, big. | Try it: muhammadbt99.github.io/TatweerHackathon-Track2 |
 
-**Check each shot in the real app before you film it.** Button names come from `js/words.js` on 13 Dec 2026. If a merged feature changes a screen, film what the app really shows.
+**Check each shot in the real app before you film it.** Button names come from `js/words.js`. The rebrand, the board grouped by train, `join.html` and the gap map were being built when this script was written, so film what the merged app really shows, and change the caption if a label differs.
+<!-- FILL: check the labels "I run a place", "Where would a stall sell?" and "Tell them you're coming" against js/words.js after the merge. -->
 
-## Optional shots, once these features are merged
+**At the live final**, do shots 6 and 7 for real with the judges and the audience: show the QR, ask the room to tap, and let the board climb. Then show the partner cafe's real "They came" count, only if there is one in the evidence. If the venue's network fails, switch to the stage demo in one browser and say that it is the example.
 
-Swap one of these in only if it is live on the site. Keep the total at 90 seconds by shortening shots 1 to 3.
-
-- **Which train should I buy?** On My train, show the comparison: which train pair fits the festival. Good after shot 4.
-- **Calendar alarms.** On Now, tap the calendar button and show the two alarms in the phone's calendar. Good after shot 6.
-- **Ready offline badge.** Show it before airplane mode in shot 10.
-
-If you swap a shot, change the same cue in **both** `.srt` files, so they stay in step.
+If you change a shot, change the same cue in **both** `.srt` files, so they stay in step.
 
 ## After recording
 

@@ -1,13 +1,14 @@
 # Feasibility: what it costs, who runs it, what could go wrong
 
-Written 13 Dec 2026. Facts about Liwa come from [sources.md](sources.md). Facts about the code come from the files named.
+Written 13 Dec 2026, and updated the same day for the change of name to Qadimoon ([pivot.md](pivot.md)). Facts about Liwa come from [sources.md](sources.md). Facts about the code come from the files named.
 
 ## The short version
 
-- **The trip planner costs nothing to run today.** It is about half a megabyte of plain files on GitHub Pages (measured 13 Dec), with no server, no database, no paid keys and no accounts.
-- **Keeping it right takes one person editing data files.** No code changes are needed when trains, places or rides change.
-- **The Visitor Board needs one small server.** We have built and tested it, but it is **not online yet**, and we have **not checked any host's price**.
-- **The biggest risks are outside the app:** taxis, no confirmed shuttle, a timetable that ends on 3 January, and no business owner has agreed yet.
+- **The trip planner and the gap map cost nothing to run today.** They are plain files on GitHub Pages, with no server, no database, no paid keys and no accounts. The planner was about half a megabyte when measured on 13 Dec.
+- **Keeping it right takes one person editing data files**, then running `npm run gaps` again. No code changes are needed when trains, places or rides change.
+- **The demand board (the Visitor Board) needs one small server.** We have built and tested it, but it is **not online yet**, and we have **not checked any host's price**.
+- **It also needs an owner who says yes.** No owner has agreed yet. Without one, claim 1 cannot be tested.
+- **The biggest risks are outside the app:** no cafe signs up, taxis, no confirmed shuttle, and a timetable that ends on 3 January.
 
 ## 1. The trip planner (what visitors use)
 
@@ -23,7 +24,18 @@ Written 13 Dec 2026. Facts about Liwa come from [sources.md](sources.md). Facts 
 
 **So the planner can run for a whole season at no cost.** The only ongoing work is keeping the data true.
 
-## 2. Keeping the data true
+## 2. The gap map (what young locals and would-be sellers use)
+
+| Question | Answer | Where to check |
+| --- | --- | --- |
+| What does it cost? | Nothing. `npm run gaps` runs the planner over every train pair and day on a laptop, and writes `evidence/gaps.md` and `evidence/gaps.json`. The page `gaps.html` shows the gap map on GitHub Pages, with no server. <!-- FILL: confirm how gaps.html gets its data (precomputed file or computed in the browser). --> | `scripts/gaps.js`, `js/gaps.js` |
+| Does it need users or a server? | No. It is computed from the data in `data/`, so it works before anyone signs up. | `js/gaps.js` |
+| When must it be run again? | Each time the timetable, a place's hours or a drive time changes. The data keeper does it in the same step as the data edit. | step 3 below |
+| Can anyone check it? | Yes. The same data gives the same result, and both files are in the repo. | `evidence/gaps.md` |
+
+<!-- FILL: how long `npm run gaps` takes on a normal laptop, measured after the gap-map branch is merged. -->
+
+## 3. Keeping the data true
 
 All facts live in four files in `data/`. Each fact has its sources and the date we checked it.
 
@@ -38,12 +50,12 @@ All facts live in four files in `data/`. Each fact has its sources and the date 
 
 1. Check the official sources in [sources.md](sources.md) each week, and the festival page for a shuttle each day in the season.
 2. Edit only the JSON file and the matching row in `docs/sources.md`, with the date checked.
-3. Run `npm test` and `node scripts/check-data.js`. The check refuses a fact with no source, a place with no date or no drive time, and a ride called "confirmed" with only one unofficial source.
+3. Run `npm test`, `node scripts/check-data.js` and `npm run gaps`, and commit the new `evidence/gaps.md` with the data change. The check refuses a fact with no source, a place with no date or no drive time, and a ride called "confirmed" with only one unofficial source.
 4. Push. The site updates itself if the tests pass.
 
 **When data runs out, the app says so.** A day with no known trains shows "We have no timetable for this day. Check your ticket." (`js/words.js`, `noTimes`). The Village is never planned after its `validTo` date, 2 Jan.
 
-## 3. The Visitor Board ("I'm coming" and "They came")
+## 4. The demand board ("I'm coming" and "They came")
 
 ### What exists
 
@@ -51,7 +63,10 @@ All facts live in four files in `data/`. Each fact has its sources and the date 
 - Each cafe gets a secret board link (`python serve.py --new-board <place-id>`). Only a scrambled copy of the key is stored (`scramble` in `visits.py`, SHA-256).
 - At 4 in the morning the cafe's day ends: visits are deleted and only the day's totals stay (`close_old_days` in `visits.py`).
 - Visitors can only send to a place whose `ownerAgreed` is true in `data/places.json`. Today **no place** has it.
+- When the cafe taps **They came**, the server writes down the time (`cameAt`), so claim 1 can compare it with the predicted time.
+- Visits sent from the stage or the audience QR (`join.html`) are marked as stage visits, and claim 1 never counts them.
 - Tested in `tests/test_server.py` and `tests/visits.test.js`.
+<!-- FILL: confirm where cameAt and the stage mark are stored, and how long per-visit rows are kept for claim 1, after the owner-board branch is merged. -->
 
 ### What it needs to go online
 
@@ -73,14 +88,28 @@ The phone asks the board server at the address `api/...` **on the same site the 
 
 **We have not compared prices.** We will not write a price until a team member has read it on the host's own page and dated it. That is on [humans-todo.md](humans-todo.md).
 
-## 4. Honest risks
+### Hosting the board: cost, who runs it, upkeep
+
+| | |
+| --- | --- |
+| **Cost** | **Not known yet.** A small always-on Linux server is the likely choice. The price goes here only once a team member has read it on the host's own page, with the date. <!-- FILL: host name, monthly price and the date it was read. --> |
+| **Who pays** | The team decides, before the board goes live. A school team cannot promise to pay for ever, so the season is the first goal: until 3 January 2027, the end of the published timetable. |
+| **Who runs it** | One named team member, the **board keeper**. It can be the same person as the data keeper. |
+| **Weekly upkeep** | Check the board opens on a phone with mobile data. Install the host's security updates. Copy `private/visits.db` somewhere safe. |
+| **For each new cafe** | Only after the owner says yes, logged in `evidence/contact-log.csv`: set `ownerAgreed` to true, run `python serve.py --new-board <place-id>`, swap `localhost` for the host's address, and give the owner the link in person. |
+| **If it goes down** | Visitors can still plan their day, because the planner is on GitHub Pages. "I'm coming" says it could not reach the board. The cafe misses taps for that time, and claim 1's report says so. |
+| **At the end** | Download the day totals, then delete `private/visits.db` and switch the server off. Totals have no names or phone numbers. |
+
+## 5. Honest risks
 
 | Risk | How bad | What we do about it |
 | --- | --- | --- |
 | **Not enough taxis**, especially for late trains. About 50 were expected, and drivers come from about 65 km away. | High: the plan assumes a car is there each time. | The "Get a ride" list says taxis may be few, and shows the X60 bus as a backup if you miss the train. "Running late" replans the day. We have not checked that a taxi can be booked from the station ([sources.md](sources.md), items 4 and 16). |
 | **No festival shuttle is confirmed.** | Medium. If one starts, it helps visitors and changes our plans. | The shuttle is in `data/rides.json` as "planned". When it is confirmed, it is a data change. |
 | **The timetable ends on 3 January 2027.** | High after that date. | The app says when it has no timetable. See [scalability.md](scalability.md). |
-| **No business owner has agreed yet.** | High for the business side. | We message only public numbers, and log every answer in `evidence/contact-log.csv`. We write "Owner agreed" only when it is true. |
+| **No business owner has agreed yet.** | High: without one, claim 1 cannot be tested, and the project reads as a visitor app again. | We message only public numbers, and log every answer in `evidence/contact-log.csv`. We write "Owner agreed" only when it is true. Signing one real cafe is first on [humans-todo.md](humans-todo.md). |
+| **The board server is not hosted.** | High for claim 1 and for the live demo. | See "Hosting the board" above. The planner and the gap map work without it. |
+| **The gap map is only as good as our data.** | Medium: a missing cafe makes a false "dead hour". | Claim 2 asks five locals before they see the map. Places they name are added with a source, then `npm run gaps` again. |
 | **Nearly every plan includes Liwa Dates**, because only its two shops are marked as locally owned (from its own website). | Medium: it looks unfair to other shops. | We mark other shops only when an owner tells us. |
 | **Opening hours come from map listings**, not owners. | Medium | The plan says "Check it's open" for places with no known hours or that we could not confirm are open (`needsCheck` in `js/planner.js`). Owners who reply can correct their hours. |
 | **Drive times have no traffic.** | Medium on festival nights | We add 25% to every drive. This is our own choice, not a measured figure (`data/drive-times.json`). A hand check is planned (`evidence/drive-check.csv`). |
