@@ -1,6 +1,6 @@
 # Where our facts come from
 
-Everything here was looked up on **10 December 2026** on public web pages. We contacted nobody. The Arabic in the data files is a draft and needs a fluent reader.
+Almost everything here was looked up on **10 December 2026** on public web pages. A few rows were added or re-checked on **13 December 2026**, and they say so. We contacted nobody. The Arabic in the data files is a draft and needs a fluent reader.
 
 ## Read this first
 
@@ -27,7 +27,7 @@ The booking page was only checked by others for 10, 11 and 12 December. We found
 
 | Id | Source | Date | What it supports |
 | --- | --- | --- | --- |
-| `kt-getting-around` | [Khaleej Times: how to get around after you arrive](https://www.khaleejtimes.com/uae/etihad-rail-liwa-station-travel-options-car-rental-taxis) | 4 Dec 2026 | Taxis and rental cars are the main options. Drivers came from Madinat Zayed, about 65 km away. About 50 taxis expected. About Dh50 to Tal Moreeb. Thrifty from Dh80 with 60 km included. Coffee Dh20 to 35. |
+| `kt-getting-around` | [Khaleej Times: how to get around after you arrive](https://www.khaleejtimes.com/uae/etihad-rail-liwa-station-travel-options-car-rental-taxis) | 4 Dec 2026 (re-read 13 Dec) | Taxis and rental cars are the main options. Taxis were waiting outside the station when the reporter visited. It says nothing about booking a taxi ahead. Drivers came from Madinat Zayed, about 65 km away. About 50 taxis expected. About Dh50 to Tal Moreeb. Thrifty from Dh80 with 60 km included. Coffee Dh20 to 35. |
 | `kt-first-train` | [Khaleej Times: first train to Liwa](https://www.khaleejtimes.com/uae/transport/first-etihad-rail-passenger-train-journey-abu-dhabi-to-liwa) | 30 Nov 2026 | Taxis waiting, about 65 km from home, 50 expected every day. |
 | `national-dhafra` | [The National: rail service extends to Al Dhafra](https://www.thenationalnews.com/news/uae/2026/11/30/etihad-rail-al-dhafra-liwa/) | 30 Nov 2026 | Festival buses and a public bus are **planned**, details not confirmed. Car rental stand and food trucks at the station. More stations in January. |
 | `national-welcome` | [The National: welcome to Al Dhafra](https://www.thenationalnews.com/news/uae/2026/11/27/etihad-rail-stations-al-dhafra-liwa-madinat-zayed-abu-dhabi/) | 29 Nov 2026 | Liwa Hotel arranged two vehicles for guests, on request, because taxis are limited. |
@@ -44,7 +44,7 @@ The booking page was only checked by others for 10, 11 and 12 December. We found
 | `kt-8trains` | [Khaleej Times: eight daily trips](https://www.khaleejtimes.com/uae/transport/etihad-rail-8-daily-train-trips-liwa-festival-abu-dhabi) | 6 Dec 2026 | All eight train times, including 08:00, 09:40 and 00:55. |
 | `uaeinform` | [UAE Inform: Etihad Rail guide](https://uaeinform.com/driving-guide/etihad-rail) | 8 Dec 2026 | Same times from the booking engine, Madinat Zayed stop times, Dubai times, and the 14:25 to 14:10 change. An unofficial site. |
 | `gulfnews-launch` | [Gulf News: first day live](https://gulfnews.com/uae/abu-dhabi/etihad-rail-opens-liwa-and-madinat-zayed-stations-train-timings-fares-and-first-journey-1.500765996) | 30 Nov 2026 | Launch timetable. |
-| `emirates247-guide` | [Emirates 24/7 guide, read on Akhbar](https://akhbar.com/en/news/etihad-rail-opens-liwa-and-madinat-zayed-stations-ticket-prices-timings-and-travel-guide/) | 30 Nov 2026 | Station addresses. Buses 652 and 664 stop 30 m from the stations. Careem, Uber and Yango. The only source for these. |
+| `emirates247-guide` | [Emirates 24/7 guide, read on Akhbar](https://akhbar.com/en/news/etihad-rail-opens-liwa-and-madinat-zayed-stations-ticket-prices-timings-and-travel-guide/) | 30 Nov 2026 | Station addresses. Buses 652 and 664 stop 30 m from the stations. Careem, Uber and Yango. The only source for these: a second search on 13 Dec found no other. |
 | `2gis-mz-station` | [2GIS: Madinat Zayed Railway Station](https://2gis.ae/dubai/geo/70030077163605982) | read 10 Dec 2026 | Madinat Zayed station position. |
 
 ## Getting around
@@ -87,6 +87,12 @@ The booking page was only checked by others for 10, 11 and 12 December. We found
 | `liwafestival-forts` | [Liwa festival: forts](https://liwainternationalfestival.ae/en/experience-liwa) | Last edition's fort events. |
 | `national-liwa-guide` | [The National: what to see in Liwa](https://www.thenationalnews.com/lifestyle/things-to-do/2026/07/23/liwa-oasis-station-etihad-rail-what-to-see-and-do/) | Dhafeer Fort reachable by taxi (July 2026). |
 
+## Daylight
+
+| Id | Source | Date | What it supports |
+| --- | --- | --- | --- |
+| `tad-sun-moreeb` | [timeanddate.com: sunrise and sunset at Tal Moreeb (22.98 N, 53.79 E), December 2026](https://www.timeanddate.com/sun/@22.9805,53.78659?month=12&year=2026) and [timeanddate.com: Tal Moreeb, January 2027](https://www.timeanddate.com/sun/@22.9805,53.78659?month=1&year=2027) | read 13 Dec 2026 | Sunset is 17:40 on 10 Dec, 17:44 on 20 Dec, 17:50 on 31 Dec and 17:52 on 3 Jan. So the app's "no dunes or forts after 17:40" (`js/rules.js`) is at or before sunset for the whole festival timetable. Sunrise is 06:54 to 07:05, but the first train only arrives at 09:20, so the morning limit never matters for a train visitor. After 3 January sunset gets later (18:11 on 31 Jan), so 17:40 would be too cautious, not unsafe. |
+
 ## What we could NOT confirm
 
 - **Madinat Zayed train times.** All trains stop there, but we only found the stop time for one train each way. It does not mean there is only one train.
@@ -105,5 +111,7 @@ The booking page was only checked by others for 10, 11 and 12 December. We found
 12. **The date farm.** We do not know if it welcomes visitors. Its listed number is a mobile, so we left it out in case it is private.
 13. **Some Arabic names** (Almaha, Zorba, Al Artaa, Dhafeer Fort, Bu Sadeen) are our own spelling.
 14. **Left out:** Al Dhafra Fort museum (about 30 km from Madinat Zayed, and two sources disagree on its hours) and the Al Dhafra camel festival (ended 10 December).
+15. **Careem, Uber or Yango at Liwa.** Only one news guide (`emirates247-guide`) says they work at the stations. A second search on 13 December found no other source. The app shows them as "Not checked by us".
+16. **Booking a taxi from Liwa Station.** Khaleej Times saw taxis waiting outside, but no source says you can book one to or from the station ahead of time. 600 53 53 53 is Abu Dhabi's general booking number. Someone should call it and ask.
 
 `safetyFactor` 1.25 in `drive-times.json` is **our own choice**, not from a source.

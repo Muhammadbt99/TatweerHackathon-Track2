@@ -1,0 +1,67 @@
+1
+00:00:00,000 --> 00:00:04,000
+Passenger trains reached Liwa on 30 November 2026.
+
+2
+00:00:04,000 --> 00:00:09,000
+After the train, taxis come from about 65 km away.
+
+3
+00:00:09,000 --> 00:00:14,000
+No festival bus is confirmed. And the train home won't wait.
+
+4
+00:00:14,000 --> 00:00:20,000
+Liwa by Train: type two times from your ticket.
+
+5
+00:00:20,000 --> 00:00:27,000
+It plans places that are open,
+and gets you back 30 minutes before your train.
+
+6
+00:00:27,000 --> 00:00:34,000
+It shows what taxis may cost.
+And, loudly: when to leave.
+
+7
+00:00:34,000 --> 00:00:42,000
+On the day, Now counts down to your next move.
+
+8
+00:00:42,000 --> 00:00:48,000
+Leave now. Right on time.
+
+9
+00:00:48,000 --> 00:00:56,000
+Running late? The stops move.
+The time to leave for the train never does.
+
+10
+00:00:56,000 --> 00:01:03,000
+No signal in the desert? It still works.
+
+11
+00:01:03,000 --> 00:01:08,000
+No account. No tracking. No location.
+English and Arabic.
+
+12
+00:01:08,000 --> 00:01:15,000
+Tap "I'm coming", and the cafe's screen
+shows you are on the way.
+
+13
+00:01:15,000 --> 00:01:21,000
+When you arrive, the cafe taps "They came":
+a real visit we can count.
+
+14
+00:01:21,000 --> 00:01:26,000
+Not yet tested with real people.
+Our test plan is in the repo.
+
+15
+00:01:26,000 --> 00:01:30,000
+Try it: muhammadbt99.github.io/TatweerHackathon-Track2
+
