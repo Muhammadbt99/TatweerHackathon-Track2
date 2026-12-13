@@ -170,6 +170,7 @@ npm test                                all JavaScript tests
 python -m unittest discover tests       the Visitor Board server tests
 node scripts/check-data.js              every fact has a source, a date and a drive time
 node scripts/score-results.js           the test results, scored by the pre-registered rule
+node scripts/check-docs.js              every link in the docs works, and both READMEs match
 ```
 
 The Visitor Board with no internet: `python serve.py`, then open http://localhost:8000/stage.html?demo=1. The cafe in it is made up, and nothing is saved or counted. For a real cafe: `python serve.py --new-board <place-id>` prints a secret link to its board. Visitors can only send to it once its `ownerAgreed` is true in `data/places.json`.

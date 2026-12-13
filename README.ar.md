@@ -176,6 +176,7 @@ npm test                                all JavaScript tests
 python -m unittest discover tests       the Visitor Board server tests
 node scripts/check-data.js              every fact has a source, a date and a drive time
 node scripts/score-results.js           the test results, scored by the pre-registered rule
+node scripts/check-docs.js              every link in the docs works, and both READMEs match
 ```
 
 </div>
