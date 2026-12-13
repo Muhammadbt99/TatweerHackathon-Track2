@@ -40,9 +40,6 @@ for (const lang of LANGS) {
 
 		for (const screen of [...SCREENS, "list"]) {
 			test(`no sideways scrolling on the ${screen} screen`, async ({ page }, info) => {
-				// FOUND BY THIS TEST: in English at 320px the top bar is 353px wide, so the "عربي" button
-				// sits partly off the screen and every screen scrolls sideways. Arabic fits. See css/base.css (.bar, #nav).
-				test.fixme(lang === "en" && info.project.name === "phone-320", "English top bar is 353px wide at 320px (css/base.css .bar / #nav button)");
 				await openApp(page, lang, screen === "list" ? "day" : screen);
 				if (screen === "list") { // the "Add a place" list that slides up over My day
 					await page.getByRole("button", { name: w("add") }).click();
@@ -83,7 +80,7 @@ for (const lang of LANGS) {
 			// the service worker must be in charge and have saved the app's files
 			await page.evaluate(() => navigator.serviceWorker.ready);
 			await expect.poll(() => page.evaluate(() => navigator.serviceWorker.controller !== null)).toBe(true);
-			await expect.poll(() => page.evaluate(async () => (await (await caches.open("liwa-by-train-2")).keys()).length), { timeout: 15_000 })
+			await expect.poll(() => page.evaluate(async () => (await Promise.all((await caches.keys()).map(async (k) => (await (await caches.open(k)).keys()).length))).reduce((a, b) => a + b, 0)), { timeout: 15_000 })
 				.toBeGreaterThan(40);
 
 			await context.setOffline(true);
