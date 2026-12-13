@@ -96,5 +96,6 @@ body:has(.demo) .now { padding-bottom: 150px; }
   .example { inset-inline: 35%; border-radius: 0 0 12px 12px; }
   .flap { --h: 112px; width: 74px; }
   .now > .demo { position: relative; inset: auto; }
+  .now-keep { order: 1; } /* the demo's play bar stays in sight, above it */
   body:has(.demo) .now { padding-bottom: 20px; }
 }

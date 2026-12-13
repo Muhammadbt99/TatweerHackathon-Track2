@@ -26,9 +26,8 @@ export function nowScreen(app) {
   const rows = el('ol', { class: 'rows' }), buttons = el('div', { class: 'now-buttons' });
   // Ways to keep the plan when the app is closed or the phone is flat. Not part of the redraw below.
   const alarms = el('button', { class: 'plain', type: 'button', onclick: () => alarmsSheet(app) }, icon('bell'), t('alarms'));
-  const keep = el('div', { class: 'now-keep' }, el('div', {}, alarms,
-    el('button', { class: 'plain', type: 'button', onclick: () => { fillPaper(app); window.print(); } }, icon('print'), t('printPlan'))),
-  savedNote());
+  const printIt = el('button', { class: 'plain', type: 'button', onclick: () => { fillPaper(app); window.print(); } }, icon('print'), t('printPlan'));
+  const keep = el('div', { class: 'now-keep' }, el('div', {}, alarms, printIt), savedNote());
   root.append(words, el('div', { class: 'board' }, count.node, spoken, rows), buttons, keep, landscape());
   const demo = demoBar(app, () => update());
   if (demo) root.append(demo);
@@ -40,6 +39,10 @@ export function nowScreen(app) {
     const s = statusAt(app.day, minutesNow());
     const { phase } = s;
     showCount(s);
+    // calendar alarms only help before it is time to leave for the train; paper needs places to print
+    alarms.hidden = !app.day.stops.length || minutesNow() >= app.day.leaveBy;
+    keep.hidden = phase === 'gone';
+    printIt.hidden = !app.day.stops.length;
     // the rest only needs redrawing when something really changed
     const key = JSON.stringify([bigWords(s), s.leg, s.riding, app.day, app.sent]);
     if (key === last) return;
@@ -51,9 +54,6 @@ export function nowScreen(app) {
       el('p', {}, underneath(s)));
     rows.replaceChildren(...rowsFor(s));
     buttons.replaceChildren(...boardNews(app), ...buttonsFor(s).filter(Boolean));
-    // calendar alarms only help before it is time to leave for the train
-    alarms.hidden = !app.day.stops.length || minutesNow() >= app.day.leaveBy;
-    keep.hidden = phase === 'gone';
   }
 
   function bigWords(s) {

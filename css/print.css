@@ -21,12 +21,12 @@ body.has-paper > :not(.paper) { display: none !important; }
 .paper-gates { font-size: 12pt; }
 
 .paper-rows { margin-top: 14pt; border-top: 1pt solid #000; }
-.paper-rows li { display: grid; grid-template-columns: 22mm 1fr auto; gap: 4mm; align-items: baseline; padding: 6pt 0; border-bottom: .75pt dotted #555; break-inside: avoid; }
+.paper-rows li { display: grid; grid-template-columns: 22mm 1fr auto; gap: 4mm; align-items: baseline; padding: 6pt 8pt; border-bottom: .75pt dotted #555; break-inside: avoid; }
 .paper-rows .at { font: 400 17pt/1 var(--poster); padding: 0; direction: ltr; text-align: start; }
 [dir=rtl] .paper-rows .at { text-align: end; }
 .paper-rows strong { font-size: 13pt; }
 .paper-rows small { display: block; font-size: 10pt; color: #333; }
-.paper-rows .key { border: 2pt solid #000; border-radius: 6pt; padding-inline: 6pt; margin: 3pt -8pt; }
+.paper-rows .key { border: 2pt solid #000; border-radius: 6pt; padding-inline: 6pt; margin-block: 3pt; } /* 6pt + the border lines up with the other rows */
 .paper-rows .key strong { text-transform: uppercase; }
 
 .phone { font-weight: 600; font-variant-numeric: tabular-nums; unicode-bidi: isolate; }
