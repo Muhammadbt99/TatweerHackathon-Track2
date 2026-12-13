@@ -53,7 +53,7 @@ main { outline: none; }
 #nav button::before { content: ''; width: 14px; height: 14px; border: 3px solid currentColor; border-radius: 50%; }
 #nav button[aria-current] { font-weight: 700; color: var(--brass); }
 #nav button[aria-current]::before { background: currentColor; }
-#nav button:disabled { opacity: .65; cursor: default; }
+#nav button[aria-disabled=true] { opacity: .65; cursor: default; }
 /* Home stands before the line: a small house, lit like a station when you are there */
 #nav .home-mark { display: grid; place-items: center; flex: none; width: 44px; min-height: 48px; padding: 0; } /* never under 44px wide */
 #nav .home-mark::before { content: none; }
@@ -72,10 +72,10 @@ main { outline: none; }
 /* the smallest phones: tighter, so the line and the language button still fit in 320px */
 @media (max-width: 359px) {
   .bar { padding: 0 4px; gap: 2px; }
-  #nav li + li::before { width: 6px; }
-  #nav button { gap: 4px; padding: 0 2px; }
-  #nav button { font-size: 15px; }
-  #nav button::before { width: 10px; height: 10px; border-width: 2.5px; }
+  #nav li + li::before { width: 8px; margin-inline: 2px; }
+  #nav button { padding: 0 4px; font-size: 15px; }
+  #nav button::before { content: none; } /* no station dots: the line between steps is enough, and the words get room */
+  #nav button[aria-current] { text-decoration: underline 3px; text-underline-offset: 7px; } /* not by colour alone */
   .lang { min-width: 44px; }
 }
 
