@@ -360,8 +360,9 @@ function drawTools() {
     el('p', { class: `dot ${state}` }, trouble ? '' : t(visits ? 'board.live' : 'board.connecting')),
     tool(soundIsOn() ? 'sound' : 'mute', 'board.sound', () => { switchSound(); drawTools(); $('tools').querySelector('.sound').focus(); }, { class: 'tool-button sound', 'aria-pressed': String(soundIsOn()) }),
     document.fullscreenEnabled && tool('full', 'board.full', () => (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen().catch(() => {}))),
-    post.counts && tool('download', 'board.counts', download),
-    place && (isDemo || post.audience) && tool('qr', 'audience.show', showQr, { class: 'tool-button qr' }),
+    // with a bad key these cannot work either
+    post.counts && trouble !== 'badKey' && tool('download', 'board.counts', download),
+    place && trouble !== 'badKey' && (isDemo || post.audience) && tool('qr', 'audience.show', showQr, { class: 'tool-button qr' }),
     hasStale && tool('clear', 'board.clearOld', clearOld),
     // its name is the word you see, for voice control (the same as the app's)
     el('button', { class: 'lang', type: 'button', lang: other, title: t('otherLanguage'), onclick: () => {

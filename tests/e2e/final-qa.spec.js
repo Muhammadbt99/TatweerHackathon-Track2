@@ -32,6 +32,7 @@ for (const lang of LANGS) {
 			await expect(notice).toBeInViewport();
 			await expect(page.locator("#owner")).toBeHidden();
 			await expect(page.locator(".say-buttons")).toBeHidden();
+			await expect(page.locator("#tools .qr")).toHaveCount(0);
 		});
 
 		test("the owner's line counts an emoji as one, refuses what does not fit, and says so", async ({ page }) => {
@@ -93,6 +94,10 @@ for (const lang of LANGS) {
 		test("tapping Now before the day starts says why, instead of nothing", async ({ page }) => {
 			await openReal(page, lang);
 			await page.locator("#nav ol li").nth(2).locator("button").click({ force: true }); // aria-disabled, but it still answers
+			await expect(page.locator("#toast")).toHaveText(w("nowLater"));
+			await expect(page.locator("body")).toHaveAttribute("data-screen", "train");
+			// a saved link to #now says the same
+			await page.goto(`/?lang=${lang}#now`);
 			await expect(page.locator("#toast")).toHaveText(w("nowLater"));
 			await expect(page.locator("body")).toHaveAttribute("data-screen", "train");
 		});
