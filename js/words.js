@@ -4,7 +4,7 @@
 
 export const WORDS = {
   en: {
-    appName: 'Liwa by Train',
+    appName: 'Qadimoon',
     myTrain: 'My train', myDay: 'My day', now: 'Now',
     otherLanguage: 'العربية',
 
@@ -79,7 +79,7 @@ export const WORDS = {
       sayNew: 'New: {line}', sayChanged: 'Changed: {line}', sayGone: 'Cancelled: {line}',
       example: 'Example: a made-up cafe',
     },
-    stage: { phone: 'A visitor’s phone', cafe: 'The cafe’s screen', again: 'Start again', title: 'Visitor Board: a live example' },
+    stage: { phone: 'A visitor’s phone', cafe: 'The cafe’s screen', again: 'Start again', title: 'Qadimoon · قادمون: a live example' },
 
     // Now
     phase: {
@@ -139,6 +139,22 @@ export const WORDS = {
     leanerDay: 'You could drive {time} less.',
     taxiMore: 'Taxis about Dh {cost} more.', taxiLess: 'Taxis about Dh {cost} less.',
     useBusier: 'Change my day', useLeaner: 'Drive less',
+
+    // ---- rebrand and home ----
+    home: 'Home', brandMeans: 'means “they are coming”',
+    tagline: 'The train tells Liwa who is coming.',
+    doorsTitle: 'Who are you?',
+    doorVisit: 'I’m visiting by train', doorVisitWhy: 'Plan a few hours in Liwa, and tell a place you’re coming.',
+    doorOwner: 'I run a place in Liwa', doorOwnerWhy: 'See who is coming, by train and time. Open the example board.',
+    ownerHow: 'A real board is a private link for your place’s screen, made by our team when you ask. Visitors can send to it only after you agree. It keeps no names and no phone numbers.',
+    doorGaps: 'Where would a stall sell?', doorGapsWhy: 'The hours when train visitors are in Liwa with time to spare, and little open near them.',
+    howTitle: 'How it works',
+    how1: 'The train timetable says when visitors arrive, and when they must leave.',
+    how2: 'Visitors tell a place they’re coming: how many, which train, about when.',
+    how3: 'Owners see who is coming. Locals see the empty hours where a stall would sell.',
+    localOwned: 'Locally owned', localCount: 'Local businesses in your day: {n}', localNone: 'We mark a place as local only when it says so itself.',
+    boardCount: 'Places in your day that can see you coming: {n}',
+    comingWhy: 'Their screen shows how many, which train and about when. No names.',
     // ---- Gap map (gaps.html) ----
     gaps: {
       pageTitle: 'Gap map', kicker: 'Gap map · for young locals and would-be sellers',
@@ -177,12 +193,12 @@ export const WORDS = {
       how3: 'Nearby: up to {near} min drive each way.',
       how4: 'Only places we have checked count as open. A place we have not checked is named on the gap, never counted.',
       how5: 'Nobody typed these numbers: the page works them out from our data files, the same way as the planner.',
-      evidence: 'Every gap, with the method and its limits', print: 'Print', back: 'Plan a day in Liwa',
+      evidence: 'Every gap, with the method and its limits', print: 'Print',
     },
   },
 
   ar: {
-    appName: 'ليوا بالقطار',
+    appName: 'قادمون',
     myTrain: 'قطاري', myDay: 'يومي', now: 'الآن',
     otherLanguage: 'English',
 
@@ -253,7 +269,7 @@ export const WORDS = {
       sayNew: 'جديد: {line}', sayChanged: 'تغيّر: {line}', sayGone: 'أُلغي: {line}',
       example: 'مثال: مقهى خيالي',
     },
-    stage: { phone: 'هاتف الزائر', cafe: 'شاشة المقهى', again: 'ابدأ من جديد', title: 'لوحة الزوار: مثال مباشر' },
+    stage: { phone: 'هاتف الزائر', cafe: 'شاشة المقهى', again: 'ابدأ من جديد', title: 'قادمون · Qadimoon: مثال مباشر' },
 
     phase: {
       before: 'اقتربت', early: 'كل شيء جاهز', plenty: 'استمتع', ready: 'استعد', leave: 'غادر الآن',
@@ -310,6 +326,22 @@ export const WORDS = {
     leanerDay: 'يمكنك توفير {time} من القيادة.',
     taxiMore: 'التاكسي نحو {cost} درهم إضافية.', taxiLess: 'التاكسي أقل بنحو {cost} درهم.',
     useBusier: 'غيّر يومي', useLeaner: 'قيادة أقل',
+
+    // ---- إعادة التسمية والصفحة الرئيسية ----
+    home: 'الرئيسية', brandMeans: 'تعني «إنهم في الطريق»',
+    tagline: 'القطار يخبر ليوا بمن هو قادم.',
+    doorsTitle: 'من أنت؟',
+    doorVisit: 'أنا زائر بالقطار', doorVisitWhy: 'خطّط لساعات في ليوا، وأخبر مكانًا أنك قادم.',
+    doorOwner: 'أدير مكانًا في ليوا', doorOwnerWhy: 'اعرف من القادم، بالقطار والوقت. افتح لوحة المثال.',
+    ownerHow: 'اللوحة الحقيقية رابط خاص بشاشة مكانك، يصنعه فريقنا عندما تطلبه. لا يستطيع الزوار الإرسال إليها إلا بعد موافقتك. لا تحفظ أسماء ولا أرقام هواتف.',
+    doorGaps: 'أين يبيع كشك صغير؟', doorGapsWhy: 'الساعات التي يكون فيها زوار القطار في ليوا ولديهم وقت، وقليل مفتوح بقربهم.',
+    howTitle: 'كيف يعمل',
+    how1: 'جدول القطار يقول متى يصل الزوار، ومتى يجب أن يغادروا.',
+    how2: 'يخبر الزوار مكانًا أنهم قادمون: كم عددهم، وأي قطار، ومتى تقريبًا.',
+    how3: 'يرى أصحاب الأماكن من القادم، ويرى أهل المنطقة الساعات الفارغة التي يبيع فيها كشك.',
+    localOwned: 'مشروع محلي', localCount: 'مشاريع محلية في يومك: {n}', localNone: 'لا نصف مكانًا بأنه محلي إلا إذا قال ذلك بنفسه.',
+    boardCount: 'أماكن في يومك ترى أنك قادم: {n}',
+    comingWhy: 'تعرض شاشتهم العدد والقطار والوقت التقريبي. بلا أسماء.',
     // ---- Gap map (gaps.html) ----
     gaps: {
       pageTitle: 'خريطة الفجوات', kicker: 'خريطة الفجوات · للشباب وأصحاب المشاريع الصغيرة',
@@ -348,7 +380,7 @@ export const WORDS = {
       how3: 'قريب: حتى {near} دقيقة بالسيارة في كل اتجاه.',
       how4: 'لا نعدّ مفتوحًا إلا الأماكن التي تحققنا منها. المكان الذي لم نتحقق منه نذكره على الفجوة ولا نعدّه.',
       how5: 'لم يكتب أحد هذه الأرقام يدويًا: الصفحة تحسبها من ملفات بياناتنا، بالطريقة نفسها التي يعمل بها المخطِّط.',
-      evidence: 'كل الفجوات، مع الطريقة وحدودها', print: 'اطبع', back: 'خطّط يومًا في ليوا',
+      evidence: 'كل الفجوات، مع الطريقة وحدودها', print: 'اطبع',
     },
   },
 };

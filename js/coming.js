@@ -81,6 +81,9 @@ async function findBoards(app) {
 
 // ---------- on My day ----------
 
+// Can this place's screen show your visit? (Only places whose owner agreed, or the demo's cafe.)
+export const canTell = (app, place) => canReceive(place, { demo: isDemo, boards }) && !isOver(app, place.id);
+
 // The line under a place: the button, or what its board says now.
 export function comingRow(app, place) {
   findBoards(app);
@@ -101,8 +104,11 @@ export function comingRow(app, place) {
       el('p', { class: 'flag' }, t('stillSays', sentWords(app, place.id))),
       el('button', { class: 'coming', type: 'button', 'data-coming': place.id, onclick: open }, icon('bell'), t('sendChange')));
   }
-  if (!canReceive(place, { demo: isDemo, boards }) || isOver(app, place.id)) return null;
-  return el('button', { class: 'coming', type: 'button', 'data-coming': place.id, onclick: open }, icon('bell'), t('imComing'));
+  if (!canTell(app, place)) return null;
+  // The main thing to do on this stop, so it gets a box of its own and one line on what it does.
+  return el('div', { class: 'invite' },
+    el('button', { class: 'coming', type: 'button', 'data-coming': place.id, onclick: open }, icon('bell'), t('imComing')),
+    el('p', {}, t('comingWhy')));
 }
 
 function sentWords(app, id) {

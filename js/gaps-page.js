@@ -156,7 +156,7 @@ function drawWords() {
   $('foot').replaceChildren(
     el('button', { class: 'gap-button', type: 'button', onclick: () => print() }, icon('print'), t('gaps.print')),
     el('a', { class: 'link', href: 'evidence/gaps.md' }, t('gaps.evidence')),
-    el('a', { class: 'link', href: './' }, t('gaps.back')),
+    el('a', { class: 'link', href: './' }, t('home')),
     el('p', { class: 'gap-small' }, t('small')));
   if (data) draw();
 }

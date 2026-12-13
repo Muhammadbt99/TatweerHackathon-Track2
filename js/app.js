@@ -1,4 +1,4 @@
-// The conductor: loads the data, remembers the trip, and shows one of the three screens.
+// The conductor: loads the data, remembers the trip, and shows one of the four screens.
 import { el, icon } from './dom.js';
 import { t, setLanguage, language, pick } from './words.js';
 import { isDemo, load, save } from './store.js';
@@ -8,6 +8,7 @@ import { RULES } from './rules.js';
 import { suggestPlan } from './planner.js';
 import { loadData } from './data.js';
 import { buildScene, setHour } from './scene.js';
+import { homeScreen, homeSky } from './screen-home.js';
 import { trainScreen, trainSky } from './screen-train.js';
 import { dayScreen, daySky } from './screen-day.js';
 import { nowScreen, nowSky } from './screen-now.js';
@@ -21,11 +22,11 @@ import { savedNote } from './offline.js';
 const $ = id => document.getElementById(id);
 
 // Each screen is two functions: one draws the page, one draws the words in the sky.
-const SCREENS = { train: [trainScreen, trainSky], day: [dayScreen, daySky], now: [nowScreen, nowSky] };
+const SCREENS = { home: [homeScreen, homeSky], train: [trainScreen, trainSky], day: [dayScreen, daySky], now: [nowScreen, nowSky] };
 
 export const app = {
   data: null,
-  screen: 'train',
+  screen: 'home',
   form: demoTrip || load('form') || { station: 'liwa', date: dubaiDate(now()), arrive: '', depart: '', people: 2, backBefore: RULES.backBefore },
   order: load('order') ?? [],   // the places in your day, in order
   planFor: load('planFor'),     // which trip that order was made for
@@ -116,7 +117,10 @@ function canOpen(screen) {
 
 function drawBar() {
   const names = { train: 'myTrain', day: 'myDay', now: 'now' };
-  $('nav').replaceChildren(el('ol', {}, Object.entries(names).map(([screen, word]) =>
+  // Home is not a step of the trip, so it stands before the line, as a small mark with its name for screen readers.
+  const home = el('button', { class: 'home-mark', type: 'button', 'aria-label': t('home'), title: t('home'),
+    'aria-current': app.screen === 'home' ? 'page' : null, onclick: () => app.go('home') }, icon('home'));
+  $('nav').replaceChildren(home, el('ol', {}, Object.entries(names).map(([screen, word]) =>
     el('li', {}, el('button', {
       type: 'button', 'aria-current': screen === app.screen ? 'step' : null, disabled: !canOpen(screen),
       onclick: () => (screen === 'day' ? app.planDay() : app.go(screen)),
@@ -132,7 +136,7 @@ function draw() {
   if ($('example')) $('example').textContent = t('example');
   document.documentElement.lang = language();
   document.documentElement.dir = language() === 'ar' ? 'rtl' : 'ltr';
-  document.title = t('appName');
+  document.title = `${t('appName')} · ${t('appName', {}, language() === 'en' ? 'ar' : 'en')}`; // Qadimoon · قادمون
   $('blind-name').textContent = t('appName');
   drawBar();
   app.sky();
@@ -147,14 +151,25 @@ function show() {
   if (wanted === 'day' || wanted === 'now') app.keepPlan();
   // The demo remembers nothing, so a reload on "Now" starts the pretend day again.
   if (wanted === 'now' && isDemo && !app.day && app.trip()) app.setDay(startDay(app.trip(), app.order, app.data.plan));
-  const screen = SCREENS[wanted] && canOpen(wanted) ? wanted : 'train';
+  // Nothing asked for: Home. "My day" or "Now" with no trip yet: My train, where a trip starts.
+  const screen = SCREENS[wanted] && canOpen(wanted) ? wanted : SCREENS[wanted] ? 'train' : 'home';
   const moved = screen !== app.screen;
   app.screen = screen;
   app.entering = moved; // the line only lights up when you arrive on the screen
   if ($('sheet').open) $('sheet').close();
   draw();
   app.entering = false;
+  if (screen !== 'now') save('screen', screen); // where to come back to next time
   if (moved) { scrollTo(0, 0); $('main').scrollTop = 0; $('main').focus({ preventScroll: true }); }
+}
+
+// Where a visit with no #screen in the link begins. First time: Home, which says what this is.
+// Back with a trip: where you were. The judges' stage shows a visitor's phone, so it starts on My train.
+function firstScreen() {
+  if (new URLSearchParams(location.search).has('room')) return 'train';
+  const last = load('screen');
+  if (['home', 'train'].includes(last) || (last === 'day' && app.trip())) return last;
+  return app.trip() && !isDemo ? 'train' : 'home';
 }
 
 async function start() {
@@ -200,6 +215,7 @@ async function start() {
     if (minutes > app.day.trip.depart + 240) app.setDay(null); // long over
     else if (minutes > app.day.trip.arrive - 60) location.replace('#now');
   }
+  if (!location.hash) location.replace(`#${firstScreen()}`);
   if (app.form.arrive) app.sunTo(toMinutes(app.form.arrive));
   show();
 }

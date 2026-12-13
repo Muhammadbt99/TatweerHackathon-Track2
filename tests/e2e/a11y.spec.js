@@ -5,7 +5,7 @@
 // elements, so every other check still runs on the same screen.
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
-import { LANGS, SCREENS, openApp, settle, words } from "./helpers.js";
+import { LANGS, TRIP_SCREENS, openApp, settle, words } from "./helpers.js";
 
 const KNOWN = []; // none left: the language button and the closed-place contrast were fixed
 
@@ -34,7 +34,7 @@ const describeAll = (problems) =>
 	problems.map((v) => `${v.id} (${v.impact}): ${v.help}\n${v.nodes.map((n) => `   ${n.target.join(" ")}`).join("\n")}`).join("\n");
 
 for (const lang of LANGS) {
-	for (const screen of [...SCREENS, "list"]) {
+	for (const screen of [...TRIP_SCREENS, "list"]) {
 		test(`[${lang}] axe: ${screen === "list" ? "the list that slides up over My day" : `${screen} screen`}`, async ({ page }) => {
 			await openScreen(page, lang, screen);
 			expect(describeAll(await seriousProblems(page)), "serious or critical accessibility problems").toBe("");

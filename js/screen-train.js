@@ -241,8 +241,8 @@ function whichTrain(app, useTrains) {
   };
 }
 
-// A little coffee cup standing on the tray.
-function finjan() {
+// A little coffee cup standing on the tray. Home has one too.
+export function finjan() {
   const p = (d, fill) => svgEl('path', { d, fill });
   return svgEl('svg', { class: 'finjan', viewBox: '0 0 64 84', 'aria-hidden': 'true' },
     svgEl('path', { class: 'steam', d: 'M26 34c-6-7 6-10 0-18' }), svgEl('path', { class: 'steam', d: 'M38 34c-6-7 6-10 0-18' }),

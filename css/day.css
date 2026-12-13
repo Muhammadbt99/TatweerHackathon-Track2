@@ -23,6 +23,11 @@
 .stub-line .icon { margin-top: -5px; }
 .stub-facts { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; font-weight: 600; line-height: 1.3; }
 .stub-facts small { display: block; font-size: 16px; font-weight: 400; color: var(--earth); }
+/* who in Liwa your day helps */
+.helps { display: grid; gap: 4px; font-size: 16px; font-weight: 600; line-height: 1.35; color: var(--palm); }
+.helps p { display: flex; gap: 8px; align-items: flex-start; }
+.helps .icon { width: 20px; height: 20px; margin-top: 1px; }
+.helps small { display: block; font-weight: 400; color: var(--earth); }
 
 /* --- the line --- */
 .stop { position: relative; display: grid; grid-template-columns: 62px 44px 1fr auto; align-items: start; padding-block: 5px; }
@@ -40,6 +45,16 @@
 .flag { color: var(--terra); font-weight: 600; font-size: 16px; }
 .flag.good { color: var(--palm); }
 .why { font-size: 16px; color: var(--palm); padding-top: 2px; }
+/* "I'm coming", when this place has a screen that can show it: the main thing to do on the stop */
+.invite { display: grid; justify-items: start; margin: 8px -44px 4px 0; padding: 2px 14px 12px; border-radius: 18px; background: rgb(28 85 64 / .11); }
+[dir=rtl] .invite { margin: 8px 0 4px -44px; }
+.invite .coming { margin: 10px 0 6px; }
+.invite p { font-size: 16px; line-height: 1.35; color: var(--earth); }
+.invite .coming { max-width: 100%; white-space: normal; text-align: start; line-height: 1.05; }
+@media (max-width: 359px) { /* the smallest phones: the button keeps one line */
+  .invite { padding-inline: 10px; }
+  .invite .coming { font-size: 19px; gap: 6px; padding-inline: 10px 12px; }
+}
 .late { display: flex; gap: 6px; align-items: flex-start; padding-top: 4px; font-size: 16px; font-weight: 600; line-height: 1.35; color: var(--terra); }
 .late .icon { width: 18px; height: 18px; margin-top: 2px; }
 
