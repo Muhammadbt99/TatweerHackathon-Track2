@@ -109,6 +109,16 @@ export const WORDS = {
     onePerson: '1 person', manyPeople: '{n} people',
     shareTitle: 'Our day in {station}', shareArrive: '{time} train arrives', sharePlace: '{time} {place}',
     shareLeave: '{time} LEAVE for the train', shareTrain: '{time} train home',
+
+    // --- Calendar alarms, the printed plan, and "saved for no signal" ---
+    alarms: 'Calendar alarms', alarmsTitle: 'Alarms in your calendar',
+    alarmsWhy: 'Your phone’s calendar can warn you, even when this app is closed.',
+    alarmEvent: 'Leave for the {time} train', alarmReady: 'Get ready: leave at {time}', alarmLeave: 'Leave now for the {time} train',
+    addAlarms: 'Add to my calendar', alarmsMade: 'Open the file to add it to your calendar.',
+    alarmsNote: 'Made on this phone. Nothing is sent. If your plan changes, add it again.',
+    printPlan: 'Print my plan', paperTicket: 'Always use the times on your ticket.',
+    savedOffline: 'Ready offline · works with no signal',
+    notAllSaved: 'Not all saved for no signal yet. Open the app again when you have signal.',
   },
 
   ar: {
@@ -210,6 +220,16 @@ export const WORDS = {
     onePerson: 'شخص واحد', manyPeople: '{n} أشخاص',
     shareTitle: 'يومنا في {station}', shareArrive: '{time} يصل القطار', sharePlace: '{time} {place}',
     shareLeave: '{time} المغادرة إلى القطار', shareTrain: '{time} قطار العودة',
+
+    // --- منبّهات التقويم، والخطة المطبوعة، و«محفوظ للعمل دون إشارة» ---
+    alarms: 'منبّهات التقويم', alarmsTitle: 'منبّهات في تقويمك',
+    alarmsWhy: 'يستطيع تقويم هاتفك أن ينبّهك، حتى لو كان هذا التطبيق مغلقًا.',
+    alarmEvent: 'غادر إلى قطار {time}', alarmReady: 'استعد: المغادرة عند {time}', alarmLeave: 'غادر الآن إلى قطار {time}',
+    addAlarms: 'أضفها إلى تقويمي', alarmsMade: 'افتح الملف لتضيفه إلى تقويمك.',
+    alarmsNote: 'يُصنع الملف على هذا الهاتف، ولا يُرسل شيء. إذا تغيّرت خطتك، أضفها مرة أخرى.',
+    printPlan: 'اطبع خطتي', paperTicket: 'اعتمد دائمًا على المواعيد المكتوبة في تذكرتك.',
+    savedOffline: 'جاهز دون إنترنت · يعمل بلا إشارة',
+    notAllSaved: 'لم يُحفظ كل شيء بعد للعمل دون إشارة. افتح التطبيق مرة أخرى عند توفر الإشارة.',
   },
 };
 

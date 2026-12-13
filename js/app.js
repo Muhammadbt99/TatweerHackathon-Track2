@@ -15,6 +15,8 @@ import { demoTrip, leadDemo, startDemo } from './demo.js';
 import { withExample } from './example.js';
 import { forgetOldVisits, followVisits } from './coming.js';
 import { startDay } from './live.js';
+import { fillPaper } from './print.js';
+import { savedNote } from './offline.js';
 
 const $ = id => document.getElementById(id);
 
@@ -136,6 +138,7 @@ function draw() {
   app.sky();
   const title = { train: 'myTrain', day: 'myDay' }[app.screen]; // a heading for people using a screen reader
   $('main').replaceChildren(...[title && el('h1', { class: 'sr' }, t(title)), SCREENS[app.screen][0](app)].filter(Boolean));
+  if (app.screen === 'day') $('main').querySelector('.ticket')?.after(savedNote()); // "Ready offline", under the ticket
 }
 
 function show() {
@@ -175,6 +178,7 @@ async function start() {
     if (app.data) draw();
   });
   document.addEventListener('visibilitychange', rest);
+  addEventListener('beforeprint', () => fillPaper(app)); // "Print" or "Save as PDF" gets the plan on one page
   addEventListener('hashchange', show);
   // clicking the dark area around a sheet closes it
   $('sheet').addEventListener('click', e => { if (e.target === $('sheet')) $('sheet').close(); });

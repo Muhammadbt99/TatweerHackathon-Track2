@@ -4,9 +4,11 @@ import { t, pick, dateText, language, lengthText } from './words.js';
 import { RULES } from './rules.js';
 import { tryPlace, comfyPlan } from './planner.js';
 import { taxiEstimate } from './rides.js';
-import { span } from './screen-day.js';
+import { span, time } from './screen-day.js';
 import { loadSources } from './data.js';
 import { callLink, visitMessage, whatsappLink } from './messages.js';
+import { now } from './clock.js';
+import { alarmFile, alarmFileName } from './ics.js';
 
 // Places you could add, or swap in at position `replace`. The ones that fit come first.
 export function placesSheet(app, change, replace = null) {
@@ -92,4 +94,25 @@ export async function factsSheet(app) {
     list);
   const sources = await loadSources().catch(() => []);
   list.append(...sources.map(s => el('li', { lang: 'en', dir: 'ltr' }, el('a', { href: s.url, target: '_blank', rel: 'noopener' }, s.name))));
+}
+
+// Alarms in the phone's own calendar, for when this app is closed. The file is made right here,
+// with no network: nothing is sent anywhere.
+export function alarmsSheet(app) {
+  const { day } = app, from = day.stops.at(-1);
+  const row = (at, word) => el('li', {}, el('span', { class: 'at' }, time(at)), el('span', {}, t(word)));
+  const add = () => {
+    const text = alarmFile({ trip: day.trip, leaveBy: day.leaveBy, from: from ? app.placeName(from.id) : '',
+      gates: app.data.gatesClose, made: now(), lang: language() });
+    const link = el('a', { href: URL.createObjectURL(new Blob([text], { type: 'text/calendar;charset=utf-8' })), download: alarmFileName(day.trip) });
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(link.href), 60000);
+    box.close();
+    app.toast(t('alarmsMade'));
+  };
+  const box = app.sheet(t('alarmsTitle'),
+    el('p', {}, t('alarmsWhy')),
+    el('ol', { class: 'alarm-list' }, row(day.leaveBy - RULES.getReady, 'phase.ready'), row(day.leaveBy, 'phase.leave')),
+    el('button', { class: 'big', type: 'button', onclick: add }, icon('bell'), t('addAlarms')),
+    el('p', { class: 'quiet' }, t('alarmsNote')));
 }

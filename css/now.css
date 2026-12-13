@@ -49,12 +49,33 @@ body[data-screen=now] { background: var(--field); transition: background-color .
 .second { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 54px; padding: 4px 10px; border-radius: 27px; border: 2.5px solid currentColor; font-weight: 600; text-decoration: none; text-align: center; line-height: 1.15; }
 .second:only-child, .second:last-child:nth-child(even):not(.big ~ .second ~ .second) { grid-column: 1 / -1; }
 
+/* keep the plan when the app is closed or the phone is flat, and say when it works with no signal */
+.now-keep { display: grid; gap: 4px; justify-items: center; padding-top: 8px; border-top: 2px dotted color-mix(in srgb, currentColor 35%, transparent); }
+.now-keep > div { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 20px; }
+.now-keep .plain { font-size: 16px; }
+
+/* the alarms sheet */
+.alarm-list { margin: 16px 0; border-block: 2px dotted #d3b87f; }
+.alarm-list li { display: grid; grid-template-columns: 78px 1fr; gap: 10px; align-items: center; min-height: 54px; font-weight: 600; font-size: 19px; }
+.alarm-list li + li { border-top: 2px dotted #d3b87f; }
+.alarm-list .at { font-size: 27px; padding: 6px 0 0; text-align: start; color: var(--terra); }
+.alarm-list + .big { margin-bottom: 10px; }
+
 .now > .landscape { position: absolute; inset-inline: 0; bottom: 0; width: 100%; height: 190px; z-index: 0; }
 .landscape .d { fill: #000; }
 .landscape .shade, .landscape .leaflight { display: none; }
 .landscape .far { opacity: .12; }
 .landscape .near { opacity: .26; }
 .landscape .tree, .landscape .dates { fill: #000; }
+
+/* the smallest phones: the four flaps still fit side by side */
+@media (max-width: 359px) {
+  .now { padding-inline: 12px; }
+  .board { padding-inline: 10px; }
+  .flap { --h: 30vw; width: 16.5vw; }
+  .colon { width: 14px; font-size: 54px; }
+  .rows li { grid-template-columns: 66px 1fr; }
+}
 
 /* --- demo only --- */
 .example { position: fixed; inset-inline: 0; top: 0; z-index: 30; height: 28px; background: #fff4de; color: #1b1a2e; font-size: 16px; line-height: 28px; font-weight: 600; text-align: center; }
@@ -75,5 +96,6 @@ body:has(.demo) .now { padding-bottom: 150px; }
   .example { inset-inline: 35%; border-radius: 0 0 12px 12px; }
   .flap { --h: 112px; width: 74px; }
   .now > .demo { position: relative; inset: auto; }
+  .now-keep { order: 1; } /* the demo's play bar stays in sight, above it */
   body:has(.demo) .now { padding-bottom: 20px; }
 }

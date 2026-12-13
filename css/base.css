@@ -54,6 +54,13 @@ main { outline: none; }
 #nav button[aria-current]::before { background: currentColor; }
 #nav button:disabled { opacity: .65; cursor: default; }
 .lang { min-width: 48px; min-height: 48px; padding: 0 4px; font-size: 16px; text-decoration: underline; text-underline-offset: 4px; }
+/* the smallest phones: tighter, so the line and the language button still fit in 320px */
+@media (max-width: 359px) {
+  .bar { padding: 0 8px; gap: 4px; }
+  #nav li + li::before { width: 8px; }
+  #nav button { gap: 5px; padding: 0 3px; }
+  .lang { min-width: 44px; }
+}
 
 /* A sheet that slides up for short lists */
 .sheet { border: 0; padding: 0; margin: auto auto 0; width: 100%; max-width: 560px; max-height: 86svh; color: var(--ink); background: var(--cream); border-radius: 28px 28px 0 0; }
@@ -68,6 +75,13 @@ main { outline: none; }
 
 .toast { position: fixed; inset-inline: 20px; bottom: calc(96px + env(safe-area-inset-bottom)); margin-inline: auto; width: fit-content; max-width: calc(100% - 40px); padding: 14px 22px; border-radius: 26px; background: var(--night-deep); color: var(--cream); font-weight: 600; opacity: 0; transform: translateY(12px); transition: opacity .25s, transform .25s; pointer-events: none; z-index: 20; }
 .toast.on { opacity: 1; transform: none; }
+
+/* "Ready offline": a quiet promise, only shown once sw.js says every file is saved (js/offline.js) */
+.saved { font-size: 16px; line-height: 1.35; text-align: center; text-wrap: balance; }
+.saved .icon { width: 20px; height: 20px; stroke-width: 2.4; vertical-align: -4px; margin-inline-end: 6px; }
+.saved.missing { font-weight: 600; }
+.day > .saved { margin-top: 16px; color: var(--cream); }
+.paper { display: none; } /* the printed plan: see css/print.css */
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }

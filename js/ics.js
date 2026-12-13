@@ -1,0 +1,72 @@
+// A calendar file with two alarms: "get ready" and "leave now". The app cannot wake a
+// closed phone, but the phone's own calendar can. Made on the phone: nothing is sent.
+//
+// Times go in as UTC ("Z"), worked out from minutes since midnight of the trip date in the UAE,
+// so the 00:55 train lands on the right night whatever time zone the phone is set to.
+import { t } from './words.js';
+import { clockText, dubaiMinutes } from './time.js';
+import { RULES } from './rules.js';
+
+// Minutes since midnight of `date` in the UAE → the real moment, in milliseconds.
+// The other way round from dubaiMinutes, so the UAE's time zone stays written in one place.
+export function dubaiMoment(date, minutes) {
+  const midnight = Date.parse(`${date}T00:00:00Z`);
+  return midnight + (minutes - dubaiMinutes(midnight, date)) * 60000;
+}
+
+// 19:40 UTC on 19 Dec 2026 → "20261219T194000Z"
+const stamp = ms => new Date(ms).toISOString().replace(/[-:]/g, '').replace(/\.\d+/, '');
+
+// Commas, semicolons, backslashes and new lines mean something in a calendar file.
+export const escapeText = text => String(text).replace(/[\\;,]/g, c => `\\${c}`).replace(/\r?\n/g, '\\n');
+
+const bytes = ch => { const c = ch.codePointAt(0); return c < 0x80 ? 1 : c < 0x800 ? 2 : c < 0x10000 ? 3 : 4; };
+
+// Calendar lines may be at most 75 bytes. Longer ones carry on after a new line and a space.
+// We count bytes, not letters (an Arabic letter is two), and never cut a letter in half.
+export function fold(line) {
+  const parts = [];
+  let part = '', size = 0;
+  for (const ch of line) {
+    const limit = parts.length ? 74 : 75; // the space at the start of a carried-on line counts too
+    if (size + bytes(ch) > limit) { parts.push(part); part = ''; size = 0; }
+    part += ch;
+    size += bytes(ch);
+  }
+  parts.push(part);
+  return parts.join('\r\n ');
+}
+
+// { trip, leaveBy, from, gates, made, lang } → the text of a .ics file.
+// `from` is where you leave from, `gates` how many minutes before the train they close,
+// `made` the moment the file is made (milliseconds).
+export function alarmFile({ trip, leaveBy, from = '', gates = null, made, lang }) {
+  const words = (key, vars) => escapeText(t(key, vars, lang));
+  const train = clockText(trip.depart), leave = clockText(leaveBy);
+  const about = [
+    t('trainAt', { time: train }, lang) + '.',
+    gates ? t('gates', { time: clockText(trip.depart - gates) }, lang) : '',
+    t('small', {}, lang),
+  ].filter(Boolean).join('\n');
+  const alarm = (before, key, vars) => [
+    'BEGIN:VALARM', 'ACTION:DISPLAY', `TRIGGER:${before ? `-PT${before}M` : 'PT0M'}`, `DESCRIPTION:${words(key, vars)}`, 'END:VALARM',
+  ];
+  const lines = [
+    'BEGIN:VCALENDAR', 'VERSION:2.0', `PRODID:-//Liwa by Train//${lang.toUpperCase()}`, 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH',
+    'BEGIN:VEVENT',
+    // the same trip always gets the same id, so adding it again changes the old one
+    `UID:${trip.date}-${trip.station}-${trip.depart}@liwa-by-train`,
+    `DTSTAMP:${stamp(made)}`,
+    `DTSTART:${stamp(dubaiMoment(trip.date, leaveBy))}`,
+    `DTEND:${stamp(dubaiMoment(trip.date, trip.depart))}`,
+    `SUMMARY;LANGUAGE=${lang}:${words('alarmEvent', { time: train })}`,
+    from && `LOCATION;LANGUAGE=${lang}:${escapeText(from)}`,
+    `DESCRIPTION;LANGUAGE=${lang}:${escapeText(about)}`,
+    ...alarm(RULES.getReady, 'alarmReady', { time: leave }),
+    ...alarm(0, 'alarmLeave', { time: train }),
+    'END:VEVENT', 'END:VCALENDAR',
+  ].filter(Boolean);
+  return lines.map(fold).join('\r\n') + '\r\n';
+}
+
+export const alarmFileName = trip => `liwa-by-train-${trip.date}.ics`;
