@@ -8,7 +8,7 @@ import { driveEstimate, taxiEstimate } from './rides.js';
 import { startDay } from './live.js';
 import { callLink, sharePlan } from './messages.js';
 import { placesSheet, ridesSheet, tellSheet } from './sheets.js';
-import { comingRow, lostVisits } from './coming.js';
+import { canTell, comingRow, lostVisits } from './coming.js';
 
 let open = null; // which stop has its buttons showing
 
@@ -20,6 +20,9 @@ export const span = ({ low, high }) => `\u2066${low}\u2060–\u2060${high}\u2069
 const focusOpener = id => document.querySelector(`[data-opener="${id}"]`)?.focus({ preventScroll: true });
 
 const planOf = app => comfyPlan(app.trip(), app.order, app.data.plan);
+
+// Only where our data says so, and never the made-up demo cafe. Unknown (null) is never "local".
+export const isLocal = place => place?.localOwned === true && !place.example;
 
 // "No time for the festival with these trains", and the trains that would leave time for it.
 // `fix` comes from festivalFix(); `use` changes the trains.
@@ -81,10 +84,20 @@ export function dayScreen(app) {
     const fix = festivalFix(trip, app.data.trains, app.data.plan);
     return el('section', { class: 'stub' }, line,
       fix && festivalNote(fix, useTrains),
+      helps(),
       el('div', { class: 'stub-facts' },
         el('p', {}, plan.spare > 0 ? t('spare', { time: lengthText(plan.spare) }) : t('noSpare')),
         cost && el('p', {}, t(cost.cars > 1 ? 'taxisMany' : 'taxis', { cars: cost.cars, cost: span(cost) }), el('small', {}, t('estimate')))),
       choice(cost));
+  }
+
+  // Who in Liwa your day helps: the local businesses in it, and the places that can see you coming.
+  function helps() {
+    const places = plan.stops.map(s => byId.get(s.id));
+    const local = places.filter(isLocal).length, boards = places.filter(p => canTell(app, p)).length;
+    return el('div', { class: 'helps' },
+      el('p', {}, icon('shop'), el('span', {}, t('localCount', { n: local }), local === 0 && el('small', {}, t('localNone')))),
+      boards > 0 && el('p', {}, icon('bell'), el('span', {}, t('boardCount', { n: boards }))));
   }
 
   // New trains from the festival note: plan the day again for them.
@@ -139,7 +152,9 @@ export function dayScreen(app) {
     const taxi = driveEstimate(trip, app.data.rides, app.data.drives.km, from, stop.id, stop.arrive);
     const late = lastTrainNote(trip, plan, i, app.data.trains, app.data.plan);
     // the note about the last train already says when it closes
-    const reasons = plan.ok ? whyStop(trip, plan, i, app.data.plan).filter(r => late === null || r.key !== 'openUntil') : [];
+    // ...and "local" only from the "Locally owned" flag, which never marks the made-up demo cafe
+    const reasons = plan.ok ? whyStop(trip, plan, i, app.data.plan)
+      .filter(r => (late === null || r.key !== 'openUntil') && r.key !== 'local') : [];
     const tell = place.whatsapp
       ? el('button', { class: 'tell', type: 'button', onclick: () => tellSheet(app, place, stop.begin) }, icon('chat'), t('tell'))
       : place.phone ? el('a', { class: 'tell', href: callLink(place.phone) }, icon('phone'), t('call')) : null;
@@ -149,13 +164,14 @@ export function dayScreen(app) {
         el('h2', {}, pick(place.name)),
         el('p', { class: 'sub' }, t('until', { time: time(stop.leave) }),
           place.example && el('span', { class: 'flag' }, t('madeUp')),
+          isLocal(place) && el('span', { class: 'flag good local' }, t('localOwned')),
           stop.begin - stop.arrive > RULES.maxWait && el('span', { class: 'flag' }, t('opensAt', { time: time(stop.arrive) })),
           needsCheck(place) && el('span', { class: 'flag' }, t('checkOpen')),
           place.ownerAgreed === true && el('span', { class: 'flag good' }, t('ownerAgreed'))),
         reasons.length > 0 && el('p', { class: 'why' }, reasons.map(why).join(' · ')),
         late !== null && el('p', { class: 'late' }, icon('clock'), t('lastTrainNote', { close: time(late), time: time(trip.depart) })),
+        comingRow(app, place), // first: the tap that tells the place's own screen
         tell,
-        comingRow(app, place),
       ].filter(Boolean),
       more: [
         opener(stop.id, t('edit', { place: pick(place.name) })),

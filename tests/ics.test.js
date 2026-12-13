@@ -65,7 +65,7 @@ test('the 00:55 train: leave the evening before, and the date rolls over', () =>
 test('the same trip always gets the same id, so adding it again replaces the old one', () => {
   assert.equal(value(file(), 'UID')[0], value(file({ leaveBy: 770, made: made + 60000 }), 'UID')[0]);
   assert.notEqual(value(file(), 'UID')[0], value(alarmFile({ trip: trip({ depart: 900 }), leaveBy: 782, made, lang: 'en' }), 'UID')[0]);
-  assert.equal(alarmFileName(trip()), 'liwa-by-train-2026-12-12.ics');
+  assert.equal(alarmFileName(trip()), 'qadimoon-2026-12-12.ics');
 });
 
 test('in Arabic, the words are Arabic and say so', () => {

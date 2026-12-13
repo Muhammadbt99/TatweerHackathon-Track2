@@ -1,13 +1,14 @@
 // Makes the app work with no signal. We ask the network first, so people always get the
 // newest version, and fall back to the copy saved on the phone if the network is slow or gone.
-const CACHE = 'liwa-by-train-3';
+const CACHE = 'qadimoon-1';
+const OLD = /^(liwa-by-train|qadimoon)-/; // our caches, under the old name and the new one
 const PATIENCE = 3000; // how long to wait for a slow network, in milliseconds
 
 const FILES = [
   './', 'index.html', 'board.html', 'stage.html', 'manifest.webmanifest',
-  'css/base.css', 'css/window.css', 'css/train.css', 'css/day.css', 'css/now.css', 'css/coming.css', 'css/board.css', 'css/stage.css', 'css/print.css',
+  'css/base.css', 'css/window.css', 'css/train.css', 'css/home.css', 'css/day.css', 'css/now.css', 'css/coming.css', 'css/board.css', 'css/stage.css', 'css/print.css',
   'js/app.js', 'js/board.js', 'js/clock.js', 'js/coming.js', 'js/data.js', 'js/demo.js', 'js/dom.js', 'js/example.js', 'js/flaps.js', 'js/ics.js', 'js/live.js', 'js/messages.js', 'js/offline.js',
-  'js/planner.js', 'js/post.js', 'js/post-demo.js', 'js/post-server.js', 'js/print.js', 'js/rides.js', 'js/rules.js', 'js/scene.js', 'js/screen-day.js', 'js/screen-now.js', 'js/screen-train.js',
+  'js/planner.js', 'js/post.js', 'js/post-demo.js', 'js/post-server.js', 'js/print.js', 'js/rides.js', 'js/rules.js', 'js/scene.js', 'js/screen-day.js', 'js/screen-home.js', 'js/screen-now.js', 'js/screen-train.js',
   'js/sheets.js', 'js/sound.js', 'js/stage.js', 'js/store.js', 'js/time.js', 'js/visits.js', 'js/words.js',
   'data/stations.json', 'data/places.json', 'data/rides.json', 'data/drive-times.json',
   'docs/sources.md',
@@ -43,7 +44,7 @@ self.addEventListener('message', event => {
 
 self.addEventListener('activate', event => {
   event.waitUntil(caches.keys()
-    .then(names => Promise.all(names.filter(n => n.startsWith('liwa-by-train-') && n !== CACHE).map(n => caches.delete(n))))
+    .then(names => Promise.all(names.filter(n => OLD.test(n) && n !== CACHE).map(n => caches.delete(n))))
     .then(() => self.clients.claim()));
 });
 

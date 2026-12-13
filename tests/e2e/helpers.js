@@ -3,14 +3,16 @@ import { expect } from "@playwright/test";
 import { t } from "../../js/words.js";
 
 export const LANGS = ["en", "ar"];
-export const SCREENS = ["train", "day", "now"];
+export const TRIP_SCREENS = ["train", "day", "now"]; // the visitor's three steps
+export const SCREENS = ["home", ...TRIP_SCREENS];  // Home has its own spec: tests/e2e/home.spec.js
 
 // The app's own words, so a test never breaks just because someone fixed a sentence.
 export const words = (lang) => (key) => t(key, {}, lang);
 
 // Open the app in demo mode (a pretend clock, nothing saved) on a screen, in a language.
+// With no #screen the app opens on Home, so we always say which screen we want.
 export async function openApp(page, lang, screen = "train") {
-	await page.goto(`/?demo=1&lang=${lang}${screen === "train" ? "" : `#${screen}`}`);
+	await page.goto(`/?demo=1&lang=${lang}#${screen}`);
 	await waitForScreen(page, lang, screen);
 }
 
@@ -19,7 +21,7 @@ export async function waitForScreen(page, lang, screen) {
 	await expect(page.locator("html")).toHaveAttribute("lang", lang);
 	await expect(page.locator("html")).toHaveAttribute("dir", lang === "ar" ? "rtl" : "ltr");
 	await expect(page.locator("body")).toHaveAttribute("data-screen", screen);
-	const mark = { train: "#main form.tray", day: "#main .ticket .stop", now: "#main .now .rows li" }[screen];
+	const mark = { home: "#main .home .door", train: "#main form.tray", day: "#main .ticket .stop", now: "#main .now .rows li" }[screen];
 	await expect(page.locator(mark).first()).toBeVisible();
 	await page.evaluate(() => document.fonts.ready);
 	await settle(page);
