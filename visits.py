@@ -44,21 +44,26 @@ CREATE TABLE IF NOT EXISTS boards (place TEXT PRIMARY KEY, key TEXT NOT NULL);
 ADDED = {
     "visits": ["cameAt INTEGER",          # cafe minutes when "They came" was pressed, on the same scale as expected
                "firstExpected INTEGER",   # the first time the visitor sent, before any "running late"
-               "demo INTEGER NOT NULL DEFAULT 0"],  # an audience tap: shown, never counted
+               "demo INTEGER NOT NULL DEFAULT 0",   # an audience tap: shown, never counted
+               "cancelled INTEGER NOT NULL DEFAULT 0"],  # the visitor cancelled: off the board, but still a tap
     "days": ["arrived INTEGER",           # taps marked "They came"
              "onTime INTEGER",            # ...of those, within ON_TIME minutes of the time on the board
-             "onTimeFirst INTEGER"],      # ...of those, within ON_TIME minutes of the first time sent
+             "onTimeFirst INTEGER",       # ...of those, within ON_TIME minutes of the first time sent
+             "cancelled INTEGER"],        # taps the visitor cancelled. evidence/test-plan.md counts them as taps that did not come.
     "boards": ["door TEXT", "doorUntil REAL"],  # the audience QR code's short code, and when it stops working
 }
 
-# One day's totals from the visits themselves. Taps and arrivals are counted in visits, `people` and `came` in people.
-TOTALS = """SELECT date, place, COUNT(*) AS expected, SUM(people) AS people, SUM(people * came) AS came, SUM(came) AS arrived,
+# One day's totals from the visits themselves. `expected`, `arrived`, `onTime` and `cancelled` count taps (visits);
+# `people` and `came` count people. `expected` and `people` leave out cancelled taps, as they always have.
+TOTALS = """SELECT date, place, SUM(NOT cancelled) AS expected, SUM(people * NOT cancelled) AS people, SUM(people * came) AS came,
+  SUM(came) AS arrived,
   SUM(came AND cameAt IS NOT NULL AND ABS(cameAt - expected) <= :near) AS onTime,
-  SUM(came AND cameAt IS NOT NULL AND firstExpected IS NOT NULL AND ABS(cameAt - firstExpected) <= :near) AS onTimeFirst
+  SUM(came AND cameAt IS NOT NULL AND firstExpected IS NOT NULL AND ABS(cameAt - firstExpected) <= :near) AS onTimeFirst,
+  SUM(cancelled) AS cancelled
   FROM visits WHERE NOT demo"""
-COLUMNS = ["date", "place", "expected", "people", "came", "arrived", "onTime", "onTimeFirst"]
+COLUMNS = ["date", "place", "expected", "people", "came", "arrived", "onTime", "onTimeFirst", "cancelled"]
 # The same columns in the spreadsheet, as js/visits.js writes them. evidence/visits-days.csv starts with this line.
-COUNTS_HEADER = "date,place,expected,people,came,arrived,on_time,on_time_first"
+COUNTS_HEADER = "date,place,expected,people,came,arrived,on_time,on_time_first,cancelled"
 
 
 class Problem(Exception):
@@ -225,32 +230,34 @@ class Book:
                 raise Problem(404)
             if visit["demo"]:
                 self.check_door(db, visit["place"], door)
-            old = db.execute("SELECT * FROM visits WHERE id = ?", (visit["id"],)).fetchone()
+            old = db.execute("SELECT * FROM visits WHERE id = ?", (visit["id"],)).fetchone()  # perhaps cancelled: then it is back
             if old and old["came"]:
                 raise Problem(409)  # too late to change it: they are here
             if old and bool(old["demo"]) != visit["demo"]:
                 raise Problem(400)  # a demo tap never turns into a real one, or back
-            most = MOST_ON_STAGE if visit["demo"] else MOST_A_DAY
+            most = MOST_ON_STAGE if visit["demo"] else MOST_A_DAY  # cancelled taps count too, so cancelling cannot make room
             if not old and db.execute("SELECT COUNT(*) FROM visits WHERE place = ? AND date = ? AND demo = ?",
                                       (visit["place"], visit["date"], visit["demo"])).fetchone()[0] >= most:
                 raise Problem(429)
             db.execute("""INSERT INTO visits (id, place, date, people, expected, trainIn, trainHome, firstExpected, demo)
                           VALUES (:id, :place, :date, :people, :expected, :trainIn, :trainHome, :expected, :demo)
                           ON CONFLICT (id) DO UPDATE SET place = :place, date = :date, people = :people,
-                            expected = :expected, trainIn = :trainIn, trainHome = :trainHome""", visit)
+                            expected = :expected, trainIn = :trainIn, trainHome = :trainHome, cancelled = 0""", visit)
 
     def cancel(self, id):
+        """Off the board at once. The tap itself stays until the day's totals are made, because
+        evidence/test-plan.md counts a cancelled tap as a tap that did not come."""
         with closing(self.open()) as db, db:
             db.execute("BEGIN IMMEDIATE")
             row = db.execute("SELECT came FROM visits WHERE id = ?", (id,)).fetchone()
             if row and row["came"]:
                 raise Problem(409)
-            db.execute("DELETE FROM visits WHERE id = ?", (id,))
+            db.execute("UPDATE visits SET cancelled = 1 WHERE id = ?", (id,))
 
     def status(self, id):
         """The phone asks whether the cafe has marked it as here. Its secret number is enough."""
         with closing(self.open()) as db:
-            row = db.execute("SELECT came FROM visits WHERE id = ?", (id,)).fetchone()
+            row = db.execute("SELECT came FROM visits WHERE id = ? AND NOT cancelled", (id,)).fetchone()
             if not row:
                 raise Problem(404)
             return {"came": bool(row["came"])}
@@ -266,7 +273,7 @@ class Book:
                 self.close_old_days(db)
                 self.tidied = today
             rows = db.execute("""SELECT key, date, people, expected, trainIn, trainHome, came, cameAt, demo FROM visits
-                                 WHERE place = ? AND date >= ? ORDER BY date, expected, key""", (place, today))
+                                 WHERE place = ? AND date >= ? AND NOT cancelled ORDER BY date, expected, key""", (place, today))
             return [{**row, "came": bool(row["came"]), "demo": bool(row["demo"])} for row in map(dict, rows)]
 
     def mark(self, place, key, number, came):
@@ -274,7 +281,8 @@ class Book:
             raise Problem(400)
         with closing(self.open()) as db, db:
             self.check_key(db, place, key)
-            row = db.execute("SELECT date, expected, trainIn, came FROM visits WHERE key = ? AND place = ?", (number, place)).fetchone()
+            row = db.execute("SELECT date, expected, trainIn, came FROM visits WHERE key = ? AND place = ? AND NOT cancelled",
+                             (number, place)).fetchone()
             if not row:
                 raise Problem(404)
             if came == bool(row["came"]):

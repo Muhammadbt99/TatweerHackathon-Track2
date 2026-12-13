@@ -180,11 +180,11 @@ export function nextTrain(place, data, { date, minutes }, people) {
 
 // ---------- the proof ----------
 
-// Counts only, for a spreadsheet and evidence/visits-days.csv: how many taps (expected), how many people
-// that is, how many people came, how many taps came (arrived), and of those how many came within
-// ON_TIME minutes of the board's time, and of the first time sent. A blank cell: a day before we kept it.
-// visits.py writes the same file (python serve.py --counts).
-const COLUMNS = ['date', 'place', 'expected', 'people', 'came', 'arrived', 'onTime', 'onTimeFirst'];
-export const COUNTS_HEADER = 'date,place,expected,people,came,arrived,on_time,on_time_first';
+// Counts only, for a spreadsheet and evidence/visits-days.csv: how many taps still on (expected), how
+// many people that is, how many people came, how many taps came (arrived), how many of those came within
+// ON_TIME minutes of the board's time and of the first time sent, and how many taps were cancelled.
+// A blank cell: a day closed before we kept that number. visits.py writes the same file (serve.py --counts).
+const COLUMNS = ['date', 'place', 'expected', 'people', 'came', 'arrived', 'onTime', 'onTimeFirst', 'cancelled'];
+export const COUNTS_HEADER = 'date,place,expected,people,came,arrived,on_time,on_time_first,cancelled';
 export const countsFile = rows =>
   [COUNTS_HEADER, ...rows.map(r => COLUMNS.map(c => r[c] ?? '').join())].join('\n') + '\n';

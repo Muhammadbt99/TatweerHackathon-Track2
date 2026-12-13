@@ -105,3 +105,13 @@ test('start again empties the board', async () => {
   await pause(5);
   assert.deepEqual(seen.at(-1), []);
 });
+
+test('the demo board keeps the minute they came, so it can show who came on time', async () => {
+  const { phone, cafe, seen, open } = together();
+  open();
+  await phone.send(good);
+  await cafe.mark(good.id, true, 965);
+  assert.deepEqual([seen.at(-1)[0].came, seen.at(-1)[0].cameAt], [true, 965]);
+  await cafe.mark(good.id, false, 970);
+  assert.deepEqual([seen.at(-1)[0].came, seen.at(-1)[0].cameAt], [false, null]);
+});

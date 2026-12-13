@@ -270,7 +270,8 @@ class AfterTheDay(Running):
         self.time = AFTER
         self.mark(next(v["key"] for v in self.board() if v["people"] == 2), True)
         self.time = NOON
-        expected = [{"date": "2026-12-19", "place": "palm-cafe", "expected": 2, "people": 5, "came": 2, "arrived": 1, "onTime": 1, "onTimeFirst": 1}]  # came at 16:00 for 15:55
+        expected = [{"date": "2026-12-19", "place": "palm-cafe", "expected": 2, "people": 5, "came": 2, "arrived": 1, "onTime": 1, "onTimeFirst": 1,
+                     "cancelled": 0}]  # came at 16:00 for 15:55
         self.assertEqual(self.counts(), expected)
         self.time += 16 * HOUR - 60  # 03:59 at night: still the same evening
         self.assertEqual(len(self.board()), 2)
@@ -280,14 +281,44 @@ class AfterTheDay(Running):
             self.assertEqual(db.execute("SELECT COUNT(*) FROM visits").fetchone(), (0,))
         self.assertEqual(self.counts(), expected)  # counting twice does not double it
 
-    def test_cancelled_visits_are_not_counted(self):
+    def test_a_cancelled_visit_leaves_the_board_but_still_counts_as_a_tap(self):
+        # evidence/test-plan.md: "A tap that was later cancelled still counts, as a tap that did not come."
         self.send()
         self.api("DELETE", f"visits/{GOOD['id']}")
-        self.assertEqual(self.counts(), [])
+        self.assertEqual(self.board(), [])
+        self.assertEqual(self.api("GET", f"visits/{GOOD['id']}")[0], 404)
+        total = {"date": "2026-12-19", "place": "palm-cafe", "expected": 0, "people": 0, "came": 0, "arrived": 0, "onTime": 0, "onTimeFirst": 0, "cancelled": 1}
+        self.assertEqual(self.counts(), [total])
+        self.time += 24 * HOUR
+        self.assertEqual(self.counts(), [total])
+
+    def test_sending_a_cancelled_visit_again_brings_it_back_as_one_tap(self):
+        self.send()
+        self.api("DELETE", f"visits/{GOOD['id']}")
+        self.assertEqual(self.send(), 200)
+        self.assertEqual(len(self.board()), 1)
+        self.assertEqual((self.counts()[0]["expected"], self.counts()[0]["cancelled"]), (1, 0))
+
+    def test_cancelling_cannot_make_room_for_more(self):
+        visits.MOST_A_DAY, usual = 2, visits.MOST_A_DAY
+        try:
+            for i in range(2):
+                self.send(f"{i:032x}")
+                self.api("DELETE", f"visits/{i:032x}")
+            self.assertEqual(self.send(ID2), 429)
+        finally:
+            visits.MOST_A_DAY = usual
+
+    def test_a_cancelled_visit_cannot_be_marked(self):
+        self.send()
+        number = self.board()[0]["key"]
+        self.api("DELETE", f"visits/{GOOD['id']}")
+        self.time = AFTER
+        self.assertEqual(self.mark(number, True), 404)
 
     def test_the_totals_have_no_secrets(self):
         self.send()
-        self.assertEqual(set(self.counts()[0]), {"date", "place", "expected", "people", "came", "arrived", "onTime", "onTimeFirst"})
+        self.assertEqual(set(self.counts()[0]), {"date", "place", "expected", "people", "came", "arrived", "onTime", "onTimeFirst", "cancelled"})
 
 
 class ClaimOne(Running):
@@ -333,7 +364,7 @@ class ClaimOne(Running):
             self.time = self.at(hhmm)
             self.mark(number[people], True)
         self.assertEqual(self.counts(), [{"date": "2026-12-19", "place": "palm-cafe", "expected": 4, "people": 10, "came": 7,
-                                          "arrived": 3, "onTime": 2, "onTimeFirst": 1}])
+                                          "arrived": 3, "onTime": 2, "onTimeFirst": 1, "cancelled": 0}])
         self.time += 24 * HOUR  # the next day: the visits are gone and the same totals stay
         self.assertEqual(self.board(), [])
         self.assertEqual(self.counts()[0]["onTimeFirst"], 1)
@@ -342,7 +373,7 @@ class ClaimOne(Running):
         header = (ROOT / "evidence" / "visits-days.csv").read_text("utf-8")
         self.assertEqual(visits.counts_csv([]), header)
         self.assertEqual(visits.counts_csv([{"date": "2026-12-19", "place": "palm-cafe", "expected": 3, "people": 9, "came": 4,
-                                             "arrived": 2, "onTime": 1, "onTimeFirst": None}]), header + "2026-12-19,palm-cafe,3,9,4,2,1,\n")
+                                             "arrived": 2, "onTime": 1, "onTimeFirst": None, "cancelled": 0}]), header + "2026-12-19,palm-cafe,3,9,4,2,1,,0\n")
 
     def test_whoever_runs_the_server_can_print_every_place(self):
         self.send()
@@ -350,7 +381,7 @@ class ClaimOne(Running):
         printed = io.StringIO()
         with mock.patch.object(serve, "Book", lambda *args: self.book), mock.patch.object(sys, "argv", ["serve.py", "--counts"]), redirect_stdout(printed):
             serve.main()
-        self.assertEqual(printed.getvalue().splitlines(), [visits.COUNTS_HEADER, "2026-12-19,other-cafe,1,4,0,0,0,0", "2026-12-19,palm-cafe,1,4,0,0,0,0"])
+        self.assertEqual(printed.getvalue().splitlines(), [visits.COUNTS_HEADER, "2026-12-19,other-cafe,1,4,0,0,0,0,0", "2026-12-19,palm-cafe,1,4,0,0,0,0,0"])
 
 
 class AnOldVisitsFile(unittest.TestCase):
@@ -370,9 +401,11 @@ class AnOldVisitsFile(unittest.TestCase):
         visits.Book(file, places, clock=lambda: NOON)  # opening it twice changes nothing
         self.assertEqual(book.counts("palm-cafe", "old-key"), [
             # a day closed before: we never knew its arrivals, so they stay blank, not 0
-            {"date": "2026-12-01", "place": "palm-cafe", "expected": 5, "people": 12, "came": 6, "arrived": None, "onTime": None, "onTimeFirst": None},
+            {"date": "2026-12-01", "place": "palm-cafe", "expected": 5, "people": 12, "came": 6, "arrived": None, "onTime": None, "onTimeFirst": None,
+             "cancelled": None},
             # a visit marked "came" before we kept the minute: it came, but we cannot say it was on time
-            {"date": "2026-12-18", "place": "palm-cafe", "expected": 1, "people": 2, "came": 2, "arrived": 1, "onTime": 0, "onTimeFirst": 0},
+            {"date": "2026-12-18", "place": "palm-cafe", "expected": 1, "people": 2, "came": 2, "arrived": 1, "onTime": 0, "onTimeFirst": 0,
+             "cancelled": 0},
         ])
 
 

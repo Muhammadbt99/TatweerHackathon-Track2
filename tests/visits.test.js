@@ -165,11 +165,11 @@ test('two groups at the same time always keep the same order', () => {
 test('the download has counts only, and drops straight into evidence/visits-days.csv', () => {
   const header = readFileSync(new URL('../evidence/visits-days.csv', import.meta.url), 'utf8'); // visits.py writes the same
   assert.equal(countsFile([]), header);
-  assert.equal(countsFile([{ date: '2026-12-19', place: 'palm-cafe', expected: 3, people: 9, came: 4, arrived: 2, onTime: 1, onTimeFirst: 1 }]),
-    `${header}2026-12-19,palm-cafe,3,9,4,2,1,1\n`);
+  assert.equal(countsFile([{ date: '2026-12-19', place: 'palm-cafe', expected: 3, people: 9, came: 4, arrived: 2, onTime: 1, onTimeFirst: 1, cancelled: 1 }]),
+    `${header}2026-12-19,palm-cafe,3,9,4,2,1,1,1\n`);
   // a day closed before we kept arrivals: blank, never 0
-  assert.equal(countsFile([{ date: '2026-12-01', place: 'palm-cafe', expected: 5, people: 12, came: 6, arrived: null, onTime: null, onTimeFirst: null }]),
-    `${header}2026-12-01,palm-cafe,5,12,6,,,\n`);
+  assert.equal(countsFile([{ date: '2026-12-01', place: 'palm-cafe', expected: 5, people: 12, came: 6, arrived: null, onTime: null, onTimeFirst: null, cancelled: null }]),
+    `${header}2026-12-01,palm-cafe,5,12,6,,,,\n`);
 });
 
 // --- the owner's summary ---
