@@ -39,7 +39,7 @@ Tick a box only when it is really done, and write the evidence where the line sa
   - Fill [evidence/results.csv](../evidence/results.csv), run `node scripts/score-results.js --write`, and commit `evidence/results.md`, failures included.
   - If the result goes against our claim, publish it anyway.
 - [ ] **6. Record the demo video.** Script and captions: [video-script.md](video-script.md). The key shot is the audience scanning the QR and the board climbing, so it needs the hosted board (B). Then replace "Coming" at the top of both READMEs with the link.
-- [ ] **6b. Retake the screenshots.** The ones in `docs/screenshots/` show the old name. Add the home screen, the board grouped by train, and the gap map, then update both READMEs.
+- [x] **6b. Retake the screenshots.** Done on 13 Dec 2026 from the example (`?demo=1`): home (English and Arabic), the board with Open, Busy and Closed today, My day with an owner's closed line, Now, the gap map and the demo page. Retake them if the screens change.
 - [ ] **7. Contact more businesses** (after A). Use [evidence/business-message.md](../evidence/business-message.md), public numbers only.
   - Log **every** message and reply, including "no reply", in [evidence/contact-log.csv](../evidence/contact-log.csv).
   - Ask each one: "Is this business locally owned?"
@@ -80,4 +80,4 @@ Tick a box only when it is really done, and write the evidence where the line sa
 - [ ] **18. Check the AI tools line** in both READMEs. It names Claude. Add any other AI tools the team used.
 - [ ] **19. Update the FEATURES list** in both READMEs after each feature is merged. Keep the English and Arabic lists the same length: `npm test` checks this.
 - [ ] **20. Rehearse the final twice**, with the hard questions in the README, plus "What did testers get wrong?" Rehearse the QR moment on the venue's Wi-Fi and on mobile data, with a plan B if the hosted board is unreachable: the [stage demo](https://muhammadbt99.github.io/TatweerHackathon-Track2/stage.html?demo=1) runs in one browser with no server.
-- [ ] **21. Fill every `<!-- FILL: ... -->` placeholder** in both READMEs and in `docs/`, from real output only. Search for `FILL:` before submitting.
+- [x] **21. Fill every placeholder** in both READMEs, `docs/` and `evidence/README.md`, from real output only. Done on 13 Dec 2026. Before submitting, search for `FILL:` once more, in case a later change added one. The host's price is still "not known yet" (item B).

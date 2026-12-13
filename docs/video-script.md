@@ -23,7 +23,7 @@
 | 0:00 to 0:05 | 1 | **Opening.** If you have it, a real clip of the train at Liwa Station (with permission, no faces). If not, the app's home screen. | Passenger trains reached Liwa on 30 November 2026. |
 | 0:05 to 0:11 | 2 | On My train, the grid of train pairs: arrival and leave-by times. | The train tells us when visitors arrive, and when they must leave. |
 | 0:11 to 0:17 | 3 | A cafe's board with nobody on it yet ("No visitors yet today"). | But a Liwa cafe can't see who is coming. So the value leaves on the train home. |
-| 0:17 to 0:22 | 4 | The home screen, with its three doors: visiting, I run a place, where would a stall sell. | Qadimoon: the train tells Liwa who is coming. |
+| 0:17 to 0:22 | 4 | The home screen, with its three doors: **I'm visiting by train**, **I run a place in Liwa**, **Where would a stall sell?** | Qadimoon: the train tells Liwa who is coming. |
 | 0:22 to 0:29 | 5 | On the phone: type 15:30 and 19:20, **Plan my day**, then **Tell them you're coming** and **I'm coming** for the cafe. | A visitor plans a day around their train, and taps "I'm coming". |
 | 0:29 to 0:36 | 6 | **The demo moment.** The stage on the projector with its QR code. Hands raise phones and scan it. A phone shows `join.html`, and a thumb taps **I'm coming**. | Your turn. Scan the code. Tap "I'm coming". |
 | 0:36 to 0:44 | 7 | The cafe's board: **who is coming today, grouped by train**. The numbers climb as each tap lands. Hold on it. | The cafe's board climbs, live: how many, on which train, around what time. |
@@ -36,8 +36,9 @@
 | 1:22 to 1:26 | 14 | The same page, on "It fails if". | We will publish every result, even a failure. |
 | 1:26 to 1:30 | 15 | End card: the name **Qadimoon · قادمون**, the icon and the link, big. | Try it: muhammadbt99.github.io/TatweerHackathon-Track2 |
 
-**Check each shot in the real app before you film it.** Button names come from `js/words.js`. The rebrand, the board grouped by train, `join.html` and the gap map were being built when this script was written, so film what the merged app really shows, and change the caption if a label differs.
-<!-- FILL: check the labels "I run a place", "Where would a stall sell?" and "Tell them you're coming" against js/words.js after the merge. -->
+**Check each shot in the real app before you film it.** Button names come from `js/words.js`. On 13 Dec 2026, after the merge, we checked every label in the shot list against it: **I'm visiting by train**, **I run a place in Liwa** and **Where would a stall sell?** (the home doors), **Plan my day**, **Tell them you're coming**, **I'm coming**, **They came**, **No visitors yet today** and **عربي** (the language button). In Arabic the doors read **أنا زائر بالقطار**, **أدير مكانًا في ليوا** and **أين يبيع كشك صغير؟**. If a label changes later, change the shot and both caption files.
+
+**No time to film?** [The demo page](https://muhammadbt99.github.io/TatweerHackathon-Track2/demo/) plays most of this story by itself in the real app, in English or Arabic, at 1920 × 1080. A screen recording of it is an honest fallback, as long as the video says it is the example.
 
 **At the live final**, do shots 6 and 7 for real with the judges and the audience: show the QR, ask the room to tap, and let the board climb. Then show the partner cafe's real "They came" count, only if there is one in the evidence. If the venue's network fails, switch to the stage demo in one browser and say that it is the example.
 
