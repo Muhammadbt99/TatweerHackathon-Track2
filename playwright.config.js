@@ -2,7 +2,7 @@
 import { spawnSync } from "node:child_process";
 import { defineConfig, devices } from "@playwright/test";
 
-const PORT = 8137;
+const PORT = Number(process.env.PORT ?? 8137); // PORT=8xxx lets two copies of the repo test at once
 const CI = Boolean(process.env.CI);
 // Windows and the setup-python action call it "python"; plain Linux often only has "python3".
 const python = process.env.PYTHON ?? (spawnSync("python", ["--version"]).status === 0 ? "python" : "python3");
