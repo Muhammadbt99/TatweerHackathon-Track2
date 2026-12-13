@@ -11,10 +11,10 @@
 - **Stage taps are not evidence.** Taps from the stage or the QR are marked as stage visits and never count toward claim 1. Do not show them as real visits.
 - **Show a real cafe only if it agreed.** Never show a business as a partner unless [evidence/contact-log.csv](../evidence/contact-log.csv) says it said yes. Otherwise use the made-up demo cafe.
 - **No strangers' faces**, no real names, no phone numbers on screen. For the QR shot, film hands and phones from behind, or team members and friends who agreed.
-- **Say only what is true today.** Cue 13 says "Not yet tested with real people". Change it only once real results are logged in `evidence/`, and then quote them exactly.
+- **Say only what is true today.** Cue 13 says the tests with people come next. Change it only once real results are logged in `evidence/`, and then quote them exactly.
 - No voice is needed: the captions carry the words. If you add a voice, read the captions as written.
 - Keep it under 90 seconds. Export at 1920 × 1080, with the phone and the board side by side.
-- When done, put the video link at the top of `README.md` and `README.ar.md`, where they say "Coming".
+- When done, put the video link in the "Demo video" row near the top of `README.md` and `README.ar.md`.
 
 ## Shot list
 
@@ -32,7 +32,7 @@
 | 0:55 to 1:03 | 10 | Tap **Where would a stall sell?** The gap map opens. | The gap map runs the planner over every train pair and every day. |
 | 1:03 to 1:10 | 11 | Scroll to the top rows: "a stall here, at these hours, fits N train windows". | It finds the hours when visitors are free, but nothing is open nearby: where a stall would sell. |
 | 1:10 to 1:16 | 12 | Tap **عربي**. The whole screen flips to Arabic, right to left. | No account. No names. No location. English and Arabic. |
-| 1:16 to 1:22 | 13 | `evidence/test-plan.md` on GitHub, scrolled to the table of three claims. | Three claims, written before testing. Not yet tested with real people. |
+| 1:16 to 1:22 | 13 | `evidence/test-plan.md` on GitHub, scrolled to the table of three claims. | Three claims, written before testing, each with what makes it fail. Tested with people next. |
 | 1:22 to 1:26 | 14 | The same page, on "It fails if". | We will publish every result, even a failure. |
 | 1:26 to 1:30 | 15 | End card: the name **Qadimoon · قادمون**, the icon and the link, big. | Try it: muhammadbt99.github.io/TatweerHackathon-Track2 |
 

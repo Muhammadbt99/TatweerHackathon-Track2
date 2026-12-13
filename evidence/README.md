@@ -20,7 +20,7 @@
 
 Full rules, and what makes each one fail: [test-plan.md](test-plan.md).
 
-1. **Taps turn into visits.** At least 40% of "I'm coming" taps become a "They came" at the partner cafe, and at least 70% of those arrive within ±20 minutes of the predicted time. Stage and demo taps never count. **Not yet tested: no owner has agreed.**
+1. **Taps turn into visits.** At least 40% of "I'm coming" taps become a "They came" at the partner cafe, and at least 70% of those arrive within ±20 minutes of the predicted time. Stage and demo taps never count. **Not yet tested: it starts with the first partner cafe.**
 2. **Locals recognise the dead hours.** At least 3 of 5 local owners or residents confirm, without being prompted, at least 2 of the gap map's top 3 "dead hours". **Not yet tested.**
 3. **The planner gets people back in time.** The app group passes more often than the "own" group. **Not yet tested.**
 

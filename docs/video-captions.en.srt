@@ -57,8 +57,8 @@ English and Arabic.
 
 13
 00:01:16,000 --> 00:01:22,000
-Three claims, written before testing.
-Not yet tested with real people.
+Three claims, written before testing,
+each with what makes it fail. Tested with people next.
 
 14
 00:01:22,000 --> 00:01:26,000

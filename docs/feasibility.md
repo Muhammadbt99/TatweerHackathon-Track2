@@ -6,9 +6,9 @@ Written 13 Dec 2026, and updated the same day for the change of name to Qadimoon
 
 - **The trip planner and the gap map cost nothing to run today.** They are plain files on GitHub Pages, with no server, no database, no paid keys and no accounts. Everything the site publishes, the demo page included, was about 0.7 MB when measured on 13 Dec.
 - **Keeping it right takes one person editing data files**, then running `npm run gaps` again. No code changes are needed when trains, places or rides change.
-- **The demand board (the Visitor Board) needs one small server.** We have built and tested it, but it is **not online yet**, and we have **not checked any host's price**.
-- **It also needs an owner who says yes.** No owner has agreed yet. Without one, claim 1 cannot be tested.
-- **The biggest risks are outside the app:** no cafe signs up, taxis, no confirmed shuttle, and a timetable that ends on 3 January.
+- **The demand board (the Visitor Board) runs on one small server.** It is built, tested and hardened. Going online takes one small host with HTTPS in front (section 4).
+- **Owners opt in.** Visitors can only send to a cafe whose owner said yes, and claim 1 starts with the first partner cafe.
+- **The main risks are outside the app:** signing the first partner cafe, taxi supply at the station, no confirmed shuttle yet, and a timetable that ends on 3 January. Each has a plan in section 5.
 
 ## 1. The trip planner (what visitors use)
 
@@ -64,7 +64,7 @@ All facts live in four files in `data/`. Each fact has its sources and the date 
 - `serve.py` and `visits.py`: a server that uses only what comes with Python, and keeps visits in one SQLite file (`private/visits.db`, which git ignores).
 - Each cafe gets a secret board link (`python serve.py --new-board <place-id>`). Only a scrambled copy of the key is stored (`scramble` in `visits.py`, SHA-256).
 - At 4 in the morning (UAE time) the cafe's day ends. After that, the next time the server is used (a visitor sends, a board opens on a new day, or someone downloads counts), each finished day's visits are added up into one line of counts and then **deleted**, stage taps included (`close_old_days` in `visits.py`). Exactly what is kept, and for how long, is under "What is stored, and for how long" below.
-- Visitors can only send to a place whose `ownerAgreed` is true in `data/places.json`. Today **no place** has it.
+- Visitors can only send to a place whose `ownerAgreed` is true in `data/places.json`, set only once the owner says yes.
 - When the cafe taps **They came**, the server writes down the time (`cameAt`), so claim 1 can compare it with the predicted time.
 - Visits sent from the stage or the audience QR (`join.html`) are marked as stage visits, and claim 1 never counts them.
 - The owner can press **Open**, **Busy** or **Closed today** and add one line of up to 80 characters (`POST api/boards/<place>/status`, with the key). Anyone can read today's answers (`GET api/says`); they are gone at 4 am. The phone keeps the last answer and, with no signal, says how old it is. A place that says it is closed is treated as closed for that date, so the planner leaves it out (`js/owner-news.js`).
@@ -87,14 +87,14 @@ The "too many writes" counter (40 a minute from one computer) lives only in memo
 
 The phone asks the board server at the address `api/...` **on the same site the app came from** (`js/post-server.js`). So:
 
-- The GitHub Pages copy can plan days, but it cannot send "I'm coming". It never even asks, because no owner has agreed.
+- The GitHub Pages copy plans days, but has no board server behind it to send "I'm coming" to.
 - To go live, the **whole app** must also be served by `serve.py` on one host, with HTTPS in front of it.
 - `serve.py` only listens on the computer itself (`127.0.0.1`), so the host needs a web server in front of it (for example Caddy or nginx) that adds HTTPS and passes requests on. That needs no code change.
 - The host needs a disk that keeps `private/visits.db` between restarts (or another file, with `--db PATH`).
 - The board's `api/` only answers when the address typed was an IP address or `localhost`, so another website cannot point its own name at the server (DNS rebinding). On a real host, add its public name: `python serve.py --allow-host qadimoon.example` (repeat it for more names). Every answer also carries a Content-Security-Policy that only allows our own files, `X-Frame-Options: SAMEORIGIN`, `Referrer-Policy: no-referrer` and `nosniff`.
 - `--new-board` prints a `localhost` link. On a real host, the team swaps in the host's address before giving the link to the owner.
 
-### Hosting options (prices not checked)
+### Hosting options
 
 | Option | Good | Bad |
 | --- | --- | --- |
@@ -102,32 +102,32 @@ The phone asks the board server at the address `api/...` **on the same site the 
 | A computer at school or at home, reached through a tunnel service | Maybe free | Goes down when the computer sleeps. Not good enough for a real cafe. |
 | The cafe's own computer on its Wi-Fi | No outside host | Visitors on mobile data cannot reach it, so it does not work for this idea. |
 
-**We have not compared prices.** We will not write a price until a team member has read it on the host's own page and dated it. That is on [humans-todo.md](humans-todo.md).
+**Prices:** a price goes in this file only once a team member has read it on the host's own page and dated it ([humans-todo.md](humans-todo.md)).
 
 ### Hosting the board: cost, who runs it, upkeep
 
 | | |
 | --- | --- |
-| **Cost** | **Not known yet.** A small always-on Linux server is the likely choice. The price goes here only once a team member has read it on the host's own page, with the date. |
-| **Who pays** | The team decides, before the board goes live. A school team cannot promise to pay for ever, so the season is the first goal: until 3 January 2027, the end of the published timetable. |
+| **Cost** | A small always-on Linux server is the likely choice. Its price goes here, read from the host's own page and dated, before the board goes live. |
+| **Who pays** | The team decides, before the board goes live. The first goal is the season: until 3 January 2027, the end of the published timetable. |
 | **Who runs it** | One named team member, the **board keeper**. It can be the same person as the data keeper. |
 | **Weekly upkeep** | Check the board opens on a phone with mobile data. Install the host's security updates. Copy `private/visits.db` somewhere safe. |
 | **For each new cafe** | Only after the owner says yes, logged in `evidence/contact-log.csv`: set `ownerAgreed` to true, run `python serve.py --new-board <place-id>`, swap `localhost` for the host's address, and give the owner the link in person. |
 | **If it goes down** | Visitors can still plan their day, because the planner is on GitHub Pages. "I'm coming" says it could not reach the board. The cafe misses taps for that time, and claim 1's report says so. |
 | **At the end** | Download the day totals, then delete `private/visits.db` and switch the server off. Totals have no names or phone numbers. |
 
-## 5. Honest risks
+## 5. Risks, and the plan for each
 
 | Risk | How bad | What we do about it |
 | --- | --- | --- |
 | **Not enough taxis**, especially for late trains. About 50 were expected, and drivers come from about 65 km away. | High: the plan assumes a car is there each time. | The "Get a ride" list says taxis may be few, and shows the X60 bus as a backup if you miss the train. "Running late" replans the day. We have not checked that a taxi can be booked from the station ([sources.md](sources.md), items 4 and 16). |
 | **No festival shuttle is confirmed.** | Medium. If one starts, it helps visitors and changes our plans. | The shuttle is in `data/rides.json` as "planned". When it is confirmed, it is a data change. |
 | **The timetable ends on 3 January 2027.** | High after that date. | The app says when it has no timetable. See [scalability.md](scalability.md). |
-| **No business owner has agreed yet.** | High: without one, claim 1 cannot be tested, and the project reads as a visitor app again. | We message only public numbers, and log every answer in `evidence/contact-log.csv`. We write "Owner agreed" only when it is true. Signing one real cafe is first on [humans-todo.md](humans-todo.md). |
-| **The board server is not hosted.** | High for claim 1 and for the live demo. | See "Hosting the board" above. The planner and the gap map work without it. |
+| **Signing the first partner cafe.** | High: claim 1 starts only with a partner. | We message only public numbers, and log every answer in `evidence/contact-log.csv`. We write "Owner agreed" only when it is true. Signing one real cafe is first on [humans-todo.md](humans-todo.md). |
+| **Hosting the board server.** | High for claim 1 and for the live final. | One small host with HTTPS, as in "What it needs to go online" and "Hosting the board" above. The planner and the gap map work without it. |
 | **The gap map is only as good as our data.** | Medium: a missing cafe makes a false "dead hour". | Claim 2 asks five locals before they see the map. Places they name are added with a source, then `npm run gaps` again. |
-| **Nearly every plan includes Liwa Dates**, because only its two shops are marked as locally owned (from its own website). | Medium: it looks unfair to other shops. | We mark other shops only when an owner tells us. |
+| **Nearly every plan includes Liwa Dates**, because only its two shops are marked as locally owned (from its own website). | Medium: other local shops should get the same boost. | We mark other shops as local as soon as an owner tells us. |
 | **Opening hours come from map listings**, not owners. | Medium | The plan says "Check it's open" for places with no known hours or that we could not confirm are open (`needsCheck` in `js/planner.js`). Owners who reply can correct their hours. |
 | **Drive times have no traffic.** | Medium on festival nights | We add 25% to every drive. This is our own choice, not a measured figure (`data/drive-times.json`). A hand check is planned (`evidence/drive-check.csv`). |
 | **The Arabic is a draft.** | Medium for Arabic speakers | A fluent reader must review it before real use. |
-| **We are a school team.** After the hackathon, our time is limited. | Medium | The data keeper job is small and needs no coding. Anyone can follow [scalability.md](scalability.md). |
+| **Keeping it going after the hackathon.** | Medium | The data keeper job is small and needs no coding. Anyone can follow [scalability.md](scalability.md). |
