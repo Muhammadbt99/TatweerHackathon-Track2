@@ -87,7 +87,7 @@ function words() {
   if ($('qr-box').open) showQr();
   const other = language() === 'en' ? 'ar' : 'en';
   $('lang').textContent = other === 'ar' ? 'عربي' : 'EN';
-  $('lang').setAttribute('aria-label', t('otherLanguage'));
+  $('lang').title = t('otherLanguage'); // its name is the word you see, for voice control
   $('lang').lang = other;
 }
 

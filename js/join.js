@@ -42,7 +42,7 @@ function draw(focus = null) {
   const other = language() === 'en' ? 'ar' : 'en';
   $('lang').textContent = other === 'ar' ? 'عربي' : 'EN';
   $('lang').lang = other;
-  $('lang').setAttribute('aria-label', t('otherLanguage'));
+  $('lang').title = t('otherLanguage'); // its name is the word you see, for voice control
 
   if (!place || !data) return show(el('p', { class: 'join-problem' }, t(place ? 'loadError' : 'join.badLink')));
   const station = pick(data.stations.find(s => s.id === place.nearestStation)?.name);
@@ -53,7 +53,7 @@ function draw(focus = null) {
   show(card(visit, station),
     el('fieldset', { class: 'join-people' }, el('legend', {}, t('join.howMany')),
       el('div', { class: 'chips' }, Array.from({ length: MOST }, (_, i) => i + 1).map(n =>
-        el('button', { type: 'button', 'aria-pressed': String(n === people), 'aria-label': group(n), onclick: () => { people = n; draw(n); } }, String(n))))),
+        el('button', { type: 'button', 'aria-pressed': String(n === people), onclick: () => { people = n; draw(n); } }, String(n))))),
     why && el('p', { class: 'join-problem' }, t(WHY[why] ?? 'noReach')),
     el('button', { class: 'big join-send', type: 'button', disabled: busy, onclick: send }, icon('bell'), busy ? t('sending') : t('join.send')),
     note());

@@ -278,7 +278,8 @@ function drawTools() {
     post.counts && tool('download', 'board.counts', download),
     place && (isDemo || post.audience) && tool('qr', 'audience.show', showQr, { class: 'tool-button qr' }),
     hasStale && tool('clear', 'board.clearOld', clearOld),
-    el('button', { class: 'lang', type: 'button', lang: other, 'aria-label': t('otherLanguage'), onclick: () => {
+    // its name is the word you see, for voice control (the same as the app's)
+    el('button', { class: 'lang', type: 'button', lang: other, title: t('otherLanguage'), onclick: () => {
       setLanguage(other);
       save('boardLang', other);
       drawWords();

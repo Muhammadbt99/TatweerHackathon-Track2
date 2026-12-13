@@ -8,7 +8,7 @@
 .join-body { display: grid; gap: 16px; }
 
 /* a piece of the cafe's board, like the "I'm coming" card in the app */
-.join-card { display: grid; gap: 10px; justify-items: center; margin: 4px; padding: 16px 14px 14px; border-radius: 22px; background: #0b1120; color: #f6e8cb; box-shadow: 0 0 0 3px #c8923a, 0 0 0 4.5px #f0cf85, 0 12px 26px rgb(3 7 22 / .4); text-align: center; }
+.join-card { overflow: clip; display: grid; gap: 10px; justify-items: center; margin: 4px; padding: 16px 14px 14px; border-radius: 22px; background: #0b1120; color: #f6e8cb; box-shadow: 0 0 0 3px #c8923a, 0 0 0 4.5px #f0cf85, 0 12px 26px rgb(3 7 22 / .4); text-align: center; }
 .join-train { font: 400 22px/1.2 var(--poster); color: var(--brass); padding-top: .12em; text-wrap: balance; }
 .join-when { display: grid; justify-items: center; gap: 8px; }
 .join-card .flap { --h: 84px; width: 56px; }

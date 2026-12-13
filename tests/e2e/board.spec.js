@@ -1,0 +1,70 @@
+// The cafe's board in the example (?demo=1): the owner's summary, an audience tap arriving from
+// join.html, and the audience QR code. Our server's side is tested in tests/test_server.py.
+import { expect, test } from "@playwright/test";
+import { LANGS, horizontalOverflow, watchProblems, words } from "./helpers.js";
+import { openBoard, seriousProblems, tapFromAudience } from "./board-helpers.js";
+
+for (const lang of LANGS) {
+	const w = words(lang);
+	const group = (n) => (n === 1 ? w("onePerson") : w("manyPeople").replace("{n}", n));
+
+	test.describe(`[${lang}] the owner's board`, () => {
+		test("shows today's trains before anybody taps, and says a train is not people", async ({ page }) => {
+			await openBoard(page, lang);
+			const owner = page.locator("#owner");
+			await expect(owner.getByRole("heading", { name: w("owner.title") })).toBeVisible();
+			// the example's day: the festival timetable on Sat 19 Dec, at 15:26
+			await expect(owner.locator(".trains li")).toHaveCount(4);
+			const next = owner.locator(".trains .next");
+			await expect(next).toContainText("15:30");
+			await expect(next).toContainText("15:55"); // 15 minutes out of the station and a 10-minute drive
+			await expect(next).toContainText(w("owner.noTaps"));
+			await expect(owner).toContainText(w("owner.notPeople"));
+		});
+
+		test("an audience tap climbs the board and the summary for its train", async ({ page, context }) => {
+			const problems = watchProblems(page);
+			await openBoard(page, lang);
+			await tapFromAudience(context, lang, "e2e", 3);
+			await expect(page.locator(".line:not(.blank)")).toHaveCount(1);
+			const next = page.locator("#owner .trains .next");
+			await expect(next).toContainText(group(3));
+			await expect(next).toContainText(w("owner.most").replace("{time}", "").trim());
+			await expect(page.locator("#owner .totals")).toContainText(group(3));
+			expect(problems).toEqual([]);
+		});
+
+		test("the audience QR code is the link to join.html for this room", async ({ page }) => {
+			await openBoard(page, lang, "qr-room");
+			await page.getByRole("button", { name: w("audience.show") }).click();
+			const box = page.locator("#qr-box");
+			await expect(box).toBeVisible();
+			await expect(box.getByRole("img")).toHaveAttribute("aria-label", /join\.html\?demo=1&room=qr-room/);
+			await expect(box).toContainText(w("audience.demoOnly"));
+			await page.keyboard.press("Escape");
+			await expect(box).toBeHidden();
+			await expect(page.getByRole("button", { name: w("audience.show") })).toBeFocused();
+		});
+
+		test("no sideways scrolling, with a visitor on the board and with the QR code open", async ({ page, context }) => {
+			await openBoard(page, lang);
+			await tapFromAudience(context, lang);
+			await expect(page.locator(".line:not(.blank)")).toHaveCount(1);
+			let { scrollWidth, innerWidth } = await horizontalOverflow(page);
+			expect(scrollWidth, `the board is ${scrollWidth}px wide in a ${innerWidth}px window`).toBeLessThanOrEqual(innerWidth);
+			await page.getByRole("button", { name: w("audience.show") }).click();
+			({ scrollWidth, innerWidth } = await horizontalOverflow(page));
+			expect(scrollWidth).toBeLessThanOrEqual(innerWidth);
+		});
+
+		test("axe: the board with the owner's summary, and the QR code", async ({ page, context }) => {
+			await openBoard(page, lang);
+			await tapFromAudience(context, lang);
+			await expect(page.locator(".line:not(.blank)")).toHaveCount(1);
+			expect(await seriousProblems(page), "serious or critical accessibility problems").toBe("");
+			await page.getByRole("button", { name: w("audience.show") }).click();
+			await expect(page.locator("#qr-box")).toBeVisible();
+			expect(await seriousProblems(page), "serious or critical accessibility problems").toBe("");
+		});
+	});
+}
