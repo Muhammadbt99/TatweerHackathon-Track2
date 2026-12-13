@@ -1,6 +1,6 @@
 // The demo's way: two pages in the same browser talk to each other. Nothing is saved and nothing
 // leaves this computer, so it needs no internet. When the pages close, it is all gone.
-import { isVisit } from './visits.js';
+import { isVisit, ownerSay } from './visits.js';
 
 const PATIENCE = 1500; // how long a phone waits for a board to answer, in milliseconds
 
@@ -49,12 +49,18 @@ export function demoPost(channel, patience = PATIENCE) {
     },
     async cancel(visit) { await tell({ type: 'cancel', id: visit.id }, visit.id); mine.delete(visit.id); },
     follow(callback) { follow = callback; },
+    // what owners said about today: Open, Busy or Closed. Ask any board that is already open, then listen.
+    ownerNews(callback) {
+      const known = {};
+      hear.says = ({ says }) => { Object.assign(known, says); callback({ ...known }); };
+      say({ type: 'asksays' });
+    },
     // the demo has a pretend clock, and the board follows it
     keepTime(now) { tellTime = now; },
     tick() { if (tellTime) say({ type: 'clock', ms: tellTime() }); },
 
     // --- on the board ---
-    watch({ show, clock }) {
+    watch({ place, show, clock }) {
       const visits = new Map();
       const update = () => show([...visits.values()]);
       const answer = (id, change) => {
@@ -69,6 +75,17 @@ export function demoPost(channel, patience = PATIENCE) {
       hear.cancel = ({ id }) => answer(id, () => visits.delete(id));
       hear.reset = () => { visits.clear(); update(); };
       hear.clock = ({ ms }) => clock?.(ms);
+      // the owner says how today is; a phone that opens later asks for it. `at` is the board's (pretend) clock.
+      let said = null;
+      const tellAll = () => { if (said) say({ type: 'says', says: { [place]: said } }); };
+      hear.asksays = tellAll;
+      this.tell = async (status, note, at) => {
+        const good = ownerSay({ status, note });
+        if (!good) throw problem('refused');
+        said = { ...good, at };
+        tellAll();
+        return said;
+      };
       // `at`: the board's cafe minutes, so the demo can show who came on time (our server uses its own clock)
       this.mark = async (key, came, at = null) => {
         const visit = visits.get(key);
@@ -80,7 +97,7 @@ export function demoPost(channel, patience = PATIENCE) {
       };
       update();
       say({ type: 'hello' });
-      return () => { for (const type of ['visit', 'cancel', 'reset', 'clock']) delete hear[type]; };
+      return () => { for (const type of ['visit', 'cancel', 'reset', 'clock', 'asksays']) delete hear[type]; };
     },
   };
 }

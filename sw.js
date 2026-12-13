@@ -16,6 +16,7 @@ const FILES = [
   'fonts/lalezar.woff2', 'fonts/alexandria.woff2',
   'icons/icon.svg', 'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png',
   'join.html', 'css/join.css', 'js/join.js', 'js/qr.js', // audience mode: the QR code and the page it opens
+  'js/owner-news.js', // what owners said about today (Open, Busy or Closed), on the phone
 ];
 
 // one by one, so a single missing file cannot spoil all the others

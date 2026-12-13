@@ -38,7 +38,12 @@
   <h1 id="place"></h1>
   <div class="boards">
   <!-- For the owner: who is coming today, train by train. On a phone it comes first; on a big screen, beside the sign. -->
-  <section class="owner" id="owner" aria-labelledby="owner-title" hidden></section>
+  <section class="owner" id="owner" aria-labelledby="owner-title" hidden>
+    <div class="rail owner-rail"><h2 id="owner-title"></h2></div>
+    <!-- Open, Busy or Closed today: drawn once, so a half-typed line is never wiped by the summary below -->
+    <div class="today" id="today"></div>
+    <div id="owner-sum"></div>
+  </section>
   <section class="sign" id="sign" aria-labelledby="place">
     <div class="rail">
       <p class="rail-title"><svg class="icon" aria-hidden="true"><use href="#i-train"/></svg><span lang="en" dir="ltr">Arrivals</span><span lang="ar" dir="rtl">الوصول</span></p>

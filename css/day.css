@@ -121,3 +121,16 @@ pre { white-space: pre-wrap; font: inherit; }
   [dir=rtl] .sky-huge { text-align: end; }
   .day { margin-top: 8px; }
 }
+
+/* --- what an owner said about today, from their board --- */
+.owner-says { padding-top: 4px; }
+.owner-says > p:first-child { display: flex; gap: 8px; align-items: flex-start; font-size: 16px; font-weight: 700; line-height: 1.35; overflow-wrap: anywhere; }
+.owner-says > p .icon { flex: none; width: 18px; height: 18px; margin-top: 2px; }
+.owner-says small { display: block; font-weight: 400; color: var(--earth); }
+.owner-says.open > p:first-child { color: var(--palm); }
+.owner-says.busy > p:first-child { color: var(--earth); }
+.owner-says.closed p { overflow-wrap: anywhere; }
+.owner-note { font-size: 16px; color: var(--ink); overflow-wrap: anywhere; padding-inline-start: 26px; }
+.owner-says.closed .owner-note { padding-inline-start: 0; }
+.owner-age { display: flex; gap: 6px; align-items: flex-start; padding-top: 4px; font-size: 15px; color: var(--earth); }
+.owner-age .icon { flex: none; width: 16px; height: 16px; margin-top: 3px; }

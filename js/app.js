@@ -15,6 +15,7 @@ import { nowScreen, nowSky } from './screen-now.js';
 import { demoTrip, leadDemo, startDemo } from './demo.js';
 import { withExample } from './example.js';
 import { forgetOldVisits, followVisits } from './coming.js';
+import { followOwners } from './owner-news.js';
 import { startDay } from './live.js';
 import { fillPaper } from './print.js';
 import { savedNote } from './offline.js';
@@ -209,6 +210,7 @@ async function start() {
   }
   forgetOldVisits(app);
   followVisits(app);
+  followOwners(app); // owners' Open, Busy or Closed today, before any plan is suggested
   if (app.form.date < dubaiDate(now()) && !app.day) app.form.date = dubaiDate(now()); // an old trip
   if (app.day && !location.hash) { // you closed the app during your day: straight back to "Now"
     const minutes = dubaiMinutes(now(), app.day.trip.date);

@@ -115,3 +115,21 @@ test('the demo board keeps the minute they came, so it can show who came on time
   await cafe.mark(good.id, false, 970);
   assert.deepEqual([seen.at(-1)[0].came, seen.at(-1)[0].cameAt], [false, null]);
 });
+
+test('the owner says Closed today: a phone already open hears it, and a phone that opens later asks', async () => {
+  const page = pages();
+  const cafe = demoPost(page(), 30), phone = demoPost(page(), 30);
+  const heard = [];
+  phone.ownerNews(says => heard.push(says));
+  cafe.watch({ place: 'example-cafe', show: () => {} });
+  const said = await cafe.tell('closed', '  Back\ntomorrow ', 12345);
+  assert.deepEqual(said, { status: 'closed', note: 'Back tomorrow', at: 12345 });
+  await pause(5);
+  assert.deepEqual(heard.at(-1), { 'example-cafe': said });
+  const late = [];
+  demoPost(page(), 30).ownerNews(says => late.push(says));
+  await pause(5);
+  assert.deepEqual(late, [{ 'example-cafe': said }]);
+  await assert.rejects(cafe.tell('shut', ''), { why: 'refused' });
+  await assert.rejects(cafe.tell('open', 'x'.repeat(81)), { why: 'refused' });
+});
