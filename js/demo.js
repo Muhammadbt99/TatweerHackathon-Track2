@@ -30,7 +30,7 @@ export function startDemo() {
   setMinute(toMinutes(demoTrip.arrive) - 4);
   usePretendClock(() => midnight + minute * 60000 + (Date.now() - since));
   document.body.classList.add('is-demo');
-  document.body.prepend(el('aside', { class: 'example', id: 'example' }, t('example'))); // a landmark, so screen readers can find it
+  document.body.prepend(el('aside', { class: 'example', id: 'example', 'aria-labelledby': 'example' }, t('example'))); // a landmark named by its own words, so screen readers can find it
 }
 
 // On the phone: keep any board at the same pretend time.
