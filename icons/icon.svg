@@ -1,4 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <!-- Qadimoon: the train window at sunset, and a train coming through the dunes with its lights on -->
   <defs>
     <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset=".05" stop-color="#2c2f68"/><stop offset=".55" stop-color="#c65f45"/><stop offset=".8" stop-color="#f9b552"/></linearGradient>
     <clipPath id="w"><rect x="76" y="96" width="360" height="320" rx="112"/></clipPath>
@@ -8,13 +9,26 @@
   <rect x="66" y="86" width="380" height="340" rx="122" fill="#0a1230"/>
   <g clip-path="url(#w)">
     <rect x="76" y="96" width="360" height="320" fill="url(#sky)"/>
-    <circle cx="300" cy="246" r="92" fill="#ffe08c" opacity=".2"/>
-    <circle cx="300" cy="246" r="62" fill="#ffe08c"/>
-    <path d="M60 420C150 400 190 290 232 262c20 40 60 110 220 158Z" fill="#dc8950"/>
-    <path d="M232 262c20 40 60 110 220 158H210c-10-60 52-70 30-118Z" fill="#8a3f34"/>
-    <path d="M40 420C140 412 250 330 330 322c30 40 60 80 140 98Z" fill="#5c282a"/>
-    <path d="M128 416c2-50 6-92 18-128l14 2c-10 38-13 80-12 126Z" fill="#1d1a33"/>
-    <g fill="#1d1a33" transform="translate(153 286)"><path id="l" d="M0 0C22-30 58-28 80 14 56-8 28-8 0 4Z"/><use href="#l" transform="scale(-1 1)"/><use href="#l" transform="rotate(-42)"/><use href="#l" transform="scale(-1 1) rotate(-42)"/><use href="#l" transform="rotate(36) scale(.85)"/><use href="#l" transform="scale(-1 1) rotate(36) scale(.85)"/></g>
+    <circle cx="322" cy="226" r="92" fill="#ffe08c" opacity=".2"/>
+    <circle cx="322" cy="226" r="60" fill="#ffe08c"/>
+    <path d="M60 330C150 300 210 262 262 262c50 0 110 40 200 56V420H60Z" fill="#dc8950"/>
+    <path d="M262 262c50 0 110 40 200 56v20c-80-10-130-46-180-52Z" fill="#8a3f34" opacity=".55"/>
+    <!-- the rails, and the train on them -->
+    <path d="M60 336H452" stroke="#5c282a" stroke-width="7"/>
+    <g transform="translate(-26 0)">
+    <g fill="#13214a">
+      <path d="M118 334V294a14 14 0 0 1 14-14h96v54Z"/>
+      <rect x="234" y="280" width="86" height="54" rx="6"/>
+      <path d="M326 280h52c22 0 40 18 46 40l4 14H326Z"/>
+    </g>
+    <g fill="#ffd77a">
+      <rect x="140" y="292" width="20" height="16" rx="3"/><rect x="170" y="292" width="20" height="16" rx="3"/><rect x="200" y="292" width="20" height="16" rx="3"/>
+      <rect x="246" y="292" width="20" height="16" rx="3"/><rect x="276" y="292" width="20" height="16" rx="3"/>
+      <rect x="338" y="292" width="20" height="16" rx="3"/><path d="M368 292h12c10 0 18 7 21 16h-33Z"/>
+    </g>
+    <circle cx="418" cy="322" r="6" fill="#fff6e2"/>
+    </g>
+    <path d="M40 420C140 400 250 360 330 356c40 6 80 30 140 64Z" fill="#5c282a"/>
     <path d="M190 80 130 440M228 80 168 440" stroke="#fff" stroke-width="26" opacity=".1"/>
   </g>
 </svg>
