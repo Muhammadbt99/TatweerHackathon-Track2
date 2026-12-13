@@ -60,6 +60,8 @@
   -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 .cell.served { border: 0; background: #e6d0a2; }
 .cell.dead { border: 0; background: rgb(19 33 74 / calc(.25 + .75 * var(--v, 1))); }
+/* dead only because of a place we have not checked: hatched, so it reads without colour and in print */
+.cell.dead.unsure { background-image: repeating-linear-gradient(135deg, transparent 0 3px, #fbf0d9 3px 6px); }
 .strip-sum { margin-top: 3px; font-size: 14px; color: var(--earth); line-height: 1.3; }
 .axis { margin-top: 6px; font-size: 13px; color: var(--earth); }
 .axis span { white-space: nowrap; text-align: start; }
@@ -116,6 +118,7 @@
   .cell { height: 9pt; border-color: #777; }
   .cell.served { background: #ddd; }
   .cell.dead { background: rgb(0 0 0 / calc(.3 + .7 * var(--v, 1))); }
+  .cell.dead.unsure { background-image: repeating-linear-gradient(135deg, transparent 0 2px, #fff 2px 4px); }
   .axis { margin-inline-start: calc(26mm + 3mm); font-size: 7pt; margin-top: 1pt; }
   .legend { font-size: 8pt; margin-top: 3pt; }
   .legend .cell { width: 9pt; height: 9pt; }
@@ -137,4 +140,9 @@
   .todo .card h3 { font-size: 10pt; padding-top: 1pt; }
   .todo .card-hours { font-size: 12pt; padding-top: 1pt; }
   .todo .card-fits, .todo .card-fits strong { font-size: 8pt; }
+  #filter, .todo .gap-note { display: none; }
+  .strip-row { margin-top: 1pt; }
+  .strip-sum { line-height: 1.15; }
+  .area { padding: 3pt 5pt; }
+  .gap-honest { padding: 3pt 5pt; }
 }

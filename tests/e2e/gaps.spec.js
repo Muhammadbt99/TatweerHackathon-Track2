@@ -7,7 +7,8 @@ import { readData } from "../../scripts/gaps.js";
 import { gapMap } from "../../js/gaps.js";
 import { clockText } from "../../js/time.js";
 
-const map = gapMap(readData());
+const data = readData();
+const map = gapMap(data);
 
 async function openGaps(page, lang) {
 	await page.goto(`/gaps.html?lang=${lang}`);
@@ -30,6 +31,13 @@ for (const lang of LANGS) {
 		await expect(card).toContainText(words(lang)("gaps.noPeople"));
 		await expect(page.locator("#cards .card")).toHaveCount(Math.min(5, map.top.length));
 		await expect(page.locator(".area")).toHaveCount(map.areas.length);
+		// a strip that is dead only because of an unchecked place says so, in words and not only by hatching
+		const unsure = map.gaps.some((g) => g.dependsOnUnchecked);
+		const hatched = await page.locator(".strip", { has: page.locator(".cell.unsure") }).all();
+		expect(hatched.length > 0).toBe(unsure);
+		const unchecked = [...new Set(map.gaps.filter((g) => g.dependsOnUnchecked).flatMap((g) => g.maybe))];
+		const names = unchecked.map((id) => data.places.find((p) => p.id === id).name[lang]);
+		for (const strip of hatched) for (const name of names) expect(await strip.getAttribute("aria-label")).toContain(name);
 		expect(problems).toEqual([]);
 	});
 

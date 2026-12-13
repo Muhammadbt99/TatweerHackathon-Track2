@@ -96,15 +96,22 @@ function heat(map) {
     NEEDS.map(need => {
       const { cells } = map.strips.find(s => s.area === area.id && s.need === need);
       const found = runs(cells);
-      const summary = found.length
+      // Half hours that are dead only because we have not checked a place: never shown as sure.
+      const mine = map.gaps.filter(g => g.area === area.id && g.need === need);
+      const within = (list, at) => list.some(g => at >= g.start && at < g.end);
+      const sure = mine.filter(g => !g.dependsOnUnchecked), unsure = mine.filter(g => g.dependsOnUnchecked);
+      const unchecked = [...new Set(unsure.flatMap(g => g.maybe))];
+      const summary = [found.length
         ? t('gaps.stripRuns', { runs: join(found.map(r => t('gaps.stripRun', { hours: hours(r.start, r.end), n: r.n }))) })
-        : t('gaps.stripNone');
+        : t('gaps.stripNone'),
+      unchecked.length > 0 && t('gaps.stripUnsure', { places: unchecked.map(placeName).join(' · ') })].filter(Boolean).join(' ');
       const label = t(`gaps.need.${need}`);
       return el('div', { class: 'strip-row' },
         el('p', { class: 'strip-label' }, icon(ICON[need]), label),
         el('div', { class: 'strip', role: 'img', 'aria-label': `${label}: ${summary}`, style: `--n:${columns}` },
           cells.map(c => el('span', {
-            class: c.dead ? 'cell dead' : c.present ? 'cell served' : 'cell',
+            class: c.dead ? (within(unsure, c.at) && !within(sure, c.at) ? 'cell dead unsure' : 'cell dead')
+              : c.present ? 'cell served' : 'cell',
             style: c.dead ? `--v:${(c.dead / most).toFixed(2)}` : null,
           }))),
         el('p', { class: 'strip-sum', 'aria-hidden': 'true' }, summary));
@@ -151,8 +158,8 @@ function drawWords() {
     $(id).textContent = t(`gaps.${key}`);
   }
   $('honest').replaceChildren(el('strong', {}, t('gaps.honest')), ' ', t('gaps.ceiling'));
-  $('legend').replaceChildren(...[['dead', 'legendDead'], ['served', 'legendServed'], ['', 'legendNone']]
-    .map(([kind, key]) => el('li', {}, el('span', { class: `cell ${kind}`, style: kind === 'dead' ? '--v:1' : null, 'aria-hidden': 'true' }), t(`gaps.${key}`))));
+  $('legend').replaceChildren(...[['dead', 'legendDead'], ['dead unsure', 'legendUnsure'], ['served', 'legendServed'], ['', 'legendNone']]
+    .map(([kind, key]) => el('li', {}, el('span', { class: `cell ${kind}`, style: kind.startsWith('dead') ? '--v:1' : null, 'aria-hidden': 'true' }), t(`gaps.${key}`))));
   $('foot').replaceChildren(
     el('button', { class: 'gap-button', type: 'button', onclick: () => print() }, icon('print'), t('gaps.print')),
     el('a', { class: 'link', href: 'evidence/gaps.md' }, t('gaps.evidence')),
