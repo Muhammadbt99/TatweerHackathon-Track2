@@ -1,13 +1,14 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { arrival, boardFor, boardSays, cafeDay, cafeNow, canReceive, countsFile, isVisit, makeVisit, newId, sameVisit, sentEntry, trainArrived } from '../js/visits.js';
-import { withExample, EXAMPLE_ID } from '../js/example.js';
+import { arrival, boardFor, boardSays, cafeDay, cafeNow, canReceive, countsFile, isVisit, makeVisit, newId, nextTrain, onTime, reachMinutes,
+  sameVisit, sentEntry, trainArrived, trainsToday } from '../js/visits.js';
+import { withExample, exampleCafe, EXAMPLE_ID } from '../js/example.js';
 import { shape } from '../js/data.js';
 import { suggestPlan } from '../js/planner.js';
 import { trip } from './fixtures/data.js';
 
-const { good, alsoGood, bad } = JSON.parse(readFileSync(new URL('fixtures/visits.json', import.meta.url), 'utf8'));
+const { good, alsoGood, bad, onTime: onTimeSamples } = JSON.parse(readFileSync(new URL('fixtures/visits.json', import.meta.url), 'utf8'));
 const visit = (extra = {}) => ({ ...good, key: 1, came: false, ...extra });
 
 test('a visit carries the plan and nothing about the person', () => {
@@ -134,7 +135,25 @@ test('the board shows today only, with who comes next at the top', () => {
 });
 
 test('an empty board is still a board', () => {
-  assert.deepEqual(boardFor([], { date: '2026-12-19', minutes: 940 }), { lines: [], expected: 0, came: 0, later: [] });
+  assert.deepEqual(boardFor([], { date: '2026-12-19', minutes: 940 }),
+    { lines: [], expected: 0, came: 0, groups: 0, arrived: 0, onTime: 0, demo: 0, later: [] });
+});
+
+test('on time means within 20 minutes either side of the board’s time, the same rule as the server', () => {
+  for (const [expected, cameAt, yes] of onTimeSamples) {
+    assert.equal(onTime(visit({ expected, cameAt, came: true })), yes, `${expected} ${cameAt}`);
+  }
+  assert.equal(onTime(visit({ cameAt: 955, came: false })), false, 'an undone tap is not an arrival');
+});
+
+test('the running total counts groups that came, and groups on time, apart from people', () => {
+  const visits = [
+    visit({ key: 1, people: 4, came: true, cameAt: 960 }),
+    visit({ key: 2, people: 2, came: true, cameAt: 1000 }), // 45 minutes late
+    visit({ key: 3, people: 3, demo: true }),
+  ];
+  const board = boardFor(visits, { date: good.date, minutes: 1000 });
+  assert.deepEqual([board.expected, board.came, board.groups, board.arrived, board.onTime, board.demo], [9, 6, 3, 2, 1, 1]);
 });
 
 test('two groups at the same time always keep the same order', () => {
@@ -143,10 +162,62 @@ test('two groups at the same time always keep the same order', () => {
   assert.deepEqual(boardFor([a, b], clock).lines, boardFor([b, a], clock).lines);
 });
 
-test('the download has counts only', () => {
-  assert.equal(countsFile([]), 'date,place,expected,people,came\n');
-  assert.equal(countsFile([{ date: '2026-12-19', place: 'palm-cafe', expected: 3, people: 9, came: 4 }]),
-    'date,place,expected,people,came\n2026-12-19,palm-cafe,3,9,4\n');
+test('the download has counts only, and drops straight into evidence/visits-days.csv', () => {
+  const header = readFileSync(new URL('../evidence/visits-days.csv', import.meta.url), 'utf8'); // visits.py writes the same
+  assert.equal(countsFile([]), header);
+  assert.equal(countsFile([{ date: '2026-12-19', place: 'palm-cafe', expected: 3, people: 9, came: 4, arrived: 2, onTime: 1, onTimeFirst: 1 }]),
+    `${header}2026-12-19,palm-cafe,3,9,4,2,1,1\n`);
+  // a day closed before we kept arrivals: blank, never 0
+  assert.equal(countsFile([{ date: '2026-12-01', place: 'palm-cafe', expected: 5, people: 12, came: 6, arrived: null, onTime: null, onTimeFirst: null }]),
+    `${header}2026-12-01,palm-cafe,5,12,6,,,\n`);
+});
+
+// --- the owner's summary ---
+
+test('every train today gets a row, even with nobody coming; people only come from taps', () => {
+  const clock = { date: good.date, minutes: 940 };
+  const rows = trainsToday([], clock, { arrivals: [560, 930, 1005, 1120], reach: 25 });
+  assert.deepEqual(rows.map(r => [r.train, r.reachFrom, r.people, r.state]),
+    [[560, 585, 0, 'in'], [930, 955, 0, 'in'], [1005, 1030, 0, 'next'], [1120, 1145, 0, 'later']]);
+  assert.equal(trainsToday([], clock, { arrivals: [930] })[0].reachFrom, null, 'an unknown drive is never guessed');
+  assert.deepEqual(trainsToday([], clock), [], 'no timetable today: no trains');
+});
+
+test('taps are grouped by train, with the time most of them are expected', () => {
+  const visits = [
+    visit({ key: 1, trainIn: 930, expected: 1030, people: 10 }),
+    visit({ key: 2, trainIn: 930, expected: 960, people: 4, came: true }),
+    visit({ key: 3, trainIn: 1005, expected: 1032, people: 2, demo: true }),
+    visit({ key: 4, trainIn: 30, expected: 1470, people: 1 }),               // after midnight: still tonight, last
+    visit({ key: 5, trainIn: 600, expected: 640, date: '2026-12-20' }),     // tomorrow: not today
+  ];
+  const rows = trainsToday(visits, { date: good.date, minutes: 900 }, { arrivals: [930, 1005], reach: 25 });
+  assert.deepEqual(rows.map(r => [r.train, r.people, r.groups, r.came, r.around, r.demo, r.timetable]), [
+    [930, 14, 2, 4, 1030, false, true],   // "15:30 train · 14 people · most around 17:10"
+    [1005, 2, 1, 0, 1030, true, true],    // 17:12 rounds to 17:10
+    [1470, 1, 1, 0, 1470, false, false],  // a train we have no timetable for still shows its people
+  ]);
+});
+
+test('the time visitors could reach a place: out of the station, then the drive with our margin', () => {
+  const data = withExample(real());
+  assert.equal(reachMinutes(exampleCafe, data.drives), 15 + Math.ceil(8 * 1.25)); // the example cafe stands near almaha-cafe
+  assert.equal(reachMinutes({ id: 'nowhere', nearestStation: 'liwa' }, data.drives), null);
+});
+
+// --- audience mode ---
+
+test('audience mode picks the next train today that fits, with a train home', () => {
+  const data = withExample(real());
+  const one = nextTrain(exampleCafe, data, { date: '2026-12-19', minutes: 926 }, 2);
+  assert.deepEqual({ ...one.trip }, { station: 'liwa', date: '2026-12-19', arrive: 930, depart: 1160, people: 2, backBefore: 30 });
+  assert.equal(one.begin, 955);
+  const v = makeVisit({ id: good.id, place: EXAMPLE_ID, trip: one.trip, begin: one.begin, demo: true });
+  assert.ok(isVisit(v));
+  assert.deepEqual([v.expected, v.trainIn, v.trainHome, v.people], [955, 930, 1160, 2]);
+  assert.equal(nextTrain(exampleCafe, data, { date: '2026-12-19', minutes: 931 }, 2).trip.arrive, 1005); // the 15:30 has gone
+  assert.equal(nextTrain(exampleCafe, data, { date: '2026-12-19', minutes: 1200 }, 2), null);          // no train left today
+  assert.equal(nextTrain(exampleCafe, data, { date: '2027-06-01', minutes: 600 }, 2), null);           // no timetable that day
 });
 
 // --- the made-up cafe ---
