@@ -227,6 +227,10 @@ export function tryPlace(trip, order, id, data, replace = null) {
     : [order.map((x, i) => (i === replace ? id : x))];
   if (replace === null && order.length >= RULES.mostPlaces) return { fits: false, reason: { type: 'full' } };
 
+  // What the day looks like now, so a "too long" answer can say how much this change adds
+  // and how much spare time it is competing with. Without both numbers, "needs 4 more min"
+  // looks wrong when My day says 51 min to spare.
+  const current = comfyPlan(trip, order, data);
   let best = null, bestScore = null, reason = null;
   for (const option of options) {
     const plan = timePlan(trip, option, data);
@@ -235,8 +239,12 @@ export function tryPlace(trip, order, id, data, replace = null) {
       if (!best || better(s, bestScore)) [best, bestScore] = [option, s];
     } else {
       const p = plan.problems.find(x => x.id === id) ?? plan.problems.at(-1);
+      const extra = plan.back - current.back;
+      const together = p.type === 'noTime'
+        ? { ...p, extra: extra > 0 ? extra : undefined, spare: current.spare }
+        : p;
       // Keep the most helpful reason: the one that is closest to fitting.
-      if (!reason || (p.type === 'noTime' && (reason.type !== 'noTime' || p.short < reason.short))) reason = p;
+      if (!reason || (together.type === 'noTime' && (reason.type !== 'noTime' || together.short < reason.short))) reason = together;
     }
   }
   return best ? { fits: true, order: best } : { fits: false, reason };

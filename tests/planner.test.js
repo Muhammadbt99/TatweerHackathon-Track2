@@ -232,6 +232,9 @@ test('a place that does not fit says how many minutes are missing', () => {
   assert.equal(got.fits, false);
   assert.equal(got.reason.type, 'noTime');
   assert.ok(got.reason.short > 0);
+  // and it says both sides of the swap, so "4 min short" never sits beside "51 min to spare"
+  assert.ok(got.reason.extra > 0);
+  assert.equal(typeof got.reason.spare, 'number');
 });
 
 test('a place that is closed says so', () => {

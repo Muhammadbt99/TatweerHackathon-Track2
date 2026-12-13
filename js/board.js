@@ -12,7 +12,7 @@ import { loadData } from './data.js';
 import { buildScene, setHour } from './scene.js';
 import { startDemo } from './demo.js';
 import { exampleCafe } from './example.js';
-import { arrival, boardFor, cafeNow, countsFile } from './visits.js';
+import { arrival, boardFor, cafeNow, countsFile, trainArrived, NOT_COMING } from './visits.js';
 import { flap, timeFlaps } from './flaps.js';
 import { post } from './post.js';
 import { ding, soundIsOn, switchSound } from './sound.js';
@@ -30,6 +30,8 @@ let trouble = null;       // null, 'lost' or 'badKey'
 let heardAt = 0;          // when we last heard something
 const lines = [];         // the lines on the board, top to bottom
 const glowing = new Map();
+const hidden = new Map(); // key → expected|people, for old rows the cafe chose to hide
+let staleShown = false;   // whether the "clear old" tool is on screen
 
 // ---------- one line of flaps ----------
 
@@ -51,8 +53,13 @@ function makeLine() {
   button.addEventListener('click', async () => {
     // the line has just changed under your finger, so that tap was meant for somebody else
     if (!shown || busy || Date.now() - changedAt < 700) return;
+    // nobody can be here before their train gets in, however sure the cafe is
+    if (!shown.came && !trainArrived(shown, cafeNow(now()).minutes)) {
+      say(t('board.waitTrain', { time: time(shown.trainIn) }), true);
+      return;
+    }
     busy = true;
-    try { await post.mark(shown.key, !shown.came); say(''); } catch { say(t('board.notSaved'), true); }
+    try { await post.mark(shown.key, !shown.came); say(''); } catch (error) { say(error.why === 'early' ? t('board.waitTrain', { time: time(shown.trainIn) }) : t('board.notSaved'), true); }
     busy = false;
   });
 
@@ -84,30 +91,47 @@ function makeLine() {
       const word = t(visit.came ? 'board.undo' : 'board.theyCame');
       if (button.textContent !== word) button.replaceChildren(icon(visit.came ? 'undo' : 'check'), word);
       button.setAttribute('aria-label', `${word}: ${t('pair', { a: group(visit.people), b: time(visit.expected) })}`);
+      const canMark = visit.came || trainArrived(visit, minutes);
+      button.classList.toggle('not-yet', !canMark);
+      button.setAttribute('aria-disabled', String(!canMark));
+      button.title = canMark ? '' : t('board.waitTrain', { time: time(visit.trainIn) });
     },
   };
 }
 
 const sentence = v => t('board.line', { people: group(v.people), time: time(v.expected), train: time(v.trainIn) });
+const oldSig = v => `${v.expected}|${v.people}`;
+const isHidden = (v, minutes) => !v.came && minutes - v.expected > NOT_COMING && hidden.get(v.key) === oldSig(v);
+const isStale = (v, minutes) => !v.came && minutes - v.expected > NOT_COMING;
 
 // ---------- the whole board ----------
 
 function draw() {
   const clock = cafeNow(now());
   const board = boardFor(visits ?? [], clock);
-  const count = Math.max(EMPTY_LINES, board.lines.length);
+  const shown = board.lines.filter(v => !isHidden(v, clock.minutes));
+  const count = Math.max(EMPTY_LINES, shown.length);
   while (lines.length < count) { lines.push(makeLine()); $('lines').append(lines.at(-1).node); }
   while (lines.length > count) lines.pop().node.remove();
   document.body.style.setProperty('--lines', count); // more lines, smaller flaps
-  lines.forEach((line, i) => line.show(board.lines[i] ?? null, clock.minutes));
+  lines.forEach((line, i) => line.show(shown[i] ?? null, clock.minutes));
 
   $('date').textContent = dateText(clock.date);
   clockFlaps.set(Math.floor(clock.minutes));
-  $('empty').hidden = visits === null || board.lines.length > 0;
+  const noOne = visits !== null && shown.length === 0;
+  $('empty').hidden = !noOne;
+  if (noOne) put($('empty'), `${visits.length ? 'old' : 'new'}|${language()}`, [
+    el('strong', {}, t(visits.length ? 'board.emptyNow' : 'board.empty')),
+    el('span', {}, t('board.emptyMore')),
+  ]);
   $('today').hidden = visits === null; // we do not know yet, so we do not say 0
   $('sign').classList.toggle('old-news', !!trouble);
   drawToday(board);
   drawTrouble();
+
+  // the "clear old" action appears when the first row gets old, and leaves when none is left
+  const hasStale = (visits ?? []).some(v => !isHidden(v, clock.minutes) && isStale(v, clock.minutes));
+  if (hasStale !== staleShown) { staleShown = hasStale; drawTools(); }
 }
 
 // A number that only touches the page when it changes, so the flaps and the keyboard are left in peace.
@@ -147,7 +171,6 @@ function drawWords() {
   $('place').textContent = name;
   if (isDemo) $('example').textContent = t('board.example');
   $('heads').replaceChildren(...['time', 'people', 'train', 'when'].map(word => el('span', { class: word }, t(`board.${word}`))), el('span', {}));
-  $('empty').replaceChildren(el('strong', {}, t('board.empty')), el('span', {}, t('board.emptyMore')));
   delete $('trouble').dataset.key;
   draw();
   drawTools();
@@ -157,15 +180,19 @@ function drawTools() {
   const tool = (name, word, action, extra = {}) => el('button', { class: 'tool-button', type: 'button', onclick: action, ...extra }, icon(name), el('span', {}, t(word)));
   const state = trouble ? 'lost' : visits ? 'live' : 'wait';
   const other = language() === 'en' ? 'ar' : 'en';
+  const minutes = cafeNow(now()).minutes;
+  const hasStale = (visits ?? []).some(v => !isHidden(v, minutes) && isStale(v, minutes));
   $('tools').replaceChildren(...[
     el('p', { class: `dot ${state}` }, trouble ? '' : t(visits ? 'board.live' : 'board.connecting')),
     tool(soundIsOn() ? 'sound' : 'mute', 'board.sound', () => { switchSound(); drawTools(); $('tools').querySelector('.sound').focus(); }, { class: 'tool-button sound', 'aria-pressed': String(soundIsOn()) }),
     document.fullscreenEnabled && tool('full', 'board.full', () => (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen().catch(() => {}))),
     post.counts && tool('download', 'board.counts', download),
+    hasStale && tool('clear', 'board.clearOld', clearOld),
     el('button', { class: 'lang', type: 'button', lang: other, 'aria-label': t('otherLanguage'), onclick: () => {
       setLanguage(other);
       save('boardLang', other);
       drawWords();
+      parent.postMessage({ type: 'lang', lang: other }, '*');
       $('tools').querySelector('.lang').focus();
     } }, other === 'ar' ? 'عربي' : 'EN'),
   ].filter(Boolean));
@@ -189,6 +216,11 @@ function hear(list) {
   visits = list;
   trouble = null;
   heardAt = now();
+  // a hidden old row comes back if its time or group changes, or if it is marked here
+  for (const [key, sig] of hidden) {
+    const v = list.find(x => x.key === key);
+    if (!v || v.came || oldSig(v) !== sig) hidden.delete(key);
+  }
   if (before) {
     const today = cafeNow(now()).date;
     const told = v => (v.date === today ? '' : `${dateText(v.date)}: `) + sentence(v);
@@ -229,12 +261,33 @@ async function download() {
   } catch { say(t('board.lost'), true); }
 }
 
+// Rows for people who are long past their expected time are only clutter. Hide them from the live
+// board; the phone still has its visit, and the day's totals still remember them. If the time or
+// the group changes, the row comes back.
+function clearOld() {
+  const minutes = cafeNow(now()).minutes;
+  for (const v of visits ?? []) if (isStale(v, minutes)) hidden.set(v.key, oldSig(v));
+  staleShown = false;
+  say(t('board.cleared'));
+  draw();
+  drawTools();
+  $('tools').querySelector('.sound')?.focus();
+}
+
 // ---------- start ----------
 
 const clockFlaps = timeFlaps();
 
 async function start() {
-  setLanguage(load('boardLang') ?? (navigator.language?.startsWith('ar') ? 'ar' : 'en'));
+  const wantedLang = new URLSearchParams(location.search).get('lang');
+  setLanguage(wantedLang ?? load('boardLang') ?? (navigator.language?.startsWith('ar') ? 'ar' : 'en'));
+  addEventListener('message', event => {
+    const lang = event.data?.lang;
+    if (event.source === window || event.data?.type !== 'lang' || !['en', 'ar'].includes(lang)) return;
+    setLanguage(lang);
+    save('boardLang', lang);
+    drawWords();
+  });
   startDemo();
   $('clock').append(clockFlaps.node);
   buildScene($('view'));

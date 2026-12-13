@@ -10,7 +10,7 @@ import { time } from './screen-day.js';
 import { board } from './flaps.js';
 import { dune, palm } from './scene.js';
 import { demoBar } from './demo.js';
-import { boardNews } from './coming.js';
+import { boardNews, visitCame } from './coming.js';
 
 let ticking = 0, wake = () => {};
 
@@ -84,11 +84,14 @@ export function nowScreen(app) {
     const anotherRow = another && row(another.at, t('nextTrain'), s.phase === 'gone' ? 'key' : '');
     if (s.phase === 'gone') return [anotherRow].filter(Boolean);
     if (s.phase === 'miss') return [row(day.trip.depart, t('trainHome'), 'key'), anotherRow].filter(Boolean);
-    const next = day.stops[s.leg];
+    const next = day.stops[s.leg], before = s.phase === 'before';
+    // The highlight follows the next real step: arrive, then each place, then the train.
+    const nextKey = !before && s.leg < day.stops.length ? 'key' : '';
+    const leaveKey = !before && s.leg >= day.stops.length ? 'key' : '';
     return [
-      s.phase === 'before' && row(day.trip.arrive, t('arriveHere')),
-      next && row(next.begin, app.placeName(next.id)),
-      !['returning', 'stay'].includes(s.phase) && day.stops.length > 0 && row(day.leaveBy, t('leaveForTrain'), 'key'),
+      before && row(day.trip.arrive, t('arriveHere'), 'key'),
+      next && row(next.begin, app.placeName(next.id), nextKey),
+      !['returning', 'stay'].includes(s.phase) && day.stops.length > 0 && row(day.leaveBy, t('leaveForTrain'), leaveKey),
       row(day.trip.depart, t('trainHome')),
     ].filter(Boolean);
   }
@@ -113,9 +116,12 @@ export function nowScreen(app) {
     const notYet = press('notYet', null, () => { app.setDay({ ...app.day, left: app.day.stops.length }); update(); });
     if (s.phase === 'returning') return [notYet, rail('second')];
     if (s.phase === 'stay') return [rail('second'), end];
+    // once the cafe has marked them here, "running late" is no longer the right message
+    const here = visitCame(app, s.from) || visitCame(app, s.to);
+    const maybeLate = here ? null : late;
     if (s.phase === 'before') return [late];
-    if (s.phase === 'plenty') return s.riding ? [late] : [left('big'), late]; // no "we've left" before you get there
-    return [left('big'), call('second'), late];
+    if (s.phase === 'plenty') return s.riding ? [maybeLate].filter(Boolean) : [left('big'), maybeLate].filter(Boolean); // no "we've left" before you get there
+    return [left('big'), call('second'), maybeLate].filter(Boolean);
   }
 
   clearInterval(ticking);

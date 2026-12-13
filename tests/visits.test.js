@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { arrival, boardFor, boardSays, cafeDay, cafeNow, canReceive, countsFile, isVisit, makeVisit, newId, sameVisit } from '../js/visits.js';
+import { arrival, boardFor, boardSays, cafeDay, cafeNow, canReceive, countsFile, isVisit, makeVisit, newId, sameVisit, sentEntry, trainArrived } from '../js/visits.js';
 import { withExample, EXAMPLE_ID } from '../js/example.js';
 import { shape } from '../js/data.js';
 import { suggestPlan } from '../js/planner.js';
@@ -90,6 +90,30 @@ test('the countdown: in 25 minutes, any minute, 12 minutes ago, came', () => {
   assert.equal(arrival(v, 979.9).state, 'now');
   assert.deepEqual(arrival(v, 982), { state: 'ago', n: 12 });
   assert.equal(arrival({ ...v, came: true }, 982).state, 'came');
+});
+
+test('a board speaks in visit ids, but the phone keeps its visits by place', () => {
+  const sent = {
+    cafe: { id: 'visit-one', visit: good, came: false },
+    fort: { id: 'visit-two', visit: null, came: true },
+  };
+  assert.equal(sentEntry(sent, 'visit-one')?.[0], 'cafe');
+  assert.equal(sentEntry(sent, 'visit-two')?.[0], 'fort');
+  assert.equal(sentEntry(sent, 'not-a-visit'), null);
+});
+
+test('the cafe can only say they came after their train has arrived', () => {
+  const v = visit({ expected: 955, trainIn: 930 }); // the 15:30 train, expected at 15:55
+  assert.equal(trainArrived(v, 929), false);
+  assert.equal(trainArrived(v, 930), true);
+  assert.equal(trainArrived(v, 1200), true);
+  // a train just after midnight still belongs to the night before
+  assert.equal(trainArrived({ ...v, expected: 1470, trainIn: 30 }, 1200), false);
+  assert.equal(trainArrived({ ...v, expected: 1470, trainIn: 30 }, 1469), false);
+  assert.equal(trainArrived({ ...v, expected: 1470, trainIn: 30 }, 1470), true);
+  // and a visit at 00:20 after a 23:30 train
+  assert.equal(trainArrived({ ...v, expected: 1460, trainIn: 1410 }, 1409), false);
+  assert.equal(trainArrived({ ...v, expected: 1460, trainIn: 1410 }, 1410), true);
 });
 
 test('the board shows today only, with who comes next at the top', () => {

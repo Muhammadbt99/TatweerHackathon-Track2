@@ -21,6 +21,7 @@ SAMPLES = json.loads((ROOT / "tests" / "fixtures" / "visits.json").read_text("ut
 GOOD = SAMPLES["good"]
 NOON = datetime(2026, 12, 19, 8, 0, tzinfo=timezone.utc).timestamp()  # 12:00 in the UAE, on the day of GOOD
 HOUR = 3600
+AFTER = NOON + 4 * HOUR  # 16:00 in the UAE: GOOD's 15:30 train has arrived
 ID2 = "f" * 32
 
 
@@ -200,7 +201,7 @@ class TheCafesBoard(Running):
             self.assertEqual(self.mark(1, True, key=key), 403)
         for path in ["boards/palm-cafe", "boards/palm-cafe/counts", "boards/nowhere"]:
             self.assertEqual(self.api("GET", path)[0], 403, path)
-        for path in ["visits", f"visits/{GOOD['id']}", "", "boards/"]:
+        for path in ["visits", "", "boards/"]:
             self.assertEqual(self.api("GET", path)[0], 404, path)
 
     def test_the_keys_are_not_in_the_file(self):
@@ -215,13 +216,32 @@ class TheCafesBoard(Running):
     def test_they_came_and_undo(self):
         self.send()
         number = self.board()[0]["key"]
+        self.time = AFTER
         for came in [True, True, False, True]:
             self.assertEqual(self.mark(number, came), 200)
             self.assertIs(self.board()[0]["came"], came)
 
+    def test_they_cannot_come_before_their_train(self):
+        self.send()
+        number = self.board()[0]["key"]
+        self.assertEqual(self.mark(number, True), 425)
+        self.assertIs(self.board()[0]["came"], False)
+        self.time = AFTER
+        self.assertEqual(self.mark(number, True), 200)
+        self.assertIs(self.board()[0]["came"], True)
+
+    def test_the_phone_can_ask_whether_they_are_here(self):
+        self.send()
+        self.assertEqual(self.api("GET", f"visits/{GOOD['id']}")[1], {"ok": True, "came": False})
+        self.time = AFTER
+        self.mark(self.board()[0]["key"], True)
+        self.assertEqual(self.api("GET", f"visits/{GOOD['id']}")[1], {"ok": True, "came": True})
+        self.assertEqual(self.api("GET", f"visits/{ID2}")[0], 404)
+
     def test_once_they_came_the_phone_cannot_change_it(self):
         self.send()
         number = self.board()[0]["key"]
+        self.time = AFTER
         self.mark(number, True)
         self.assertEqual(self.send(people=12), 409)
         self.assertEqual(self.api("DELETE", f"visits/{GOOD['id']}")[0], 409)
@@ -240,7 +260,9 @@ class AfterTheDay(Running):
     def test_visits_are_deleted_and_only_the_totals_stay(self):
         self.send(people=3)
         self.send(ID2, people=2)
+        self.time = AFTER
         self.mark(next(v["key"] for v in self.board() if v["people"] == 2), True)
+        self.time = NOON
         expected = [{"date": "2026-12-19", "place": "palm-cafe", "expected": 2, "people": 5, "came": 2}]
         self.assertEqual(self.counts(), expected)
         self.time += 16 * HOUR - 60  # 03:59 at night: still the same evening

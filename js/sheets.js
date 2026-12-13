@@ -1,6 +1,6 @@
 // The short lists that slide up over a screen.
 import { el, icon } from './dom.js';
-import { t, pick, dateText, language } from './words.js';
+import { t, pick, dateText, language, lengthText } from './words.js';
 import { RULES } from './rules.js';
 import { tryPlace, comfyPlan } from './planner.js';
 import { taxiEstimate } from './rides.js';
@@ -11,7 +11,13 @@ import { callLink, visitMessage, whatsappLink } from './messages.js';
 // Places you could add, or swap in at position `replace`. The ones that fit come first.
 export function placesSheet(app, change, replace = null) {
   const trip = app.trip();
-  const why = r => ({ closed: t('closedThen'), unknownDrive: t('farAway'), full: t('full') })[r.type] ?? t('tooShort', { n: r.short });
+  const why = r => {
+    const known = { closed: t('closedThen'), unknownDrive: t('farAway'), full: t('full') }[r.type];
+    if (known) return known;
+    // "4 min too long" alone looks wrong beside "51 min to spare": show both sides of the swap.
+    if (r.extra != null && r.spare != null) return t('tooShortBy', { extra: lengthText(r.extra), spare: lengthText(r.spare) });
+    return t('tooShort', { n: r.short });
+  };
   const rows = app.data.places
     .filter(p => p.status !== 'closed' && !app.order.includes(p.id))
     .map(p => ({ p, got: tryPlace(trip, app.order, p.id, app.data.plan, replace) }))

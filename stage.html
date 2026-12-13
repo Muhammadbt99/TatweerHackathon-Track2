@@ -10,7 +10,7 @@
 <link rel="stylesheet" href="css/base.css">
 <link rel="stylesheet" href="css/stage.css">
 </head>
-<body class="stage">
+<body class="stage" data-view="phone">
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
   <defs>
@@ -20,6 +20,10 @@
 </svg>
 
 <main class="scene">
+  <div class="tabs" id="tabs" role="group">
+    <button id="show-phone" type="button" aria-controls="handset" aria-pressed="true"></button>
+    <button id="show-cafe" type="button" aria-controls="wall" aria-pressed="false"></button>
+  </div>
   <div class="handset" id="handset"><iframe id="phone"></iframe></div>
   <div class="wall" id="wall"><iframe id="cafe" allow="fullscreen; screen-wake-lock"></iframe></div>
   <footer class="track">

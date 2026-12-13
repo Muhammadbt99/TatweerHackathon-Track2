@@ -8,10 +8,10 @@ const problem = why => Object.assign(new Error(why), { why });
 
 export function demoPost(channel, patience = PATIENCE) {
   const hear = {};            // what to do with each type of message
-  const mine = new Map();     // on a phone: the visits on the board
+  const mine = new Map();     // on a phone: the visits on the board, and whether the cafe marked them here
   const waiting = new Map();  // on a phone: what to do when a board answers
   const say = message => channel.postMessage(message);
-  let tellTime = null;
+  let tellTime = null, follow = null;
 
   channel.onmessage = ({ data }) => { if (Object.hasOwn(hear, data?.type)) hear[data.type](data); };
 
@@ -27,14 +27,28 @@ export function demoPost(channel, patience = PATIENCE) {
   // a board has just opened: tell it the time and everything we have sent
   hear.hello = () => {
     if (tellTime) say({ type: 'clock', ms: tellTime() });
-    for (const visit of mine.values()) say({ type: 'visit', visit });
+    for (const { visit } of mine.values()) if (visit) say({ type: 'visit', visit });
+  };
+
+  // the cafe pressed "They came" (or undid it): the phone must show the same thing
+  hear.came = ({ id, came }) => {
+    const entry = mine.get(id);
+    if (entry?.came === came) return;
+    if (entry) entry.came = came;
+    else mine.set(id, { visit: null, came }); // the answer can arrive while a send is still in flight
+    follow?.({ id, came });
   };
 
   return {
     // --- on the phone ---
     async boards() { return []; },
-    async send(visit) { await tell({ type: 'visit', visit }, visit.id); mine.set(visit.id, visit); },
+    async send(visit) {
+      const entry = mine.get(visit.id), was = entry?.came ?? false;
+      await tell({ type: 'visit', visit }, visit.id);
+      mine.set(visit.id, { visit, came: entry?.came ?? was });
+    },
     async cancel(visit) { await tell({ type: 'cancel', id: visit.id }, visit.id); mine.delete(visit.id); },
+    follow(callback) { follow = callback; },
     // the demo has a pretend clock, and the board follows it
     keepTime(now) { tellTime = now; },
     tick() { if (tellTime) say({ type: 'clock', ms: tellTime() }); },
@@ -55,7 +69,13 @@ export function demoPost(channel, patience = PATIENCE) {
       hear.cancel = ({ id }) => answer(id, () => visits.delete(id));
       hear.reset = () => { visits.clear(); update(); };
       hear.clock = ({ ms }) => clock?.(ms);
-      this.mark = async (key, came) => { if (visits.has(key)) { visits.get(key).came = came; update(); } };
+      this.mark = async (key, came) => {
+        const visit = visits.get(key);
+        if (!visit || visit.came === came) return;
+        visit.came = came;
+        update();
+        say({ type: 'came', id: visit.id, came });
+      };
       update();
       say({ type: 'hello' });
       return () => { for (const type of ['visit', 'cancel', 'reset', 'clock']) delete hear[type]; };

@@ -76,6 +76,20 @@ test('once they came, the visit cannot be changed or cancelled, but a mistaken t
   assert.deepEqual(seen.at(-1), []);
 });
 
+test('the phone hears when the cafe marks them here, and when it is undone', async () => {
+  const { phone, cafe, open } = together();
+  open();
+  const heard = [];
+  phone.follow(({ id, came }) => heard.push([id, came]));
+  await phone.send(good);
+  await cafe.mark(good.id, true);
+  await pause(5);
+  assert.deepEqual(heard, [[good.id, true]]);
+  await cafe.mark(good.id, false);
+  await pause(5);
+  assert.deepEqual(heard, [[good.id, true], [good.id, false]]);
+});
+
 test('the demo refuses a real visit, and anything strange', async () => {
   const { phone, seen, open } = together();
   open();

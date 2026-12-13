@@ -46,6 +46,23 @@ def cafe_today(now):
     return (datetime.fromtimestamp(now, timezone.utc) + timedelta(minutes=4 * 60 - DAY_ENDS)).date()
 
 
+def cafe_minutes(now):
+    """Minutes since midnight in the UAE; after midnight but before 4am, still the same cafe day."""
+    local = datetime.fromtimestamp(now, timezone.utc) + timedelta(hours=4)
+    minutes = local.hour * 60 + local.minute
+    return minutes + DAY if minutes < DAY_ENDS else minutes
+
+
+def train_arrived(visit, now):
+    """A cafe can say "they came" only after the visit's train has got in. js/visits.js checks the same."""
+    today, day = cafe_today(now), date.fromisoformat(visit["date"])
+    if day != today:
+        return day < today
+    # trainIn is a clock time, expected is cafe minutes; a 00:30 train on a 15:30 day is 1470.
+    train = visit["trainIn"] + DAY * ((visit["expected"] - visit["trainIn"]) // DAY)
+    return cafe_minutes(now) >= train
+
+
 def is_visit(v):
     """Is this really a visit, with nothing missing and nothing extra? js/visits.js checks the same."""
     def whole(n, low, high):
@@ -149,6 +166,14 @@ class Book:
                 raise Problem(409)
             db.execute("DELETE FROM visits WHERE id = ?", (id,))
 
+    def status(self, id):
+        """The phone asks whether the cafe has marked it as here. Its secret number is enough."""
+        with closing(self.open()) as db:
+            row = db.execute("SELECT came FROM visits WHERE id = ?", (id,)).fetchone()
+            if not row:
+                raise Problem(404)
+            return {"came": bool(row["came"])}
+
     # ---------- for the cafe, with its key ----------
 
     def look(self, place, key):
@@ -168,8 +193,13 @@ class Book:
             raise Problem(400)
         with closing(self.open()) as db, db:
             self.check_key(db, place, key)
-            if not db.execute("UPDATE visits SET came = ? WHERE key = ? AND place = ?", (came, number, place)).rowcount:
+            row = db.execute("SELECT date, expected, trainIn, came FROM visits WHERE key = ? AND place = ?", (number, place)).fetchone()
+            if not row:
                 raise Problem(404)
+            # The cafe cannot welcome someone whose train has not arrived yet. Undoing a mistake is always allowed.
+            if came and not row["came"] and not train_arrived(dict(row), self.clock()):
+                raise Problem(425)
+            db.execute("UPDATE visits SET came = ? WHERE key = ? AND place = ?", (came, number, place))
 
     def counts(self, place, key):
         """One line for each day: how many taps, how many people that is, and how many of them came."""

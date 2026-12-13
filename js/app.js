@@ -13,7 +13,7 @@ import { dayScreen, daySky } from './screen-day.js';
 import { nowScreen, nowSky } from './screen-now.js';
 import { demoTrip, leadDemo, startDemo } from './demo.js';
 import { withExample } from './example.js';
-import { forgetOldVisits } from './coming.js';
+import { forgetOldVisits, followVisits } from './coming.js';
 import { startDay } from './live.js';
 
 const $ = id => document.getElementById(id);
@@ -155,7 +155,8 @@ function show() {
 }
 
 async function start() {
-  setLanguage(load('lang') ?? (navigator.language?.startsWith('ar') ? 'ar' : 'en'));
+  const wantedLang = new URLSearchParams(location.search).get('lang');
+  setLanguage(wantedLang ?? load('lang') ?? (navigator.language?.startsWith('ar') ? 'ar' : 'en'));
   buildScene($('view'));
   startDemo();
   leadDemo();
@@ -163,6 +164,15 @@ async function start() {
     setLanguage(language() === 'en' ? 'ar' : 'en');
     save('lang', language());
     draw();
+    // the stage and the cafe board follow the phone, not just the other way round
+    parent.postMessage({ type: 'lang', lang: language() }, '*');
+  });
+  addEventListener('message', event => {
+    const lang = event.data?.lang;
+    if (event.source === window || event.data?.type !== 'lang' || !['en', 'ar'].includes(lang)) return;
+    setLanguage(lang);
+    save('lang', lang);
+    if (app.data) draw();
   });
   document.addEventListener('visibilitychange', rest);
   addEventListener('hashchange', show);
@@ -179,6 +189,7 @@ async function start() {
     return;
   }
   forgetOldVisits(app);
+  followVisits(app);
   if (app.form.date < dubaiDate(now()) && !app.day) app.form.date = dubaiDate(now()); // an old trip
   if (app.day && !location.hash) { // you closed the app during your day: straight back to "Now"
     const minutes = dubaiMinutes(now(), app.day.trip.date);

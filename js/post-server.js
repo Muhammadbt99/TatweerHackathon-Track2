@@ -4,7 +4,7 @@ const LOOK_AGAIN = 1500;  // the board asks for news this often, in milliseconds
 const PATIENCE = 6000;
 
 const problem = why => Object.assign(new Error(why), { why });
-const WHY = { 403: 'key', 409: 'came' };
+const WHY = { 403: 'key', 409: 'came', 425: 'early' };
 
 async function ask(method, path, { body, key } = {}) {
   let response;
@@ -23,14 +23,46 @@ async function ask(method, path, { body, key } = {}) {
 }
 
 export function serverPost() {
+  const mine = new Map(); // on a phone: id → whether the cafe has marked it here
+  let follow = null, timer = null, checking = false;
+
+  // A small poll: the board has no way to push to a phone on another network.
+  async function check() {
+    if (checking || document.hidden) return;
+    checking = true;
+    try {
+      for (const [id, was] of mine) {
+        try {
+          const answer = await ask('GET', `visits/${id}`);
+          if (typeof answer.came === 'boolean' && answer.came !== was) {
+            mine.set(id, answer.came);
+            follow?.({ id, came: answer.came });
+          }
+        } catch { /* a lost connection is not a cancellation; try again next time */ }
+      }
+    } finally { checking = false; }
+  }
+
   return {
     // --- on the phone ---
     async boards() {
       const answer = await ask('GET', 'boards').catch(() => null);
       return Array.isArray(answer?.boards) ? answer.boards : [];
     },
-    async send({ id, ...visit }) { await ask('PUT', `visits/${id}`, { body: visit }); },
-    async cancel({ id }) { await ask('DELETE', `visits/${id}`); },
+    async send({ id, ...visit }) {
+      try { await ask('PUT', `visits/${id}`, { body: visit }); mine.set(id, false); }
+      catch (error) {
+        // a 409 means the cafe already marked them here; tell the phone even if it missed the poll
+        if (error.why === 'came') { mine.set(id, true); follow?.({ id, came: true }); }
+        throw error;
+      }
+    },
+    async cancel({ id }) { await ask('DELETE', `visits/${id}`); mine.delete(id); },
+    follow(callback, known = []) {
+      follow = callback;
+      for (const { id, came } of known) if (!mine.has(id)) mine.set(id, !!came);
+      if (!timer) timer = setInterval(check, 3000);
+    },
 
     // --- on the board ---
     watch({ place, key, show, lost, clock }) {

@@ -8,8 +8,9 @@ const PHONE = { width: 390, height: 844, edge: 12 };
 
 // Two stages open at once must not hear each other, so each one gets its own room.
 const room = Math.random().toString(36).slice(2);
-const day = new URLSearchParams(location.search).get('day');
-const page = (name, extra = '') => `${name}?demo=1&room=${room}${day ? `&day=${encodeURIComponent(day)}` : ''}${extra}`;
+const params = new URLSearchParams(location.search);
+const day = params.get('day');
+const page = (name, extra = '') => `${name}?demo=1&room=${room}&lang=${language()}${day ? `&day=${encodeURIComponent(day)}` : ''}${extra}`;
 
 const channel = new BroadcastChannel(`liwa-demo-${room}`);
 const still = matchMedia('(prefers-reduced-motion: reduce)');
@@ -30,20 +31,33 @@ function startAgain() {
   channel.postMessage({ type: 'reset' });
   $('phone').contentWindow.location.replace(page('index.html', `&again=${++times}`));
   $('engine').getAnimations().forEach(a => a.cancel());
+  showView('phone');
+}
+
+// One panel at a time on a phone, so the board is not a long scroll away from the handset.
+function showView(next) {
+  document.body.dataset.view = next;
+  $('show-phone').setAttribute('aria-pressed', String(next === 'phone'));
+  $('show-cafe').setAttribute('aria-pressed', String(next === 'cafe'));
 }
 
 // The phone is drawn at its real size, then made smaller or bigger to fit this screen.
 function fit() {
-  const space = innerWidth < 900 ? innerHeight * 0.9 : innerHeight - 28;
-  const size = Math.min(1.35, space / (PHONE.height + 2 * PHONE.edge));
+  const narrow = innerWidth < 900;
+  const space = narrow ? innerHeight - 132 : innerHeight - 28; // leave room for the tabs and the footer
+  const across = narrow ? innerWidth - 24 : Infinity;
+  const size = Math.max(0.2, Math.min(1.35, space / (PHONE.height + 2 * PHONE.edge), across / (PHONE.width + 2 * PHONE.edge)));
   $('handset').style.setProperty('--size', size.toFixed(4));
 }
 
 function words() {
   document.documentElement.lang = language();
+  document.documentElement.dir = language() === 'ar' ? 'rtl' : 'ltr';
   document.title = t('stage.title');
   $('from').textContent = $('phone').title = t('stage.phone');
   $('to').textContent = $('cafe').title = t('stage.cafe');
+  $('show-phone').textContent = t('stage.phone');
+  $('show-cafe').textContent = t('stage.cafe');
   $('again').replaceChildren(icon('again'), t('stage.again'));
   const other = language() === 'en' ? 'ar' : 'en';
   $('lang').textContent = other === 'ar' ? 'عربي' : 'EN';
@@ -51,11 +65,35 @@ function words() {
   $('lang').lang = other;
 }
 
-setLanguage(navigator.language?.startsWith('ar') ? 'ar' : 'en');
+// Language is one choice for the whole stage. The two pages are iframes, so a small message
+// carries the choice across without reloading them (a reload would lose the demo's state).
+function tellLang(lang, except = null) {
+  for (const frame of [$('phone'), $('cafe')]) {
+    if (frame !== except) frame.contentWindow?.postMessage({ type: 'lang', lang }, '*');
+  }
+}
+
+addEventListener('message', event => {
+  const lang = event.data?.lang;
+  if (event.data?.type !== 'lang' || !['en', 'ar'].includes(lang)) return;
+  const from = [$('phone'), $('cafe')].find(frame => frame.contentWindow === event.source);
+  if (!from) return;
+  if (lang !== language()) { setLanguage(lang); words(); }
+  tellLang(lang, from);
+});
+
+setLanguage(params.get('lang') ?? (navigator.language?.startsWith('ar') ? 'ar' : 'en'));
 words();
+showView(params.get('view') === 'cafe' ? 'cafe' : 'phone');
 fit();
 $('cafe').src = page('board.html');
 $('phone').src = page('index.html');
 $('again').addEventListener('click', startAgain);
-$('lang').addEventListener('click', () => { setLanguage(language() === 'en' ? 'ar' : 'en'); words(); });
+$('show-phone').addEventListener('click', () => showView('phone'));
+$('show-cafe').addEventListener('click', () => showView('cafe'));
+$('lang').addEventListener('click', () => {
+  setLanguage(language() === 'en' ? 'ar' : 'en');
+  words();
+  tellLang(language());
+});
 addEventListener('resize', fit);

@@ -37,6 +37,8 @@ def api(book, method, path, key, read):
         return {"boards": book.receiving()}
 
     if found := re.fullmatch(r"visits/([0-9a-f]{32})", path):
+        if method == "GET":
+            return book.status(found[1])
         if method == "PUT":
             book.send({**read(), "id": found[1]})
             return {}

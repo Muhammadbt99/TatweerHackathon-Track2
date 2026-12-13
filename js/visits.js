@@ -8,7 +8,7 @@ import { DAY, addDays, dubaiDate, dubaiMinutes } from './time.js';
 
 const DAY_ENDS = 4 * 60;     // a cafe's day ends at 4 in the morning, so 00:30 is still "tonight"
 const ANY_MINUTE = 10;       // this many minutes after the expected time we still say "any minute"
-const NOT_COMING = 60;       // after this many, the line moves down to make room for the others
+export const NOT_COMING = 60; // after this many, the line moves down, and can be cleared from the board
 const MOST_PEOPLE = 12;      // the same as on the My train screen
 
 // ---------- the cafe's clock ----------
@@ -55,6 +55,11 @@ function realDate(date) { // 31 February is not a date
 // The same visit, apart from its secret number?
 export const sameVisit = (a, b) => Object.keys(a).every(key => key === 'id' || a[key] === b[key]);
 
+// The board speaks in visit ids; the phone keeps its sent visits by place id.
+export function sentEntry(sent, id) {
+  return Object.entries(sent).find(([, entry]) => entry?.id === id || entry?.visit?.id === id) ?? null;
+}
+
 // ---------- on the visitor's phone ----------
 
 // Who can be told "I'm coming"? A real place only if its owner agreed AND its board is there to
@@ -71,6 +76,15 @@ export function boardSays(sent, planned) {
 }
 
 // ---------- on the cafe's board ----------
+
+// The train has to get in before a cafe can say the group is here. `minutes` is cafeNow(...).minutes.
+// The board only calls this for today's visits. The train time is a clock time; the expected time is
+// cafe minutes, so a train after midnight belongs to the same cafe night (00:30 on the 15:30
+// train's day is 1470, not 30).
+export function trainArrived(visit, minutes) {
+  const train = visit.trainIn + DAY * Math.floor((visit.expected - visit.trainIn) / DAY);
+  return minutes >= train;
+}
 
 // 'came', 'in' 25 minutes, 'now', or 12 minutes 'ago'
 export function arrival(visit, minutes) {

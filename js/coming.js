@@ -6,7 +6,7 @@ import { now } from './clock.js';
 import { dubaiMinutes } from './time.js';
 import { isDemo } from './store.js';
 import { comfyPlan } from './planner.js';
-import { boardSays, cafeNow, canReceive, makeVisit, newId } from './visits.js';
+import { boardSays, cafeNow, canReceive, makeVisit, newId, sentEntry } from './visits.js';
 import { post } from './post.js';
 import { time } from './screen-day.js';
 import { timeFlaps } from './flaps.js';
@@ -18,6 +18,7 @@ let boards = [], asked = -Infinity; // the places whose board can receive a visi
 // ---------- what the board says, and what your plan says ----------
 
 const sentTo = (app, id) => app.sent[id]?.visit ?? null;
+export const visitCame = (app, id) => app.sent[id]?.came === true;
 
 // Your visit as it would be sent right now, or null if the place is not in your day.
 function planned(app, id) {
@@ -35,7 +36,7 @@ function stopsNow(app) {
   return sameDay ? day.stops : comfyPlan(trip, app.order, app.data.plan).stops;
 }
 
-const says = (app, id) => boardSays(sentTo(app, id), planned(app, id));
+const says = (app, id) => (visitCame(app, id) ? 'came' : boardSays(sentTo(app, id), planned(app, id)));
 const groupText = n => (n === 1 ? t('onePerson') : t('manyPeople', { n }));
 const isOver = (app, id) => {
   const stop = stopsNow(app).find(s => s.id === id);
@@ -45,6 +46,26 @@ const isOver = (app, id) => {
 export function forgetOldVisits(app) {
   const today = cafeNow(now()).date;
   for (const [id, { visit }] of Object.entries(app.sent)) if (visit && visit.date < today) app.setSent(id, null);
+}
+
+// The cafe can mark a visit as here while the phone is open. Follow that change, so the phone
+// never offers "running late" or "cancel" for someone the cafe has already welcomed.
+let following = false;
+export function followVisits(app) {
+  if (following || !post.follow) return;
+  following = true;
+  // The transport speaks in visit ids; the app keeps sent visits by place id.
+  const known = Object.entries(app.sent).flatMap(([, sent]) =>
+    sent?.id ? [{ id: sent.id, came: sent.came === true }] : []);
+  post.follow(({ id, came }) => {
+    const found = sentEntry(app.sent, id);
+    if (!found) return;
+    const [place, sent] = found;
+    if (sent.came === came) return;
+    app.setSent(place, { ...sent, came });
+    dispatchEvent(new CustomEvent('liwa:visit', { detail: { id: place, came } }));
+    app.redraw();
+  }, known);
 }
 
 // Ask our server which boards are there. We only ask if an owner in your plan has agreed, so for
@@ -65,6 +86,10 @@ export function comingRow(app, place) {
   findBoards(app);
   const state = says(app, place.id);
   const open = () => comingSheet(app, place);
+  if (state === 'came') {
+    return el('div', { class: 'told came' },
+      el('p', {}, icon('check'), el('span', {}, t('visitCame'))));
+  }
   if (state === 'same') {
     const { people, expected } = sentTo(app, place.id);
     return el('div', { class: 'told' },
@@ -110,7 +135,7 @@ export function boardNews(app) {
 // ---------- the sheet ----------
 
 // What will land on the cafe's board, drawn like a piece of that board.
-function card(visit, stamped) {
+function card(visit, stamped, came = false) {
   const flaps = timeFlaps();
   flaps.set(visit.expected);
   return el('div', { class: `card${stamped ? ' stamped' : ''}` },
@@ -118,7 +143,7 @@ function card(visit, stamped) {
     el('p', { class: 'card-when' }, el('span', {}, t('hereAround')), el('span', { class: 'sr' }, time(visit.expected)), flaps.node),
     el('dl', {}, [['people', groupText(visit.people)], ['trainIn', time(visit.trainIn)], ['trainBack', time(visit.trainHome)]]
       .map(([word, value]) => el('div', {}, el('dt', {}, t(`card.${word}`)), el('dd', {}, value)))),
-    stamped && el('p', { class: 'stamp' }, icon('check'), t('onBoard')));
+    stamped && el('p', { class: 'stamp' }, icon('check'), t(came ? 'hereNow' : 'onBoard')));
 }
 
 export function comingSheet(app, place) {
@@ -128,6 +153,10 @@ export function comingSheet(app, place) {
   let busy = false;
 
   box.addEventListener('close', () => document.querySelector(`[data-coming="${id}"]`)?.focus({ preventScroll: true }), { once: true });
+  // the cafe may mark them here while this sheet is open
+  const changed = event => { if (event.detail?.id === id) draw(); };
+  addEventListener('liwa:visit', changed);
+  box.addEventListener('close', () => removeEventListener('liwa:visit', changed), { once: true });
 
   const button = (word, cls, action) => el('button', { class: cls, type: 'button', onclick: action }, t(word));
   const failed = (word, why) => status.replaceChildren(el('div', { class: 'failed' },
@@ -152,10 +181,10 @@ export function comingSheet(app, place) {
   }
 
   async function send(e) {
-    const visit = planned(app, id);
-    app.setSent(id, { id: visit.id, visit: sentTo(app, id) }); // keep the number first, so trying again can never make two
+    const visit = planned(app, id), seen = app.sent[id];
+    app.setSent(id, { ...seen, id: visit.id, visit: seen?.visit ?? null }); // keep the number first, so trying again can never make two
     if (!await attempt('notSent', e.currentTarget, () => post.send(visit))) return;
-    app.setSent(id, { id: visit.id, visit });
+    app.setSent(id, { ...app.sent[id], id: visit.id, visit });
     app.redraw();
     draw(true);
   }
@@ -179,6 +208,8 @@ export function comingSheet(app, place) {
         button('cancelVisit', 'link wide', cancel));
     } else if (state === 'gone') {
       body.replaceChildren(el('p', { class: 'intro' }, t('stillExpects', { place: pick(place.name) })), card(sent), status, button('cancelVisit', 'big', cancel));
+    } else if (state === 'came') {
+      body.replaceChildren(card(sent, true, true), status, small(t('alreadyCame')));
     } else if (state === 'same') {
       body.replaceChildren(card(sent, true), status, small(t('notBooking')), button('cancelVisit', 'link wide', cancel));
       if (justSent) { status.replaceChildren(el('p', { class: 'sr' }, t('onBoard'))); box.querySelector('.sheet-close').focus(); }
