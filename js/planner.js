@@ -376,6 +376,16 @@ export function timetable(trains, station, date) {
   return { arrive: sorted(arrive), home: sorted(home) };
 }
 
+// Things to say before the plan itself: no timetable for this day (the times are only the visitor's
+// own, maybe from a ticket we cannot see), or a train home the next morning, so a night to cover.
+export function tripWarnings(trip, trains) {
+  const { arrive, home } = timetable(trains, trip.station, trip.date);
+  return [
+    !arrive.length && !home.length && 'noTimetableDay',
+    trip.depart >= DAY + NIGHT && 'overnight',
+  ].filter(Boolean);
+}
+
 // Every day out these trains allow: in, and home the same evening or just after midnight.
 export function trainPairs(trains, station, date) {
   const { arrive, home } = timetable(trains, station, date);

@@ -137,3 +137,16 @@ test('why each stop: from our data', () => {
   assert.deepEqual(plan.order, ['liwa-dates-store', 'liwa-village']);
   assert.deepEqual(keys, [['local', 'openUntil'], ['dinner', 'onUntil']]);
 });
+
+test('it warns when we have no timetable for the day, and when the train home is the next morning', () => {
+  const run = { validFrom: '2026-12-10', validTo: '2027-01-03' };
+  const trains = [
+    { ...run, fromStation: 'abu-dhabi', toStation: 'liwa', departs: '14:10', arrives: '15:30' },
+    { ...run, fromStation: 'liwa', toStation: 'abu-dhabi', departs: '09:40', arrives: '11:00' },
+  ];
+  const day = { station: 'liwa', date: '2026-12-20', arrive: 930, depart: 1160 };
+  assert.deepEqual(p.tripWarnings(day, trains), []);
+  assert.deepEqual(p.tripWarnings({ ...day, date: '2027-01-04' }, trains), ['noTimetableDay']);
+  assert.deepEqual(p.tripWarnings({ ...day, depart: 1440 + 580 }, trains), ['overnight']);
+  assert.deepEqual(p.tripWarnings({ ...day, depart: 1440 + 55 }, trains), []); // the 00:55 is still the same night
+});

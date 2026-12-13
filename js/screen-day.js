@@ -3,7 +3,7 @@ import { el, icon } from './dom.js';
 import { t, pick, dateText, lengthText } from './words.js';
 import { clockText } from './time.js';
 import { RULES } from './rules.js';
-import { bestSubset, busierDay, comfyPlan, festivalFix, lastTrainNote, needsCheck, whyStop } from './planner.js';
+import { bestSubset, busierDay, comfyPlan, festivalFix, lastTrainNote, needsCheck, tripWarnings, whyStop } from './planner.js';
 import { driveEstimate, taxiEstimate } from './rides.js';
 import { startDay } from './live.js';
 import { callLink, sharePlan } from './messages.js';
@@ -70,19 +70,20 @@ export function dayScreen(app) {
   // --- the stub at the top of the ticket ---
   function stub() {
     const line = el('p', { class: 'stub-line' }, icon('train'), app.stationName(), ' · ', dateText(trip.date));
+    const warnings = tripWarnings(trip, app.data.trains).map(key => el('p', { class: 'late' }, icon('clock'), t(key)));
     if (!app.order.length) {
-      return el('section', { class: 'stub' }, line, el('p', {}, t('nothingMore')),
+      return el('section', { class: 'stub' }, line, ...warnings, el('p', {}, t('nothingMore')),
         el('button', { class: 'plain', type: 'button', onclick: () => app.go('train') }, t('changeTrain')));
     }
     if (!plan.ok) {
       const best = bestSubset(trip, app.order, app.data.plan);
       const names = (best?.dropped ?? app.order).map(id => app.placeName(id)).join(' + ');
-      return el('section', { class: 'stub' }, line,
+      return el('section', { class: 'stub' }, line, ...warnings,
         el('button', { class: 'plain', type: 'button', onclick: () => change(best?.order ?? []) }, icon('close'), t('dropIt', { place: names })));
     }
     const cost = taxiEstimate(trip, plan, app.data.rides, app.data.drives.km);
     const fix = festivalFix(trip, app.data.trains, app.data.plan);
-    return el('section', { class: 'stub' }, line,
+    return el('section', { class: 'stub' }, line, ...warnings,
       fix && festivalNote(fix, useTrains),
       helps(),
       el('div', { class: 'stub-facts' },
