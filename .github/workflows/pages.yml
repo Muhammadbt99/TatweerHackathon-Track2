@@ -19,7 +19,11 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  browser-tests:
+    uses: ./.github/workflows/e2e.yml
+
   publish:
+    needs: browser-tests
     runs-on: ubuntu-latest
     environment:
       name: github-pages
