@@ -1,3 +1,6 @@
 # real visits and the secret keys of the boards: never share these
 private/
 __pycache__/
+node_modules/
+test-results/
+playwright-report/
