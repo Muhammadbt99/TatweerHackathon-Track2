@@ -305,3 +305,24 @@ export function plannerDays(data, date) {
       other: other ? { stops: stops(other), idle: other.idle, extraDrive: other.driving - plan.driving } : null };
   }));
 }
+
+// ---------- words for a gap card (js/gaps-page.js turns these into text) ----------
+
+// The days line, built only from parts that are not zero, so it never reads "0 Fri–Sat":
+// [{ key: 'sunThuDays', n: 12 }, { key: 'friSatDays', n: 4 }], or [{ key: 'allSunThu' }].
+export function daySplit({ sunThu = 0, friSat = 0 } = {}) {
+  if (!sunThu && !friSat) return [];
+  if (!friSat) return [{ key: 'allSunThu' }];
+  if (!sunThu) return [{ key: 'allFriSat' }];
+  return [{ key: 'sunThuDays', n: sunThu }, { key: 'friSatDays', n: friSat }];
+}
+
+// A next step for a young local: an idea that fits the kind of gap, what to check first (the places we
+// have not checked, by name), and who to talk to. Kept generic on purpose: we know no permit names or fees.
+export function nextStep(gap) {
+  return {
+    idea: `do.${gap.needs?.[0] ?? gap.need}`,
+    check: gap.maybe.length ? { key: 'checkFirst', places: gap.maybe } : { key: 'checkLook', places: [] },
+    talk: 'talkTo',
+  };
+}

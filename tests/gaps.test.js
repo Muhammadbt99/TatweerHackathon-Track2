@@ -196,3 +196,24 @@ test('the claim 2 log has its columns and no real rows yet', () => {
   assert.equal(lines[0], 'date,who,area,named_before_shown,top3_named,matched,notes');
   assert.ok(lines.slice(1).every(l => l.startsWith('#')), 'only the example row');
 });
+
+// ---------- the words on a card: the days line and a next step ----------
+
+test('the days line leaves out a part that is zero, so it never reads "0 Fri–Sat"', () => {
+  assert.deepEqual(g.daySplit({ sunThu: 16, friSat: 8 }), [{ key: 'sunThuDays', n: 16 }, { key: 'friSatDays', n: 8 }]);
+  assert.deepEqual(g.daySplit({ sunThu: 5, friSat: 0 }), [{ key: 'allSunThu' }]);
+  assert.deepEqual(g.daySplit({ sunThu: 0, friSat: 3 }), [{ key: 'allFriSat' }]);
+  assert.deepEqual(g.daySplit({ friSat: 2 }), [{ key: 'allFriSat' }], 'a missing count is zero');
+  assert.deepEqual(g.daySplit({}), []);
+});
+
+test('a next step fits the kind of gap, names the unchecked places to check, and invents no permits', async () => {
+  const { WORDS } = await import('../js/words.js');
+  const step = g.nextStep({ needs: ['food', 'shop'], maybe: ['zorba-snacks'] });
+  assert.equal(step.idea, 'do.food');
+  assert.deepEqual(step.check, { key: 'checkFirst', places: ['zorba-snacks'] });
+  assert.equal(g.nextStep({ need: 'shop', maybe: [] }).check.key, 'checkLook', 'nothing unchecked: go and look');
+  for (const need of g.NEEDS) for (const lang of ['en', 'ar']) assert.ok(WORDS[lang].gaps.do[need], `${lang} ${need}`);
+  // generic on purpose: no fee, no number, no named permit
+  for (const lang of ['en', 'ar']) assert.doesNotMatch(WORDS[lang].gaps.talkTo, /\d|Dh|درهم/);
+});
