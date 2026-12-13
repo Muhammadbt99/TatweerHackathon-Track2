@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Liwa by Train</title>
-<meta name="description" content="A few hours off the train in Liwa: what to do, and when to leave for your train home.">
+<title>Qadimoon · قادمون</title>
+<meta name="description" content="Qadimoon (قادمون, “they are coming”): the train tells Liwa who is coming. Visitors plan a few hours off the train and tell local places they are coming; owners see who is on the way.">
 <meta name="theme-color" content="#13214a">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
@@ -14,12 +14,13 @@
 <link rel="stylesheet" href="css/base.css">
 <link rel="stylesheet" href="css/window.css">
 <link rel="stylesheet" href="css/train.css">
+<link rel="stylesheet" href="css/home.css">
 <link rel="stylesheet" href="css/day.css">
 <link rel="stylesheet" href="css/now.css">
 <link rel="stylesheet" href="css/coming.css">
 <link rel="stylesheet" href="css/print.css" media="print">
 </head>
-<body data-screen="train">
+<body data-screen="home">
 
 <!-- Icons, drawn once here and used everywhere with <use href="#i-name"> -->
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
@@ -50,6 +51,9 @@
     <symbol id="i-pause" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></symbol>
     <symbol id="i-bell" viewBox="0 0 24 24"><path d="M4 17.500a8 8 0 0 1 16 0ZM3 20.500h18M12 9.500V6.500M9.800 6.500h4.400"/></symbol>
     <symbol id="i-check" viewBox="0 0 24 24"><path d="M4.500 12.500l5 5L19.500 7"/></symbol>
+    <symbol id="i-home" viewBox="0 0 24 24"><path d="M3.5 11 12 4l8.5 7M6 9.300V20h12V9.300M10 20v-5.500h4V20"/></symbol>
+    <symbol id="i-board" viewBox="0 0 24 24"><rect x="3" y="4.500" width="18" height="12" rx="2"/><path d="M7 9h4M7 12.500h7M15.500 9h1.500M9 20.500h6M12 16.500v4"/></symbol>
+    <symbol id="i-stall" viewBox="0 0 24 24"><path d="M3.500 9.500 5 4.500h14l1.500 5M3.500 9.500h17M3.500 9.500a2.800 2.800 0 0 0 5.700 0 2.800 2.800 0 0 0 5.600 0 2.800 2.800 0 0 0 5.700 0M5 12v8h14v-8M5 16h14"/></symbol>
     <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7v5.500l3.5 2"/></symbol>
     <symbol id="i-print" viewBox="0 0 24 24"><path d="M7 9V3.500h10V9M7 17.500H4.500v-7A1.5 1.5 0 0 1 6 9h12a1.5 1.5 0 0 1 1.5 1.500v7H17M7 14h10v6.500H7Z"/></symbol>
   </defs>
@@ -59,12 +63,12 @@
 <div class="window" id="window">
   <div class="view" id="view" aria-hidden="true"><div class="glass"></div></div>
   <div class="skyline" id="skyline" aria-live="polite"></div>
-  <div class="blind" aria-hidden="true"><span id="blind-name">Liwa by Train</span></div>
+  <div class="blind" aria-hidden="true"><span id="blind-name">Qadimoon</span></div>
 </div>
 
 <div class="panel">
   <header class="bar">
-    <nav aria-label="Liwa by Train" id="nav"></nav>
+    <nav aria-label="Qadimoon" id="nav"></nav>
     <button class="lang" id="lang" type="button"></button>
   </header>
   <main id="main" tabindex="-1"></main>
@@ -74,7 +78,7 @@
 <div class="toast" id="toast" role="status"></div>
 <!-- The plan on paper, filled in by js/print.js just before printing -->
 <section class="paper" id="paper"></section>
-<noscript><p>Liwa by Train needs JavaScript.</p></noscript>
+<noscript><p>Qadimoon (قادمون) needs JavaScript.</p></noscript>
 <!-- If one file got lost on a bad signal, try once more instead of showing a blank page -->
 <script type="module" src="js/app.js" onerror="if (!sessionStorage.triedAgain) { sessionStorage.triedAgain = 1; location.reload(); }"></script>
 </body>
