@@ -1,7 +1,7 @@
 // The conductor: loads the data, remembers the trip, and shows one of the four screens.
 import { el, icon } from './dom.js';
 import { t, setLanguage, language, pick } from './words.js';
-import { isDemo, load, save } from './store.js';
+import { isDemo, load, save, started } from './store.js';
 import { now } from './clock.js';
 import { toMinutes, departAfter, dubaiDate, dubaiMinutes } from './time.js';
 import { RULES } from './rules.js';
@@ -27,7 +27,8 @@ const SCREENS = { home: [homeScreen, homeSky], train: [trainScreen, trainSky], d
 export const app = {
   data: null,
   screen: 'home',
-  form: demoTrip || load('form') || { station: 'liwa', date: dubaiDate(now()), arrive: '', depart: '', people: 2, backBefore: RULES.backBefore },
+  // a saved form keeps only its well-formed fields (js/store.js); the rest come from here
+  form: demoTrip || { station: 'liwa', date: dubaiDate(now()), arrive: '', depart: '', people: 2, backBefore: RULES.backBefore, ...load('form') },
   order: load('order') ?? [],   // the places in your day, in order
   planFor: load('planFor'),     // which trip that order was made for
   day: load('day'),             // set once you press "Start my day"
@@ -205,6 +206,7 @@ async function start() {
     console.error(error);
     $('main').replaceChildren(el('section', { class: 'tray' }, el('p', {}, t('loadError')),
       el('button', { class: 'big', type: 'button', onclick: () => location.reload() }, t('retry'))));
+    started(); // our own message is on screen
     return;
   }
   forgetOldVisits(app);
@@ -218,6 +220,7 @@ async function start() {
   if (!location.hash) location.replace(`#${firstScreen()}`);
   if (app.form.arrive) app.sunTo(toMinutes(app.form.arrive));
   show();
+  started();
 }
 
 start();

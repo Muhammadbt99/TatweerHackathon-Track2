@@ -1,13 +1,42 @@
 // Remembers your trip on this phone only. In the demo nothing is written,
 // so showing the app to someone can never touch your real plan.
-export const isDemo = new URLSearchParams(location.search).get('demo') === '1';
+export const isDemo = new URLSearchParams(globalThis.location?.search).get('demo') === '1';
 
 const memory = new Map();
+
+// What each saved value must look like. Storage can hold anything (an old version, a broken
+// browser, someone poking at it), so a value of the wrong shape is dropped here, at the door,
+// and the app starts fresh instead of showing a blank page.
+const isObject = v => v !== null && typeof v === 'object' && !Array.isArray(v);
+const isText = v => typeof v === 'string';
+const isNumber = v => typeof v === 'number' && Number.isFinite(v);
+const isStop = s => isObject(s) && isText(s.id) && [s.arrive, s.begin, s.leave].every(isNumber);
+const isLang = v => v === 'en' || v === 'ar';
+
+export const SHAPES = {
+  // the trip form: keep each field only if it has the right type (missing fields come from the defaults)
+  form: v => (isObject(v) ? Object.fromEntries(Object.entries(v).filter(([k, x]) =>
+    (['people', 'backBefore'].includes(k) ? isNumber(x) : isText(x)))) : null),
+  order: v => (Array.isArray(v) && v.every(isText) ? v : null),
+  planFor: v => (isText(v) ? v : null),
+  screen: v => (isText(v) ? v : null),
+  // the started day, read every second on "Now"
+  day: v => (isObject(v) && isObject(v.trip) && isText(v.trip.date) && isNumber(v.trip.arrive) && isNumber(v.trip.depart)
+    && Array.isArray(v.stops) && v.stops.every(isStop) && [v.leaveBy, v.leaveStation, v.left].every(isNumber)
+    && (v.skipped === undefined || Array.isArray(v.skipped)) ? v : null),
+  // the cafes you told: { place: { id, visit, came } }. A broken entry is dropped, the rest kept.
+  sent: v => (isObject(v) ? Object.fromEntries(Object.entries(v).filter(([, s]) =>
+    isObject(s) && (s.visit == null || (isObject(s.visit) && isText(s.visit.date))))) : null),
+  lang: v => (isLang(v) ? v : null),
+  boardLang: v => (isLang(v) ? v : null),
+  joinLang: v => (isLang(v) ? v : null),
+};
 
 export function load(key) {
   try {
     const text = isDemo ? memory.get(key) : localStorage.getItem(`liwa.${key}`);
-    return text ? JSON.parse(text) : null;
+    const value = text ? JSON.parse(text) : null;
+    return value === null || !SHAPES[key] ? value : SHAPES[key](value);
   } catch { return null; } // blocked or damaged storage: start fresh
 }
 
@@ -15,4 +44,11 @@ export function save(key, value) {
   const text = JSON.stringify(value);
   if (isDemo) { memory.set(key, text); return; }
   try { localStorage.setItem(`liwa.${key}`, text); } catch { /* private mode: the app still works */ }
+}
+
+// The page is drawn: hide the "Something didn't load" note in the HTML, and allow one more
+// automatic reload if a file fails later in this tab. (The note's script reloads only once.)
+export function started() {
+  document.documentElement.dataset.started = '1';
+  try { sessionStorage.removeItem('triedAgain'); } catch { /* blocked storage: nothing to clear */ }
 }
