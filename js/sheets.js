@@ -72,14 +72,12 @@ function priceText(app, ride) {
 // to call (or the website when there is no number). To add a ride, add it to rides.json.
 export function ridesSheet(app) {
   const rides = app.data.rides.filter(r => r.stations.includes(app.form.station));
-  const flag = { planned: t('planned'), reported: t('reported') };
   app.sheet(t('book'),
     app.data.advice && el('p', { class: 'advice' }, pick(app.data.advice)),
     el('ul', { class: 'rides' }, rides.map(r => el('li', {},
       el('div', { class: 'ride-what' },
         el('h3', {}, pick(r.name)),
-        priceText(app, r) && el('p', { class: 'ride-price' }, priceText(app, r)),
-        flag[r.status] && el('small', { class: 'flag' }, flag[r.status])),
+        priceText(app, r) && el('p', { class: 'ride-price' }, priceText(app, r))),
       r.phone
         ? el('a', { class: 'ride-call', href: callLink(r.phone) }, icon('phone'), el('span', { dir: 'ltr' }, r.phone))
         : r.url && el('a', { class: 'ride-call quiet-call', href: r.url, target: '_blank', rel: 'noopener' }, icon('go'), t('openSite'))))));

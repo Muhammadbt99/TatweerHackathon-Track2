@@ -19,6 +19,11 @@ for (const lang of LANGS) {
 			// the one thing that matters: when to leave
 			await expect(page.locator(".sky-huge")).toBeVisible();
 			await expect(page.locator(".ticket .stop.place").first()).toBeVisible();
+			// "Get a ride" lists the rides with no "Unconfirmed" or "Not confirmed yet" labels
+			await page.locator(".actions .side").first().click();
+			await expect(page.locator("#sheet .rides li").first()).toBeVisible();
+			await expect(page.locator("#sheet .rides .flag")).toHaveCount(0);
+			await page.keyboard.press("Escape");
 
 			await page.getByRole("button", { name: w("start") }).click();
 			await waitForScreen(page, lang, "now");
