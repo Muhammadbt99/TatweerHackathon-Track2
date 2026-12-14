@@ -91,13 +91,6 @@
 	.door:hover > .icon { transform: translateX(4px); }
 	[dir=rtl] .door:hover > .icon { transform: translateX(-4px) scaleX(-1); }
 	.door:hover { transform: translateY(-2px); }
-	.how { max-width: 100%; }
-	.how ol { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; padding-top: 8px; }
-	.how li { grid-template-columns: 1fr; gap: 10px; }
-	.how li::before { inset-block: 19px auto; inset-inline: 0 -20px; width: auto; height: 6px; }
-	.how li:first-child::before { top: 19px; inset-inline-start: 22px; }
-	.how li:last-child::before { inset-inline-end: calc(100% - 22px); height: 6px; }
-	.how p { padding-top: 0; font-size: 17px; }
 
 	/* ---------- My train: the form wide, and a card beside it with what the trains give you ---------- */
 	/* the form in the first column, one row each; the card beside them all */
@@ -255,7 +248,6 @@
 	form.tray > .small { background: none; box-shadow: none; padding: 0; color: #f3e6cc; }
 	.home.tray > *, .doors .door { color: var(--ink); }
 	.door { background: var(--cream); border-radius: 18px; box-shadow: 0 16px 30px -14px rgb(0 0 0 / .6); }
-	.how { background: var(--cream); border-radius: 18px; padding: 6px 22px; }
 
 	/* the navy wallet beside the paper: the buttons and the summary */
 	.day > .stub, form.tray > .stick, form.tray > .stick.waits {

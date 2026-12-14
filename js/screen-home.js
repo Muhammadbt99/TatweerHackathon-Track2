@@ -43,10 +43,5 @@ export function homeScreen(app) {
     el('ul', { class: 'doors' },
       el('li', {}, door('visit', '#train', 'train', 'doorVisit', 'doorVisitWhy')),
       // The owner's door opens the page for every business: when visitors come, and about how many.
-      el('li', {}, door('owner', `business.html?${lang}`, 'board', 'doorOwner', 'doorOwnerWhy'))),
-    // closed until asked for: the doors come first
-    el('details', { class: 'how' },
-      el('summary', {}, el('h2', { id: 'how-title' }, t('howTitle'))),
-      el('ol', {}, [['train', 'how1'], ['bell', 'how2'], ['board', 'how3']].map(([node, word]) =>
-        el('li', {}, el('span', { class: 'how-node' }, icon(node)), el('p', {}, t(word)))))));
+      el('li', {}, door('owner', `business.html?${lang}`, 'board', 'doorOwner', 'doorOwnerWhy'))));
 }

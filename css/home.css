@@ -25,21 +25,6 @@
 .door > .icon { color: var(--door); width: 22px; height: 22px; stroke-width: 2.4; }
 
 /* --- how it works: three stations on one line --- */
-.how { display: grid; gap: 8px; padding-top: 18px; border-top: 3px dotted #cdb078; }
-.how summary { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: 48px; cursor: pointer; list-style: none; color: var(--ink); text-decoration: none; }
-.how summary::-webkit-details-marker { display: none; }
-.how summary::after { content: ''; flex: none; width: 12px; height: 12px; margin-inline-end: 8px; border: solid var(--night); border-width: 0 3px 3px 0; transform: rotate(45deg) translateY(-3px); transition: transform .2s var(--ease); }
-.how[open] summary::after { transform: rotate(-135deg) translateY(-3px); }
-.how h2 { font: 400 26px/1.1 var(--poster); padding-top: 4px; }
-.how ol { display: grid; gap: 0; }
-.how li { position: relative; display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 12px; align-items: start; padding-block: 6px; }
-.how li::before { content: ''; position: absolute; inset-block: 0; inset-inline-start: 19px; width: 6px; background: var(--night); }
-.how li:first-child::before { top: 24px; }
-.how li:last-child::before { bottom: auto; height: 24px; }
-.how-node { position: relative; z-index: 1; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: var(--night); color: var(--cream); }
-.how li:first-child .how-node { background: var(--brass); color: var(--ink); }
-.how-node .icon { width: 23px; height: 23px; }
-.how p { padding-top: 9px; line-height: 1.4; }
 
 @media (max-width: 359px) {
   .door { grid-template-columns: 44px minmax(0, 1fr) 18px; gap: 10px; padding-inline: 10px; }
@@ -60,3 +45,5 @@
   .trip-card .big { flex: none; min-width: 240px; }
 }
 .home.tray > .trip-card { color: var(--cream); } /* above the desk's paper colour for the tray */
+/* With only two doors, the window takes the room, so the tray is no taller than what is in it */
+@media (max-width: 899px) { [data-screen=home] .window { height: clamp(270px, 52cqh, 560px); } }

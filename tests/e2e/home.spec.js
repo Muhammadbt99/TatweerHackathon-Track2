@@ -23,13 +23,8 @@ for (const lang of LANGS) {
 			await expect(page.getByRole("link", { name: w("doorVisit") })).toBeVisible();
 			await expect(page.getByRole("link", { name: w("doorOwner") })).toBeVisible();
 			await expect(page.getByRole("link", { name: w("doorGaps") })).toHaveCount(0);
-			// "How it works" is closed until asked for, and opens to its three steps
-			const how = page.locator("details.how");
-			await expect(how).not.toHaveAttribute("open", "");
-			await expect(page.locator(".how li").first()).toBeHidden();
-			await how.locator("summary").click();
-			await expect(page.locator(".how li")).toHaveCount(3);
-			await expect(page.locator(".how li").first()).toBeVisible();
+			// no "How it works": the two doors are all there is
+			await expect(page.locator("details.how")).toHaveCount(0);
 			// no note under the owners' door, and no link to the self-playing demo (it lives at /demo/ only)
 			await expect(page.locator(".door-note")).toHaveCount(0);
 			await expect(page.locator('a[href*="demo/"]')).toHaveCount(0);
