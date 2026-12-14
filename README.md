@@ -116,7 +116,7 @@ We will publish every result, including a failure.
 | # | Nothing open for | Where | Hours | Train windows | Checked? |
 | --- | --- | --- | --- | --- | --- |
 | 1 | A shop | Mezaira'a, Liwa (Liwa station) | 22:00–00:00 | 96, on 24 days (10 Dec – 2 Jan), for visitors on the 00:55 train home | Sure |
-| 2 | Food and drink, and shops | Liwa desert (Liwa station): Tal Moreeb dune and Liwa Village (Liwa Festival) | 11:00–16:00 | 74, on 25 days (10 Dec – 3 Jan), for visitors on the 09:20 train in | **Depends on an unchecked place:** the Liwa Walk food trucks might be open the whole time. |
+| 2 | Food and drink, and shops | Liwa desert (Liwa station): Tal Moreeb dune and Liwa Village (Liwa Festival) | 10:30–16:00 | 74, on 25 days (10 Dec – 3 Jan), for visitors on the morning train in (09:20, or 08:55 on Mondays) | **Depends on an unchecked place:** the Liwa Walk food trucks might be open the whole time. |
 
 Before the list is frozen, we check both rows on the ground: a late shop in Mezaira'a we may have missed, and the Liwa Walk food trucks ([evidence/gap-check.md](evidence/gap-check.md)).
 

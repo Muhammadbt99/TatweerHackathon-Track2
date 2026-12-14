@@ -150,3 +150,14 @@ test('it warns when we have no timetable for the day, and when the train home is
   assert.deepEqual(p.tripWarnings({ ...day, depart: 1440 + 580 }, trains), ['overnight']);
   assert.deepEqual(p.tripWarnings({ ...day, depart: 1440 + 55 }, trains), []); // the 00:55 is still the same night
 });
+
+test('on festival Mondays the morning train is 07:35 to 08:55, and on other days 08:00 to 09:20', () => {
+  const MON = '2026-12-14', SUN = '2026-12-13';
+  assert.deepEqual(p.timetable(data.trains, 'liwa', MON).arrive.slice(0, 1), [toMinutes('08:55')]);
+  assert.deepEqual(p.timetable(data.trains, 'liwa', SUN).arrive.slice(0, 1), [toMinutes('09:20')]);
+  assert.equal(p.timetable(data.trains, 'liwa', MON).arrive.includes(toMinutes('09:20')), false);
+  assert.equal(p.runsOn({ weekdays: ['mon'] }, MON), true);
+  assert.equal(p.runsOn({ weekdays: ['mon'] }, SUN), false);
+  assert.equal(p.runsOn({ weekdays: ['mon'], validTo: '2026-12-10' }, MON), false, 'the dates still count');
+  assert.equal(p.runsOn({}, MON), true, 'no weekdays means every day');
+});

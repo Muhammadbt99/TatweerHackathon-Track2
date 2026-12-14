@@ -13,7 +13,7 @@
     "driveSafetyFactor": 1.25
   },
   "dataChecked": {
-    "trains": "2026-12-10",
+    "trains": "2026-12-14",
     "places": "2026-12-10",
     "rides": "2026-12-10",
     "drives": "2026-12-10"
@@ -170,9 +170,14 @@
       },
       "trains": [
         {
+          "in": "08:55",
+          "home": "00:55",
+          "trainWindows": 3
+        },
+        {
           "in": "09:20",
           "home": "00:55",
-          "trainWindows": 24
+          "trainWindows": 21
         },
         {
           "in": "15:30",
@@ -251,9 +256,9 @@
         "food",
         "shop"
       ],
-      "start": "11:00",
+      "start": "10:30",
       "end": "16:00",
-      "startMinutes": 660,
+      "startMinutes": 630,
       "endMinutes": 960,
       "trainWindows": 74,
       "busiest": {
@@ -262,19 +267,34 @@
       },
       "trains": [
         {
+          "in": "08:55",
+          "home": "19:20",
+          "trainWindows": 3
+        },
+        {
+          "in": "08:55",
+          "home": "21:20",
+          "trainWindows": 3
+        },
+        {
+          "in": "08:55",
+          "home": "00:55",
+          "trainWindows": 3
+        },
+        {
           "in": "09:20",
           "home": "19:20",
-          "trainWindows": 25
+          "trainWindows": 22
         },
         {
           "in": "09:20",
           "home": "21:20",
-          "trainWindows": 25
+          "trainWindows": 22
         },
         {
           "in": "09:20",
           "home": "00:55",
-          "trainWindows": 24
+          "trainWindows": 21
         }
       ],
       "days": {
@@ -326,7 +346,7 @@
             "food",
             "shop"
           ],
-          "start": "11:00",
+          "start": "10:30",
           "end": "23:30",
           "windows": 24,
           "days": 12,
@@ -365,19 +385,34 @@
       },
       "trains": [
         {
+          "in": "08:55",
+          "home": "19:20",
+          "trainWindows": 3
+        },
+        {
+          "in": "08:55",
+          "home": "21:20",
+          "trainWindows": 3
+        },
+        {
+          "in": "08:55",
+          "home": "00:55",
+          "trainWindows": 3
+        },
+        {
           "in": "09:20",
           "home": "19:20",
-          "trainWindows": 25
+          "trainWindows": 22
         },
         {
           "in": "09:20",
           "home": "21:20",
-          "trainWindows": 25
+          "trainWindows": 22
         },
         {
           "in": "09:20",
           "home": "00:55",
-          "trainWindows": 24
+          "trainWindows": 21
         },
         {
           "in": "15:30",
@@ -641,19 +676,34 @@
       },
       "trains": [
         {
+          "in": "08:55",
+          "home": "19:20",
+          "trainWindows": 3
+        },
+        {
+          "in": "08:55",
+          "home": "21:20",
+          "trainWindows": 3
+        },
+        {
+          "in": "08:55",
+          "home": "00:55",
+          "trainWindows": 3
+        },
+        {
           "in": "09:20",
           "home": "19:20",
-          "trainWindows": 25
+          "trainWindows": 22
         },
         {
           "in": "09:20",
           "home": "21:20",
-          "trainWindows": 25
+          "trainWindows": 22
         },
         {
           "in": "09:20",
           "home": "00:55",
-          "trainWindows": 24
+          "trainWindows": 21
         },
         {
           "in": "15:30",
@@ -785,9 +835,14 @@
       },
       "trains": [
         {
+          "in": "08:55",
+          "home": "00:55",
+          "trainWindows": 3
+        },
+        {
           "in": "09:20",
           "home": "00:55",
-          "trainWindows": 24
+          "trainWindows": 21
         },
         {
           "in": "15:30",
@@ -1008,9 +1063,9 @@
         "food",
         "shop"
       ],
-      "start": "11:00",
+      "start": "10:30",
       "end": "16:00",
-      "startMinutes": 660,
+      "startMinutes": 630,
       "endMinutes": 960,
       "trainWindows": 74,
       "busiest": {
@@ -1019,19 +1074,34 @@
       },
       "trains": [
         {
+          "in": "08:55",
+          "home": "19:20",
+          "trainWindows": 3
+        },
+        {
+          "in": "08:55",
+          "home": "21:20",
+          "trainWindows": 3
+        },
+        {
+          "in": "08:55",
+          "home": "00:55",
+          "trainWindows": 3
+        },
+        {
           "in": "09:20",
           "home": "19:20",
-          "trainWindows": 25
+          "trainWindows": 22
         },
         {
           "in": "09:20",
           "home": "21:20",
-          "trainWindows": 25
+          "trainWindows": 22
         },
         {
           "in": "09:20",
           "home": "00:55",
-          "trainWindows": 24
+          "trainWindows": 21
         }
       ],
       "days": {
@@ -1083,7 +1153,7 @@
             "food",
             "shop"
           ],
-          "start": "11:00",
+          "start": "10:30",
           "end": "23:30",
           "windows": 24,
           "days": 12,
@@ -1114,9 +1184,14 @@
           },
           "trains": [
             {
+              "in": "08:55",
+              "home": "00:55",
+              "trainWindows": 3
+            },
+            {
               "in": "09:20",
               "home": "00:55",
-              "trainWindows": 24
+              "trainWindows": 21
             },
             {
               "in": "15:30",
@@ -1195,9 +1270,9 @@
             "food",
             "shop"
           ],
-          "start": "11:00",
+          "start": "10:30",
           "end": "16:00",
-          "startMinutes": 660,
+          "startMinutes": 630,
           "endMinutes": 960,
           "trainWindows": 74,
           "busiest": {
@@ -1206,19 +1281,34 @@
           },
           "trains": [
             {
+              "in": "08:55",
+              "home": "19:20",
+              "trainWindows": 3
+            },
+            {
+              "in": "08:55",
+              "home": "21:20",
+              "trainWindows": 3
+            },
+            {
+              "in": "08:55",
+              "home": "00:55",
+              "trainWindows": 3
+            },
+            {
               "in": "09:20",
               "home": "19:20",
-              "trainWindows": 25
+              "trainWindows": 22
             },
             {
               "in": "09:20",
               "home": "21:20",
-              "trainWindows": 25
+              "trainWindows": 22
             },
             {
               "in": "09:20",
               "home": "00:55",
-              "trainWindows": 24
+              "trainWindows": 21
             }
           ],
           "days": {
@@ -1270,7 +1360,7 @@
                 "food",
                 "shop"
               ],
-              "start": "11:00",
+              "start": "10:30",
               "end": "23:30",
               "windows": 24,
               "days": 12,
@@ -1392,19 +1482,34 @@
       },
       "trains": [
         {
+          "in": "08:55",
+          "home": "19:20",
+          "trainWindows": 3
+        },
+        {
+          "in": "08:55",
+          "home": "21:20",
+          "trainWindows": 3
+        },
+        {
+          "in": "08:55",
+          "home": "00:55",
+          "trainWindows": 3
+        },
+        {
           "in": "09:20",
           "home": "19:20",
-          "trainWindows": 25
+          "trainWindows": 22
         },
         {
           "in": "09:20",
           "home": "21:20",
-          "trainWindows": 25
+          "trainWindows": 22
         },
         {
           "in": "09:20",
           "home": "00:55",
-          "trainWindows": 24
+          "trainWindows": 21
         },
         {
           "in": "15:30",
@@ -1523,19 +1628,34 @@
       },
       "trains": [
         {
+          "in": "08:55",
+          "home": "19:20",
+          "trainWindows": 3
+        },
+        {
+          "in": "08:55",
+          "home": "21:20",
+          "trainWindows": 3
+        },
+        {
+          "in": "08:55",
+          "home": "00:55",
+          "trainWindows": 3
+        },
+        {
           "in": "09:20",
           "home": "19:20",
-          "trainWindows": 25
+          "trainWindows": 22
         },
         {
           "in": "09:20",
           "home": "21:20",
-          "trainWindows": 25
+          "trainWindows": 22
         },
         {
           "in": "09:20",
           "home": "00:55",
-          "trainWindows": 24
+          "trainWindows": 21
         },
         {
           "in": "15:30",
@@ -1654,9 +1774,14 @@
       },
       "trains": [
         {
+          "in": "08:55",
+          "home": "00:55",
+          "trainWindows": 3
+        },
+        {
           "in": "09:20",
           "home": "00:55",
-          "trainWindows": 24
+          "trainWindows": 21
         },
         {
           "in": "15:30",
@@ -1732,9 +1857,14 @@
       },
       "trains": [
         {
+          "in": "08:55",
+          "home": "00:55",
+          "trainWindows": 3
+        },
+        {
           "in": "09:20",
           "home": "00:55",
-          "trainWindows": 24
+          "trainWindows": 21
         },
         {
           "in": "15:30",
@@ -1927,9 +2057,9 @@
       "needs": [
         "food"
       ],
-      "start": "11:00",
+      "start": "10:30",
       "end": "16:00",
-      "startMinutes": 660,
+      "startMinutes": 630,
       "endMinutes": 960,
       "trainWindows": 74,
       "busiest": {
@@ -1938,19 +2068,34 @@
       },
       "trains": [
         {
+          "in": "08:55",
+          "home": "19:20",
+          "trainWindows": 3
+        },
+        {
+          "in": "08:55",
+          "home": "21:20",
+          "trainWindows": 3
+        },
+        {
+          "in": "08:55",
+          "home": "00:55",
+          "trainWindows": 3
+        },
+        {
           "in": "09:20",
           "home": "19:20",
-          "trainWindows": 25
+          "trainWindows": 22
         },
         {
           "in": "09:20",
           "home": "21:20",
-          "trainWindows": 25
+          "trainWindows": 22
         },
         {
           "in": "09:20",
           "home": "00:55",
-          "trainWindows": 24
+          "trainWindows": 21
         }
       ],
       "days": {
@@ -2003,9 +2148,9 @@
       "needs": [
         "shop"
       ],
-      "start": "11:00",
+      "start": "10:30",
       "end": "16:00",
-      "startMinutes": 660,
+      "startMinutes": 630,
       "endMinutes": 960,
       "trainWindows": 74,
       "busiest": {
@@ -2014,19 +2159,34 @@
       },
       "trains": [
         {
+          "in": "08:55",
+          "home": "19:20",
+          "trainWindows": 3
+        },
+        {
+          "in": "08:55",
+          "home": "21:20",
+          "trainWindows": 3
+        },
+        {
+          "in": "08:55",
+          "home": "00:55",
+          "trainWindows": 3
+        },
+        {
           "in": "09:20",
           "home": "19:20",
-          "trainWindows": 25
+          "trainWindows": 22
         },
         {
           "in": "09:20",
           "home": "21:20",
-          "trainWindows": 25
+          "trainWindows": 22
         },
         {
           "in": "09:20",
           "home": "00:55",
-          "trainWindows": 24
+          "trainWindows": 21
         }
       ],
       "days": {
@@ -2079,9 +2239,9 @@
       "needs": [
         "food"
       ],
-      "start": "11:00",
+      "start": "10:30",
       "end": "23:30",
-      "startMinutes": 660,
+      "startMinutes": 630,
       "endMinutes": 1410,
       "trainWindows": 24,
       "busiest": {
@@ -2177,9 +2337,9 @@
       "needs": [
         "shop"
       ],
-      "start": "11:00",
+      "start": "10:30",
       "end": "23:30",
-      "startMinutes": 660,
+      "startMinutes": 630,
       "endMinutes": 1410,
       "trainWindows": 24,
       "busiest": {
@@ -2345,6 +2505,11 @@
       "need": "food",
       "cells": [
         [
+          "09:00",
+          0,
+          0
+        ],
+        [
           "09:30",
           0,
           0
@@ -2356,8 +2521,8 @@
         ],
         [
           "10:30",
-          0,
-          0
+          9,
+          9
         ],
         [
           "11:00",
@@ -2501,6 +2666,11 @@
       "need": "shop",
       "cells": [
         [
+          "09:00",
+          0,
+          0
+        ],
+        [
           "09:30",
           0,
           0
@@ -2512,8 +2682,8 @@
         ],
         [
           "10:30",
-          0,
-          0
+          9,
+          9
         ],
         [
           "11:00",
@@ -2657,6 +2827,11 @@
       "need": "do",
       "cells": [
         [
+          "09:00",
+          0,
+          0
+        ],
+        [
           "09:30",
           0,
           0
@@ -2668,7 +2843,7 @@
         ],
         [
           "10:30",
-          0,
+          9,
           0
         ],
         [
@@ -2813,6 +2988,11 @@
       "need": "nothing",
       "cells": [
         [
+          "09:00",
+          0,
+          0
+        ],
+        [
           "09:30",
           0,
           0
@@ -2824,7 +3004,7 @@
         ],
         [
           "10:30",
-          0,
+          9,
           0
         ],
         [
@@ -2969,8 +3149,13 @@
       "need": "food",
       "cells": [
         [
-          "09:30",
+          "09:00",
           0,
+          0
+        ],
+        [
+          "09:30",
+          9,
           0
         ],
         [
@@ -3125,8 +3310,13 @@
       "need": "shop",
       "cells": [
         [
-          "09:30",
+          "09:00",
           0,
+          0
+        ],
+        [
+          "09:30",
+          9,
           0
         ],
         [
@@ -3281,8 +3471,13 @@
       "need": "do",
       "cells": [
         [
-          "09:30",
+          "09:00",
           0,
+          0
+        ],
+        [
+          "09:30",
+          9,
           0
         ],
         [
@@ -3437,8 +3632,13 @@
       "need": "nothing",
       "cells": [
         [
-          "09:30",
+          "09:00",
           0,
+          0
+        ],
+        [
+          "09:30",
+          9,
           0
         ],
         [
@@ -3593,8 +3793,13 @@
       "need": "food",
       "cells": [
         [
-          "09:30",
+          "09:00",
           0,
+          0
+        ],
+        [
+          "09:30",
+          9,
           0
         ],
         [
@@ -3749,8 +3954,13 @@
       "need": "shop",
       "cells": [
         [
-          "09:30",
+          "09:00",
           0,
+          0
+        ],
+        [
+          "09:30",
+          9,
           0
         ],
         [
@@ -3905,8 +4115,13 @@
       "need": "do",
       "cells": [
         [
-          "09:30",
+          "09:00",
           0,
+          0
+        ],
+        [
+          "09:30",
+          9,
           0
         ],
         [
@@ -4061,8 +4276,13 @@
       "need": "nothing",
       "cells": [
         [
-          "09:30",
+          "09:00",
           0,
+          0
+        ],
+        [
+          "09:30",
+          9,
           0
         ],
         [
@@ -4216,6 +4436,11 @@
       "area": "madinat-zayed",
       "need": "food",
       "cells": [
+        [
+          "09:00",
+          0,
+          0
+        ],
         [
           "09:30",
           0,
@@ -4373,6 +4598,11 @@
       "need": "shop",
       "cells": [
         [
+          "09:00",
+          0,
+          0
+        ],
+        [
           "09:30",
           0,
           0
@@ -4529,6 +4759,11 @@
       "need": "do",
       "cells": [
         [
+          "09:00",
+          0,
+          0
+        ],
+        [
           "09:30",
           0,
           0
@@ -4684,6 +4919,11 @@
       "area": "madinat-zayed",
       "need": "nothing",
       "cells": [
+        [
+          "09:00",
+          0,
+          0
+        ],
         [
           "09:30",
           0,

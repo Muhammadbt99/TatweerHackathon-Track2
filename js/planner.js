@@ -69,9 +69,11 @@ function openPeriods(place, date, start) {
   }, []);
 }
 
-// Some trains and places only run between two dates.
+// Some trains and places only run between two dates, and some trains only on some weekdays
+// (`weekdays: ['mon']`: on festival Mondays the morning train leaves at 07:35, not 08:00).
 export const runsOn = (thing, date) =>
-  (!thing.validFrom || date >= thing.validFrom) && (!thing.validTo || date <= thing.validTo);
+  (!thing.validFrom || date >= thing.validFrom) && (!thing.validTo || date <= thing.validTo)
+  && (!thing.weekdays || thing.weekdays.includes(weekdayAt(date)));
 
 // When could a visit begin if you get there at `arrive`? null if it is closed.
 // `wait` is how long we would stand outside for it to open.

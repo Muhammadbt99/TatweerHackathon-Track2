@@ -56,7 +56,7 @@ From `visits.py`. A cafe's day ends at 4 am, UAE time.
 
 ## Scoring claim 2
 
-Before the first conversation, run `npm run gaps` and commit `evidence/gaps.md`. Its first three rows are the top 3 dead hours. On 13 Dec 2026 it has only 2 rows: shops near Mezaira'a, 22:00–00:00 (96 train windows), and food, drink and shops near the Liwa desert, 11:00–16:00 (74 train windows, **depends on an unchecked place**, the Liwa Walk food trucks). See `gap-check.md` for what that means for the claim. Write that commit's hash at the top of `evidence/gap-check.md`. A second team member marks each answer, as [test-plan.md](test-plan.md) says.
+Before the first conversation, run `npm run gaps` and commit `evidence/gaps.md`. Its first three rows are the top 3 dead hours. On 14 Dec 2026 it has only 2 rows: shops near Mezaira'a, 22:00–00:00 (96 train windows), and food, drink and shops near the Liwa desert, 10:30–16:00 (74 train windows, **depends on an unchecked place**, the Liwa Walk food trucks). See `gap-check.md` for what that means for the claim. Write that commit's hash at the top of `evidence/gap-check.md`. A second team member marks each answer, as [test-plan.md](test-plan.md) says.
 
 ## Scoring claim 3 (the planner test)
 

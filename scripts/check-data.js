@@ -18,6 +18,7 @@ import { suggestPlan } from "../js/planner.js";
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
 const RIDE_STATUS = ["confirmed", "reported", "planned"];
 const TRAIN_CONFIDENCE = ["official", "reported"];
+const WEEKDAYS = ["sun", "mon", "tue", "wed", "thu", "fri", "sat"];
 
 // The ids in docs/sources.md, and which of them are marked "(official)".
 export function readSources(markdown) {
@@ -54,6 +55,9 @@ export function checkData({ stations, places, rides, drives, sources }) {
 		if (!stationIds.has(t.fromStation) || !stationIds.has(t.toStation)) say(`${what}: unknown station`);
 		if (!DATE.test(t.validFrom ?? "") || !DATE.test(t.validTo ?? "") || t.validFrom > t.validTo) say(`${what}: needs validFrom and validTo, in order`);
 		if (!TRAIN_CONFIDENCE.includes(t.confidence)) say(`${what}: confidence should be official or reported`);
+		if (t.weekdays !== undefined && (!Array.isArray(t.weekdays) || !t.weekdays.length || t.weekdays.some((d) => !WEEKDAYS.includes(d)))) {
+			say(`${what}: weekdays should be a list such as ["mon"]`);
+		}
 		if (t.confidence === "official" && !t.sourceIds?.some((id) => official.has(id))) say(`${what}: says official but has no official source`);
 		cite(what, t.sourceIds);
 	}

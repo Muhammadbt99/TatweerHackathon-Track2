@@ -130,13 +130,13 @@ describe('the gap map on our real data', () => {
   const map = g.gapMap(data);
   const desertFood = map.top.find(r => r.area === 'liwa-desert' && r.needs.includes('food'));
 
-  test('the long day: no food near Tal Moreeb at lunch, for every train window that arrives at 09:20', () => {
+  test('the long day: no food near Tal Moreeb at lunch, for every window on the morning train (09:20, or 08:55 on Mondays)', () => {
     assert.ok(desertFood, 'found');
     assert.ok(desertFood.start <= at('12:00') && desertFood.end >= at('14:30'), 'covers lunch');
     assert.ok(desertFood.end <= at('16:00'), 'Liwa Village opens at 16:00');
-    assert.deepEqual([...new Set(desertFood.pairs.map(p => p.arrive))], [at('09:20')]);
-    const morning = g.trainWindows(data).filter(w => w.station === 'liwa' && w.arrive === at('09:20'));
-    assert.equal(desertFood.windows, morning.length, 'every 09:20 window on every date');
+    assert.deepEqual([...new Set(desertFood.pairs.map(p => p.arrive))].sort((x, y) => x - y), [at('08:55'), at('09:20')]);
+    const morning = g.trainWindows(data).filter(w => w.station === 'liwa' && [at('08:55'), at('09:20')].includes(w.arrive));
+    assert.equal(desertFood.windows, morning.length, 'every morning window on every date');
   });
 
   test('...and our own planner agrees: it waits at a cafe in town from about 11:00 until the Village opens', () => {
