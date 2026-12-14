@@ -43,7 +43,7 @@ All facts live in four files in `data/`. Each fact has its sources and the date 
 
 | File | What changes | How often it may change |
 | --- | --- | --- |
-| `data/stations.json` | Train times, with `validFrom` and `validTo` dates | When Etihad Rail publishes a new timetable. The current one ends on 3 Jan 2027 ([sources.md](sources.md)). |
+| `data/stations.json` | Train times, with `validFrom` and `validTo` dates | When Etihad Rail publishes a new timetable. The current one ends on 3 Jan 2027 ([sources.md](sources.md)). A GitHub Action checks every Liwa train against Etihad Rail's own timetable feed each day, and opens an issue if anything changes or a new timetable appears (`scripts/check-trains.js`). |
 | `data/places.json` | Places, opening hours, phone numbers, `ownerAgreed`, `localOwned` | When an owner replies, or a listing changes |
 | `data/rides.json` | Taxis, buses, rental cars, the festival shuttle | When a shuttle is confirmed, or a fare changes |
 | `data/drive-times.json` | Minutes and km between every pair of places | When a place is added |
@@ -122,7 +122,7 @@ The phone asks the board server at the address `api/...` **on the same site the 
 | --- | --- | --- |
 | **Not enough taxis**, especially for late trains. About 50 were expected, and drivers come from about 65 km away. | High: the plan assumes a car is there each time. | The "Get a ride" list says taxis may be few, and shows the X60 bus as a backup if you miss the train. "Running late" replans the day. We have not checked that a taxi can be booked from the station ([sources.md](sources.md), items 4 and 16). |
 | **No festival shuttle is confirmed.** | Medium. If one starts, it helps visitors and changes our plans. | The shuttle is in `data/rides.json` as "planned". When it is confirmed, it is a data change. |
-| **The timetable ends on 3 January 2027.** | High after that date. | The app says when it has no timetable. See [scalability.md](scalability.md). |
+| **The timetable ends on 3 January 2027.** | High after that date. | The app says when it has no timetable, and the daily train check opens an issue as soon as Etihad Rail lists trains after 3 January. See [scalability.md](scalability.md). |
 | **Signing the first partner cafe.** | High: claim 1 starts only with a partner. | We message only public numbers, and log every answer in `evidence/contact-log.csv`. We write "Owner agreed" only when it is true. Signing one real cafe is first on [humans-todo.md](humans-todo.md). |
 | **Hosting the board server.** | High for claim 1 and for the live final. | One small host with HTTPS, as in "What it needs to go online" and "Hosting the board" above. The planner and the gap map work without it. |
 | **The gap map is only as good as our data.** | Medium: a missing cafe makes a false "dead hour". | Claim 2 asks five locals before they see the map. Places they name are added with a source, then `npm run gaps` again. |

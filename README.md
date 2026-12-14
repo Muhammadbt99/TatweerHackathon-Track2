@@ -93,6 +93,7 @@ Passenger trains to Liwa began on 30 November 2026. All facts below are in [docs
 - **Honest warnings on My day.** If we have no timetable for the day, it says the times are only the ones you typed. If your train home is the next morning, it says the plan does not cover the night.
 - **Never a blank page.** If a file fails to load, every page says "Something didn't load", in English and Arabic, with a **Try again** button.
 - **A safer board server.** Its `api/` answers only to an IP address, `localhost`, or a name added with `--allow-host`, and everything it serves carries a strict Content-Security-Policy that allows only our own files.
+- **Train times checked every day.** A GitHub Action compares every Liwa train with Etihad Rail's own timetable feed each morning, and opens an issue for the team if anything changes (`npm run check-trains`). It already caught one: on Mondays the morning train leaves at 07:35, not 08:00.
 <!-- /FEATURES -->
 
 ## 4. Impact and testable claims
@@ -133,6 +134,7 @@ Before the list is frozen, we check both rows on the ground: a late shop in Meza
 - **The planner and the gap map cost nothing to run.** They are plain files on GitHub Pages: no server, no paid keys, no accounts. GitHub Free includes Pages for public repos. The gap map is worked out ahead of time and needs no users.
 - **The demand board runs on one small server** (`serve.py`, Python standard library only, one SQLite file). It is built, tested and hardened, and runs on any small Linux machine or a laptop at the stall. On a public host it starts with `--allow-host <its name>`.
 - **Owners opt in.** A visitor can only send to a place whose owner has agreed, so no business is listed without its consent.
+- **Train times are checked every day** against Etihad Rail's own timetable feed, and the team is alerted by a GitHub issue if they change ([.github/workflows/check-trains.yml](.github/workflows/check-trains.yml)).
 - **One data keeper keeps it right** by editing JSON files. When the timetable changes, they run `npm run gaps` again. No code changes.
 - **The main risks are outside the app:** getting the first partner cafe, taxi supply at the station, and no published timetable after 3 January. Each has a plan in [docs/feasibility.md](docs/feasibility.md).
 
@@ -150,6 +152,7 @@ Step by step, and what still needs people: **[docs/scalability.md](docs/scalabil
 ## 7. Evidence and validation
 
 **What we have:**
+- **Every Liwa train time matches Etihad Rail's own timetable feed**, for every day of the festival timetable, and a daily check keeps it that way (`npm run check-trains`).
 - **Every fact has a source and a date**, and a list of what we could **not** confirm: [docs/sources.md](docs/sources.md).
 - **Three claims written before testing**, with what makes each one fail: [evidence/test-plan.md](evidence/test-plan.md).
 - **Scripts that score them exactly as written:** `node scripts/claim1.js` for claim 1, and `node scripts/score-results.js` for claim 3.

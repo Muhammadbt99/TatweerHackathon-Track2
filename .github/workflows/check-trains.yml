@@ -1,0 +1,53 @@
+name: Train times
+
+# Every day, checks our Liwa train times (data/stations.json) against Etihad Rail's own
+# timetable feed, with scripts/check-trains.js. When anything differs, it opens one issue,
+# "Train times changed", or adds the new report to it. When they match again, it closes it.
+
+on:
+  schedule:
+    - cron: "0 2 * * *" # 06:00 in the UAE
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: check-trains
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Compare with Etihad Rail's timetable feed
+        id: check
+        run: |
+          set +e
+          node scripts/check-trains.js --out report.md
+          echo "code=$?" >> "$GITHUB_OUTPUT"
+      - name: Open, update or close the issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CODE: ${{ steps.check.outputs.code }}
+        run: |
+          title="Train times changed"
+          open=$(gh issue list --state open --search "\"$title\" in:title" --json number,title --jq ".[] | select(.title == \"$title\") | .number" | head -n 1)
+          if [ ! -s report.md ]; then
+            echo "The check could not run (exit $CODE), so the issue is left as it is."
+            exit 1
+          fi
+          if [ "$CODE" = "0" ]; then
+            if [ -n "$open" ]; then gh issue close "$open" --comment "$(cat report.md)"; fi
+          elif [ -n "$open" ]; then
+            # only when the differences changed since the last report, so it does not repeat itself every day
+            last=$(gh issue view "$open" --json body,comments --jq 'if (.comments | length) > 0 then .comments[-1].body else .body end')
+            if [ "$(printf '%s\n' "$last" | tail -n +2)" != "$(tail -n +2 report.md)" ]; then gh issue comment "$open" --body-file report.md; fi
+          else
+            gh issue create --title "$title" --body-file report.md
+          fi
