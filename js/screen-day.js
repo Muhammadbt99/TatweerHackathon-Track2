@@ -7,7 +7,7 @@ import { bestSubset, busierDay, comfyPlan, festivalFix, lastTrainNote, needsChec
 import { driveEstimate, taxiEstimate } from './rides.js';
 import { startDay } from './live.js';
 import { callLink, sharePlan } from './messages.js';
-import { placeRows, placesSheet, ridesSheet, tellSheet } from './sheets.js';
+import { eatSheet, placeRows, placesSheet, ridesSheet, tellSheet } from './sheets.js';
 import { canTell, comingRow, lostVisits } from './coming.js';
 import { newsAge, ownerSays } from './owner-news.js';
 import { fillPaper } from './print.js';
@@ -291,6 +291,7 @@ export function dayScreen(app) {
     eventsOn(app, trip),
     el('div', { class: 'actions' },
       el('button', { class: 'side', type: 'button', onclick: () => ridesSheet(app) }, icon('car'), t('book')),
+      el('button', { class: 'side', type: 'button', onclick: () => eatSheet(app) }, icon('restaurant'), t('eat.button')),
       el('button', { class: 'side', type: 'button', disabled: !ready, onclick: () => sharePlan(app, plan) }, icon('share'), t('share')),
       // on a wide screen only (css/desk.css): a computer is where people print
       el('button', { class: 'side print-it', type: 'button', disabled: !ready, onclick: () => { fillPaper(app); window.print(); } },

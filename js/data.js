@@ -1,4 +1,4 @@
-// Loads our four data files and puts them in the shape the app uses.
+// Loads our data files and puts them in the shape the app uses.
 const read = async name => {
   const response = await fetch(`data/${name}.json`);
   if (!response.ok) throw new Error(`${name}: ${response.status}`);
@@ -6,14 +6,17 @@ const read = async name => {
 };
 
 export async function loadData() {
-  return shape(...await Promise.all(['stations', 'places', 'rides', 'drive-times'].map(read)));
+  const [files, eat] = await Promise.all([Promise.all(['stations', 'places', 'rides', 'drive-times'].map(read)),
+    read('eat').catch(() => null)]); // places to eat: nice to have, never a reason not to start
+  return shape(...files, eat);
 }
 
 // Kept apart from the loading so the tests can use it too.
-export function shape(stations, places, rides, drives) {
+export function shape(stations, places, rides, drives, eat = null) {
   const knownDrives = new Set(Object.keys(drives.minutes).flatMap(k => k.split('|')));
   return {
     places: places.places,
+    eat: eat?.places ?? [], // restaurants and cafes from OpenStreetMap (scripts/eat.js)
     events: places.events ?? [], // festival events on a date: names only, as no times are published
     plan: { places: places.places, drives }, // what the planner needs
     drives,

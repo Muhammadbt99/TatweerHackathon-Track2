@@ -8,6 +8,7 @@
     "test:server": "python -m unittest discover tests",
     "test:e2e": "playwright test",
     "gaps": "node scripts/gaps.js",
+    "eat": "node scripts/eat.js",
     "check-trains": "node scripts/check-trains.js",
     "refresh-trains": "node scripts/refresh-trains.js"
   },

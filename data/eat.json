@@ -1,0 +1,126 @@
+{
+ "note": "Restaurants, cafes and fast food within 60 km of Liwa station and 30 km of Madinat Zayed station, from OpenStreetMap (© OpenStreetMap contributors, ODbL). Made by scripts/eat.js.",
+ "checked": "2026-12-14",
+ "sourceIds": [
+  "osm"
+ ],
+ "places": [
+  {
+   "id": "node/10018259480",
+   "name": {
+    "en": "Just Burger"
+   },
+   "kind": "fast_food",
+   "lat": 23.659,
+   "lon": 53.70186,
+   "station": "madinat-zayed"
+  },
+  {
+   "id": "node/11114236123",
+   "name": {
+    "en": "Tolmitto"
+   },
+   "kind": "cafe",
+   "lat": 23.65033,
+   "lon": 53.7045,
+   "station": "madinat-zayed"
+  },
+  {
+   "id": "node/11505874219",
+   "name": {
+    "en": "La Brioche"
+   },
+   "kind": "cafe",
+   "lat": 23.6691,
+   "lon": 53.69724,
+   "station": "madinat-zayed"
+  },
+  {
+   "id": "node/14475724201",
+   "name": {
+    "en": "Jabal AlSafa Cafeteria",
+    "ar": "مطعم جبل الصفا"
+   },
+   "kind": "fast_food",
+   "lat": 23.63555,
+   "lon": 53.70857,
+   "station": "madinat-zayed"
+  },
+  {
+   "id": "node/14489662101",
+   "name": {
+    "en": "Saddle",
+    "ar": "سادل"
+   },
+   "kind": "cafe",
+   "lat": 23.6264,
+   "lon": 53.71476,
+   "station": "madinat-zayed"
+  },
+  {
+   "id": "node/4304894213",
+   "name": {
+    "en": "Starbucks",
+    "ar": "ستاربكس"
+   },
+   "kind": "cafe",
+   "lat": 23.66623,
+   "lon": 53.69843,
+   "station": "madinat-zayed"
+  },
+  {
+   "id": "node/4304966592",
+   "name": {
+    "en": "KFC",
+    "ar": "دجاج كنتاكي"
+   },
+   "kind": "fast_food",
+   "lat": 23.64918,
+   "lon": 53.70735,
+   "station": "madinat-zayed"
+  },
+  {
+   "id": "node/4305002091",
+   "name": {
+    "en": "Food cort"
+   },
+   "kind": "fast_food",
+   "lat": 23.65944,
+   "lon": 53.70433,
+   "station": "madinat-zayed"
+  },
+  {
+   "id": "node/4838745021",
+   "name": {
+    "en": "Alhadarah restorant",
+    "ar": "مطعم الحضارة"
+   },
+   "kind": "restaurant",
+   "lat": 23.13286,
+   "lon": 53.7993,
+   "station": "liwa"
+  },
+  {
+   "id": "node/6181252348",
+   "name": {
+    "en": "Il Cafe Di Roma",
+    "ar": "أل كافيه دي روما"
+   },
+   "kind": "cafe",
+   "lat": 23.62348,
+   "lon": 53.71593,
+   "station": "madinat-zayed"
+  },
+  {
+   "id": "node/6181252349",
+   "name": {
+    "en": "BRGR CP",
+    "ar": "برجر كو"
+   },
+   "kind": "fast_food",
+   "lat": 23.62394,
+   "lon": 53.71576,
+   "station": "madinat-zayed"
+  }
+ ]
+}

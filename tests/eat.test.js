@@ -1,0 +1,44 @@
+// Where to eat: the map's answer shaped into places, and the list a visitor sees.
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { eatShape, whereToEat, km, mapLink } from "../js/eat.js";
+
+const liwa = { id: "liwa", lat: 23.1265, lon: 53.8212 };
+const zayed = { id: "madinat-zayed", lat: 23.662922, lon: 53.741563 };
+
+test("the map's answer becomes named places of three kinds, each at its nearest station", () => {
+	const elements = [
+		{ type: "node", id: 1, lat: 23.13, lon: 53.80, tags: { amenity: "restaurant", name: "مطعم الحضارة", "name:en": "Alhadarah" } },
+		{ type: "way", id: 2, center: { lat: 23.66, lon: 53.70 }, tags: { amenity: "cafe", name: "Latte" } },
+		{ type: "node", id: 3, lat: 23.13, lon: 53.80, tags: { amenity: "fuel", name: "ADNOC" } }, // not food
+		{ type: "node", id: 4, lat: 23.13, lon: 53.80, tags: { amenity: "cafe" } }, // no name
+		{ type: "node", id: 1, lat: 23.13, lon: 53.80, tags: { amenity: "restaurant", name: "Alhadarah" } }, // seen
+	];
+	assert.deepEqual(eatShape(elements, [liwa, zayed]), [
+		{ id: "node/1", name: { en: "Alhadarah", ar: "مطعم الحضارة" }, kind: "restaurant", lat: 23.13, lon: 53.8, station: "liwa" },
+		{ id: "way/2", name: { en: "Latte" }, kind: "cafe", lat: 23.66, lon: 53.7, station: "madinat-zayed" },
+	]);
+});
+
+test("our own places come with the map's, nearest first, and a map entry that is one of ours is left out", () => {
+	const data = {
+		places: [
+			{ id: "almaha", name: { en: "Almaha" }, kind: "cafe", lat: 23.135, lon: 53.775, phone: null },
+			{ id: "fort", name: { en: "Fort" }, kind: "fort", lat: 23.13, lon: 53.82 }, // not food
+			{ id: "far", name: { en: "Far" }, kind: "cafe", lat: 24.4, lon: 54.4 }, // too far
+		],
+		eat: [
+			{ id: "node/9", name: { en: "Almaha Cafe" }, kind: "cafe", lat: 23.1351, lon: 53.7751, station: "liwa" }, // ours
+			{ id: "node/8", name: { en: "Near" }, kind: "fast_food", lat: 23.127, lon: 53.822, station: "liwa" },
+			{ id: "node/7", name: { en: "Other town" }, kind: "cafe", lat: 23.66, lon: 53.74, station: "madinat-zayed" },
+		],
+	};
+	const list = whereToEat(data, liwa);
+	assert.deepEqual(list.map((p) => [p.id, p.ours]), [["node/8", false], ["almaha", true]]);
+	assert.ok(list[0].km < list[1].km);
+	assert.equal(mapLink(list[0]), "https://www.google.com/maps/search/?api=1&query=23.127,53.822");
+});
+
+test("km is the distance on the earth", () => {
+	assert.equal(Math.round(km(liwa, zayed)), 60);
+});

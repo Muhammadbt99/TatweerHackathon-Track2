@@ -77,7 +77,7 @@ The booking page was only checked by others for 10, 11 and 12 December. We found
 | `adm-x60` | [Bus X60 timetable](https://admobility.gov.ae/ckfinder/userfiles/files/BusServiceX60.pdf) (official) | printed 23 Sep 2026 | Last bus from Liwa town to Abu Dhabi 20:30. |
 | `adm-intercity` | [Abu Dhabi Mobility: intercity](https://admobility.gov.ae/en/inter-city-services) (official) | no date | Liwa fare Dh35. |
 | `osrm` | [OSRM public server](https://project-osrm.org/) | 10 Dec 2026 | Driving minutes and km. No traffic. |
-| `osm` | [OpenStreetMap](https://www.openstreetmap.org/) | 10 Dec 2026 | Roads, railway line, Dhafeer Fort, Abu Dhabi station. |
+| `osm` | [OpenStreetMap](https://www.openstreetmap.org/) | 10 Dec 2026 | Roads, railway line, Dhafeer Fort, Abu Dhabi station. Where to eat (`data/eat.json`, made by `scripts/eat.js`): restaurants, cafes and fast food near Liwa and Madinat Zayed stations, named on the map. © OpenStreetMap contributors, ODbL. |
 
 ## Places
 

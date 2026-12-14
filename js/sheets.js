@@ -8,6 +8,7 @@ import { span, time } from './screen-day.js';
 import { callLink, visitMessage, whatsappLink } from './messages.js';
 import { now } from './clock.js';
 import { alarmFile, alarmFileName, googleLink } from './ics.js';
+import { whereToEat, mapLink } from './eat.js';
 
 // Places you could add, or swap in at position `replace`. The ones that fit come first.
 // `picked` runs before the change (the sheet closes). `fitting`: only the ones that fit, at most that many.
@@ -81,6 +82,24 @@ export function ridesSheet(app) {
       r.phone
         ? el('a', { class: 'ride-call', href: callLink(r.phone) }, icon('phone'), el('span', { dir: 'ltr' }, r.phone))
         : r.url && el('a', { class: 'ride-call quiet-call', href: r.url, target: '_blank', rel: 'noopener' }, icon('go'), t('openSite'))))));
+}
+
+// Where to eat near the station: our own checked places and the map's, nearest first. Each one opens in the
+// phone's maps app; ours with a number can be called.
+export function eatSheet(app) {
+  const station = app.data.stations.find(s => s.id === app.form.station);
+  const list = station ? whereToEat(app.data, station) : [];
+  const distance = n => (n < 0.3 ? t('eat.here') : t('eat.km', { n: n < 10 ? n.toFixed(1) : Math.round(n) }));
+  app.sheet(t('eat.title'),
+    list.length === 0 ? el('p', { class: 'quiet' }, t('eat.none')) : el('ul', { class: 'eat' }, list.map(p => el('li', {},
+      el('span', { class: 'eat-node', 'aria-hidden': 'true' }, icon(p.kind === 'cafe' ? 'cafe' : 'restaurant')),
+      el('div', { class: 'eat-what' },
+        el('h3', {}, pick(p.name)),
+        el('p', {}, `${t(`eat.kind.${p.kind}`)} · ${distance(p.km)}`)),
+      el('div', { class: 'eat-go' },
+        p.phone && el('a', { class: 'eat-call', href: callLink(p.phone), 'aria-label': `${t('eat.call')}: ${pick(p.name)}` }, icon('phone')),
+        el('a', { class: 'eat-map', href: mapLink(p), target: '_blank', rel: 'noopener' }, t('eat.map')))))),
+    el('p', { class: 'eat-credit' }, t('eat.credit')));
 }
 
 // Alarms in the phone's own calendar, for when this app is closed. The file is made right here,
