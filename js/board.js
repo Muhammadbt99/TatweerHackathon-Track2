@@ -18,7 +18,20 @@ import { arrival, boardFor, cafeNow, cleanNote, countsFile, reachMinutes, trainA
 import { qrSvg } from './qr.js';
 import { flap, timeFlaps } from './flaps.js';
 import { post } from './post.js';
-import { ding, soundIsOn, switchSound } from './sound.js';
+import { makeSound } from './sound.js';
+
+// A ding when a new visitor appears: useful in a busy cafe. On by default, from the owner's first tap
+// (browsers allow no sound before one). The example board remembers nothing, like the rest of the demo.
+const sound = makeSound({ name: 'board', start: true, storage: isDemo ? null : globalThis.localStorage, framed: window.top !== window });
+sound.listen();
+// The first tap anywhere turns the sound on: only the button changes, in place. Redrawing all the tools
+// would replace the very button being tapped, and its click would be lost.
+sound.onChange(on => {
+  const button = $('tools')?.querySelector('.sound');
+  if (!button) return;
+  button.setAttribute('aria-pressed', String(on));
+  button.querySelector('use')?.setAttribute('href', on ? '#i-sound' : '#i-mute');
+});
 
 const $ = id => document.getElementById(id);
 const FRESH = 9000; // a new arrival glows for this long, in milliseconds
@@ -358,7 +371,7 @@ function drawTools() {
   const hasStale = (visits ?? []).some(v => !isHidden(v, minutes) && isStale(v, minutes));
   $('tools').replaceChildren(...[
     el('p', { class: `dot ${state}` }, trouble ? '' : t(visits ? 'board.live' : 'board.connecting')),
-    tool(soundIsOn() ? 'sound' : 'mute', 'board.sound', () => { switchSound(); drawTools(); $('tools').querySelector('.sound').focus(); }, { class: 'tool-button sound', 'aria-pressed': String(soundIsOn()) }),
+    tool(sound.audible() ? 'sound' : 'mute', 'board.sound', () => sound.toggle(), { class: 'tool-button sound', 'aria-pressed': String(sound.audible()), 'data-sound': '' }),
     document.fullscreenEnabled && tool('full', 'board.full', () => (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen().catch(() => {}))),
     // with a bad key these cannot work either
     post.counts && trouble !== 'badKey' && tool('download', 'board.counts', download),
@@ -408,7 +421,7 @@ function hear(list) {
     ];
     const gone = [...before.values()].filter(v => v.date >= today && !list.some(x => x.key === v.key));
     for (const [, v] of news) glow(v.key);
-    if (news.length) { ding(); shine(); }
+    if (news.length) { sound.play('ding'); shine(); }
     const words = [...news, ...gone.map(v => ['sayGone', v])].map(([word, v]) => t(`board.${word}`, { line: told(v) }));
     if (words.length) say(words.join('. '));
   }

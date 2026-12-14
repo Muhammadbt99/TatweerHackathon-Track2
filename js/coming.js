@@ -10,6 +10,11 @@ import { boardSays, cafeNow, canReceive, makeVisit, newId, sentEntry } from './v
 import { post } from './post.js';
 import { time } from './screen-day.js';
 import { timeFlaps } from './flaps.js';
+import { makeSound } from './sound.js';
+
+// A quiet "sent" sound, only after a real press of Send (the press is the tap browsers ask for before
+// any sound). The app has no settings screen, so it follows a stored choice that starts on.
+const sound = makeSound({ name: 'app', start: true, storage: isDemo ? null : globalThis.localStorage, framed: globalThis.top !== globalThis });
 
 const ASK_AGAIN = 30000; // how long we believe the last answer about which boards are there
 
@@ -189,10 +194,12 @@ export function comingSheet(app, place) {
   }
 
   async function send(e) {
+    if (e.isTrusted) sound.unlock(); // a script's click (the demo's) is not somebody pressing
     const visit = planned(app, id), seen = app.sent[id];
     app.setSent(id, { ...seen, id: visit.id, visit: seen?.visit ?? null }); // keep the number first, so trying again can never make two
     if (!await attempt('notSent', e.currentTarget, () => post.send(visit))) return;
     app.setSent(id, { ...app.sent[id], id: visit.id, visit });
+    sound.play('success');
     app.redraw();
     draw(true);
   }
