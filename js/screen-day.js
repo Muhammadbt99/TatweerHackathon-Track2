@@ -8,6 +8,7 @@ import { driveEstimate, taxiEstimate } from './rides.js';
 import { startDay } from './live.js';
 import { callLink, sharePlan } from './messages.js';
 import { remember } from './trips.js';
+import { essentialsLink } from './screen-home.js';
 import { weatherBox } from './forecast.js';
 import { eatSheet, placeRows, placesSheet, ridesSheet, tellSheet } from './sheets.js';
 import { canTell, comingRow, lostVisits } from './coming.js';
@@ -295,6 +296,7 @@ export function dayScreen(app) {
     addList,
     eventsOn(app, trip),
     weatherBox(trip.date),
+    essentialsLink(app),
     el('div', { class: 'actions' },
       el('button', { class: 'side', type: 'button', onclick: () => ridesSheet(app) }, icon('car'), t('book')),
       el('button', { class: 'side', type: 'button', onclick: () => eatSheet(app) }, icon('restaurant'), t('eat.button')),

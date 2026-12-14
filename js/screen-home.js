@@ -1,4 +1,5 @@
 // Home: what Qadimoon is, and two doors in. A visitor plans a day; a business sees when visitors come.
+import { essentialsSheet } from './sheets.js';
 import { el, icon } from './dom.js';
 import { t, language, dateText } from './words.js';
 import { clockText, dubaiDate } from './time.js';
@@ -100,6 +101,12 @@ function history(app) {
 const linkBar = (href, name, words) => el('a', { class: 'food-link', href },
   el('span', { class: 'food-link-node' }, icon(name)),
   el('span', {}, el('strong', {}, t(words)), el('small', {}, t(`${words}Why`))),
+  icon('go'));
+
+// Near the station (toilets, mosques, cash): a bar like the food one that opens a sheet. On My day and Now.
+export const essentialsLink = app => el('button', { class: 'food-link essentials-link', type: 'button', onclick: () => essentialsSheet(app) },
+  el('span', { class: 'food-link-node' }, icon('pin')),
+  el('span', {}, el('strong', {}, t('essentials.link')), el('small', {}, t('essentials.linkWhy'))),
   icon('go'));
 
 // Food near the station: local menus, photos and directions. Also on Now (js/screen-now.js).

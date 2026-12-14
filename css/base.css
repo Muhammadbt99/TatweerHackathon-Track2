@@ -132,3 +132,10 @@ main { outline: none; }
 .weather-temps { margin: 6px 0 8px; font-weight: 700; }
 .weather ul { margin: 0; padding-inline-start: 20px; }
 .weather li + li { margin-top: 4px; }
+
+/* Near the station (js/sheets.js essentialsSheet): the kinds, each with its nearest few */
+.essentials { display: grid; gap: 14px; }
+.essential h3 { margin: 0 0 4px; font-size: 17px; color: var(--night); }
+.essential h4 { margin: 0; font-size: 16px; }
+.essential .eat li { grid-template-columns: minmax(0, 1fr) auto; }
+.essentials-note { margin-top: 12px; font-size: 14px; }

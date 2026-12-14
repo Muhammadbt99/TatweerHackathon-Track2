@@ -9,6 +9,7 @@
     "test:e2e": "playwright test",
     "gaps": "node scripts/gaps.js",
     "eat": "node scripts/eat.js",
+    "essentials": "node scripts/essentials.js",
     "check-trains": "node scripts/check-trains.js",
     "refresh-trains": "node scripts/refresh-trains.js"
   },

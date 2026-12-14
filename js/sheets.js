@@ -9,7 +9,9 @@ import { callLink, visitMessage, whatsappLink } from './messages.js';
 import { now } from './clock.js';
 import { alarmFile, alarmFileName, googleLink } from './ics.js';
 import { whereToEat } from './eat.js';
-import { eatList } from './eat-view.js';
+import { eatList, distanceText } from './eat-view.js';
+import { nearStation } from './essentials.js';
+import { mapLink } from './eat.js';
 
 // Places you could add, or swap in at position `replace`. The ones that fit come first.
 // `picked` runs before the change (the sheet closes). `fitting`: only the ones that fit, at most that many.
@@ -93,6 +95,24 @@ export function eatSheet(app) {
   app.sheet(t('eat.title'),
     list.length === 0 ? el('p', { class: 'quiet' }, t('eat.none')) : eatList(list),
     el('a', { class: 'link eat-food', href: `food.html?station=${station?.id ?? 'liwa'}` }, icon('restaurant'), t('food.title')));
+}
+
+// Near the station: toilets, a mosque, cash, a pharmacy, a clinic and fuel, the nearest few of each, from the map.
+// A kind the map has nothing for is left out, and the sheet says the map may not have everything.
+export function essentialsSheet(app) {
+  const station = app.data.stations.find(s => s.id === app.form.station);
+  const groups = station ? nearStation(app.data.essentials, station) : [];
+  app.sheet(t('essentials.title'),
+    groups.length === 0 ? el('p', { class: 'quiet' }, t('essentials.none')) : el('div', { class: 'essentials' },
+      ...groups.map(g => el('section', { class: `essential ${g.kind}` },
+        el('h3', {}, t(`essentials.kind.${g.kind}`)),
+        el('ul', { class: 'eat' }, g.places.map(p => el('li', {},
+          el('div', { class: 'eat-what' },
+            el('h4', {}, p.name ? pick(p.name) : t(`essentials.one.${g.kind}`)),
+            el('p', {}, distanceText(p.km))),
+          el('div', { class: 'eat-go' },
+            el('a', { class: 'eat-map', href: mapLink(p), target: '_blank', rel: 'noopener' }, t('eat.map'))))))))),
+    el('p', { class: 'quiet essentials-note' }, t('essentials.note')));
 }
 
 // Alarms in the phone's own calendar, for when this app is closed. The file is made right here,

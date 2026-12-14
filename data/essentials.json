@@ -1,0 +1,491 @@
+{
+ "note": "Toilets, mosques, ATMs and banks, pharmacies, clinics and hospitals, and fuel within 60 km of Liwa station and 30 km of Madinat Zayed station, from OpenStreetMap (© OpenStreetMap contributors, ODbL). Made by scripts/essentials.js.",
+ "checked": "2026-12-14",
+ "sourceIds": [
+  "osm"
+ ],
+ "places": [
+  {
+   "id": "node/13667662203",
+   "kind": "fuel",
+   "lat": 22.62093,
+   "lon": 53.6979,
+   "station": "liwa"
+  },
+  {
+   "id": "node/13667663404",
+   "kind": "toilets",
+   "lat": 22.62142,
+   "lon": 53.69793,
+   "station": "liwa"
+  },
+  {
+   "id": "node/14475719801",
+   "kind": "health",
+   "name": {
+    "en": "SEHA - AlDhafra Family Medicine Center",
+    "ar": "عيادة الظفرة"
+   },
+   "lat": 23.64066,
+   "lon": 53.70803,
+   "station": "madinat-zayed"
+  },
+  {
+   "id": "node/1942585485",
+   "kind": "mosque",
+   "lat": 23.64752,
+   "lon": 53.6239,
+   "station": "madinat-zayed"
+  },
+  {
+   "id": "node/2096837703",
+   "kind": "toilets",
+   "lat": 23.08868,
+   "lon": 53.60613,
+   "station": "liwa"
+  },
+  {
+   "id": "node/269036152",
+   "kind": "fuel",
+   "name": {
+    "en": "ADNOC",
+    "ar": "أدنوك"
+   },
+   "lat": 23.14181,
+   "lon": 53.7965,
+   "station": "liwa"
+  },
+  {
+   "id": "node/4304892114",
+   "kind": "atm",
+   "lat": 23.6521,
+   "lon": 53.70499,
+   "station": "madinat-zayed"
+  },
+  {
+   "id": "node/4304894214",
+   "kind": "health",
+   "lat": 23.65078,
+   "lon": 53.70449,
+   "station": "madinat-zayed"
+  },
+  {
+   "id": "node/4304897798",
+   "kind": "fuel",
+   "lat": 23.67253,
+   "lon": 53.69451,
+   "station": "madinat-zayed"
+  },
+  {
+   "id": "node/4304898300",
+   "kind": "atm",
+   "name": {
+    "en": "Dubai Islamic Bank",
+    "ar": "بنك دبي الإسلامي"
+   },
+   "lat": 23.66841,
+   "lon": 53.69748,
+   "station": "madinat-zayed"
+  },
+  {
+   "id": "node/4304899211",
+   "kind": "fuel",
+   "name": {
+    "en": "ADNOC"
+   },
+   "lat": 23.65755,
+   "lon": 53.70366,
+   "station": "madinat-zayed"
+  },
+  {
+   "id": "node/4304903499",
+   "kind": "atm",
+   "name": {
+    "en": "ADCB",
+    "ar": "بنك أبوظبي التجاري"
+   },
+   "lat": 23.65958,
+   "lon": 53.70145,
+   "station": "madinat-zayed"
+  },
+  {
+   "id": "node/4304903500",
+   "kind": "atm",
+   "name": {
+    "en": "ADIB",
+    "ar": "مصرف أبوظبي الإسلامي"
+   },
+   "lat": 23.64146,
+   "lon": 53.70895,
+   "station": "madinat-zayed"
+  },
+  {
+   "id": "node/4305002090",
+   "kind": "health",
+   "lat": 23.64108,
+   "lon": 53.70818,
+   "station": "madinat-zayed"
+  },
+  {
+   "id": "node/4378926389",
+   "kind": "atm",
+   "lat": 23.65948,
+   "lon": 53.72549,
+   "station": "madinat-zayed"
+  },
+  {
+   "id": "node/4396915990",
+   "kind": "health",
+   "lat": 23.67908,
+   "lon": 53.69156,
+   "station": "madinat-zayed"
+  },
+  {
+   "id": "node/4483422436",
+   "kind": "mosque",
+   "lat": 23.91534,
+   "lon": 53.70004,
+   "station": "madinat-zayed"
+  },
+  {
+   "id": "node/4483537655",
+   "kind": "mosque",
+   "lat": 23.84824,
+   "lon": 53.63729,
+   "station": "madinat-zayed"
+  },
+  {
+   "id": "node/4484777535",
+   "kind": "mosque",
+   "lat": 23.78008,
+   "lon": 53.56557,
+   "station": "madinat-zayed"
+  },
+  {
+   "id": "node/4484816674",
+   "kind": "mosque",
+   "lat": 23.73052,
+   "lon": 53.70525,
+   "station": "madinat-zayed"
+  },
+  {
+   "id": "node/4485046318",
+   "kind": "mosque",
+   "lat": 23.88142,
+   "lon": 53.83405,
+   "station": "madinat-zayed"
+  },
+  {
+   "id": "node/4485098712",
+   "kind": "mosque",
+   "lat": 23.84485,
+   "lon": 53.63719,
+   "station": "madinat-zayed"
+  },
+  {
+   "id": "node/4838741421",
+   "kind": "health",
+   "name": {
+    "en": "Liwa hospital",
+    "ar": "مستشفى ليوا"
+   },
+   "lat": 23.14711,
+   "lon": 53.80748,
+   "station": "liwa"
+  },
+  {
+   "id": "node/4838741422",
+   "kind": "pharmacy",
+   "name": {
+    "en": "Junaid Pharmacy",
+    "ar": "صيدلية جنيد"
+   },
+   "lat": 23.13282,
+   "lon": 53.79926,
+   "station": "liwa"
+  },
+  {
+   "id": "node/4881018121",
+   "kind": "atm",
+   "lat": 23.65199,
+   "lon": 53.70514,
+   "station": "madinat-zayed"
+  },
+  {
+   "id": "node/4882597323",
+   "kind": "atm",
+   "lat": 23.64942,
+   "lon": 53.70657,
+   "station": "madinat-zayed"
+  },
+  {
+   "id": "node/4882597821",
+   "kind": "atm",
+   "name": {
+    "en": "Union National Bank",
+    "ar": "بنك الاتحاد الوطني"
+   },
+   "lat": 23.64946,
+   "lon": 53.70651,
+   "station": "madinat-zayed"
+  },
+  {
+   "id": "node/4904507921",
+   "kind": "mosque",
+   "name": {
+    "en": "Masjid"
+   },
+   "lat": 23.66075,
+   "lon": 53.72886,
+   "station": "madinat-zayed"
+  },
+  {
+   "id": "node/5372953624",
+   "kind": "pharmacy",
+   "name": {
+    "en": "Bawabat Al Shifa Pharmacy"
+   },
+   "lat": 23.65982,
+   "lon": 53.72804,
+   "station": "madinat-zayed"
+  },
+  {
+   "id": "node/5372954824",
+   "kind": "pharmacy",
+   "name": {
+    "en": "Madinat Zayed Al Ahliya Pharmacy"
+   },
+   "lat": 23.65347,
+   "lon": 53.7045,
+   "station": "madinat-zayed"
+  },
+  {
+   "id": "node/5635959590",
+   "kind": "mosque",
+   "lat": 22.92295,
+   "lon": 53.98964,
+   "station": "liwa"
+  },
+  {
+   "id": "node/5636085461",
+   "kind": "mosque",
+   "lat": 22.94455,
+   "lon": 54.07095,
+   "station": "liwa"
+  },
+  {
+   "id": "node/599903322",
+   "kind": "health",
+   "name": {
+    "en": "Liwa Hospital"
+   },
+   "lat": 23.1474,
+   "lon": 53.80704,
+   "station": "liwa"
+  },
+  {
+   "id": "node/6181312617",
+   "kind": "pharmacy",
+   "name": {
+    "en": "Al Manara Pharmacy",
+    "ar": "صيدلية المنارة"
+   },
+   "lat": 23.62382,
+   "lon": 53.71578,
+   "station": "madinat-zayed"
+  },
+  {
+   "id": "node/6181350316",
+   "kind": "toilets",
+   "lat": 23.62411,
+   "lon": 53.71573,
+   "station": "madinat-zayed"
+  },
+  {
+   "id": "node/6185399064",
+   "kind": "fuel",
+   "name": {
+    "en": "ADNOC"
+   },
+   "lat": 23.61457,
+   "lon": 53.71794,
+   "station": "madinat-zayed"
+  },
+  {
+   "id": "node/7196882310",
+   "kind": "fuel",
+   "name": {
+    "en": "ADNOC",
+    "ar": "أدنوك"
+   },
+   "lat": 23.08849,
+   "lon": 53.60621,
+   "station": "liwa"
+  },
+  {
+   "id": "node/7196882312",
+   "kind": "fuel",
+   "name": {
+    "en": "ADNOC",
+    "ar": "أدنوك"
+   },
+   "lat": 23.08019,
+   "lon": 54.01462,
+   "station": "liwa"
+  },
+  {
+   "id": "node/7196882316",
+   "kind": "fuel",
+   "name": {
+    "en": "ADNOC",
+    "ar": "أدنوك"
+   },
+   "lat": 22.94712,
+   "lon": 54.28861,
+   "station": "liwa"
+  },
+  {
+   "id": "node/7196882317",
+   "kind": "toilets",
+   "lat": 22.94708,
+   "lon": 54.28879,
+   "station": "liwa"
+  },
+  {
+   "id": "node/7259046187",
+   "kind": "health",
+   "name": {
+    "ar": "مستشفى"
+   },
+   "lat": 23.65818,
+   "lon": 53.72761,
+   "station": "madinat-zayed"
+  },
+  {
+   "id": "node/8275218617",
+   "kind": "health",
+   "name": {
+    "en": "Liwa Medical Centre L.L.C."
+   },
+   "lat": 23.13276,
+   "lon": 53.79917,
+   "station": "liwa"
+  },
+  {
+   "id": "relation/7362556",
+   "kind": "mosque",
+   "lat": 23.12337,
+   "lon": 53.73662,
+   "station": "liwa"
+  },
+  {
+   "id": "way/1290865288",
+   "kind": "fuel",
+   "lat": 23.76647,
+   "lon": 53.77028,
+   "station": "madinat-zayed"
+  },
+  {
+   "id": "way/221963529",
+   "kind": "mosque",
+   "name": {
+    "ar": "مسجد سلطان محمد راشد بالفاره القبيسي"
+   },
+   "lat": 23.64579,
+   "lon": 53.70498,
+   "station": "madinat-zayed"
+  },
+  {
+   "id": "way/222031500",
+   "kind": "mosque",
+   "lat": 23.8324,
+   "lon": 53.61719,
+   "station": "madinat-zayed"
+  },
+  {
+   "id": "way/222604900",
+   "kind": "mosque",
+   "lat": 23.11898,
+   "lon": 53.92836,
+   "station": "liwa"
+  },
+  {
+   "id": "way/254991719",
+   "kind": "mosque",
+   "lat": 23.65491,
+   "lon": 53.705,
+   "station": "madinat-zayed"
+  },
+  {
+   "id": "way/310118548",
+   "kind": "mosque",
+   "lat": 23.13289,
+   "lon": 53.74431,
+   "station": "liwa"
+  },
+  {
+   "id": "way/310120979",
+   "kind": "mosque",
+   "lat": 23.10615,
+   "lon": 53.72695,
+   "station": "liwa"
+  },
+  {
+   "id": "way/310166089",
+   "kind": "health",
+   "name": {
+    "en": "SEHA - Liwa Hospital",
+    "ar": "صحه - مستشفى ليوا"
+   },
+   "lat": 23.14731,
+   "lon": 53.80748,
+   "station": "liwa"
+  },
+  {
+   "id": "way/334617088",
+   "kind": "mosque",
+   "lat": 23.65274,
+   "lon": 53.71135,
+   "station": "madinat-zayed"
+  },
+  {
+   "id": "way/391093626",
+   "kind": "mosque",
+   "lat": 23.6513,
+   "lon": 53.80255,
+   "station": "madinat-zayed"
+  },
+  {
+   "id": "way/431342539",
+   "kind": "fuel",
+   "name": {
+    "en": "ADNOC",
+    "ar": "أدنوك"
+   },
+   "lat": 23.65781,
+   "lon": 53.70397,
+   "station": "madinat-zayed"
+  },
+  {
+   "id": "way/431348080",
+   "kind": "mosque",
+   "lat": 23.65222,
+   "lon": 53.69871,
+   "station": "madinat-zayed"
+  },
+  {
+   "id": "way/431348081",
+   "kind": "mosque",
+   "lat": 23.65249,
+   "lon": 53.69046,
+   "station": "madinat-zayed"
+  },
+  {
+   "id": "way/431542106",
+   "kind": "mosque",
+   "lat": 23.65828,
+   "lon": 53.70126,
+   "station": "madinat-zayed"
+  }
+ ]
+}
