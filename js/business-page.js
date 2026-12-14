@@ -87,7 +87,51 @@ function drawDay(d) {
       el('h3', {}, t('biz.arrivals')),
       el('ol', { class: 'biz-arrivals' }, v.byTrain.map(x => el('li', {},
         el('strong', {}, hour(x.at)), el('span', {}, t('biz.onTrain', { n: number(x.about) }))))),
+      el('div', { class: 'biz-keep' },
+        el('button', { type: 'button', class: 'biz-share', onclick: () => share(d) }, icon('share'), t('biz.share')),
+        el('button', { type: 'button', class: 'biz-print-it', onclick: () => window.print() }, icon('print'), t('biz.print'))),
     ]));
+}
+
+// The busiest stretch of a day, from the plan ("Most staff 17:00–19:00").
+const busiest = v => dayPlan(v).find(s => s.key === 'staff');
+
+// The day as plain words, to send on WhatsApp or anywhere the phone's share sheet goes. Nothing is sent by us.
+export function shareText(d, link) {
+  const v = d.visitors, top = busiest(v);
+  return [
+    `${dateText(d.date)}: ${t('biz.about', { n: number(v.about) })} (${t('biz.range', { low: number(v.low), high: number(v.high) })})`,
+    top && t('biz.shareBusy', { from: hour(top.from), to: hour(top.to) }),
+    t('biz.shareIn', { times: v.arrive.map(hour).join(' · ') }),
+    t('biz.shareHome', { time: hour(v.home.at(-1)) }),
+    link,
+  ].filter(Boolean).join('\n');
+}
+
+async function share(d) {
+  const text = shareText(d, location.href.split('#')[0]);
+  if (navigator.share) {
+    try { await navigator.share({ text }); return; } catch (e) { if (e?.name === 'AbortError') return; }
+  }
+  window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank', 'noopener');
+}
+
+// One A4 sheet of the two weeks for a counter wall: each day, about how many, the busiest hours, the trains.
+function drawPaper(days) {
+  $('paper').replaceChildren(
+    el('h2', {}, `${t('biz.title')} · ${t('appName')}`),
+    el('table', {},
+      el('thead', {}, el('tr', {}, ...['paperDay', 'paperAbout', 'paperBusy', 'paperIn', 'paperHome'].map(k => el('th', {}, t(`biz.${k}`))))),
+      el('tbody', {}, days.map(d => {
+        const v = d.visitors, top = v.arrive.length ? busiest(v) : null;
+        return el('tr', {},
+          el('td', {}, dateText(d.date)),
+          el('td', {}, v.arrive.length ? `~${number(v.about)}` : '–'),
+          el('td', {}, top ? `${hour(top.from)}–${hour(top.to)}` : '–'),
+          el('td', {}, v.arrive.map(hour).join(' · ') || '–'),
+          el('td', {}, v.home.length ? hour(v.home.at(-1)) : '–'));
+      }))),
+    el('p', {}, t('biz.paperNote')));
 }
 
 function draw() {
@@ -97,6 +141,7 @@ function draw() {
   picked ??= today;
   drawDays(days);
   drawDay(days.find(d => d.date === picked) ?? days[0]);
+  drawPaper(days);
 }
 
 function drawWords() {

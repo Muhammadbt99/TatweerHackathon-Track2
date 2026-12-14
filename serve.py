@@ -17,6 +17,7 @@ import base64
 import hashlib
 import html
 import ipaddress
+import csv
 import json
 import re
 import sqlite3
@@ -86,6 +87,9 @@ def api(book, method, path, headers, read):
         return {"boards": book.receiving()}
     if (method, path) == ("GET", "says"):  # what owners said about today: public, no key
         return {"says": book.says(), "now": int(book.clock() * 1000)}
+    if (method, path) == ("POST", "feedback"):  # "Did this plan help?": yes or no, and a few words
+        book.feedback(read())
+        return {}
 
     if found := re.fullmatch(r"visits/([0-9a-f]{32})", path):
         if method == "GET":
@@ -256,6 +260,7 @@ def main():
     options.add_argument("port", nargs="?", type=int, default=8000)
     options.add_argument("--new-board", metavar="PLACE", help="print a new secret link for this place's Visitor Board")
     options.add_argument("--counts", action="store_true", help="print every place's daily totals as CSV, for evidence/visits-days.csv")
+    options.add_argument("--feedback", action="store_true", help="print every visitor's \"Did this plan help?\" answer as CSV")
     options.add_argument("--host", default="127.0.0.1", help="who can reach it: 0.0.0.0 lets phones on the same Wi-Fi in")
     options.add_argument("--allow-host", action="append", default=[], metavar="NAME",
                          help="a web address name the Visitor Board answers to, such as qadimoon.example (any number of times)")
@@ -267,6 +272,11 @@ def main():
         return
     if chosen.counts:
         sys.stdout.write(counts_csv(book.all_counts()))  # scripts/csv.js reads Windows line endings too
+        return
+    if chosen.feedback:
+        out = csv.writer(sys.stdout)
+        out.writerow(["date", "station", "helped", "words"])
+        out.writerows([row["date"], row["station"], "yes" if row["helped"] else "no", row["words"]] for row in book.all_feedback())
         return
     server = make_server(chosen.port, book=book, host=chosen.host, allow_hosts=chosen.allow_host)
     if chosen.host != "127.0.0.1":

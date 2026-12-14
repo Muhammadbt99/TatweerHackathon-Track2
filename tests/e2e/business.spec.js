@@ -71,4 +71,24 @@ test.describe("the business page", () => {
 		await page.locator(".biz-tile").nth(1).click();
 		await expect(page.locator(".biz-hours li.now")).toHaveCount(0);
 	});
+
+	test("Share this day sends the day in plain words, and Print gives one sheet of the two weeks", async ({ page }) => {
+		await page.clock.setFixedTime(new Date("2026-12-14T06:00:00Z"));
+		await noWeather(page);
+		await page.addInitScript(() => {
+			window.shared = [];
+			navigator.share = async (data) => { window.shared.push(data); };
+		});
+		await page.goto("/business.html?lang=en");
+		await page.getByRole("button", { name: "Share this day" }).click();
+		const [{ text }] = await page.evaluate(() => window.shared);
+		expect(text).toMatch(/^Mon 14 Dec: About [\d,]+ visitors by train \(Likely [\d,]+–[\d,]+\)\nBusiest \d{2}:\d{2}–\d{2}:\d{2}\nTrains in: \d{2}:\d{2}/);
+		expect(text).toContain("Last train home: ");
+		expect(text).toContain("/business.html");
+		await expect(page.locator("#paper")).toBeHidden();
+		await page.emulateMedia({ media: "print" });
+		await expect(page.locator("#paper")).toBeVisible();
+		await expect(page.locator("#paper tbody tr")).toHaveCount(14);
+		await expect(page.locator("#day")).toBeHidden();
+	});
 });

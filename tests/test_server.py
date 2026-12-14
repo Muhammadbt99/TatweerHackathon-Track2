@@ -646,3 +646,34 @@ class OwnersSayHowTodayIs(Running):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class DidThisPlanHelp(Running):
+    """A visitor's yes or no after a trip, with a few words: no name, no id, and no phone numbers kept."""
+
+    def test_an_answer_is_kept_and_printed(self):
+        status, answer = self.api("POST", "feedback", {"helped": True, "words": "  Very  useful, call 050 123 4567 ", "date": "2026-12-19", "station": "liwa"})
+        self.assertEqual((status, answer), (200, {"ok": True}))
+        self.assertEqual(self.book.all_feedback(), [{"date": "2026-12-19", "station": "liwa", "helped": 1, "words": "Very useful, call …"}])
+        out = io.StringIO()
+        with mock.patch.object(sys, "argv", ["serve.py", "--feedback", "--db", str(self.book.file)]), redirect_stdout(out):
+            serve.main()
+        self.assertEqual(out.getvalue().splitlines(), ["date,station,helped,words", "2026-12-19,liwa,yes,\"Very useful, call …\""])
+
+    def test_no_words_is_fine(self):
+        self.assertEqual(self.api("POST", "feedback", {"helped": False, "date": "2026-12-19", "station": "liwa"})[0], 200)
+        self.assertEqual(self.book.all_feedback()[0]["words"], "")
+
+    def test_anything_else_is_refused(self):
+        bad = [
+            {"helped": "yes", "date": "2026-12-19", "station": "liwa"},
+            {"helped": True, "date": "19/12/2026", "station": "liwa"},
+            {"helped": True, "date": "2026-12-19", "station": "Liwa Station"},
+            {"helped": True, "date": "2026-12-19", "station": "liwa", "name": "Sara"},
+            {"helped": True, "date": "2026-12-19", "station": "liwa", "words": "x" * 201},
+            {"helped": True, "station": "liwa"},
+        ]
+        for body in bad:
+            with self.subTest(body=body):
+                self.assertEqual(self.api("POST", "feedback", body)[0], 400)
+        self.assertEqual(self.book.all_feedback(), [])

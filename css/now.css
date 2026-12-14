@@ -101,3 +101,19 @@ body:has(.demo) .now { padding-bottom: 150px; }
 }
 .rows .next-day { background: rgb(229 176 76 / .2); color: #f6dfa6; }
 .rows .key .next-day { background: rgb(19 33 74 / .16); color: inherit; }
+
+/* "Did this plan help?" after the trip */
+.now-ask:empty { display: none; }
+.feedback { display: grid; gap: 12px; padding: 18px; border-radius: 18px; background: #fbf0da; color: var(--ink); }
+.feedback h2 { margin: 0; font: 400 24px/1.15 var(--poster); color: var(--ink); }
+.feedback-choices { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.feedback-choice { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 52px; border-radius: 14px; background: #efe0bf; color: var(--ink); font-weight: 700; }
+.feedback-choice .icon { width: 20px; height: 20px; }
+.feedback-choice[aria-pressed=true] { background: var(--night); color: var(--cream); }
+.feedback-more { display: grid; gap: 8px; }
+.feedback-more[hidden] { display: none; }
+.feedback-more label { font-weight: 600; }
+.feedback-more textarea { width: 100%; padding: 10px 12px; border: 2px solid #d3b87f; border-radius: 12px; font: inherit; background: #fffaf0; color: var(--ink); resize: vertical; }
+.feedback-note { margin: 0; font-size: 14px; color: var(--earth); }
+.feedback-said:empty { display: none; }
+.feedback-said, .feedback-thanks { margin: 0; font-weight: 600; }

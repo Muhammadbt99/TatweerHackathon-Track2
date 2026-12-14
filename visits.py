@@ -30,6 +30,7 @@ MOST_ON_STAGE = 60      # demo visits from an audience, for one place on one day
 STAGE_MINUTES = 30      # how long an audience QR code keeps working after the owner shows it
 STATUSES = ("open", "busy", "closed")  # what an owner can say about today. js/visits.js checks the same.
 NOTE_MOST = 80          # characters in the owner's short line for visitors
+WORDS_MOST = 200        # characters in a visitor's "Did this plan help?" words
 
 # The first shape of the file. Newer columns are added by ADDED, so an old file and a new one end up the same.
 TABLES = """
@@ -43,6 +44,8 @@ CREATE TABLE IF NOT EXISTS days (
 CREATE TABLE IF NOT EXISTS boards (place TEXT PRIMARY KEY, key TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS says (
   place TEXT PRIMARY KEY, date TEXT NOT NULL, status TEXT NOT NULL, note TEXT NOT NULL, at INTEGER NOT NULL);
+CREATE TABLE IF NOT EXISTS feedback (
+  date TEXT NOT NULL, station TEXT NOT NULL, helped INTEGER NOT NULL, words TEXT NOT NULL);
 """
 
 # Added on 13 Dec 2026, for claim 1 and audience mode. A day closed before then gets NULL ("we don't know"), never 0.
@@ -167,6 +170,28 @@ def owner_say(body):
     if body["status"] not in STATUSES or type(body["status"]) is not str or note is None:
         return None
     return body["status"], note
+
+
+LONG_NUMBER = re.compile(r"[0-9٠-٩][0-9٠-٩ +()-]{4,}[0-9٠-٩]")  # what looks like a phone number
+
+
+def visitor_feedback(body):
+    """A visitor's "Did this plan help?": {"helped": true | false, "words": "...", "date": "YYYY-MM-DD", "station": "id"},
+    the words optional. No name, no id, no time of day. Anything that looks like a phone number is taken out of the
+    words. (date, station, helped, words), or None if anything is wrong or extra. js/feedback.js checks the same."""
+    if type(body) is not dict or not {"helped", "date", "station"} <= set(body) <= {"helped", "words", "date", "station"}:
+        return None
+    words = body.get("words", "")
+    if type(words) is not str or len(words) > WORDS_MOST:
+        return None
+    words = clean_note(LONG_NUMBER.sub("…", words)[:NOTE_MOST * 3])
+    if type(body["helped"]) is not bool or words is None:
+        return None
+    if type(body["date"]) is not str or not re.fullmatch(r"\d{4}-\d{2}-\d{2}", body["date"]):
+        return None
+    if type(body["station"]) is not str or not re.fullmatch(r"[a-z0-9-]{1,40}", body["station"]):
+        return None
+    return body["date"], body["station"], int(body["helped"]), words
 
 
 class Book:
@@ -377,6 +402,19 @@ class Book:
             db.execute("BEGIN IMMEDIATE")
             self.check_key(db, place, key)
             return self.totals(db, place)
+
+    def feedback(self, body):
+        """Keeps one visitor's answer to "Did this plan help?"."""
+        answer = visitor_feedback(body)
+        if answer is None:
+            raise Problem(400)
+        with closing(self.open()) as db, db:
+            db.execute("INSERT INTO feedback (date, station, helped, words) VALUES (?, ?, ?, ?)", answer)
+
+    def all_feedback(self):
+        """Every answer, for whoever runs the server (python serve.py --feedback)."""
+        with closing(self.open()) as db:
+            return [dict(row) for row in db.execute("SELECT date, station, helped, words FROM feedback ORDER BY date")]
 
     def all_counts(self):
         """Every place's lines, for whoever runs the server (python serve.py --counts)."""

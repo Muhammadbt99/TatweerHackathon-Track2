@@ -14,6 +14,8 @@ import { boardNews, visitCame } from './coming.js';
 import { alarmsSheet } from './sheets.js';
 import { fillPaper } from './print.js';
 import { savedNote } from './offline.js';
+import { feedbackCard } from './feedback.js';
+import { isDemo } from './store.js';
 
 let ticking = 0, wake = () => {};
 
@@ -29,7 +31,9 @@ export function nowScreen(app) {
   const printIt = el('button', { class: 'plain', type: 'button', onclick: () => { fillPaper(app); window.print(); } }, icon('print'), t('printPlan'));
   const endIt = el('button', { class: 'plain', type: 'button', onclick: () => app.endTrip() }, icon('close'), t('tripEnd'));
   const keep = el('div', { class: 'now-keep' }, el('div', {}, alarms, printIt, endIt), savedNote());
-  root.append(...[words, el('div', { class: 'board' }, count.node, spoken, rows), buttons, app.trip() && eventsOn(app, app.trip()), keep, landscape()].filter(Boolean));
+  // "Did this plan help?", once you are on the train home or the day is over
+  const ask = el('div', { class: 'now-ask' });
+  root.append(...[words, el('div', { class: 'board' }, count.node, spoken, rows), buttons, app.trip() && eventsOn(app, app.trip()), ask, keep, landscape()].filter(Boolean));
   const demo = demoBar(app, () => update());
   if (demo) root.append(demo);
 
@@ -43,6 +47,9 @@ export function nowScreen(app) {
     // calendar alarms only help before it is time to leave for the train; paper needs places to print
     alarms.hidden = !app.day.stops.length || minutesNow() >= app.day.leaveBy;
     keep.hidden = phase === 'gone';
+    const after = phase === 'returning' || phase === 'gone'; // heading back to the train, or the day is over
+    if (after && !ask.firstChild && !isDemo) ask.append(feedbackCard(app.day.trip) ?? '');
+    if (!after) ask.replaceChildren();
     printIt.hidden = !app.day.stops.length;
     // the rest only needs redrawing when something really changed
     const key = JSON.stringify([bigWords(s), s.leg, s.riding, app.day, app.sent]);

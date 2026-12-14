@@ -60,3 +60,23 @@
 .biz-hours .now-tag { position: absolute; bottom: calc(var(--h, 0) * 100% + 10px); left: 50%; transform: translateX(-50%); z-index: 2;
   padding: 2px 7px; border-radius: 999px; background: var(--night); color: #f0cf85; font-size: 12px; font-weight: 700; white-space: nowrap; }
 .biz-hours li.now { z-index: 2; }
+
+/* share this day, print the two weeks */
+.biz-keep { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+.biz-keep button { flex: 1 1 180px; display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 52px; padding: 0 16px;
+  border-radius: 26px; font-weight: 700; background: var(--night); color: var(--cream); }
+.biz-keep .biz-print-it { background: #efe0bf; color: var(--ink); }
+.biz-keep .icon { width: 20px; height: 20px; }
+.biz-print { display: none; }
+@media print {
+  @page { size: A4; margin: 14mm; }
+  body.biz-page { background: #fff; }
+  .biz-page > :not(main), .biz-page main > :not(#paper), .biz-view { display: none !important; }
+  .biz-page main, .biz-page .gap-sheet { margin: 0; padding: 0; background: none; box-shadow: none; }
+  .biz-print { display: block; color: #000; font-size: 12pt; }
+  .biz-print h2 { margin: 0 0 8mm; font: 400 20pt/1.1 var(--poster); }
+  .biz-print table { width: 100%; border-collapse: collapse; }
+  .biz-print th, .biz-print td { padding: 2.2mm 2mm; border-bottom: 1px solid #999; text-align: start; }
+  .biz-print th { font-size: 10pt; }
+  .biz-print p { margin-top: 6mm; font-size: 10pt; }
+}

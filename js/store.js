@@ -27,6 +27,7 @@ export const SHAPES = {
   // the cafes you told: { place: { id, visit, came } }. A broken entry is dropped, the rest kept.
   sent: v => (isObject(v) ? Object.fromEntries(Object.entries(v).filter(([, s]) =>
     isObject(s) && (s.visit == null || (isObject(s.visit) && isText(s.visit.date))))) : null),
+  answered: v => (isText(v) ? v : null), // the trip date we last said "Did this plan help?" for
   lang: v => (isLang(v) ? v : null),
   boardLang: v => (isLang(v) ? v : null),
   joinLang: v => (isLang(v) ? v : null),
