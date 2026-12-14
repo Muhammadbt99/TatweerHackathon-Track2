@@ -1,13 +1,11 @@
 // Layout bugs a tester found by eye, each pinned down so it cannot come back:
 // the stage's phone in Arabic, the train times under the "Plan my day" bar, a cut-off date,
 // the printed leave-by row, English on an Arabic screen, small buttons, and axe on the stage and board.
-import { readFileSync } from "node:fs";
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 import { LANGS, openApp, settle, walkToNow, words } from "./helpers.js";
 import { openBoard } from "./board-helpers.js";
 
-const drives = JSON.parse(readFileSync(new URL("../../data/drive-times.json", import.meta.url), "utf8"));
 
 // Some checks set their own window sizes, so one project is enough for them.
 const once = (info) => test.skip(info.project.name !== "desktop-1280", "sets its own window sizes");
@@ -108,12 +106,6 @@ for (const lang of LANGS) {
 			const label = await row.locator("strong").evaluate((e) => e.getBoundingClientRect().toJSON());
 			const gap = lang === "ar" ? time.left - label.right : label.left - time.right;
 			expect(gap, "the time and the words touch").toBeGreaterThanOrEqual(8);
-		});
-
-		test("the facts sheet says how drive times were measured in this language", async ({ page }) => {
-			await openApp(page, lang, "home");
-			await page.getByRole("button", { name: words(lang)("sources") }).click();
-			await expect(page.locator("#sheet .facts")).toContainText(drives.method[lang]);
 		});
 
 		test("every button in the app's bar and the board's tools is at least 44 by 44", async ({ page }) => {

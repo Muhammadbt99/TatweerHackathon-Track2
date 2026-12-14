@@ -5,7 +5,6 @@ import { tidyTime, toMinutes, addDays, dubaiDate, departAfter, clockText } from 
 import { runsOn, snapTrains, trainChoices, bestForFestival, festivalFix, suggestPlan } from './planner.js';
 import { taxiEstimate } from './rides.js';
 import { now } from './clock.js';
-import { factsSheet } from './sheets.js';
 import { time, span, festivalNote } from './screen-day.js';
 
 // The words in the sky: a question first, then your answer.
@@ -171,8 +170,6 @@ export function trainScreen(app) {
     festival,
     pairs?.node,
     bar,
-    el('div', { class: 'small' },
-      el('button', { class: 'link', type: 'button', onclick: () => factsSheet(app) }, t('sources'))),
   ].filter(Boolean));
   refresh();
   return root;

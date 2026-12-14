@@ -22,7 +22,6 @@ export const WORDS = {
     planIt: 'Plan my day',
     badTime: 'Type it like 13:50',
     needBoth: 'Type both times first',
-    sources: 'Where our facts come from',
 
     // My day
     leaveBy: 'For the {time} train, leave by',
@@ -98,10 +97,6 @@ export const WORDS = {
     loadError: 'Something didn’t load.', retry: 'Try again',
 
     // Facts
-    factsTitle: 'Where our facts come from',
-    factTrains: 'Train times', factPlaces: 'Places', factRides: 'Rides', factDrives: 'Driving times',
-    checkedOn: 'Checked {date}',
-    ourChoices: 'We add {pct}% to every drive and get you back {n} min early. Those are our own choices.',
 
     // Messages we write for you
     message: 'Hello! We are coming to {place} by train on {date}. {people}, arriving around {time}. Is that OK?',
@@ -282,7 +277,6 @@ export const WORDS = {
     planIt: 'خطّط يومي',
     badTime: 'اكتبه هكذا 13:50',
     needBoth: 'اكتب الوقتين أولًا',
-    sources: 'مصادر معلوماتنا',
 
     leaveBy: 'لتلحق بقطار {time}، غادر قبل',
     spare: 'وقت إضافي {time}', noSpare: 'لا وقت إضافي',
@@ -353,10 +347,6 @@ export const WORDS = {
     example: 'مثال وليس رحلة حقيقية', play: 'شغّل اليوم', pause: 'إيقاف', clock: 'وقت تجريبي',
     loadError: 'لم يكتمل التحميل.', retry: 'حاول مجددًا',
 
-    factsTitle: 'مصادر معلوماتنا',
-    factTrains: 'مواعيد القطار', factPlaces: 'الأماكن', factRides: 'السيارات والحافلات', factDrives: 'مدة الطريق',
-    checkedOn: 'راجعناها في {date}',
-    ourChoices: 'نضيف {pct}% إلى كل طريق، ونعيدك قبل القطار بـ {n} دقيقة. هذا اختيارنا.',
 
     message: 'السلام عليكم، سنأتي بالقطار إلى {place} يوم {date}. عددنا: {people}، ونصل نحو الساعة {time}. هل يناسبكم ذلك؟',
     onePerson: 'شخص واحد', manyPeople: '{n} أشخاص',

@@ -2,7 +2,6 @@
 // and a young local looks for the hours where a stall would sell.
 import { el, icon } from './dom.js';
 import { t, language } from './words.js';
-import { factsSheet } from './sheets.js';
 import { finjan } from './screen-train.js';
 
 // The words in the sky: the Arabic name and what it means, then what it does.
@@ -32,7 +31,5 @@ export function homeScreen(app) {
     el('details', { class: 'how' },
       el('summary', {}, el('h2', { id: 'how-title' }, t('howTitle'))),
       el('ol', {}, [['train', 'how1'], ['bell', 'how2'], ['board', 'how3']].map(([node, word]) =>
-        el('li', {}, el('span', { class: 'how-node' }, icon(node)), el('p', {}, t(word)))))),
-    el('div', { class: 'small' },
-      el('button', { class: 'link', type: 'button', onclick: () => factsSheet(app) }, t('sources'))));
+        el('li', {}, el('span', { class: 'how-node' }, icon(node)), el('p', {}, t(word)))))));
 }

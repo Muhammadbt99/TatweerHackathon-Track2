@@ -11,7 +11,6 @@ const FILES = [
   'js/planner.js', 'js/post.js', 'js/post-demo.js', 'js/post-server.js', 'js/print.js', 'js/rides.js', 'js/rules.js', 'js/scene.js', 'js/screen-day.js', 'js/screen-home.js', 'js/screen-now.js', 'js/screen-train.js',
   'js/sheets.js', 'js/sound.js', 'js/stage.js', 'js/store.js', 'js/time.js', 'js/visits.js', 'js/words.js',
   'data/stations.json', 'data/places.json', 'data/rides.json', 'data/drive-times.json',
-  'docs/sources.md',
   'gaps.html', 'css/gaps.css', 'js/gaps.js', 'js/gaps-page.js', 'evidence/gaps.md', // the gap map
   'demo/', 'demo/index.html', 'demo/demo.css', 'demo/demo.js', 'demo/runner.js', 'demo/scenes.js', 'demo/captions.js', 'demo/qr.svg', // the self-playing demo
   'fonts/lalezar.woff2', 'fonts/alexandria.woff2',
