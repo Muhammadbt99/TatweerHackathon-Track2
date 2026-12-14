@@ -194,3 +194,80 @@
 @media (min-width: 900px) and (prefers-reduced-motion: reduce) {
 	.door, .door > .icon { transition: none; }
 }
+
+/* ---------- The window seat (the chosen look). A carriage at golden hour: walnut walls, the train window
+   big and round in an ivory frame, and the page on the fold-down tray table under it. Desktop only. ---------- */
+@media (min-width: 900px) {
+	:root { --walnut: #3d2618; --walnut-2: #573721; --ivory: #efe5d3; --ivory-2: #d8cbb3; --glow: #ffcf86; }
+	body, body[data-screen]:not([data-screen=now]) {
+		background:
+			radial-gradient(60% 50% at 70% 30%, rgb(255 170 90 / .14), transparent 70%),
+			repeating-linear-gradient(90deg, rgb(255 255 255 / .018) 0 3px, transparent 3px 11px, rgb(0 0 0 / .05) 11px 13px, transparent 13px 29px),
+			linear-gradient(var(--walnut-2), var(--walnut) 600px, #2e1c12) fixed;
+	}
+
+	/* the bar on the wall: no strip of its own, the steps in one pill */
+	.bar, [data-screen=day] .bar, .is-demo[data-screen=day] .bar { background: rgb(46 28 18 / .72); box-shadow: none; }
+	#nav ol { gap: 4px; padding: 4px; margin-block: auto; border-radius: 30px; background: rgb(0 0 0 / .22); box-shadow: inset 0 0 0 1px rgb(255 220 170 / .1); }
+	#nav li { align-self: auto; }
+	#nav li + li::before { display: none; }
+	#nav button { min-height: 48px; padding: 0 20px; border: 0; border-radius: 26px; color: #d9c6a6; }
+	#nav button[aria-current] { background: var(--ivory); color: var(--walnut); border: 0; }
+	#nav button::before { content: none; }
+	#nav button[aria-current] { font-weight: 600; }
+	#nav .home-mark { min-height: 48px; border: 0; border-radius: 26px; }
+	#nav .home-mark[aria-current] { background: var(--ivory); color: var(--walnut); }
+	.lang { box-shadow: inset 0 0 0 1px rgb(255 220 170 / .3); }
+
+	/* the window: big, round, in its ivory frame */
+	.window, [data-screen=train] .window, [data-screen=home] .window, [data-screen=day] .window {
+		width: calc(var(--content) - 44px); height: clamp(240px, 40svh, 520px); margin: 44px auto 0;
+		border-radius: 96px; box-shadow: 0 0 0 4px #b9aa90, 0 0 0 22px var(--ivory), 0 0 0 23px var(--ivory-2), 0 40px 70px -20px rgb(0 0 0 / .65);
+	}
+	[data-screen=home] .window { height: clamp(260px, 38svh, 420px); }
+	.skyline, [data-screen=day] .skyline, [data-screen=train] .skyline { top: 22%; transform: none; inset-inline: 72px auto; }
+
+	/* the tray table, folded down over the bottom of the window */
+	main, [data-screen] main { position: relative; z-index: 3; width: calc(var(--content) - 120px); margin-top: -120px; }
+	[data-screen=now] main { width: var(--content); margin-top: 0; }
+	.tray {
+		padding: 34px 34px 40px; border-radius: 26px 26px 40px 40px;
+		background: radial-gradient(80% 50% at 72% 0%, rgb(255 190 120 / .2), transparent 70%), linear-gradient(#77665a, #67574b 60%, #5e4f44);
+		box-shadow: inset 0 2px 0 rgb(255 230 190 / .25), inset 0 -14px 0 #3e332b, 0 40px 60px -24px rgb(0 0 0 / .7);
+	}
+	main:focus { outline: none; } /* focus moves here on each screen change, for screen readers; no ring for it */
+	.day {
+		padding: 34px; border-radius: 26px 26px 40px 40px;
+		background: radial-gradient(80% 50% at 72% 0%, rgb(255 190 120 / .2), transparent 70%), linear-gradient(#77665a, #67574b 60%, #5e4f44);
+		box-shadow: inset 0 2px 0 rgb(255 230 190 / .25), inset 0 -14px 0 #3e332b, 0 40px 60px -24px rgb(0 0 0 / .7);
+	}
+	#nav .home-mark { align-self: center; height: 48px; min-height: 48px; }
+	body[data-screen] #nav button[aria-current], body[data-screen] #nav .home-mark[aria-current] { color: var(--walnut); border: 0; }
+	.tray::before { content: ""; position: absolute; top: 12px; left: 50%; width: 90px; height: 8px; margin-left: -45px; border-radius: 4px; background: rgb(0 0 0 / .25); }
+	.finjan { top: -66px; inset-inline-end: 40px; }
+
+	/* paper on the tray */
+	.day > .ticket, form.tray > :not(.stick, .finjan) { color: var(--ink); }
+	.day > .ticket { background: var(--cream); border-radius: 8px; padding: 30px 34px 30px 24px; box-shadow: 0 1px 0 #fff inset, 0 16px 30px -12px rgb(0 0 0 / .55); }
+	form.tray { background: radial-gradient(80% 50% at 72% 0%, rgb(255 190 120 / .2), transparent 70%), linear-gradient(#77665a, #5e4f44); }
+	form.tray > :not(.stick, .finjan):first-child { margin-top: 0; }
+	form.tray > :not(.stick, .finjan) { background: var(--cream); padding: 22px 26px; border-radius: 8px; margin-bottom: 14px; box-shadow: 0 12px 24px -14px rgb(0 0 0 / .55); }
+	form.tray > .small { background: none; box-shadow: none; padding: 0; color: #f3e6cc; }
+	.home.tray > *, .doors .door { color: var(--ink); }
+	.door { background: var(--cream); border-radius: 18px; box-shadow: 0 16px 30px -14px rgb(0 0 0 / .6); }
+	.how { background: var(--cream); border-radius: 18px; padding: 6px 22px; }
+
+	/* the navy wallet beside the paper: the buttons and the summary */
+	.day > .stub, form.tray > .stick, form.tray > .stick.waits {
+		background: linear-gradient(160deg, #1d2b5a, #0b1430 75%); color: #f3e6cc;
+		box-shadow: inset 0 0 0 1px rgb(229 176 76 / .35), 0 18px 30px -14px rgb(0 0 0 / .7);
+	}
+	.day > .add-list { background: rgb(251 240 218 / .95); border-radius: 18px; }
+
+	/* words that fit: one line where a line will do */
+	.what h2 { font-size: 24px; text-wrap: balance; }
+	.stop .what { min-width: 0; }
+	.stop .note, .stop .joined { font-size: 14px; }
+	.actions .side { white-space: nowrap; }
+	.door strong, .door small, .sum-leave, .now-words p { text-wrap: pretty; }
+}

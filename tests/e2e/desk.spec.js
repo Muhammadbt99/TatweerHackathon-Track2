@@ -44,7 +44,8 @@ for (const lang of LANGS) {
 					await expect(page.locator(".app-brand")).toHaveText(w("appName"));
 					// the content uses the width: about 1280 px, or the window less its gutters
 					const main = await rect(page, "#main");
-					expect(main.width, `${at}: the content is ${main.width}px wide`).toBeGreaterThanOrEqual(Math.min(1280, width - 2 * 64) - 1);
+					// the tray sits inside the window frame, 60 px in from each side (css/desk.css, the window seat)
+					expect(main.width, `${at}: the content is ${main.width}px wide`).toBeGreaterThanOrEqual(Math.min(1280, width - 2 * 64) - 121);
 					expect(main.left + main.right, `${at}: the content is in the middle`).toBeCloseTo(width, -1);
 					// the main action, whole, on the first screen
 					const action = await rect(page, MAIN[screen]);
