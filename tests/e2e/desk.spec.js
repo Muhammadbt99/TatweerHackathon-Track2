@@ -18,7 +18,7 @@ async function open(page, lang, screen) {
 }
 
 // laptops (1280 by 800, 1366 by 650 with the browser's bars, 1440 by 900), a big screen, and a window just over 900 wide
-const SIZES = [[1280, 800], [1920, 1080], [1440, 900], [1366, 650], [960, 700]];
+const SIZES = [[1280, 800], [1920, 1080], [1440, 900], [1366, 650], [960, 700], [900, 700]];
 
 for (const lang of LANGS) {
 	test.describe(`[${lang}] the phone on the desk`, () => {
@@ -50,7 +50,12 @@ for (const lang of LANGS) {
 							await page.mouse.wheel(0, 300);
 							await expect(page.locator(".stick"), `${at}: Plan my day never floats`).not.toHaveClass(/waits/);
 						}
-						expect(inside(await rect(page, ".stick"), phone), `${at}: Plan my day is outside the phone`).toBe(true);
+						const bar = await rect(page, ".stick");
+						expect(inside(bar, phone), `${at}: Plan my day is outside the phone`).toBe(true);
+						for (const chip of await page.locator(".times .chips button").all()) {
+							const box = await chip.evaluate((e) => e.getBoundingClientRect().toJSON());
+							if (box.bottom > phone.top && box.top < phone.bottom) expect(overlaps(box, bar), `${at}: ${await chip.textContent()} is under Plan my day`).toBe(false);
+						}
 					}
 
 					const desk = page.locator("#desk");
@@ -105,6 +110,15 @@ for (const lang of LANGS) {
 				await expect(page.locator("#toast")).toHaveClass(/on/);
 				expect(inside(await rect(page, "#toast"), phone), `${width}: the toast leaves the phone`).toBe(true);
 			}
+		});
+
+		test("typing a time, then clicking the demo beside the phone, opens the demo at the first click", async ({ page }, info) => {
+			once(info);
+			await open(page, lang, "train");
+			const box = page.locator(".time input").first();
+			await box.fill("15:30");
+			await page.locator("#desk").getByRole("link", { name: words(lang)("desk.watch") }).click(); // leaving the box redraws the screen
+			await expect(page).toHaveURL(/\/demo\//);
 		});
 
 		test("axe finds nothing on the desk", async ({ page }, info) => {

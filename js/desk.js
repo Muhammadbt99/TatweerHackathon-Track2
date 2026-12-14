@@ -42,13 +42,17 @@ export const wide = globalThis.matchMedia?.('(min-width: 900px)'); // none in th
 export function drawDesk() {
 	const box = $('desk');
 	if (!box) return;
-	clearInterval(drawDesk.timer);
-	if (!wide?.matches) { box.replaceChildren(); return; } // a phone: nothing beside it, nothing to find twice
+	if (!wide?.matches) { clearInterval(drawDesk.timer); box.replaceChildren(); delete box.dataset.key; return; } // a phone: nothing beside it
 	statusTime();
+	clearInterval(drawDesk.timer);
 	drawDesk.timer = setInterval(statusTime, 15_000);
 
 	const lang = `lang=${language()}`;
 	const link = phoneLink(location.href, language());
+	// Only rebuilt when the language or the link changes: leaving a time box redraws the screen, and a link
+	// replaced between press and release would never get the click (the same reason as drawBar in js/app.js).
+	if (box.dataset.key === link) return;
+	box.dataset.key = link;
 	let code = null;
 	try { code = qrSvg(link, t('desk.code')); } catch { /* an address too long for a code: no code, the words still say it */ }
 	const shown = new URL(link);
