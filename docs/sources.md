@@ -83,6 +83,8 @@ The booking page was only checked by others for 10, 11 and 12 December. We found
 
 | Id | Source | What it supports |
 | --- | --- | --- |
+| `dubicars-fares` | [DubiCars: Etihad Rail opens Liwa and Madinat Zayed stations](https://www.dubicars.com/news/etihad-rail-madinat-zayed-liwa-passenger-stations.html) | 30 Nov 2026 | Lowest one-way fares when bookings opened: Abu Dhabi to Liwa Dh59 Comfort, Dh149 Premium; to Madinat Zayed Dh49 and Dh139; Madinat Zayed to Liwa Dh19 and Dh49. Prices rise with demand (`data/fares.json`). |
+| `dfl-fares` | [Dubai Fast Living: Etihad Rail to Liwa Festival](https://dubaifastliving.com/etihad-rail-liwa-festival/) | 12 Dec 2026 | Lowest one-way adult fare Abu Dhabi to Liwa on etihadrail.ae that day: Dh59 Comfort, Dh149 Premium; busy trains cost more (the 15:25 on 18 Dec showed Dh69). |
 | `liwavillage-visit` | [Liwa Village: plan your visit](https://liwavillage.ae/en/visit-us/) (official) | Dates, hours, ticket prices. Train-visitor transport still "being confirmed" on 10 Dec. |
 | `visitad-festival` | [Visit Abu Dhabi: Liwa festival](https://visitabudhabi.ae/en/events/liwa-international-festival) (official) | Forts host cafes and pop-up shops. **Trap:** its "Take a free shuttle" link goes to a general shuttle page that does not mention Liwa. |
 | `visitad-liwahotel` | [Visit Abu Dhabi: Liwa Hotel](https://visitabudhabi.ae/en/plan-your-trip/where-to-stay/liwa-hotel) (official) | 20 to 30 minutes to Tal Moreeb. |
@@ -102,7 +104,7 @@ The booking page was only checked by others for 10, 11 and 12 December. We found
 | `aldhafrawalk` | [Al Dhafra Walk](https://www.aldhafrawalk.com/) | Phone, what is there. |
 | `2gis-dhafra-walk` | [2GIS: Al Dhafrah Walk](https://2gis.ae/dubai/firm/70000001066448450) | Position, hours. |
 | `propertyfinder-dhafeer` | [Property Finder: Dhafeer Fort](https://www.propertyfinder.ae/blog/dhafeer-fort/) | Free, no set hours (Aug 2025). |
-| `aletihad-forts` | [Aletihad: Liwa forts](https://en.aletihad.ae/news/culture/4579511/guarding-the-tribes-of-liwa-oasis--a-look-at-the-forts-that) | History (June 2025). |
+| `aletihad-forts` | [Aletihad: Liwa forts](https://en.aletihad.ae/news/culture/4579511/guarding-the-tribes-of-liwa-oasis--a-look-at-the-forts-that) | History (June 2025), from the Department of Culture and Tourism's boards at the forts: Dhafeer built in 1915 by the Bani Yas (oral history), ruined in the 1950s, rebuilt in mudbrick in 1996; Mezaira'a rebuilt in the 1980s at Sheikh Zayed's direction with Liwa Municipality, as nothing of the old fort was left (the `history` lines in `data/places.json`). |
 | `liwafestival-forts` | [Liwa festival: forts](https://liwainternationalfestival.ae/en/experience-liwa) | Last edition's fort events. |
 | `national-liwa-guide` | [The National: what to see in Liwa](https://www.thenationalnews.com/lifestyle/things-to-do/2026/07/23/liwa-oasis-station-etihad-rail-what-to-see-and-do/) | Dhafeer Fort reachable by taxi (July 2026). |
 | `lif-liwawalk` | [Liwa International Festival: Liwa Walk](https://liwainternationalfestival.ae/en/event/liwa-walk) (official) | Liwa Walk, the "Food Truck Zone", is at Tal Moreeb. Its hours and dates on 13 Dec 2026 were still last season's placeholder (13 Dec 2024 to 4 Jan 2025), so we use no hours from it. |

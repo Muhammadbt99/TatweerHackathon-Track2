@@ -5,6 +5,7 @@ import { clockText, dubaiDate, dubaiMinutes } from './time.js';
 import { RULES } from './rules.js';
 import { bestSubset, busierDay, comfyPlan, festivalFix, lastTrainNote, needsCheck, tripWarnings, whyStop } from './planner.js';
 import { driveEstimate, taxiEstimate } from './rides.js';
+import { dayCost } from './cost.js';
 import { startDay } from './live.js';
 import { callLink, sharePlan } from './messages.js';
 import { remember } from './trips.js';
@@ -128,7 +129,22 @@ export function dayScreen(app) {
       el('div', { class: 'stub-facts' },
         el('p', {}, plan.spare > 0 ? t('spare', { time: lengthText(plan.spare) }) : t('noSpare')),
         cost && el('p', {}, t(cost.cars > 1 ? 'taxisMany' : 'taxis', { cars: cost.cars, cost: span(cost) }), el('small', {}, t('estimate')))),
+      costBox(dayCost(trip, plan, app.data)),
       choice(cost));
+  }
+
+  // The cost of the day: train there and back, taxis, entry. Only what we can back up; food is left out.
+  function costBox(c) {
+    if (!c) return null;
+    const dh = n => `\u2066${n}\u2069`;
+    return el('details', { class: 'cost' },
+      el('summary', {}, t('cost.title', { people: c.people }), ' ',
+        el('strong', {}, t('cost.total', { cost: dh(c.low) }))),
+      el('ul', {},
+        el('li', {}, t('cost.train', { fare: dh(c.fare), cost: dh(c.train) })),
+        c.taxi && el('li', {}, t('cost.taxi', { cost: span(c.taxi) })),
+        c.entry > 0 && el('li', {}, t('cost.entry', { cost: dh(c.entry) }))),
+      el('p', { class: 'quiet' }, t('cost.note')));
   }
 
   // Places in your day whose owner said "Closed today", each with one tap to take it out; and, with no
@@ -234,6 +250,7 @@ export function dayScreen(app) {
         opener(stop.id, t('edit', { place: pick(place.name) })),
         open === stop.id && el('div', { class: 'more' },
           el('p', {}, pick(place.what)),
+          place.history && el('p', { class: 'history' }, el('strong', {}, t('history')), ' ', pick(place.history)),
           !place.hours && place.hoursNote && el('p', {}, pick(place.hoursNote)),
           taxi && el('p', {}, t('taxiThere', { cost: span(taxi) })),
           el('div', { class: 'tools' },

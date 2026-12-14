@@ -1,0 +1,11 @@
+{
+ "checked": "2026-12-14",
+ "note": "Etihad Rail's lowest one-way fares for one adult, from Abu Dhabi, as listed when bookings opened (DubiCars, 30 Nov 2026) and again on etihadrail.ae on 12 Dec 2026 (Dubai Fast Living). Fares go up on busy trains: the 15:25 on 18 Dec showed Dh69. Discounts are not counted. Liwa Village's ticket is about Dh25 (data/places.json).",
+ "sourceIds": ["dubicars-fares", "dfl-fares"],
+ "currency": "AED",
+ "fromAbuDhabi": {
+  "liwa": { "comfort": 59, "premium": 149 },
+  "madinat-zayed": { "comfort": 49, "premium": 139 }
+ },
+ "entry": { "liwa-village": 25 }
+}

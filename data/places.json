@@ -448,7 +448,11 @@
     "aletihad-forts",
     "liwafestival-forts",
     "visitad-festival"
-   ]
+   ],
+   "history": {
+    "en": "Mezaira'a was one of the main year-round settlements, with palm groves, in the middle of the Liwa crescent. Nothing was left of the old fort, so this one was built in the 1980s at Sheikh Zayed's direction, with Liwa Municipality, to mark the place.",
+    "ar": "كانت مزيرعة من أكبر التجمعات السكنية المأهولة طوال العام، بنخيلها، في وسط هلال ليوا. لم يبقَ من القلعة القديمة شيء، فبُنيت هذه في الثمانينيات بتوجيه من الشيخ زايد وبمساعدة بلدية ليوا تقديرًا لأهمية المكان."
+   }
   },
   {
    "id": "dhafeer-fort",
@@ -483,7 +487,11 @@
     "propertyfinder-dhafeer",
     "aletihad-forts",
     "national-liwa-guide"
-   ]
+   ],
+   "history": {
+    "en": "Oral history says the Bani Yas built it in 1915, under Sheikh Hamdan bin Zayed: a stone watchtower in a low wall, where animals were kept safe in a raid. It fell to ruin in the 1950s and was rebuilt in mudbrick in 1996.",
+    "ar": "تقول الروايات الشفهية إن قبيلة بني ياس بنتها عام 1915 في عهد الشيخ حمدان بن زايد: برج مراقبة من الحجر يحيط به سور منخفض كانت تُحمى فيه الماشية عند الغارات. تهدّمت في الخمسينيات وأُعيد بناؤها بالطوب الطيني عام 1996."
+   }
   },
   {
    "id": "al-artaa",

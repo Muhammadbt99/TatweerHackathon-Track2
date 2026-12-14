@@ -4,3 +4,6 @@ __pycache__/
 node_modules/
 test-results/
 playwright-report/
+
+# the testers' videos show their names: never commit them
+interviews/*.mp4

@@ -6,18 +6,19 @@ const read = async name => {
 };
 
 export async function loadData() {
-  const [files, eat, essentials] = await Promise.all([Promise.all(['stations', 'places', 'rides', 'drive-times'].map(read)),
+  const [files, eat, essentials, fares] = await Promise.all([Promise.all(['stations', 'places', 'rides', 'drive-times'].map(read)),
     // places to eat, and toilets, mosques and cash near the station: nice to have, never a reason not to start
-    read('eat').catch(() => null), read('essentials').catch(() => null)]);
-  return shape(...files, eat, essentials);
+    read('eat').catch(() => null), read('essentials').catch(() => null), read('fares').catch(() => null)]);
+  return shape(...files, eat, essentials, fares);
 }
 
 // Kept apart from the loading so the tests can use it too.
-export function shape(stations, places, rides, drives, eat = null, essentials = null) {
+export function shape(stations, places, rides, drives, eat = null, essentials = null, fares = null) {
   const knownDrives = new Set(Object.keys(drives.minutes).flatMap(k => k.split('|')));
   return {
     places: places.places,
     eat: eat?.places ?? [], // restaurants and cafes from OpenStreetMap (scripts/eat.js)
+    fares, // the lowest published train fares and entry prices (data/fares.json), for the cost of the day
     essentials: essentials?.places ?? [], // toilets, mosques, cash, pharmacies, clinics, fuel (scripts/essentials.js)
     events: places.events ?? [], // festival events on a date: names only, as no times are published
     plan: { places: places.places, drives }, // what the planner needs
