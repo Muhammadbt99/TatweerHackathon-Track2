@@ -28,7 +28,7 @@ for (const lang of LANGS) {
 	test.describe(`[${lang}]`, () => {
 		test("the stage's phone stays whole, on screen and clear of the buttons, at every size", async ({ page }, info) => {
 			once(info);
-			for (const [width, height] of [[1920, 1080], [1280, 800], [390, 844], [320, 640]]) {
+			for (const [width, height] of [[1920, 1080], [1440, 900], [1280, 800], [390, 844], [320, 640]]) {
 				await page.setViewportSize({ width, height });
 				await page.goto(`/stage.html?demo=1&lang=${lang}`);
 				await expect(page.locator("html")).toHaveAttribute("dir", lang === "ar" ? "rtl" : "ltr");

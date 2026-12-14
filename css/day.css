@@ -132,3 +132,4 @@ pre { white-space: pre-wrap; font: inherit; }
 
 /* the places to add, listed beside the day: only on a wide screen (css/desk.css) */
 .add-list { display: none; }
+.actions .print-it { display: none; } /* shown on a wide screen, in css/desk.css */

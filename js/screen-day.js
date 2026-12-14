@@ -10,6 +10,7 @@ import { callLink, sharePlan } from './messages.js';
 import { placeRows, placesSheet, ridesSheet, tellSheet } from './sheets.js';
 import { canTell, comingRow, lostVisits } from './coming.js';
 import { newsAge, ownerSays } from './owner-news.js';
+import { fillPaper } from './print.js';
 
 let open = null; // which stop has its buttons showing
 
@@ -282,6 +283,9 @@ export function dayScreen(app) {
     el('div', { class: 'actions' },
       el('button', { class: 'side', type: 'button', onclick: () => ridesSheet(app) }, icon('car'), t('book')),
       el('button', { class: 'side', type: 'button', disabled: !ready, onclick: () => sharePlan(app, plan) }, icon('share'), t('share')),
+      // on a wide screen only (css/desk.css): a computer is where people print
+      el('button', { class: 'side print-it', type: 'button', disabled: !ready, onclick: () => { fillPaper(app); window.print(); } },
+        icon('print'), t('printPlan')),
       el('button', { class: 'big', type: 'button', disabled: !ready,
         onclick: () => { app.setDay(startDay(trip, app.order, app.data.plan)); app.go('now'); } }, t('start'))));
 }

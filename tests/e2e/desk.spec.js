@@ -17,8 +17,8 @@ async function open(page, lang, screen) {
 	else await openApp(page, lang, screen);
 }
 
-// What must be on the first screen, with no scrolling: each screen's main action
-const MAIN = { home: "#main .door.visit", train: "#main form.tray .stick button.big", day: "#main .actions button.big", now: "#main .now .board .flaps" };
+// What must be on the first screen, with no scrolling: each screen's main action (on My day, the last of its buttons)
+const MAIN = { home: "#main .door.visit", train: "#main form.tray .stick button.big", day: "#main .actions .print-it", now: "#main .now .board .flaps" };
 const SIZES = [[1280, 800], [1440, 900], [1920, 1080]];
 
 for (const lang of LANGS) {
@@ -76,6 +76,7 @@ for (const lang of LANGS) {
 			expect(beside(await rect(page, ".day > .stub"), await rect(page, ".day > .ticket")), "the summary is beside the day").toBe(true);
 			expect(beside(await rect(page, ".day > .actions"), await rect(page, ".day > .ticket")), "the buttons are beside the day").toBe(true);
 			await expect(page.locator(".add-list")).toBeVisible();
+			await expect(page.locator(".day > .actions").getByRole("button", { name: words(lang)("printPlan") })).toBeVisible();
 			await open(page, lang, "now");
 			expect(beside(await rect(page, ".now > .board"), await rect(page, ".now-words")), "the board is beside the words").toBe(true);
 		});
