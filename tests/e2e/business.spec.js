@@ -11,13 +11,16 @@ const forecast = (page, days) => page.route("https://api.open-meteo.com/**", (ro
 }));
 
 test.describe("the business page", () => {
-	test("tiles tell days apart, and the day shows about, a range and every hour", async ({ page }) => {
+	test("tiles are all alike and tell days apart by number, and the day shows about, a range and every hour", async ({ page }) => {
 		await noWeather(page);
 		await page.goto("/business.html?lang=en");
 		const tiles = page.locator(".biz-tile");
 		await expect(tiles).toHaveCount(14);
-		const looks = await tiles.evaluateAll((all) => all.map((t) => t.className));
-		expect(new Set(looks.map((c) => c.replace("biz-tile ", ""))).size, "not every day the same").toBeGreaterThan(1);
+		// every tile looks the same: the date, about how many, the weather; no "Busier than most" labels
+		const numbers = await tiles.locator("strong").allInnerTexts();
+		expect(new Set(numbers).size, "not every day the same number").toBeGreaterThan(1);
+		expect(new Set(await tiles.evaluateAll((all) => all.map((t) => t.className))).size).toBe(1);
+		await expect(page.locator(".biz-look")).toHaveCount(0);
 		await expect(page.locator(".biz-day .biz-big")).toContainText(/About [\d,]+ visitors/);
 		await expect(page.locator(".biz-day .biz-range")).toContainText(/Likely [\d,]+–[\d,]+/);
 		await expect(page.locator(".biz-hours li")).toHaveCount(41);
@@ -25,6 +28,8 @@ test.describe("the business page", () => {
 		await expect(page.locator("#status")).toContainText("No weather forecast");
 		await expect(page.locator(".biz-plan li")).toHaveCount(4);
 		await expect(page.locator(".biz-arrivals li").first()).toContainText(/about [\d,]+ on board/);
+		// nothing said twice: no "Trains home" line (the last step says it), no seat-count or % full lines
+		await expect(page.locator(".biz-trains, .biz-small, .biz-confirmed")).toHaveCount(0);
 		await expect(page.locator("a[href*='gaps.html'], #foot a")).toHaveCount(0);
 		const { violations } = await new AxeBuilder({ page }).include("main").analyze();
 		expect(violations.map((v) => v.id)).toEqual([]);

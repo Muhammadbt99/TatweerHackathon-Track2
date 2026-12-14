@@ -1,34 +1,23 @@
 /* For businesses (business.html): two weeks of tiles, then the picked day hour by hour. */
 .biz-days { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 8px; margin-top: 22px; padding: 0; list-style: none; }
-.biz-tile { width: 100%; min-height: 92px; display: grid; gap: 2px; align-content: center; padding: 10px; border-radius: 16px; background: var(--paper); color: var(--ink); text-align: start; cursor: pointer; box-shadow: inset 0 0 0 2px transparent; }
+.biz-tile { width: 100%; min-height: 92px; height: 100%; display: grid; gap: 4px; align-content: center; padding: 10px; border-radius: 16px; background: var(--paper); color: var(--ink); text-align: start; cursor: pointer; box-shadow: inset 0 0 0 2px transparent; }
 .biz-tile strong { font: 400 24px/1 var(--poster); padding-top: 4px; }
 .biz-when { font-size: 14px; color: var(--earth); }
-.biz-look { font-size: 13px; font-weight: 600; }
-.biz-tile.busier .biz-look { color: var(--palm); }
-.biz-tile.quieter .biz-look, .biz-tile.none .biz-look { color: var(--earth); }
 .biz-tile[aria-pressed=true] { background: var(--night); color: var(--cream); }
-.biz-tile[aria-pressed=true] .biz-when, .biz-tile[aria-pressed=true] .biz-look { color: var(--brass); }
+.biz-tile[aria-pressed=true] .biz-when { color: var(--brass); }
 .biz-day { margin-top: 26px; padding: 20px; border-radius: 22px; background: var(--paper); }
 .biz-day h2 { font: 400 26px/1.1 var(--poster); padding-top: 4px; }
 .biz-big { font: 400 clamp(32px, 7vw, 46px)/1.05 var(--poster); padding-top: 10px; color: var(--terra); }
-.biz-small { color: var(--earth); font-size: 16px; }
 .biz-day .busy-why { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 12px 0 0; padding: 0; list-style: none; font-size: 15px; }
 .biz-day .busy-why li { display: inline-flex; align-items: center; gap: 4px; }
 .biz-day .busy-why .icon { width: 16px; height: 16px; }
 .biz-day .busy-why .up { color: var(--palm); font-weight: 600; }
-.biz-peaks { display: flex; flex-wrap: wrap; gap: 12px 36px; margin: 16px 0 0; }
-.biz-peaks dt { font-size: 15px; font-weight: 600; color: var(--earth); }
-.biz-peaks dd { margin: 0; font: 400 34px/1 var(--poster); padding-top: 4px; display: flex; align-items: baseline; gap: 10px; }
-.biz-peaks small { font: 400 15px/1.3 var(--text); color: var(--earth); }
-.biz-day h3 { margin-top: 20px; font-size: 16px; }
-.biz-hours { display: grid; grid-template-columns: repeat(41, minmax(0, 1fr)); align-items: end; gap: 2px; height: 170px; margin: 10px 0 26px; padding: 0; list-style: none; }
+.biz-day h3 { margin-top: 22px; font-size: 16px; }
+.biz-hours { display: grid; grid-template-columns: repeat(41, minmax(0, 1fr)); align-items: end; gap: 2px; height: 170px; margin: 10px 0 48px; padding: 0; list-style: none; }
 .biz-hours li { position: relative; height: 100%; display: flex; align-items: flex-end; }
 .biz-hours .bar { width: 100%; height: calc(var(--h) * 100%); min-height: 2px; border-radius: 4px 4px 0 0; background: var(--night); opacity: .75; }
 .biz-hours .peak .bar { background: var(--terra); opacity: 1; }
 .biz-hours .hour { position: absolute; top: 100%; inset-inline-start: 0; padding-top: 4px; font-size: 12px; color: var(--earth); white-space: nowrap; }
-.biz-trains { font-size: 15px; color: var(--earth); }
-.biz-how { margin-top: 8px; padding-inline-start: 20px; font-size: 16px; }
-.biz-how li + li { margin-top: 6px; }
 @media (min-width: 900px) { .biz-days { grid-template-columns: repeat(7, minmax(0, 1fr)); } }
 .biz-tile { position: relative; }
 .biz-weather { font-size: 13px; font-weight: 600; color: var(--earth); }
@@ -44,25 +33,20 @@
 .biz-day { background: #fff8ea; box-shadow: 0 10px 24px -14px rgb(60 40 10 / .5); }
 .biz-tile { box-shadow: 0 6px 14px -10px rgb(60 40 10 / .6); transition: transform .15s; }
 .biz-tile:hover { transform: translateY(-2px); }
-.biz-tile.busier { background: #eaf1df; }
 @media (prefers-reduced-motion: reduce) { .biz-tile { transition: none; } }
-.biz-tile[aria-pressed=true], .biz-tile.busier[aria-pressed=true] { background: var(--night); color: var(--cream); }
 .biz-hours .bar { background: #3c4f86; opacity: 1; }
 .biz-range { font: 400 22px/1.2 var(--poster); padding-top: 4px; color: var(--night); }
 .biz-plan { display: grid; gap: 8px; margin: 14px 0 6px; padding: 0; list-style: none; }
 .biz-do { padding: 10px 14px 10px 40px; border-radius: 12px; background: #f3ead7; position: relative; font-weight: 600; color: var(--night); }
 .biz-do::before { position: absolute; inset-inline-start: 14px; top: 10px; font-weight: 800; }
 .biz-do.open::before { content: "1"; } .biz-do.staff::before { content: "2"; } .biz-do.calm::before { content: "3"; } .biz-do.last::before { content: "4"; }
-.biz-do.staff { background: #f6dccb; }
 [dir=rtl] .biz-do { padding: 10px 40px 10px 14px; }
 .biz-arrivals { display: grid; gap: 6px; margin: 8px 0 10px; padding: 0; list-style: none; }
-.biz-arrivals li { display: grid; grid-template-columns: auto 1fr; gap: 2px 14px; align-items: baseline; padding: 10px 14px; border-radius: 12px; background: #eef2e6; }
+.biz-arrivals li { display: grid; grid-template-columns: auto 1fr; gap: 2px 14px; align-items: baseline; padding: 10px 14px; border-radius: 12px; background: #f3ead7; }
 .biz-arrivals strong { font: 400 24px/1 var(--poster); color: var(--night); grid-row: span 2; align-self: center; }
 .biz-arrivals small { display: flex; align-items: center; gap: 4px; color: var(--palm); font-weight: 600; }
 .biz-arrivals small svg { width: 14px; height: 14px; }
 #foot:empty { display: none; }
-.biz-confirmed { display: flex; align-items: center; gap: 4px; margin: 2px 0 0; color: var(--palm); font-weight: 600; font-size: 14px; }
-.biz-confirmed svg { width: 14px; height: 14px; }
 .biz-arrivals strong { grid-row: auto; }
 .biz-hours .spread { position: absolute; bottom: 0; inset-inline: 0; height: calc(var(--h) * 100%); border-radius: 4px 4px 0 0; background: rgb(60 79 134 / .14); }
 .biz-hours .bar { position: relative; background: linear-gradient(to top, #2c3d70, color-mix(in srgb, #2c3d70, #e2a34a calc(var(--t) * 70%))); border-radius: 3px 3px 0 0; }

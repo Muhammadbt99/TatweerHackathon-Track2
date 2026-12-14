@@ -33,22 +33,12 @@ function dayFacts(date) {
   return { date, reasons, visitors };
 }
 
-// Each day against the others in the two weeks, so the tiles tell days apart: more than 8% above the
-// middle day is busier, more than 8% below is quieter. Days with no trains stay "No trains".
-function compared(days) {
-  const counts = days.filter(d => d.visitors.arrive.length).map(d => d.visitors.about).sort((a, b) => a - b);
-  const middle = counts[Math.floor(counts.length / 2)] ?? 0;
-  return days.map(d => ({ ...d, look: !d.visitors.arrive.length ? 'none'
-    : d.visitors.about > middle * 1.08 ? 'busier' : d.visitors.about < middle * 0.92 ? 'quieter' : 'usual' }));
-}
-
 function drawDays(days) {
   $('days').replaceChildren(...days.map(d => el('li', {}, el('button', {
-    type: 'button', class: `biz-tile ${d.look}`, 'aria-pressed': String(d.date === picked),
+    type: 'button', class: 'biz-tile', 'aria-pressed': String(d.date === picked),
     onclick: () => { picked = d.date; draw(); },
   }, el('span', { class: 'biz-when' }, dateText(d.date)),
   el('strong', {}, d.visitors.arrive.length ? `~${number(d.visitors.about)}` : '–'),
-  el('span', { class: 'biz-look' }, t(`biz.look.${d.look}`)),
   weather[d.date] && el('span', { class: 'biz-weather' }, `${weather[d.date].max}°${weather[d.date].rain >= 1 ? ' ☂' : ''}`)))));
 }
 
@@ -79,10 +69,9 @@ function drawDay(d) {
     el('h2', {}, dateText(d.date)),
     ...(v.arrive.length === 0 ? [el('p', { class: 'biz-big' }, t('biz.noTrains'))] : [
       el('p', { class: 'biz-big' }, t('biz.about', { n: number(v.about) })),
-      el('p', { class: 'biz-range' }, t('biz.range', { low: number(v.low), high: number(v.high) }), ' · ', t('biz.full', { n: Math.round(v.share * 100) })),
+      el('p', { class: 'biz-range' }, t('biz.range', { low: number(v.low), high: number(v.high) })),
       el('ol', { class: 'biz-plan', 'aria-label': t('biz.planTitle') }, dayPlan(v).map(s => el('li', { class: `biz-do ${s.key}` },
         t(`biz.do.${s.key}`, { time: hour(s.time ?? 0), from: hour(s.from ?? 0), to: hour(s.to ?? 0), n: number(s.n ?? 0) })))),
-      el('p', { class: 'biz-small' }, v.peak ? t('biz.peak', { trains: v.arrive.length }) : t('biz.upTo', { n: number(v.upTo), trains: v.arrive.length })),
       el('ul', { class: 'busy-why' }, d.reasons.map(r => el('li', { class: r.up ? 'up' : 'down' }, icon(r.up ? 'up' : 'down'), why(r)))),
       el('h3', {}, t('biz.byHour')),
       el('ol', { class: 'biz-hours', 'aria-label': t('biz.byHour') }, v.hours.map(h => el('li', {
@@ -92,17 +81,15 @@ function drawDay(d) {
       el('span', { class: 'bar', style: `--h:${h.about / top}; --t:${h.about / top}`, 'aria-hidden': 'true' }),
       v.arrive.some(a => a > h.at - STEP && a <= h.at) && el('span', { class: 'came', 'aria-hidden': 'true' }, icon('train')), el('span', { class: 'hour' }, h.at % 180 === 0 ? hour(h.at) : '')))),
       el('h3', {}, t('biz.arrivals')),
-      el('p', { class: 'biz-confirmed' }, icon('check'), t('biz.confirmed')),
       el('ol', { class: 'biz-arrivals' }, v.byTrain.map(x => el('li', {},
         el('strong', {}, hour(x.at)), el('span', {}, t('biz.onTrain', { n: number(x.about) }))))),
-      el('p', { class: 'biz-trains' }, t('biz.trainsHome', { times: v.home.map(hour).join(' · ') })),
     ]));
 }
 
 function draw() {
   if (!data) return;
   const today = dubaiDate(now());
-  const days = compared(Array.from({ length: DAYS }, (_, i) => dayFacts(addDays(today, i))));
+  const days = Array.from({ length: DAYS }, (_, i) => dayFacts(addDays(today, i)));
   picked ??= today;
   drawDays(days);
   drawDay(days.find(d => d.date === picked) ?? days[0]);
