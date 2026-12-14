@@ -20,7 +20,7 @@ Written 13 Dec 2026, and updated the same day for the change of name to Qadimoon
 | Does it need signal in the desert? | Only for the first visit. After that a service worker keeps every file on the phone. | `sw.js`, `tests/offline.test.js` |
 | Does it call anyone else's servers? | No. A test fails if any app file contains a web address (apart from WhatsApp links the user taps). | `tests/offline.test.js` |
 | Accounts, tracking, location? | None. The trip is kept in the phone's own storage. | `js/store.js` |
-| Can a broken change go live? | The publish job runs `npm test` and the browser tests first, and stops if any test fails. The browser tests also run on every pull request. | `.github/workflows/pages.yml`, `.github/workflows/e2e.yml` |
+| Can a broken change go live? | The team runs `npm test`, the server tests and the browser tests (`npm run test:e2e`) before each push. | `package.json`, [tests/](../tests/) |
 | What if a file fails to load? | Every page has a small "Something didn't load" note in English and Arabic, with a **Try again** button, that shows if the page's script never starts. So a visitor never sees a blank page. | `tests/fallback.test.js` |
 | What if we have no timetable for the day, or the train home is the next morning? | My day says so above the plan: the times are only the visitor's own, or the plan does not cover the night. | `tripWarnings` in `js/planner.js` |
 

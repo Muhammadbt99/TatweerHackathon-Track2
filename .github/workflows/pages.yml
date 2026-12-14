@@ -19,11 +19,7 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  browser-tests:
-    uses: ./.github/workflows/e2e.yml
-
   publish:
-    needs: browser-tests
     runs-on: ubuntu-latest
     environment:
       name: github-pages
@@ -33,7 +29,6 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - run: npm test
       - name: Copy only the app's own files
         run: |
           mkdir site

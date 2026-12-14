@@ -88,7 +88,7 @@ Passenger trains to Liwa began on 30 November 2026. All facts below are in [docs
 - **Owners answer back.** Open, Busy or Closed today, plus one short line, from the board to every visitor planning today. Closed places leave today's suggestions. It clears at 4 am.
 - **Which train should I buy?** On My train, a grid compares every train pair: hours in Liwa, the leave-by time, a taxi estimate and whether the festival fits.
 - **Calendar alarms and a printable plan.** "Get ready" and "leave now" alarms, made on the phone with nothing sent, and a one-page plan in English or Arabic.
-- **Browser and accessibility tests.** Every change is tested in a real browser at 320, 390 and 1280 px wide, in English and Arabic, with axe accessibility checks. Publishing waits for them to pass.
+- **Browser and accessibility tests.** Every page is tested in a real browser at 320, 390 and 1280 px wide, in English and Arabic, with axe accessibility checks.
 - **A demo that plays itself** ([/demo/](https://track2.technebula.org/demo/)). The real pages in frames, driven by a script, with captions in English or Arabic, in about 90 seconds. It works offline too.
 - **Honest warnings on My day.** If we have no timetable for the day, it says the times are only the ones you typed. If your train home is the next morning, it says the plan does not cover the night.
 - **Never a blank page.** If a file fails to load, every page says "Something didn't load", in English and Arabic, with a **Try again** button.
@@ -161,7 +161,7 @@ Step by step, and what still needs people: **[docs/scalability.md](docs/scalabil
 - **Three claims written before testing**, with what makes each one fail: [evidence/test-plan.md](evidence/test-plan.md).
 - **Scripts that score them exactly as written:** `node scripts/claim1.js` for claim 1, and `node scripts/score-results.js` for claim 3.
 - **A gap map anyone can recompute:** `npm run gaps` writes `evidence/gaps.md` from the data in the repo.
-- **Automated tests, all passing** (14 Dec 2026): **372** JavaScript tests (`npm test`: the planner, the board, the gap map, the real data, offline use, and the data and docs checks), **61** server tests (`python -m unittest discover tests`, including attacks on the board server), and **445** browser runs (`npm run test:e2e`: every page in English and Arabic at 320, 390 and 1280 px (and the desktop app at 1280, 1440 and 1920), with axe accessibility checks; 101 more are skipped on purpose because they run at one size only). Publishing waits for all of them to pass.
+- **Automated tests, all passing** (14 Dec 2026): **372** JavaScript tests (`npm test`: the planner, the board, the gap map, the real data, offline use, and the data and docs checks), **61** server tests (`python -m unittest discover tests`, including attacks on the board server), and **445** browser runs (`npm run test:e2e`: every page in English and Arabic at 320, 390 and 1280 px (and the desktop app at 1280, 1440 and 1920), with axe accessibility checks; 101 more are skipped on purpose because they run at one size only).
 - **Logs that start empty**, so nothing is claimed that isn't written down: [evidence/README.md](evidence/README.md).
 
 ### Where each criterion's evidence is
@@ -228,7 +228,7 @@ node scripts/check-docs.js              every link in the docs works, and the RE
 
 The board with no internet: `python serve.py`, then open http://localhost:8000/stage.html?demo=1. The cafe in it is made up, and nothing is saved or counted. For a real cafe: `python serve.py --new-board <place-id>` prints a secret link to its board. Visitors can only send to it once its `ownerAgreed` is true in `data/places.json`. Behind a real web address, start it with `python serve.py --allow-host <that name>`, or its `api/` refuses the requests.
 
-**How it is built:** plain HTML, CSS and JavaScript, with no framework and no build step. The planner (`js/planner.js`), the day (`js/live.js`) and the gap map (`js/gaps.js`) are pure functions, tested with Node's own test runner. The server uses only Python's standard library and SQLite. All facts are in `data/`. Our own choices (30 minutes, 25% extra) are in `js/rules.js` and the data files. The site is published by GitHub Actions to GitHub Pages, only after the tests pass. Drive times come from OSRM and OpenStreetMap.
+**How it is built:** plain HTML, CSS and JavaScript, with no framework and no build step. The planner (`js/planner.js`), the day (`js/live.js`) and the gap map (`js/gaps.js`) are pure functions, tested with Node's own test runner. The server uses only Python's standard library and SQLite. All facts are in `data/`. Our own choices (30 minutes, 25% extra) are in `js/rules.js` and the data files. The site is published by GitHub Actions to GitHub Pages on every push to `main`. Drive times come from OSRM and OpenStreetMap.
 
 **AI tools:** we used AI assistants, including Anthropic's Claude, to help write code, tests and these documents, to search for and summarise sources, to compare ideas, and to draft the Arabic. People on the team choose what goes in, check facts against the sources, and do everything involving real people: testing, contacting businesses, and recording the video. AI drafts are not reviews: the Arabic is still marked as a draft.
 
