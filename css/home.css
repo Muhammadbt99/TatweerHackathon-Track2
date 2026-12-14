@@ -45,5 +45,22 @@
   .trip-card .big { flex: none; min-width: 240px; }
 }
 .home.tray > .trip-card { color: var(--cream); } /* above the desk's paper colour for the tray */
-/* With only two doors, the window takes the room, so the tray is no taller than what is in it */
-@media (max-width: 899px) { [data-screen=home] .window { height: clamp(270px, 52cqh, 560px); } }
+
+/* On a phone the two doors share the tray between them: two big cards, icon on top, words at the bottom */
+@media (max-width: 899px) {
+  .home.tray { display: flex; flex-direction: column; }
+  [data-screen=home] .window { height: clamp(230px, 33cqh, 460px); }
+  .home .doors { flex: 1; grid-auto-rows: minmax(0, 1fr); }
+  .home .doors li { display: flex; }
+  .home .door {
+    flex: 1; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto 1fr;
+    align-items: start; gap: 8px; padding: 16px 18px 18px; border-radius: 28px;
+    background: linear-gradient(160deg, #fffaf0 55%, color-mix(in srgb, var(--door) 12%, #fffaf0));
+  }
+  .home .door-node { width: 54px; height: 54px; }
+  .home .door-node .icon { width: 31px; height: 31px; }
+  .home .door-words { grid-column: 1 / -1; grid-row: 2; align-self: end; }
+  .home .door strong { font-size: clamp(28px, 8.4cqw, 34px); }
+  .home .door small { font-size: 17px; padding-top: 6px; }
+  .home .door > .icon { grid-column: 2; grid-row: 1; width: 28px; height: 28px; }
+}
