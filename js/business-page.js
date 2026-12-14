@@ -8,7 +8,7 @@ import { load, save, started } from './store.js';
 import { now } from './clock.js';
 import { loadData } from './data.js';
 import { addDays, clockText, dubaiDate } from './time.js';
-import { dayShare, dayVisitors, perTrain, RUNS, STEP, weekAverage, weekdayShare } from './visitors.js';
+import { dayShare, dayVisitors, STEP } from './visitors.js';
 import { dayReasons, liwaWeather } from './busy.js';
 import { buildScene, setHour } from './scene.js';
 
@@ -116,20 +116,7 @@ function drawWords() {
   $('brand').querySelector('span').textContent = t('appName');
   const other = language() === 'en' ? 'ar' : 'en';
   Object.assign($('lang'), { textContent: other === 'ar' ? 'عربي' : 'EN', lang: other, title: t('otherLanguage') });
-  for (const [id, key] of [['kicker', 'kicker'], ['title', 'title'], ['lede', 'lede'], ['how-title', 'howTitle']]) $(id).textContent = t(`biz.${key}`);
-  $('how').replaceChildren(...(riders ? [
-    t('biz.how1', { tickets: number(riders.tickets), days: riders.ticketDays, trains: riders.networkTrainsPerDay, each: perTrain(riders) }),
-    t('biz.how2', { seats: riders.seats, week: Math.round(100 * weekAverage(riders)), weekday: Math.round(100 * weekdayShare(riders)) }),
-    t('biz.howPeak'),
-    t('biz.how3', { runs: RUNS }),
-    t('biz.howSchool', { n: Math.round((riders.assumptions.school - 1) * 100) }),
-    t('biz.howWeather', { best: riders.assumptions.bestTemperature }),
-    t('biz.howRain'),
-    t('biz.howFriday'),
-    t('biz.howSwing', { n: Math.round(riders.assumptions.daySwing * 100) }),
-    t('biz.howFestival', { daily: number(Math.round(riders.festival.visitors / riders.festival.days / 100) * 100), seats: number(4 * riders.seats) }),
-    t('biz.how4'),
-  ] : []).map(x => el('li', {}, x)));
+  for (const [id, key] of [['kicker', 'kicker'], ['title', 'title'], ['lede', 'lede']]) $(id).textContent = t(`biz.${key}`);
   $('foot').replaceChildren();
   draw();
 }

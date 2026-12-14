@@ -29,7 +29,7 @@ const trainsToday = app => {
   return arrive.length ? [t('doorTrainsToday'), ...arrive.map(m => clockText(m))] : [];
 };
 
-// A trip already planned in this browser: back to it in one tap, or end it.
+// A trip already planned in this browser: back to it in one tap (it ends from the Now screen).
 function tripCard(app) {
   const trip = app.trip();
   if (isDemo || !trip || (!app.day && !app.order.length)) return null; // the demo's trip is pretend
@@ -41,8 +41,7 @@ function tripCard(app) {
       el('p', {}, t('tripLine', { arrive: clockText(trip.arrive), depart: clockText(trip.depart % 1440) }),
         app.order.length ? ` · ${app.order.length === 1 ? t('tripPlace') : t('tripPlaces', { n: app.order.length })}` : '')),
     el('div', { class: 'trip-card-buttons' },
-      el('button', { class: 'big', type: 'button', onclick: open }, t(app.day ? 'tripNow' : 'tripOpen')),
-      el('button', { class: 'trip-end', type: 'button', onclick: () => app.endTrip() }, t('tripEnd'))));
+      el('button', { class: 'big', type: 'button', onclick: open }, t(app.day ? 'tripNow' : 'tripOpen'))));
 }
 
 export function homeScreen(app) {
