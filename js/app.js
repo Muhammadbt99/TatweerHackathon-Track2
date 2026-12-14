@@ -5,7 +5,7 @@ import { isDemo, load, save, started } from './store.js';
 import { now } from './clock.js';
 import { toMinutes, departAfter, dubaiDate, dubaiMinutes } from './time.js';
 import { RULES } from './rules.js';
-import { suggestPlan } from './planner.js';
+import { snapTrains, suggestPlan } from './planner.js';
 import { loadData } from './data.js';
 import { buildScene, setHour } from './scene.js';
 import { homeScreen, homeSky } from './screen-home.js';
@@ -229,6 +229,7 @@ async function start() {
   followVisits(app);
   followOwners(app); // owners' Open, Busy or Closed today, before any plan is suggested
   if (app.form.date < dubaiDate(now()) && !app.day) app.form.date = dubaiDate(now()); // an old trip
+  if (!app.day) Object.assign(app.form, snapTrains(app.form, app.data.trains)); // only trains that run that day
   if (app.day && !location.hash) { // you closed the app during your day: straight back to "Now"
     const minutes = dubaiMinutes(now(), app.day.trip.date);
     if (minutes > app.day.trip.depart + 240) app.setDay(null); // long over

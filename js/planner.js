@@ -5,7 +5,7 @@
 // "data" is    { places: [...], drives: { minutes, safetyFactor } }.
 
 import { RULES, daylightOn } from './rules.js';
-import { DAY, addDays, toMinutes, weekdayAt } from './time.js';
+import { DAY, addDays, clockText, toMinutes, weekdayAt } from './time.js';
 
 // The planner tries thousands of orders, so it remembers small answers instead of working them out again.
 const remember = fn => {
@@ -377,6 +377,23 @@ export function timetable(trains, station, date) {
     return runsOn(x, late ? addDays(date, 1) : date) ? [late ? at + DAY : at] : [];
   });
   return { arrive: sorted(arrive), home: sorted(home) };
+}
+
+// A train time kept from another day (an old trip moved to today, or a new date picked) may not run on
+// this date: 09:20 runs on Saturdays, not Mondays. Each time snaps to the nearest train that really runs
+// that day, the train home to one at least an hour after the train in. Empty stays empty (the visitor
+// picks), and a day with no timetable keeps the visitor's own times. Returns { arrive, depart } as text.
+export function snapTrains(form, trains) {
+  const { arrive, home } = timetable(trains, form.station, form.date);
+  const nearest = (list, minutes) => list.reduce((best, x) => (Math.abs(x - minutes) < Math.abs(best - minutes) ? x : best));
+  let a = toMinutes(form.arrive), d = toMinutes(form.depart);
+  if (a !== null && arrive.length && !arrive.includes(a)) a = nearest(arrive, a);
+  if (d !== null && home.length) {
+    if (d < NIGHT) d += DAY; // 00:55 is the night after
+    const later = a === null ? home : home.filter(h => h - a >= SHORTEST);
+    if (later.length && !later.includes(d)) d = nearest(later, d);
+  }
+  return { arrive: a === null ? form.arrive : clockText(a), depart: d === null ? form.depart : clockText(d % DAY) };
 }
 
 // Things to say before the plan itself: no timetable for this day (the times are only the visitor's

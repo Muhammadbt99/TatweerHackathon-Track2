@@ -2,7 +2,7 @@
 import { el, svgEl, icon } from './dom.js';
 import { t, pick, dateText, language, lengthText, clockDay } from './words.js';
 import { tidyTime, toMinutes, addDays, dubaiDate, departAfter, clockText } from './time.js';
-import { runsOn, trainChoices, bestForFestival, festivalFix, suggestPlan } from './planner.js';
+import { runsOn, snapTrains, trainChoices, bestForFestival, festivalFix, suggestPlan } from './planner.js';
 import { taxiEstimate } from './rides.js';
 import { now } from './clock.js';
 import { factsSheet } from './sheets.js';
@@ -31,7 +31,7 @@ export function trainScreen(app) {
   const dates = Array.from({ length: 30 }, (_, i) => addDays(today, i));
   if (!dates.includes(form.date)) dates.unshift(form.date);
   const dayName = d => (d === today ? t('today', { date: dateText(d, language(), false) }) : dateText(d));
-  const day = el('select', { 'aria-label': t('day'), onchange: () => { form.date = day.value; changed(); app.redraw(); } },
+  const day = el('select', { 'aria-label': t('day'), onchange: () => { form.date = day.value; Object.assign(form, snapTrains(form, app.data.trains)); changed(); app.redraw(); } },
     dates.map(d => el('option', { value: d, selected: d === form.date }, dayName(d))));
   // "Wednesday, 23 December" is too wide for one line on a small phone, so the chosen day is shown
   // on two lines over the select ("Today" / "19 Dec"). The select itself stays the real control.

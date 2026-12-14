@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { shape } from '../js/data.js';
-import { suggestPlan, comfyPlan, runsOn, driveMinutes } from '../js/planner.js';
+import { suggestPlan, comfyPlan, runsOn, driveMinutes, snapTrains, timetable } from '../js/planner.js';
 import { taxiEstimate, taxiOf } from '../js/rides.js';
 import { startDay, statusAt, runLate } from '../js/live.js';
 import { tidyTime, toMinutes, departAfter } from '../js/time.js';
@@ -81,4 +81,21 @@ test('late on a real day: press the button ten times and you still get back', ()
     const home = driveMinutes(data.drives, d.stops.at(-1).id, 'liwa');
     assert.ok(d.leaveBy + home <= t.depart - RULES.backBefore);
   }
+});
+
+// The bug on Monday 14 Dec: a trip kept from a Saturday still said 09:20, a train that runs only some days.
+test('a train time that does not run that day snaps to the nearest real train', () => {
+  const monday = '2026-12-14';
+  const { arrive, home } = timetable(data.trains, 'liwa', monday);
+  assert.ok(!arrive.includes(toMinutes('09:20')), 'the 09:20 does not reach Liwa on a Monday');
+  const snapped = snapTrains({ station: 'liwa', date: monday, arrive: '09:20', depart: '19:20' }, data.trains);
+  assert.ok(arrive.includes(toMinutes(snapped.arrive)), `${snapped.arrive} runs on Monday`);
+  assert.equal(snapped.arrive, '08:55');
+  const back = toMinutes(snapped.depart) < 240 ? toMinutes(snapped.depart) + 1440 : toMinutes(snapped.depart);
+  assert.ok(home.includes(back), `${snapped.depart} goes home on Monday`);
+  assert.ok(back - toMinutes(snapped.arrive) >= 60);
+  // times that run are kept, empty stays empty (the visitor picks), and a day with no trains keeps yours
+  assert.deepEqual(snapTrains({ station: 'liwa', date: monday, arrive: snapped.arrive, depart: snapped.depart }, data.trains), snapped);
+  assert.deepEqual(snapTrains({ station: 'liwa', date: monday, arrive: '', depart: '' }, data.trains), { arrive: '', depart: '' });
+  assert.deepEqual(snapTrains({ station: 'liwa', date: '2027-06-01', arrive: '09:20', depart: '19:20' }, data.trains), { arrive: '09:20', depart: '19:20' });
 });
