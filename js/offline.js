@@ -21,20 +21,20 @@ export async function askSaved(sw = globalThis.navigator?.serviceWorker, patienc
 }
 
 // The words for an answer, or nothing at all when we cannot know.
-export const savedWords = saved => (saved === true ? t('savedOffline') : saved === false ? t('notAllSaved') : '');
+export const savedWords = saved => (saved === false ? t('notAllSaved') : '');
 
 // One question per page is enough; the screens redraw often. A new sw.js taking over may change the answer.
 let answer = null;
 const savedAnswer = sw => (answer ??= askSaved(sw).catch(() => null));
 globalThis.navigator?.serviceWorker?.addEventListener('controllerchange', () => { answer = null; });
 
-// A small line that fills itself in once the answer comes.
+// A small line that shows only when something could not be saved: when all is well, it says nothing.
 export function savedNote(sw = globalThis.navigator?.serviceWorker) {
   const note = el('p', { class: 'saved', hidden: true });
   const show = saved => {
-    note.hidden = saved === null;
+    note.hidden = saved !== false;
     note.classList.toggle('missing', saved === false);
-    note.replaceChildren(...(saved === null ? [] : [icon(saved ? 'check' : 'bell'), el('span', {}, savedWords(saved))]));
+    note.replaceChildren(...(saved === false ? [icon('bell'), el('span', {}, savedWords(saved))] : []));
   };
   savedAnswer(sw).then(show);
   sw?.addEventListener('controllerchange', () => { if (note.isConnected) savedAnswer(sw).then(show); }, { once: true });

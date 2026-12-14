@@ -263,6 +263,8 @@
 		box-shadow: inset 0 0 0 1px rgb(229 176 76 / .35), 0 18px 30px -14px rgb(0 0 0 / .7);
 	}
 	.day > .add-list { background: rgb(251 240 218 / .95); border-radius: 18px; }
+	/* the paper grows to the foot of the side column, so the list of places never hangs below it */
+	.day > .ticket { align-self: stretch; grid-row: 1 / span 4; }
 
 	/* words that fit: one line where a line will do */
 	.what h2 { font-size: 24px; text-wrap: balance; }

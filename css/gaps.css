@@ -154,3 +154,9 @@
   .area { padding: 3pt 5pt; }
   .gap-honest { padding: 3pt 5pt; }
 }
+
+/* the extra detail, folded away */
+.gap-more { margin-top: 28px; }
+.gap-more > summary, .card-more > summary { min-height: 48px; display: flex; align-items: center; cursor: pointer; font-weight: 600; text-decoration: underline; text-underline-offset: 4px; }
+.card-more { margin-top: 6px; }
+.card-idea { padding-top: 6px; }

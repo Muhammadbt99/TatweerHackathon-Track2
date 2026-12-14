@@ -1,0 +1,13 @@
+{
+ "about": "Days that bring more or fewer visitors to Liwa. Only dates that are already fixed: Islamic holidays wait for the moon, so they are added when announced.",
+ "holidays": [
+  { "date": "2026-12-02", "name": { "en": "Eid Al Etihad", "ar": "عيد الاتحاد" }, "source": "https://u.ae/information-and-services/public-holidays-and-religious-affairs/public-holidays" },
+  { "date": "2026-12-03", "name": { "en": "Eid Al Etihad", "ar": "عيد الاتحاد" }, "source": "https://u.ae/information-and-services/public-holidays-and-religious-affairs/public-holidays" },
+  { "date": "2027-01-01", "name": { "en": "New Year’s Day", "ar": "رأس السنة الميلادية" }, "source": "https://u.ae/information-and-services/public-holidays-and-religious-affairs/public-holidays" }
+ ],
+ "schoolBreaks": [
+  { "from": "2026-12-14", "to": "2027-01-03", "name": { "en": "School winter break", "ar": "عطلة الشتاء المدرسية" }, "source": "https://www.moe.gov.ae/en/guides/Documents/Academic-Calender-2026-2027/Academic-Calender-2026-2027-En.pdf" }
+ ],
+ "weekend": [6, 0],
+ "weather": { "latitude": 23.12, "longitude": 53.77, "hot": 38, "pleasant": 30 }
+}

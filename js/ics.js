@@ -69,3 +69,19 @@ export function alarmFile({ trip, leaveBy, from = '', gates = null, made, lang }
 }
 
 export const alarmFileName = trip => `qadimoon-${trip.date}.ics`;
+
+// The same trip as a Google Calendar page with the event filled in, for a computer, where a
+// downloaded file has nowhere useful to go. Nothing is sent until you press Save there.
+export function googleLink({ trip, leaveBy, from = '', gates = null, lang }) {
+  const train = clockText(trip.depart);
+  const details = [t('trainAt', { time: train }, lang) + '.', gates ? t('gates', { time: clockText(trip.depart - gates) }, lang) : '']
+    .filter(Boolean).join('\n');
+  const query = new URLSearchParams({
+    action: 'TEMPLATE',
+    text: t('alarmEvent', { time: train }, lang),
+    dates: `${stamp(dubaiMoment(trip.date, leaveBy))}/${stamp(dubaiMoment(trip.date, trip.depart))}`,
+    details,
+  });
+  if (from) query.set('location', from);
+  return `https://calendar.google.com/calendar/render?${query}`;
+}

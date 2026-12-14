@@ -7,7 +7,7 @@ import { taxiEstimate } from './rides.js';
 import { span, time } from './screen-day.js';
 import { callLink, visitMessage, whatsappLink } from './messages.js';
 import { now } from './clock.js';
-import { alarmFile, alarmFileName } from './ics.js';
+import { alarmFile, alarmFileName, googleLink } from './ics.js';
 
 // Places you could add, or swap in at position `replace`. The ones that fit come first.
 // `picked` runs before the change (the sheet closes). `fitting`: only the ones that fit, at most that many.
@@ -68,21 +68,21 @@ function priceText(app, ride) {
   return null;
 }
 
-// Every ride in rides.json for this station. To add one (say, a festival bus), add it to
-// rides.json: nothing here needs to change. "planned" and "reported" are labelled as such.
+// Every ride in rides.json for this station, one line each: the name, the price we expect, and one button
+// to call (or the website when there is no number). To add a ride, add it to rides.json.
 export function ridesSheet(app) {
   const rides = app.data.rides.filter(r => r.stations.includes(app.form.station));
-  const label = { planned: t('planned'), reported: t('reported') };
+  const flag = { planned: t('planned'), reported: t('reported') };
   app.sheet(t('book'),
     app.data.advice && el('p', { class: 'advice' }, pick(app.data.advice)),
     el('ul', { class: 'rides' }, rides.map(r => el('li', {},
-      el('h3', {}, pick(r.name)),
-      label[r.status] && el('span', { class: 'flag' }, label[r.status]),
-      priceText(app, r) && el('p', {}, priceText(app, r)),
-      el('div', { class: 'ride-links' },
-        r.phone && el('a', { class: 'tell', href: callLink(r.phone) }, icon('phone'), t('callInstead', { phone: `\u2066${r.phone}\u2069` })),
-        r.url && el('a', { class: 'tell', href: r.url, target: '_blank', rel: 'noopener' }, icon('go'), t('openSite'))),
-      r.note && el('details', {}, el('summary', {}, t('goodToKnow')), el('p', {}, pick(r.note)))))));
+      el('div', { class: 'ride-what' },
+        el('h3', {}, pick(r.name)),
+        priceText(app, r) && el('p', { class: 'ride-price' }, priceText(app, r)),
+        flag[r.status] && el('small', { class: 'flag' }, flag[r.status])),
+      r.phone
+        ? el('a', { class: 'ride-call', href: callLink(r.phone) }, icon('phone'), el('span', { dir: 'ltr' }, r.phone))
+        : r.url && el('a', { class: 'ride-call quiet-call', href: r.url, target: '_blank', rel: 'noopener' }, icon('go'), t('openSite'))))));
 }
 
 // Alarms in the phone's own calendar, for when this app is closed. The file is made right here,
@@ -90,9 +90,24 @@ export function ridesSheet(app) {
 export function alarmsSheet(app) {
   const { day } = app, from = day.stops.at(-1);
   const row = (at, word) => el('li', {}, el('span', { class: 'at' }, time(at)), el('span', {}, t(word)));
+  const facts = { trip: day.trip, leaveBy: day.leaveBy, from: from ? app.placeName(from.id) : '', gates: app.data.gatesClose, lang: language() };
+  // A computer (a mouse, no touch) gets Google Calendar in a new tab; a phone gets the calendar file,
+  // which it opens in its own calendar app.
+  const computer = matchMedia('(hover: hover) and (pointer: fine)').matches;
   const add = () => {
-    const text = alarmFile({ trip: day.trip, leaveBy: day.leaveBy, from: from ? app.placeName(from.id) : '',
-      gates: app.data.gatesClose, made: now(), lang: language() });
+    if (computer) {
+      window.open(googleLink(facts), '_blank', 'noopener');
+      box.close();
+      return;
+    }
+    const text = alarmFile({ ...facts, made: now() });
+    const ios = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    if (ios) {
+      // Safari on an iPhone shows "Add to Calendar" for a calendar file opened in place, not for a download
+      location.href = `data:text/calendar;charset=utf-8,${encodeURIComponent(text)}`;
+      box.close();
+      return;
+    }
     const link = el('a', { href: URL.createObjectURL(new Blob([text], { type: 'text/calendar;charset=utf-8' })), download: alarmFileName(day.trip) });
     link.click();
     setTimeout(() => URL.revokeObjectURL(link.href), 60000);
@@ -102,6 +117,6 @@ export function alarmsSheet(app) {
   const box = app.sheet(t('alarmsTitle'),
     el('p', {}, t('alarmsWhy')),
     el('ol', { class: 'alarm-list' }, row(day.leaveBy - RULES.getReady, 'phase.ready'), row(day.leaveBy, 'phase.leave')),
-    el('button', { class: 'big', type: 'button', onclick: add }, icon('bell'), t('addAlarms')),
-    el('p', { class: 'quiet' }, t('alarmsNote')));
+    el('button', { class: 'big', type: 'button', onclick: add }, icon('bell'), t(computer ? 'addGoogle' : 'addAlarms')),
+    el('p', { class: 'quiet' }, t(computer ? 'alarmsNoteGoogle' : 'alarmsNote')));
 }

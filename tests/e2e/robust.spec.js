@@ -39,15 +39,16 @@ test.describe("damaged saved data", () => {
 
 test.describe("a file that fails to load", () => {
 	test("a module that always fails: one reload, then a message with Try again, which works", async ({ page }) => {
-		let tries = 0;
-		await page.route("**/js/planner.js", (route) => { tries++; return route.abort(); });
+		let loads = 0;
+		page.on("framenavigated", (frame) => { if (frame === page.mainFrame()) loads++; });
+		await page.route("**/js/planner.js", (route) => route.abort());
 		await page.goto("/");
 		await expect(oops(page)).toBeVisible();
 		await expect(oops(page)).toContainText("Something didn’t load");
 		await expect(oops(page).locator('[lang="ar"]').first()).toBeVisible();
 		await expect(tryAgain(page)).toBeVisible();
 		await page.waitForTimeout(1500); // no reload loop
-		expect(tries).toBe(2);
+		expect(loads, "the first load and one reload").toBe(2);
 
 		await page.unroute("**/js/planner.js");
 		await tryAgain(page).click();

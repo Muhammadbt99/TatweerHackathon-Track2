@@ -1,8 +1,8 @@
 {
  "checked": "2026-12-10",
  "advice": {
-  "en": "Taxis have been seen waiting outside Liwa Station, but there may be few. We have not checked that you can book one from the station, so sort out your ride back before you set off.",
-  "ar": "شوهدت سيارات أجرة تنتظر خارج محطة ليوا، لكنها قد تكون قليلة. لم نتحقق من إمكانية حجز سيارة من المحطة، فرتّب طريقة عودتك قبل أن تنطلق."
+  "en": "Taxis at the station may be few. Arrange your ride back before you set off.",
+  "ar": "سيارات الأجرة في المحطة قد تكون قليلة. رتّب عودتك قبل أن تنطلق."
  },
  "rides": [
   {

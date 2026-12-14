@@ -1,0 +1,42 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { dayReasons, dayLook, liwaWeather } from '../js/busy.js';
+
+const calendar = JSON.parse(readFileSync(new URL('../data/calendar.json', import.meta.url), 'utf8'));
+const festival = { from: '2026-12-11', to: '2027-01-02' };
+const keys = r => r.map(x => x.key);
+
+test('a Saturday in the school break with the festival on: busier', () => {
+  const r = dayReasons({ date: '2026-12-19', calendar, festival });
+  assert.deepEqual(keys(r), ['weekend', 'school', 'festival']);
+  assert.equal(dayLook(r), 'busier');
+});
+
+test('a plain workday before the festival: quieter', () => {
+  const r = dayReasons({ date: '2026-12-08', calendar, festival });
+  assert.deepEqual(keys(r), ['workday']);
+  assert.equal(dayLook(r), 'quieter');
+});
+
+test('a holiday is named, and counts instead of the weekend', () => {
+  const r = dayReasons({ date: '2027-01-01', calendar, festival });
+  assert.equal(r[0].key, 'holiday');
+  assert.equal(r[0].name.en, 'New Year’s Day');
+});
+
+test('the weather: rain and heat keep people away, a mild day brings them', () => {
+  const on = weather => keys(dayReasons({ date: '2026-12-08', calendar, weather })).at(-1);
+  assert.equal(on({ max: 25, rain: 4 }), 'rain');
+  assert.equal(on({ max: 41, rain: 0 }), 'hot');
+  assert.equal(on({ max: 26, rain: 0 }), 'mild');
+  assert.equal(on({ max: 34, rain: 0 }), 'workday', 'a warm day says nothing');
+});
+
+test('the weather is read from Open-Meteo, and any trouble leaves it out', async () => {
+  const reply = body => async () => ({ ok: true, json: async () => body });
+  assert.deepEqual(await liwaWeather(calendar, reply({ daily: { temperature_2m_max: [27.6], precipitation_sum: [0] } })), { max: 28, rain: 0 });
+  assert.equal(await liwaWeather(calendar, reply({})), null);
+  assert.equal(await liwaWeather(calendar, async () => ({ ok: false })), null);
+  assert.equal(await liwaWeather(calendar, async () => { throw new Error('no signal'); }), null);
+});

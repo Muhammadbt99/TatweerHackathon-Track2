@@ -206,7 +206,6 @@ export function dayScreen(app) {
       body: [
         el('h2', {}, pick(place.name)),
         el('p', { class: 'sub' }, t('until', { time: time(stop.leave) }),
-          place.example && el('span', { class: 'flag' }, t('madeUp')),
           isLocal(place) && el('span', { class: 'flag good local' }, t('localOwned')),
           stop.begin - stop.arrive > RULES.maxWait && el('span', { class: 'flag' }, t('opensAt', { time: time(stop.arrive) })),
           needsCheck(place) && el('span', { class: 'flag' }, t('checkOpen')),
@@ -258,10 +257,13 @@ export function dayScreen(app) {
     ].filter(Boolean),
   });
 
+  // Only offer "Add a place" while at least one more place fits in the day.
+  const fits = plan.ok ? placeRows(app, change, { fitting: 6 }) : [];
+
   const stops = el('ol', { class: `route${app.entering ? ' arriving' : ''}` },
     row('train', { at: trip.arrive, node: 'train', body: el('h2', {}, t('trainArrives')) }),
     plan.stops.flatMap((stop, i) => [ride(stop.drive), placeRow(stop, i)]),
-    addRow(),
+    fits.length > 0 && addRow(),
     plan.stops.length > 0 && plan.ok && row('leave', { at: plan.leaveBy, node: 'go', body: el('h2', {}, t('leaveForTrain')) }),
     plan.stops.length > 0 && ride(plan.driveBack),
     backRow(),
@@ -272,10 +274,8 @@ export function dayScreen(app) {
   top.append(...lostVisits(app));
   // On a wide screen, the places that would fit are listed beside the day, to add with one press
   // (css/desk.css; on a phone the "Add a place" sheet does the same).
-  const fits = plan.ok ? placeRows(app, change, { fitting: 6 }) : [];
-  const addList = el('section', { class: 'add-list', 'aria-labelledby': 'add-list-title' },
-    el('h2', { id: 'add-list-title' }, t('desk.addTitle')),
-    fits.length ? el('ul', { class: 'picks' }, fits) : el('p', { class: 'quiet' }, t('desk.addNone')));
+  const addList = fits.length > 0 && el('section', { class: 'add-list', 'aria-labelledby': 'add-list-title' },
+    el('h2', { id: 'add-list-title' }, t('desk.addTitle')), el('ul', { class: 'picks' }, fits));
   return el('div', { class: 'day' },
     top,
     el('section', { class: 'ticket' }, stops),

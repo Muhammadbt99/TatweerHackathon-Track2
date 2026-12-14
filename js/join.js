@@ -36,7 +36,6 @@ function draw(focus = null) {
   document.documentElement.lang = language();
   document.documentElement.dir = language() === 'ar' ? 'rtl' : 'ltr';
   document.title = `${t('join.title')} · ${pick(place?.name) || t('appName')}`;
-  if (isDemo) $('example').textContent = t('board.example');
   $('place').textContent = pick(place?.name);
   $('ask').replaceChildren(icon('train'), t('join.ask'));
   const other = language() === 'en' ? 'ar' : 'en';

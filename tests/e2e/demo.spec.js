@@ -47,7 +47,7 @@ test.describe("demo", () => {
 		await expect(page.locator("#main")).toHaveText(CAPTIONS.home.main.en);
 		// the phone shows the real app, on Home, in demo mode
 		await expect(phone(page).locator("#main .home .door").first()).toBeVisible();
-		await expect(phone(page).locator("#example")).toBeVisible();
+		await expect(phone(page).locator("body.is-demo")).toHaveCount(1);
 		// it moves on by itself...
 		await reach(page, "train");
 		// ...and here we pause it and step through with Next, so a slow computer cannot miss a scene

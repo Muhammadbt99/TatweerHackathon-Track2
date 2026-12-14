@@ -57,6 +57,9 @@ function card(map, g) {
     el('p', { class: 'card-near' }, t('gaps.near', { places: area.draws.map(placeName).join(' · ') })),
     el('p', { class: 'card-hours' }, hours(g.start, g.end)),
     el('p', { class: 'card-fits' }, `${t('gaps.fits')} `, el('strong', {}, String(g.windows)), ` ${t('gaps.windows')}`),
+    el('p', { class: 'card-idea' }, t(`gaps.${nextStep(g).idea}`)),
+    // the rest is there for whoever wants it, one press away
+    el('details', { class: 'card-more' }, el('summary', {}, t('gaps.details')),
     el('dl', { class: 'facts' },
       fact('gaps.trains', ...trainLines(g.pairs)),
       fact('gaps.days', t('gaps.dayRange', { n: g.days.n, first: day(g.days.first), last: day(g.days.last) }),
@@ -67,7 +70,7 @@ function card(map, g) {
     })))),
     doNext(g),
     el('h4', {}, t('gaps.unknown')),
-    el('ul', { class: 'unknown' }, unknown));
+    el('ul', { class: 'unknown' }, unknown)));
 }
 
 // "What you could do": an idea for this kind of gap, what to check first, and who to talk to.
@@ -75,7 +78,6 @@ function doNext(g) {
   const step = nextStep(g);
   return el('div', { class: 'do-next' },
     el('h4', {}, t('gaps.doTitle')),
-    el('p', {}, t(`gaps.${step.idea}`)),
     el('ul', {},
       el('li', {}, t(`gaps.${step.check.key}`, { places: step.check.places.map(placeName).join(' · ') })),
       el('li', {}, t(`gaps.${step.talk}`))));
@@ -142,7 +144,7 @@ function filter(all) {
 
 function draw() {
   const all = mapFor('all'), map = mapFor(dayType);
-  $('top-note').textContent = map.top.length < 3 ? `${t('gaps.topNote')} ${t('gaps.fewRows', { n: map.top.length })}` : t('gaps.topNote');
+  $('top-note').hidden = true; // the cards say it; no note above them
   $('cards').replaceChildren(...map.top.slice(0, TOP).map(g => card(map, g)));
   $('todo-cards').replaceChildren(...map.todo.slice(0, TODO).map(g => card(map, g)));
   $('filter').replaceChildren(filter(all));
@@ -166,7 +168,7 @@ function drawWords() {
   const other = language() === 'en' ? 'ar' : 'en';
   Object.assign($('lang'), { textContent: other === 'ar' ? 'عربي' : 'EN', lang: other, title: t('otherLanguage') });
   for (const [id, key] of [['kicker', 'kicker'], ['title', 'title'], ['lede', 'lede'], ['top-title', 'topTitle'],
-    ['heat-title', 'heatTitle'], ['heat-note', 'heatNote'], ['todo-title', 'todoTitle'], ['todo-note', 'todoNote'], ['how-title', 'howTitle']]) {
+    ['heat-title', 'heatTitle'], ['heat-note', 'heatNote'], ['todo-title', 'todoTitle'], ['todo-note', 'todoNote'], ['how-title', 'howTitle'], ['more-title', 'more']]) {
     $(id).textContent = t(`gaps.${key}`);
   }
   $('honest').replaceChildren(el('strong', {}, t('gaps.honest')), ' ', t('gaps.ceiling'));
@@ -178,6 +180,9 @@ function drawWords() {
     el('a', { class: 'link', href: './' }, t('home')));
   if (data) draw();
 }
+
+// Printing shows everything, folded or not.
+addEventListener('beforeprint', () => document.querySelectorAll('details').forEach(d => { d.open = true; }));
 
 async function start() {
   const wanted = new URLSearchParams(location.search).get('lang');

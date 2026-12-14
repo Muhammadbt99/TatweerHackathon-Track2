@@ -42,10 +42,10 @@ export const WORDS = {
     tooLong: 'Not enough time.', dropIt: 'Take out {place}',
     closedInPlan: '{place} is closed then.', unknownInPlan: 'We don’t know the drive to {place}.',
     nothing: 'Not enough time to go far.', nothingMore: 'Stay near the station.', changeTrain: 'Change my train',
-    planned: 'Planned, not confirmed', reported: 'Not checked by us', openSite: 'Open website', goodToKnow: 'Good to know', perDay: 'Dh {low}–{high} a day',
+    planned: 'Not confirmed yet', reported: 'Not checked by us', openSite: 'Website', goodToKnow: 'Good to know', perDay: 'Dh {low}–{high} a day',
 
     // "I'm coming": telling a cafe's Visitor Board
-    imComing: 'I’m coming', madeUp: 'Made-up cafe',
+    imComing: 'I’m coming',
     onlyThis: 'This is all we send:', hereAround: 'Here around',
     card: { people: 'Group', trainIn: 'Train in', trainBack: 'Train home' },
     nothingElse: 'Plus a secret code, so only this phone can change or cancel it. No name, no phone number.',
@@ -70,7 +70,7 @@ export const WORDS = {
       later: 'Coming days', live: 'Live', connecting: 'Connecting…',
       lost: 'Connection lost. This may be out of date.', lostSince: 'Last update {time}.',
       badKey: 'This board link doesn’t work. Ask the team for a new one.',
-      sound: 'Sound', full: 'Full screen', counts: 'Download counts', notSaved: 'That didn’t save. Try again.',
+      sound: 'Sound', counts: 'Download counts', notSaved: 'That didn’t save. Try again.',
       clearOld: 'Clear old', cleared: 'Old rows hidden.',
       emptyNow: 'No one is coming right now.',
       line: '{people}, expected {time}, {train} train',
@@ -106,12 +106,11 @@ export const WORDS = {
 
     // --- Calendar alarms, the printed plan, and "saved for no signal" ---
     alarms: 'Calendar alarms', alarmsTitle: 'Alarms in your calendar',
-    alarmsWhy: 'Your phone’s calendar can warn you, even when this app is closed.',
+    alarmsWhy: 'Your calendar can remind you, even when this app is closed.',
     alarmEvent: 'Leave for the {time} train', alarmReady: 'Get ready: leave at {time}', alarmLeave: 'Leave now for the {time} train',
-    addAlarms: 'Add to my calendar', alarmsMade: 'Open the file to add it to your calendar.',
+    addAlarms: 'Add to my calendar', addGoogle: 'Add to Google Calendar', alarmsNoteGoogle: 'Opens Google Calendar with your trip filled in. Press Save there.', alarmsMade: 'Open the file to add it to your calendar.',
     alarmsNote: 'Made on this phone. Nothing is sent. If your plan changes, add it again.',
     printPlan: 'Print my plan', paperTicket: 'Always use the times on your ticket.',
-    savedOffline: 'Ready offline · works with no signal',
     taxiUnchecked: 'Not checked that it sends cars to the station',
     notAllSaved: 'Not all saved for no signal yet. Open the app again when you have signal.',
     // --- Added: which train to buy, why each stop, the festival and the last train, a day with less driving ---
@@ -146,8 +145,13 @@ export const WORDS = {
       noTimetable: 'We have no train timetable for today.', demoTaps: '{n} from an audience: a demo, never counted.',
       row: '{train}: {people}, most around {time}', rowEmpty: '{train}: no taps yet',
     },
+    busy: {
+      busier: 'Likely busier than usual today', usual: 'Likely a usual day', quieter: 'Likely quieter than usual today',
+      weekend: 'Weekend', workday: 'Workday: most people are at work or school', school: 'School break',
+      festival: 'Liwa Festival is on', rain: 'Rain today', hot: 'Hot: up to {max}°C', mild: 'Mild weather: up to {max}°C',
+    },
     audience: {
-      show: 'Audience QR', title: 'Scan, then tap “I’m coming”', code: 'QR code for this link: {link}',
+      show: 'Scan to try', title: 'Scan, then tap “I’m coming”', code: 'QR code for this link: {link}',
       intro: 'For a live demo. People scan this and tap “I’m coming” for the next train. Their taps show on the board, marked as a demo, and never count in our results.',
       until: 'Works until {time}.', hide: 'Stop audience taps', hidden: 'Audience taps stopped.',
       localOnly: 'This address only works on this computer. Phones need the board on a server they can reach.',
@@ -181,13 +185,13 @@ export const WORDS = {
     comingWhy: 'They see how many and which train. No names.',
     // ---- Gap map (gaps.html) ----
     gaps: {
-      pageTitle: 'Gap map', kicker: 'Gap map · for young locals and would-be sellers',
+      pageTitle: 'Gap map', kicker: 'Gap map', more: 'Hour by hour, and how we worked it out', details: 'Trains, days and what we don’t know',
       title: 'Where would a stall sell?',
-      lede: 'The hours when train visitors are in Liwa with free time, but nothing to eat, drink or buy is open nearby. Worked out from the train times and opening hours, for every day the trains run.',
+      lede: 'Hours when train visitors have free time in Liwa, and nothing nearby is open.',
       honest: 'We count train windows, not people. One train window = one day on which a visitor can come on one train and leave on another. Nobody publishes how many people get off at Liwa.',
       ceiling: 'Each train can carry up to 400 people (Etihad Rail). That is a ceiling, not a count.',
       working: 'Working it out…', failed: 'We could not load our data. Open this page once with signal.',
-      topTitle: 'The dead hours', topNote: 'Nothing to eat, drink or buy nearby. Gaps we are sure of come first.',
+      topTitle: 'The dead hours', topNote: '',
       fewRows: 'Our data shows only {n} separate dead hours. We do not split one gap to make more.',
       todoTitle: 'Nothing to do', todoNote: 'Not part of our check with locals, which asks only about food, drink and shops.',
       need: { food: 'Food and drink', shop: 'Shops', do: 'Something to do', nothing: 'Anything at all' },
@@ -249,7 +253,7 @@ export const WORDS = {
     // ---- demo ----
     // ---- on a wide screen: the places beside My day ----
     desk: {
-      addTitle: 'Places you could add', addNone: 'Nothing else fits in your day.',
+      addTitle: 'Places you could add',
     },
     // ---- final QA fixes ----
     noteTooLong: 'That would make it longer than {n} characters, so it was not added.',
@@ -296,9 +300,9 @@ export const WORDS = {
     tooLong: 'الوقت لا يكفي.', dropIt: 'احذف {place}',
     closedInPlan: '{place}: مغلق حينها.', unknownInPlan: 'لا نعرف مدة الطريق إلى {place}.',
     nothing: 'الوقت لا يكفي للذهاب بعيدًا.', nothingMore: 'ابقَ قرب المحطة.', changeTrain: 'غيّر قطاري',
-    planned: 'مخطط له وغير مؤكد', reported: 'لم نتحقق منه', openSite: 'افتح الموقع', goodToKnow: 'معلومات مفيدة', perDay: '{low}–{high} درهمًا في اليوم',
+    planned: 'مخطط له وغير مؤكد', reported: 'لم نتحقق منه', openSite: 'الموقع', goodToKnow: 'معلومات مفيدة', perDay: '{low}–{high} درهمًا في اليوم',
 
-    imComing: 'أنا قادم', madeUp: 'مقهى خيالي',
+    imComing: 'أنا قادم',
     onlyThis: 'هذا كل ما نرسله:', hereAround: 'الوصول نحو',
     card: { people: 'العدد', trainIn: 'قطار الوصول', trainBack: 'قطار العودة' },
     nothingElse: 'ومعه رمز سري، كي لا يغيّره أو يلغيه إلا هذا الهاتف. لا اسم ولا رقم هاتف.',
@@ -322,7 +326,7 @@ export const WORDS = {
       later: 'الأيام القادمة', live: 'متصل', connecting: 'جارٍ الاتصال…',
       lost: 'انقطع الاتصال. قد تكون هذه المعلومات قديمة.', lostSince: 'آخر تحديث {time}.',
       badKey: 'رابط اللوحة لا يعمل. اطلب رابطًا جديدًا من الفريق.',
-      sound: 'الصوت', full: 'ملء الشاشة', counts: 'تنزيل الأعداد', notSaved: 'لم يُحفظ. حاول مجددًا.',
+      sound: 'الصوت', counts: 'تنزيل الأعداد', notSaved: 'لم يُحفظ. حاول مجددًا.',
       clearOld: 'امسح القديم', cleared: 'أُخفيت الصفوف القديمة.',
       emptyNow: 'لا أحد قادم الآن.',
       line: '{people}، الوصول المتوقع {time}، قطار {train}',
@@ -355,12 +359,11 @@ export const WORDS = {
 
     // --- منبّهات التقويم، والخطة المطبوعة، و«محفوظ للعمل دون إشارة» ---
     alarms: 'منبّهات التقويم', alarmsTitle: 'منبّهات في تقويمك',
-    alarmsWhy: 'يستطيع تقويم هاتفك أن ينبّهك، حتى لو كان هذا التطبيق مغلقًا.',
+    alarmsWhy: 'يستطيع تقويمك أن يذكّرك، حتى لو كان هذا التطبيق مغلقًا.',
     alarmEvent: 'غادر إلى قطار {time}', alarmReady: 'استعد: المغادرة عند {time}', alarmLeave: 'غادر الآن إلى قطار {time}',
-    addAlarms: 'أضفها إلى تقويمي', alarmsMade: 'افتح الملف لتضيفه إلى تقويمك.',
+    addAlarms: 'أضفها إلى تقويمي', addGoogle: 'أضفها إلى تقويم Google', alarmsNoteGoogle: 'يفتح تقويم Google ورحلتك مكتوبة فيه. اضغط حفظ هناك.', alarmsMade: 'افتح الملف لتضيفه إلى تقويمك.',
     alarmsNote: 'يُصنع الملف على هذا الهاتف، ولا يُرسل شيء. إذا تغيّرت خطتك، أضفها مرة أخرى.',
     printPlan: 'اطبع خطتي', paperTicket: 'اعتمد دائمًا على المواعيد المكتوبة في تذكرتك.',
-    savedOffline: 'جاهز دون إنترنت · يعمل بلا إشارة',
     taxiUnchecked: 'لم نتحقق من أنه يرسل سيارات إلى المحطة',
     notAllSaved: 'لم يُحفظ كل شيء بعد للعمل دون إشارة. افتح التطبيق مرة أخرى عند توفر الإشارة.',
     // --- أُضيف: أي قطار تحجز، لماذا كل محطة، المهرجان وآخر قطار، يوم بقيادة أقل ---
@@ -395,8 +398,13 @@ export const WORDS = {
       noTimetable: 'لا يوجد لدينا جدول قطارات لليوم.', demoTaps: '{n} من الجمهور: تجربة لا تُحتسب أبدًا.',
       row: '{train}: {people}، أغلبهم نحو {time}', rowEmpty: '{train}: لا ضغطات بعد',
     },
+    busy: {
+      busier: 'غالبًا أكثر ازدحامًا من المعتاد اليوم', usual: 'غالبًا يوم عادي', quieter: 'غالبًا أهدأ من المعتاد اليوم',
+      weekend: 'عطلة نهاية الأسبوع', workday: 'يوم عمل: معظم الناس في العمل أو المدرسة', school: 'عطلة مدرسية',
+      festival: 'مهرجان ليوا قائم', rain: 'مطر اليوم', hot: 'حار: حتى {max}°م', mild: 'طقس معتدل: حتى {max}°م',
+    },
     audience: {
-      show: 'رمز QR للجمهور', title: 'امسح الرمز ثم اضغط «أنا قادم»', code: 'رمز QR لهذا الرابط: {link}',
+      show: 'امسح للتجربة', title: 'امسح الرمز ثم اضغط «أنا قادم»', code: 'رمز QR لهذا الرابط: {link}',
       intro: 'لعرض مباشر. يمسح الحضور الرمز ويضغطون «أنا قادم» للقطار التالي. تظهر ضغطاتهم على اللوحة بعلامة تجربة، ولا تُحتسب أبدًا في نتائجنا.',
       until: 'يعمل حتى {time}.', hide: 'أوقف ضغطات الجمهور', hidden: 'أُوقفت ضغطات الجمهور.',
       localOnly: 'هذا العنوان يعمل على هذا الجهاز فقط. تحتاج الهواتف إلى لوحة على خادم يمكنها الوصول إليه.',
@@ -430,13 +438,13 @@ export const WORDS = {
     comingWhy: 'يرون العدد والقطار. بلا أسماء.',
     // ---- Gap map (gaps.html) ----
     gaps: {
-      pageTitle: 'خريطة الفجوات', kicker: 'خريطة الفجوات · للشباب وأصحاب المشاريع الصغيرة',
+      pageTitle: 'خريطة الفجوات', kicker: 'خريطة الفجوات', more: 'ساعة بساعة، وكيف حسبناها', details: 'القطارات والأيام وما لا نعرفه',
       title: 'أين يبيع كشك صغير؟',
-      lede: 'الساعات التي يكون فيها زوار القطار في ليوا ولديهم وقت، لكن لا يوجد مكان قريب مفتوح للأكل أو الشرب أو الشراء. محسوبة من مواعيد القطارات وساعات العمل، لكل يوم يعمل فيه القطار.',
+      lede: 'ساعات يكون فيها لزوار القطار وقت في ليوا، ولا شيء قريب مفتوح.',
       honest: 'نحن نعدّ نوافذ القطار، لا الأشخاص. نافذة القطار الواحدة = يوم واحد يستطيع فيه الزائر أن يصل بقطار ويعود بآخر. لا أحد ينشر عدد من ينزلون في ليوا.',
       ceiling: 'يتسع كل قطار لـ400 راكب كحد أقصى (قطارات الاتحاد). هذا حد أقصى، وليس عددًا.',
       working: 'جارٍ الحساب…', failed: 'تعذّر تحميل بياناتنا. افتح هذه الصفحة مرة واحدة مع وجود اتصال.',
-      topTitle: 'الساعات الميتة', topNote: 'لا شيء قريب للأكل أو الشرب أو الشراء. الفجوات المؤكدة أولًا.',
+      topTitle: 'الساعات الميتة', topNote: '',
       fewRows: 'تُظهر بياناتنا {n} ساعات ميتة منفصلة فقط. لا نقسم الفجوة الواحدة لنزيد العدد.',
       todoTitle: 'لا شيء لفعله', todoNote: 'ليست جزءًا من سؤالنا للأهالي، فهو عن الأكل والشرب والمتاجر فقط.',
       need: { food: 'أكل وشرب', shop: 'متاجر', do: 'شيء لفعله', nothing: 'لا شيء إطلاقًا' },
@@ -498,7 +506,7 @@ export const WORDS = {
     // ---- demo ----
     // ---- على الشاشة العريضة: الأماكن بجانب «يومي» ----
     desk: {
-      addTitle: 'أماكن يمكنك إضافتها', addNone: 'لا يتسع يومك لشيء آخر.',
+      addTitle: 'أماكن يمكنك إضافتها',
     },
     // ---- إصلاحات الجولة الأخيرة ----
     noteTooLong: 'سيصبح السطر أطول من {n} حرفًا، لذلك لم يُضف.',

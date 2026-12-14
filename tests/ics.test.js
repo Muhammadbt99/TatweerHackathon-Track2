@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { alarmFile, alarmFileName, dubaiMoment, escapeText, fold } from '../js/ics.js';
+import { alarmFile, alarmFileName, dubaiMoment, escapeText, fold, googleLink } from '../js/ics.js';
 import { dubaiDate, dubaiMinutes } from '../js/time.js';
 import { WORDS } from '../js/words.js';
 import { trip } from './fixtures/data.js';
@@ -112,4 +112,15 @@ test('commas, semicolons, backslashes and new lines are escaped', () => {
   const text = file({ from: 'Farm, shop; café' });
   assert.equal(value(text, 'LOCATION')[0], 'Farm\\, shop\\; café');
   assert.match(value(text, 'DESCRIPTION')[0], /^Train home 13:50\.\\nGates close 13:48\.$/);
+});
+
+test('on a computer: a Google Calendar page with the trip filled in, at the right moments', () => {
+  const url = new URL(googleLink({ trip: trip(), leaveBy: 782, from: 'cafe', gates: 2, lang: 'en' }));
+  assert.equal(url.origin + url.pathname, 'https://calendar.google.com/calendar/render');
+  assert.equal(url.searchParams.get('action'), 'TEMPLATE');
+  assert.equal(url.searchParams.get('text'), WORDS.en.alarmEvent.replace('{time}', '13:50'));
+  // the same start and end as the calendar file
+  const file = alarmFile({ trip: trip(), leaveBy: 782, made, lang: 'en' });
+  assert.equal(url.searchParams.get('dates'), `${value(file, 'DTSTART')[0]}/${value(file, 'DTEND')[0]}`);
+  assert.equal(url.searchParams.get('location'), 'cafe');
 });

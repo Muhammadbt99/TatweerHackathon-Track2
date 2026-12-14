@@ -219,3 +219,13 @@ html[lang="ar"] .rail-title span[lang="en"] { display: none; }
   .stat strong, .train-time, .train-people { font-size: clamp(23px, 1.7vw, 36px); }
   .stat dt, .stat span, .owner-note, .train-more, .owner h3 { font-size: clamp(15px, 1.05vw, 21px); }
 }
+
+/* today, busier or quieter: the reasons, never a made-up number */
+#busy { padding: 12px 18px 0; }
+.busy-look { font: 400 22px/1.2 var(--poster); padding-top: 4px; color: #f6e8cb; }
+.busy-look.busier { color: #e5b04c; }
+.busy-look.quieter { color: #d9c8a2; }
+.busy-why { display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 6px 0 14px; padding: 0; list-style: none; font-size: 15px; }
+.busy-why li { display: inline-flex; align-items: center; gap: 4px; }
+.busy-why .icon { width: 16px; height: 16px; }
+.busy-why .down .icon { opacity: .6; }

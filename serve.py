@@ -44,8 +44,9 @@ def safety_headers(folder, files):
     hashes = "".join(f" 'sha256-{base64.b64encode(hashlib.sha256(h.encode()).digest()).decode()}'" for h in sorted(handlers | blocks))
     script = f"'self' 'unsafe-hashes'{hashes}" if hashes else "'self'"
     return {
+        # the cafe's board asks Open-Meteo for Liwa's weather (js/busy.js): no key, and nothing about anyone is sent
         "Content-Security-Policy": f"default-src 'self'; script-src {script}; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; "
-                                   "font-src 'self'; connect-src 'self'; frame-src 'self'; frame-ancestors 'self'; object-src 'none'; "
+                                   "font-src 'self'; connect-src 'self' https://api.open-meteo.com; frame-src 'self'; frame-ancestors 'self'; object-src 'none'; "
                                    "base-uri 'none'; form-action 'self'",
         "X-Frame-Options": "SAMEORIGIN",  # stage.html shows the phone and the board in frames from this same server
         "Referrer-Policy": "no-referrer",

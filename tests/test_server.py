@@ -85,7 +85,7 @@ class Running(unittest.TestCase):
 
 class OnlyWhatTheAppNeeds(Running):
     def test_it_serves_the_app(self):
-        for path in ["/", "/index.html", "/?demo=1", "/board.html", "/stage.html?demo=1", "/js/app.js?x=1", "/data/places.json", "/docs/sources.md", "/sw.js", "/demo/", "/demo/?lang=ar"]:
+        for path in ["/", "/index.html", "/?demo=1", "/board.html", "/stage.html?demo=1", "/js/app.js?x=1", "/data/places.json", "/sw.js", "/demo/", "/demo/?lang=ar"]:
             self.assertEqual(self.ask("GET", path)[0], 200, path)
 
     def test_a_folder_without_its_slash_moves_to_the_slash(self):

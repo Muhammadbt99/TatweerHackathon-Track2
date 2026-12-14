@@ -19,6 +19,7 @@ import { qrSvg } from './qr.js';
 import { flap, timeFlaps } from './flaps.js';
 import { post } from './post.js';
 import { makeSound } from './sound.js';
+import { dayLook, dayReasons, liwaWeather } from './busy.js';
 
 // A ding when a new visitor appears: useful in a busy cafe. On by default, from the owner's first tap
 // (browsers allow no sound before one). The example board remembers nothing, like the rest of the demo.
@@ -179,10 +180,26 @@ const groups = n => t(n === 1 ? 'owner.groupOne' : 'owner.groupMany', { n });
 
 // What an owner acts on at a glance: today's totals, then every train that gets in today, with the
 // people who tapped for it. A train with nobody on it still shows when visitors could reach you.
+// ---------- today: busier or quieter than usual, and why ----------
+// The reasons only (weekend, holiday, school break, festival, weather): js/busy.js says why there is no number.
+let calendar = null, weather = null;
+function drawBusy(clock) {
+  if (!calendar) return;
+  const fest = data?.places.find(p => p.kind === 'festival' && p.validFrom && p.validTo);
+  const reasons = dayReasons({ date: clock.date, calendar, festival: fest && { from: fest.validFrom, to: fest.validTo }, weather });
+  const look = dayLook(reasons);
+  const words = r => (r.name ? pick(r.name) : t(`busy.${r.key}`, { max: r.max }));
+  put($('busy'), JSON.stringify([clock.date, reasons, language()]), [
+    el('p', { class: `busy-look ${look}` }, t(`busy.${look}`)),
+    el('ul', { class: 'busy-why' }, reasons.map(r => el('li', { class: r.up ? 'up' : 'down' }, icon(r.up ? 'up' : 'down'), words(r)))),
+  ]);
+}
+
 function drawOwner(board, clock) {
   // a bad key: the buttons and the summary cannot work without one, so only the notice shows
   $('owner').hidden = !place || trouble === 'badKey';
   if ($('owner').hidden) return;
+  drawBusy(clock);
   const station = data?.stations.find(s => s.id === place.nearestStation) ?? null;
   const arrivals = station ? timetable(data.trains, station.id, clock.date).arrive : [];
   const reach = data ? reachMinutes(place, data.drives) : null;
@@ -353,7 +370,6 @@ function drawWords() {
   const name = pick(place?.name) || t('appName');
   document.title = `${t('board.title')} · ${name}`;
   $('place').textContent = name;
-  if (isDemo) $('example').textContent = t('board.example');
   $('owner-title').textContent = t('owner.title');
   if (place) drawToday();
   $('heads').replaceChildren(...['time', 'people', 'train', 'when'].map(word => el('span', { class: word }, t(`board.${word}`))), el('span', {}));
@@ -372,7 +388,6 @@ function drawTools() {
   $('tools').replaceChildren(...[
     el('p', { class: `dot ${state}` }, trouble ? '' : t(visits ? 'board.live' : 'board.connecting')),
     tool(sound.audible() ? 'sound' : 'mute', 'board.sound', () => sound.toggle(), { class: 'tool-button sound', 'aria-pressed': String(sound.audible()), 'data-sound': '' }),
-    document.fullscreenEnabled && tool('full', 'board.full', () => (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen().catch(() => {}))),
     // with a bad key these cannot work either
     post.counts && trouble !== 'badKey' && tool('download', 'board.counts', download),
     place && trouble !== 'badKey' && (isDemo || post.audience) && tool('qr', 'audience.show', showQr, { class: 'tool-button qr' }),
@@ -488,6 +503,8 @@ async function start() {
   data = loaded && (isDemo ? withExample(loaded) : loaded); // the made-up cafe borrows a real neighbour's drives
   place = isDemo ? exampleCafe : loaded?.places.find(p => p.id === link.get('place')) ?? null;
   if (!place) trouble = 'badKey';
+  calendar = await fetch('data/calendar.json').then(r => r.json()).catch(() => null);
+  if (calendar) liwaWeather(calendar).then(w => { weather = w; draw(); });
   $('qr-box').addEventListener('close', () => $('tools').querySelector('.qr')?.focus());
   drawWords();
   started(); // the board, or its "bad link" message, is on screen

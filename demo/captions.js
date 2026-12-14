@@ -38,8 +38,8 @@ export const CAPTIONS = {
     main: { en: 'The cafe’s screen climbs: {expectedToday} people expected today.', ar: 'ترتفع شاشة المقهى: {expectedToday} أشخاص متوقعون اليوم.' },
     fallback: { en: 'The cafe’s screen hears it at once, and its count climbs.', ar: 'تسمع شاشة المقهى ذلك فورًا، ويرتفع العدد.' },
     sub: {
-      en: 'Example Cafe is made up. Here the tap travels inside this browser, and nothing is saved.',
-      ar: 'مقهى المثال خيالي. هنا تنتقل النقرة داخل هذا المتصفح، ولا يُحفظ شيء.',
+      en: 'The tap travels inside this browser. Nothing is saved.',
+      ar: 'تنتقل النقرة داخل هذا المتصفح. لا يُحفظ شيء.',
     },
   },
   arrivals: {
@@ -103,12 +103,12 @@ export const HONEST = {
     title: { en: 'Not yet', ar: 'لم يتحقق بعد' },
     items: {
       en: [
-        'No cafe has joined. Example Cafe is made up',
+        'No cafe has joined yet',
         'No test results yet. Our claims were written down first',
         'No passenger counts: we count train windows, not people',
       ],
       ar: [
-        'لم ينضم أي مقهى بعد. مقهى المثال خيالي',
+        'لم ينضم أي مقهى بعد',
         'لا نتائج اختبار بعد. كتبنا ادعاءاتنا أولًا',
         'لا أعداد للركاب: نعدّ نوافذ القطار، لا الأشخاص',
       ],
