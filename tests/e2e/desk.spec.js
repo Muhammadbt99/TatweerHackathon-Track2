@@ -35,7 +35,10 @@ for (const lang of LANGS) {
 					const view = { left: 0, top: 0, right: width, bottom: height };
 					const phone = await rect(page, "#phone");
 					expect(inside(phone, view), `${at}: the phone ${JSON.stringify(phone)} is cut off`).toBe(true);
-					expect(phone.width, `${at}: the phone is a phone`).toBeCloseTo(414, 0);
+					// a phone's width (390 px and its edge), and wider on a tall screen, up to 460 px: grown, never scaled
+					expect(phone.width, `${at}: the phone is a phone`).toBeGreaterThanOrEqual(413.5);
+					expect(phone.width, `${at}: the phone is a phone`).toBeLessThanOrEqual(484.5);
+					if (height >= 1000) expect(phone.width, `${at}: a tall screen has a big phone`).toBeGreaterThan(470);
 					expect(phone.height, `${at}: the phone is as tall as fits`).toBeGreaterThan(Math.min(860, height - 60));
 					for (const part of ["#phone .bar", "#phone .status", "#main"]) {
 						const box = await rect(page, part);
