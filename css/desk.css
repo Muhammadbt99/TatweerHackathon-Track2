@@ -223,6 +223,9 @@
 	/* the tray table, folded down over the bottom of the window */
 	main, [data-screen] main { position: relative; z-index: 3; width: calc(var(--content) - 120px); margin-top: -120px; }
 	[data-screen=now] main { width: var(--content); margin-top: 0; }
+	/* Home: the tray sits under the window, so the whole view shows; the doors are short, side by side */
+	[data-screen=home] main { margin-top: 40px; }
+	[data-screen=home] .door { min-height: 170px; }
 	.tray {
 		padding: 34px 34px 40px; border-radius: 26px 26px 40px 40px;
 		background: radial-gradient(80% 50% at 72% 0%, rgb(255 190 120 / .2), transparent 70%), linear-gradient(#77665a, #67574b 60%, #5e4f44);
