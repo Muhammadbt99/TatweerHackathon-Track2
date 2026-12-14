@@ -18,12 +18,10 @@ export const WORDS = {
     people: 'people', fewer: 'One fewer', more: 'One more',
     arrives: 'My train arrives', leaves: 'My train home leaves',
     nextDay: 'next day',
-    timesChecked: 'Train times checked {date}',
     noTimes: 'We have no timetable for this day. Check your ticket.', moreTrains: 'More trains stop here. Type the times on your ticket.',
     planIt: 'Plan my day',
     badTime: 'Type it like 13:50',
     needBoth: 'Type both times first',
-    small: 'A school project, not an official railway app.',
     sources: 'Where our facts come from',
 
     // My day
@@ -278,12 +276,10 @@ export const WORDS = {
     people: 'أشخاص', fewer: 'أقل بواحد', more: 'أكثر بواحد',
     arrives: 'يصل قطاري', leaves: 'يغادر قطار العودة',
     nextDay: 'اليوم التالي',
-    timesChecked: 'مواعيد القطار، راجعناها في {date}',
     noTimes: 'ليس لدينا جدول لهذا اليوم. راجع تذكرتك.', moreTrains: 'تتوقف هنا قطارات أخرى. اكتب الوقت من تذكرتك.',
     planIt: 'خطّط يومي',
     badTime: 'اكتبه هكذا 13:50',
     needBoth: 'اكتب الوقتين أولًا',
-    small: 'مشروع مدرسي، وليس تطبيقًا رسميًا للقطار.',
     sources: 'مصادر معلوماتنا',
 
     leaveBy: 'لتلحق بقطار {time}، غادر قبل',

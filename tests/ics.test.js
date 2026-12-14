@@ -111,5 +111,5 @@ test('commas, semicolons, backslashes and new lines are escaped', () => {
   assert.equal(escapeText('a,b;c\\d\ne'), 'a\\,b\\;c\\\\d\\ne');
   const text = file({ from: 'Farm, shop; café' });
   assert.equal(value(text, 'LOCATION')[0], 'Farm\\, shop\\; café');
-  assert.match(value(text, 'DESCRIPTION')[0], /^Train home 13:50\.\\nGates close 13:48\.\\nA school project/);
+  assert.match(value(text, 'DESCRIPTION')[0], /^Train home 13:50\.\\nGates close 13:48\.$/);
 });

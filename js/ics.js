@@ -46,7 +46,6 @@ export function alarmFile({ trip, leaveBy, from = '', gates = null, made, lang }
   const about = [
     t('trainAt', { time: train }, lang) + '.',
     gates ? t('gates', { time: clockText(trip.depart - gates) }, lang) : '',
-    t('small', {}, lang),
   ].filter(Boolean).join('\n');
   const alarm = (before, key, vars) => [
     'BEGIN:VALARM', 'ACTION:DISPLAY', `TRIGGER:${before ? `-PT${before}M` : 'PT0M'}`, `DESCRIPTION:${words(key, vars)}`, 'END:VALARM',

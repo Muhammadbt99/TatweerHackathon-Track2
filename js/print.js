@@ -23,7 +23,6 @@ export function paperPlan(app) {
   const flag = { planned: t('planned'), reported: t('reported') };
   return {
     title: t('appName'),
-    small: t('small'),
     where: `${app.stationName(trip.station)} · ${dateText(trip.date)}`,
     lead: leaveByText(trip, clockText(trip.depart)),
     leaveBy,
@@ -42,7 +41,7 @@ export function paperPlan(app) {
       ...rides.map(r => ({ name: pick(r.name), phone: r.phone, flag: r.kind === 'taxi' ? t('taxiUnchecked') : flag[r.status] ?? null })),
       data.railPhone && { name: t('callRail'), phone: data.railPhone, flag: null },
     ].filter(Boolean),
-    foot: [t('timesChecked', { date: dateText(data.checked.trains) }), t('paperTicket')],
+    foot: [t('paperTicket')],
   };
 }
 
@@ -55,7 +54,7 @@ export function fillPaper(app) {
   const at = minutes => el('span', { class: 'at', dir: 'ltr' }, clockText(minutes));
   const phone = number => el('span', { class: 'phone', dir: 'ltr' }, number);
   paper.replaceChildren(
-    el('header', {}, el('strong', {}, p.title), el('span', {}, p.small)),
+    el('header', {}, el('strong', {}, p.title)),
     el('p', { class: 'paper-where' }, p.where),
     el('p', { class: 'paper-lead' }, p.lead),
     el('p', { class: 'paper-time', dir: 'ltr' }, clockText(p.leaveBy)),

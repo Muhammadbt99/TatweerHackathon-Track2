@@ -159,8 +159,6 @@ export function trainScreen(app) {
     pairs?.node,
     bar,
     el('div', { class: 'small' },
-      trains > 0 && el('p', {}, t('timesChecked', { date: dateText(app.data.checked.trains) })),
-      el('p', {}, t('small')),
       el('button', { class: 'link', type: 'button', onclick: () => factsSheet(app) }, t('sources'))),
   ].filter(Boolean));
   refresh();
