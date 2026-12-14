@@ -69,7 +69,7 @@ test("a broken trip link says so", async ({ page }) => {
 	await expect(page.locator("#lede")).toHaveText("This link is not a day we can show. Ask for it again.");
 });
 
-test("a business owner sees today's trains still to come, each with a ready post", async ({ page }) => {
+test("a business owner sees about how many visitors come by train today, and each train still to come with a ready post", async ({ page }) => {
 	const shop = { id: "0123456789abcdef", name: "Umm Saeed Kitchen", kind: "stall", about: null, lat: 23.14, lon: 53.77, station: "liwa", cover: null,
 		phone: null, whatsapp: null, menu: [], today: { status: "open", soldOut: [] } };
 	const counts = Object.fromEntries(["view", "scan", "menu", "directions", "share", "order"].map((w) => [w, { today: 0, days14: 0 }]));
@@ -77,8 +77,12 @@ test("a business owner sees today's trains still to come, each with a ready post
 	await page.addInitScript(() => { localStorage.setItem("liwa.listing", JSON.stringify({ id: "0123456789abcdef", key: "k" })); navigator.share = undefined; });
 	await page.context().grantPermissions(["clipboard-read", "clipboard-write"]);
 	await page.goto("/mine.html?lang=en");
+	// the same estimate as business.html, for today at the business's station, and for each train still to come
+	await expect(page.locator(".own-expect strong")).toHaveText(/^About [\d,]+ visitors at Liwa station$/);
+	await expect(page.locator(".own-expect span")).toHaveText(/^Likely between [\d,]+ and [\d,]+$/);
 	const trains = page.locator(".own-trains li");
-	await expect(trains).toHaveText([/15:30 train arrives/, /16:45 train arrives/, /18:40 train arrives/]); // 09:20 has come and gone
+	await expect(trains).toHaveText([/15:30 train arrives\s*about [\d,]+ on it/, /16:45 train arrives/, /18:40 train arrives/]); // 09:20 has come and gone
+	await expect(page.getByRole("link", { name: "The next two weeks" })).toHaveAttribute("href", "business.html?lang=en");
 	await trains.first().getByRole("button", { name: "Post for this train" }).click();
 	const text = await page.evaluate(() => navigator.clipboard.readText());
 	expect(text).toMatch(/^Umm Saeed Kitchen: open for the 15:30 train at Liwa station\. Menu and directions: .*\/l\/0123456789abcdef$/);

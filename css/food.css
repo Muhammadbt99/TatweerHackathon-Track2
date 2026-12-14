@@ -187,3 +187,8 @@
 .own-trains li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 12px; border-radius: 16px; background: #fff8e8; }
 .own-train-time { display: inline-flex; align-items: center; gap: 8px; font-weight: 700; }
 .own-train-time .icon { width: 20px; height: 20px; color: var(--terra); }
+.own-train-time small { margin-inline-start: 4px; color: var(--earth); font-weight: 600; }
+.own-expect { display: grid; gap: 2px; margin: 6px 0 4px; }
+.own-expect strong { font: 400 26px/1.15 var(--poster); color: var(--night); }
+.own-expect span { color: var(--earth); }
+.own-trains > .link { display: inline-flex; margin-top: 10px; }

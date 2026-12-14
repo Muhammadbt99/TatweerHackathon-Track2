@@ -85,3 +85,15 @@ test('through the day: people arrive and leave over time, not all at once, and h
   assert.ok(hot.byTrain[0].about < cool.byTrain[0].about, 'fewer on the morning train');
   assert.ok(Math.abs(hot.about - cool.about) < 60, 'about the same people in all');
 });
+
+test('a business page and business.html get the same estimate for a day (js/expect.js)', async () => {
+  const { expectDay } = await import('../js/expect.js');
+  const { shape } = await import('../js/data.js');
+  const { readFileSync } = await import('node:fs');
+  const read = name => JSON.parse(readFileSync(new URL(`../data/${name}.json`, import.meta.url), 'utf8'));
+  const data = shape(read('stations'), read('places'), read('rides'), read('drive-times'));
+  const day = expectDay({ data, riders: read('riders'), calendar: read('calendar'), date: '2026-12-19' });
+  assert.ok(day.visitors.about > 0 && day.visitors.low <= day.visitors.about && day.visitors.about <= day.visitors.high);
+  assert.equal(day.visitors.byTrain.length, day.visitors.arrive.length);
+  assert.deepEqual(expectDay({ data, riders: read('riders'), calendar: read('calendar'), date: '2026-12-19' }).visitors, day.visitors, 'the same each time');
+});

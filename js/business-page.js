@@ -8,30 +8,19 @@ import { load, save, started } from './store.js';
 import { now } from './clock.js';
 import { loadData } from './data.js';
 import { addDays, clockText, dubaiDate, dubaiMinutes } from './time.js';
-import { dayShare, dayVisitors, STEP } from './visitors.js';
-import { dayReasons, liwaWeather } from './busy.js';
+import { STEP } from './visitors.js';
+import { liwaWeather } from './busy.js';
+import { expectDay } from './expect.js';
 import { buildScene, setHour } from './scene.js';
 
 const $ = id => document.getElementById(id);
 const DAYS = 14;
 let data = null, riders = null, calendar = null, weather = {}, picked = null;
-const worked = new Map();
 
 const number = n => n.toLocaleString(language() === 'ar' ? 'ar-AE-u-nu-latn' : 'en-GB');
 const hour = at => clockText(at % 1440);
 
-function dayFacts(date) {
-  const fest = data.places.find(p => p.kind === 'festival' && p.validFrom && p.validTo);
-  const reasons = dayReasons({ date, calendar, festival: fest && { from: fest.validFrom, to: fest.validTo }, weather: weather[date] ?? null });
-  reasons.before = weather[addDays(date, -1)] ?? null; // yesterday's rain sends some people today
-  const peak = reasons.some(r => r.key === 'weekend' || r.key === 'holiday');
-  const share = dayShare(reasons, riders);
-  const heat = weather[date]?.max ?? null;
-  const key = `${date}|${share}|${heat}`; // worked out once: tapping a day only redraws
-  if (!worked.has(key)) worked.set(key, dayVisitors({ trains: data.trains, date, riders, peak, share, heat }));
-  const visitors = worked.get(key);
-  return { date, reasons, visitors };
-}
+const dayFacts = date => expectDay({ data, riders, calendar, weather, date });
 
 function drawDays(days) {
   $('days').replaceChildren(...days.map(d => el('li', {}, el('button', {

@@ -8,7 +8,8 @@ import { load, save, started } from './store.js';
 import { loadData } from './data.js';
 import { now } from './clock.js';
 import { clockText, dubaiDate, dubaiMinutes } from './time.js';
-import { timetable } from './planner.js';
+import { expectDay } from './expect.js';
+import { forecast } from './forecast.js';
 import { km, mapLink } from './eat.js';
 import { qrSvg, qrMatrix } from './qr.js';
 import { KINDS, MOST, setToday, addListing, changeListing, ownListing, removeListing, addPhoto, shrinkPhoto, photoUrl,
@@ -16,7 +17,7 @@ import { KINDS, MOST, setToday, addListing, changeListing, ownListing, removeLis
 
 const $ = id => document.getElementById(id);
 const STATIONS = ['liwa', 'madinat-zayed'];
-let data = null, mine = null, own = null, editing = false, form = null;
+let data = null, mine = null, own = null, editing = false, form = null, riders = null, calendar = null, weather = {};
 
 const number = n => n.toLocaleString(language() === 'ar' ? 'ar-AE-u-nu-latn' : 'en-GB');
 const editLink = () => new URL(`mine.html#key=${mine.id}.${mine.key}`, location.href).href;
@@ -245,13 +246,14 @@ function todayBox() {
     sold && el('h4', {}, t('food.soldOut')), sold);
 }
 
-// Today's trains into the business's station, each with a ready post: "open for the 15:30 train", with its link.
-// Only once visitors can see the listing, as the link shows nothing before that.
+// Today at the business's station: about how many visitors come by train (the same estimate as business.html),
+// and each train still to come with its own number and a ready post: "open for the 15:30 train", with the link.
 function trainsBox() {
-  if (!own.shown || !data) return null;
+  if (!data || !riders || !calendar) return null;
   const l = own.listing, station = pick(data.stations.find(s => s.id === l.station)?.name ?? l.station);
   const today = dubaiDate(now()), minute = dubaiMinutes(now(), today);
-  const coming = timetable(data.trains, l.station, today).arrive.filter(at => at >= minute - 15);
+  const v = expectDay({ data, riders, calendar, weather, date: today, station: l.station }).visitors;
+  const coming = v.byTrain.filter(x => x.at >= minute - 15);
   const post = async at => {
     const link = listingLink(mine.id), closed = l.today?.status === 'closed';
     const text = t(closed ? 'ownTrains.textClosed' : 'ownTrains.text', { name: l.name, time: clockText(at), station, link });
@@ -261,10 +263,15 @@ function trainsBox() {
     copy(text);
   };
   return el('section', { class: 'own-trains' }, el('h3', {}, t('ownTrains.title')),
-    coming.length ? el('ul', {}, coming.map(at => el('li', {},
-      el('span', { class: 'own-train-time' }, icon('train'), t('ownTrains.arrives', { time: clockText(at) })),
-      el('button', { type: 'button', class: 'own-btn', onclick: () => post(at) }, icon('share'), t('ownTrains.post')))))
-      : el('p', { class: 'quiet' }, t('ownTrains.none', { station })));
+    v.arrive.length ? el('p', { class: 'own-expect' },
+      el('strong', {}, t('ownTrains.about', { n: number(v.about), station })),
+      el('span', {}, t('ownTrains.range', { low: number(v.low), high: number(v.high) }))) : null,
+    coming.length ? el('ul', {}, coming.map(x => el('li', {},
+      el('span', { class: 'own-train-time' }, icon('train'), t('ownTrains.arrives', { time: clockText(x.at) }),
+        el('small', {}, t('ownTrains.aboutTrain', { n: number(x.about) }))),
+      own.shown && el('button', { type: 'button', class: 'own-btn', onclick: () => post(x.at) }, icon('share'), t('ownTrains.post')))))
+      : el('p', { class: 'quiet' }, t('ownTrains.none', { station })),
+    el('a', { class: 'link', href: `business.html?lang=${language()}` }, t('ownTrains.more')));
 }
 
 function drawOwn() {
@@ -349,6 +356,10 @@ async function start() {
   drawWords();
   started();
   data = await loadData();
+  // for today's expected visitors (js/expect.js): nice to have, never a reason not to start
+  const json = name => fetch(`data/${name}.json`).then(r => r.json());
+  [riders, calendar] = await Promise.all([json('riders'), json('calendar')]).catch(() => [null, null]);
+  weather = await forecast();
   if (mine) await refresh(); else draw();
   document.body.dataset.ready = 'true';
 }
