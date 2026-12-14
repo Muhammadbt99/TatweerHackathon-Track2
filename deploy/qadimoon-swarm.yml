@@ -1,0 +1,38 @@
+# Qadimoon on node1, at https://track2.technebula.org. Copied to /media/docker/qadimoon-swarm.yml.
+# Build first:  cd /media/elemental/code/qadimoon && docker build -t qadimoon:latest .
+# Then:         cd /media/docker && docker stack deploy -c qadimoon-swarm.yml qadimoon
+# A new build:  docker service update --force qadimoon_qadimoon
+networks:
+  traefik-public:
+    external: true
+
+services:
+  qadimoon:
+    image: qadimoon:latest
+    volumes:
+      # the visits, listings and photos: live state under /media/docker, which the nightly backup mirrors
+      - /media/docker/qadimoon/data:/data
+    environment:
+      TZ: Asia/Dubai
+    networks:
+      - traefik-public
+    deploy:
+      replicas: 1
+      restart_policy:
+        condition: any
+      placement:
+        constraints:
+          # one SQLite file on node1's disk: never a second writer, never on node2
+          - node.hostname == xd-3014
+      labels:
+        traefik.enable: "true"
+        ddns: "true"
+        traefik.http.routers.qadimoon.entrypoints: websecure
+        traefik.http.routers.qadimoon.rule: Host(`track2.technebula.org`)
+        traefik.http.routers.qadimoon.tls: "true"
+        traefik.http.routers.qadimoon.tls.certresolver: mydnsresolver
+        traefik.http.routers.qadimoon.service: qadimoon-svc
+        traefik.http.services.qadimoon-svc.loadbalancer.server.port: "8000"
+      update_config:
+        parallelism: 1
+        order: stop-first

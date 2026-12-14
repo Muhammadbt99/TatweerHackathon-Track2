@@ -768,3 +768,13 @@ class LocalBusinesses(Running):
         with mock.patch.object(sys, "argv", ["serve.py", "--show", id, "--db", str(self.book.file)]), redirect_stdout(io.StringIO()):
             serve.main()
         self.assertEqual(len(self.api("GET", "listings")[1]["listings"]), 1)
+
+
+class BehindAProxy(unittest.TestCase):
+    """Behind Traefik on Swarm every request comes from one address: the write limit becomes the whole site's."""
+
+    def test_the_limit_is_for_the_whole_site_behind_a_proxy(self):
+        for proxy, most in [(False, visits.WRITES_A_MINUTE), (True, serve.SITE_WRITES_A_MINUTE)]:
+            server = serve.make_server(0, behind_proxy=proxy, book=visits.Book(Path(tempfile.mkdtemp()) / "v.db", Path(serve.__file__).parent / "data" / "places.json"))
+            self.addCleanup(server.server_close)
+            self.assertEqual(server.RequestHandlerClass.keywords["patience"].most, most)

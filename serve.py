@@ -27,11 +27,12 @@ from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import unquote, urlsplit
 
-from visits import Book, Patience, Problem, counts_csv
+from visits import WRITES_A_MINUTE, Book, Patience, Problem, counts_csv
 from listings import PHOTO_MOST, Listings
 
 HERE = Path(__file__).resolve().parent
 BIGGEST = 1000  # bytes. A visit is about 170.
+SITE_WRITES_A_MINUTE = 600  # behind a proxy, for everyone together
 LISTING_MOST = 12000  # bytes: a business with a 20-line menu
 
 # What the pages may load: only our own files. Inline styles are allowed because the screens set small style
@@ -297,10 +298,13 @@ class Handler(SimpleHTTPRequestHandler):
             print(text % args)  # like the usual message, but without the visitor's address
 
 
-def make_server(port, folder=HERE, book=None, host="127.0.0.1", allow_hosts=()):
+def make_server(port, folder=HERE, book=None, host="127.0.0.1", allow_hosts=(), behind_proxy=False):
     book = book or Book(folder / "private" / "visits.db", folder / "data" / "places.json")
     files = public_files(folder)
-    handler = partial(Handler, directory=folder, files=files, book=book, patience=Patience(), safety=safety_headers(folder, files))
+    # Behind Traefik on Swarm every request comes from one address, and any header saying who is really asking
+    # could be made up. So there the limit is for the whole site: far more, with the per-day caps still in place.
+    patience = Patience(most=SITE_WRITES_A_MINUTE if behind_proxy else WRITES_A_MINUTE)
+    handler = partial(Handler, directory=folder, files=files, book=book, patience=patience, safety=safety_headers(folder, files))
     server = Server((host, port), handler)
     server.allowed_hosts = tuple(name.lower() for name in allow_hosts)
     return server
@@ -331,6 +335,7 @@ def main():
     options.add_argument("--host", default="127.0.0.1", help="who can reach it: 0.0.0.0 lets phones on the same Wi-Fi in")
     options.add_argument("--allow-host", action="append", default=[], metavar="NAME",
                          help="a web address name the Visitor Board answers to, such as qadimoon.example (any number of times)")
+    options.add_argument("--behind-proxy", action="store_true", help="behind a proxy (Traefik on Swarm): every request looks alike, so the write limit is for the whole site")
     options.add_argument("--db", type=Path, default=HERE / "private" / "visits.db", help="where the visits file is kept")
     chosen = options.parse_args()
     book = Book(chosen.db, HERE / "data" / "places.json")
@@ -355,7 +360,7 @@ def main():
         out.writerow(["date", "station", "helped", "words"])
         out.writerows([row["date"], row["station"], "yes" if row["helped"] else "no", row["words"]] for row in book.all_feedback())
         return
-    server = make_server(chosen.port, book=book, host=chosen.host, allow_hosts=chosen.allow_host)
+    server = make_server(chosen.port, book=book, host=chosen.host, allow_hosts=chosen.allow_host, behind_proxy=chosen.behind_proxy)
     if chosen.host != "127.0.0.1":
         print(f"Phones on this network can reach it, at this computer's address on port {chosen.port}. "
               "Anyone there can send visits too, so only do this for a demo.", flush=True)

@@ -1,0 +1,11 @@
+.git
+node_modules
+private
+test-results
+playwright-report
+__pycache__
+**/__pycache__
+research
+evidence
+tests
+*.log
