@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Qadimoon: the demo</title>
-<meta name="description" content="Qadimoon (قادمون): the real app playing itself, in about 90 seconds. A visitor's phone, a Liwa cafe's screen and the gap map.">
+<meta name="description" content="Qadimoon (قادمون): the real app playing itself, in about 90 seconds. A visitor's phone, then a Liwa cafe's screen and the gap map.">
 <meta name="theme-color" content="#0b1430">
 <link rel="icon" href="../icons/icon.svg" type="image/svg+xml">
 <link rel="preload" href="../fonts/lalezar.woff2" as="font" type="font/woff2" crossorigin>
@@ -22,66 +22,70 @@
     <symbol id="d-back" viewBox="0 0 24 24"><path d="M15 5.5 8.5 12l6.5 6.5"/></symbol>
     <symbol id="d-next" viewBox="0 0 24 24"><path d="M9 5.5 15.5 12 9 18.5"/></symbol>
     <symbol id="d-check" viewBox="0 0 24 24"><path d="M4.5 12.5l5 5L19.5 7"/></symbol>
+    <symbol id="d-sound" viewBox="0 0 24 24"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4ZM15.5 9a4 4 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/></symbol>
+    <symbol id="d-mute" viewBox="0 0 24 24"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4ZM16 9.5l5 5M21 9.5l-5 5"/></symbol>
     <symbol id="d-wait" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7v5.5l3.5 2"/></symbol>
   </defs>
 </svg>
 
-<header class="top" id="top">
-  <p class="brand"><svg class="icon" aria-hidden="true"><use href="#d-train"/></svg><span id="heading"></span></p>
-  <div class="track">
-    <p class="count" id="count"></p>
-    <div class="progress" id="progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"></div>
-  </div>
-  <p class="example" id="example"></p>
-</header>
-
 <main class="stage" id="stage">
-  <section class="phone-side" aria-labelledby="phone-label">
-    <p class="label" id="phone-label"></p>
-    <div class="handset" id="handset">
-      <iframe id="phone" inert tabindex="-1"></iframe>
-      <div class="shield" aria-hidden="true"></div>
-    </div>
-  </section>
-
-  <section class="wall-side" aria-labelledby="side-label">
-    <p class="label" id="side-label"></p>
-    <div class="wall" id="wall">
-      <iframe id="board" inert tabindex="-1"></iframe>
-      <iframe id="gaps" inert tabindex="-1"></iframe>
-      <div class="shield" aria-hidden="true"></div>
-      <div class="spot" id="spot" aria-hidden="true" hidden></div>
-      <div class="honest" id="honest" hidden>
-        <div class="honest-lists" id="honest-lists"></div>
-        <figure class="qr">
-          <img src="qr.svg" id="qr-big" width="240" height="240" alt="">
-          <figcaption><strong id="try"></strong><a class="url" dir="ltr" href="../">track2.technebula.org</a></figcaption>
-        </figure>
+  <!-- The devices: the visitor's phone, and the cafe's screen (or the gap map), which comes in only for
+       the scenes about it. Where each one stands is worked out in demo.js (fit) -->
+  <div class="devices" id="devices">
+    <section class="phone-side" aria-labelledby="phone-label">
+      <p class="label" id="phone-label"></p>
+      <div class="handset" id="handset">
+        <iframe id="phone" inert tabindex="-1"></iframe>
+        <div class="shield" aria-hidden="true"></div>
       </div>
-    </div>
-  </section>
-</main>
+    </section>
 
-<footer class="band" id="band">
-  <div class="caption" id="caption" aria-live="polite">
-    <p class="kicker" id="kicker"></p>
-    <p class="main" id="main"></p>
-    <p class="sub" id="sub"></p>
+    <section class="wall-side" aria-labelledby="side-label">
+      <p class="label" id="side-label"></p>
+      <div class="tablet" id="tablet">
+        <div class="wall" id="wall">
+          <iframe id="board" inert tabindex="-1"></iframe>
+          <iframe id="gaps" inert tabindex="-1"></iframe>
+          <div class="shield" aria-hidden="true"></div>
+          <div class="spot" id="spot" aria-hidden="true" hidden></div>
+        </div>
+      </div>
+    </section>
   </div>
-  <div class="corner">
-    <a class="mini-qr" id="mini-qr" href="../">
-      <img src="qr.svg" width="88" height="88" alt="">
-      <span id="mini-try"></span>
-    </a>
-    <div class="controls" id="controls" role="group">
-      <button type="button" id="back"><svg class="icon flip" aria-hidden="true"><use href="#d-back"/></svg><span></span></button>
-      <button type="button" id="pause" class="pause"><svg class="icon" aria-hidden="true"><use href="#d-pause"/></svg><span></span></button>
-      <button type="button" id="next"><span></span><svg class="icon flip" aria-hidden="true"><use href="#d-next"/></svg></button>
+
+  <!-- The story: what is happening, in big words, and the buttons -->
+  <div class="story" id="story">
+    <header class="top" id="top">
+      <p class="brand"><svg class="icon" aria-hidden="true"><use href="#d-train"/></svg><span class="brand-words"><span id="heading"></span><small id="byline"></small></span></p>
       <button type="button" id="lang" class="lang"></button>
+    </header>
+    <div class="track">
+      <p class="count" id="count"></p>
+      <div class="progress" id="progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"></div>
     </div>
-    <p class="keys" id="keys"></p>
+
+    <div class="caption" id="caption" aria-live="polite">
+      <p class="kicker" id="kicker"></p>
+      <p class="main" id="main"></p>
+      <p class="sub" id="sub"></p>
+      <div class="honest" id="honest" hidden><div class="honest-lists" id="honest-lists"></div></div>
+    </div>
+
+    <footer class="band" id="band">
+      <div class="controls" id="controls" role="group">
+        <button type="button" id="back"><svg class="icon flip" aria-hidden="true"><use href="#d-back"/></svg><span></span></button>
+        <button type="button" id="pause" class="pause"><svg class="icon" aria-hidden="true"><use href="#d-pause"/></svg><span></span></button>
+        <button type="button" id="next"><span></span><svg class="icon flip" aria-hidden="true"><use href="#d-next"/></svg></button>
+        <button type="button" id="sound" class="sound" data-sound aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#d-mute"/></svg><span></span><span class="state" aria-hidden="true"></span></button>
+      </div>
+      <a class="ticket" id="ticket" href="../">
+        <img src="qr.svg" id="qr" width="120" height="120" alt="">
+        <span class="ticket-words"><strong id="try"></strong><span class="url" dir="ltr">track2.technebula.org</span></span>
+      </a>
+      <p class="fine"><span id="example"></span> <span id="keys"></span></p>
+    </footer>
   </div>
-</footer>
+</main>
 
 <noscript><p class="band">This demo plays the real app, so it needs JavaScript.</p></noscript>
 <script type="module" src="demo.js"></script>

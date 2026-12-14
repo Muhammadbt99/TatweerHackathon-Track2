@@ -22,6 +22,19 @@ for (const lang of LANGS) {
 			await expect(owner).toContainText(w("owner.notPeople"));
 		});
 
+		test("the sound button: off before any tap, on from the owner's first tap, and a real toggle", async ({ page }) => {
+			await openBoard(page, lang);
+			const button = page.locator("#tools .sound");
+			await expect(button).toHaveAccessibleName(w("board.sound"));
+			await expect(button).toHaveAttribute("aria-pressed", "false"); // browsers allow no sound before a tap
+			await page.locator("#owner").click({ position: { x: 5, y: 5 } });
+			await expect(button).toHaveAttribute("aria-pressed", "true");
+			await button.click();
+			await expect(button).toHaveAttribute("aria-pressed", "false");
+			await button.click();
+			await expect(button).toHaveAttribute("aria-pressed", "true");
+		});
+
 		test("an audience tap climbs the board and the summary for its train", async ({ page, context }) => {
 			const problems = watchProblems(page);
 			await openBoard(page, lang);

@@ -1,5 +1,5 @@
-// The self-playing demo: the real app in a phone, the real cafe screen and gap map beside it,
-// with big captions. It plays the scenes in scenes.js, then starts again with fresh example data.
+// The self-playing demo: the real app in a big phone, with the story in big words beside it. The real
+// cafe screen and the gap map come in, in a tablet, only for the scenes about them. It plays the scenes in scenes.js, then starts again with fresh example data.
 //
 // The frames are the app's own pages with ?demo=1: a pretend clock, nothing saved on this device,
 // and "I'm coming" travels over a BroadcastChannel to the board in the next frame, never to a server.
@@ -8,14 +8,16 @@ import { SCENES } from './scenes.js';
 import { CAPTIONS, HONEST, UI } from './captions.js';
 import { SAFE, press, readValue, captionText, progress, aim, catchUp } from './runner.js';
 import { t as appWord } from '../js/words.js';
+import { makeSound } from '../js/sound.js';
 
 const $ = id => document.getElementById(id);
 const params = new URLSearchParams(location.search);
 const SPEED = Math.min(20, Math.max(0.25, Number(params.get('speed')) || 1)); // ?speed=4 for tests
 const still = matchMedia('(prefers-reduced-motion: reduce)');
 const PHONE = { width: 414, height: 868 }; // 390 × 844 and its edge
-const WIDE = { board: 1280, gaps: 1100 }; // the width each business page is drawn at, before it is scaled
+const DRAWN = 600; // the width the cafe's screen and the gap map are drawn at in the tablet, before it is scaled
 const SLIM = 400; // on a phone they are drawn at a phone's width instead, so their words can be read
+const LABEL = 40; // the name above a device, and its gap
 const log = text => console.info(text);
 
 let lang = ['en', 'ar'].includes(params.get('lang')) ? params.get('lang') : navigator.language?.startsWith('ar') ? 'ar' : 'en';
@@ -26,6 +28,12 @@ let run = 0;          // goes up on every jump, so an old scene stops halfway
 let playing = true, ready = false, elapsed = 0, last = 0;
 let values = {};      // numbers read off the screen in this round
 let room = '';
+
+// Sounds: taps, the board's ding, a whoosh between scenes, the chime as it starts again. Only after
+// somebody taps or presses a key on this page (or the Sound button), and the choice is remembered.
+const sound = makeSound({ name: 'demo', start: true });
+sound.listen();
+let whooshed = 0;
 
 const ui = key => UI[lang][key] ?? UI.en[key];
 const word = key => [appWord(key, {}, 'en'), appWord(key, {}, 'ar')]; // a label may still be in the other language for a moment
@@ -88,7 +96,7 @@ async function step(s, my, fast) {
     // after: wait for this too, so the button is not pressed while the screen is still being drawn
     await until(() => doc(name)?.querySelector(rule?.selector ?? 'none') && (!s.after || doc(name).querySelector(s.after)), 4000, my);
     if (s.only && !doc(name)?.querySelector(s.only)) { log(`demo: "${s.press}" is not needed now, skipped`); return; }
-    if (my === run) press(doc(name), s.press, { href: href(name), word, log });
+    if (my === run && press(doc(name), s.press, { href: href(name), word, log }) && !fast) sound.play('tap');
     // took: what shows the press worked. If it does not come, the button was redrawn under us: press it again
     for (let tries = 0; s.took && tries < (s.retry ?? 0) && my === run; tries++) {
       if (await until(() => doc(name)?.querySelector(s.took), 2500, my, true)) return;
@@ -209,6 +217,19 @@ function drawCaption() {
     line.classList.add('fresh');
   }
   if (narrow()) fit(); // on a phone the frame below is sized to the room the caption leaves
+  else fitCaption();
+}
+
+// A long caption (an Arabic one with its numbers, on a short laptop) gets smaller until it fits.
+function fitCaption() {
+  const box = $('caption');
+  let size = 1;
+  box.style.setProperty('--fit', '1');
+  if (narrow()) return; // on a phone the page grows instead
+  while (box.scrollHeight > box.clientHeight + 1 && size > 0.5) {
+    size -= 0.05;
+    box.style.setProperty('--fit', size.toFixed(2));
+  }
 }
 
 function drawHonest() {
@@ -248,9 +269,11 @@ function drawProgress() {
 function drawScene() {
   const scene = SCENES[at];
   Object.assign(document.body.dataset, { scene: scene.id, focus: scene.focus, side: scene.side });
+  document.body.toggleAttribute('data-pip', Boolean(scene.pip));
   $('spot').hidden = true;
   $('honest').hidden = scene.focus !== 'close';
-  $('side-label').textContent = ui(scene.focus === 'close' ? 'tryIt' : scene.side);
+  $('side-label').textContent = ui(scene.side);
+  fit();
   $('count').textContent = ui('scene').replace('{n}', at + 1).replace('{all}', SCENES.length);
   drawProgress();
 }
@@ -262,6 +285,7 @@ function drawWords() {
   html.dir = lang === 'ar' ? 'rtl' : 'ltr';
   document.title = ui('title');
   $('heading').textContent = ui('heading');
+  $('byline').textContent = ui('byline');
   $('example').textContent = ui('example');
   $('phone-label').textContent = ui('phone');
   $('phone').title = ui('phoneFrame');
@@ -275,14 +299,25 @@ function drawWords() {
   $('lang').lang = lang === 'en' ? 'ar' : 'en';
   $('lang').title = ui('otherName'); // its name is the word you see, for voice control
   $('keys').textContent = ui('keys');
-  $('try').textContent = $('mini-try').textContent = ui('tryIt');
-  $('qr-big').alt = ui('qr');
-  $('mini-qr').querySelector('img').alt = ui('app');
+  $('try').textContent = ui('tryIt');
+  $('qr').alt = ui('qr');
   drawPlay();
+  drawSound();
   drawHonest();
   drawScene();
   drawCaption();
 }
+
+// The sound button: its name stays "Sound"; whether it is on shows in its look, its icon and a word.
+function drawSound(on = sound.audible()) {
+  const button = $('sound');
+  button.setAttribute('aria-pressed', String(on));
+  button.querySelector('use').setAttribute('href', on ? '#d-sound' : '#d-mute');
+  const [name, state] = button.querySelectorAll('span');
+  name.textContent = ui('sound');
+  state.textContent = ui(on ? 'soundOn' : 'soundOff');
+}
+sound.onChange(on => drawSound(on));
 
 function drawPlay() {
   $('pause').querySelector('span').textContent = ui(playing ? 'pause' : 'play');
@@ -298,6 +333,8 @@ async function goTo(k) {
   heading.to(k);
   const my = ++run;
   setReady(false);
+  // a breath of air as the scene changes, but not twenty in a row for twenty quick presses
+  if (k !== at && performance.now() - whooshed > 600) { whooshed = performance.now(); sound.play('whoosh'); }
   // The counter, the progress and the caption move at once, and together. Until its numbers are
   // read off the screen, the caption says its words without them.
   at = k;
@@ -319,6 +356,7 @@ async function goTo(k) {
   if (my !== run) return;
   drawCaption();
   setReady(true);
+  if (SCENES[k].sound) sound.play(SCENES[k].sound); // the chime as it starts, the ding as the board climbs
 }
 
 // Ready: the scene's steps are done and its caption has its numbers. Only then does its time run.
@@ -388,30 +426,53 @@ $('pause').addEventListener('click', () => setPlaying(!playing));
 $('back').addEventListener('click', back);
 $('next').addEventListener('click', next);
 $('lang').addEventListener('click', () => setLang(lang === 'en' ? 'ar' : 'en'));
+$('sound').addEventListener('click', () => sound.toggle());
 
 // ---------- size ----------
 
-// The phone is drawn at its real size and scaled to fit; the business pages are drawn at a desk
-// width and scaled to the frame, so they look the same on a laptop and on a big TV.
-// On a phone only one frame shows at a time (demo.css), under the caption, sized to fill the rest
+// The phone is drawn at its real size and scaled to fit, as tall as the window allows. The tablet is as tall
+// as the phone, and its column never changes width, so the story beside it never moves. The pages in
+// the tablet are drawn at a tablet's width and scaled to it.
+// On a phone only one device shows at a time (demo.css), under the caption, sized to fill the rest
 // of the screen, so it starts above the fold. The buttons come after it.
 const narrow = () => innerWidth < 900;
+const px = n => `${Math.round(n)}px`;
 
 function fit() {
-  const slim = narrow();
-  // on a phone: the height left under the caption, less the frame's label and a margin
-  const free = innerHeight - $('stage').offsetTop - 56;
-  const room_ = slim ? Math.min((innerWidth - 40) / PHONE.width, free / PHONE.height)
-    : (innerHeight - $('top').offsetHeight - $('band').offsetHeight - 70) / PHONE.height;
-  const phone = Math.max(0.3, Math.min(1.25, room_));
-  document.body.style.setProperty('--phone', phone.toFixed(4));
-  const wall = $('wall');
-  wall.style.height = slim ? `${Math.max(280, Math.round(free - 20))}px` : '';
-  if (!wall.clientWidth) return; // hidden on a phone while the phone shows: sized when it shows
-  for (const name of ['board', 'gaps']) {
-    const scale = wall.clientWidth / (slim ? SLIM : WIDE[name]);
-    Object.assign(frame(name).style, { width: `${slim ? SLIM : WIDE[name]}px`, height: `${Math.ceil(wall.clientHeight / scale)}px`, transform: `scale(${scale.toFixed(4)})` });
+  const slim = narrow(), scene = SCENES[at], style = document.body.style;
+  if (slim) {
+    // the height left under the caption, less the device's name and a margin
+    const free = innerHeight - $('devices').offsetTop - 56;
+    style.setProperty('--phone', Math.max(0.3, Math.min(1.25, (innerWidth - 40) / PHONE.width, free / PHONE.height)).toFixed(4));
+    style.setProperty('--th', px(Math.max(280, free - 20)));
+    style.removeProperty('--tw');
+  } else {
+    const room = $('devices').clientHeight - LABEL;
+    const big = Math.max(0.4, Math.min(1.3, room / PHONE.height));
+    const tall = PHONE.height * big;
+    const wide = Math.min(Math.round(tall * 0.68), innerWidth * 0.42);
+    const small = big * 0.42;
+    const top = Math.max(0, (room - tall) / 2); // a very tall window: the devices sit in the middle
+    const side = scene.focus === 'side';
+    style.setProperty('--slot', px(wide));
+    style.setProperty('--tw', px(wide));
+    style.setProperty('--th', px(tall));
+    style.setProperty('--ty', px(top));
+    // the phone: big in the middle of its column, or small at the foot of the tablet's corner
+    style.setProperty('--phone', (side ? small : big).toFixed(4));
+    // in the scene where it sends, it stands out past the tablet's edge, into the page's margin, covering little
+    const margin = parseFloat(getComputedStyle($('stage')).paddingInlineStart) - 8;
+    style.setProperty('--px', px(side ? -Math.min(PHONE.width * small * 0.55, margin) : (wide - PHONE.width * big) / 2));
+    style.setProperty('--py', px(side ? top + LABEL + tall - PHONE.height * small + 24 : top));
   }
+  const wall = $('wall');
+  if (wall.clientWidth) { // hidden on a phone while the phone shows: sized when it shows
+    for (const name of ['board', 'gaps']) {
+      const width = slim ? SLIM : DRAWN, scale = wall.clientWidth / width;
+      Object.assign(frame(name).style, { width: `${width}px`, height: `${Math.ceil(wall.clientHeight / scale)}px`, transform: `scale(${scale.toFixed(4)})` });
+    }
+  }
+  fitCaption();
 }
 
 // ---------- start ----------

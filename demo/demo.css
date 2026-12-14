@@ -1,37 +1,61 @@
-/* The self-playing demo: made to be read from 3 metres away on a TV, and on a laptop by a judge. */
+/* The self-playing demo, made to be read from 2 metres away at a stall, and on a laptop by a judge.
+   One big device on one side, the story in big words on the other, and nothing else competing.
+   The phone is there for the visitor's scenes; the cafe's screen (or the gap map) comes in only for the
+   scenes about it, in a tablet, and the phone steps aside. Where each one stands is set by demo.js (fit). */
+
+/* the phone's size can glide between big and small */
+@property --phone { syntax: "<number>"; inherits: true; initial-value: .8; }
+
 .show {
-  --phone: .8;
-  display: flex; flex-direction: column; height: 100svh; overflow: hidden; color: var(--cream); --focus: var(--brass);
-  background: repeating-linear-gradient(90deg, transparent 0 3.9%, rgb(255 255 255 / .035) 3.9% 4%),
-    radial-gradient(circle at 62% 28%, #2c4587, #13214a 55%, #0b1430);
+	--phone: .8; --px: 0px; --py: 0px; --slot: 420px; --tw: 420px; --th: 600px; --fit: 1;
+	--pad: clamp(18px, 3.4svh, 44px);
+	--sand: #c98a45; --dune: #8d5430; --dune-dark: #5e3822;
+	display: flex; flex-direction: column; height: 100svh; overflow: hidden; color: var(--cream); --focus: var(--brass);
+	/* dusk over the desert: the app's night sky, and two low dunes at the foot of the page */
+	background:
+		radial-gradient(70% 22svh at 16% 104%, var(--dune) 0 70%, transparent 70.4%),
+		radial-gradient(60% 18svh at 90% 106%, var(--dune-dark) 0 70%, transparent 70.4%),
+		radial-gradient(120% 34svh at 50% 112%, rgb(201 138 69 / .35), transparent 70%),
+		radial-gradient(circle at 74% 16%, #2f4a8f, #172858 48%, #0b1430);
 }
 
-/* ---------- the top: name, scene and progress ---------- */
-.top { display: flex; align-items: center; gap: 28px; padding: 14px 32px 8px; }
-.brand { display: flex; align-items: center; gap: 12px; font: 400 clamp(22px, 1.6vw, 32px)/1 var(--poster); white-space: nowrap; padding-top: 4px; }
-.brand .icon { width: 1.25em; height: 1.25em; padding: 5px; border-radius: 50%; background: var(--brass); color: #1b1a2e; stroke-width: 2.2; }
-.track { flex: 1; display: flex; align-items: center; gap: 18px; min-width: 0; }
-.count { font-weight: 700; font-size: clamp(15px, 1vw, 20px); white-space: nowrap; color: var(--brass); }
-.progress { flex: 1; display: flex; gap: 6px; }
-.progress span { position: relative; flex: 1; height: 8px; border-radius: 4px; background: rgb(251 240 218 / .2); overflow: hidden; }
-.progress span::after { content: ''; position: absolute; inset: 0; background: var(--brass); transform: scaleX(var(--fill, 0)); transform-origin: left; }
-[dir=rtl] .progress span::after { transform-origin: right; }
-.example { padding: 6px 14px; border-radius: 16px; background: var(--cream); color: var(--ink); font-size: clamp(13px, .85vw, 17px); font-weight: 600; white-space: nowrap; }
+/* ---------- the two columns ---------- */
+.stage {
+	flex: 1; min-height: 0; display: grid; grid-template-columns: var(--slot) minmax(0, 1fr);
+	gap: clamp(32px, 5vw, 96px); padding: var(--pad) clamp(24px, 5vw, 96px);
+}
 
-/* ---------- the middle: phone and business screen ---------- */
-.stage { flex: 1; min-height: 0; display: flex; gap: 32px; padding: 6px 32px 4px; }
-.phone-side, .wall-side { display: flex; flex-direction: column; gap: 10px; min-height: 0; transition: opacity .6s var(--ease), filter .6s var(--ease); }
-.wall-side { flex: 1; min-width: 0; }
-.label { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: clamp(15px, 1.05vw, 21px); white-space: nowrap; }
-.label::before { content: ''; width: 14px; height: 14px; border: 4px solid var(--brass); border-radius: 50%; }
-[data-focus=phone] .phone-side .label::before, [data-focus=side] .wall-side .label::before { background: var(--brass); }
+/* ---------- the devices ---------- */
+.devices { position: relative; min-height: 0; }
+.phone-side, .wall-side { position: absolute; top: 0; display: flex; flex-direction: column; align-items: center; gap: 12px; }
+.label {
+	display: flex; align-items: center; gap: 10px; height: 28px; font-weight: 700; font-size: clamp(15px, 1.05vw, 19px);
+	white-space: nowrap; color: rgb(251 240 218 / .9);
+}
+.label::before { content: ""; width: 10px; height: 10px; border-radius: 50%; background: var(--brass); box-shadow: 0 0 0 4px rgb(229 176 76 / .25); }
 
 /* the phone: 390 by 844, plus its edge, all multiplied by --phone */
-.handset { position: relative; width: calc(414px * var(--phone)); height: calc(868px * var(--phone)); border-radius: calc(58px * var(--phone)); overflow: hidden; box-shadow: 0 0 0 2.5px #c8923a, 0 24px 50px rgb(0 0 0 / .5); flex: none; }
+.phone-side {
+	inset-inline-start: var(--px); top: var(--py);
+	transition: inset-inline-start .8s var(--ease), top .8s var(--ease), --phone .8s var(--ease), opacity .5s var(--ease), visibility 0s;
+}
+.handset {
+	position: relative; flex: none; width: calc(414px * var(--phone)); height: calc(868px * var(--phone));
+	border-radius: calc(58px * var(--phone)); overflow: hidden;
+	box-shadow: 0 0 0 3px #c8923a, 0 0 0 4.5px #f0cf85, 0 30px 60px rgb(3 7 22 / .55), 0 0 90px rgb(229 176 76 / .14);
+}
 .handset iframe { box-sizing: content-box; width: 390px; height: 844px; border: 12px solid #070b18; border-radius: 58px; transform: scale(var(--phone)); transform-origin: 0 0; position: absolute; left: 0; top: 0; }
 
-/* the business screen, in a brass frame */
-.wall { position: relative; flex: 1; min-height: 0; border-radius: 24px; overflow: hidden; background: #13214a; box-shadow: 0 0 0 5px #0a1230, 0 0 0 9px #c8923a, 0 0 0 10.5px #f0cf85, 0 22px 50px rgb(0 0 0 / .5); margin: 10px; }
+/* the cafe's screen: a tablet standing up, as tall as the phone */
+.wall-side {
+	inset-inline-start: 0; top: var(--ty, 0px);
+	transition: opacity .6s var(--ease), transform .8s var(--ease), visibility 0s;
+}
+.tablet {
+	width: var(--tw); height: var(--th); padding: 14px; border-radius: 34px; background: #070b18;
+	box-shadow: 0 0 0 3px #c8923a, 0 0 0 4.5px #f0cf85, 0 30px 60px rgb(3 7 22 / .55), 0 0 90px rgb(229 176 76 / .14);
+}
+.wall { position: relative; width: 100%; height: 100%; border-radius: 22px; overflow: hidden; background: #13214a; }
 .wall iframe { position: absolute; left: 0; top: 0; transform-origin: 0 0; transition: opacity .5s var(--ease); }
 iframe { display: block; border: 0; background: #13214a; }
 [data-side=board] #gaps, [data-side=gaps] #board { opacity: 0; visibility: hidden; }
@@ -39,87 +63,144 @@ iframe { display: block; border: 0; background: #13214a; }
 /* nobody can press anything in the frames: the demo drives them */
 .shield { position: absolute; inset: 0; z-index: 2; cursor: default; }
 
-/* a ring of light around one thing on the business screen */
+/* a ring of light around one thing on the cafe's screen */
 .spot { position: absolute; z-index: 2; border-radius: 18px; box-shadow: 0 0 0 4px var(--brass), 0 0 0 9999px rgb(7 11 24 / .38), 0 0 40px 8px rgb(255 214 122 / .55); pointer-events: none; animation: spot 1s var(--ease); }
 @keyframes spot { from { opacity: 0; transform: scale(1.25); } }
 
-/* the frame the story is about is lit; the other steps back */
-[data-focus=side] .phone-side, [data-focus=phone] .wall-side { opacity: .42; filter: saturate(.55); }
-[data-focus=close] .phone-side { opacity: .3; filter: saturate(.4); }
-[data-focus=phone] .handset, [data-focus=side] .wall { animation: lit 1.4s var(--ease); }
-[data-focus=phone] .handset { box-shadow: 0 0 0 3px #f0cf85, 0 0 60px 6px rgb(255 214 122 / .28), 0 24px 50px rgb(0 0 0 / .5); }
-@keyframes lit { 30% { filter: brightness(1.12); } }
+/* Who is on stage. The tablet comes in only for the scenes about it; while it is away it keeps its size
+   (only hidden), so the pages inside stay laid out and the ring can find things. */
+@media (min-width: 900px) {
+	[data-focus=phone] .wall-side, [data-focus=close] .wall-side {
+		opacity: 0; visibility: hidden; transform: translateX(-7%) scale(.97);
+		transition: opacity .45s var(--ease), transform .6s var(--ease), visibility 0s .6s;
+	}
+	[dir=rtl][data-focus=phone] .wall-side, [dir=rtl][data-focus=close] .wall-side { transform: translateX(7%) scale(.97); }
+	/* the phone steps aside: small, in front of the tablet's corner, while it sends; else away */
+	[data-focus=side] .phone-side { z-index: 3; }
+	[data-focus=side] .phone-side .label { opacity: 0; }
+	[data-focus=side]:not([data-pip]) .phone-side {
+		opacity: 0; visibility: hidden;
+		transition: inset-inline-start .8s var(--ease), top .8s var(--ease), --phone .8s var(--ease), opacity .4s var(--ease), visibility 0s .5s;
+	}
+}
 
-/* ---------- the last card: honest limits and the QR code ---------- */
-.honest { position: absolute; inset: 0; z-index: 3; display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 4%; padding: 4% 5%; background: var(--paper); color: var(--ink); animation: rise .7s var(--ease); }
-.honest-lists { display: grid; gap: 7%; }
-.honest-list h2 { font: 400 clamp(26px, 2.4vw, 48px)/1.1 var(--poster); color: var(--palm); padding-top: 4px; }
-.honest-list.notYet h2 { color: var(--terra); }
-.honest-list ul { display: grid; gap: .55em; margin-top: .5em; font-size: clamp(17px, 1.45vw, 30px); line-height: 1.3; font-weight: 600; }
-.honest-list li { display: flex; align-items: flex-start; gap: .55em; }
-.honest-list .icon { width: 1.2em; height: 1.2em; margin-top: .05em; padding: 3px; border-radius: 50%; color: #fff; background: var(--palm); stroke-width: 2.6; }
-.honest-list.notYet .icon { background: var(--terra); }
-.qr { margin: 0; display: grid; justify-items: center; gap: 14px; text-align: center; }
-.qr img { width: clamp(150px, 15vw, 300px); height: auto; border-radius: 12px; box-shadow: 0 0 0 3px var(--ink); }
-.qr figcaption { display: grid; gap: 4px; }
-.qr strong { font: 400 clamp(24px, 2vw, 40px)/1 var(--poster); padding-top: 4px; }
-.qr .url { font-size: clamp(13px, .9vw, 18px); font-weight: 600; color: var(--earth); }
-@keyframes rise { from { opacity: 0; transform: translateY(18px); } }
+/* ---------- the story ---------- */
+.story { min-width: 0; min-height: 0; max-width: 900px; display: flex; flex-direction: column; gap: clamp(10px, 2.2svh, 26px); container-type: inline-size; }
 
-/* ---------- the bottom: captions and controls ---------- */
-.band { display: flex; align-items: center; gap: 32px; height: clamp(180px, 25vh, 300px); padding: 10px 32px 16px; background: linear-gradient(transparent, rgb(7 11 24 / .7) 30%); }
-.caption { flex: 1; min-width: 0; max-height: 100%; overflow: hidden; display: grid; align-content: center; gap: 4px; }
-/* a line that has just changed fades in (demo.js restarts it) */
+.top { display: flex; align-items: center; justify-content: space-between; gap: 20px; }
+.brand { display: flex; align-items: center; gap: 14px; }
+.brand .icon { width: 50px; height: 50px; padding: 11px; border-radius: 16px; background: var(--brass); color: #1b1a2e; stroke-width: 2.2; flex: none; }
+.brand-words { display: grid; }
+#heading { font: 400 clamp(24px, 1.8vw, 32px)/1 var(--poster); padding-top: 4px; }
+#byline { font-size: clamp(14px, 1vw, 17px); font-weight: 500; color: rgb(251 240 218 / .78); }
+.lang { min-height: 48px; min-width: 64px; padding: 0 18px; border-radius: 24px; font-weight: 700; font-size: 18px; box-shadow: inset 0 0 0 2px rgb(251 240 218 / .5); }
+.lang:hover { background: rgb(251 240 218 / .1); }
+
+.track { display: grid; gap: 10px; max-width: 560px; }
+.count { font-weight: 700; font-size: clamp(15px, 1.1vw, 19px); color: rgb(251 240 218 / .85); }
+.progress { display: flex; gap: 7px; }
+.progress span { position: relative; flex: 1; height: 9px; border-radius: 5px; background: rgb(251 240 218 / .18); overflow: hidden; }
+.progress span::after { content: ""; position: absolute; inset: 0; background: var(--brass); transform: scaleX(var(--fill, 0)); transform-origin: left; }
+[dir=rtl] .progress span::after { transform-origin: right; }
+
+/* the words: one big line and two or three plain ones. demo.js shrinks --fit if a long one would not fit */
+.caption { flex: 1; min-height: 0; overflow: hidden; display: flex; flex-direction: column; justify-content: center; gap: clamp(8px, 1.6svh, 20px); }
 .caption .fresh { animation: fresh .45s var(--ease); }
-@keyframes fresh { from { opacity: 0; } } /* no moving: it would push the text past the band's edge */
-.kicker { line-height: 1.3; font-weight: 700; font-size: clamp(15px, 1.15vw, 24px); color: var(--brass); letter-spacing: .02em; }
-.main { font: 400 clamp(26px, 2.8vw, 56px)/1.12 var(--poster); padding-top: .08em; text-wrap: balance; }
-.sub { font-size: clamp(15px, 1.25vw, 26px); line-height: 1.35; color: rgb(251 240 218 / .88); text-wrap: pretty; }
+@keyframes fresh { from { opacity: 0; } }
+.kicker { font-weight: 700; font-size: calc(clamp(16px, min(2.2cqi, 2.4svh), 24px) * max(var(--fit), .8)); color: var(--brass); }
+.main {
+	font: 400 calc(clamp(34px, min(9.2cqi, 8.4svh), 112px) * var(--fit))/1.04 var(--poster);
+	padding-top: .1em; text-wrap: balance; text-shadow: 0 2px 30px rgb(8 14 40 / .45);
+}
+.sub { max-width: 38ch; font-size: calc(clamp(18px, min(3.6cqi, 3.3svh), 34px) * max(var(--fit), .75)); line-height: 1.42; color: rgb(251 240 218 / .9); text-wrap: pretty; }
 
-.corner { display: grid; grid-template-columns: auto auto; grid-template-rows: auto auto; align-items: center; column-gap: 20px; row-gap: 8px; flex: none; }
-.mini-qr { grid-row: 1 / 3; display: grid; justify-items: center; gap: 4px; text-decoration: none; font-weight: 700; font-size: 14px; }
-.mini-qr img { width: clamp(72px, 5.2vw, 104px); height: auto; border-radius: 6px; }
-.controls { display: flex; gap: 8px; }
-.controls button { display: inline-flex; align-items: center; gap: 6px; min-height: 52px; min-width: 52px; padding: 0 16px; border-radius: 26px; box-shadow: inset 0 0 0 2px rgb(251 240 218 / .55); font-weight: 700; white-space: nowrap; }
-.controls button:hover { background: rgb(251 240 218 / .1); }
-.controls .pause { background: var(--brass); color: #1b1a2e; box-shadow: none; }
+/* the last scene: what is real, and what is not yet */
+.honest-lists { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 18px 32px; margin-top: 6px; }
+.honest-list h2 { font: 400 calc(clamp(22px, 3cqi, 34px) * max(var(--fit), .8))/1.1 var(--poster); color: #9fd7b8; padding-top: 4px; }
+.honest-list.notYet h2 { color: #f3a77f; }
+.honest-list ul { display: grid; gap: .5em; margin-top: .5em; font-size: calc(clamp(15px, 1.9cqi, 21px) * max(var(--fit), .8)); line-height: 1.32; font-weight: 600; }
+.honest-list li { display: flex; align-items: flex-start; gap: .55em; }
+.honest-list .icon { width: 1.25em; height: 1.25em; margin-top: .02em; padding: 3px; border-radius: 50%; color: #fff; background: var(--palm); stroke-width: 2.6; flex: none; }
+.honest-list.notYet .icon { background: var(--terra); }
+[data-focus=close] .sub { display: none; } /* "scan the code": the ticket beside the buttons says it */
+
+/* ---------- the buttons and the ticket ---------- */
+.band { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "controls controls" "fine ticket"; align-items: end; gap: clamp(14px, 2.4svh, 26px) 24px; }
+.controls { grid-area: controls; display: flex; flex-wrap: wrap; gap: 10px; }
+.controls button {
+	display: inline-flex; align-items: center; gap: 8px; min-height: 56px; min-width: 56px; padding: 0 20px;
+	border-radius: 28px; background: var(--cream); color: var(--ink); font-weight: 700; font-size: 18px; white-space: nowrap;
+	box-shadow: 0 4px 0 rgb(0 0 0 / .18), 0 12px 26px rgb(3 7 22 / .3);
+	--focus: var(--brass);
+}
+.controls button:hover { background: #fff7e8; }
+.controls .pause { background: var(--brass); color: #1b1a2e; min-width: 140px; justify-content: center; }
+.controls .pause:hover { background: #f0c463; }
 .controls .pause .icon { stroke-width: 2.6; }
-.controls .pause:hover { background: #f0cf85; } /* stays brass: the plain hover above would hide it */
 .paused .controls .pause .icon { fill: currentColor; }
-.controls .lang { font-weight: 600; }
-.keys { grid-column: 2; font-size: 13px; color: rgb(251 240 218 / .75); }
+/* the sound button says what you hear: lit when on, an outline when off */
+.controls .sound { background: transparent; color: var(--cream); box-shadow: inset 0 0 0 2px rgb(251 240 218 / .55); }
+.controls .sound:hover { background: rgb(251 240 218 / .1); }
+.controls .sound .state { padding: 2px 10px; border-radius: 12px; background: rgb(251 240 218 / .14); font-size: .85em; }
+.controls .sound[aria-pressed=true] .state { background: var(--brass); color: #1b1a2e; }
+.controls .sound[aria-pressed=true] { background: rgb(229 176 76 / .18); color: #ffe2a3; box-shadow: inset 0 0 0 2px var(--brass); }
 
-/* ---------- small screens: caption, then one frame sized to the rest of the screen, then the buttons ---------- */
+/* the QR code, as a train ticket: tear it off and take the app with you */
+.ticket {
+	grid-area: ticket; display: flex; align-items: center; gap: 0; border-radius: 20px; background: var(--cream); color: var(--ink); text-decoration: none;
+	box-shadow: 0 18px 40px rgb(3 7 22 / .38);
+	--focus: var(--brass);
+	/* the two notches of a ticket, where the stub tears off */
+	-webkit-mask: radial-gradient(circle at var(--cut) 0, transparent 11px, #000 11.5px) top / 100% 51% no-repeat, radial-gradient(circle at var(--cut) 100%, transparent 11px, #000 11.5px) bottom / 100% 51% no-repeat;
+	mask: radial-gradient(circle at var(--cut) 0, transparent 11px, #000 11.5px) top / 100% 51% no-repeat, radial-gradient(circle at var(--cut) 100%, transparent 11px, #000 11.5px) bottom / 100% 51% no-repeat;
+	--cut: calc(clamp(96px, 7.6vw, 132px) + 28px);
+}
+[dir=rtl] .ticket { --cut: calc(100% - clamp(96px, 7.6vw, 132px) - 28px); }
+.ticket img { width: clamp(96px, 7.6vw, 132px); height: auto; margin: 14px; flex: none; }
+.ticket-words { display: grid; gap: 4px; padding: 16px 26px 16px 22px; border-inline-start: 2px dashed rgb(23 33 63 / .28); }
+.ticket strong { font: 400 clamp(20px, 1.6vw, 28px)/1.05 var(--poster); padding-top: 4px; }
+.ticket .url { font-size: clamp(14px, .95vw, 17px); font-weight: 600; color: var(--earth); }
+.fine { grid-area: fine; align-self: center; max-width: 34ch; font-size: clamp(13px, .9vw, 16px); line-height: 1.5; color: rgb(251 240 218 / .78); }
+
+/* ---------- small screens: the caption, then the one device the scene is about, then the buttons ---------- */
 @media (max-width: 899px) {
-  .show { height: auto; min-height: 100svh; overflow: visible; }
-  .top { flex-wrap: wrap; gap: 8px 14px; padding: 12px 16px 6px; }
-  .track { order: 3; flex-basis: 100%; }
-  .example { white-space: normal; }
-  /* the band's two halves go either side of the frame */
-  .band { display: contents; }
-  .caption { order: 1; max-height: none; min-height: 6.5em; align-content: start; padding: 4px 16px 6px; }
-  .main { font-size: 23px; }
-  .sub { font-size: 15px; }
-  .corner { order: 3; grid-template-columns: 1fr; justify-items: center; padding: 4px 16px 20px; }
-  .mini-qr { display: none; }
-  .controls { flex-wrap: wrap; justify-content: center; }
-  .keys { grid-column: 1; text-align: center; }
-  .stage { order: 2; flex: none; flex-direction: column; align-items: center; gap: 8px; padding: 0 16px 8px; }
-  .phone-side, .wall-side { align-self: stretch; align-items: center; }
-  .wall-side { align-items: stretch; }
-  .wall { flex: none; margin: 10px 6px; }
-  /* only the frame the story is about: the other is not dimmed beside it, it is not there */
-  [data-focus=phone] .wall-side, [data-focus=side] .phone-side, [data-focus=close] .phone-side { display: none; }
-  [data-focus] .phone-side, [data-focus] .wall-side { opacity: 1; filter: none; }
-  /* the last card grows to fit, instead of scrolling inside the frame */
-  [data-focus=close] .wall { height: auto !important; }
-  [data-focus=close] .wall iframe { display: none; }
-  .honest { position: static; grid-template-columns: 1fr; padding: 18px; gap: 18px; }
-  .honest-lists { gap: 18px; }
-  .qr img { width: 140px; }
+	.show { height: auto; min-height: 100svh; overflow: visible; }
+	.stage { display: flex; flex-direction: column; padding: 0; gap: 0; }
+	.story { display: contents; }
+	.top { order: 1; padding: 12px 16px 4px; }
+	.brand .icon { width: 40px; height: 40px; padding: 8px; border-radius: 12px; }
+	#byline { display: none; }
+	.track { order: 2; padding: 4px 16px; max-width: none; gap: 6px; }
+	.caption { order: 3; overflow: visible; justify-content: flex-start; min-height: 6.5em; padding: 6px 16px 8px; gap: 4px; }
+	.kicker { font-size: 15px; }
+	.main { font-size: 26px; }
+	.sub { font-size: 16px; max-width: none; }
+	.honest-lists { grid-template-columns: 1fr; gap: 14px; }
+	.honest-list h2 { font-size: 22px; }
+	.honest-list ul { font-size: 16px; }
+	.devices { order: 4; display: flex; flex-direction: column; align-items: center; padding: 0 16px 8px; }
+	.phone-side, .wall-side { position: static; transform: none; opacity: 1; visibility: visible; }
+	.wall-side { align-self: stretch; }
+	.tablet { width: 100%; padding: 10px; border-radius: 26px; }
+	.wall { border-radius: 18px; }
+	/* only the device the story is about: the other is not there */
+	[data-focus=phone] .wall-side, [data-focus=side] .phone-side, [data-focus=close] .wall-side { display: none; }
+	.band { order: 5; display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 6px 16px 22px; }
+	.controls { justify-content: center; }
+	.controls button { min-height: 52px; padding: 0 16px; font-size: 16px; }
+	.controls .pause { min-width: 0; }
+	.ticket { display: none; } /* this is already a phone */
+	.fine { text-align: center; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .caption, .phone-side, .wall-side, .wall iframe { transition: none; }
-  .honest, .spot, .caption .fresh, [data-focus=phone] .handset, [data-focus=side] .wall { animation: none; }
+	.caption, .phone-side, .wall-side, .wall iframe { transition: none !important; }
+	.spot, .caption .fresh { animation: none; }
+}
+
+/* a narrower story (a laptop): the four buttons still fit on one line */
+@container (max-width: 640px) {
+	.controls { gap: 8px; }
+	.controls button { padding: 0 16px; font-size: 17px; }
+	.controls .pause { min-width: 120px; }
 }

@@ -15,6 +15,8 @@
 //            kind is how it must look (see readValue in runner.js); from: 'value' reads an input;
 //            settle: true waits until it is there and is not 0; when: read only if this is on the page;
 //            keep: true uses the value read in an earlier scene.
+//   pip      true: the phone stays in view, small, beside the cafe's screen (it is the one sending)
+//   sound    played once the scene is ready (only after somebody has tapped: js/sound.js)
 //   caption  the id of its words in captions.js. It shows as the scene starts, without its numbers,
 //            and they are filled in once read.
 //   hold     how long the scene stays once its steps are done, in milliseconds
@@ -22,7 +24,7 @@ const LEAVE = 'body[data-phase="leave"]'; // the phone says "Leave now"
 
 export const SCENES = [
   {
-    id: 'home', focus: 'phone', side: 'board', caption: 'home', hold: 7500,
+    id: 'home', focus: 'phone', side: 'board', caption: 'home', sound: 'chime', hold: 7500,
     steps: [],
   },
   {
@@ -51,7 +53,7 @@ export const SCENES = [
     },
   },
   {
-    id: 'board', focus: 'side', side: 'board', caption: 'board', hold: 7500,
+    id: 'board', focus: 'side', side: 'board', pip: true, sound: 'ding', caption: 'board', hold: 7500,
     // a language switch closes the phone's sheet, so open it again first if it is closed
     steps: [{ press: 'imComing', only: '#sheet:not([open])' }, { wait: 500 }, { press: 'sendDemo' }, { wait: 1200 }],
     read: {

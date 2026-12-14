@@ -1,4 +1,5 @@
-// The self-playing demo (demo/): the real app in a phone, the cafe's screen and the gap map beside it.
+// The self-playing demo (demo/): the real app in a big phone, and the cafe's screen and the gap map in a
+// tablet that comes in only for the scenes about them.
 // It plays faster here (?speed=), so a few scenes fit in one test.
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
@@ -207,8 +208,8 @@ test.describe("demo", () => {
 		for (const id of ["phone", "board", "gaps"]) await expect(page.locator(`#${id}`)).toHaveAttribute("inert", "");
 	});
 
-	for (const [width, height] of [[1280, 800], [1920, 1080]]) {
-		test(`fits ${width}×${height} with no sideways scrolling, phone and screen side by side`, async ({ page }, testInfo) => {
+	for (const [width, height] of [[1280, 800], [1440, 900], [1920, 1080]]) {
+		test(`fits ${width}×${height} with no scrolling: one big phone, and the story beside it`, async ({ page }, testInfo) => {
 			desktopOnly(testInfo);
 			await page.setViewportSize({ width, height });
 			for (const lang of ["en", "ar"]) {
@@ -217,12 +218,71 @@ test.describe("demo", () => {
 				const { scrollWidth, innerWidth } = await horizontalOverflow(page);
 				expect(scrollWidth, `${lang}: ${scrollWidth}px wide in a ${innerWidth}px window`).toBeLessThanOrEqual(innerWidth);
 				const handset = await page.locator("#handset").boundingBox();
-				const wall = await page.locator("#wall").boundingBox();
-				expect(Math.abs(handset.y - wall.y), "side by side").toBeLessThan(80);
-				expect(handset.y + handset.height, "the phone ends above the captions").toBeLessThanOrEqual((await page.locator("#band").boundingBox()).y + 1);
+				const caption = await page.locator("#caption").boundingBox();
+				const band = await page.locator("#band").boundingBox();
+				expect(handset.height, `${lang}: the phone is as tall as the window allows`).toBeGreaterThan(height * 0.8);
+				expect(handset.y).toBeGreaterThanOrEqual(0);
+				expect(handset.y + handset.height, `${lang}: the whole phone is on screen`).toBeLessThanOrEqual(height);
+				// the story stands beside the phone, never over it: right of it in English, left of it in Arabic
+				for (const box of [caption, band]) {
+					if (lang === "en") expect(box.x).toBeGreaterThanOrEqual(handset.x + handset.width);
+					else expect(box.x + box.width).toBeLessThanOrEqual(handset.x);
+				}
+				expect(band.y + band.height, `${lang}: the buttons are on screen`).toBeLessThanOrEqual(height);
+				// the headline is big enough to read from a couple of metres
+				const size = await page.locator("#main").evaluate((n) => parseFloat(getComputedStyle(n).fontSize));
+				expect(size).toBeGreaterThanOrEqual(height >= 900 ? 56 : 44);
 			}
 		});
 	}
+
+	test("the cafe's screen comes in only for the scenes about it, as big as the phone", async ({ page }, testInfo) => {
+		desktopOnly(testInfo);
+		test.setTimeout(120_000);
+		await page.setViewportSize({ width: 1440, height: 900 });
+		await open(page, "/demo/?lang=en&speed=4");
+		await reach(page, "home");
+		await page.keyboard.press("Space");
+		const shown = (selector) => page.locator(selector).evaluate((n) => getComputedStyle(n).visibility === "visible" && Number(getComputedStyle(n).opacity) > 0.5);
+		for (const [i, id] of IDS.entries()) {
+			if (i > 0) {
+				await page.keyboard.press("ArrowRight");
+				await reach(page, id, 60_000);
+			}
+			await page.waitForTimeout(900); // the devices glide into place
+			const tablet = ["board", "arrivals", "gaps"].includes(id);
+			expect(await shown(".wall-side"), `${id}: the cafe's screen ${tablet ? "shows" : "is away"}`).toBe(tablet);
+			// the phone: big on its own, small beside the board while it sends, away for the others
+			expect(await shown(".phone-side"), `${id}: the phone`).toBe(!tablet || id === "board");
+			if (tablet) {
+				const box = await page.locator("#wall").boundingBox();
+				expect(box.height, `${id}: the tablet is big`).toBeGreaterThan(600);
+			}
+		}
+	});
+
+	test("the Sound button: off until somebody taps, then on; the choice is kept, and it is a real toggle", async ({ page }, testInfo) => {
+		desktopOnly(testInfo);
+		await open(page, "/demo/?lang=en&speed=3");
+		await reach(page, "home");
+		const button = page.getByRole("button", { name: "Sound", exact: true });
+		await expect(button).toHaveAttribute("aria-pressed", "false"); // nothing may play before a tap
+		await expect(button).toContainText("off");
+		await page.locator("#heading").click(); // the first tap anywhere turns it on
+		await expect(button).toHaveAttribute("aria-pressed", "true");
+		await expect(button).toContainText("on");
+		await button.click();
+		await expect(button).toHaveAttribute("aria-pressed", "false");
+		// after a reload, a tap anywhere no longer turns it on: off was chosen
+		await page.reload({ waitUntil: "domcontentloaded" });
+		await reach(page, "home");
+		await page.locator("#heading").click();
+		await expect(button).toHaveAttribute("aria-pressed", "false");
+		await button.focus();
+		await page.keyboard.press("Enter");
+		await expect(button).toHaveAttribute("aria-pressed", "true");
+		expect(await page.evaluate(() => localStorage.getItem("liwa.sound.demo"))).toBe("on");
+	});
 
 	test("on a phone, the caption and then one frame, the one the scene is about, fitting the screen", async ({ page }, testInfo) => {
 		test.skip(testInfo.project.name === "desktop-1280", "a phone-sized window");

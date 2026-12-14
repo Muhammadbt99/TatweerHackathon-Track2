@@ -7,8 +7,8 @@ export const CAPTIONS = {
     kicker: { en: 'Qadimoon · قادمون', ar: 'قادمون · Qadimoon' },
     main: { en: 'The train tells Liwa who is coming.', ar: 'القطار يخبر ليوا بمن هو قادم.' },
     sub: {
-      en: 'A visitor’s phone, and a Liwa cafe’s screen beside it. Both are the real app, playing an example day.',
-      ar: 'هاتف زائر، وبجانبه شاشة مقهى في ليوا. كلاهما التطبيق الحقيقي، يعرض يومًا تجريبيًا.',
+      en: 'A visitor’s phone, playing an example day in the real app. A Liwa cafe’s screen joins in when it hears from them.',
+      ar: 'هاتف زائر يعرض يومًا تجريبيًا في التطبيق الحقيقي. وتنضم شاشة مقهى في ليوا حين يصلها خبره.',
     },
   },
   train: {
@@ -125,7 +125,8 @@ export const UI = {
     pause: 'Pause', play: 'Play', back: 'Back', next: 'Next', other: 'عربي', otherName: 'Switch to Arabic',
     scene: 'Scene {n} of {all}', example: 'Example data. Nothing is saved or sent.',
     keys: 'Space pauses. The arrow keys go back and next.',
-    tryIt: 'Try it', app: 'Open the app', qr: 'QR code for the live app',
+    byline: 'How it works, scene by scene', tryIt: 'Try it on your phone', qr: 'QR code for the live app',
+    sound: 'Sound', soundOn: 'on', soundOff: 'off',
     controls: 'Demo controls', progress: 'Progress through the demo',
   },
   ar: {
@@ -135,7 +136,8 @@ export const UI = {
     pause: 'إيقاف مؤقت', play: 'تشغيل', back: 'السابق', next: 'التالي', other: 'EN', otherName: 'Switch to English',
     scene: 'المشهد {n} من {all}', example: 'بيانات تجريبية. لا يُحفظ شيء ولا يُرسل.',
     keys: 'المسافة توقف العرض مؤقتًا. والأسهم للسابق والتالي.',
-    tryIt: 'جرّبه', app: 'افتح التطبيق', qr: 'رمز QR للتطبيق',
+    byline: 'كيف يعمل، مشهدًا بمشهد', tryIt: 'جرّبه على هاتفك', qr: 'رمز QR للتطبيق',
+    sound: 'الصوت', soundOn: 'يعمل', soundOff: 'متوقف',
     controls: 'أزرار العرض', progress: 'التقدم في العرض',
   },
 };
