@@ -1,6 +1,6 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { uaeNumber, latinDigits, placeFromLink, checkListing, listingLink, scanLink, directionsLink } from '../js/listing.js';
+import { basket, uaeNumber, latinDigits, placeFromLink, checkListing, listingLink, scanLink, directionsLink } from '../js/listing.js';
 
 const FORM = { name: ' Umm Saeed Kitchen ', kind: 'stall', about: '', lat: 23.14, lon: 53.79, station: 'liwa', phone: '050 123 4567',
   whatsapp: '', cover: null, menu: [{ name: 'Luqaimat', price: '١٠' }, { name: '  ', price: '' }] };
@@ -27,7 +27,7 @@ describe('business listings', () => {
   it('checks a listing before sending: trims, drops empty items, and says what is wrong', () => {
     const { body } = checkListing(FORM);
     assert.equal(body.name, 'Umm Saeed Kitchen');
-    assert.deepEqual(body.menu, [{ name: 'Luqaimat', price: 10, photo: null }]);
+    assert.deepEqual(body.menu, [{ name: 'Luqaimat', nameAr: null, price: 10, photo: null }]);
     assert.equal(checkListing({ ...FORM, name: ' ' }).wrong, 'name');
     assert.equal(checkListing({ ...FORM, lat: null }).wrong, 'where');
     assert.equal(checkListing({ ...FORM, lat: 25.2, lon: 55.3 }).wrong, 'far');
@@ -35,9 +35,17 @@ describe('business listings', () => {
     assert.equal(checkListing({ ...FORM, menu: [{ name: 'x', price: 'abc' }] }).wrong, 'price');
   });
 
+  it('adds up a basket: only what was picked, and items with no price add nothing', () => {
+    const menu = [{ name: 'Luqaimat', price: 10 }, { name: 'Karak', price: 2 }, { name: 'Dates', price: null }];
+    const b = basket(menu, { 0: 2, 2: 1 });
+    assert.deepEqual(b.lines.map(l => [l.item.name, l.n]), [['Luqaimat', 2], ['Dates', 1]]);
+    assert.equal(b.total, 20);
+    assert.equal(b.count, 3);
+  });
+
   it('builds the links to share, to print and to get there', () => {
-    assert.equal(listingLink('0123456789abcdef', 'https://example.org/mine.html'), 'https://example.org/food.html#0123456789abcdef');
-    assert.equal(scanLink('0123456789abcdef', 'https://example.org/mine.html'), 'https://example.org/food.html?src=qr#0123456789abcdef');
+    assert.equal(listingLink('0123456789abcdef', 'https://example.org/mine.html'), 'https://example.org/l/0123456789abcdef');
+    assert.equal(scanLink('0123456789abcdef', 'https://example.org/mine.html'), 'https://example.org/l/0123456789abcdef?src=qr');
     assert.equal(directionsLink({ lat: 23.14, lon: 53.79 }), 'https://www.google.com/maps/dir/?api=1&destination=23.14,53.79');
   });
 });

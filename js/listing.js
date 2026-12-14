@@ -30,6 +30,8 @@ export const ownListing = (id, key) => ask('GET', `listings/${id}`, { key });
 export const addListing = body => ask('POST', 'listings', { body });
 export const changeListing = (id, key, body) => ask('PUT', `listings/${id}`, { key, body });
 export const removeListing = (id, key) => ask('DELETE', `listings/${id}`, { key });
+export const setToday = (id, key, today) => ask('PUT', `listings/${id}/today`, { key, body: today });
+export const reportListing = id => ask('POST', `listings/${id}/report`, { body: {} });
 export const addPhoto = (id, key, blob) => ask('POST', `listings/${id}/photos`, { key, photo: blob }).then(a => a.photo);
 // a visitor saw it, opened the menu, asked for directions or shared it: one more on the day's total, nothing about who
 export const counted = (id, what) => ask('POST', `listings/${id}/seen`, { body: { what } }).catch(() => {});
@@ -37,9 +39,10 @@ export const counted = (id, what) => ask('POST', `listings/${id}/seen`, { body: 
 export const photoUrl = name => `api/photos/${name}`;
 
 // The link that opens one business's menu, to share or put in a QR code.
-export const listingLink = (id, base = location.href) => new URL(`food.html#${id}`, base).href;
+// /l/<id> (serve.py): apps like WhatsApp show its name and photo, then it opens food.html#<id>
+export const listingLink = (id, base = location.href) => new URL(`l/${id}`, base).href;
 // the same, from a printed QR code: food.html counts it as a scan
-export const scanLink = (id, base = location.href) => new URL(`food.html?src=qr#${id}`, base).href;
+export const scanLink = (id, base = location.href) => new URL(`l/${id}?src=qr`, base).href;
 
 // Directions from wherever the visitor is, in the phone's own maps app.
 export const directionsLink = p => `https://www.google.com/maps/dir/?api=1&destination=${p.lat},${p.lon}`;
@@ -82,6 +85,7 @@ export function checkListing(form) {
   if (form.lat < 22.5 || form.lat > 24.5 || form.lon < 51.5 || form.lon > 55) return { wrong: 'far' };
   const menu = form.menu.filter(i => i.name.trim()).map(i => ({
     name: i.name.trim().slice(0, MOST.item),
+    nameAr: (i.nameAr ?? '').trim().slice(0, MOST.item) || null,
     price: i.price === '' || i.price == null ? null : Number(latinDigits(i.price)),
     photo: i.photo ?? null,
   }));
@@ -113,4 +117,10 @@ export function placeFromLink(text) {
   if (!found) return null;
   const lat = Number(found[1]), lon = Number(found[2]);
   return Number.isFinite(lat) && Number.isFinite(lon) ? { lat, lon } : null;
+}
+
+// What a visitor picked from a menu: [{ item, n }], and its total in dirhams (items with no price count as 0).
+export function basket(menu, counts) {
+  const lines = menu.map((item, i) => ({ item, n: counts[i] ?? 0 })).filter(l => l.n > 0);
+  return { lines, total: lines.reduce((sum, l) => sum + l.n * (l.item.price ?? 0), 0), count: lines.reduce((sum, l) => sum + l.n, 0) };
 }

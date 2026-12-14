@@ -707,7 +707,8 @@ class LocalBusinesses(Running):
         serve.listings_of(self.book).set_shown(id, True)
         [shown] = self.api("GET", "listings")[1]["listings"]
         self.assertEqual((shown["name"], shown["phone"], shown["whatsapp"], shown["cover"]), ("Umm Saeed Kitchen", "+971501234567", "+971501234567", cover))
-        self.assertEqual(shown["menu"], [{"name": "Luqaimat", "price": 10, "photo": None}, {"name": "Karak", "price": 2, "photo": None}])
+        self.assertEqual(shown["menu"], [{"name": "Luqaimat", "nameAr": None, "price": 10, "photo": None}, {"name": "Karak", "nameAr": None, "price": 2, "photo": None}])
+        self.assertEqual(shown["today"], {"status": None, "soldOut": []})
         self.assertNotIn("key", shown)
         status, data = self.ask("GET", f"/api/photos/{cover}")
         self.assertEqual((status, data), (200, JPEG))
@@ -758,6 +759,56 @@ class LocalBusinesses(Running):
         self.assertEqual(self.api("DELETE", f"listings/{id}", **{"X-Listing-Key": key})[0], 200)
         self.assertEqual(self.ask("GET", f"/api/photos/{name}")[0], 404)
         self.assertEqual(self.api("GET", f"listings/{id}", **{"X-Listing-Key": key})[0], 404)
+
+    def test_today_shows_at_once_and_ends_with_the_day(self):
+        id, key = self.add()
+        serve.listings_of(self.book).set_shown(id, True)
+        own = {"X-Listing-Key": key}
+        self.assertEqual(self.api("PUT", f"listings/{id}/today", {"status": "busy", "soldOut": [1]}, **own)[0], 200)
+        [shown] = self.api("GET", "listings")[1]["listings"]  # no check needed: still shown
+        self.assertEqual(shown["today"], {"status": "busy", "soldOut": [1]})
+        for bad in [{"status": "party"}, {"soldOut": [5]}, {"soldOut": ["1"]}, {"who": 1}]:
+            self.assertEqual(self.api("PUT", f"listings/{id}/today", bad, **own)[0], 400)
+        self.assertEqual(self.api("PUT", f"listings/{id}/today", {"status": "open"}, **{"X-Listing-Key": "wrong"})[0], 403)
+        self.time += 24 * HOUR
+        self.assertEqual(self.api("GET", "listings")[1]["listings"][0]["today"], {"status": None, "soldOut": []})
+
+    def test_arabic_item_names_are_kept(self):
+        id, key = self.add({**SHOP, "menu": [{"name": "Karak", "nameAr": "كرك", "price": 2}]})
+        self.assertEqual(self.api("GET", f"listings/{id}", **{"X-Listing-Key": key})[1]["listing"]["menu"][0]["nameAr"], "كرك")
+
+    def test_three_reports_hide_it_until_it_is_looked_at_again(self):
+        id, _ = self.add()
+        listings = serve.listings_of(self.book)
+        self.assertEqual(self.api("POST", f"listings/{id}/report", {})[0], 404)  # not shown: nothing to report
+        listings.set_shown(id, True)
+        for _ in range(3):
+            self.assertEqual(self.api("POST", f"listings/{id}/report", {})[0], 200)
+        self.assertEqual(self.api("GET", "listings")[1]["listings"], [])
+        self.assertEqual(listings.waiting()[0]["reports"], 3)
+        listings.set_shown(id, True)
+        self.assertEqual(self.api("POST", f"listings/{id}/report", {})[0], 200)  # counting starts again
+        self.assertEqual(len(self.api("GET", "listings")[1]["listings"]), 1)
+
+    def test_orders_are_counted(self):
+        id, key = self.add()
+        serve.listings_of(self.book).set_shown(id, True)
+        self.api("POST", f"listings/{id}/seen", {"what": "order"})
+        self.assertEqual(self.api("GET", f"listings/{id}", **{"X-Listing-Key": key})[1]["counts"]["order"]["today"], 1)
+
+    def test_a_shared_link_shows_a_preview_and_opens_the_menu(self):
+        id, key = self.add({**SHOP, "name": "Umm <Saeed>"})
+        cover = self.photo(id, key)[1]["photo"]
+        self.api("PUT", f"listings/{id}", {**SHOP, "name": "Umm <Saeed>", "cover": cover}, **{"X-Listing-Key": key})
+        status, page = self.ask("GET", f"/l/{id}")
+        self.assertNotIn(b"Umm", page)  # not shown yet: no name in the preview
+        serve.listings_of(self.book).set_shown(id, True)
+        status, page = self.ask("GET", f"/l/{id}?src=qr")
+        self.assertEqual(status, 200)
+        self.assertIn(b'property="og:title" content="Umm &lt;Saeed&gt;"', page)
+        self.assertIn(f"/api/photos/{cover}".encode(), page)
+        self.assertIn(f'url=../food.html?src=qr#{id}'.encode(), page)
+        self.assertEqual(self.ask("GET", "/l/nothere")[0], 404)
 
     def test_whoever_runs_the_server_lists_shows_and_hides(self):
         id, _ = self.add()

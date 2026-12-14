@@ -103,3 +103,73 @@
 .own-actions .own-btn { justify-content: center; text-align: center; line-height: 1.15; }
 .own-head + h3, .own-form + * { margin-top: 0; }
 .own-tile:last-child:nth-child(odd) { grid-column: 1 / -1; } /* five tiles: the last one across */
+
+/* ---- Haiku's review and ordering ---- */
+/* a card's buttons: Directions across, then four even buttons */
+.food-go { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.food-go .food-btn { flex-direction: column; justify-content: center; gap: 4px; min-height: 60px; padding: 6px 4px; border-radius: 16px; font-size: 13px; text-align: center; }
+.food-go .food-btn.main { grid-column: 1 / -1; flex-direction: row; min-height: 50px; font-size: 16px; border-radius: 25px; }
+.food-today { display: inline-block; margin-inline-start: 8px; padding: 3px 10px; border-radius: 12px; font: 700 13px/1.4 var(--text); vertical-align: middle; }
+.food-today.open { background: #d8eadf; color: var(--palm); }
+.food-today.busy { background: #f6e3b6; color: #6b4a07; }
+.food-today.closed { background: #f4d6cc; color: #8a2a0c; }
+.food-report { min-height: 40px; margin-top: 8px; font-size: 13px; color: var(--earth); }
+.menu li { grid-template-columns: 56px minmax(0, 1fr) auto auto; }
+.menu img, .menu-dot { width: 56px; height: 56px; border-radius: 12px; }
+.menu-dot { background: #f3e6c8; }
+.menu-name small { display: block; color: var(--terra); font-weight: 700; font-size: 13px; }
+.menu li.sold .menu-name, .menu li.sold .menu-price { color: var(--earth); }
+.stepper { display: inline-flex; align-items: center; gap: 2px; }
+.step { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: #efe0bf; color: var(--night); }
+.step .icon { width: 18px; height: 18px; }
+.step-n { min-width: 20px; text-align: center; font-weight: 700; }
+.basket { position: sticky; bottom: 10px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-top: 14px; padding: 10px 10px 10px 16px; border-radius: 26px; background: #fff; box-shadow: 0 6px 20px -8px rgb(0 0 0 / .35); }
+.basket[hidden] { display: none; }
+.basket-sum { font-weight: 700; }
+.basket .food-btn.main { flex-direction: row; min-height: 48px; }
+.basket-note { margin: 8px 0 0; font-size: 13px; color: var(--earth); }
+
+/* the owner's form: menu items with the name across, then Arabic name and price */
+.own-item { grid-template-columns: 72px minmax(0, 1fr) 44px; align-items: start; }
+.own-item-fields { grid-template-columns: minmax(0, 1fr) 76px; }
+.own-item-fields input:first-child { grid-column: 1 / -1; }
+
+/* the owner's page */
+.own-actions { margin-bottom: 18px; }
+.own-actions.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.own-actions.three .own-btn { flex-direction: column; min-height: 72px; padding: 8px 6px; border-radius: 18px; font-size: 13px; }
+.own-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.own-tile:last-child:nth-child(odd) { grid-column: auto; }
+.own-today-box { margin: 0 0 20px; padding: 14px 16px; border-radius: 20px; background: #fff8e8; box-shadow: 0 2px 0 #e2cc9c; }
+.own-today-box h3, .own-today-box h4 { margin: 0; }
+.own-today-box h4 { margin-top: 12px; font-size: 15px; color: var(--earth); }
+.own-today-box .own-kinds { margin: 10px 0 0; }
+.own-sold { display: grid; gap: 0; margin: 4px 0 0; padding: 0; list-style: none; }
+.own-later { padding: 14px 16px; border-radius: 18px; background: #fff8e8; }
+.own-keep { display: grid; justify-items: start; gap: 2px; }
+.own-keep > a { min-height: 44px; display: inline-flex; align-items: center; }
+
+/* the printed card and stickers */
+@media print {
+  .qr-paper.card .qr-card { gap: 3mm; }
+  .qr-cover { width: 100%; height: 45mm; object-fit: cover; border-radius: 4mm; }
+  .qr-both { display: grid; gap: 1mm; }
+  .qr-card .qr-code { width: 70mm; }
+  .qr-items { display: grid; gap: 1mm; width: 80mm; margin: 0; padding: 0; list-style: none; font-size: 12pt; }
+  .qr-items li { display: flex; justify-content: space-between; border-bottom: .3mm dotted #999; }
+  .qr-wa { display: flex; align-items: center; gap: 2mm; margin: 0; padding: 1.5mm 5mm; border-radius: 5mm; background: #25d366; color: #fff; font: 700 14pt var(--text); }
+  .qr-wa .icon { width: 5mm; height: 5mm; }
+  .qr-near { margin: 0; font-size: 11pt; }
+  .qr-paper.sticker { display: grid !important; grid-template-columns: repeat(3, 1fr); gap: 6mm; }
+  .qr-sticker { display: grid; justify-items: center; gap: 1mm; padding: 3mm; border: .3mm dashed #aaa; border-radius: 4mm; text-align: center; font-size: 8pt; break-inside: avoid; }
+  .qr-sticker .qr-code { width: 30mm; margin: 0; }
+  .qr-sticker p { margin: 0; }
+  .qr-sticker .qr-both { display: grid; }
+}
+@media (min-width: 900px) {
+  .own-form, #mine { max-width: 600px; }
+  .food-list { grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); }
+}
+.food-go .food-btn.main { order: -1; }
+.menu li { grid-template-columns: 56px minmax(0, 1fr) auto; }
+.menu-name .menu-price { display: block; margin-top: 2px; font-size: 15px; }

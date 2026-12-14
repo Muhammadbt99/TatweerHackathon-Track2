@@ -2,12 +2,14 @@
 // directions, a call and WhatsApp; then the other places to eat from our data and the map. food.html#<id>
 // opens one business's menu: the link an owner shares or prints as a QR code.
 import { el, icon } from './dom.js';
-import { t, pick, setLanguage, language } from './words.js';
+import { t, pick, setLanguage, language, dateText } from './words.js';
+import { now } from './clock.js';
+import { dubaiDate } from './time.js';
 import { load, save, started } from './store.js';
 import { loadData } from './data.js';
 import { whereToEat, km } from './eat.js';
 import { eatList } from './eat-view.js';
-import { listings, counted, photoUrl, listingLink, directionsLink, phoneLink, chatLink } from './listing.js';
+import { basket, reportListing, listings, counted, photoUrl, listingLink, directionsLink, phoneLink, chatLink } from './listing.js';
 
 const $ = id => document.getElementById(id);
 const STATIONS = ['liwa', 'madinat-zayed']; // the Al Dhafra stops with food near them
@@ -30,15 +32,51 @@ async function share(p) {
   if (navigator.share) {
     try { await navigator.share({ title: p.name, text, url }); return; } catch (error) { if (error.name === 'AbortError') return; }
   }
-  location.href = chatLink('', `${text}\n${url}`); // no number: WhatsApp lets them pick who
+  // no share sheet (most computers): copy the link, and stay on the page
+  try { await navigator.clipboard.writeText(`${text}\n${url}`); $('status').textContent = t('food.copied'); } catch { prompt('', url); }
+}
+
+const itemName = item => (language() === 'ar' && item.nameAr ? item.nameAr : item.name);
+
+// The WhatsApp message for an order, in the visitor's language: what, how many, the total, and the train
+// they are on, from their plan, if it is for this station and today or later. Paid at pickup.
+function orderText(p, picked) {
+  const form = load('form');
+  const lines = picked.lines.map(l => (l.item.price === null || l.item.price === undefined
+    ? t('food.orderLine', { n: l.n, item: itemName(l.item) })
+    : t('food.orderLinePrice', { n: l.n, item: itemName(l.item), price: price(l.n * l.item.price) })));
+  const coming = form?.station === p.station && form?.date >= dubaiDate(now()) && form?.arrive
+    ? t('food.orderTrain', { time: form.arrive, date: dateText(form.date) }) : null;
+  return [t('food.orderHello', { name: p.name }), '', ...lines, '',
+    picked.total > 0 ? t('food.orderTotal', { total: price(picked.total) }) : null, coming, t('food.orderPay')].filter(l => l !== null).join('\n');
 }
 
 function menuList(p) {
   if (!p.menu.length) return el('p', { class: 'quiet' }, t('food.noMenu'));
-  return el('ul', { class: 'menu' }, p.menu.map(item => el('li', {},
-    item.photo && el('img', { src: photoUrl(item.photo), alt: '', loading: 'lazy', width: 64, height: 64 }),
-    el('span', { class: 'menu-name' }, item.name),
-    item.price !== null && el('span', { class: 'menu-price' }, price(item.price)))));
+  const sold = new Set(p.today?.soldOut ?? []);
+  const canOrder = Boolean(p.whatsapp) && p.today?.status !== 'closed';
+  const counts = {};
+  const bar = el('div', { class: 'basket', hidden: true, 'aria-live': 'polite' });
+  const drawBar = () => {
+    const picked = basket(p.menu, counts);
+    bar.hidden = picked.count === 0;
+    bar.replaceChildren(
+      el('span', { class: 'basket-sum' }, t('food.basket', { n: picked.count, total: price(picked.total) })),
+      el('a', { class: 'food-btn main', href: chatLink(p.whatsapp ?? '', orderText(p, picked)), target: '_blank', rel: 'noopener',
+        onclick: () => counted(p.id, 'order') }, icon('chat'), t('food.order')));
+  };
+  const step = (i, by, shown, name) => el('button', { type: 'button', class: 'step', 'aria-label': t(by > 0 ? 'food.more1' : 'food.less1', { item: name }),
+    onclick: () => { counts[i] = Math.max(0, Math.min(20, (counts[i] ?? 0) + by)); shown.textContent = String(counts[i]); drawBar(); } }, icon(by > 0 ? 'plus' : 'minus'));
+  return el('div', {}, el('ul', { class: 'menu' }, p.menu.map((item, i) => {
+    const out = sold.has(i), name = itemName(item);
+    const shown = el('span', { class: 'step-n', 'aria-hidden': 'true' }, '0');
+    return el('li', { class: out ? 'sold' : '' },
+      item.photo ? el('img', { src: photoUrl(item.photo), alt: '', loading: 'lazy', width: 64, height: 64 }) : el('span', { class: 'menu-dot', 'aria-hidden': 'true' }),
+      el('span', { class: 'menu-name' }, name,
+        item.price !== null && item.price !== undefined && el('span', { class: 'menu-price' }, price(item.price)),
+        out && el('small', {}, t('food.soldOut'))),
+      canOrder && !out ? el('span', { class: 'stepper' }, step(i, -1, shown, name), shown, step(i, 1, shown, name)) : el('span', {}));
+  })), canOrder && bar, canOrder && el('p', { class: 'basket-note' }, t('food.payAtPickup')));
 }
 
 function card(p) {
@@ -55,7 +93,8 @@ function card(p) {
     p.cover ? el('img', { class: 'food-cover', src: photoUrl(p.cover), alt: '', loading: 'lazy' }) : el('div', { class: 'food-cover none', 'aria-hidden': 'true' }, icon(p.kind === 'cafe' ? 'cafe' : p.kind === 'farm' ? 'farm' : p.kind === 'shop' ? 'shop' : p.kind === 'stall' ? 'stall' : 'restaurant')),
     el('div', { class: 'food-body' },
       el('h2', {}, p.name),
-      el('p', { class: 'food-kind' }, [t(`food.kind.${p.kind}`), far].filter(Boolean).join(' · ')),
+      el('p', { class: 'food-kind' }, [t(`food.kind.${p.kind}`), far].filter(Boolean).join(' · '),
+        p.today?.status && el('span', { class: `food-today ${p.today.status}` }, t(`food.status.${p.today.status}`))),
       p.about && el('p', { class: 'food-about' }, p.about),
       el('div', { class: 'food-go' },
         toggle,
@@ -63,8 +102,14 @@ function card(p) {
         p.phone && el('a', { class: 'food-btn', href: phoneLink(p.phone), 'aria-label': `${t('food.call')}: ${p.name}` }, icon('phone'), el('span', {}, t('food.call'))),
         p.whatsapp && el('a', { class: 'food-btn', href: chatLink(p.whatsapp, t('food.hello', { name: p.name })), target: '_blank', rel: 'noopener' }, icon('chat'), el('span', {}, t('food.whatsapp'))),
         el('button', { class: 'food-btn', type: 'button', onclick: () => share(p) }, icon('share'), el('span', {}, t('food.share')))),
-      menu));
+      menu,
+      el('button', { type: 'button', class: 'link food-report', onclick: () => report(p) }, t('food.report'))));
   return li;
+}
+
+async function report(p) {
+  if (!confirm(t('food.reportSure'))) return;
+  try { await reportListing(p.id); $('status').textContent = t('food.reported'); } catch { $('status').textContent = t('food.offline'); }
 }
 
 function distanceFrom(p, s) {

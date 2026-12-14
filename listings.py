@@ -18,7 +18,9 @@ from datetime import datetime, timedelta, timezone
 from visits import Problem, clean_note, scramble
 
 KINDS = ("restaurant", "cafe", "stall", "shop", "farm", "other")
-COUNTED = ("view", "scan", "menu", "directions", "share")
+COUNTED = ("view", "scan", "menu", "directions", "share", "order")
+STATUSES = ("open", "busy", "closed")
+REPORTS_HIDE = 3            # visitors' reports that hide a listing until it is looked at again
 NAME_MOST = 60
 ABOUT_MOST = 140
 ITEM_MOST = 40
@@ -101,14 +103,15 @@ def listing_body(body):
         return None
     items = []
     for item in menu:
-        if type(item) is not dict or not {"name"} <= set(item) <= {"name", "price", "photo"}:
+        if type(item) is not dict or not {"name"} <= set(item) <= {"name", "nameAr", "price", "photo"}:
             return None
         item_name, price = short_text(item["name"], ITEM_MOST, needed=True), item.get("price")
-        if item_name is None or not is_photo(item.get("photo")):
+        name_ar = short_text(item.get("nameAr") or "", ITEM_MOST)
+        if item_name is None or name_ar is None or not is_photo(item.get("photo")):
             return None
         if price is not None and (type(price) not in (int, float) or not 0 <= price <= PRICE_MOST):
             return None
-        items.append({"name": item_name, "price": price, "photo": item.get("photo")})
+        items.append({"name": item_name, "nameAr": name_ar or None, "price": price, "photo": item.get("photo")})
     return {"name": name, "kind": body["kind"], "about": about, "lat": round(lat, 6), "lon": round(lon, 6),
             "station": body["station"], "cover": body.get("cover"), "menu": items, "phone": phone or None, "whatsapp": whatsapp or None}
 
@@ -125,6 +128,10 @@ class Listings:
         photos.mkdir(parents=True, exist_ok=True)
         with closing(self.open()) as db, db:
             db.executescript(TABLES)
+            have = {r[1] for r in db.execute("PRAGMA table_info(listings)")}
+            for column, kind in (("today", "TEXT"), ("reports", "INTEGER NOT NULL DEFAULT 0")):  # added later
+                if column not in have:
+                    db.execute(f"ALTER TABLE listings ADD COLUMN {column} {kind}")
 
     def today(self):
         return datetime.fromtimestamp(self.clock(), UAE).date().isoformat()
@@ -140,7 +147,43 @@ class Listings:
     def public(self, row):
         return {"id": row["id"], "name": row["name"], "kind": row["kind"], "about": row["about"], "lat": row["lat"],
                 "lon": row["lon"], "station": row["station"], "cover": row["cover"], "menu": self.json.loads(row["menu"]),
-                "phone": row["phone"], "whatsapp": row["whatsapp"]}
+                "phone": row["phone"], "whatsapp": row["whatsapp"], "today": self.today_of(row)}
+
+    def today_of(self, row):
+        """The owner's Open, Busy or Closed and the items sold out, for today only: tomorrow starts fresh."""
+        said = json.loads(row["today"]) if row["today"] else {}
+        if said.get("date") != self.today():
+            return {"status": None, "soldOut": []}
+        return {"status": said.get("status"), "soldOut": said.get("soldOut", [])}
+
+    def set_today(self, id, key, body):
+        """Today's status and sold-out items. Not a change to the listing, so it shows at once, without a check."""
+        if type(body) is not dict or not set(body) <= {"status", "soldOut"}:
+            raise Problem(400)
+        status, sold = body.get("status"), body.get("soldOut", [])
+        if status is not None and (type(status) is not str or status not in STATUSES):
+            raise Problem(400)
+        with closing(self.open()) as db, db:
+            row = self.row(db, id, key)
+            size = len(json.loads(row["menu"]))
+            if type(sold) is not list or len(sold) > size or any(type(i) is not int or not 0 <= i < size for i in sold):
+                raise Problem(400)
+            db.execute("UPDATE listings SET today = ? WHERE id = ?",
+                       (json.dumps({"date": self.today(), "status": status, "soldOut": sorted(set(sold))}), id))
+
+    def report(self, id):
+        """A visitor says something is wrong. After REPORTS_HIDE, the listing waits to be looked at again."""
+        with closing(self.open()) as db, db:
+            if not db.execute("SELECT 1 FROM listings WHERE id = ? AND shown = 1", (id,)).fetchone():
+                raise Problem(404)
+            db.execute("UPDATE listings SET reports = reports + 1 WHERE id = ?", (id,))
+            db.execute("UPDATE listings SET shown = 0 WHERE id = ? AND reports >= ?", (id, REPORTS_HIDE))
+
+    def preview(self, id):
+        """A shown listing, for the link preview at /l/<id>; None if it is not shown."""
+        with closing(self.open()) as db:
+            row = db.execute("SELECT * FROM listings WHERE id = ? AND shown = 1", (id,)).fetchone()
+            return self.public(row) if row else None
 
     def check_photos(self, db, id, listing):
         used = [listing["cover"], *(i["photo"] for i in listing["menu"])]
@@ -247,10 +290,10 @@ class Listings:
 
     def waiting(self):
         with closing(self.open()) as db:
-            return [{**self.public(row), "photos": [n for n in [row["cover"]] + [i["photo"] for i in self.json.loads(row["menu"])] if n]}
+            return [{**self.public(row), "reports": row["reports"], "photos": [n for n in [row["cover"]] + [i["photo"] for i in self.json.loads(row["menu"])] if n]}
                     for row in db.execute("SELECT * FROM listings WHERE shown = 0 ORDER BY changed")]
 
     def set_shown(self, id, shown):
         with closing(self.open()) as db, db:
-            if db.execute("UPDATE listings SET shown = ? WHERE id = ?", (int(shown), id)).rowcount == 0:
+            if db.execute("UPDATE listings SET shown = ?, reports = 0 WHERE id = ?", (int(shown), id)).rowcount == 0:
                 raise Problem(404)

@@ -17,6 +17,7 @@
 .door:hover { box-shadow: inset 0 0 0 3px var(--door), 0 3px 0 #dcc28c; }
 .door.owner { --door: var(--palm); }
 .door.gaps { --door: var(--night); }
+.door.food { --door: #8a4b12; }
 .door-node { display: grid; place-items: center; width: 52px; height: 52px; border-radius: 50%; background: var(--door); color: #fff6e4; }
 .door-node .icon { width: 27px; height: 27px; }
 .door-words { min-width: 0; }
@@ -70,4 +71,12 @@
   .home .door-tags span { padding: 2px 7px; border-radius: 999px; font-size: 13px; font-weight: 700; background: color-mix(in srgb, var(--door) 12%, #fffaf0); color: var(--door); direction: ltr; }
   .home .door.visit .door-tags span:first-child { background: none; padding-inline: 2px; color: var(--earth); font-weight: 600; direction: inherit; }
   .home .door > .icon { display: none; }
+  /* three doors: the train across the top, food and businesses side by side under it */
+  .home .doors { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .home .doors li:first-child { grid-column: 1 / -1; }
+  .home .door.food, .home .door.owner { padding: 12px 8px; gap: 6px; }
+  .home .door.food .door-node, .home .door.owner .door-node { width: 56px; height: 56px; }
+  .home .door.food .door-node .icon, .home .door.owner .door-node .icon { width: 30px; height: 30px; }
+  .home .door.food strong, .home .door.owner strong { font-size: clamp(19px, 5.4cqw, 24px); }
+  .home .door.food small, .home .door.owner small { font-size: 14px; }
 }

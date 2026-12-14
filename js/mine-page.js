@@ -7,8 +7,8 @@ import { t, pick, setLanguage, language } from './words.js';
 import { load, save, started } from './store.js';
 import { loadData } from './data.js';
 import { km, mapLink } from './eat.js';
-import { qrSvg } from './qr.js';
-import { KINDS, MOST, addListing, changeListing, ownListing, removeListing, addPhoto, shrinkPhoto, photoUrl,
+import { qrSvg, qrMatrix } from './qr.js';
+import { KINDS, MOST, setToday, addListing, changeListing, ownListing, removeListing, addPhoto, shrinkPhoto, photoUrl,
   listingLink, scanLink, checkListing, placeFromLink } from './listing.js';
 
 const $ = id => document.getElementById(id);
@@ -24,8 +24,10 @@ function blank() {
 }
 
 function fromListing(l) {
-  return { ...l, about: l.about ?? '', phone: l.phone ?? '', whatsapp: l.whatsapp ?? '', coverFile: null,
-    menu: l.menu.map(i => ({ name: i.name, price: i.price ?? '', photo: i.photo, file: null })) };
+  // +971501234567 back to 050 123 4567, as owners write it
+  const local = n => (n ? n.replace(/^\+971(5\d)(\d{3})(\d{4})$/, '0$1 $2 $3').replace(/^\+971(\d)(\d{3})(\d{4})$/, '0$1 $2 $3') : '');
+  return { ...l, about: l.about ?? '', phone: local(l.phone), whatsapp: local(l.whatsapp), coverFile: null,
+    menu: l.menu.map(i => ({ name: i.name, nameAr: i.nameAr ?? '', price: i.price ?? '', photo: i.photo, file: null })) };
 }
 
 function nearest(lat, lon) {
@@ -87,10 +89,11 @@ function drawForm() {
   if (same) form.whatsapp = form.phone;
   const items = form.menu.map((item, i) => {
     const name = el('input', { type: 'text', value: item.name, maxLength: MOST.item, placeholder: t('own.item'), 'aria-label': `${t('own.item')} ${i + 1}`, oninput: () => { item.name = name.value; } });
+    const nameAr = el('input', { type: 'text', value: item.nameAr ?? '', maxLength: MOST.item, dir: 'rtl', lang: 'ar', placeholder: t('own.nameArShort'), 'aria-label': `${t('own.nameAr')} ${i + 1}`, oninput: () => { item.nameAr = nameAr.value; } });
     const cost = el('input', { type: 'text', inputMode: 'decimal', value: item.price, placeholder: t('own.priceShort'), 'aria-label': `${t('own.price')} ${i + 1}`, oninput: () => { item.price = cost.value; } });
     return el('li', { class: 'own-item' },
       photoPicker(item.photo, item.file, blob => { item.file = blob; drawForm(); }, t('own.itemPhoto')),
-      el('div', { class: 'own-item-fields' }, name, cost),
+      el('div', { class: 'own-item-fields' }, name, nameAr, cost),
       el('button', { type: 'button', class: 'own-x', 'aria-label': `${t('own.remove')} ${i + 1}`, onclick: () => { form.menu.splice(i, 1); drawForm(); } }, icon('close')));
   });
   $('mine').replaceChildren(el('form', { class: 'own-form', novalidate: true, onsubmit: e => { e.preventDefault(); send(); } },
@@ -105,7 +108,7 @@ function drawForm() {
     el('label', { class: 'own-check' }, box, el('span', {}, t('own.samePhone'))),
     !same && field(t('own.whatsapp'), whatsapp),
     el('fieldset', {}, el('legend', {}, t('own.cover')),
-      photoPicker(form.cover, form.coverFile, blob => { form.coverFile = blob; drawForm(); }, t('own.coverAdd'))),
+      photoPicker(form.cover, form.coverFile, blob => { form.coverFile = blob; drawForm(); }, t(form.cover || form.coverFile ? 'own.coverChange' : 'own.coverAdd'))),
     el('fieldset', {}, el('legend', {}, t('own.menuTitle')),
       el('ol', { class: 'own-menu' }, items),
       form.menu.length < MOST.menu && el('button', { type: 'button', class: 'own-btn', onclick: () => { form.menu.push({ name: '', price: '', photo: null, file: null }); drawForm(); } }, icon('plus'), t('own.itemAdd'))),
@@ -144,7 +147,7 @@ async function send() {
     await changeListing(mine.id, mine.key, checkListing(form).body);
     editing = false;
     await refresh();
-    say(t('own.saved'));
+    say(t('own.saved')); // the status under the name says the rest
   } catch (error) {
     say(t(`own.wrong.${['offline', 'key', 'busy', 'big', 'wrong'].includes(error.why) ? (error.why === 'big' || error.why === 'wrong' ? 'photo' : error.why) : 'refused'}`), true);
     button.disabled = false;
@@ -166,36 +169,104 @@ async function shareIt() {
   copy(`${text}\n${url}`);
 }
 
-function drawPaper() {
-  const l = own.listing, url = scanLink(mine.id);
-  $('paper').replaceChildren(el('div', { class: 'qr-card', dir: language() === 'ar' ? 'rtl' : 'ltr' },
+// The printed QR code: a card for the counter (A5), or a sheet of small stickers for bags and boxes.
+// Its words are in both languages, whichever the owner is reading.
+function drawPaper(kind = 'card') {
+  const l = own.listing, url = scanLink(mine.id), wa = l.whatsapp ?? l.phone;
+  const top = l.menu.filter(i => i.price !== null && i.price !== undefined).slice(0, 2);
+  const both = key => el('span', { class: 'qr-both' }, el('span', { lang: 'en', dir: 'ltr' }, t(key, {}, 'en')), el('span', { lang: 'ar', dir: 'rtl' }, t(key, {}, 'ar')));
+  const near = nearest(l.lat, l.lon);
+  const card = () => el('div', { class: 'qr-card' },
+    l.cover && el('img', { class: 'qr-cover', src: photoUrl(l.cover), alt: '' }),
     el('p', { class: 'qr-name' }, l.name),
-    el('p', { class: 'qr-title' }, t('own.qrTitle')),
+    el('p', { class: 'qr-title' }, both('own.qrTitle')),
     el('div', { class: 'qr-code' }, qrSvg(url, t('own.qrTitle'))),
-    el('p', { class: 'qr-note' }, t('own.qrNote')),
-    el('p', { class: 'qr-link', dir: 'ltr' }, url.replace(/^https?:\/\//, '')),
-    el('p', { class: 'qr-brand' }, t('appName'))));
+    top.length > 0 && el('ul', { class: 'qr-items' }, top.map(i => el('li', {}, el('span', {}, i.name), el('strong', {}, t('food.price', { n: i.price }, 'en'))))),
+    wa && el('p', { class: 'qr-wa', dir: 'ltr' }, icon('chat'), wa.replace(/^\+971/, '0')),
+    near && el('p', { class: 'qr-near' }, t('own.fromStation', { n: near.km < 10 ? near.km.toFixed(1) : Math.round(near.km), station: pick(near.s.name, 'en') }, 'en')),
+    el('p', { class: 'qr-brand' }, t('appName', {}, 'en'), ' · ', t('appName', {}, 'ar')));
+  const sticker = () => el('div', { class: 'qr-sticker' }, el('div', { class: 'qr-code' }, qrSvg(url, t('own.qrTitle'))), el('p', {}, l.name), el('p', {}, both('own.qrTitle')));
+  $('paper').className = `qr-paper ${kind}`;
+  $('paper').replaceChildren(...(kind === 'card' ? [card()] : Array.from({ length: 12 }, sticker)));
+}
+
+// The same card as a picture, to post to a WhatsApp status or send to customers.
+async function picture() {
+  const l = own.listing, url = scanLink(mine.id), dark = qrMatrix(url);
+  const W = 1080, H = 1920, c = Object.assign(document.createElement('canvas'), { width: W, height: H }), g = c.getContext('2d');
+  await document.fonts.ready;
+  g.fillStyle = '#13214a'; g.fillRect(0, 0, W, H);
+  let y = 120;
+  if (l.cover) {
+    const img = await new Promise(done => { const i = new Image(); i.onload = () => done(i); i.onerror = () => done(null); i.src = photoUrl(l.cover); });
+    if (img) { const h = 560, s = Math.max(W / img.width, h / img.height); g.save(); g.beginPath(); g.rect(0, 0, W, h); g.clip(); g.drawImage(img, (W - img.width * s) / 2, (h - img.height * s) / 2, img.width * s, img.height * s); g.restore(); y = 660; }
+  }
+  g.textAlign = 'center'; g.fillStyle = '#fbf0da';
+  g.font = '400 88px Lalezar, sans-serif'; g.fillText(l.name, W / 2, y, W - 120); y += 90;
+  g.fillStyle = '#e5b04c'; g.font = '400 60px Lalezar, sans-serif';
+  g.fillText(t('own.qrTitle', {}, 'en'), W / 2, y, W - 120); y += 76;
+  g.font = '600 52px Alexandria, sans-serif'; g.fillText(t('own.qrTitle', {}, 'ar'), W / 2, y, W - 120); y += 50;
+  const size = 620, cell = size / (dark.length + 8), x0 = (W - size) / 2;
+  g.fillStyle = '#fff'; g.beginPath(); g.roundRect(x0 - 20, y, size + 40, size + 40, 32); g.fill();
+  g.fillStyle = '#000';
+  dark.forEach((row, r) => row.forEach((on, k) => { if (on) g.fillRect(x0 + (k + 4) * cell, y + 20 + (r + 4) * cell, Math.ceil(cell), Math.ceil(cell)); }));
+  y += size + 120;
+  g.fillStyle = '#fbf0da'; g.font = '600 46px Alexandria, sans-serif';
+  for (const i of l.menu.filter(i => i.price !== null && i.price !== undefined).slice(0, 3)) { g.fillText(`${i.name} · ${t('food.price', { n: i.price }, 'en')}`, W / 2, y, W - 120); y += 64; }
+  const wa = l.whatsapp ?? l.phone;
+  if (wa) { g.fillStyle = '#25d366'; g.font = '700 50px Alexandria, sans-serif'; g.fillText(`WhatsApp ${wa.replace(/^\+971/, '0')}`, W / 2, Math.max(y + 20, H - 200)); }
+  g.fillStyle = '#e5b04c'; g.font = '400 50px Lalezar, sans-serif'; g.fillText(`${t('appName', {}, 'en')} · ${t('appName', {}, 'ar')}`, W / 2, H - 100);
+  const blob = await new Promise(done => c.toBlob(done, 'image/png'));
+  const file = new File([blob], 'qadimoon-qr.png', { type: 'image/png' });
+  if (navigator.canShare?.({ files: [file] })) { try { await navigator.share({ files: [file] }); return; } catch (error) { if (error.name === 'AbortError') return; } }
+  const a = el('a', { href: URL.createObjectURL(blob), download: 'qadimoon-qr.png' });
+  document.body.append(a); a.click(); a.remove();
+}
+
+// Today: open, busy or closed, and what has sold out. Shown to visitors at once, and gone tomorrow.
+function todayBox() {
+  const today = { status: own.listing.today?.status ?? null, soldOut: [...(own.listing.today?.soldOut ?? [])] };
+  const sendToday = async () => {
+    try { await setToday(mine.id, mine.key, today); own.listing.today = { ...today }; say(t('own.todaySaved')); } catch { say(t('own.wrong.offline'), true); }
+  };
+  const chips = el('div', { class: 'own-kinds', role: 'group', 'aria-label': t('own.todayTitle') }, ['open', 'busy', 'closed'].map(st => el('button', {
+    type: 'button', class: 'chip', 'aria-pressed': String(today.status === st),
+    onclick: e => { today.status = today.status === st ? null : st; for (const b of chips.children) b.setAttribute('aria-pressed', String(b === e.currentTarget && today.status !== null)); sendToday(); } },
+  t(`food.status.${st}`))));
+  const sold = own.listing.menu.length > 0 && el('ul', { class: 'own-sold' }, own.listing.menu.map((item, i) => {
+    const box = el('input', { type: 'checkbox', checked: today.soldOut.includes(i), onchange: () => {
+      today.soldOut = box.checked ? [...today.soldOut, i] : today.soldOut.filter(x => x !== i); sendToday(); } });
+    return el('li', {}, el('label', { class: 'own-check' }, box, el('span', {}, item.name)));
+  }));
+  return el('section', { class: 'own-today-box' }, el('h3', {}, t('own.todayTitle')), chips,
+    sold && el('h4', {}, t('food.soldOut')), sold);
 }
 
 function drawOwn() {
   const l = own.listing;
-  const tiles = ['view', 'scan', 'menu', 'directions', 'share'].map(what => el('li', { class: 'own-tile' },
+  const tiles = ['view', 'scan', 'menu', 'directions', 'share', 'order'].map(what => el('li', { class: 'own-tile' },
     el('span', { class: 'own-what' }, t(`own.what.${what}`)),
     el('strong', {}, number(own.counts[what].days14)),
     el('span', { class: 'own-today' }, `${t('own.today')}: ${number(own.counts[what].today)}`)));
+  const printAs = kind => { drawPaper(kind); print(); };
   $('mine').replaceChildren(
     el('div', { class: 'own-head' },
       l.cover && el('img', { class: 'own-cover', src: photoUrl(l.cover), alt: '' }),
       el('div', {}, el('h2', {}, l.name),
         el('p', { class: `own-status ${own.shown ? 'shown' : 'waiting'}` }, icon(own.shown ? 'check' : 'clock'), t(`own.status.${own.shown ? 'shown' : 'waiting'}`)))),
-    el('h3', {}, t('own.counts'), el('small', {}, ` · ${t('own.days14')}`)),
-    el('ul', { class: 'own-tiles' }, tiles),
     el('div', { class: 'own-actions' },
       el('button', { type: 'button', class: 'own-btn main', onclick: shareIt }, icon('share'), t('own.shareIt')),
-      el('button', { type: 'button', class: 'own-btn', onclick: () => { drawPaper(); print(); } }, icon('print'), t('own.qr')),
-      el('a', { class: 'own-btn', href: listingLink(mine.id), target: '_blank' }, icon('restaurant'), t('own.open')),
       el('button', { type: 'button', class: 'own-btn', onclick: () => { editing = true; form = fromListing(l); draw(); } }, icon('dots'), t('own.edit'))),
+    todayBox(),
+    el('h3', {}, t('own.counts'), el('small', {}, ` · ${t('own.days14')}`)),
+    own.shown ? el('ul', { class: 'own-tiles' }, tiles) : el('p', { class: 'quiet own-later' }, t('own.countsLater')),
+    el('h3', {}, t('own.qrGroup')),
+    el('div', { class: 'own-actions three' },
+      el('button', { type: 'button', class: 'own-btn', onclick: () => printAs('card') }, icon('print'), t('own.qrCard')),
+      el('button', { type: 'button', class: 'own-btn', onclick: () => printAs('sticker') }, icon('print'), t('own.qrSticker')),
+      el('button', { type: 'button', class: 'own-btn', onclick: () => picture().catch(() => say(t('own.wrong.refused'), true)) }, icon('share'), t('own.qrPicture'))),
     el('div', { class: 'own-keep' },
+      el('a', { class: 'link', href: listingLink(mine.id), target: '_blank' }, t('own.open')),
       el('button', { type: 'button', class: 'link', onclick: () => copy(editLink()) }, t('own.keepLink')),
       el('p', {}, t('own.keepNote')),
       el('button', { type: 'button', class: 'link danger', onclick: async () => {
@@ -217,8 +288,8 @@ async function refresh() {
 function draw() {
   const listed = mine && own && !editing;
   $('title').textContent = t(listed ? 'own.pageTitle' : mine ? 'own.editTitle' : 'own.addTitle');
-  $('lede').textContent = listed ? '' : t('own.addLede');
-  $('lede').hidden = Boolean(listed);
+  $('lede').textContent = mine ? '' : t('own.addLede'); // said once, when adding
+  $('lede').hidden = Boolean(mine);
   if (listed) drawOwn(); else drawForm();
 }
 

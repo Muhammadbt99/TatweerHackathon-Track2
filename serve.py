@@ -139,7 +139,7 @@ def listings_api(listings, method, path, headers, read, read_photo):
             return {"listings": listings.shown()}
         if method == "POST":
             return listings.add(read(LISTING_MOST))
-    if found := re.fullmatch(r"listings/([0-9a-f]{16})(/photos|/seen)?", path):
+    if found := re.fullmatch(r"listings/([0-9a-f]{16})(/photos|/seen|/today|/report)?", path):
         id, what = found.groups()
         if (method, what) == ("GET", None):
             return listings.own(id, key)
@@ -151,6 +151,12 @@ def listings_api(listings, method, path, headers, read, read_photo):
             return {}
         if (method, what) == ("POST", "/photos") and read_photo:
             return {"photo": listings.add_photo(id, key, read_photo())}
+        if (method, what) == ("PUT", "/today"):
+            listings.set_today(id, key, read())
+            return {}
+        if (method, what) == ("POST", "/report"):
+            listings.report(id)
+            return {}
         if (method, what) == ("POST", "/seen"):
             listings.count(id, read().get("what"))
             return {}
@@ -198,6 +204,8 @@ class Handler(SimpleHTTPRequestHandler):
     # ---------- the Visitor Board ----------
 
     def do_GET(self):
+        if found := re.fullmatch(r"/l/([0-9a-f]{16})", urlsplit(self.path).path):
+            return self.send_preview(found[1], urlsplit(self.path).query)
         if found := re.fullmatch(r"/api/photos/([0-9a-f]{24}\.jpg)", urlsplit(self.path).path):
             return self.send_photo(found[1])
         if self.path.startswith("/api/"):
@@ -247,6 +255,32 @@ class Handler(SimpleHTTPRequestHandler):
             raise Problem(403)
         if not self.patience.allows(self.client_address[0]):
             raise Problem(429)
+
+    def send_preview(self, id, query):
+        """A business's link, as shared or printed in a QR code: a page that apps like WhatsApp read for the
+        preview (name, a line, the photo), and that sends people on to its menu at once."""
+        listing = listings_of(self.book).preview(id)
+        src = "?src=qr" if query == "src=qr" else ""
+        to = f"../food.html{src}#{id}"
+        host = self.headers.get("Host", "")
+        if listing is None or not host_allowed(host, self.server.server_address[1], self.server.allowed_hosts):
+            title, line, image = "Qadimoon", "", None
+        else:
+            title = listing["name"]
+            line = listing["about"] or ", ".join(i["name"] for i in listing["menu"][:4])
+            image = f"https://{host}/api/photos/{listing['cover']}" if listing["cover"] else None
+        e = lambda text: html.escape(text, quote=True)
+        page = f"""<!doctype html><html><head><meta charset="utf-8"><title>{e(title)}</title>
+<meta property="og:title" content="{e(title)}"><meta property="og:description" content="{e(line)}">
+<meta property="og:site_name" content="Qadimoon"><meta property="og:type" content="website">
+{f'<meta property="og:image" content="{e(image)}"><meta name="twitter:card" content="summary_large_image">' if image else ''}
+<meta http-equiv="refresh" content="0; url={e(to)}"></head><body><a href="{e(to)}">{e(title)}</a></body></html>""".encode()
+        self.send_response(200)
+        self.send_header("Content-Type", "text/html; charset=utf-8")
+        self.send_header("Content-Length", str(len(page)))
+        self.send_header("Cache-Control", "no-cache")
+        self.end_headers()
+        self.wfile.write(page)
 
     def send_photo(self, name):
         data = listings_of(self.book).photo(name)
@@ -348,7 +382,7 @@ def main():
     if chosen.listings:
         for listing in listings_of(book).waiting():
             photos = ", ".join(f"/api/photos/{n}" for n in listing["photos"]) or "no photos"
-            print(f"{listing['id']}  {listing['name']} ({listing['kind']})  {listing['lat']},{listing['lon']}  "
+            print(f"{listing['id']}  {listing['name']} ({listing['kind']}){'  REPORTED ' + str(listing['reports']) + ' times' if listing['reports'] else ''}  {listing['lat']},{listing['lon']}  "
                   f"{len(listing['menu'])} on the menu  {photos}")
         return
     if chosen.show or chosen.hide:
