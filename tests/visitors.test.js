@@ -1,46 +1,87 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { dayVisitors, perTrain } from '../js/visitors.js';
+import { dayShare, dayVisitors, perTrain, seeded, weekdayShare } from '../js/visitors.js';
 
 const read = f => JSON.parse(readFileSync(new URL(`../data/${f}`, import.meta.url), 'utf8'));
 const riders = read('riders.json'), { trains } = read('stations.json');
+const at = (day, h) => day.hours.find(x => x.at === h * 60);
 
-test('about 286 people a train: 120,000 tickets in 30 days, on 14 trains a day', () => {
+test('from the published numbers: 286 a train on average, so weekday trains about 60% full', () => {
   assert.equal(perTrain(riders), 286);
+  assert.ok(Math.abs(weekdayShare(riders) - 0.6) < 0.01);
 });
 
-test('a Saturday in the festival: four trains in, so about 1,144 people and up to 1,600', () => {
-  const day = dayVisitors({ trains, date: '2026-12-19', riders });
+test('the same date always gives the same answer; another date differs a little', () => {
+  const one = dayVisitors({ trains, date: '2026-12-15', riders });
+  assert.deepEqual(dayVisitors({ trains, date: '2026-12-15', riders }), one);
+  const other = dayVisitors({ trains, date: '2026-12-16', riders });
+  assert.notEqual(other.about, one.about);
+  assert.ok(Math.abs(other.about - one.about) < 400, 'a little, not a lot');
+  assert.equal(seeded('a')(), seeded('a')());
+});
+
+test('a weekday in the festival: about 960 people off 4 trains, with a range, never above every seat', () => {
+  const day = dayVisitors({ trains, date: '2026-12-15', riders });
   assert.equal(day.arrive.length, 4);
-  assert.equal(day.about, 4 * 286);
-  assert.equal(day.upTo, 4 * 400);
+  assert.ok(day.about > 780 && day.about < 1120, `about ${day.about}`);
+  assert.ok(day.low <= day.about && day.about <= day.high);
+  assert.ok(day.high <= day.upTo);
 });
 
-test('hour by hour: nobody before the first train, the most in the evening, never below zero', () => {
-  const day = dayVisitors({ trains, date: '2026-12-19', riders });
-  assert.equal(day.hours[0].about, 0, 'at 06:00 no train has come');
-  assert.ok(day.hours.every(h => h.about >= 0));
-  assert.ok(day.busiest.about >= day.quietest.about);
-  assert.ok(day.busiest.at > 9 * 60);
+test('a weekend or holiday: the trains sell out, so nearly every seat', () => {
+  const day = dayVisitors({ trains, date: '2026-12-19', riders, peak: true });
+  assert.ok(day.about > 1300 && day.about <= 1600, `about ${day.about}`);
+  assert.ok(day.about > dayVisitors({ trains, date: '2026-12-19', riders }).about);
 });
 
-test('a day with no trains: nobody, and no busy hour', () => {
+test('hour by hour: nobody before the first train or after the last train home, and people leave over the evening', () => {
+  const day = dayVisitors({ trains, date: '2026-12-19', riders, peak: true });
+  assert.equal(at(day, 6).about, 0);
+  assert.equal(at(day, 26).about, 0);
+  assert.ok(at(day, 10).about > 0 && at(day, 10).about <= 400, 'only the morning train is here');
+  assert.ok(day.busiest.about > at(day, 22).about, 'some have gone home by 22:00');
+  assert.ok(day.hours.every(h => h.low <= h.about && h.about <= h.high));
+});
+
+test('a day with no trains: nobody', () => {
   const day = dayVisitors({ trains, date: '2026-06-01', riders });
   assert.equal(day.about, 0);
   assert.equal(day.busiest.about, 0);
 });
 
-test('the 09:40 train home takes nobody off the 09:20, and after the last train home nobody is left', () => {
-  const day = dayVisitors({ trains, date: '2026-12-19', riders });
-  const at = h => day.hours.find(x => x.at === h * 60).about;
-  assert.equal(at(10), 286);
-  assert.equal(at(26), 0);
+test('the day\'s load: a workday, the school break, a holiday, the weather and yesterday\'s rain all move it', () => {
+  const share = (keys, weather, before) => dayShare(Object.assign(keys.map(key => ({ key })), { weather, before }), riders);
+  const workday = share(['workday']);
+  assert.ok(Math.abs(workday - weekdayShare(riders)) < 1e-9);
+  assert.ok(Math.abs(share(['school']) - workday * 1.25) < 1e-9, '25% more in the school break');
+  assert.equal(share(['holiday']), 1, 'a public holiday is like a weekend');
+  assert.equal(share(['workday'], { max: 21, rain: 0 }), workday, '21°C is the best day out');
+  assert.ok(share(['workday'], { max: 30, rain: 0 }) < share(['workday'], { max: 24, rain: 0 }), 'the hotter, the fewer');
+  assert.ok(share(['workday'], { max: 21, rain: 6 }) < workday, 'rain keeps people home');
+  assert.ok(share(['workday'], { max: 21, rain: 0 }, { max: 21, rain: 6 }) > workday, 'and some come the next day');
+  assert.ok(share(['weekend'], { max: 21, rain: 8 }) < 1);
 });
 
-test('a weekend or holiday counts every seat, since trains sell out then', () => {
+test('every date has its own swing, so two weeks of weekdays never look alike', () => {
+  const days = Array.from({ length: 14 }, (_, i) => `2026-12-${String(14 + i).padStart(2, '0')}`);
+  const counts = days.map(date => dayVisitors({ trains, date, riders }).about);
+  assert.ok(new Set(counts).size >= 12, 'nearly all different');
+  assert.ok(Math.max(...counts) - Math.min(...counts) > 100, 'clear highs and lows');
+});
+
+test('a Friday afternoon: government staff are off from noon, so more come than on a weekday', () => {
+  const share = keys => dayShare(keys.map(key => ({ key })), riders);
+  assert.ok(share(['workday', 'halfday']) > share(['workday']));
+  assert.ok(share(['workday', 'halfday']) < 1);
+});
+
+test('through the day: people arrive and leave over time, not all at once, and heat moves them later', () => {
   const day = dayVisitors({ trains, date: '2026-12-19', riders, peak: true });
-  assert.equal(day.each, 400);
-  assert.equal(day.about, 1600);
-  assert.ok(day.about > dayVisitors({ trains, date: '2026-12-19', riders }).about);
+  const steps = day.hours.map((h, i) => (i ? h.about - day.hours[i - 1].about : 0));
+  assert.ok(Math.max(...steps.map(Math.abs)) < 350, 'no train-sized jumps');
+  const cool = dayVisitors({ trains, date: '2026-12-16', riders, heat: 21 });
+  const hot = dayVisitors({ trains, date: '2026-12-16', riders, heat: 33 });
+  assert.ok(hot.byTrain[0].about < cool.byTrain[0].about, 'fewer on the morning train');
+  assert.ok(Math.abs(hot.about - cool.about) < 60, 'about the same people in all');
 });

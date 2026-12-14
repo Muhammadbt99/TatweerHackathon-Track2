@@ -50,6 +50,15 @@ The booking page was only checked by others for 10, 11 and 12 December. We found
 | `emirates247-guide` | [Emirates 24/7 guide, read on Akhbar](https://akhbar.com/en/news/etihad-rail-opens-liwa-and-madinat-zayed-stations-ticket-prices-timings-and-travel-guide/) | 30 Nov 2026 | Station addresses. Buses 652 and 664 stop 30 m from the stations. Careem, Uber and Yango. The only source for these: a second search on 13 Dec found no other. |
 | `2gis-mz-station` | [2GIS: Madinat Zayed Railway Station](https://2gis.ae/dubai/geo/70030077163605982) | read 10 Dec 2026 | Madinat Zayed station position. |
 
+## How many visitors (the For businesses page)
+
+| Id | Source | Date | What it supports |
+| --- | --- | --- | --- |
+| `kt-120k` | [Khaleej Times: 120,000 tickets in the first month](https://khaleejtimes.com/uae/transport/etihad-rail-120000-tickets-first-month-official-launch-sept-30-2026) | Oct 2026 | About 286 people a train over the week, 71% of 400 seats. |
+| `wam-liwa700k` | [WAM: Liwa Festival 2026 welcomes over 700,000 visitors](https://www.wam.ae/en/article/bywhjcw-liwa-international-festival-2026-welcomes-over) (official news agency) | Feb 2026 | About 30,000 visitors a day over 23 days, far more than the trains carry: seats are the limit. |
+| `kt-winter25` | [Khaleej Times: early winter-holiday bookings up 25%](https://www.khaleejtimes.com/uae/uae-winter-holidays-early-bookings-travel) | Oct 2026 | The school break adds 25% to weekday loads. Holiday bookings in general, not trains to Liwa: the closest number published. |
+| `aylen2014` | [Aylen, Albertson and Cavan (2014), Climatic Change 127: 183–197](https://doi.org/10.1007/s10584-014-1261-6) | 2014 | 33 years of daily visits to a day-out attraction: visits rise up to about 21°C and drop on hot days; people put off by rain come on a later day. A UK zoo, not Liwa: the shape is borrowed, the points per degree and per millimetre are our guess. |
+
 ## Getting around
 
 | Id | Source | Date | What it supports |

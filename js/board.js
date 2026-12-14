@@ -181,7 +181,7 @@ const groups = n => t(n === 1 ? 'owner.groupOne' : 'owner.groupMany', { n });
 // What an owner acts on at a glance: today's totals, then every train that gets in today, with the
 // people who tapped for it. A train with nobody on it still shows when visitors could reach you.
 // ---------- today: busier or quieter than usual, and why ----------
-// The reasons only (weekend, holiday, school break, festival, weather): js/busy.js says why there is no number.
+// The reasons only (weekend, holiday, school break, festival, weather): the board's only number is real taps.
 let calendar = null, weather = {};
 function drawBusy(clock) {
   if (!calendar) return;

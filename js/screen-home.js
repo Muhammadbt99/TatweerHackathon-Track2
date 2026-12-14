@@ -1,5 +1,4 @@
-// Home: what Qadimoon is, and three doors in. A visitor plans a day, an owner sees who is coming,
-// and a young local looks for the hours where a stall would sell.
+// Home: what Qadimoon is, and two doors in. A visitor plans a day; a business sees when visitors come.
 import { el, icon } from './dom.js';
 import { t, language, dateText } from './words.js';
 import { clockText } from './time.js';
@@ -44,8 +43,7 @@ export function homeScreen(app) {
     el('ul', { class: 'doors' },
       el('li', {}, door('visit', '#train', 'train', 'doorVisit', 'doorVisitWhy')),
       // The owner's door opens the page for every business: when visitors come, and about how many.
-      el('li', {}, door('owner', `business.html?${lang}`, 'board', 'doorOwner', 'doorOwnerWhy')),
-      el('li', {}, door('gaps', `gaps.html?${lang}`, 'stall', 'doorGaps', 'doorGapsWhy'))),
+      el('li', {}, door('owner', `business.html?${lang}`, 'board', 'doorOwner', 'doorOwnerWhy'))),
     // closed until asked for: the doors come first
     el('details', { class: 'how' },
       el('summary', {}, el('h2', { id: 'how-title' }, t('howTitle'))),

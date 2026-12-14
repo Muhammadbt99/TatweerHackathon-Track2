@@ -66,13 +66,17 @@ for (const lang of LANGS) {
 			await expect(page.locator("#cards")).not.toContainText("لـ:");
 		});
 
-		test("which train: each square says leave by in words, and the key explains it", async ({ page }) => {
+		test("which train: each square shows only the hours, with a one-line hint, and tapping one picks it", async ({ page }) => {
 			await openApp(page, lang, "train");
 			const pairs = page.locator("details.pairs");
 			if (!(await pairs.evaluate((d) => d.open))) await pairs.locator("summary").click();
-			await expect(pairs.locator(".cell .leave small").first()).toHaveText(w("pairsLeave"));
-			await expect(pairs.locator(".key")).toContainText(w("pairsKeyLeave"));
-			await expect(pairs.locator(".key")).toContainText(w("pairsKeyTime"));
+			await expect(pairs.locator(".pairs-hint")).toContainText(w("pairsHint"));
+			await expect(pairs.locator(".key")).toHaveCount(0);
+			const cell = pairs.locator("button.cell").first();
+			await expect(cell.locator(".leave, .cost")).toHaveCount(0);
+			await expect(cell).toHaveAttribute("aria-label", /\S/);
+			await cell.click();
+			await expect(cell).toHaveAttribute("aria-pressed", "true");
 		});
 
 		test("the header and Plan my day sit on one line each, with 44px targets", async ({ page }) => {

@@ -64,10 +64,7 @@
 .cell { position: relative; display: grid; justify-items: center; align-content: center; gap: 3px; min-width: 0; min-height: 86px; padding: 20px 2px 8px; border-radius: 16px; background: rgb(91 70 40 / .09); transition: transform .15s var(--ease), background-color .2s; }
 .cell:active { transform: scale(.96); }
 .cell strong { font: 400 22px/1 var(--poster); padding-top: 3px; white-space: nowrap; }
-.cell .leave { display: grid; justify-items: center; font-size: 15px; font-weight: 600; line-height: 1.1; }
-.cell .leave small { font-size: 11px; font-weight: 600; line-height: 1.2; color: var(--earth); white-space: nowrap; }
 .cell[aria-pressed=true] .leave small { color: rgb(251 240 218 / .8); }
-.cell .cost { font-size: 14px; line-height: 1.1; color: var(--earth); white-space: nowrap; }
 .cell .mark { position: absolute; top: 4px; inset-inline: 0; display: grid; justify-items: center; color: var(--palm); }
 .cell .mark .icon { width: 15px; height: 15px; stroke-width: 2.3; }
 .cell.fest { background: rgb(28 85 64 / .14); }
@@ -130,3 +127,5 @@
   .stick .big { white-space: nowrap; padding-inline: 8px; font-size: 20px; }
 }
 .trip-sum { display: none; } /* only on a wide screen (css/desk.css) */
+.pairs-hint { margin: 0 0 10px; font-size: 15px; color: var(--earth); }
+.pairs-hint svg { width: 16px; height: 16px; vertical-align: -3px; }

@@ -9,5 +9,6 @@
   { "from": "2026-12-14", "to": "2027-01-01", "name": { "en": "School winter break", "ar": "عطلة الشتاء المدرسية" }, "source": "https://www.moe.gov.ae/en/guides/Documents/Academic-Calender-2026-2027/Academic-Calender-2026-2027-En.pdf" }
  ],
  "weekend": [6, 0],
- "weather": { "latitude": 23.12, "longitude": 53.77, "hot": 38, "pleasant": 30 }
+ "halfDay": { "day": 5, "name": { "en": "Friday: half day for government staff", "ar": "الجمعة: نصف يوم لموظفي الحكومة" }, "source": "https://u.ae/en/information-and-services/jobs/working-in-uae-government-sector/working-hours-in-the-public-sector" },
+ "weather": { "latitude": 23.12, "longitude": 53.77, "hot": 38, "pleasant": 24 }
 }

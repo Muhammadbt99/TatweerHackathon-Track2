@@ -69,7 +69,7 @@ for (const lang of LANGS) {
 			const beside = (a, b) => (lang === "ar" ? a.right <= b.left + 1 : a.left >= b.right - 1);
 			await open(page, lang, "home");
 			const doors = await page.locator("#main .door").evaluateAll((all) => all.map((d) => d.getBoundingClientRect().top));
-			expect(new Set(doors.map(Math.round)).size, "the three doors are in one row").toBe(1);
+			expect(new Set(doors.map(Math.round)).size, "the two doors are in one row").toBe(1);
 			await open(page, lang, "train");
 			expect(beside(await rect(page, ".stick"), await rect(page, ".times")), "the trip card is beside the times").toBe(true);
 			await expect(page.locator(".trip-sum")).toBeVisible();

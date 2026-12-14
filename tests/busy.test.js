@@ -33,7 +33,8 @@ test('the weather: rain and heat keep people away, a mild day brings them', () =
   const on = weather => keys(dayReasons({ date: '2026-12-08', calendar, weather })).at(-1);
   assert.equal(on({ max: 25, rain: 4 }), 'rain');
   assert.equal(on({ max: 41, rain: 0 }), 'hot');
-  assert.equal(on({ max: 26, rain: 0 }), 'mild');
+  assert.equal(on({ max: 23, rain: 0 }), 'mild');
+  assert.equal(on({ max: 27, rain: 0 }), 'workday', 'warm, not mild: day trips fall off past about 21°C');
   assert.equal(on({ max: 34, rain: 0 }), 'workday', 'a warm day says nothing');
 });
 

@@ -11,5 +11,43 @@
  "soldOutSources": [
   "https://www.emirates247.com/uae/etihad-rail-records-strong-demand-as-several-abu-dhabi-fujairah-services-sell-out/4742",
   "https://www.khaleejtimes.com/uae/etihad-rail-adds-abu-dhabi-dubai-weekend-services-tickets-sell-out"
- ]
+ ],
+ "assumptions": {
+  "about": "What changes how full the trains are. Each says where its number comes from; where nobody publishes one, it says so.",
+  "school": 1.25,
+  "schoolSource": "UAE winter-holiday bookings up 25% (Go Now Tourism, Khaleej Times, Oct 2026): https://www.khaleejtimes.com/uae/uae-winter-holidays-early-bookings-travel",
+  "bestTemperature": 21,
+  "temperatureSource": "Daily visits rise with temperature up to about 21°C, then drop on hot days (Aylen, Albertson and Cavan 2014, Climatic Change 127: 183–197): https://doi.org/10.1007/s10584-014-1261-6",
+  "perDegree": 0.01,
+  "weatherMost": 0.15,
+  "rainFirst": 0.05,
+  "rainPerMm": 0.02,
+  "rainMost": 0.2,
+  "rainLater": 0.5,
+  "rainSource": "Heavy rain hurts rail travel most (transit weather studies); people put off by rain come on a later day (Aylen et al. 2014). How much: our guess, as nobody publishes it.",
+  "guessed": [
+   "daySwing",
+   "halfDay",
+   "heatMost",
+   "heatShift",
+   "perDegree",
+   "rainFirst",
+   "rainLater",
+   "rainMost",
+   "rainPerMm",
+   "weatherMost"
+  ],
+  "halfDay": 0.4,
+  "halfDaySource": "Federal government staff work 07:30 to 12:00 on Fridays (u.ae). How many more take the afternoon train: our guess, 40% of the way from a weekday to a sold-out weekend.",
+  "daySwing": 0.12,
+  "daySwingSource": "Real days differ for reasons nobody can see ahead: a wedding, an event in Abu Dhabi, a traffic jam. So each date gets its own random swing of up to 12% either way, seeded by the date so it stays the same. Our own choice, shown on the page.",
+  "heatShift": 0.03,
+  "heatMost": 0.3,
+  "heatSource": "On a hot day fewer take the morning train and more come in the afternoon: 3% of the morning load for every degree over 21°C, at most 30%. The shape follows Aylen et al. 2014 (visits fall on hot days); the size is our guess."
+ },
+ "festival": {
+  "visitors": 700000,
+  "days": 23,
+  "source": "https://www.wam.ae/en/article/bywhjcw-liwa-international-festival-2026-welcomes-over"
+ }
 }

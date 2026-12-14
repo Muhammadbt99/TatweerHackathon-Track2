@@ -3,14 +3,14 @@ import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 import { LANGS, horizontalOverflow, openApp, waitForScreen, watchProblems, words } from "./helpers.js";
 
-// The three doors, by where they go.
-const DOORS = { visit: /#train$/, owner: /business\.html\?lang=(en|ar)$/, gaps: /gaps\.html\?lang=(en|ar)$/ };
+// The two doors, by where they go: visitors and businesses.
+const DOORS = { visit: /#train$/, owner: /business\.html\?lang=(en|ar)$/ };
 
 for (const lang of LANGS) {
 	const w = words(lang);
 
 	test.describe(`[${lang}] home`, () => {
-		test("a first visit opens on Home, with the new name and the three doors", async ({ page }) => {
+		test("a first visit opens on Home, with the new name and the two doors", async ({ page }) => {
 			const problems = watchProblems(page);
 			await page.goto(`/?demo=1&lang=${lang}`);
 			await waitForScreen(page, lang, "home");
@@ -22,7 +22,7 @@ for (const lang of LANGS) {
 			await expect(page.locator("#nav .home-mark")).toHaveAttribute("aria-current", "page");
 			await expect(page.getByRole("link", { name: w("doorVisit") })).toBeVisible();
 			await expect(page.getByRole("link", { name: w("doorOwner") })).toBeVisible();
-			await expect(page.getByRole("link", { name: w("doorGaps") })).toBeVisible();
+			await expect(page.getByRole("link", { name: w("doorGaps") })).toHaveCount(0);
 			// "How it works" is closed until asked for, and opens to its three steps
 			const how = page.locator("details.how");
 			await expect(how).not.toHaveAttribute("open", "");
@@ -52,7 +52,7 @@ for (const lang of LANGS) {
 			expect(serious.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(" ")).join(", ")}`)).toEqual([]);
 		});
 
-		test("all three doors can be reached with the keyboard, and the first opens My train", async ({ page }) => {
+		test("both doors can be reached with the keyboard, and the first opens My train", async ({ page }) => {
 			await openApp(page, lang, "home");
 			const reached = {};
 			for (let i = 0; i < 25 && Object.keys(reached).length < 3; i++) {
