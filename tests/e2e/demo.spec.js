@@ -411,9 +411,9 @@ test.describe("demo", () => {
 		await expect(page.locator("html")).toHaveAttribute("lang", "ar");
 	});
 
-	test("Home links to the demo", async ({ page }) => {
-		await page.goto("/?demo=1&lang=en#home");
-		const link = page.getByRole("link", { name: /Watch the demo/ });
-		await expect(link).toHaveAttribute("href", "demo/?lang=en");
+	test("the app does not link to the demo or play by itself: the demo lives at /demo/ only", async ({ page }) => {
+		await page.goto("/?lang=en#home");
+		await expect(page.locator('a[href*="demo/"]')).toHaveCount(0);
+		await expect(page.locator("#example")).toBeHidden(); // no example data without ?demo=1
 	});
 });

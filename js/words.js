@@ -176,7 +176,6 @@ export const WORDS = {
     doorsTitle: 'Who are you?',
     doorVisit: 'I’m visiting by train', doorVisitWhy: 'Plan a few hours in Liwa, and tell a place you’re coming.',
     doorOwner: 'I run a place in Liwa', doorOwnerWhy: 'See who is coming, by train and time. Open the example board.',
-    ownerHow: 'A real board is a private link for your place’s screen, made by our team when you ask. Visitors can send to it only after you agree. It keeps no names and no phone numbers.',
     doorGaps: 'Where would a stall sell?', doorGapsWhy: 'The hours when train visitors are in Liwa with time to spare, and little open near them.',
     howTitle: 'How it works',
     how1: 'The train timetable says when visitors arrive, and when they must leave.',
@@ -253,12 +252,11 @@ export const WORDS = {
       old: 'What owners said, as of {time} ago. No signal now.',
     },
     // ---- demo ----
-    watchDemo: 'Watch the demo: the app playing itself',
-    // ---- beside the phone, on a wide screen (js/desk.js) ----
+    // ---- on a wide screen: the QR code at the foot of the page, and the places beside My day ----
     desk: {
-      label: 'About Qadimoon', watch: 'Watch it play by itself', watchWhy: 'About 90 seconds, no clicks',
+      label: 'Open on your phone',
       phone: 'Open on your phone', scan: 'Point your camera at the code.', code: 'QR code that opens this page on a phone',
-      doors: 'Three ways in', visitors: 'Visitors', owners: 'Owners', locals: 'Young locals',
+      addTitle: 'Places you could add', addNone: 'Nothing else fits in your day.',
     },
     // ---- final QA fixes ----
     noteTooLong: 'That would make it longer than {n} characters, so it was not added.',
@@ -434,7 +432,6 @@ export const WORDS = {
     doorsTitle: 'من أنت؟',
     doorVisit: 'أنا زائر بالقطار', doorVisitWhy: 'خطّط لساعات في ليوا، وأخبر مكانًا أنك قادم.',
     doorOwner: 'أدير مكانًا في ليوا', doorOwnerWhy: 'اعرف من القادم، بالقطار والوقت. افتح لوحة المثال.',
-    ownerHow: 'اللوحة الحقيقية رابط خاص بشاشة مكانك، يصنعه فريقنا عندما تطلبه. لا يستطيع الزوار الإرسال إليها إلا بعد موافقتك. لا تحفظ أسماء ولا أرقام هواتف.',
     doorGaps: 'أين يبيع كشك صغير؟', doorGapsWhy: 'الساعات التي يكون فيها زوار القطار في ليوا ولديهم وقت، وقليل مفتوح بقربهم.',
     howTitle: 'كيف يعمل',
     how1: 'جدول القطار يقول متى يصل الزوار، ومتى يجب أن يغادروا.',
@@ -511,12 +508,11 @@ export const WORDS = {
       old: 'ما قاله أصحاب الأماكن قبل {time}. لا توجد إشارة الآن.',
     },
     // ---- demo ----
-    watchDemo: 'شاهد العرض: التطبيق يعمل وحده',
-    // ---- بجانب الهاتف، على الشاشة العريضة (js/desk.js) ----
+    // ---- على الشاشة العريضة: رمز QR أسفل الصفحة، والأماكن بجانب «يومي» ----
     desk: {
-      label: 'عن قادمون', watch: 'شاهده يعمل وحده', watchWhy: 'نحو 90 ثانية، بلا نقرات',
+      label: 'افتحه على هاتفك',
       phone: 'افتحه على هاتفك', scan: 'وجّه كاميرا هاتفك إلى الرمز.', code: 'رمز QR يفتح هذه الصفحة على الهاتف',
-      doors: 'ثلاثة أبواب', visitors: 'الزوار', owners: 'أصحاب الأماكن', locals: 'شباب ليوا',
+      addTitle: 'أماكن يمكنك إضافتها', addNone: 'لا يتسع يومك لشيء آخر.',
     },
     // ---- إصلاحات الجولة الأخيرة ----
     noteTooLong: 'سيصبح السطر أطول من {n} حرفًا، لذلك لم يُضف.',

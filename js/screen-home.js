@@ -26,14 +26,13 @@ export function homeScreen(app) {
     el('ul', { class: 'doors' },
       el('li', {}, door('visit', '#train', 'train', 'doorVisit', 'doorVisitWhy')),
       // A real board needs its own secret link, so the door opens the made-up example board.
-      el('li', {}, door('owner', `board.html?demo=1&${lang}`, 'board', 'doorOwner', 'doorOwnerWhy'),
-        el('p', { class: 'door-note' }, t('ownerHow'))),
+      el('li', {}, door('owner', `board.html?demo=1&${lang}`, 'board', 'doorOwner', 'doorOwnerWhy')),
       el('li', {}, door('gaps', `gaps.html?${lang}`, 'stall', 'doorGaps', 'doorGapsWhy'))),
-    el('section', { class: 'how', 'aria-labelledby': 'how-title' },
-      el('h2', { id: 'how-title' }, t('howTitle')),
+    // closed until asked for: the doors come first
+    el('details', { class: 'how' },
+      el('summary', {}, el('h2', { id: 'how-title' }, t('howTitle'))),
       el('ol', {}, [['train', 'how1'], ['bell', 'how2'], ['board', 'how3']].map(([node, word]) =>
         el('li', {}, el('span', { class: 'how-node' }, icon(node)), el('p', {}, t(word)))))),
     el('div', { class: 'small' },
-      el('p', {}, el('a', { class: 'link', href: `demo/?${lang}` }, t('watchDemo'))), // the app playing itself, for judges
       el('button', { class: 'link', type: 'button', onclick: () => factsSheet(app) }, t('sources'))));
 }
