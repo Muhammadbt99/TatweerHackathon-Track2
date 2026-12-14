@@ -1,0 +1,161 @@
+/* A wide screen: the app sits inside a phone on the desk, drawn like the demo's (demo/demo.css), and the space
+   beside it says what Qadimoon is, plays the demo, and opens the page on a real phone (js/desk.js).
+   The phone is 390 px wide, as on a real one, and as tall as the window allows, up to 844 px. It is never
+   scaled: a scaled phone would shrink every button under 44 px. Inside it the app lays itself out as on a
+   phone: vw and svh in the app's CSS are cqw and cqh, which mean the phone here and the screen on a phone. */
+
+/* On a phone, the box around the app is invisible and nothing here shows. */
+.phone { display: contents; }
+.status, .desk { display: none; }
+
+@media (min-width: 900px) {
+	:root {
+		--pad: clamp(28px, 5vw, 96px);
+		--wide: min(100vw - 2 * var(--pad), 1280px);
+		--edge: calc((100vw - var(--wide)) / 2);    /* from the window's edge to the phone's */
+		--gap: clamp(40px, 6vw, 120px);              /* between the words and the phone */
+		--bezel: 12px;
+		--screen-w: 390px;
+		--screen-h: min(844px, 100svh - 2 * var(--bezel) - 32px);
+		--phone-top: calc((100svh - var(--screen-h) - 2 * var(--bezel)) / 2);
+	}
+
+	/* the desk: the demo's night, with the same faint stripes */
+	body, body[data-screen], .is-demo {
+		padding: 0;
+		background: repeating-linear-gradient(90deg, transparent 0 3.9%, rgb(255 255 255 / .035) 3.9% 4%),
+			radial-gradient(circle at 70% 30%, #2c4587, #13214a 55%, #0b1430) fixed;
+	}
+
+	/* ---------- the phone ---------- */
+	.phone {
+		position: fixed; z-index: 1; top: var(--phone-top); inset-inline-end: var(--edge);
+		display: flex; flex-direction: column;
+		width: calc(var(--screen-w) + 2 * var(--bezel)); height: calc(var(--screen-h) + 2 * var(--bezel));
+		border: var(--bezel) solid #070b18; border-radius: 58px;
+		overflow: hidden auto; overscroll-behavior: contain; scrollbar-width: none;
+		container: phone / size;
+		background: repeating-linear-gradient(90deg, transparent 0 24.7%, rgb(255 255 255 / .05) 24.7% 25%), linear-gradient(#22366f, #13214a 45%, #0e1938);
+		box-shadow: 0 0 0 2.5px #c8923a, 0 0 0 4px #f0cf85, 0 30px 70px rgb(0 0 0 / .55), 0 0 120px rgb(229 176 76 / .12);
+	}
+	.phone::-webkit-scrollbar { display: none; }
+	[data-screen=now] .phone { background: var(--field); transition: background-color .6s; }
+
+	/* the status bar: the app's own time, the island, signal and battery. It stays put while the app scrolls. */
+	.status {
+		order: -1; position: sticky; top: 0; z-index: 6; flex: none;
+		display: flex; align-items: center; justify-content: space-between; height: 46px; padding: 2px 26px 0 34px;
+		background: #13214a; color: var(--cream); font-size: 15px; font-weight: 700; direction: ltr;
+	}
+	[data-screen=now] .status { background: var(--field); color: var(--on); transition: background-color .6s; }
+	.island { position: absolute; top: 9px; left: 50%; width: 118px; height: 33px; margin-left: -59px; border-radius: 20px; background: #000; }
+	.status-icons { width: 66px; height: 12px; fill: currentColor; }
+
+	/* the bar on My day floats over the poster, below the status bar */
+	[data-screen=day] .bar, .is-demo[data-screen=day] .bar { top: 46px; }
+	/* the 429 px phone rules: the bar's line between stations sits a little closer */
+	.bar { padding: 0 6px; gap: 4px; }
+	#nav li + li::before { width: clamp(8px, 2.6cqw, 26px); }
+	#nav button { gap: 5px; padding: 0 3px; }
+	#nav button::before { width: 12px; height: 12px; }
+
+	/* the toast and the sheet live outside the phone, so they are placed over it by hand */
+	.toast {
+		inset-inline-start: calc(100vw - var(--edge) - var(--bezel) - var(--screen-w) + 20px);
+		inset-inline-end: calc(var(--edge) + var(--bezel) + 20px);
+		bottom: calc(var(--phone-top) + var(--bezel) + 96px); max-width: calc(var(--screen-w) - 40px);
+	}
+	.sheet {
+		margin: 0; inset: auto; inset-inline-end: calc(var(--edge) + var(--bezel)); bottom: calc(var(--phone-top) + var(--bezel));
+		width: var(--screen-w); max-width: var(--screen-w); max-height: calc(var(--screen-h) * .86);
+		border-radius: 28px 28px 46px 46px;
+	}
+	/* the demo's "Example" tab hangs over the words, not over the phone */
+	.example { inset-inline: var(--edge) auto; width: fit-content; padding: 0 18px; border-radius: 0 0 12px 12px; }
+
+	/* ---------- beside the phone ---------- */
+	.desk {
+		position: fixed; inset-block: 0; inset-inline-start: var(--edge);
+		width: calc(var(--wide) - var(--screen-w) - 2 * var(--bezel) - var(--gap));
+		display: flex; flex-direction: column; justify-content: safe center; gap: clamp(12px, 2.6svh, 30px);
+		padding-block: 44px 28px; overflow-y: auto; scrollbar-width: thin;
+		container-type: inline-size;
+		color: var(--cream); --focus: var(--brass);
+	}
+	.desk > * { flex: none; }
+	/* in the phone, nothing gives way: the window keeps its height and the screen scrolls, as on a phone */
+	.phone > *, .panel > * { flex-shrink: 0; }
+
+	.desk-brand { display: flex; align-items: center; gap: 12px; font: 400 clamp(22px, 4cqw, 30px)/1 var(--poster); padding-top: 4px; }
+	.desk-brand .icon { width: 1.3em; height: 1.3em; padding: 5px; border-radius: 50%; background: var(--brass); color: #1b1a2e; stroke-width: 2.2; }
+	.desk-means { margin-bottom: -6px; font-size: clamp(16px, 2.9cqw, 22px); font-weight: 600; color: var(--brass); }
+	.desk-tag { max-width: 14ch; font: 400 clamp(40px, 10.5cqw, 92px)/1.02 var(--poster); text-wrap: balance; text-shadow: 0 2px 24px rgb(8 14 40 / .5); }
+	/* on a screen with a big number of its own, the line steps back so the number leads */
+	[data-screen=train] .desk-tag, [data-screen=day] .desk-tag { font-size: clamp(30px, 6.4cqw, 54px); max-width: 18ch; }
+
+	/* the screen's big number: "leave by 18:43", "You have 4 h 30 min" */
+	.desk-sky { display: grid; gap: 2px; padding-block: 4px; padding-inline-start: 22px; border-inline-start: 5px solid var(--brass); }
+	.desk-sky-small { font-size: clamp(16px, 3cqw, 22px); font-weight: 600; }
+	.desk-sky-big { font: 400 clamp(30px, 6.6cqw, 56px)/1.05 var(--poster); padding-top: 4px; color: var(--brass); }
+	.desk-sky-huge { font: 400 clamp(84px, 21cqw, 176px)/.82 var(--poster); padding-top: .12em; margin: 0; color: var(--brass); text-align: start; }
+
+	/* the demo and the doors on one side, the QR code on the other */
+	.desk-go { display: grid; grid-template-columns: auto auto; justify-content: start; grid-template-areas: "watch qr" "doors qr"; grid-template-rows: 1fr 1fr; gap: 18px 28px; align-items: start; }
+	.desk-watch {
+		grid-area: watch; justify-self: start; align-self: end; display: flex; align-items: center; gap: 16px; min-height: 64px; padding: 12px 28px 12px 12px;
+		border-radius: 40px; background: var(--brass); color: #1b1a2e; text-decoration: none;
+		box-shadow: 0 4px 0 #b9832b, 0 16px 34px rgb(3 7 22 / .4); transition: transform .15s var(--ease), box-shadow .15s;
+		--focus: var(--cream);
+	}
+	[dir=rtl] .desk-watch { padding: 12px 12px 12px 28px; }
+	.desk-watch:hover { background: #f0c463; }
+	.desk-watch:active { transform: translateY(3px); box-shadow: 0 1px 0 #b9832b, 0 10px 24px rgb(3 7 22 / .4); }
+	.desk-play { display: grid; place-items: center; flex: none; width: 56px; height: 56px; border-radius: 50%; background: #1b1a2e; color: var(--brass); }
+	.desk-play .icon { width: 26px; height: 26px; fill: currentColor; margin-left: 3px; } /* a play arrow points right in both languages, like every player */
+	.desk-watch strong { display: block; font: 400 clamp(22px, 4.4cqw, 30px)/1.05 var(--poster); padding-top: 4px; }
+	.desk-watch small { display: block; font-size: 15px; font-weight: 600; opacity: .8; }
+
+	.desk-qr {
+		grid-area: qr; width: 192px; margin: 0; display: grid; justify-items: center; gap: 10px; padding: 14px 14px 16px;
+		border-radius: 26px; background: rgb(251 240 218 / .08); box-shadow: inset 0 0 0 2px rgb(251 240 218 / .16); text-align: center;
+	}
+	.desk-qr svg { width: 132px; height: auto; border-radius: 10px; }
+	.desk-qr figcaption { display: grid; gap: 3px; }
+	.desk-qr strong { font: 400 22px/1.05 var(--poster); padding-top: 4px; }
+	.desk-qr small { font-size: 14px; line-height: 1.35; color: rgb(251 240 218 / .85); }
+	.desk-qr .desk-url { font-size: 13px; font-weight: 600; color: var(--brass); }
+
+	/* the three doors, as chips */
+	.desk-doors { grid-area: doors; align-self: start; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; }
+	.desk-doors p { font-size: 15px; font-weight: 700; color: rgb(251 240 218 / .75); }
+	.desk-doors ul { display: flex; flex-wrap: wrap; gap: 10px; }
+	.desk-doors a {
+		display: inline-flex; align-items: center; gap: 8px; min-height: 48px; padding: 0 18px 0 14px; border-radius: 24px;
+		color: var(--cream); font-weight: 600; text-decoration: none; box-shadow: inset 0 0 0 2px rgb(251 240 218 / .4);
+	}
+	[dir=rtl] .desk-doors a { padding: 0 14px 0 18px; }
+	.desk-doors a:hover { background: rgb(251 240 218 / .1); box-shadow: inset 0 0 0 2px var(--brass); }
+	.desk-doors .icon { width: 22px; height: 22px; color: var(--brass); }
+}
+
+/* A narrow desk (a window just over 900 px wide): the QR code goes under the demo button */
+@container (max-width: 520px) {
+	.desk-go { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto; grid-template-areas: "watch" "qr" "doors"; }
+	.desk-qr { width: auto; justify-self: stretch; grid-template-columns: auto minmax(0, 1fr); justify-items: start; align-items: center; text-align: start; }
+	.desk-qr svg { width: 92px; }
+	.desk-doors ul { gap: 8px; }
+	.desk-doors a { min-height: 44px; padding-inline: 12px 14px; font-size: 15px; }
+	.desk-qr small:not(.desk-url) { display: none; } /* "Open on your phone" beside the code says it */
+}
+
+/* A short window (a laptop with its browser's bars): the words get smaller before they scroll. */
+@media (min-width: 900px) and (max-height: 760px) {
+	.desk-tag { font-size: clamp(36px, 8cqw, 68px); }
+	.desk-sky-huge { font-size: clamp(72px, 12cqw, 104px); }
+	.desk-qr svg { width: 108px; }
+	.desk { padding-block: 36px 16px; gap: 12px; }
+}
+
+@media (min-width: 900px) and (prefers-reduced-motion: reduce) {
+	.desk-watch { transition: none; }
+}

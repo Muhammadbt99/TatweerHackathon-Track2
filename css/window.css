@@ -35,7 +35,7 @@
 /* words in the sky */
 .skyline { position: absolute; inset-inline: 0; top: 78px; z-index: 1; text-align: center; padding: 0 20px; pointer-events: none; text-shadow: 0 1px 2px rgb(8 14 40 / .5), 0 2px 22px rgb(8 14 40 / .55); }
 .sky-small { font-size: 19px; font-weight: 600; }
-.sky-big { font: 400 clamp(42px, 13vw, 60px)/1.02 var(--poster); }
+.sky-big { font: 400 clamp(42px, 13cqw, 60px)/1.02 var(--poster); }
 .skyline .in { animation: fade .5s var(--ease); }
 
 /* --- phone --- */
@@ -44,19 +44,10 @@ body { display: flex; flex-direction: column; background: repeating-linear-gradi
 .bar { order: 0; }
 .window { order: 1; }
 main { order: 2; }
-[data-screen=train] .window, [data-screen=home] .window { height: clamp(270px, 38svh, 460px); margin: 6px 20px 0; border-radius: 58px; box-shadow: 0 0 0 6px #0a1230, 0 0 0 10px #c8923a, 0 0 0 11.5px #f0cf85, 0 0 0 17px #192a5c, 0 20px 34px 10px rgb(3 7 22 / .5); }
-@media (max-width: 899px) { [data-screen=now] .window { display: none; } }
+[data-screen=train] .window, [data-screen=home] .window { height: clamp(270px, 38cqh, 460px); margin: 6px 20px 0; border-radius: 58px; box-shadow: 0 0 0 6px #0a1230, 0 0 0 10px #c8923a, 0 0 0 11.5px #f0cf85, 0 0 0 17px #192a5c, 0 20px 34px 10px rgb(3 7 22 / .5); }
+[data-screen=now] .window { display: none; }
 
-/* --- desktop: the window fills the screen, the tray becomes a panel beside you --- */
+/* --- desktop: the cafe board keeps a plain dark page. The app becomes a phone on the desk: css/desk.css --- */
 @media (min-width: 900px) {
   body { display: block; background: #0a1230; }
-  [data-screen] .window { display: block; position: fixed; inset: 22px; margin: 0; height: auto; border-radius: 72px; box-shadow: 0 0 0 6px #0a1230, 0 0 0 11px #c8923a, 0 0 0 12.5px #f0cf85, 0 0 0 40px #192a5c; }
-  .skyline { top: 19vh; inset-inline: 7vw 540px; text-align: start; }
-  .sky-small { font-size: 26px; }
-  .sky-big { font-size: clamp(60px, 7.4vw, 112px); }
-  .blind span { font-size: 36px; inset-inline-end: 460px; }
-  .panel { display: flex; flex-direction: column; position: fixed; inset-block: 52px; inset-inline-end: 64px; width: 432px; border-radius: 36px; overflow: hidden; background: var(--night); box-shadow: 0 24px 60px rgb(3 7 22 / .55); }
-  .bar { flex: none; min-height: 64px; padding: 0 22px; }
-  main { flex: 1; min-height: 0; overflow-y: auto; }
-  .sheet { margin: auto; border-radius: 28px; }
 }

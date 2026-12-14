@@ -1,6 +1,6 @@
 /* Home: the name in the sky, three doors on the tray, and how it works as a little train line. */
 [data-screen=home] main { flex: 1; display: flex; flex-direction: column; }
-.sky-tag { font-size: clamp(34px, 10.5vw, 54px); text-wrap: balance; }
+.sky-tag { font-size: clamp(34px, 10.5cqw, 54px); text-wrap: balance; }
 
 .home { gap: 22px; }
 
@@ -37,10 +37,6 @@
 .how-node .icon { width: 23px; height: 23px; }
 .how p { padding-top: 9px; line-height: 1.4; }
 
-@media (min-width: 900px) {
-  .sky-tag { font-size: clamp(56px, 5.8vw, 92px); max-width: 13ch; }
-  .home { gap: 18px; }
-}
 @media (max-width: 359px) {
   .door { grid-template-columns: 44px minmax(0, 1fr) 18px; gap: 10px; padding-inline: 10px; }
   .door-node { width: 44px; height: 44px; }
