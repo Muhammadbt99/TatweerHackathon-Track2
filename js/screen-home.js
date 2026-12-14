@@ -1,7 +1,9 @@
 // Home: what Qadimoon is, and two doors in. A visitor plans a day; a business sees when visitors come.
 import { el, icon } from './dom.js';
 import { t, language, dateText } from './words.js';
-import { clockText } from './time.js';
+import { clockText, dubaiDate } from './time.js';
+import { now } from './clock.js';
+import { timetable } from './planner.js';
 import { isDemo } from './store.js';
 import { finjan } from './screen-train.js';
 
@@ -12,10 +14,20 @@ export function homeSky() {
 }
 
 // One door: a big link with an icon, a name and one plain sentence.
-const door = (kind, href, node, word, why) => el('a', { class: `door ${kind}`, href },
+// `tags`: a few short facts shown as chips on a phone, where the door is a big card.
+const door = (kind, href, node, word, why, tags = []) => el('a', { class: `door ${kind}`, href },
   el('span', { class: 'door-node' }, icon(node)),
+  el('span', { class: 'door-art', 'aria-hidden': 'true' }, icon(node)),
+  tags.length > 0 && el('span', { class: 'door-tags' }, tags.map(x => el('span', {}, x))),
   el('span', { class: 'door-words' }, el('strong', {}, t(word)), el('small', {}, t(why))),
   icon('go'));
+
+// Today's trains into Liwa, from the timetable: "08:55 · 15:30 · …"
+const trainsToday = app => {
+  if (!app.data) return [];
+  const { arrive } = timetable(app.data.trains, 'liwa', dubaiDate(now()));
+  return arrive.length ? [t('doorTrainsToday'), ...arrive.map(m => clockText(m))] : [];
+};
 
 // A trip already planned in this browser: back to it in one tap, or end it.
 function tripCard(app) {
@@ -41,7 +53,8 @@ export function homeScreen(app) {
     tripCard(app),
     el('h2', { class: 'sr' }, t('doorsTitle')),
     el('ul', { class: 'doors' },
-      el('li', {}, door('visit', '#train', 'train', 'doorVisit', 'doorVisitWhy')),
+      el('li', {}, door('visit', '#train', 'train', 'doorVisit', 'doorVisitWhy', trainsToday(app))),
       // The owner's door opens the page for every business: when visitors come, and about how many.
-      el('li', {}, door('owner', `business.html?${lang}`, 'board', 'doorOwner', 'doorOwnerWhy'))));
+      el('li', {}, door('owner', `business.html?${lang}`, 'board', 'doorOwner', 'doorOwnerWhy',
+        [t('doorTagHours'), t('doorTagCount'), t('doorTagDo')]))));
 }
