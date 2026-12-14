@@ -20,7 +20,6 @@ export function paperPlan(app) {
   const { data } = app;
   const byId = new Map(data.places.map(p => [p.id, p]));
   const rides = data.rides.filter(r => r.phone && r.stations.includes(trip.station));
-  const flag = { planned: t('planned'), reported: t('reported') };
   return {
     title: t('appName'),
     where: `${app.stationName(trip.station)} · ${dateText(trip.date)}`,
@@ -37,8 +36,7 @@ export function paperPlan(app) {
       { at: trip.depart, text: t('trainHome') },
     ],
     phones: [
-      // the taxi number is real, but we have not checked it sends cars to the station, so the paper says so too
-      ...rides.map(r => ({ name: pick(r.name), phone: r.phone, flag: r.kind === 'taxi' ? t('taxiUnchecked') : flag[r.status] ?? null })),
+      ...rides.map(r => ({ name: pick(r.name), phone: r.phone, flag: null })),
       data.railPhone && { name: t('callRail'), phone: data.railPhone, flag: null },
     ].filter(Boolean),
     foot: [t('paperTicket')],

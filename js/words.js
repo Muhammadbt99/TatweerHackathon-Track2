@@ -45,7 +45,7 @@ export const WORDS = {
     tooLong: 'Not enough time.', dropIt: 'Take out {place}',
     closedInPlan: '{place} is closed then.', unknownInPlan: 'We don’t know the drive to {place}.',
     nothing: 'Not enough time to go far.', nothingMore: 'Stay near the station.', changeTrain: 'Change my train',
-    planned: 'Not confirmed yet', reported: 'Unconfirmed', openSite: 'Website', goodToKnow: 'Good to know', perDay: 'Dh {low}–{high} a day',
+    openSite: 'Website', goodToKnow: 'Good to know', perDay: 'Dh {low}–{high} a day',
 
     // "I'm coming": telling a cafe's Visitor Board
     imComing: 'I’m coming',
@@ -114,7 +114,6 @@ export const WORDS = {
     addAlarms: 'Add to my calendar', addGoogle: 'Add to Google Calendar', alarmsNoteGoogle: 'Opens Google Calendar with your trip filled in. Press Save there.', alarmsMade: 'Open the file to add it to your calendar.',
     alarmsNote: 'Made on this phone. Nothing is sent. If your plan changes, add it again.',
     printPlan: 'Print my plan', paperTicket: 'Always use the times on your ticket.',
-    taxiUnchecked: 'Call ahead: cars to the station are not confirmed',
     notAllSaved: 'Not all saved for no signal yet. Open the app again when you have signal.',
     // --- Added: which train to buy, why each stop, the festival and the last train, a day with less driving ---
     hmShort: '{h} h {m}',
@@ -326,7 +325,7 @@ export const WORDS = {
     tooLong: 'الوقت لا يكفي.', dropIt: 'احذف {place}',
     closedInPlan: '{place}: مغلق حينها.', unknownInPlan: 'لا نعرف مدة الطريق إلى {place}.',
     nothing: 'الوقت لا يكفي للذهاب بعيدًا.', nothingMore: 'ابقَ قرب المحطة.', changeTrain: 'غيّر قطاري',
-    planned: 'مخطط له وغير مؤكد', reported: 'غير مؤكد', openSite: 'الموقع', goodToKnow: 'معلومات مفيدة', perDay: '{low}–{high} درهمًا في اليوم',
+    openSite: 'الموقع', goodToKnow: 'معلومات مفيدة', perDay: '{low}–{high} درهمًا في اليوم',
 
     imComing: 'أنا قادم',
     onlyThis: 'هذا كل ما نرسله:', hereAround: 'الوصول نحو',
@@ -390,7 +389,6 @@ export const WORDS = {
     addAlarms: 'أضفها إلى تقويمي', addGoogle: 'أضفها إلى تقويم Google', alarmsNoteGoogle: 'يفتح تقويم Google ورحلتك مكتوبة فيه. اضغط حفظ هناك.', alarmsMade: 'افتح الملف لتضيفه إلى تقويمك.',
     alarmsNote: 'يُصنع الملف على هذا الهاتف، ولا يُرسل شيء. إذا تغيّرت خطتك، أضفها مرة أخرى.',
     printPlan: 'اطبع خطتي', paperTicket: 'اعتمد دائمًا على المواعيد المكتوبة في تذكرتك.',
-    taxiUnchecked: 'اتصل مسبقًا: إرسال سيارات إلى المحطة غير مؤكد',
     notAllSaved: 'لم يُحفظ كل شيء بعد للعمل دون إشارة. افتح التطبيق مرة أخرى عند توفر الإشارة.',
     // --- أُضيف: أي قطار تحجز، لماذا كل محطة، المهرجان وآخر قطار، يوم بقيادة أقل ---
     hmShort: '{h} س {m}',
