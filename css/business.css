@@ -13,7 +13,7 @@
 .biz-day .busy-why .icon { width: 16px; height: 16px; }
 .biz-day .busy-why .up { color: var(--palm); font-weight: 600; }
 .biz-day h3 { margin-top: 22px; font-size: 16px; }
-.biz-hours { display: grid; grid-template-columns: repeat(41, minmax(0, 1fr)); align-items: end; gap: 2px; height: 170px; margin: 10px 0 72px; border-bottom: 2px solid #2c3d70; padding: 0; list-style: none; }
+.biz-hours { display: grid; grid-template-columns: repeat(41, minmax(0, 1fr)); align-items: end; gap: 2px; height: 170px; margin: 34px 0 72px; border-bottom: 2px solid #2c3d70; padding: 0; list-style: none; }
 .biz-hours li { position: relative; height: 100%; display: flex; align-items: flex-end; }
 .biz-hours .col { width: 100%; height: calc(var(--h) * 100%); border-radius: 4px 4px 0 0; background: var(--night); opacity: .75; }
 .biz-hours .peak .col { background: var(--terra); opacity: 1; }
@@ -54,3 +54,9 @@
 .biz-hours .came { position: absolute; bottom: -2px; left: 50%; transform: translate(-50%, 100%); color: var(--terra); }
 .biz-hours .came svg { width: 13px; height: 13px; }
 .biz-hours .hour { padding-top: 16px; }
+
+/* the half hour we are in now: gold, with a "Now" tag above it */
+.biz-hours .now .col { background: linear-gradient(to top, #c8923a, #f0cf85); box-shadow: none; }
+.biz-hours .now-tag { position: absolute; bottom: calc(var(--h, 0) * 100% + 10px); left: 50%; transform: translateX(-50%); z-index: 2;
+  padding: 2px 7px; border-radius: 999px; background: var(--night); color: #f0cf85; font-size: 12px; font-weight: 700; white-space: nowrap; }
+.biz-hours li.now { z-index: 2; }

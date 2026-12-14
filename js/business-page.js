@@ -7,7 +7,7 @@ import { t, pick, setLanguage, language, dateText } from './words.js';
 import { load, save, started } from './store.js';
 import { now } from './clock.js';
 import { loadData } from './data.js';
-import { addDays, clockText, dubaiDate } from './time.js';
+import { addDays, clockText, dubaiDate, dubaiMinutes } from './time.js';
 import { dayShare, dayVisitors, STEP } from './visitors.js';
 import { dayReasons, liwaWeather } from './busy.js';
 import { buildScene, setHour } from './scene.js';
@@ -65,6 +65,9 @@ function drawDay(d) {
   const v = d.visitors;
   const top = Math.max(1, ...v.hours.map(h => h.high));
   const why = r => (r.name ? pick(r.name) : t(`busy.${r.key}`, { max: r.max }));
+  // the half hour we are in right now, when the chart is for today (minutes since this date's midnight)
+  const at = dubaiMinutes(now(), d.date);
+  const current = v.hours.find(h => at >= h.at && at < h.at + STEP);
   $('day').replaceChildren(
     el('h2', {}, dateText(d.date)),
     ...(v.arrive.length === 0 ? [el('p', { class: 'biz-big' }, t('biz.noTrains'))] : [
@@ -75,8 +78,9 @@ function drawDay(d) {
       el('ul', { class: 'busy-why' }, d.reasons.map(r => el('li', { class: r.up ? 'up' : 'down' }, icon(r.up ? 'up' : 'down'), why(r)))),
       el('h3', {}, t('biz.byHour')),
       el('ol', { class: 'biz-hours', 'aria-label': t('biz.byHour') }, v.hours.map(h => el('li', {
-        class: h === v.busiest ? 'peak' : '', title: `${hour(h.at)}: ~${number(h.about)} (${number(h.low)}–${number(h.high)})`,
-      }, el('span', { class: 'sr' }, `${hour(h.at)}: ~${number(h.about)}`),
+        class: [h === v.busiest && 'peak', h === current && 'now'].filter(Boolean).join(' '), title: `${hour(h.at)}: ~${number(h.about)} (${number(h.low)}–${number(h.high)})`,
+      }, el('span', { class: 'sr' }, `${hour(h.at)}: ~${number(h.about)}${h === current ? ` (${t('biz.nowTag')})` : ''}`),
+      h === current && el('span', { class: 'now-tag', style: `--h:${h.high / top}`, 'aria-hidden': 'true' }, t('biz.nowTag')),
       el('span', { class: 'spread', style: `--h:${h.high / top}`, 'aria-hidden': 'true' }),
       el('span', { class: 'col', style: `--h:${h.about / top}; --t:${h.about / top}`, 'aria-hidden': 'true' }),
       v.arrive.some(a => a > h.at - STEP && a <= h.at) && el('span', { class: 'came', 'aria-hidden': 'true' }, icon('train')), el('span', { class: 'hour' }, h.at % 180 === 0 ? hour(h.at) : '')))),

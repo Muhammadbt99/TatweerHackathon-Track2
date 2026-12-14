@@ -1,4 +1,4 @@
-// For businesses: two weeks of visitor estimates. Each tile is compared with the rest of the fortnight, the chosen
+// For businesses: two weeks of visitor estimates. Each tile shows about how many, the chosen
 // day shows a range, and the page says so when there is no weather forecast.
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
@@ -59,5 +59,16 @@ test.describe("the business page", () => {
 		if (weekday(0) && weekday(1)) expect(hot).toBeLessThan(today);
 		if (weekday(0) && weekday(2)) expect(rain).toBeLessThan(today);
 		if (weekday(3) && weekday(0)) expect(after, "some of the rained-off come the next day").toBeGreaterThanOrEqual(today);
+	});
+
+	test("today's chart marks the half hour we are in, and another day's chart does not", async ({ page }) => {
+		await page.clock.setFixedTime(new Date("2026-12-14T13:40:00Z")); // 17:40 in the UAE
+		await noWeather(page);
+		await page.goto("/business.html?lang=en");
+		await expect(page.locator(".biz-hours li.now")).toHaveCount(1);
+		await expect(page.locator(".biz-hours li.now .sr")).toHaveText(/^17:30: .*\(Now\)$/);
+		await expect(page.locator(".biz-hours .now-tag")).toHaveText("Now");
+		await page.locator(".biz-tile").nth(1).click();
+		await expect(page.locator(".biz-hours li.now")).toHaveCount(0);
 	});
 });

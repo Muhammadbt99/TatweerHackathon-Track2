@@ -60,7 +60,8 @@ self.addEventListener('fetch', event => {
 async function answer(request) {
   const cache = await caches.open(CACHE);
   const saved = await cache.match(request, { ignoreSearch: true });
-  const fresh = fetch(request).then(response => {
+  // no-cache: always ask the server whether there is a newer copy, never the browser's 10-minute copy
+  const fresh = fetch(request, { cache: 'no-cache' }).then(response => {
     if (response.ok) cache.put(request, response.clone());
     return response;
   });
