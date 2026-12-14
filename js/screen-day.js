@@ -84,6 +84,14 @@ function problemText(app, problem) {
   return t('tooLong');
 }
 
+// Festival events on the trip's date: names only, as no times are published (data/places.json, events).
+export function eventsOn(app, trip) {
+  const names = [...new Set((app.data.events ?? [])
+    .filter(e => (!e.station || e.station === trip.station) && trip.date >= e.from && trip.date <= e.to)
+    .map(e => pick(e.name)))];
+  return names.length ? el('section', { class: 'events' }, el('h2', {}, t('eventsTitle')), el('ul', {}, names.map(n => el('li', {}, n)))) : null;
+}
+
 export function dayScreen(app) {
   const trip = app.trip(), plan = planOf(app);
   const byId = new Map(app.data.places.map(p => [p.id, p]));
@@ -280,6 +288,7 @@ export function dayScreen(app) {
     top,
     el('section', { class: 'ticket' }, stops),
     addList,
+    eventsOn(app, trip),
     el('div', { class: 'actions' },
       el('button', { class: 'side', type: 'button', onclick: () => ridesSheet(app) }, icon('car'), t('book')),
       el('button', { class: 'side', type: 'button', disabled: !ready, onclick: () => sharePlan(app, plan) }, icon('share'), t('share')),

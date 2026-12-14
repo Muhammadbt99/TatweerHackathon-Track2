@@ -74,7 +74,7 @@ test.describe("a file that fails to load", () => {
 	});
 
 	// The other pages share the same note.
-	const PAGES = { "board.html?demo=1": "board.js", "gaps.html": "gaps-page.js", "join.html?demo=1": "join.js", "stage.html?demo=1": "stage.js" };
+	const PAGES = { "board.html?demo=1": "board.js", "business.html": "business-page.js", "join.html?demo=1": "join.js", "stage.html?demo=1": "stage.js" };
 	for (const [url, script] of Object.entries(PAGES)) {
 		test(`${url.split("?")[0]}: its script failing shows the message, not a blank page`, async ({ page }) => {
 			await page.route(`**/js/${script}`, (route) => route.abort());

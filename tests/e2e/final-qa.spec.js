@@ -53,30 +53,9 @@ for (const lang of LANGS) {
 			await expect(left).toContainText(t("noteTooLong", { n: 80 }, lang));
 		});
 
-		test("gap map: every card has a next step, and no day count reads 0", async ({ page }) => {
-			await page.goto(`/gaps.html?lang=${lang}`);
-			await expect(page.locator("body")).toHaveAttribute("data-ready", "true");
-			await expect(page.locator("#honest")).toContainText(lang === "en" ? "One train window =" : "نافذة القطار الواحدة =");
-			const cards = page.locator("#cards .card");
-			for (const card of await cards.all()) {
-				await expect(card.locator(".do-next h4")).toHaveText(w("gaps.doTitle"));
-				await expect(card.locator(".do-next")).toContainText(w("gaps.talkTo"));
-				await expect(card.locator(".fact").nth(1)).not.toContainText(/(^|[\s:])0(\s|$)/);
-			}
-			await expect(page.locator("#cards")).not.toContainText("لـ:");
-		});
-
-		test("which train: each square shows only the hours, with a one-line hint, and tapping one picks it", async ({ page }) => {
+		test("My train has no train grid: the trains are picked in the two boxes", async ({ page }) => {
 			await openApp(page, lang, "train");
-			const pairs = page.locator("details.pairs");
-			if (!(await pairs.evaluate((d) => d.open))) await pairs.locator("summary").click();
-			await expect(pairs.locator(".pairs-hint")).toContainText(w("pairsHint"));
-			await expect(pairs.locator(".key")).toHaveCount(0);
-			const cell = pairs.locator("button.cell").first();
-			await expect(cell.locator(".leave, .cost")).toHaveCount(0);
-			await expect(cell).toHaveAttribute("aria-label", /\S/);
-			await cell.click();
-			await expect(cell).toHaveAttribute("aria-pressed", "true");
+			await expect(page.locator("details.pairs")).toHaveCount(0);
 		});
 
 		test("the header and Plan my day sit on one line each, with 44px targets", async ({ page }) => {

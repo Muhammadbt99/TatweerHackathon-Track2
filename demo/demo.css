@@ -58,7 +58,7 @@
 .wall { position: relative; width: 100%; height: 100%; border-radius: 22px; overflow: hidden; background: #13214a; }
 .wall iframe { position: absolute; left: 0; top: 0; transform-origin: 0 0; transition: opacity .5s var(--ease); }
 iframe { display: block; border: 0; background: #13214a; }
-[data-side=board] #gaps, [data-side=gaps] #board { opacity: 0; visibility: hidden; }
+[data-side=board] #biz, [data-side=biz] #board { opacity: 0; visibility: hidden; }
 
 /* nobody can press anything in the frames: the demo drives them */
 .shield { position: absolute; inset: 0; z-index: 2; cursor: default; }

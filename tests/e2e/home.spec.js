@@ -131,6 +131,9 @@ test.describe("a trip already planned", () => {
 		await expect(card).toContainText("15:30");
 		await card.getByRole("button", { name: "Open my day" }).click();
 		await expect(page.locator("#main .ticket")).toBeVisible();
+		// the festival's events that day, names only
+		await expect(page.locator("#main .events")).toContainText("Nitro Circus");
+		await expect(page.locator("#main .events")).not.toContainText(/\d{1,2}:\d{2}/);
 		await page.locator("#nav .home-mark").click();
 		page.once("dialog", (dialog) => dialog.accept());
 		await page.locator(".trip-card .trip-end").click();

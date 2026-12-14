@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Qadimoon: the demo</title>
-<meta name="description" content="Qadimoon (قادمون): the real app playing itself, in about 90 seconds. A visitor's phone, then a Liwa cafe's screen and the gap map.">
+<meta name="description" content="Qadimoon (قادمون): the real app playing itself, in about 90 seconds. A visitor's phone, then a Liwa cafe's screen and the page for businesses.">
 <meta name="theme-color" content="#0b1430">
 <link rel="icon" href="../icons/icon.svg" type="image/svg+xml">
 <link rel="preload" href="../fonts/lalezar.woff2" as="font" type="font/woff2" crossorigin>
@@ -29,7 +29,7 @@
 </svg>
 
 <main class="stage" id="stage">
-  <!-- The devices: the visitor's phone, and the cafe's screen (or the gap map), which comes in only for
+  <!-- The devices: the visitor's phone, and the cafe's screen (or the page for businesses), which comes in only for
        the scenes about it. Where each one stands is worked out in demo.js (fit) -->
   <div class="devices" id="devices">
     <section class="phone-side" aria-labelledby="phone-label">
@@ -45,7 +45,7 @@
       <div class="tablet" id="tablet">
         <div class="wall" id="wall">
           <iframe id="board" inert tabindex="-1"></iframe>
-          <iframe id="gaps" inert tabindex="-1"></iframe>
+          <iframe id="biz" inert tabindex="-1"></iframe>
           <div class="shield" aria-hidden="true"></div>
           <div class="spot" id="spot" aria-hidden="true" hidden></div>
         </div>

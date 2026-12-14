@@ -59,6 +59,13 @@ The booking page was only checked by others for 10, 11 and 12 December. We found
 | `kt-winter25` | [Khaleej Times: early winter-holiday bookings up 25%](https://www.khaleejtimes.com/uae/uae-winter-holidays-early-bookings-travel) | Oct 2026 | The school break adds 25% to weekday loads. Holiday bookings in general, not trains to Liwa: the closest number published. |
 | `aylen2014` | [Aylen, Albertson and Cavan (2014), Climatic Change 127: 183–197](https://doi.org/10.1007/s10584-014-1261-6) | 2014 | 33 years of daily visits to a day-out attraction: visits rise up to about 21°C and drop on hot days; people put off by rain come on a later day. A UK zoo, not Liwa: the shape is borrowed, the points per degree and per millimetre are our guess. |
 
+## Festival events
+
+| Id | Source | Date | What it supports |
+| --- | --- | --- | --- |
+| `gn-liwa2027` | [Gulf News: Liwa Festival 2027 dates and attractions](https://gulfnews.com/uae/abu-dhabi/liwa-festival-2027-dates-nitro-circus-and-top-attractions-in-abu-dhabi-1.500715332) | 18 Oct 2026 | The dated events (Nitro Circus 19–20 Dec, freestyle, drift, the Tal Moreeb Car Championship 30 Dec–2 Jan and the rest) and the heritage village, falconry tent, poetry and traditional games. No start times are published. |
+| `prn-liwa2027` | [Liwa International Festival 2027 press release](https://www.prnewswire.com/ae/news-releases/liwa-international-festival-2027-returns-to-al-dhafra-region-with-new-experiences-global-entertainment-and-more-to-discover-302912184.html) | Oct 2026 | The same programme. |
+
 ## Getting around
 
 | Id | Source | Date | What it supports |

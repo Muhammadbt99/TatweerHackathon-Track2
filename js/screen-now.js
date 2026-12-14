@@ -6,7 +6,7 @@ import { now } from './clock.js';
 import { statusAt, markLeft, runLate, nextTrain } from './live.js';
 import { taxiOf } from './rides.js';
 import { callLink } from './messages.js';
-import { time, nextDay } from './screen-day.js';
+import { time, nextDay, eventsOn } from './screen-day.js';
 import { board } from './flaps.js';
 import { dune, palm } from './scene.js';
 import { demoBar } from './demo.js';
@@ -29,7 +29,7 @@ export function nowScreen(app) {
   const printIt = el('button', { class: 'plain', type: 'button', onclick: () => { fillPaper(app); window.print(); } }, icon('print'), t('printPlan'));
   const endIt = el('button', { class: 'plain', type: 'button', onclick: () => app.endTrip() }, icon('close'), t('tripEnd'));
   const keep = el('div', { class: 'now-keep' }, el('div', {}, alarms, printIt, endIt), savedNote());
-  root.append(words, el('div', { class: 'board' }, count.node, spoken, rows), buttons, keep, landscape());
+  root.append(...[words, el('div', { class: 'board' }, count.node, spoken, rows), buttons, app.trip() && eventsOn(app, app.trip()), keep, landscape()].filter(Boolean));
   const demo = demoBar(app, () => update());
   if (demo) root.append(demo);
 

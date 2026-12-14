@@ -844,5 +844,280 @@
     "dfl-liwa-guide"
    ]
   }
+ ],
+ "events": [
+  {
+   "name": {
+    "en": "Nitro Circus",
+    "ar": "نيترو سيركس"
+   },
+   "from": "2026-12-19",
+   "to": "2026-12-20",
+   "station": "liwa",
+   "sourceIds": [
+    "gn-liwa2027",
+    "prn-liwa2027"
+   ]
+  },
+  {
+   "name": {
+    "en": "Sand-dune freestyle shows",
+    "ar": "عروض الاستعراض الحر على الكثبان"
+   },
+   "from": "2026-12-18",
+   "to": "2026-12-19",
+   "station": "liwa",
+   "sourceIds": [
+    "gn-liwa2027",
+    "prn-liwa2027"
+   ]
+  },
+  {
+   "name": {
+    "en": "Sand-dune freestyle shows",
+    "ar": "عروض الاستعراض الحر على الكثبان"
+   },
+   "from": "2026-12-27",
+   "to": "2026-12-28",
+   "station": "liwa",
+   "sourceIds": [
+    "gn-liwa2027",
+    "prn-liwa2027"
+   ]
+  },
+  {
+   "name": {
+    "en": "Freestyle car shows",
+    "ar": "عروض السيارات الحرة"
+   },
+   "from": "2026-12-11",
+   "to": "2026-12-12",
+   "station": "liwa",
+   "sourceIds": [
+    "gn-liwa2027",
+    "prn-liwa2027"
+   ]
+  },
+  {
+   "name": {
+    "en": "Freestyle car shows",
+    "ar": "عروض السيارات الحرة"
+   },
+   "from": "2026-12-21",
+   "to": "2026-12-22",
+   "station": "liwa",
+   "sourceIds": [
+    "gn-liwa2027",
+    "prn-liwa2027"
+   ]
+  },
+  {
+   "name": {
+    "en": "Motorbike drag race",
+    "ar": "سباق تسارع الدراجات النارية"
+   },
+   "from": "2026-12-13",
+   "to": "2026-12-13",
+   "station": "liwa",
+   "sourceIds": [
+    "gn-liwa2027",
+    "prn-liwa2027"
+   ]
+  },
+  {
+   "name": {
+    "en": "Falcon race",
+    "ar": "سباق الصقور"
+   },
+   "from": "2026-12-14",
+   "to": "2026-12-16",
+   "station": "liwa",
+   "sourceIds": [
+    "gn-liwa2027",
+    "prn-liwa2027"
+   ]
+  },
+  {
+   "name": {
+    "en": "Liwa Board Climbing Challenge",
+    "ar": "تحدي تسلق لوحة ليوا"
+   },
+   "from": "2026-12-19",
+   "to": "2026-12-19",
+   "station": "liwa",
+   "sourceIds": [
+    "gn-liwa2027",
+    "prn-liwa2027"
+   ]
+  },
+  {
+   "name": {
+    "en": "Liwa UTV track",
+    "ar": "مضمار ليوا للمركبات الرملية"
+   },
+   "from": "2026-12-20",
+   "to": "2026-12-20",
+   "station": "liwa",
+   "sourceIds": [
+    "gn-liwa2027",
+    "prn-liwa2027"
+   ]
+  },
+  {
+   "name": {
+    "en": "Cycling race",
+    "ar": "سباق الدراجات الهوائية"
+   },
+   "from": "2026-12-21",
+   "to": "2026-12-21",
+   "station": "liwa",
+   "sourceIds": [
+    "gn-liwa2027",
+    "prn-liwa2027"
+   ]
+  },
+  {
+   "name": {
+    "en": "Traditional pigeon race",
+    "ar": "سباق الحمام التقليدي"
+   },
+   "from": "2026-12-22",
+   "to": "2026-12-23",
+   "station": "liwa",
+   "sourceIds": [
+    "gn-liwa2027",
+    "prn-liwa2027"
+   ]
+  },
+  {
+   "name": {
+    "en": "Liwa Festival Community Run",
+    "ar": "جري مجتمع مهرجان ليوا"
+   },
+   "from": "2026-12-23",
+   "to": "2026-12-23",
+   "station": "liwa",
+   "sourceIds": [
+    "gn-liwa2027",
+    "prn-liwa2027"
+   ]
+  },
+  {
+   "name": {
+    "en": "Liwa Burnout Challenge",
+    "ar": "تحدي ليوا للتفحيط"
+   },
+   "from": "2026-12-24",
+   "to": "2026-12-24",
+   "station": "liwa",
+   "sourceIds": [
+    "gn-liwa2027",
+    "prn-liwa2027"
+   ]
+  },
+  {
+   "name": {
+    "en": "Padel tournament",
+    "ar": "بطولة البادل"
+   },
+   "from": "2026-12-24",
+   "to": "2026-12-25",
+   "station": "liwa",
+   "sourceIds": [
+    "gn-liwa2027",
+    "prn-liwa2027"
+   ]
+  },
+  {
+   "name": {
+    "en": "Liwa Drift",
+    "ar": "ليوا دريفت"
+   },
+   "from": "2026-12-25",
+   "to": "2026-12-26",
+   "station": "liwa",
+   "sourceIds": [
+    "gn-liwa2027",
+    "prn-liwa2027"
+   ]
+  },
+  {
+   "name": {
+    "en": "Fitness tour",
+    "ar": "جولة اللياقة"
+   },
+   "from": "2026-12-29",
+   "to": "2026-12-29",
+   "station": "liwa",
+   "sourceIds": [
+    "gn-liwa2027",
+    "prn-liwa2027"
+   ]
+  },
+  {
+   "name": {
+    "en": "Tal Moreeb Car Championship",
+    "ar": "بطولة تل مرعب للسيارات"
+   },
+   "from": "2026-12-30",
+   "to": "2027-01-02",
+   "station": "liwa",
+   "sourceIds": [
+    "gn-liwa2027",
+    "prn-liwa2027"
+   ]
+  },
+  {
+   "name": {
+    "en": "Heritage village",
+    "ar": "القرية التراثية"
+   },
+   "from": "2026-12-11",
+   "to": "2027-01-02",
+   "station": "liwa",
+   "sourceIds": [
+    "gn-liwa2027",
+    "prn-liwa2027"
+   ]
+  },
+  {
+   "name": {
+    "en": "Falconry tent",
+    "ar": "خيمة الصقارة"
+   },
+   "from": "2026-12-11",
+   "to": "2027-01-02",
+   "station": "liwa",
+   "sourceIds": [
+    "gn-liwa2027",
+    "prn-liwa2027"
+   ]
+  },
+  {
+   "name": {
+    "en": "Traditional games and camel rides",
+    "ar": "الألعاب التقليدية وركوب الجمال"
+   },
+   "from": "2026-12-11",
+   "to": "2027-01-02",
+   "station": "liwa",
+   "sourceIds": [
+    "gn-liwa2027",
+    "prn-liwa2027"
+   ]
+  },
+  {
+   "name": {
+    "en": "House of Poetry",
+    "ar": "بيت الشعر"
+   },
+   "from": "2026-12-11",
+   "to": "2027-01-02",
+   "station": "liwa",
+   "sourceIds": [
+    "gn-liwa2027",
+    "prn-liwa2027"
+   ]
+  }
  ]
 }

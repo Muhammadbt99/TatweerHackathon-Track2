@@ -62,19 +62,16 @@ export const CAPTIONS = {
     },
     subFallback: { en: 'Each move has its own time to leave, and so does the train home.', ar: 'لكل انتقال وقت مغادرة، ولقطار العودة وقته أيضًا.' },
   },
-  gaps: {
-    kicker: { en: 'A young local · Gap map', ar: 'شاب من المنطقة · خريطة الفجوات' },
-    main: { en: '{town}, {hours}: a stall here fits {windows} train windows.', ar: '{town}، {hours}: كشك هنا يناسب {windows} نافذة قطار.' },
-    fallback: { en: 'Where would a stall sell? The hours when visitors are free, and nothing is open.', ar: 'أين يبيع كشك؟ الساعات التي يكون فيها الزوار متفرغين، ولا شيء مفتوح.' },
+  business: {
+    kicker: { en: 'Any Liwa business · For businesses', ar: 'أي عمل في ليوا · للأعمال' },
+    main: { en: '{about} today. Open by {open}.', ar: '{about} اليوم. افتح قبل {open}.' },
+    fallback: { en: 'When do visitors come, and how many? Two weeks ahead, for any shop or cafe.', ar: 'متى يأتي الزوار، وكم عددهم؟ أسبوعان مقدمًا، لأي متجر أو مقهى.' },
     sub: {
-      en: '{need}. From the timetable alone: no users needed. Train windows, not people.',
-      ar: '{need}. من جدول القطار وحده: لا تحتاج إلى مستخدمين. نوافذ قطار، لا أشخاص.',
-    },
-    subFallback: {
-      en: 'Worked out from the timetable: it needs no users. Train windows, not people.',
-      ar: 'محسوبة من جدول القطار: لا تحتاج إلى مستخدمين. نوافذ قطار، لا أشخاص.',
+      en: 'From the timetable, published ticket sales, holidays and the weather. An estimate, and it says so.',
+      ar: 'من جدول القطار ومبيعات التذاكر المنشورة والعطل والطقس. تقدير، ويقول ذلك.',
     },
   },
+
   close: {
     kicker: { en: 'Honest limits', ar: 'حدود صريحة' },
     main: { en: 'What is real, and what is not yet.', ar: 'ما هو حقيقي، وما لم يتحقق بعد.' },
@@ -90,12 +87,12 @@ export const HONEST = {
       en: [
         'The real app you just watched, working offline',
         'Train times and places, each with a source',
-        'The gap map, worked out from the timetable',
+        'Two weeks of visitor estimates for any business',
       ],
       ar: [
         'التطبيق الحقيقي الذي شاهدته، ويعمل بلا إنترنت',
         'مواعيد القطارات والأماكن، ولكل منها مصدر',
-        'خريطة الفجوات، محسوبة من جدول القطار',
+        'تقديرات الزوار لأسبوعين لأي عمل',
       ],
     },
   },
@@ -105,12 +102,12 @@ export const HONEST = {
       en: [
         'No cafe has joined yet',
         'No test results yet. Our claims were written down first',
-        'No passenger counts: we count train windows, not people',
+        'No passenger counts for Liwa: visitor numbers are estimates',
       ],
       ar: [
         'لم ينضم أي مقهى بعد',
         'لا نتائج اختبار بعد. كتبنا ادعاءاتنا أولًا',
-        'لا أعداد للركاب: نعدّ نوافذ القطار، لا الأشخاص',
+        'لا أعداد ركاب لليوا: أعداد الزوار تقديرات',
       ],
     },
   },
@@ -120,8 +117,8 @@ export const HONEST = {
 export const UI = {
   en: {
     title: 'Qadimoon: the demo', heading: 'Qadimoon · the demo',
-    phone: 'A visitor’s phone', board: 'A Liwa cafe’s screen', gaps: 'The gap map',
-    phoneFrame: 'The visitor app, playing an example day', boardFrame: 'The cafe’s screen, with example data', gapsFrame: 'The gap map',
+    phone: 'A visitor’s phone', board: 'A Liwa cafe’s screen', biz: 'For businesses',
+    phoneFrame: 'The visitor app, playing an example day', boardFrame: 'The cafe’s screen, with example data', bizFrame: 'The page for businesses',
     pause: 'Pause', play: 'Play', back: 'Back', next: 'Next', other: 'عربي', otherName: 'Switch to Arabic',
     scene: 'Scene {n} of {all}', example: 'Example data. Nothing is saved or sent.',
     keys: 'Space pauses. The arrow keys go back and next.',
@@ -131,8 +128,8 @@ export const UI = {
   },
   ar: {
     title: 'قادمون: العرض', heading: 'قادمون · العرض',
-    phone: 'هاتف زائر', board: 'شاشة مقهى في ليوا', gaps: 'خريطة الفجوات',
-    phoneFrame: 'تطبيق الزائر، يعرض يومًا تجريبيًا', boardFrame: 'شاشة المقهى، ببيانات تجريبية', gapsFrame: 'خريطة الفجوات',
+    phone: 'هاتف زائر', board: 'شاشة مقهى في ليوا', biz: 'للأعمال',
+    phoneFrame: 'تطبيق الزائر، يعرض يومًا تجريبيًا', boardFrame: 'شاشة المقهى، ببيانات تجريبية', bizFrame: 'صفحة الأعمال',
     pause: 'إيقاف مؤقت', play: 'تشغيل', back: 'السابق', next: 'التالي', other: 'EN', otherName: 'Switch to English',
     scene: 'المشهد {n} من {all}', example: 'بيانات تجريبية. لا يُحفظ شيء ولا يُرسل.',
     keys: 'المسافة توقف العرض مؤقتًا. والأسهم للسابق والتالي.',

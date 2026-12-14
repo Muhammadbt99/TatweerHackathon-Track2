@@ -1,4 +1,4 @@
-// The self-playing demo (demo/): the real app in a big phone, and the cafe's screen and the gap map in a
+// The self-playing demo (demo/): the real app in a big phone, and the cafe's screen and the business page in a
 // tablet that comes in only for the scenes about them.
 // It plays faster here (?speed=), so a few scenes fit in one test.
 import AxeBuilder from "@axe-core/playwright";
@@ -18,7 +18,7 @@ async function reach(page, id, timeout = 40_000) {
 		{ timeout },
 	);
 }
-const IDS = ["home", "train", "day", "coming", "board", "arrivals", "now", "gaps", "close"];
+const IDS = ["home", "train", "day", "coming", "board", "arrivals", "now", "business", "close"];
 
 // The middle of a box lies inside another box.
 const inside = (box, outer) => {
@@ -184,7 +184,7 @@ test.describe("demo", () => {
 			await open(page, `/demo/?lang=${lang}&speed=4`);
 			await reach(page, "home");
 			await page.keyboard.press("Space");
-			for (const [i, id] of ["home", "train", "day", "coming", "board", "arrivals", "now", "gaps", "close"].entries()) {
+			for (const [i, id] of ["home", "train", "day", "coming", "board", "arrivals", "now", "business", "close"].entries()) {
 				if (i > 0) {
 					await page.keyboard.press(lang === "ar" ? "ArrowLeft" : "ArrowRight");
 					await reach(page, id, 60_000);
@@ -205,7 +205,7 @@ test.describe("demo", () => {
 		const box = await page.locator("#handset").boundingBox();
 		const hit = await page.evaluate(([x, y]) => document.elementFromPoint(x, y)?.className, [box.x + box.width / 2, box.y + box.height / 2]);
 		expect(hit).toBe("shield");
-		for (const id of ["phone", "board", "gaps"]) await expect(page.locator(`#${id}`)).toHaveAttribute("inert", "");
+		for (const id of ["phone", "board", "biz"]) await expect(page.locator(`#${id}`)).toHaveAttribute("inert", "");
 	});
 
 	for (const [width, height] of [[1280, 800], [1440, 900], [1920, 1080]]) {
@@ -250,7 +250,7 @@ test.describe("demo", () => {
 				await reach(page, id, 60_000);
 			}
 			await page.waitForTimeout(900); // the devices glide into place
-			const tablet = ["board", "arrivals", "gaps"].includes(id);
+			const tablet = ["board", "arrivals", "business"].includes(id);
 			expect(await shown(".wall-side"), `${id}: the cafe's screen ${tablet ? "shows" : "is away"}`).toBe(tablet);
 			// the phone: big on its own, small beside the board while it sends, away for the others
 			expect(await shown(".phone-side"), `${id}: the phone`).toBe(!tablet || id === "board");
@@ -337,7 +337,7 @@ test.describe("demo", () => {
 		await page.waitForTimeout(800);
 		await page.keyboard.press("ArrowRight");
 		await expect(page.locator("#count")).toHaveText("Scene 8 of 9", { timeout: 500 });
-		await reach(page, "gaps", 60_000);
+		await reach(page, "business", 60_000);
 		expect(problems).toEqual([]);
 	});
 
@@ -363,7 +363,7 @@ test.describe("demo", () => {
 		}
 	});
 
-	for (const name of ["board", "gaps"]) {
+	for (const name of ["board", "business"]) {
 		test(`if ${name}.html fails to open, nothing throws and the keys still work`, async ({ page }, testInfo) => {
 			desktopOnly(testInfo);
 			test.setTimeout(60_000);

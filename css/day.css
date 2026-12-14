@@ -137,3 +137,7 @@ pre { white-space: pre-wrap; font: inherit; }
 /* the places to add, listed beside the day: only on a wide screen (css/desk.css) */
 .add-list { display: none; }
 .actions .print-it { display: none; } /* shown on a wide screen, in css/desk.css */
+.events { margin-top: 18px; padding: 16px 18px; border-radius: 18px; background: #fbf0da; color: var(--ink); }
+.events h2 { font: 400 20px/1.2 var(--poster); margin: 0 0 10px; color: var(--ink); }
+.events ul { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.events li { padding: 6px 12px; border-radius: 999px; background: #efe0bf; font-weight: 600; color: var(--ink); }

@@ -161,6 +161,7 @@ async function start() {
   // draw at once with the last forecast this browser saw, then again if the new one differs
   weather = load('weather') ?? {};
   drawWords();
+  document.body.dataset.ready = 'true'; // for the demo and the browser tests
   liwaWeather(calendar).then(w => {
     const changed = JSON.stringify(w) !== JSON.stringify(weather);
     if (Object.keys(w).length) { weather = w; save('weather', w); }

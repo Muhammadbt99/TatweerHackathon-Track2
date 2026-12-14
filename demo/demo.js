@@ -1,5 +1,5 @@
 // The self-playing demo: the real app in a big phone, with the story in big words beside it. The real
-// cafe screen and the gap map come in, in a tablet, only for the scenes about them. It plays the scenes in scenes.js, then starts again with fresh example data.
+// cafe screen and the page for businesses come in, in a tablet, only for the scenes about them. It plays the scenes in scenes.js, then starts again with fresh example data.
 //
 // The frames are the app's own pages with ?demo=1: a pretend clock, nothing saved on this device,
 // and "I'm coming" travels over a BroadcastChannel to the board in the next frame, never to a server.
@@ -15,7 +15,7 @@ const params = new URLSearchParams(location.search);
 const SPEED = Math.min(20, Math.max(0.25, Number(params.get('speed')) || 1)); // ?speed=4 for tests
 const still = matchMedia('(prefers-reduced-motion: reduce)');
 const PHONE = { width: 414, height: 868 }; // 390 × 844 and its edge
-const DRAWN = 600; // the width the cafe's screen and the gap map are drawn at in the tablet, before it is scaled
+const DRAWN = 600; // the width the cafe's screen and the business page are drawn at in the tablet, before it is scaled
 const SLIM = 400; // on a phone they are drawn at a phone's width instead, so their words can be read
 const LABEL = 40; // the name above a device, and its gap
 const log = text => console.info(text);
@@ -49,7 +49,7 @@ function address(name) {
   const lang_ = `lang=${lang}`;
   if (name === 'phone') return `../index.html?demo=1&room=${room}&${lang_}#home`; // with a room the app would open on My train
   if (name === 'board') return `../board.html?demo=1&room=${room}&${lang_}`;
-  return `../gaps.html?demo=1&${lang_}`;
+  return `../business.html?demo=1&${lang_}`;
 }
 
 // Wait until `check` says yes, or give up after `ms` (shorter when the demo plays faster, unless
@@ -64,13 +64,13 @@ async function until(check, ms, my, real = false) {
 const isReady = {
   phone: () => doc('phone')?.querySelector('#main .home .door'),
   board: () => doc('board')?.getElementById('place')?.textContent, // its name is drawn just before it starts listening
-  gaps: () => doc('gaps')?.body?.dataset.ready === 'true',
+  biz: () => doc('biz')?.body?.dataset.ready === 'true',
 };
 
 // Open a frame fresh, and wait for it to be drawn.
 async function load(name, my) {
   frame(name).src = address(name);
-  const mine = name === 'gaps' ? `lang=${lang}` : `room=${room}`; // not the page that was there before
+  const mine = name === 'biz' ? `lang=${lang}` : `room=${room}`; // not the page that was there before
   await until(() => href(name).includes(mine) && isReady[name](), 10000, my);
 }
 
@@ -79,9 +79,9 @@ async function reset(my) {
   room = Math.random().toString(36).slice(2, 10);
   values = {};
   applied = 0;
-  const gapsOpen = frame('gaps').src.includes(`lang=${lang}`);
-  if (gapsOpen) doc('gaps')?.scrollingElement?.scrollTo(0, 0); // it keeps nothing, so it only goes back to the top
-  if (!gapsOpen) load('gaps', my); // works out the whole gap map, which takes a moment; it is needed only near the end
+  const bizOpen = frame('biz').src.includes(`lang=${lang}`);
+  if (bizOpen) doc('biz')?.scrollingElement?.scrollTo(0, 0); // it keeps nothing, so it only goes back to the top
+  if (!bizOpen) load('biz', my); // works out two weeks of visitors, which takes a moment; it is needed only near the end
   await Promise.all([load('phone', my), load('board', my)]);
 }
 
@@ -290,7 +290,7 @@ function drawWords() {
   $('phone-label').textContent = ui('phone');
   $('phone').title = ui('phoneFrame');
   $('board').title = ui('boardFrame');
-  $('gaps').title = ui('gapsFrame');
+  $('biz').title = ui('bizFrame');
   $('progress').setAttribute('aria-label', ui('progress'));
   $('controls').setAttribute('aria-label', ui('controls'));
   $('back').querySelector('span').textContent = ui('back');
@@ -387,13 +387,13 @@ function tick(time) {
 }
 
 // One language for the whole demo. The phone and the board change without a reload, which would
-// lose the example visit. The gap map has no such message, so it opens again in the new language.
+// lose the example visit. The business page has no such message, so it opens again in the new language.
 async function setLang(code) {
   lang = code;
   drawWords();
   for (const name of ['phone', 'board']) frame(name).contentWindow?.postMessage({ type: 'lang', lang }, '*');
   const my = run;
-  load('gaps', my);
+  load('biz', my);
   await pause(400);
   await readAll(SCENES[at], my);
   if (my === run) drawCaption();
@@ -415,7 +415,7 @@ function onKey(event) {
 
 addEventListener('keydown', onKey);
 // The frames are inert, but if one ever gets the keyboard, the keys still work.
-for (const name of ['phone', 'board', 'gaps']) {
+for (const name of ['phone', 'board', 'biz']) {
   // A frame that failed to open shows the browser's own error page, which we may not touch.
   frame(name).addEventListener('load', () => {
     try { frame(name).contentWindow.addEventListener('keydown', onKey); }
@@ -468,7 +468,7 @@ function fit() {
   }
   const wall = $('wall');
   if (wall.clientWidth) { // hidden on a phone while the phone shows: sized when it shows
-    for (const name of ['board', 'gaps']) {
+    for (const name of ['board', 'biz']) {
       const width = slim ? SLIM : DRAWN, scale = wall.clientWidth / width;
       Object.assign(frame(name).style, { width: `${width}px`, height: `${Math.ceil(wall.clientHeight / scale)}px`, transform: `scale(${scale.toFixed(4)})` });
     }

@@ -47,34 +47,6 @@
 .small { font-size: 16px; color: var(--earth); text-align: center; display: grid; gap: 2px; justify-items: center; }
 
 /* "Which train should I buy?": a little timetable, trains in down the side and trains home across the top */
-.pairs { border-block: 3px dotted #cdb078; padding-bottom: 14px; }
-.pairs summary { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 56px; color: var(--ink); text-decoration: none; font: 400 23px/1.1 var(--poster); padding-top: 4px; list-style: none; }
-.pairs summary::-webkit-details-marker { display: none; }
-.pairs summary .icon { color: var(--terra); margin-top: -4px; }
-.pairs summary::after { content: ''; margin-inline-start: auto; width: 11px; height: 11px; border: solid var(--earth); border-width: 0 3px 3px 0; transform: translateY(-4px) rotate(45deg); transition: transform .2s var(--ease); }
-.pairs[open] summary::after { transform: translateY(2px) rotate(-135deg); }
-.pairs[open] .grid { animation: fade .35s var(--ease); }
-.grid { display: grid; grid-template-columns: 46px repeat(var(--homes), minmax(0, 1fr)); gap: 6px; padding-top: 4px; }
-.grid .head { display: grid; justify-items: center; align-content: end; font: 400 21px/1 var(--poster); direction: ltr; padding-bottom: 2px; }
-.grid .head small { font: 400 15px/1.2 var(--text); color: var(--earth); }
-.grid .head small.nd { font-size: 11px; font-weight: 600; white-space: nowrap; padding-top: 2px; }
-.grid .side { align-content: center; justify-items: start; padding-inline-start: 2px; }
-[dir=rtl] .grid .side { justify-items: end; }
-.grid .corner { display: grid; place-items: end start; color: #b89a5e; padding: 0 0 6px 4px; }
-.cell { position: relative; display: grid; justify-items: center; align-content: center; gap: 3px; min-width: 0; min-height: 86px; padding: 20px 2px 8px; border-radius: 16px; background: rgb(91 70 40 / .09); transition: transform .15s var(--ease), background-color .2s; }
-.cell:active { transform: scale(.96); }
-.cell strong { font: 400 22px/1 var(--poster); padding-top: 3px; white-space: nowrap; }
-.cell[aria-pressed=true] .leave small { color: rgb(251 240 218 / .8); }
-.cell .mark { position: absolute; top: 4px; inset-inline: 0; display: grid; justify-items: center; color: var(--palm); }
-.cell .mark .icon { width: 15px; height: 15px; stroke-width: 2.3; }
-.cell.fest { background: rgb(28 85 64 / .14); }
-.cell.fest strong { color: var(--palm); }
-.cell.best { background: #e4edd5; box-shadow: 0 0 0 3px var(--brass); }
-.cell[aria-pressed=true] { background: var(--night); color: var(--cream); box-shadow: 0 0 0 3px var(--night); }
-.cell.best[aria-pressed=true] { box-shadow: 0 0 0 3px var(--brass); }
-.cell[aria-pressed=true] strong, .cell[aria-pressed=true] .mark { color: var(--brass); }
-.cell[aria-pressed=true] .cost { color: rgb(251 240 218 / .8); }
-.cell.none { background: none; border: 2px dashed rgb(91 70 40 / .18); }
 .key { display: flex; flex-wrap: wrap; gap: 4px 16px; padding-block: 4px 12px; font-size: 15px; color: var(--earth); }
 .key .k { flex: none; padding: 1px 6px; border-radius: 6px; background: rgb(91 70 40 / .09); color: var(--ink); font-size: 13px; font-weight: 700; }
 .key strong.k { font: 400 16px/1.2 var(--poster); padding-top: 3px; }
@@ -83,7 +55,6 @@
 .key .fest .icon { color: var(--palm); }
 .key .dh { font-size: 12px; font-weight: 700; letter-spacing: .02em; }
 .key .ring { width: 15px; height: 15px; border-radius: 5px; background: #e4edd5; box-shadow: 0 0 0 2.5px var(--brass); }
-.pairs .quiet { padding-top: 8px; text-align: start; }
 
 /* A short note with something you can do about it: the festival, or a day with less driving. Used on My day too. */
 .notice { display: grid; grid-template-columns: 24px minmax(0, 1fr); gap: 10px; align-items: start; padding: 12px 14px 4px; border-radius: 18px; background: rgb(169 58 22 / .1); line-height: 1.4; text-align: start; animation: fade .35s var(--ease); }
@@ -117,15 +88,9 @@
 .stick.waits { position: static; }
 /* the smallest phones: "15 h 35" in Arabic was 2px wider than its square */
 @media (max-width: 359px) {
-  .grid { grid-template-columns: 42px repeat(var(--homes), minmax(0, 1fr)); gap: 4px; }
-  .cell strong { font-size: 20px; }
-  .grid .side { font-size: 17px; } /* "15:30" down the side was clipped at 320px */
-  .grid .side small { font-size: 12px; }
   /* "Plan my day" on one line: a slimmer bar edge and people count, the buttons still 44px */
   .stick { gap: 8px; margin-inline: -12px; padding-inline: 12px; }
   .stepper div { min-width: 50px; }
   .stick .big { white-space: nowrap; padding-inline: 8px; font-size: 20px; }
 }
 .trip-sum { display: none; } /* only on a wide screen (css/desk.css) */
-.pairs-hint { margin: 0 0 10px; font-size: 15px; color: var(--earth); }
-.pairs-hint svg { width: 16px; height: 16px; vertical-align: -3px; }

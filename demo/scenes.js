@@ -1,6 +1,6 @@
 // The story of the demo, one scene at a time. Each scene says:
 //   focus    which frame to light up: 'phone', 'side' (the business screen), or 'close' (the last card)
-//   side     which business screen shows: 'board' (the cafe's screen) or 'gaps' (the gap map)
+//   side     which business screen shows: 'board' (the cafe's screen) or 'biz' (the page for businesses)
 //   steps    what happens, in order:
 //              { press }  a button from the SAFE list in runner.js (only: and only if this is on the page;
 //                         after: and not before this is on the page; took: what shows the press worked,
@@ -87,17 +87,15 @@ export const SCENES = [
     },
   },
   {
-    id: 'gaps', focus: 'side', side: 'gaps', caption: 'gaps', hold: 9000,
-    steps: [{ wait: 400 }, { show: '#top-title', frame: 'gaps', block: 'start' }],
+    id: 'business', focus: 'side', side: 'biz', caption: 'business', hold: 9000,
+    steps: [{ wait: 400 }, { show: '#day', frame: 'biz', block: 'start' }],
     read: {
-      town: { frame: 'gaps', selector: '#cards .card h3', kind: 'text', settle: true },
-      hours: { frame: 'gaps', selector: '#cards .card .card-hours', kind: 'hours', settle: true },
-      windows: { frame: 'gaps', selector: '#cards .card .card-fits strong', kind: 'count', settle: true },
-      need: { frame: 'gaps', selector: '#cards .card .card-need > span:last-child', kind: 'text' },
+      about: { frame: 'biz', selector: '.biz-day .biz-big', kind: 'text', settle: true },
+      open: { frame: 'biz', selector: '.biz-plan .open', kind: 'timeIn', settle: true },
     },
   },
   {
-    id: 'close', focus: 'close', side: 'gaps', caption: 'close', hold: 12000,
+    id: 'close', focus: 'close', side: 'biz', caption: 'close', hold: 12000,
     steps: [],
   },
 ];

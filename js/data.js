@@ -14,6 +14,7 @@ export function shape(stations, places, rides, drives) {
   const knownDrives = new Set(Object.keys(drives.minutes).flatMap(k => k.split('|')));
   return {
     places: places.places,
+    events: places.events ?? [], // festival events on a date: names only, as no times are published
     plan: { places: places.places, drives }, // what the planner needs
     drives,
     rides: Array.isArray(rides) ? rides : rides.rides,

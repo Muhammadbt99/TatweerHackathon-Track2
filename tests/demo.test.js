@@ -76,7 +76,7 @@ describe('pressing buttons', () => {
 
 describe('the scenes', () => {
   test('nine scenes in the order of the story, about 90 seconds in all', () => {
-    assert.deepEqual(SCENES.map(s => s.id), ['home', 'train', 'day', 'coming', 'board', 'arrivals', 'now', 'gaps', 'close']);
+    assert.deepEqual(SCENES.map(s => s.id), ['home', 'train', 'day', 'coming', 'board', 'arrivals', 'now', 'business', 'close']);
     const seconds = SCENES.reduce((sum, s) => sum + s.hold, 0) / 1000;
     // the holds start once a scene's steps are done; the steps add about 10 s
     assert.ok(seconds >= 65 && seconds <= 85, `${seconds} s`);
@@ -87,7 +87,7 @@ describe('the scenes', () => {
       for (const step of scene.steps) if (step.press) assert.ok(Object.hasOwn(SAFE, step.press), `${scene.id}: ${step.press}`);
       assert.ok(CAPTIONS[scene.caption], scene.id);
       assert.ok(['phone', 'side', 'close'].includes(scene.focus), scene.id);
-      assert.ok(['board', 'gaps'].includes(scene.side), scene.id);
+      assert.ok(['board', 'biz'].includes(scene.side), scene.id);
     }
   });
 
