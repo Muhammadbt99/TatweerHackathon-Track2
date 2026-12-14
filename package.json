@@ -8,7 +8,8 @@
     "test:server": "python -m unittest discover tests",
     "test:e2e": "playwright test",
     "gaps": "node scripts/gaps.js",
-    "check-trains": "node scripts/check-trains.js"
+    "check-trains": "node scripts/check-trains.js",
+    "refresh-trains": "node scripts/refresh-trains.js"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",

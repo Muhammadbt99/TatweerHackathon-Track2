@@ -251,8 +251,8 @@
     ]
    },
    "hoursNote": {
-    "en": "Hours from a listing. We have not confirmed that it welcomes visitors.",
-    "ar": "المواعيد من دليل أعمال. لم نتأكد من أنها تستقبل الزوار."
+    "en": "Hours from a listing. Visitors welcome: unconfirmed.",
+    "ar": "المواعيد من دليل أعمال. استقبال الزوار غير مؤكد."
    },
    "phone": null,
    "whatsapp": null,

@@ -24,8 +24,8 @@ export function homeScreen(app) {
     el('h2', { class: 'sr' }, t('doorsTitle')),
     el('ul', { class: 'doors' },
       el('li', {}, door('visit', '#train', 'train', 'doorVisit', 'doorVisitWhy')),
-      // A real board needs its own secret link, so the door opens the made-up example board.
-      el('li', {}, door('owner', `board.html?demo=1&${lang}`, 'board', 'doorOwner', 'doorOwnerWhy')),
+      // The owner's door opens the page for every business: when visitors come, and about how many.
+      el('li', {}, door('owner', `business.html?${lang}`, 'board', 'doorOwner', 'doorOwnerWhy')),
       el('li', {}, door('gaps', `gaps.html?${lang}`, 'stall', 'doorGaps', 'doorGapsWhy'))),
     // closed until asked for: the doors come first
     el('details', { class: 'how' },

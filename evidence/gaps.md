@@ -21,7 +21,7 @@ Claim 2 in [test-plan.md](test-plan.md) uses the first rows of the dead-hours ta
 
 Places that might be open in the gaps above, but that we have not checked. One phone call each could make a row smaller or erase it, so check them before anyone relies on this table (see [gap-check.md](gap-check.md)).
 
-- **Durrat Al Nukhba date farm** (row do 1): Hours from a listing. We have not confirmed that it welcomes visitors.
+- **Durrat Al Nukhba date farm** (row do 1): Hours from a listing. Visitors welcome: unconfirmed.
 - **Liwa Walk food trucks** (row 2): Not checked. One unofficial 2026-27 guide says 09:00 to 02:00 and more than 150 food trucks. The official page still shows last season. Dates not published. Map pin and drives are Tal Moreeb's, where the official site places it.
 
 ## Nothing to do (outside claim 2)

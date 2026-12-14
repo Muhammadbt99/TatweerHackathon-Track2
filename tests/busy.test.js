@@ -19,6 +19,10 @@ test('a plain workday before the festival: quieter', () => {
   assert.equal(dayLook(r), 'quieter');
 });
 
+test('a weekday in the school break is not called a workday', () => {
+  assert.deepEqual(keys(dayReasons({ date: '2026-12-15', calendar })), ['school']);
+});
+
 test('a holiday is named, and counts instead of the weekend', () => {
   const r = dayReasons({ date: '2027-01-01', calendar, festival });
   assert.equal(r[0].key, 'holiday');
@@ -35,8 +39,9 @@ test('the weather: rain and heat keep people away, a mild day brings them', () =
 
 test('the weather is read from Open-Meteo, and any trouble leaves it out', async () => {
   const reply = body => async () => ({ ok: true, json: async () => body });
-  assert.deepEqual(await liwaWeather(calendar, reply({ daily: { temperature_2m_max: [27.6], precipitation_sum: [0] } })), { max: 28, rain: 0 });
-  assert.equal(await liwaWeather(calendar, reply({})), null);
-  assert.equal(await liwaWeather(calendar, async () => ({ ok: false })), null);
-  assert.equal(await liwaWeather(calendar, async () => { throw new Error('no signal'); }), null);
+  const body = { daily: { time: ['2026-12-14', '2026-12-15'], temperature_2m_max: [27.6, 24.1], precipitation_sum: [0, 3.2] } };
+  assert.deepEqual(await liwaWeather(calendar, reply(body)), { '2026-12-14': { max: 28, rain: 0 }, '2026-12-15': { max: 24, rain: 3.2 } });
+  assert.deepEqual(await liwaWeather(calendar, reply({})), {});
+  assert.deepEqual(await liwaWeather(calendar, async () => ({ ok: false })), {});
+  assert.deepEqual(await liwaWeather(calendar, async () => { throw new Error('no signal'); }), {});
 });

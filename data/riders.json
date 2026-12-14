@@ -1,0 +1,10 @@
+{
+ "about": "How many people a train brings, worked out only from published numbers.",
+ "seats": 400,
+ "seatsSource": "https://gulfnews.com/uae/transport/etihad-rail-sells-120000-tickets-in-just-30-days-following-uae-passenger-train-launch-1.500729927",
+ "tickets": 120000,
+ "ticketDays": 30,
+ "ticketsSource": "https://www.thenationalnews.com/news/uae/2026/10/30/etihad-rail-sells-120000-passenger-tickets-in-first-month-of-operations/",
+ "networkTrainsPerDay": 14,
+ "networkTrainsSource": "Etihad Rail's timetable feed, 14 Dec 2026: 14 trains a day on the Abu Dhabi, Dubai and Fujairah lines (Liwa trains not counted)"
+}

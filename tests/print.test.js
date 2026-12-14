@@ -40,8 +40,8 @@ test('the paper has the phone numbers: places, rides at this station, and the ra
   const p = paperPlan(fakeApp());
   assert.deepEqual(p.rows.map(r => r.phone ?? null), [null, '+971500000001', '+971500000002', null, null]);
   assert.deepEqual(p.phones, [
-    { name: 'Taxi', phone: '600000000', flag: 'Not checked that it sends cars to the station' }, // found in review
-    { name: 'Hotel cars', phone: '+97120000000', flag: 'Not checked by us' },
+    { name: 'Taxi', phone: '600000000', flag: 'Call ahead: cars to the station are not confirmed' }, // found in review
+    { name: 'Hotel cars', phone: '+97120000000', flag: 'Unconfirmed' },
     { name: 'Call the railway', phone: '8000000', flag: null },
   ]);
 });

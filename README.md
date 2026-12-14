@@ -12,8 +12,9 @@ Tatweer Hackathon Edition 2, Track 2: Community · Team TechNebula, GEMS Westmin
 
 0. **No time at all?** [Watch the demo](https://track2.technebula.org/demo/). It is the real app in frames, played by a script: a visitor plans, taps **I'm coming**, the cafe's board climbs, and the gap map opens. Press nothing; it loops.
 1. **The demo moment.** Open the [stage](https://track2.technebula.org/stage.html?demo=1): a visitor's phone and a cafe's screen, side by side. On the phone, tap **Plan my day**, then **I'm coming** on the example cafe, then **Send**. The cafe's board climbs at once: "4 people, 1 group", on the right train. Its **Audience QR** shows what the final looks like: there, the audience's own phones make the board climb. **Taps from the stage or the QR never count as evidence.**
-2. **The owner's view.** On the stage, open the cafe's screen. It shows **who is coming today, train by train**, a **They came** button for each visit, and **Open**, **Busy** and **Closed today**. Press **Closed today**, and the visitor's plan says so straight away, with one tap to take the cafe out of the day. (The [example board](https://track2.technebula.org/board.html?demo=1) on its own starts empty, with no visitors yet.) The cafe is made up, and nothing counts.
-3. **Where a stall would sell.** On the home screen, tap **Where would a stall sell?**, or open the [gap map](https://track2.technebula.org/gaps.html). Each card says what is missing, where, at which hours, and how many **train windows** it fits. The page works it out on the phone from our data files, and needs no users.
+2. **For any business.** On the home screen, tap **I run a place in Liwa**, or open [For businesses](https://track2.technebula.org/business.html): the next two weeks, each day's busy and quiet hours, and about how many visitors come by train, worked out from the timetable and Etihad Rail's published ticket numbers. Weekends, holidays, the school break, the festival and the live weather mark each day busier or quieter.
+3. **The owner's view.** On the stage, open the cafe's screen. It shows **who is coming today, train by train**, a **They came** button for each visit, and **Open**, **Busy** and **Closed today**. Press **Closed today**, and the visitor's plan says so straight away, with one tap to take the cafe out of the day. (The [example board](https://track2.technebula.org/board.html?demo=1) on its own starts empty, with no visitors yet.) The cafe is made up, and nothing counts.
+4. **Where a stall would sell.** On the home screen, tap **Where would a stall sell?**, or open the [gap map](https://track2.technebula.org/gaps.html). Each card says what is missing, where, at which hours, and how many **train windows** it fits. The page works it out on the phone from our data files, and needs no users.
 
 | Home | The owner's board | My day, after the owner says "Closed today" | The gap map |
 | --- | --- | --- | --- |
@@ -54,7 +55,7 @@ Passenger trains to Liwa began on 30 November 2026. All facts below are in [docs
 - **Young people from Al Dhafra who want to sell**: a stall, a cart, a pop-up. The brief asks for a role for young people, including "running something of their own". The gap map tells them where and when, and claim 2 checks it with locals.
 - **Day visitors who come by train**, mostly from Abu Dhabi, often without a car in Liwa. They are the source of the demand.
 
-**How many?** No passenger count has been published, so the gap map counts **train windows** (one train in and one train home on one day), and never guesses people or money. Two published numbers give the scale:
+**How many?** No passenger count has been published, so the gap map counts **train windows** (one train in and one train home on one day). For businesses, an estimate uses only published numbers: Etihad Rail sold 120,000 tickets in its first 30 days on lines running 14 trains a day, about **286 people a train** (`riders.json`), and a train has 400 seats. It is labelled "about", with "up to" for every seat. Weather and holidays never change it. Two published numbers give the scale:
 - Etihad Rail says each train can carry **up to 400 passengers** (`er-capacity`). That is a ceiling, not tickets sold.
 - The last festival, 12 Dec 2025 to 3 Jan 2026, had **more than 700,000 visitors**, by every means of travel, before the train ran (`admo-lif-2026`). It is not a count of train visitors.
 
@@ -82,6 +83,7 @@ Passenger trains to Liwa began on 30 November 2026. All facts below are in [docs
 - **A new name and a home screen.** Qadimoon · قادمون, with three doors: I'm visiting by train, I run a place in Liwa, and Where would a stall sell?
 - **Who is coming today.** The cafe's board groups expected visitors by train, with the number of people and the time they should arrive.
 - **"They came" with a time.** The board writes down when each visitor really arrived, so the predicted time can be checked (claim 1).
+- **For businesses.** One page for every shop, cafe or stall: two weeks of busy and quiet hours and about how many visitors, with the reasons (weekend, holidays, school break, festival, live weather). Train times refresh themselves every morning from Etihad Rail's feed.
 - **The gap map.** The planner runs over every train pair and day to find the hours when a stall would fit. `npm run gaps` writes the results to `evidence/`.
 - **Audience mode.** At a demo, people scan a QR code (`join.html`) and tap "I'm coming". Their taps are marked as stage visits and never count as evidence.
 - **"Tell them you're coming."** The visitor's plan now nudges them to tell each place they are on the way.
@@ -161,7 +163,7 @@ Step by step, and what still needs people: **[docs/scalability.md](docs/scalabil
 - **Three claims written before testing**, with what makes each one fail: [evidence/test-plan.md](evidence/test-plan.md).
 - **Scripts that score them exactly as written:** `node scripts/claim1.js` for claim 1, and `node scripts/score-results.js` for claim 3.
 - **A gap map anyone can recompute:** `npm run gaps` writes `evidence/gaps.md` from the data in the repo.
-- **Automated tests, all passing** (14 Dec 2026): **372** JavaScript tests (`npm test`: the planner, the board, the gap map, the real data, offline use, and the data and docs checks), **61** server tests (`python -m unittest discover tests`, including attacks on the board server), and **445** browser runs (`npm run test:e2e`: every page in English and Arabic at 320, 390 and 1280 px (and the desktop app at 1280, 1440 and 1920), with axe accessibility checks; 101 more are skipped on purpose because they run at one size only).
+- **Automated tests, all passing** (14 Dec 2026): **382** JavaScript tests (`npm test`: the planner, the board, the gap map, the real data, offline use, and the data and docs checks), **61** server tests (`python -m unittest discover tests`, including attacks on the board server), and **429** browser runs (`npm run test:e2e`: every page in English and Arabic at 320, 390 and 1280 px (and the desktop app at 1280, 1440 and 1920), with axe accessibility checks; 101 more are skipped on purpose because they run at one size only).
 - **Logs that start empty**, so nothing is claimed that isn't written down: [evidence/README.md](evidence/README.md).
 
 ### Where each criterion's evidence is

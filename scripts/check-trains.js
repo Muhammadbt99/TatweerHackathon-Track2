@@ -72,7 +72,7 @@ export function report(problems, from) {
 	].join("\n");
 }
 
-async function fetchDay(date) {
+export async function fetchDay(date) {
 	const url = `${FEED}?date=${date.replaceAll("-", "")}&from=&to=&limit=100&offset=0&arrival_from_time=00%3A00%3A00`;
 	for (let attempt = 1; ; attempt++) {
 		try {

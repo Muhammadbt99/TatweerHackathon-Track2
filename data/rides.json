@@ -33,8 +33,8 @@
     "madinat-zayed"
    ],
    "note": {
-    "en": "Khaleej Times saw taxis waiting outside Liwa Station. Drivers said they come from Madinat Zayed, about 65 km away, and that about 50 taxis are expected to serve the station. A driver quoted about Dh50 one way to Tal Moreeb. 600 53 53 53 is Abu Dhabi's taxi booking number, but we have not checked that it can send a car to Liwa Station. Fares are Abu Dhabi's published taxi fares; the page does not list Al Dhafra separately.",
-    "ar": "رأت صحيفة خليج تايمز سيارات أجرة تنتظر خارج محطة ليوا. قال السائقون إنهم يأتون من مدينة زايد على بعد نحو 65 كم، ومن المتوقع أن تخدم المحطة نحو 50 سيارة. ذكر سائق أن الأجرة إلى تل مرعب نحو 50 درهمًا للاتجاه الواحد. الرقم 600535353 هو رقم حجز تاكسي أبوظبي، لكننا لم نتحقق من أنه يرسل سيارات إلى محطة ليوا."
+    "en": "Khaleej Times saw taxis waiting outside Liwa Station. Drivers said they come from Madinat Zayed, about 65 km away, and that about 50 taxis are expected to serve the station. A driver quoted about Dh50 one way to Tal Moreeb. 600 53 53 53 is Abu Dhabi's taxi booking number, but cars to Liwa Station are not confirmed. Fares are Abu Dhabi's published taxi fares; the page does not list Al Dhafra separately.",
+    "ar": "رأت صحيفة خليج تايمز سيارات أجرة تنتظر خارج محطة ليوا. قال السائقون إنهم يأتون من مدينة زايد على بعد نحو 65 كم، ومن المتوقع أن تخدم المحطة نحو 50 سيارة. ذكر سائق أن الأجرة إلى تل مرعب نحو 50 درهمًا للاتجاه الواحد. الرقم 600535353 هو رقم حجز تاكسي أبوظبي، لكن إرسال سيارات إلى محطة ليوا غير مؤكد."
    },
    "sourceIds": [
     "adm-taxi",
@@ -61,8 +61,8 @@
     "madinat-zayed"
    ],
    "note": {
-    "en": "One news guide said these work at both stations. We could not confirm it anywhere else, so do not count on them. Open the app before you board to see if any cars are near.",
-    "ar": "ذكر دليل إخباري واحد أنها تعمل في المحطتين، ولم نتمكن من تأكيد ذلك في أي مصدر آخر، فلا تعتمد عليها. افتح التطبيق قبل ركوب القطار لترى إن كانت هناك سيارات قريبة."
+    "en": "One news guide said these work at both stations. No other source confirms it, so do not count on them. Open the app before you board to see if any cars are near.",
+    "ar": "ذكر دليل إخباري واحد أنها تعمل في المحطتين، ولا يؤكد ذلك أي مصدر آخر، فلا تعتمد عليها. افتح التطبيق قبل ركوب القطار لترى إن كانت هناك سيارات قريبة."
    },
    "sourceIds": [
     "emirates247-guide"

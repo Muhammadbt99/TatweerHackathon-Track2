@@ -4,7 +4,7 @@ import { expect, test } from "@playwright/test";
 import { LANGS, horizontalOverflow, openApp, waitForScreen, watchProblems, words } from "./helpers.js";
 
 // The three doors, by where they go.
-const DOORS = { visit: /#train$/, owner: /board\.html\?demo=1&lang=(en|ar)$/, gaps: /gaps\.html\?lang=(en|ar)$/ };
+const DOORS = { visit: /#train$/, owner: /business\.html\?lang=(en|ar)$/, gaps: /gaps\.html\?lang=(en|ar)$/ };
 
 for (const lang of LANGS) {
 	const w = words(lang);
@@ -71,13 +71,14 @@ for (const lang of LANGS) {
 			await waitForScreen(page, lang, "home");
 		});
 
-		test("the owner's door opens the example board, which works on its own", async ({ page }) => {
+		test("the owner's door opens the page for businesses, which works on its own", async ({ page }) => {
 			const problems = watchProblems(page);
 			await openApp(page, lang, "home");
 			await page.getByRole("link", { name: w("doorOwner") }).click();
-			await expect(page).toHaveURL(/board\.html\?demo=1/);
+			await expect(page).toHaveURL(/business\.html/);
 			await expect(page.locator("html")).toHaveAttribute("lang", lang);
-			await expect(page.locator("#trouble")).toBeHidden();
+			await expect(page.locator(".biz-tile")).toHaveCount(14);
+			await expect(page.locator(".biz-day .biz-big")).toBeVisible();
 			await expect(page).toHaveTitle(/·/);
 			expect(problems).toEqual([]);
 		});

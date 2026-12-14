@@ -182,11 +182,11 @@ const groups = n => t(n === 1 ? 'owner.groupOne' : 'owner.groupMany', { n });
 // people who tapped for it. A train with nobody on it still shows when visitors could reach you.
 // ---------- today: busier or quieter than usual, and why ----------
 // The reasons only (weekend, holiday, school break, festival, weather): js/busy.js says why there is no number.
-let calendar = null, weather = null;
+let calendar = null, weather = {};
 function drawBusy(clock) {
   if (!calendar) return;
   const fest = data?.places.find(p => p.kind === 'festival' && p.validFrom && p.validTo);
-  const reasons = dayReasons({ date: clock.date, calendar, festival: fest && { from: fest.validFrom, to: fest.validTo }, weather });
+  const reasons = dayReasons({ date: clock.date, calendar, festival: fest && { from: fest.validFrom, to: fest.validTo }, weather: weather[clock.date] ?? null });
   const look = dayLook(reasons);
   const words = r => (r.name ? pick(r.name) : t(`busy.${r.key}`, { max: r.max }));
   put($('busy'), JSON.stringify([clock.date, reasons, language()]), [
