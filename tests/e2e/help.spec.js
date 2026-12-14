@@ -1,0 +1,54 @@
+// On Now: the UAE's emergency numbers, what to do if you miss the train home, and phrases to show a seller.
+import AxeBuilder from "@axe-core/playwright";
+import { expect, test } from "@playwright/test";
+
+async function startDay(page, lang, plan, start) {
+	await page.goto(`/?lang=${lang}#train`);
+	const chips = page.locator(".times .chips");
+	await chips.nth(0).getByRole("button", { name: "15:30", exact: true }).click();
+	await chips.nth(1).getByRole("button", { name: "21:20", exact: true }).click();
+	await page.getByRole("button", { name: plan }).click();
+	await page.getByRole("button", { name: start }).click();
+	await expect(page.locator("body")).toHaveAttribute("data-screen", "now");
+}
+
+test.beforeEach(async ({ page }) => {
+	await page.route("https://api.open-meteo.com/**", (route) => route.fulfill({ json: {} }));
+});
+
+test("Now shows the emergency numbers, each one a call, and phrases in Arabic to show a seller", async ({ page }) => {
+	await page.clock.setFixedTime(new Date("2026-12-19T06:00:00Z"));
+	await startDay(page, "en", "Plan my day", "Start my day");
+	const sos = page.locator(".emergency");
+	await expect(sos.getByRole("heading", { name: "Emergency in the UAE" })).toBeVisible();
+	await expect(sos.getByRole("link", { name: "999 Police" })).toHaveAttribute("href", "tel:999");
+	await expect(sos.getByRole("link", { name: "998 Ambulance" })).toHaveAttribute("href", "tel:998");
+	await expect(sos.getByRole("link", { name: "997 Fire and civil defence" })).toHaveAttribute("href", "tel:997");
+	await expect(sos).toContainText("Etihad Rail help line, 24 hours: 8007245");
+	// if you miss the train: closed while the day goes to plan; the next train is tomorrow morning, and a hotel to call
+	const miss = page.locator(".miss-card");
+	await expect(miss).not.toHaveAttribute("open", "");
+	await miss.locator("summary").click();
+	await expect(miss).toContainText(/If you miss the \u2066?21:20\u2069? train/);
+	await expect(miss.locator("li").first()).toContainText(/Next train home: \u2066?00:55\u2069?\s*next day/);
+	await expect(miss).toContainText("Stay the night at Liwa Hotel.");
+	await expect(miss.getByRole("link", { name: "Call to ask for a room" })).toHaveAttribute("href", "tel:+97128948000");
+	await page.getByRole("button", { name: /Phrases to show a seller/ }).click();
+	const sheet = page.locator("dialog[open]");
+	await expect(sheet.locator(".phrases strong").nth(1)).toHaveText("بكم هذا؟");
+	await expect(sheet.locator(".phrases strong").nth(1)).toHaveAttribute("dir", "rtl");
+	await expect(sheet.locator(".phrases span").nth(1)).toHaveText("How much is this?");
+	expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+});
+
+test("[ar] the phrases are in English, large, for a seller who reads English; the card opens itself once the train is missed", async ({ page }) => {
+	await page.clock.install({ time: new Date("2026-12-19T06:00:00Z") });
+	await startDay(page, "ar", "خطّط يومي", "ابدأ يومي");
+	await page.getByRole("button", { name: /عبارات تعرضها على البائع/ }).click();
+	await expect(page.locator("dialog[open] .phrases strong").nth(1)).toHaveText("How much is this?");
+	await page.locator("dialog[open]").getByRole("button", { name: "إغلاق" }).first().click();
+	await page.clock.setSystemTime(new Date("2026-12-19T17:30:00Z")); // 21:30, the 21:20 has gone
+	await page.reload();
+	await expect(page.locator(".miss-card")).toHaveAttribute("open", "");
+	await expect(page.locator(".miss-card")).toContainText(/إذا فاتك قطار \u2066?21:20/);
+});
