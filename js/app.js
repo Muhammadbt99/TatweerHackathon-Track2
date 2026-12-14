@@ -19,7 +19,6 @@ import { followOwners } from './owner-news.js';
 import { startDay } from './live.js';
 import { fillPaper } from './print.js';
 import { savedNote } from './offline.js';
-import { drawDesk, wide } from './desk.js';
 
 const $ = id => document.getElementById(id);
 
@@ -153,7 +152,6 @@ function draw() {
   $('blind-name').textContent = t('appName');
   $('app-brand').textContent = t('appName'); // the name in the desktop app's top bar
   drawBar();
-  drawDesk();
   app.sky();
   const title = { train: 'myTrain', day: 'myDay' }[app.screen]; // a heading for people using a screen reader
   $('main').replaceChildren(...[title && el('h1', { class: 'sr' }, t(title)), SCREENS[app.screen][0](app)].filter(Boolean));
@@ -211,7 +209,6 @@ async function start() {
   document.addEventListener('visibilitychange', rest);
   addEventListener('beforeprint', () => fillPaper(app)); // "Print" or "Save as PDF" gets the plan on one page
   addEventListener('hashchange', show);
-  wide.addEventListener('change', () => { if (app.data) draw(); }); // the window grew past 900 px, or shrank: the desk comes or goes
   // clicking the dark area around a sheet closes it
   $('sheet').addEventListener('click', e => { if (e.target === $('sheet')) $('sheet').close(); });
 

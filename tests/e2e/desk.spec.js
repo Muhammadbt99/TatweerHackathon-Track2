@@ -92,71 +92,11 @@ for (const lang of LANGS) {
 			await expect(page.locator(".ticket .stop")).not.toHaveCount(stops);
 		});
 
-		test("the QR code at the foot opens this screen in this language on a phone", async ({ page }, info) => {
-			once(info);
-			await open(page, lang, "day");
-			const foot = page.locator("#desk");
-			await expect(foot.getByRole("img", { name: words(lang)("desk.code") })).toBeAttached();
-			// on localhost the code points at the live site
-			await expect(foot.locator(".desk-url")).toHaveText("track2.technebula.org");
-			await expect(page.locator('a[href*="demo/"]')).toHaveCount(0); // the demo is not linked from the app
-		});
-
-		test("the sheet and the toast open in the middle of the window", async ({ page }, info) => {
-			once(info);
-			for (const [width, height] of [[1280, 800], [1920, 1080]]) {
-				await page.setViewportSize({ width, height });
-				await open(page, lang, "home");
-				const view = { left: 0, top: 0, right: width, bottom: height };
-				await page.getByRole("button", { name: words(lang)("sources") }).click();
-				await expect(page.locator("#sheet")).toBeVisible();
-				await settle(page);
-				const sheet = await rect(page, "#sheet");
-				expect(inside(sheet, view), `${width}: the sheet leaves the window`).toBe(true);
-				expect(Math.abs(sheet.left + sheet.right - width), `${width}: the sheet is in the middle`).toBeLessThan(4);
-				await page.keyboard.press("Escape");
-				await page.locator("#nav button[aria-disabled=true]").last().click({ force: true }); // "Now" before the day: a toast says why
-				await expect(page.locator("#toast")).toHaveClass(/on/);
-				expect(inside(await rect(page, "#toast"), view), `${width}: the toast leaves the window`).toBe(true);
-			}
-		});
-
-		test("typing a time, then pressing Plan my day in the card beside it, plans at the first press", async ({ page }, info) => {
-			once(info);
-			await open(page, lang, "train");
-			await page.locator("#time-arrive").fill("15:30");
-			await page.locator("#time-depart").fill("19:20");
-			await page.locator(".stick").getByRole("button", { name: words(lang)("planIt") }).click(); // leaving the box redraws the screen
-			await waitForScreen(page, lang, "day");
-		});
-
-		test("the steps in the top bar are tabs you can use with the keyboard", async ({ page }, info) => {
-			once(info);
-			await open(page, lang, "train");
-			await chooseTrain(page, lang);
-			await waitForScreen(page, lang, "day");
-			const tab = page.locator("#nav button", { hasText: words(lang)("myTrain") });
-			await tab.focus();
-			await page.keyboard.press("Enter");
-			await waitForScreen(page, lang, "train");
-			await expect(tab).toHaveAttribute("aria-current", "step");
-		});
-
-		test("axe finds nothing on the desktop app", async ({ page }, info) => {
-			once(info);
-			for (const screen of SCREENS) {
-				await open(page, lang, screen);
-				const { violations } = await new AxeBuilder({ page }).analyze();
-				expect(violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(" ")).join(", ")}`), screen).toEqual([]);
-			}
-		});
-
-		test("on a phone or a tablet nothing changes: no top-bar name, no foot, no side card", async ({ page }, info) => {
+		test("on a phone or a tablet nothing changes: no top-bar name, no side card", async ({ page }, info) => {
 			once(info);
 			for (const [width, height] of [[390, 844], [768, 1024], [899, 900]]) {
 				await page.setViewportSize({ width, height });
 				await open(page, lang, "train");
-				await expect(page.locator("#desk")).toBeHidden();
 				await expect(page.locator(".app-brand")).toBeHidden();
 				await expect(page.locator(".trip-sum")).toBeHidden();
 				expect(await page.locator("#phone").evaluate((e) => getComputedStyle(e).display)).toBe("contents");

@@ -252,10 +252,8 @@ export const WORDS = {
       old: 'What owners said, as of {time} ago. No signal now.',
     },
     // ---- demo ----
-    // ---- on a wide screen: the QR code at the foot of the page, and the places beside My day ----
+    // ---- on a wide screen: the places beside My day ----
     desk: {
-      label: 'Open on your phone',
-      phone: 'Open on your phone', scan: 'Point your camera at the code.', code: 'QR code that opens this page on a phone',
       addTitle: 'Places you could add', addNone: 'Nothing else fits in your day.',
     },
     // ---- final QA fixes ----
@@ -508,10 +506,8 @@ export const WORDS = {
       old: 'ما قاله أصحاب الأماكن قبل {time}. لا توجد إشارة الآن.',
     },
     // ---- demo ----
-    // ---- على الشاشة العريضة: رمز QR أسفل الصفحة، والأماكن بجانب «يومي» ----
+    // ---- على الشاشة العريضة: الأماكن بجانب «يومي» ----
     desk: {
-      label: 'افتحه على هاتفك',
-      phone: 'افتحه على هاتفك', scan: 'وجّه كاميرا هاتفك إلى الرمز.', code: 'رمز QR يفتح هذه الصفحة على الهاتف',
       addTitle: 'أماكن يمكنك إضافتها', addNone: 'لا يتسع يومك لشيء آخر.',
     },
     // ---- إصلاحات الجولة الأخيرة ----

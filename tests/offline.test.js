@@ -19,8 +19,8 @@ test('every file the app uses is saved for offline', () => {
   }
 });
 
-// Two addresses are not talk: a WhatsApp link the visitor taps, and the app's own live address, which the
-// QR code beside the phone shows when the page is opened from localhost (js/desk.js). Nothing is fetched from either.
+// Two addresses are not talk: a WhatsApp link the visitor taps, and the app's own live address (the demo's
+// QR code). Nothing is fetched from either.
 test('the app only ever talks to its own files', () => {
   for (const f of files.filter(x => /\.(js|css|html)$/.test(x))) {
     const text = readFileSync(new URL(f, root), 'utf8').replaceAll('http://www.w3.org/2000/svg', '').replaceAll('https://wa.me/', '')
