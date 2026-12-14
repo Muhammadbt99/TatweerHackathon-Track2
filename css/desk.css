@@ -219,7 +219,6 @@
 	}
 	[data-screen=home] .window { height: clamp(260px, 38svh, 420px); }
 	[data-screen=train] .window { height: clamp(130px, 20svh, 300px); }
-	[data-screen=train] main { margin-top: 20px; }
 	.skyline, [data-screen=day] .skyline, [data-screen=train] .skyline { top: 22%; transform: none; inset-inline: 72px auto; }
 
 	/* the tray table, folded down over the bottom of the window */
@@ -227,6 +226,7 @@
 	[data-screen=now] main { width: var(--content); margin-top: 0; }
 	/* Home, My train and My day: the tray sits under the window, so the whole view shows */
 	[data-screen=home] main, [data-screen=day] main { margin-top: 40px; }
+	[data-screen=train] main { margin-top: 24px; } /* a little closer, so "Plan my day" stays in sight */
 	[data-screen=home] .door { min-height: 170px; }
 	.tray {
 		padding: 34px 34px 40px; border-radius: 26px 26px 40px 40px;
@@ -270,6 +270,7 @@
 	.day > .add-list .picks { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }
 	.day > .add-list .picks li { border: 0; border-radius: 14px; background: #fffaf0; box-shadow: inset 0 0 0 2px rgb(91 70 40 / .12); }
 	.day > .add-list .picks li + li { border-top: 0; }
+	.day > .add-list .pick { height: 100%; padding: 14px 18px; }
 
 	/* words that fit: one line where a line will do */
 	.what h2 { font-size: 24px; text-wrap: balance; }
