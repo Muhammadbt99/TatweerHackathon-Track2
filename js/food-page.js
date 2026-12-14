@@ -133,10 +133,9 @@ function draw() {
   const s = data.stations.find(x => x.id === station);
   const more = s ? whereToEat(data, s) : [];
   $('moreTitle').textContent = t('food.more');
-  $('more').replaceWith(Object.assign(eatList(more), { id: 'more', className: 'eat food-osm' }));
+  $('more').replaceWith(Object.assign(eatList(more), { id: 'more', className: 'eat food-more-list' }));
   $('foot').replaceChildren(
-    el('a', { class: 'link', href: 'mine.html' }, icon('plus'), t('food.add')),
-    el('p', { class: 'eat-credit' }, t('eat.credit')));
+    el('a', { class: 'link', href: 'mine.html' }, icon('plus'), t('food.add')));
   open();
 }
 

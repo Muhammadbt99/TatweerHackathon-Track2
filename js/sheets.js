@@ -92,8 +92,7 @@ export function eatSheet(app) {
   const list = station ? whereToEat(app.data, station) : [];
   app.sheet(t('eat.title'),
     list.length === 0 ? el('p', { class: 'quiet' }, t('eat.none')) : eatList(list),
-    el('a', { class: 'link eat-food', href: `food.html?station=${station?.id ?? 'liwa'}` }, icon('restaurant'), t('food.title')),
-    el('p', { class: 'eat-credit' }, t('eat.credit')));
+    el('a', { class: 'link eat-food', href: `food.html?station=${station?.id ?? 'liwa'}` }, icon('restaurant'), t('food.title')));
 }
 
 // Alarms in the phone's own calendar, for when this app is closed. The file is made right here,

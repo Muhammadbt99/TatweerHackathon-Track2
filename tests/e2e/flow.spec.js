@@ -24,13 +24,13 @@ for (const lang of LANGS) {
 			await expect(page.locator("#sheet .rides li").first()).toBeVisible();
 			await expect(page.locator("#sheet .rides .flag")).toHaveCount(0);
 			await page.keyboard.press("Escape");
-			// Where to eat: places near the station, nearest first, each with a map link, and the map's credit
+			// Where to eat: places near the station, nearest first, each with a map link
 			await page.getByRole("button", { name: w("eat.button") }).click();
 			const eat = page.locator("#sheet .eat li");
 			await expect(eat.first()).toBeVisible();
 			expect(await eat.count()).toBeGreaterThan(3);
 			await expect(eat.first().locator(".eat-map")).toHaveAttribute("href", /^https:\/\/www\.google\.com\/maps\/search\/\?api=1&query=[\d.]+,[\d.]+$/);
-			await expect(page.locator("#sheet .eat-credit")).toContainText("OpenStreetMap");
+			await expect(page.locator("#sheet")).not.toContainText("OpenStreetMap");
 			await page.keyboard.press("Escape");
 
 			await page.getByRole("button", { name: w("start") }).click();

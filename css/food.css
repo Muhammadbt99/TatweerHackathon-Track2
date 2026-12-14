@@ -27,6 +27,14 @@
 .food-more { margin: 8px 0 4px; font: 400 22px/1.2 var(--poster); color: var(--night); }
 .eat-food { display: inline-flex; align-items: center; gap: 8px; }
 
+/* the app's own carriage behind the page, not a flat colour: striped navy on a phone, walnut on a wide screen (as css/window.css, css/desk.css) */
+.food-page, .ask-page { background: repeating-linear-gradient(90deg, transparent 0 24.7%, rgb(255 255 255 / .05) 24.7% 25%), linear-gradient(#22366f, #13214a 45%, #0e1938) fixed; }
+@media (min-width: 900px) {
+  .food-page, .ask-page { background: radial-gradient(60% 50% at 70% 30%, rgb(255 170 90 / .14), transparent 70%), repeating-linear-gradient(90deg, rgb(255 255 255 / .018) 0 3px, transparent 3px 11px, rgb(0 0 0 / .05) 11px 13px, transparent 13px 29px), linear-gradient(#573721, #3d2618 600px, #2e1c12) fixed; }
+  .food-page .gap-bar, .ask-page .gap-bar { background: rgb(46 28 18 / .72); }
+  .food-page .gap-sheet, .ask-page .gap-sheet { box-shadow: 0 20px 40px rgb(0 0 0 / .35); }
+}
+
 /* the owner's form */
 .own-form { display: grid; gap: 18px; margin-top: 12px; }
 .own-form fieldset { margin: 0; padding: 0; border: 0; display: grid; gap: 10px; }
