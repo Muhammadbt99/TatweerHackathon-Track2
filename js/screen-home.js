@@ -55,6 +55,5 @@ export function homeScreen(app) {
     el('ul', { class: 'doors' },
       el('li', {}, door('visit', '#train', 'train', 'doorVisit', 'doorVisitWhy', trainsToday(app))),
       // The owner's door opens the page for every business: when visitors come, and about how many.
-      el('li', {}, door('owner', `business.html?${lang}`, 'board', 'doorOwner', 'doorOwnerWhy',
-        [t('doorTagHours'), t('doorTagCount'), t('doorTagDo')]))));
+      el('li', {}, door('owner', `business.html?${lang}`, 'board', 'doorOwner', 'doorOwnerWhy'))));
 }

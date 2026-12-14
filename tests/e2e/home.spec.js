@@ -24,10 +24,12 @@ for (const lang of LANGS) {
 			await expect(page.getByRole("link", { name: w("doorOwner") })).toBeVisible();
 			await expect(page.getByRole("link", { name: w("doorGaps") })).toHaveCount(0);
 			// no "How it works": the two doors are all there is
+			// no arrows on a phone: the whole card is the button
+			if ((page.viewportSize()?.width ?? 0) < 900) await expect(page.locator(".door > .icon").first()).toBeHidden();
 			// on a phone the visitors' door shows today's trains in, as times from the timetable
 			if ((page.viewportSize()?.width ?? 0) < 900) {
 				await expect(page.locator(".door.visit .door-tags span").nth(1)).toHaveText(/^\d{2}:\d{2}$/);
-				await expect(page.locator(".door.owner .door-tags span")).toHaveCount(3);
+				await expect(page.locator(".door.owner .door-tags")).toHaveCount(0);
 			}
 			await expect(page.locator("details.how")).toHaveCount(0);
 			// no note under the owners' door, and no link to the self-playing demo (it lives at /demo/ only)

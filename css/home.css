@@ -49,28 +49,26 @@
 /* the chips and the big faded picture are for the phone's big cards only */
 .door-tags, .door-art { display: none; }
 
-/* On a phone the two doors share the tray between them: two big cards. The icon and arrow on top,
-   today's facts as chips, the words at the bottom, and the door's picture large and faded behind. */
+/* On a phone the two doors share the tray between them: two big cards, everything centred,
+   a big icon, the words, then today's facts as chips. No arrow: the whole card is the button. */
 @media (max-width: 899px) {
   .home.tray { display: flex; flex-direction: column; }
   [data-screen=home] .window { height: clamp(220px, 30cqh, 460px); }
   .home .doors { flex: 1; grid-auto-rows: minmax(0, 1fr); }
   .home .doors li { display: flex; }
   .home .door {
-    position: relative; overflow: hidden; isolation: isolate;
-    flex: 1; grid-template-columns: auto minmax(0, 1fr) auto; grid-template-rows: auto 1fr;
-    align-items: start; column-gap: 12px; row-gap: 10px; padding: 16px 16px 18px; border-radius: 28px;
-    background: linear-gradient(160deg, #fffaf0 50%, color-mix(in srgb, var(--door) 14%, #fffaf0));
+    flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 8px; padding: 14px; border-radius: 28px; text-align: center;
+    background: linear-gradient(160deg, #fffaf0 45%, color-mix(in srgb, var(--door) 14%, #fffaf0));
   }
-  .home .door-node { grid-column: 1; grid-row: 1; width: 64px; height: 64px; box-shadow: 0 6px 14px color-mix(in srgb, var(--door) 35%, transparent); }
-  .home .door-node .icon { width: 36px; height: 36px; }
-  .home .door-art { display: block; position: absolute; z-index: -1; inset-inline-end: -18px; bottom: -26px; color: var(--door); opacity: .09; }
-  .home .door-art .icon { width: 160px; height: 160px; stroke-width: 1.4; }
-  .home .door-tags { display: flex; flex-wrap: wrap; align-content: center; align-self: center; gap: 5px; grid-column: 2; grid-row: 1; }
-  .home .door-tags span { padding: 3px 9px; border-radius: 999px; font-size: 13px; font-weight: 700; background: color-mix(in srgb, var(--door) 12%, #fffaf0); color: var(--door); direction: ltr; }
-  .home .door.visit .door-tags span:first-child { flex-basis: 100%; background: none; padding: 0; color: var(--earth); font-weight: 600; direction: inherit; }
-  .home .door-words { grid-column: 1 / -1; grid-row: 2; align-self: end; }
-  .home .door strong { font-size: clamp(27px, 8cqw, 33px); }
+  .home .door-node { width: 80px; height: 80px; box-shadow: 0 8px 18px color-mix(in srgb, var(--door) 35%, transparent); }
+  .home .door-node .icon { width: 46px; height: 46px; }
+  .home .door-words { order: 1; }
+  .home .door strong { font-size: clamp(26px, 7.6cqw, 32px); }
+  .home .door small { max-width: 30ch; }
   .home .door small { font-size: 16px; padding-top: 4px; }
-  .home .door > .icon { grid-column: 3; grid-row: 1; width: 28px; height: 28px; margin-top: 4px; }
+  .home .door-tags { display: flex; order: 2; flex-wrap: wrap; justify-content: center; gap: 4px; }
+  .home .door-tags span { padding: 2px 7px; border-radius: 999px; font-size: 13px; font-weight: 700; background: color-mix(in srgb, var(--door) 12%, #fffaf0); color: var(--door); direction: ltr; }
+  .home .door.visit .door-tags span:first-child { background: none; padding-inline: 2px; color: var(--earth); font-weight: 600; direction: inherit; }
+  .home .door > .icon { display: none; }
 }
