@@ -102,3 +102,4 @@
 .own-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .own-actions .own-btn { justify-content: center; text-align: center; line-height: 1.15; }
 .own-head + h3, .own-form + * { margin-top: 0; }
+.own-tile:last-child:nth-child(odd) { grid-column: 1 / -1; } /* five tiles: the last one across */

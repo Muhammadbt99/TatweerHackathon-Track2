@@ -21,7 +21,8 @@ test("an owner adds a business with a name, one tap for the place and a phone, t
 	await page.getByPlaceholder("Dh").fill("10");
 	await page.getByRole("button", { name: "Save" }).click();
 	await expect(page.locator(".own-status")).toHaveText("Waiting for a check");
-	await expect(page.locator(".own-tile")).toHaveCount(4);
+	await expect(page.locator(".own-tile")).toHaveCount(5);
+	await expect(page.locator(".own-tile").last()).toContainText("Shared your listing");
 	await expect(page.locator("#paper .qr-svg")).toHaveCount(1); // ready to print
 	const kept = await page.evaluate(() => JSON.parse(localStorage.getItem("liwa.listing")));
 	expect(kept.id).toMatch(/^[0-9a-f]{16}$/);
@@ -44,6 +45,9 @@ test("a QR code's link opens that business's menu, and counts the scan; visitors
 	await expect(card.getByRole("link", { name: "WhatsApp" })).toHaveAttribute("href", /^https:\/\/wa\.me\/971501234567\?text=/);
 	await expect(page.locator(".food-osm li").first()).toBeVisible(); // more places from the map, below
 	await expect.poll(() => counted.sort()).toEqual(["menu", "scan", "view"]);
+	await page.evaluate(() => { delete navigator.share; Object.defineProperty(navigator, "share", { value: async () => {} }); });
+	await card.getByRole("button", { name: "Share" }).click();
+	await expect.poll(() => counted.includes("share")).toBe(true); // a visitor's share is counted for the owner
 	expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
 });
 

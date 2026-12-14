@@ -179,7 +179,7 @@ function drawPaper() {
 
 function drawOwn() {
   const l = own.listing;
-  const tiles = ['view', 'scan', 'menu', 'directions'].map(what => el('li', { class: 'own-tile' },
+  const tiles = ['view', 'scan', 'menu', 'directions', 'share'].map(what => el('li', { class: 'own-tile' },
     el('span', { class: 'own-what' }, t(`own.what.${what}`)),
     el('strong', {}, number(own.counts[what].days14)),
     el('span', { class: 'own-today' }, `${t('own.today')}: ${number(own.counts[what].today)}`)));
