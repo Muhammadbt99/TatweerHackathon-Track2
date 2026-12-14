@@ -5,7 +5,7 @@ import { tidyTime, toMinutes, addDays, dubaiDate, departAfter, clockText } from 
 import { runsOn, snapTrains, festivalFix, suggestPlan } from './planner.js';
 import { taxiEstimate } from './rides.js';
 import { now } from './clock.js';
-import { time, span, festivalNote } from './screen-day.js';
+import { time, span, festivalNote, eventNames } from './screen-day.js';
 
 // The words in the sky: a question first, then your answer.
 export function trainSky(app) {
@@ -163,12 +163,19 @@ export function trainScreen(app) {
     finjan(),
     el('div', { class: 'where' }, station, dayPick),
     times,
+    festivalDay(app, form), // under the times: on a small phone every train time stays on the first screen
     advice && el('p', { class: 'small' }, advice),
     festival,
     bar,
   ].filter(Boolean));
   refresh();
   return root;
+}
+
+// The festival's events on the chosen day, to help pick a day. Names only: no times are published.
+function festivalDay(app, form) {
+  const names = eventNames(app, form.station, form.date);
+  return names.length ? el('p', { class: 'events-day' }, icon('festival'), t('eventsThatDay', { names: names.join(' · ') })) : null;
 }
 
 // A little coffee cup standing on the tray. Home has one too.

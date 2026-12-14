@@ -1,0 +1,9 @@
+/* A shared day (trip.html) */
+.trip-line { display: grid; gap: 0; margin: 18px 0 0; padding: 0; list-style: none; border-radius: 20px; background: #fff8e8; box-shadow: 0 2px 0 #e2cc9c; overflow: hidden; }
+.trip-line li { display: grid; grid-template-columns: 4.5em minmax(0, 1fr); gap: 12px; padding: 12px 16px; border-top: 2px dotted #e2cc9c; font-weight: 600; }
+.trip-line li:first-child { border-top: 0; }
+.trip-line .trip-time { color: var(--terra); font-variant-numeric: tabular-nums; }
+.trip-line li.train { background: var(--night); color: var(--cream); }
+.trip-line li.train .trip-time { color: var(--glow, #ffcf86); }
+.trip-line li.leave { color: var(--terra); }
+.trip-note { margin: 0 0 12px; color: var(--earth); font-size: 14px; }

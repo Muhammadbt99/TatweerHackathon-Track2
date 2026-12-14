@@ -46,3 +46,9 @@ test('the weather is read from Open-Meteo, and any trouble leaves it out', async
   assert.deepEqual(await liwaWeather(calendar, async () => ({ ok: false })), {});
   assert.deepEqual(await liwaWeather(calendar, async () => { throw new Error('no signal'); }), {});
 });
+
+test('the night low and the wind come too, when the forecast has them', async () => {
+  const reply = body => async () => ({ ok: true, json: async () => body });
+  const body = { daily: { time: ['2026-12-14'], temperature_2m_max: [27.6], temperature_2m_min: [13.4], precipitation_sum: [0], wind_speed_10m_max: [31.6] } };
+  assert.deepEqual(await liwaWeather(calendar, reply(body)), { '2026-12-14': { max: 28, rain: 0, min: 13, wind: 32 } });
+});

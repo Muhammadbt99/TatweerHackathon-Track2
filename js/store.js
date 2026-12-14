@@ -28,6 +28,9 @@ export const SHAPES = {
   sent: v => (isObject(v) ? Object.fromEntries(Object.entries(v).filter(([, s]) =>
     isObject(s) && (s.visit == null || (isObject(s.visit) && isText(s.visit.date))))) : null),
   listing: v => (isObject(v) && /^[0-9a-f]{16}$/.test(v.id) && isText(v.key) ? { id: v.id, key: v.key } : null), // this phone's business listing and its edit key
+  // past trips, kept on this phone only (js/trips.js)
+  trips: v => (Array.isArray(v) ? v.filter(x => isObject(x) && isText(x.station) && isText(x.date) && isNumber(x.arrive) && isNumber(x.depart)
+    && Array.isArray(x.order) && x.order.every(isText)).slice(0, 12) : null),
   answered: v => (isText(v) ? v : null), // the trip date we last said "Did this plan help?" for
   lang: v => (isLang(v) ? v : null),
   boardLang: v => (isLang(v) ? v : null),
@@ -48,8 +51,8 @@ export function save(key, value) {
   try { localStorage.setItem(`liwa.${key}`, text); } catch { /* private mode: the app still works */ }
 }
 
-// "End my trip": everything this app keeps in this browser goes, except the language you chose.
-const KEEP = ['lang', 'boardLang', 'joinLang', 'listing']; // a business's edit key is not part of a trip
+// "End my trip": everything this app keeps in this browser goes, except the language you chose, a business's edit key and the list of past trips.
+const KEEP = ['lang', 'boardLang', 'joinLang', 'listing', 'trips']; // a business's edit key and past trips are not part of this trip
 export function forget() {
   if (isDemo) { for (const key of [...memory.keys()]) if (!KEEP.includes(key)) memory.delete(key); return; }
   try {

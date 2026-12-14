@@ -1,0 +1,45 @@
+// Past trips and trip links. Both stay out of any server: history is kept only on this phone (it survives
+// "End my trip", and "Clear" removes it), and a shared link carries the trip inside itself, after the #,
+// which browsers never send to a server.
+import { load, save } from './store.js';
+
+export const TRIPS_MOST = 12;
+
+const sameTrip = (a, b) => a.date === b.date && a.station === b.station;
+
+// A trip as kept and as put in a link: the station, the date, the trains as minutes, and the places in order.
+export const tripOf = (trip, order) => ({ station: trip.station, date: trip.date, arrive: trip.arrive, depart: trip.depart, order: [...order] });
+
+// "Start my day" keeps the trip; starting the same day again replaces it. Newest first.
+export function remember(trip, order) {
+  const kept = tripOf(trip, order);
+  const trips = [kept, ...(load('trips') ?? []).filter(x => !sameTrip(x, kept))].slice(0, TRIPS_MOST);
+  save('trips', trips);
+  return trips;
+}
+
+export const pastTrips = () => load('trips') ?? [];
+export const forgetTrips = () => save('trips', []);
+
+// base64url of a short JSON: { s, d, a, p, o }
+export function tripCode(trip) {
+  const text = JSON.stringify({ s: trip.station, d: trip.date, a: trip.arrive, p: trip.depart, o: trip.order });
+  const bytes = new TextEncoder().encode(text);
+  return btoa(String.fromCharCode(...bytes)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+
+const isMinutes = v => Number.isInteger(v) && v >= 0 && v < 2880;
+const isId = v => typeof v === 'string' && /^[a-z0-9-]{1,60}$/.test(v);
+
+// The other way; null for anything that is not a trip we made.
+export function readTripCode(code) {
+  try {
+    const text = new TextDecoder().decode(Uint8Array.from(atob(code.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0)));
+    const { s, d, a, p, o } = JSON.parse(text);
+    if (!isId(s) || !/^\d{4}-\d{2}-\d{2}$/.test(d) || !isMinutes(a) || !isMinutes(p) || p <= a) return null;
+    if (!Array.isArray(o) || o.length > 12 || !o.every(isId)) return null;
+    return { station: s, date: d, arrive: a, depart: p, order: o };
+  } catch { return null; }
+}
+
+export const tripLink = (trip, base = location.href) => new URL(`trip.html#${tripCode(trip)}`, base).href;

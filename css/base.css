@@ -125,3 +125,10 @@ main { outline: none; }
 .food-link strong { display: block; font: 400 21px/1.1 var(--poster); color: var(--night); }
 .food-link small { color: var(--earth); font-size: 14px; }
 .food-link > .icon { width: 22px; height: 22px; color: var(--terra); }
+/* the forecast and what to bring (js/forecast.js): My day, Now and a shared day */
+.weather { margin-top: 18px; padding: 16px 18px; border-radius: 18px; background: #fbf0da; color: var(--ink); }
+.weather h2 { display: flex; align-items: center; gap: 8px; margin: 0; font: 400 20px/1.2 var(--poster); color: var(--ink); }
+.weather h2 .icon { width: 24px; height: 24px; color: var(--terra); }
+.weather-temps { margin: 6px 0 8px; font-weight: 700; }
+.weather ul { margin: 0; padding-inline-start: 20px; }
+.weather li + li { margin-top: 4px; }

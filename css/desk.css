@@ -228,6 +228,12 @@
 	[data-screen=home] main, [data-screen=day] main { margin-top: 40px; }
 	[data-screen=train] main { margin-top: 24px; } /* a little closer, so "Plan my day" stays in sight */
 	[data-screen=home] .door { min-height: 170px; }
+	/* a short wide screen (960 by 700): a smaller window and closer tray, so the three doors are on the first screen */
+	@media (max-height: 760px) {
+		[data-screen=home] .window { height: 200px; margin-top: 28px; }
+		[data-screen=home] main { margin-top: 24px; }
+		[data-screen=home] .door { min-height: 0; }
+	}
 	.tray {
 		padding: 34px 34px 40px; border-radius: 26px 26px 40px 40px;
 		background: radial-gradient(80% 50% at 72% 0%, rgb(255 190 120 / .2), transparent 70%), linear-gradient(#77665a, #67574b 60%, #5e4f44);

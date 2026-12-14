@@ -40,14 +40,18 @@ export async function liwaWeather(calendar, fetcher = globalThis.fetch) {
   try {
     const { latitude, longitude } = calendar.weather;
     const url = `https://api.open-meteo.com/v1/forecast?latitude=${latitude}&longitude=${longitude}`
-      + '&daily=temperature_2m_max,precipitation_sum&timezone=Asia%2FDubai&past_days=1&forecast_days=16';
+      + '&daily=temperature_2m_max,temperature_2m_min,precipitation_sum,wind_speed_10m_max&timezone=Asia%2FDubai&past_days=1&forecast_days=16';
     const reply = await fetcher(url);
     if (!reply.ok) return {};
     const daily = (await reply.json())?.daily ?? {};
     const out = {};
     (daily.time ?? []).forEach((date, i) => {
       const max = daily.temperature_2m_max?.[i], rain = daily.precipitation_sum?.[i];
-      if (Number.isFinite(max)) out[date] = { max: Math.round(max), rain: Number.isFinite(rain) ? rain : 0 };
+      const min = daily.temperature_2m_min?.[i], wind = daily.wind_speed_10m_max?.[i]; // °C at night, km/h
+      if (!Number.isFinite(max)) return;
+      out[date] = { max: Math.round(max), rain: Number.isFinite(rain) ? rain : 0 };
+      if (Number.isFinite(min)) out[date].min = Math.round(min);
+      if (Number.isFinite(wind)) out[date].wind = Math.round(wind);
     });
     return out;
   } catch {

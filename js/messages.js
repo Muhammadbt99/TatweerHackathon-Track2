@@ -1,6 +1,7 @@
 // The messages we write for people: to a business, and to their friends.
 import { t, dateText, pick, clockDay } from './words.js';
 import { clockText } from './time.js';
+import { tripLink, tripOf } from './trips.js';
 
 const digits = phone => phone.replace(/\D/g, '');
 export const callLink = phone => `tel:${phone.replace(/[^\d+]/g, '')}`;
@@ -26,7 +27,8 @@ export function planText(app, plan) {
 }
 
 export async function sharePlan(app, plan) {
-  const text = planText(app, plan);
+  // the link opens this day, read-only, on any phone: the trip rides in the link, nothing is sent to us
+  const text = `${planText(app, plan)}\n${t('shareSee', { link: tripLink(tripOf(app.trip(), app.order)) })}`;
   if (navigator.share) {
     try { await navigator.share({ text }); return; } catch (error) { if (error.name === 'AbortError') return; }
   }

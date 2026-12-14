@@ -6,6 +6,9 @@ import { el, icon } from './dom.js';
 import { t, pick, setLanguage, language } from './words.js';
 import { load, save, started } from './store.js';
 import { loadData } from './data.js';
+import { now } from './clock.js';
+import { clockText, dubaiDate, dubaiMinutes } from './time.js';
+import { timetable } from './planner.js';
 import { km, mapLink } from './eat.js';
 import { qrSvg, qrMatrix } from './qr.js';
 import { KINDS, MOST, setToday, addListing, changeListing, ownListing, removeListing, addPhoto, shrinkPhoto, photoUrl,
@@ -242,6 +245,28 @@ function todayBox() {
     sold && el('h4', {}, t('food.soldOut')), sold);
 }
 
+// Today's trains into the business's station, each with a ready post: "open for the 15:30 train", with its link.
+// Only once visitors can see the listing, as the link shows nothing before that.
+function trainsBox() {
+  if (!own.shown || !data) return null;
+  const l = own.listing, station = pick(data.stations.find(s => s.id === l.station)?.name ?? l.station);
+  const today = dubaiDate(now()), minute = dubaiMinutes(now(), today);
+  const coming = timetable(data.trains, l.station, today).arrive.filter(at => at >= minute - 15);
+  const post = async at => {
+    const link = listingLink(mine.id), closed = l.today?.status === 'closed';
+    const text = t(closed ? 'ownTrains.textClosed' : 'ownTrains.text', { name: l.name, time: clockText(at), station, link });
+    if (navigator.share) {
+      try { await navigator.share({ text }); return; } catch (error) { if (error.name === 'AbortError') return; }
+    }
+    copy(text);
+  };
+  return el('section', { class: 'own-trains' }, el('h3', {}, t('ownTrains.title')),
+    coming.length ? el('ul', {}, coming.map(at => el('li', {},
+      el('span', { class: 'own-train-time' }, icon('train'), t('ownTrains.arrives', { time: clockText(at) })),
+      el('button', { type: 'button', class: 'own-btn', onclick: () => post(at) }, icon('share'), t('ownTrains.post')))))
+      : el('p', { class: 'quiet' }, t('ownTrains.none', { station })));
+}
+
 function drawOwn() {
   const l = own.listing;
   const tiles = ['view', 'scan', 'menu', 'directions', 'share', 'order'].map(what => el('li', { class: 'own-tile' },
@@ -258,6 +283,7 @@ function drawOwn() {
       el('button', { type: 'button', class: 'own-btn main', onclick: shareIt }, icon('share'), t('own.shareIt')),
       el('button', { type: 'button', class: 'own-btn', onclick: () => { editing = true; form = fromListing(l); draw(); } }, icon('dots'), t('own.edit'))),
     todayBox(),
+    trainsBox(),
     el('h3', {}, t('own.counts'), el('small', {}, ` · ${t('own.days14')}`)),
     own.shown ? el('ul', { class: 'own-tiles' }, tiles) : el('p', { class: 'quiet own-later' }, t('own.countsLater')),
     el('h3', {}, t('own.qrGroup')),

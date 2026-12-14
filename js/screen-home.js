@@ -3,10 +3,12 @@ import { el, icon } from './dom.js';
 import { t, language, dateText } from './words.js';
 import { clockText, dubaiDate } from './time.js';
 import { now } from './clock.js';
-import { timetable } from './planner.js';
+import { snapTrains, timetable } from './planner.js';
 import { isDemo } from './store.js';
 import { finjan } from './screen-train.js';
 import { askAvailable } from './ask.js';
+import { pastTrips, forgetTrips, tripLink } from './trips.js';
+import { save } from './store.js';
 
 // The words in the sky: the Arabic name and what it means, then what it does.
 export function homeSky() {
@@ -57,7 +59,42 @@ export function homeScreen(app) {
       // The owner's door opens the page for every business: when visitors come, and about how many.
       el('li', {}, door('food', `food.html?${lang}`, 'restaurant', 'foodLink', 'foodLinkWhy')),
       el('li', {}, door('owner', `business.html?${lang}`, 'board', 'doorOwner', 'doorOwnerWhy'))),
-    askLink());
+    askLink(),
+    history(app));
+}
+
+// Past trips, kept only on this phone (js/trips.js). One tap plans the same places again, from today.
+function history(app) {
+  const trips = pastTrips();
+  if (!trips.length) return null;
+  const again = kept => {
+    const form = { ...app.form, station: kept.station, date: dubaiDate(now()), arrive: clockText(kept.arrive), depart: clockText(kept.depart % 1440) };
+    Object.assign(form, snapTrains(form, app.data.trains));
+    app.form = form;
+    app.saveForm();
+    app.setOrder(kept.order);
+    const trip = app.trip();
+    if (trip) { app.planFor = JSON.stringify([trip.station, trip.date, trip.arrive, trip.depart]); save('planFor', app.planFor); }
+    app.go('train');
+  };
+  const share = async kept => {
+    const url = tripLink(kept);
+    if (navigator.share) { try { await navigator.share({ url }); return; } catch (error) { if (error.name === 'AbortError') return; } }
+    try { await navigator.clipboard.writeText(url); app.toast(t('copied')); } catch { app.sheet(t('history.share'), el('p', {}, url)); }
+  };
+  const places = kept => (kept.order.length === 0 ? t('history.none') : kept.order.length === 1 ? t('history.place') : t('history.places', { n: kept.order.length }));
+  const section = el('section', { class: 'history', 'aria-labelledby': 'history-title' },
+    el('h2', { id: 'history-title' }, t('history.title')),
+    el('ul', {}, trips.map(kept => el('li', {},
+      el('p', { class: 'history-when' }, `${app.stationName(kept.station)} · ${dateText(kept.date)}`),
+      el('p', { class: 'history-what' }, `${clockText(kept.arrive)}–${clockText(kept.depart % 1440)} · ${places(kept)}`,
+        kept.order.length ? `: ${kept.order.map(id => app.placeName(id)).join(' · ')}` : ''),
+      el('div', { class: 'history-buttons' },
+        el('button', { class: 'plain', type: 'button', onclick: () => again(kept) }, t('history.again')),
+        el('button', { class: 'plain', type: 'button', onclick: () => share(kept) }, icon('share'), t('history.share')))))),
+    el('p', { class: 'history-note' }, t('history.note'), ' ',
+      el('button', { class: 'link-button', type: 'button', onclick: () => { if (confirm(t('history.clearSure'))) { forgetTrips(); app.redraw(); } } }, t('history.clear'))));
+  return section;
 }
 
 const linkBar = (href, name, words) => el('a', { class: 'food-link', href },

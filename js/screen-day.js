@@ -7,10 +7,13 @@ import { bestSubset, busierDay, comfyPlan, festivalFix, lastTrainNote, needsChec
 import { driveEstimate, taxiEstimate } from './rides.js';
 import { startDay } from './live.js';
 import { callLink, sharePlan } from './messages.js';
+import { remember } from './trips.js';
+import { weatherBox } from './forecast.js';
 import { eatSheet, placeRows, placesSheet, ridesSheet, tellSheet } from './sheets.js';
 import { canTell, comingRow, lostVisits } from './coming.js';
 import { newsAge, ownerSays } from './owner-news.js';
 import { fillPaper } from './print.js';
+import { isDemo } from './store.js';
 
 let open = null; // which stop has its buttons showing
 
@@ -85,10 +88,12 @@ function problemText(app, problem) {
 }
 
 // Festival events on the trip's date: names only, as no times are published (data/places.json, events).
+export const eventNames = (app, station, date) => [...new Set((app.data.events ?? [])
+  .filter(e => (!e.station || e.station === station) && date >= e.from && date <= e.to)
+  .map(e => pick(e.name)))];
+
 export function eventsOn(app, trip) {
-  const names = [...new Set((app.data.events ?? [])
-    .filter(e => (!e.station || e.station === trip.station) && trip.date >= e.from && trip.date <= e.to)
-    .map(e => pick(e.name)))];
+  const names = eventNames(app, trip.station, trip.date);
   return names.length ? el('section', { class: 'events' }, el('h2', {}, t('eventsTitle')), el('ul', {}, names.map(n => el('li', {}, n)))) : null;
 }
 
@@ -289,6 +294,7 @@ export function dayScreen(app) {
     el('section', { class: 'ticket' }, stops),
     addList,
     eventsOn(app, trip),
+    weatherBox(trip.date),
     el('div', { class: 'actions' },
       el('button', { class: 'side', type: 'button', onclick: () => ridesSheet(app) }, icon('car'), t('book')),
       el('button', { class: 'side', type: 'button', onclick: () => eatSheet(app) }, icon('restaurant'), t('eat.button')),
@@ -297,5 +303,5 @@ export function dayScreen(app) {
       el('button', { class: 'side print-it', type: 'button', disabled: !ready, onclick: () => { fillPaper(app); window.print(); } },
         icon('print'), t('printPlan')),
       el('button', { class: 'big', type: 'button', disabled: !ready,
-        onclick: () => { app.setDay(startDay(trip, app.order, app.data.plan)); app.go('now'); } }, t('start'))));
+        onclick: () => { if (!isDemo) remember(trip, app.order); app.setDay(startDay(trip, app.order, app.data.plan)); app.go('now'); } }, t('start'))));
 }

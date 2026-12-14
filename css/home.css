@@ -80,3 +80,18 @@
   .home .door.food strong, .home .door.owner strong { font-size: clamp(19px, 5.4cqw, 24px); }
   .home .door.food small, .home .door.owner small { font-size: 14px; }
 }
+
+/* Your past trips (js/screen-home.js): on this phone only */
+.history { margin-top: 18px; padding: 16px 18px; border-radius: 20px; background: #fff8e8; color: var(--ink); box-shadow: 0 2px 0 #e2cc9c; }
+.history h2 { margin: 0 0 4px; font: 400 21px/1.2 var(--poster); color: var(--night); }
+.history ul { margin: 0; padding: 0; list-style: none; }
+.history li { padding: 12px 0; border-top: 2px dotted #e2cc9c; }
+.history li:first-child { border-top: 0; }
+.history-when { margin: 0; font-weight: 700; }
+.history-what { margin: 2px 0 8px; color: var(--earth); font-size: 15px; }
+.history-buttons { display: flex; flex-wrap: wrap; gap: 8px; }
+.history-buttons button { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 6px 16px; border: 2px solid var(--night); border-radius: 22px; background: transparent; color: var(--night); font: 700 15px/1 var(--text); cursor: pointer; }
+.history-buttons button:first-child { background: var(--night); color: var(--cream); }
+.history-buttons .icon { width: 18px; height: 18px; }
+.history-note { margin: 10px 0 0; color: var(--earth); font-size: 14px; }
+.history .link-button { min-height: 44px; padding: 0; border: 0; background: none; color: var(--terra); font: 600 14px/1 var(--text); text-decoration: underline; cursor: pointer; }
