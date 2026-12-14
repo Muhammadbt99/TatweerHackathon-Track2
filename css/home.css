@@ -46,3 +46,17 @@
   .door-node { width: 44px; height: 44px; }
   .door strong { font-size: 22px; }
 }
+
+/* a trip already planned here: back to it, or end it */
+.trip-card { display: grid; gap: 14px; padding: 18px 18px 16px; border-radius: 22px; background: var(--night); color: var(--cream); box-shadow: 0 0 0 3px var(--brass); }
+.trip-card h2 { font: 400 26px/1.1 var(--poster); padding-top: 4px; color: var(--brass); }
+.trip-card-when { font-weight: 600; font-size: 18px; }
+.trip-card-buttons { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; }
+.trip-card .big { flex: 1 1 200px; }
+.trip-end { flex: none; white-space: nowrap; min-height: 48px; padding: 0 6px; color: var(--cream); text-decoration: underline; text-underline-offset: 4px; }
+@media (min-width: 900px) {
+  .trip-card { grid-template-columns: minmax(0, 1fr) auto; align-items: center; padding: 22px 26px; }
+  .trip-card-buttons { flex-wrap: nowrap; }
+  .trip-card .big { flex: none; min-width: 240px; }
+}
+.home.tray > .trip-card { color: var(--cream); } /* above the desk's paper colour for the tray */

@@ -37,3 +37,10 @@ test('the 09:40 train home takes nobody off the 09:20, and after the last train 
   assert.equal(at(10), 286);
   assert.equal(at(26), 0);
 });
+
+test('a weekend or holiday counts every seat, since trains sell out then', () => {
+  const day = dayVisitors({ trains, date: '2026-12-19', riders, peak: true });
+  assert.equal(day.each, 400);
+  assert.equal(day.about, 1600);
+  assert.ok(day.about > dayVisitors({ trains, date: '2026-12-19', riders }).about);
+});

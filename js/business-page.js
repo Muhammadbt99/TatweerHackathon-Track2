@@ -10,6 +10,7 @@ import { loadData } from './data.js';
 import { addDays, clockText, dubaiDate } from './time.js';
 import { dayVisitors, perTrain } from './visitors.js';
 import { dayLook, dayReasons, liwaWeather } from './busy.js';
+import { buildScene, setHour } from './scene.js';
 
 const $ = id => document.getElementById(id);
 const DAYS = 14;
@@ -21,7 +22,8 @@ const hour = at => clockText(at % 1440);
 function dayFacts(date) {
   const fest = data.places.find(p => p.kind === 'festival' && p.validFrom && p.validTo);
   const reasons = dayReasons({ date, calendar, festival: fest && { from: fest.validFrom, to: fest.validTo }, weather: weather[date] ?? null });
-  const visitors = dayVisitors({ trains: data.trains, date, riders });
+  const peak = reasons.some(r => r.key === 'weekend' || r.key === 'holiday');
+  const visitors = dayVisitors({ trains: data.trains, date, riders, peak });
   return { date, reasons, look: visitors.arrive.length ? dayLook(reasons) : 'none', visitors };
 }
 
@@ -43,7 +45,7 @@ function drawDay(d) {
     el('h2', {}, dateText(d.date)),
     ...(v.arrive.length === 0 ? [el('p', { class: 'biz-big' }, t('biz.noTrains'))] : [
       el('p', { class: 'biz-big' }, t('biz.about', { n: number(v.about) })),
-      el('p', { class: 'biz-small' }, t('biz.upTo', { n: number(v.upTo), trains: v.arrive.length })),
+      el('p', { class: 'biz-small' }, v.peak ? t('biz.peak', { trains: v.arrive.length }) : t('biz.upTo', { n: number(v.upTo), trains: v.arrive.length })),
       el('ul', { class: 'busy-why' }, d.reasons.map(r => el('li', { class: r.up ? 'up' : 'down' }, icon(r.up ? 'up' : 'down'), why(r)))),
       el('dl', { class: 'biz-peaks' },
         el('div', {}, el('dt', {}, t('biz.busiest')), el('dd', {}, hour(v.busiest.at), el('small', {}, t('biz.inLiwa', { n: number(v.busiest.about) })))),
@@ -78,6 +80,7 @@ function drawWords() {
   $('how').replaceChildren(...(riders ? [
     t('biz.how1', { tickets: number(riders.tickets), days: riders.ticketDays, trains: riders.networkTrainsPerDay, each: perTrain(riders) }),
     t('biz.how2', { seats: riders.seats }),
+    t('biz.howPeak'),
     t('biz.how3'),
     t('biz.how4'),
   ] : []).map(x => el('li', {}, x)));
@@ -97,6 +100,8 @@ async function start() {
     drawWords();
     $('lang').focus();
   });
+  buildScene($('view'));
+  setHour($('view'), 16.5); // late afternoon, when the trains come in
   drawWords();
   started();
   $('status').textContent = t('gaps.working');

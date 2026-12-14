@@ -46,6 +46,15 @@ export function save(key, value) {
   try { localStorage.setItem(`liwa.${key}`, text); } catch { /* private mode: the app still works */ }
 }
 
+// "End my trip": everything this app keeps in this browser goes, except the language you chose.
+const KEEP = ['lang', 'boardLang', 'joinLang'];
+export function forget() {
+  if (isDemo) { for (const key of [...memory.keys()]) if (!KEEP.includes(key)) memory.delete(key); return; }
+  try {
+    for (const key of Object.keys(localStorage)) if (key.startsWith('liwa.') && !KEEP.includes(key.slice(5))) localStorage.removeItem(key);
+  } catch { /* storage blocked: nothing was kept */ }
+}
+
 // The page is drawn: hide the "Something didn't load" note in the HTML, and allow one more
 // automatic reload if a file fails later in this tab. (The note's script reloads only once.)
 export function started() {

@@ -1,7 +1,7 @@
 // The conductor: loads the data, remembers the trip, and shows one of the four screens.
 import { el, icon } from './dom.js';
 import { t, setLanguage, language, pick } from './words.js';
-import { isDemo, load, save, started } from './store.js';
+import { forget, isDemo, load, save, started } from './store.js';
 import { now } from './clock.js';
 import { toMinutes, departAfter, dubaiDate, dubaiMinutes } from './time.js';
 import { RULES } from './rules.js';
@@ -36,6 +36,12 @@ export const app = {
   sent: load('sent') ?? {},     // the cafes you told "I'm coming": { place: { id, visit } }
 
   saveForm() { save('form', app.form); },
+  // End the trip early: forget it in this browser, and start again from Home.
+  endTrip() {
+    if (!confirm(t('endConfirm'))) return;
+    forget();
+    location.replace(location.pathname + location.search);
+  },
   setOrder(order) { app.order = order; save('order', order); },
   setDay(day) { app.day = day; save('day', day); },
   setSent(place, value) {

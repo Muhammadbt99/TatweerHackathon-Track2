@@ -10,10 +10,11 @@ export const STAY = 60;
 
 export const perTrain = riders => Math.round(riders.tickets / riders.ticketDays / riders.networkTrainsPerDay);
 
-// { trains, date, riders, station } → { arrive, home, about, upTo, hours: [{ at, about }], busiest, quietest }
-export function dayVisitors({ trains, date, riders, station = 'liwa' }) {
+// { trains, date, riders, station, peak } → { arrive, home, each, about, upTo, hours: [{ at, about }], busiest, quietest }
+// `peak`: a weekend or a holiday. Etihad Rail's trains sell out then on its other lines, so every seat counts.
+export function dayVisitors({ trains, date, riders, station = 'liwa', peak = false }) {
   const { arrive, home } = timetable(trains, station, date);
-  const each = perTrain(riders);
+  const each = peak ? riders.seats : perTrain(riders);
   // From 6 in the morning to 2 at night, on the hour: everyone who has got off, less everyone who has left.
   // A train home only takes people who came at least STAY minutes before it: nobody turns round at once.
   const hours = [];
@@ -32,5 +33,5 @@ export function dayVisitors({ trains, date, riders, station = 'liwa' }) {
   const busiest = open.reduce((x, y) => (y.about > x.about ? y : x), open[0] ?? hours[0]);
   // the quietest hour while visitors are about, which is when a stall could close or restock
   const quietest = open.reduce((x, y) => (y.about < x.about ? y : x), open[0] ?? hours[0]);
-  return { arrive, home, about: arrive.length * each, upTo: arrive.length * riders.seats, hours, busiest, quietest };
+  return { arrive, home, each, peak, about: arrive.length * each, upTo: arrive.length * riders.seats, hours, busiest, quietest };
 }

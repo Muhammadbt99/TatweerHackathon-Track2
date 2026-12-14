@@ -163,7 +163,7 @@ Step by step, and what still needs people: **[docs/scalability.md](docs/scalabil
 - **Three claims written before testing**, with what makes each one fail: [evidence/test-plan.md](evidence/test-plan.md).
 - **Scripts that score them exactly as written:** `node scripts/claim1.js` for claim 1, and `node scripts/score-results.js` for claim 3.
 - **A gap map anyone can recompute:** `npm run gaps` writes `evidence/gaps.md` from the data in the repo.
-- **Automated tests, all passing** (14 Dec 2026): **382** JavaScript tests (`npm test`: the planner, the board, the gap map, the real data, offline use, and the data and docs checks), **61** server tests (`python -m unittest discover tests`, including attacks on the board server), and **429** browser runs (`npm run test:e2e`: every page in English and Arabic at 320, 390 and 1280 px (and the desktop app at 1280, 1440 and 1920), with axe accessibility checks; 101 more are skipped on purpose because they run at one size only).
+- **Automated tests, all passing** (14 Dec 2026): **383** JavaScript tests (`npm test`: the planner, the board, the gap map, the real data, offline use, and the data and docs checks), **61** server tests (`python -m unittest discover tests`, including attacks on the board server), and **432** browser runs (`npm run test:e2e`: every page in English and Arabic at 320, 390 and 1280 px (and the desktop app at 1280, 1440 and 1920), with axe accessibility checks; 101 more are skipped on purpose because they run at one size only).
 - **Logs that start empty**, so nothing is claimed that isn't written down: [evidence/README.md](evidence/README.md).
 
 ### Where each criterion's evidence is

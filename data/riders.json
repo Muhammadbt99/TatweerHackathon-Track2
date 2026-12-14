@@ -6,5 +6,10 @@
  "ticketDays": 30,
  "ticketsSource": "https://www.thenationalnews.com/news/uae/2026/10/30/etihad-rail-sells-120000-passenger-tickets-in-first-month-of-operations/",
  "networkTrainsPerDay": 14,
- "networkTrainsSource": "Etihad Rail's timetable feed, 14 Dec 2026: 14 trains a day on the Abu Dhabi, Dubai and Fujairah lines (Liwa trains not counted)"
+ "networkTrainsSource": "Etihad Rail's timetable feed, 14 Dec 2026: 14 trains a day on the Abu Dhabi, Dubai and Fujairah lines (Liwa trains not counted)",
+ "soldOut": "On other Etihad Rail lines, trips sell out at weekends and peak periods, and weekend trains were added because tickets sold out",
+ "soldOutSources": [
+  "https://www.emirates247.com/uae/etihad-rail-records-strong-demand-as-several-abu-dhabi-fujairah-services-sell-out/4742",
+  "https://www.khaleejtimes.com/uae/etihad-rail-adds-abu-dhabi-dubai-weekend-services-tickets-sell-out"
+ ]
 }

@@ -117,3 +117,25 @@ test.describe("coming back", () => {
 		await waitForScreen(page, "en", "train");
 	});
 });
+
+test.describe("a trip already planned", () => {
+	const trip = { station: "liwa", date: "2026-12-19", arrive: "15:30", depart: "19:20", people: 2, backBefore: 30 };
+	test("Home shows it, opens it in one tap, and End my trip forgets it", async ({ page }) => {
+		await page.addInitScript((items) => {
+			if (sessionStorage.seeded) return;
+			sessionStorage.seeded = 1;
+			for (const [key, value] of Object.entries(items)) localStorage.setItem(`liwa.${key}`, JSON.stringify(value));
+		}, { lang: "en", form: trip, order: ["almaha-cafe"], screen: "home" });
+		await page.goto("/#home");
+		const card = page.locator(".trip-card");
+		await expect(card).toContainText("15:30");
+		await card.getByRole("button", { name: "Open my day" }).click();
+		await expect(page.locator("#main .ticket")).toBeVisible();
+		await page.locator("#nav .home-mark").click();
+		page.once("dialog", (dialog) => dialog.accept());
+		await page.locator(".trip-card .trip-end").click();
+		await expect(page.locator(".trip-card")).toHaveCount(0);
+		expect(await page.evaluate(() => localStorage.getItem("liwa.form"))).toBeNull();
+		expect(await page.evaluate(() => localStorage.getItem("liwa.lang"))).toBe('"en"');
+	});
+});

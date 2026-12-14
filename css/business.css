@@ -33,3 +33,18 @@
 .biz-tile { position: relative; }
 .biz-weather { font-size: 13px; font-weight: 600; color: var(--earth); }
 .biz-tile[aria-pressed=true] .biz-weather { color: var(--cream); }
+
+/* the Liwa sky and dunes behind the page, as on the cafe's board */
+.biz-page { background: #13214a; }
+.biz-view { position: fixed; inset: 0; z-index: 0; border-radius: 0; }
+.biz-page .bar, .biz-page main { position: relative; z-index: 1; }
+.biz-page .bar { background: rgb(11 20 48 / .55); backdrop-filter: blur(6px); }
+.biz-page .gap-sheet { margin-top: clamp(40px, 16svh, 160px); background: rgb(251 240 218 / .97); box-shadow: 0 -10px 40px rgb(0 0 0 / .25); }
+.biz-page h1 { color: var(--night); }
+.biz-day { background: #fff8ea; box-shadow: 0 10px 24px -14px rgb(60 40 10 / .5); }
+.biz-tile { box-shadow: 0 6px 14px -10px rgb(60 40 10 / .6); transition: transform .15s; }
+.biz-tile:hover { transform: translateY(-2px); }
+.biz-tile.busier { background: #eaf1df; }
+@media (prefers-reduced-motion: reduce) { .biz-tile { transition: none; } }
+.biz-tile[aria-pressed=true], .biz-tile.busier[aria-pressed=true] { background: var(--night); color: var(--cream); }
+.biz-hours .bar { background: #3c4f86; opacity: 1; }
