@@ -137,8 +137,7 @@ Before the list is frozen, we check both rows on the ground: a late shop in Meza
 
 ## 5. Feasibility and deployment
 
-- **The planner and the page for businesses cost nothing to run.** They are plain files on GitHub Pages: no server, no paid keys, no accounts. GitHub Free includes Pages for public repos. Neither needs users.
-- **The demand board runs on one small server** (`serve.py`, Python standard library only, one SQLite file). It is built, tested and hardened, and runs on any small Linux machine or a laptop at the stall. On a public host it starts with `--allow-host <its name>`.
+- **Everything runs from one small server we already own** (node1, at https://track2.technebula.org): `serve.py`, Python's standard library and one SQLite file, in the Docker image from `Dockerfile`, behind Traefik with a Let's Encrypt certificate (`deploy/qadimoon-swarm.yml`). It serves the app's files, the Visitor Board and the local businesses, and brings the train times up to date from Etihad Rail's feed every day (`deploy/start.sh`). No paid keys and no accounts. The planner still works from plain files with no server at all (`.github/workflows/pages.yml` can publish it to GitHub Pages); only the board, the listings and the feedback need the server.
 - **Owners opt in.** A visitor can only send to a place whose owner has agreed, so no business is listed without its consent.
 - **Train times are checked every day** against Etihad Rail's own timetable feed, and the team is alerted by a GitHub issue if they change ([.github/workflows/check-trains.yml](.github/workflows/check-trains.yml)).
 - **One data keeper keeps it right** by editing JSON files. When the timetable changes, they run `npm run gaps` again. No code changes.
