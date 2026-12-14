@@ -2,14 +2,12 @@
 
 /* --- the poster --- */
 [data-screen=day] .view { --lower: 11; } /* keep the sun out from behind the big time */
-@media (max-width: 899px) {
 [data-screen=day] .bar { position: absolute; inset-inline: 0; top: 0; z-index: 3; text-shadow: 0 1px 8px rgb(8 14 40 / .8); background: linear-gradient(rgb(8 14 40 / .55), transparent); }
 [data-screen=day] .blind { display: none; }
 [data-screen=day] .window { height: 340px; flex: none; }
 [data-screen=day] .glass { box-shadow: inset 0 -60px 60px -30px rgb(5 10 30 / .5); }
 [data-screen=day] .skyline { top: 62px; }
-}
-.sky-huge { font: 400 clamp(112px, 36vw, 168px)/.8 var(--poster); padding-top: .1em; margin-bottom: -.04em; direction: ltr; }
+.sky-huge { font: 400 clamp(112px, 36cqw, 168px)/.8 var(--poster); padding-top: .1em; margin-bottom: -.04em; direction: ltr; }
 
 /* --- the ticket: two pieces with a row of holes where you would tear it --- */
 .day { position: relative; z-index: 2; margin-top: -86px; padding: 0 14px; filter: drop-shadow(0 10px 18px rgb(3 7 22 / .4)); }
@@ -115,12 +113,6 @@ summary { min-height: 48px; display: flex; align-items: center; cursor: pointer;
 .sources a { display: inline-block; min-height: 48px; padding-block: 10px; font-size: 16px; }
 pre { white-space: pre-wrap; font: inherit; }
 
-@media (min-width: 900px) {
-  [data-screen=day] .skyline { top: 17vh; }
-  .sky-huge { font-size: clamp(150px, 19vw, 280px); text-align: start; }
-  [dir=rtl] .sky-huge { text-align: end; }
-  .day { margin-top: 8px; }
-}
 
 /* --- what an owner said about today, from their board --- */
 .owner-says { padding-top: 4px; }

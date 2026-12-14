@@ -48,7 +48,7 @@ main { outline: none; }
 #nav { display: flex; align-items: center; min-width: 0; }
 #nav ol { display: flex; align-items: center; }
 #nav li { display: flex; align-items: center; }
-#nav li + li::before { content: ''; width: clamp(10px, 4vw, 26px); border-top: 3px solid currentColor; opacity: .45; }
+#nav li + li::before { content: ''; width: clamp(10px, 4cqw, 26px); border-top: 3px solid currentColor; opacity: .45; }
 #nav button { display: flex; align-items: center; justify-content: center; gap: 7px; min-width: 44px; min-height: 48px; padding: 0 5px; font-size: 16px; white-space: nowrap; }
 #nav button::before { content: ''; width: 14px; height: 14px; border: 3px solid currentColor; border-radius: 50%; }
 #nav button[aria-current] { font-weight: 700; color: var(--brass); }
@@ -63,7 +63,7 @@ main { outline: none; }
 /* phones: Home stands before the line too, so everything sits a little closer */
 @media (max-width: 429px) {
   .bar { padding: 0 6px; gap: 4px; }
-  #nav li + li::before { width: clamp(8px, 2.6vw, 26px); }
+  #nav li + li::before { width: clamp(8px, 2.6cqw, 26px); }
   #nav button { gap: 5px; padding: 0 3px; }
   #nav button::before { width: 12px; height: 12px; }
 }

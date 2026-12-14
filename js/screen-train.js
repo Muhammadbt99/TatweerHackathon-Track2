@@ -143,7 +143,9 @@ export function trainScreen(app) {
       return;
     }
     shown = true;
-    const bottom = Math.min(innerHeight, root.closest('main')?.getBoundingClientRect().bottom ?? innerHeight); // a desktop's panel scrolls by itself
+    const phone = document.getElementById('phone'); // on a wide screen the app scrolls inside a drawn phone (css/desk.css); on a phone it has no box
+    const screen = phone?.clientHeight ? phone.getBoundingClientRect().top + phone.clientTop + phone.clientHeight : innerHeight;
+    const bottom = Math.min(innerHeight, screen, root.closest('main')?.getBoundingClientRect().bottom ?? innerHeight);
     const covers = node => { const box = node.getBoundingClientRect(); return box.height > 0 && box.top < bottom && box.bottom > bottom - bar.offsetHeight; };
     bar.classList.toggle('waits', covers(times));
   }

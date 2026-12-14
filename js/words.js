@@ -254,6 +254,12 @@ export const WORDS = {
     },
     // ---- demo ----
     watchDemo: 'Watch the demo: the app playing itself',
+    // ---- beside the phone, on a wide screen (js/desk.js) ----
+    desk: {
+      label: 'About Qadimoon', watch: 'Watch it play by itself', watchWhy: 'About 90 seconds, no clicks',
+      phone: 'Open on your phone', scan: 'Point your camera at the code.', code: 'QR code that opens this page on a phone',
+      doors: 'Three ways in', visitors: 'Visitors', owners: 'Owners', locals: 'Young locals',
+    },
     // ---- final QA fixes ----
     noteTooLong: 'That would make it longer than {n} characters, so it was not added.',
     leaveByOn: 'For the {time} train on {date}, leave by',
@@ -506,6 +512,12 @@ export const WORDS = {
     },
     // ---- demo ----
     watchDemo: 'شاهد العرض: التطبيق يعمل وحده',
+    // ---- بجانب الهاتف، على الشاشة العريضة (js/desk.js) ----
+    desk: {
+      label: 'عن قادمون', watch: 'شاهده يعمل وحده', watchWhy: 'نحو 90 ثانية، بلا نقرات',
+      phone: 'افتحه على هاتفك', scan: 'وجّه كاميرا هاتفك إلى الرمز.', code: 'رمز QR يفتح هذه الصفحة على الهاتف',
+      doors: 'ثلاثة أبواب', visitors: 'الزوار', owners: 'أصحاب الأماكن', locals: 'شباب ليوا',
+    },
     // ---- إصلاحات الجولة الأخيرة ----
     noteTooLong: 'سيصبح السطر أطول من {n} حرفًا، لذلك لم يُضف.',
     leaveByOn: 'لتلحق بقطار {time} يوم {date}، غادر قبل',

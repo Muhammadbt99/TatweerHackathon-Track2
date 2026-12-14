@@ -108,6 +108,8 @@ async function step(s, my, fast) {
     scrollTo_(target, s.block ?? 'center', behavior);
     // a page that redraws itself can cut a smooth scroll short: if it did, jump the rest of the way
     if (behavior === 'smooth') await holdStill(target, my);
+    // a quick press moved on, and the frame may already hold its next page: nothing left to scroll
+    if (my !== run || !target.ownerDocument.defaultView) return;
     if (!inView(target)) scrollTo_(target, s.block ?? 'center', 'instant');
   }
   if (s.point) {

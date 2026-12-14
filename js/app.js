@@ -19,6 +19,7 @@ import { followOwners } from './owner-news.js';
 import { startDay } from './live.js';
 import { fillPaper } from './print.js';
 import { savedNote } from './offline.js';
+import { drawDesk, deskSky, wide } from './desk.js';
 
 const $ = id => document.getElementById(id);
 
@@ -73,7 +74,9 @@ export const app = {
 
   // Redraw the words in the sky of the window.
   sky() {
-    $('skyline').replaceChildren(...[SCREENS[app.screen][1](app)].flat().filter(Boolean));
+    const words = () => [SCREENS[app.screen][1](app)].flat().filter(Boolean);
+    $('skyline').replaceChildren(...words());
+    deskSky(app.screen === 'home' ? [] : words()); // beside the phone on a wide screen; Home's words are already there
     rest();
   },
 
@@ -107,7 +110,7 @@ export const app = {
 
 // Stop the moving view when nobody can see it, to save the battery.
 function rest() {
-  const hidden = document.hidden || (app.screen === 'now' && innerWidth < 900);
+  const hidden = document.hidden || getComputedStyle($('window')).display === 'none';
   $('view').classList.toggle('resting', hidden);
 }
 
@@ -150,6 +153,7 @@ function draw() {
   document.title = `${t('appName')} · ${t('appName', {}, language() === 'en' ? 'ar' : 'en')}`; // Qadimoon · قادمون
   $('blind-name').textContent = t('appName');
   drawBar();
+  drawDesk();
   app.sky();
   const title = { train: 'myTrain', day: 'myDay' }[app.screen]; // a heading for people using a screen reader
   $('main').replaceChildren(...[title && el('h1', { class: 'sr' }, t(title)), SCREENS[app.screen][0](app)].filter(Boolean));
@@ -172,7 +176,7 @@ function show() {
   draw();
   app.entering = false;
   if (screen !== 'now') save('screen', screen); // where to come back to next time
-  if (moved) { scrollTo(0, 0); $('main').scrollTop = 0; $('main').focus({ preventScroll: true }); }
+  if (moved) { scrollTo(0, 0); $('phone').scrollTop = 0; $('main').scrollTop = 0; $('main').focus({ preventScroll: true }); }
 }
 
 // Where a visit with no #screen in the link begins. First time: Home, which says what this is.
@@ -207,6 +211,7 @@ async function start() {
   document.addEventListener('visibilitychange', rest);
   addEventListener('beforeprint', () => fillPaper(app)); // "Print" or "Save as PDF" gets the plan on one page
   addEventListener('hashchange', show);
+  wide.addEventListener('change', () => { if (app.data) draw(); }); // the window grew past 900 px, or shrank: the desk comes or goes
   // clicking the dark area around a sheet closes it
   $('sheet').addEventListener('click', e => { if (e.target === $('sheet')) $('sheet').close(); });
 
