@@ -99,26 +99,10 @@
 .fest-slot:empty { display: none; }
 
 @media (max-width: 380px) { .where select.poster { font-size: 22px; } } /* so "Madinat Zayed" fits */
-/* most phones, and the phone drawn on a wide screen (css/desk.css): a slightly lower window,
-   so the bar floats clear of the train times on a 390 by 844 screen */
-@media (max-width: 899px) and (max-height: 900px), (min-width: 900px) { [data-screen=train] .window { height: clamp(140px, 30cqh, 270px); } }
+/* most phones: a slightly lower window, so the bar floats clear of the train times on a 390 by 844 screen */
+@media (max-width: 899px) and (max-height: 900px) { [data-screen=train] .window { height: clamp(140px, 30cqh, 270px); } }
 /* short phones (320 by 640 and smaller): a lower window, smaller words in it, and a slimmer bar, so the train times fit on the first screen */
 @media (max-width: 899px) and (max-height: 740px) {
-  [data-screen=train] .window { height: clamp(140px, 24cqh, 270px); }
-  [data-screen=train] .skyline { top: 64px; }
-  [data-screen=train] .sky-small { font-size: 16px; }
-  [data-screen=train] .sky-big { font-size: 38px; }
-  .finjan { transform: scale(.7); transform-origin: bottom; }
-  .tray { margin-top: 30px; gap: 10px; }
-  .time input { font-size: 48px; }
-  .time .note:empty { min-height: 0; }
-  .stick { padding-block: 6px calc(6px + env(safe-area-inset-bottom)); background: linear-gradient(rgb(244 227 191 / 0), #f4e3bf 14px); }
-  .stick .big { min-height: 52px; font-size: 21px; line-height: 1.05; }
-  .stepper button { width: 44px; height: 44px; }
-  .stepper output { font-size: 28px; }
-}
-/* the same, for the phone drawn on a wide screen when the window is short (css/desk.css): on a 1280 by 800 laptop it is 744 px tall */
-@container phone (max-height: 780px) {
   [data-screen=train] .window { height: clamp(140px, 24cqh, 270px); }
   [data-screen=train] .skyline { top: 64px; }
   [data-screen=train] .sky-small { font-size: 16px; }
@@ -145,3 +129,4 @@
   .stepper div { min-width: 50px; }
   .stick .big { white-space: nowrap; padding-inline: 8px; font-size: 20px; }
 }
+.trip-sum { display: none; } /* only on a wide screen (css/desk.css) */

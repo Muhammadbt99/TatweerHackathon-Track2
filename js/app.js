@@ -19,7 +19,7 @@ import { followOwners } from './owner-news.js';
 import { startDay } from './live.js';
 import { fillPaper } from './print.js';
 import { savedNote } from './offline.js';
-import { drawDesk, deskSky, wide } from './desk.js';
+import { drawDesk, wide } from './desk.js';
 
 const $ = id => document.getElementById(id);
 
@@ -76,7 +76,6 @@ export const app = {
   sky() {
     const words = () => [SCREENS[app.screen][1](app)].flat().filter(Boolean);
     $('skyline').replaceChildren(...words());
-    deskSky(app.screen === 'home' ? [] : words()); // beside the phone on a wide screen; Home's words are already there
     rest();
   },
 
@@ -152,6 +151,7 @@ function draw() {
   document.documentElement.dir = language() === 'ar' ? 'rtl' : 'ltr';
   document.title = `${t('appName')} · ${t('appName', {}, language() === 'en' ? 'ar' : 'en')}`; // Qadimoon · قادمون
   $('blind-name').textContent = t('appName');
+  $('app-brand').textContent = t('appName'); // the name in the desktop app's top bar
   drawBar();
   drawDesk();
   app.sky();

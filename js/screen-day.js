@@ -7,7 +7,7 @@ import { bestSubset, busierDay, comfyPlan, festivalFix, lastTrainNote, needsChec
 import { driveEstimate, taxiEstimate } from './rides.js';
 import { startDay } from './live.js';
 import { callLink, sharePlan } from './messages.js';
-import { placesSheet, ridesSheet, tellSheet } from './sheets.js';
+import { placeRows, placesSheet, ridesSheet, tellSheet } from './sheets.js';
 import { canTell, comingRow, lostVisits } from './coming.js';
 import { newsAge, ownerSays } from './owner-news.js';
 
@@ -269,9 +269,16 @@ export function dayScreen(app) {
   const ready = plan.ok && plan.stops.length > 0;
   const top = stub();
   top.append(...lostVisits(app));
+  // On a wide screen, the places that would fit are listed beside the day, to add with one press
+  // (css/desk.css; on a phone the "Add a place" sheet does the same).
+  const fits = plan.ok ? placeRows(app, change, { fitting: 6 }) : [];
+  const addList = el('section', { class: 'add-list', 'aria-labelledby': 'add-list-title' },
+    el('h2', { id: 'add-list-title' }, t('desk.addTitle')),
+    fits.length ? el('ul', { class: 'picks' }, fits) : el('p', { class: 'quiet' }, t('desk.addNone')));
   return el('div', { class: 'day' },
     top,
     el('section', { class: 'ticket' }, stops),
+    addList,
     el('div', { class: 'actions' },
       el('button', { class: 'side', type: 'button', onclick: () => ridesSheet(app) }, icon('car'), t('book')),
       el('button', { class: 'side', type: 'button', disabled: !ready, onclick: () => sharePlan(app, plan) }, icon('share'), t('share')),

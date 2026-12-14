@@ -451,7 +451,7 @@ function fit() {
     const big = Math.max(0.4, Math.min(1.3, room / PHONE.height));
     const tall = PHONE.height * big;
     const wide = Math.min(Math.round(tall * 0.68), innerWidth * 0.42);
-    const small = big * 0.42;
+    const small = big * 0.3; // small enough to leave the board's totals in sight
     const top = Math.max(0, (room - tall) / 2); // a very tall window: the devices sit in the middle
     const side = scene.focus === 'side';
     style.setProperty('--slot', px(wide));
@@ -463,7 +463,8 @@ function fit() {
     // in the scene where it sends, it stands out past the tablet's edge, into the page's margin, covering little
     const margin = parseFloat(getComputedStyle($('stage')).paddingInlineStart) - 8;
     style.setProperty('--px', px(side ? -Math.min(PHONE.width * small * 0.55, margin) : (wide - PHONE.width * big) / 2));
-    style.setProperty('--py', px(side ? top + LABEL + tall - PHONE.height * small + 24 : top));
+    // (its name above it is hidden there, but still takes its LABEL of room)
+    style.setProperty('--py', px(side ? top + tall - PHONE.height * small + 18 : top));
   }
   const wall = $('wall');
   if (wall.clientWidth) { // hidden on a phone while the phone shows: sized when it shows

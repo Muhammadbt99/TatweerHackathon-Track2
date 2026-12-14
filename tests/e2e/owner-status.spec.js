@@ -4,10 +4,16 @@
 import { expect, test } from "@playwright/test";
 import { exampleCafe } from "../../js/example.js";
 import { t } from "../../js/words.js";
+import { readFileSync } from "node:fs";
+import { shape } from "../../js/data.js";
+import { snapTrains } from "../../js/planner.js";
+import { departAfter, toMinutes } from "../../js/time.js";
 import { LANGS, chooseTrain, horizontalOverflow, waitForScreen, watchProblems, words } from "./helpers.js";
 import { openBoard, seriousProblems } from "./board-helpers.js";
 
 const ROOM = "owner-status";
+const read = (name) => JSON.parse(readFileSync(new URL(`../../data/${name}.json`, import.meta.url), "utf8"));
+const TRAINS = shape(...["stations", "places", "rides", "drive-times"].map(read)).trains;
 
 async function openPhone(page, lang) {
 	await page.goto(`/?demo=1&room=${ROOM}&lang=${lang}#train`);
@@ -130,12 +136,15 @@ for (const lang of LANGS) {
 			await page.route("**/api/says", (route) => (online
 				? route.fulfill({ json: { ok: true, says: { [dune]: { status: "busy", note: "Hi <i>there</i>", at: Date.now() } }, now: Date.now() } })
 				: route.abort()));
-			await page.addInitScript(([date, dune]) => {
+			// a long day on trains that really run today (the app moves any other time to the nearest real train)
+			const { arrive, depart } = snapTrains({ station: "liwa", date: today, arrive: "09:00", depart: "23:00" }, TRAINS);
+			const key = JSON.stringify(["liwa", today, toMinutes(arrive), departAfter(toMinutes(arrive), toMinutes(depart))]);
+			await page.addInitScript(([date, dune, arrive, depart, key]) => {
 				if (localStorage.getItem("liwa.form")) return; // only the first time: the reload keeps what the app saved
-				localStorage.setItem("liwa.form", JSON.stringify({ station: "liwa", date, arrive: "09:00", depart: "23:00", people: 2, backBefore: 30 }));
+				localStorage.setItem("liwa.form", JSON.stringify({ station: "liwa", date, arrive, depart, people: 2, backBefore: 30 }));
 				localStorage.setItem("liwa.order", JSON.stringify([dune]));
-				localStorage.setItem("liwa.planFor", JSON.stringify(JSON.stringify(["liwa", date, 540, 1380])));
-			}, [today, dune]);
+				localStorage.setItem("liwa.planFor", JSON.stringify(key));
+			}, [today, dune, arrive, depart, key]);
 			await page.goto(`/?lang=${lang}#day`);
 			const line = page.locator(".ticket .owner-says.busy");
 			await expect(line).toContainText(t("ownerSays.isBusy", { place: duneName }, lang));

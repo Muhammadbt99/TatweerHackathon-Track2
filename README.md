@@ -94,6 +94,10 @@ Passenger trains to Liwa began on 30 November 2026. All facts below are in [docs
 - **Never a blank page.** If a file fails to load, every page says "Something didn't load", in English and Arabic, with a **Try again** button.
 - **A safer board server.** Its `api/` answers only to an IP address, `localhost`, or a name added with `--allow-host`, and everything it serves carries a strict Content-Security-Policy that allows only our own files.
 - **Train times checked every day.** A GitHub Action compares every Liwa train with Etihad Rail's own timetable feed each morning, and opens an issue for the team if anything changes (`npm run check-trains`). It already caught one: on Mondays the morning train leaves at 07:35, not 08:00.
+- **A real desktop app.** On a screen 900 px or wider, the app uses the width: a top bar with the steps as tabs, a slim illustrated band, My train with a trip card beside the form, My day with its summary, buttons and places to add beside the timeline, and Now with the board beside it. Phones are unchanged.
+- **A calmer demo.** One big phone with the story in big words beside it; the cafe's screen comes in, in a tablet, only for the scenes about it.
+- **Small sounds, made in code.** A ding on the cafe's board when a visitor appears (with a mute button), a quiet sound when "I'm coming" is sent, and taps, a whoosh and a station chime in the demo (with a Sound button). No sound files, nothing before a tap, and the choice is remembered.
+- **Only trains that run that day.** A train time kept from another day snaps to the nearest train that really runs on the chosen date, so a Monday never shows the 09:20.
 <!-- /FEATURES -->
 
 ## 4. Impact and testable claims

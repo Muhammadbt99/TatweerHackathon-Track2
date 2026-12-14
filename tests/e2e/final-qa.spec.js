@@ -88,7 +88,9 @@ for (const lang of LANGS) {
 				return new Set([...range.getClientRects()].map((r) => Math.round(r.top))).size;
 			});
 			expect(await lines('#main button[type="submit"]')).toBe(1);
-			for (const step of await page.locator("#nav ol button").all()) expect(await step.evaluate((b) => b.offsetHeight)).toBeLessThan(60);
+			// one line each: under 60 px on a phone; on a wide screen the steps are tabs as tall as the 72 px top bar
+			const most = (await page.evaluate(() => innerWidth)) >= 900 ? 73 : 60;
+			for (const step of await page.locator("#nav ol button").all()) expect(await step.evaluate((b) => b.offsetHeight)).toBeLessThan(most);
 		});
 
 		test("tapping Now before the day starts says why, instead of nothing", async ({ page }) => {

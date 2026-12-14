@@ -1,6 +1,6 @@
 // Screen 1, "My train": which station, which day, and the two times on your ticket.
 import { el, svgEl, icon } from './dom.js';
-import { t, pick, dateText, language, lengthText, clockDay } from './words.js';
+import { t, pick, dateText, language, lengthText, clockDay, leaveByText } from './words.js';
 import { tidyTime, toMinutes, addDays, dubaiDate, departAfter, clockText } from './time.js';
 import { runsOn, snapTrains, trainChoices, bestForFestival, festivalFix, suggestPlan } from './planner.js';
 import { taxiEstimate } from './rides.js';
@@ -95,6 +95,7 @@ export function trainScreen(app) {
     const trip = app.trip(), fix = trip && festivalFix(trip, app.data.trains, app.data.plan);
     festival.replaceChildren(...(fix ? [festivalNote(fix, useTrains)] : []));
     pairs?.update();
+    drawSum();
     requestAnimationFrame(place); // the chips may now take more rows
   }
 
@@ -133,7 +134,17 @@ export function trainScreen(app) {
   // The bar with "Plan my day" floats at the bottom of the screen, but never over the train times:
   // while it would cover them, it waits in its own place lower down (.waits) until they scroll clear.
   const times = el('div', { class: 'times' }, timeBox('arrive', 'arrives'), timeBox('depart', 'leaves'));
-  const bar = el('div', { class: 'stick' },
+  // On a wide screen this bar is a card beside the form, and says what the trains give you: the hours in
+  // Liwa and when to leave (css/desk.css). aria-hidden: the window's words say the same.
+  const sum = el('div', { class: 'trip-sum', 'aria-hidden': 'true' });
+  function drawSum() {
+    const trip = app.trip(), plan = trip && suggestPlan(trip, app.data.plan);
+    sum.replaceChildren(...(trip
+      ? [el('p', { class: 'sum-small' }, t('youHave')), el('p', { class: 'sum-big' }, lengthText(trip.depart - trip.arrive)),
+        plan?.leaveBy != null && el('p', { class: 'sum-leave' }, leaveByText(trip, time(trip.depart)), ' ', el('strong', {}, time(plan.leaveBy)))]
+      : [el('p', { class: 'sum-big' }, t('hero', { station: app.stationName() }))]).filter(Boolean));
+  }
+  const bar = el('div', { class: 'stick' }, sum,
     el('div', { class: 'stepper', role: 'group', 'aria-label': t('people') }, less, el('div', {}, count, el('span', {}, t('people'))), more),
     el('button', { class: 'big', type: 'submit' }, t('planIt')));
   let shown = false;

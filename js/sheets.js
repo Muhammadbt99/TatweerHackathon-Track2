@@ -11,7 +11,8 @@ import { now } from './clock.js';
 import { alarmFile, alarmFileName } from './ics.js';
 
 // Places you could add, or swap in at position `replace`. The ones that fit come first.
-export function placesSheet(app, change, replace = null) {
+// `picked` runs before the change (the sheet closes). `fitting`: only the ones that fit, at most that many.
+export function placeRows(app, change, { replace = null, picked = () => {}, fitting = 0 } = {}) {
   const trip = app.trip();
   const why = r => {
     const known = { closed: t('closedThen'), unknownDrive: t('farAway'), full: t('full') }[r.type];
@@ -20,18 +21,22 @@ export function placesSheet(app, change, replace = null) {
     if (r.extra != null && r.spare != null) return t('tooShortBy', { extra: lengthText(r.extra), spare: lengthText(r.spare) });
     return t('tooShort', { n: r.short });
   };
-  const rows = app.data.places
+  let rows = app.data.places
     .filter(p => p.status !== 'closed' && !app.order.includes(p.id))
     .map(p => ({ p, got: tryPlace(trip, app.order, p.id, app.data.plan, replace) }))
-    .sort((a, b) => b.got.fits - a.got.fits || (a.got.reason?.short ?? 9999) - (b.got.reason?.short ?? 9999))
-    .map(({ p, got }) => {
-      const text = el('span', {}, el('strong', {}, pick(p.name)), el('small', {}, got.fits ? pick(p.what) : why(got.reason)));
-      return el('li', {}, got.fits
-        ? el('button', { class: 'pick', type: 'button', onclick: () => { box.close(); change(got.order); } }, icon(p.kind), text, icon('plus'))
-        : el('div', { class: 'pick no' }, icon(p.kind), text));
-    });
+    .sort((a, b) => b.got.fits - a.got.fits || (a.got.reason?.short ?? 9999) - (b.got.reason?.short ?? 9999));
+  if (fitting) rows = rows.filter(r => r.got.fits).slice(0, fitting);
+  return rows.map(({ p, got }) => {
+    const text = el('span', {}, el('strong', {}, pick(p.name)), el('small', {}, got.fits ? pick(p.what) : why(got.reason)));
+    return el('li', {}, got.fits
+      ? el('button', { class: 'pick', type: 'button', onclick: () => { picked(); change(got.order); } }, icon(p.kind), text, icon('plus'))
+      : el('div', { class: 'pick no' }, icon(p.kind), text));
+  });
+}
+
+export function placesSheet(app, change, replace = null) {
   const title = replace === null ? t('addTitle') : t('swapTitle', { place: app.placeName(app.order[replace]) });
-  const box = app.sheet(title, el('ul', { class: 'picks' }, rows));
+  const box = app.sheet(title, el('ul', { class: 'picks' }, placeRows(app, change, { replace, picked: () => box.close() })));
 }
 
 // "Tell them you're coming": see the message, choose the language, then send it yourself.

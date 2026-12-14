@@ -60,9 +60,8 @@
   </defs>
 </svg>
 
-<!-- The app. On a phone this box is invisible; on a wide screen it becomes a phone (css/desk.css) -->
+<!-- The app. On a phone this box is invisible; on a wide screen it is a desktop app (css/desk.css) -->
 <div class="phone" id="phone">
-<div class="status" aria-hidden="true"><span id="status-time"></span><span class="island"></span><svg class="status-icons" viewBox="0 0 66 12"><path d="M1 9h3v3H1zM6 6h3v6H6zM11 3h3v9h-3zM16 0h3v12h-3z"/><path d="M33 11.5 29.5 8a5 5 0 0 1 7 0ZM26.6 5.2a9 9 0 0 1 12.8 0l-1.6 1.6a6.8 6.8 0 0 0-9.6 0ZM24 2.6a12.7 12.7 0 0 1 18 0l-1.5 1.5a10.6 10.6 0 0 0-15 0Z"/><rect x="45.5" y=".5" width="17" height="11" rx="3" fill="none" stroke="currentColor"/><rect x="47.5" y="2.5" width="11" height="7" rx="1.5"/><path d="M64 4v4a2 2 0 0 0 0-4Z"/></svg></div>
 <!-- The train window. The moving view inside it is drawn by js/scene.js -->
 <div class="window" id="window">
   <div class="view" id="view" aria-hidden="true"><div class="glass"></div></div>
@@ -72,6 +71,7 @@
 
 <div class="panel">
   <header class="bar">
+    <p class="app-brand" aria-hidden="true"><svg class="icon"><use href="#i-train"/></svg><span id="app-brand">Qadimoon</span></p>
     <nav aria-label="Qadimoon" id="nav"></nav>
     <button class="lang" id="lang" type="button"></button>
   </header>
@@ -79,8 +79,8 @@
 </div>
 </div>
 
-<!-- Beside the phone, on a wide screen only: what this is, the demo, a QR code to open it on a real phone (js/desk.js) -->
-<aside class="desk" id="desk"></aside>
+<!-- On a wide screen only, at the foot of the page: a QR code that opens this page on a phone (js/desk.js) -->
+<footer class="desk" id="desk"></footer>
 
 <dialog class="sheet" id="sheet"></dialog>
 <div class="toast" id="toast" role="status"></div>
