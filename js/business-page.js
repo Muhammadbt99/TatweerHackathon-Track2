@@ -78,7 +78,7 @@ function drawDay(d) {
         class: h === v.busiest ? 'peak' : '', title: `${hour(h.at)}: ~${number(h.about)} (${number(h.low)}–${number(h.high)})`,
       }, el('span', { class: 'sr' }, `${hour(h.at)}: ~${number(h.about)}`),
       el('span', { class: 'spread', style: `--h:${h.high / top}`, 'aria-hidden': 'true' }),
-      el('span', { class: 'bar', style: `--h:${h.about / top}; --t:${h.about / top}`, 'aria-hidden': 'true' }),
+      el('span', { class: 'col', style: `--h:${h.about / top}; --t:${h.about / top}`, 'aria-hidden': 'true' }),
       v.arrive.some(a => a > h.at - STEP && a <= h.at) && el('span', { class: 'came', 'aria-hidden': 'true' }, icon('train')), el('span', { class: 'hour' }, h.at % 180 === 0 ? hour(h.at) : '')))),
       el('h3', {}, t('biz.arrivals')),
       el('ol', { class: 'biz-arrivals' }, v.byTrain.map(x => el('li', {},

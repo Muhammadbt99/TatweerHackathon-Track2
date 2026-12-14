@@ -25,6 +25,16 @@ test.describe("the business page", () => {
 		await expect(page.locator(".biz-day .biz-range")).toContainText(/Likely [\d,]+–[\d,]+/);
 		await expect(page.locator(".biz-hours li")).toHaveCount(41);
 		await expect(page.locator(".biz-hours li .sr").first()).toHaveText(/06:00: ~0/);
+		// each bar stays in its own column (no overlap), and an hour with nobody draws nothing below the line
+		const cols = await page.locator(".biz-hours li").evaluateAll((all) => all.map((li) => {
+			const c = li.querySelector(".col").getBoundingClientRect(), r = li.getBoundingClientRect();
+			return { over: c.width - r.width, below: c.bottom - r.bottom, h: c.height };
+		}));
+		for (const c of cols) {
+			expect(c.over).toBeLessThanOrEqual(0.5);
+			expect(c.below).toBeLessThanOrEqual(0.5);
+		}
+		expect(cols[0].h).toBe(0);
 		await expect(page.locator("#status")).toContainText("No weather forecast");
 		await expect(page.locator(".biz-plan li")).toHaveCount(4);
 		await expect(page.locator(".biz-arrivals li").first()).toContainText(/about [\d,]+ on board/);
