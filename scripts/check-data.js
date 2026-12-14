@@ -49,6 +49,7 @@ export function checkData({ stations, places, rides, drives, sources }) {
 		if (s.status === "open" && (typeof s.lat !== "number" || typeof s.lon !== "number")) say(`station ${s.id}: an open station needs lat and lon`);
 	}
 	if (stations.stationRules) cite("stationRules", stations.stationRules.sourceIds);
+	for (const e of places.events ?? []) cite(`event ${e.name?.en}`, e.sourceIds);
 
 	for (const t of stations.trains) {
 		const what = `train ${t.id}`;
