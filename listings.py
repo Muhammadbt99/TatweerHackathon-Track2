@@ -1,0 +1,256 @@
+"""Local businesses on Qadimoon: a name, what they sell, where exactly they are, and their menu with photos.
+
+An owner adds a listing from the page for businesses with no account: the server answers with a secret
+key, kept on the owner's phone, that edits it later. A new or changed listing waits until whoever runs the
+server has looked at it (python serve.py --listings, --show ID, --hide ID), so nothing unchecked is shown.
+
+A listing may show the business's own phone and WhatsApp numbers, which the owner chooses to publish. We keep
+no names or numbers of visitors. Visitors are counted, never followed: each view, menu
+opened, directions tapped or share adds one to that listing's total for the day, and nothing about who.
+"""
+import json
+import re
+import secrets
+import time
+from contextlib import closing
+from datetime import datetime, timedelta, timezone
+
+from visits import Problem, clean_note, scramble
+
+KINDS = ("restaurant", "cafe", "stall", "shop", "farm", "other")
+COUNTED = ("view", "scan", "menu", "directions", "share")
+NAME_MOST = 60
+ABOUT_MOST = 140
+ITEM_MOST = 40
+MENU_MOST = 20
+PRICE_MOST = 10000          # dirhams
+PHOTO_MOST = 300_000        # bytes, after the phone has made it small
+PHOTOS_EACH = 40            # photos one listing may keep
+LISTINGS_A_DAY = 30         # new listings, from everyone, in one day
+# Al Dhafra, roughly: a listing must be somewhere a visitor by train could reach
+SOUTH, NORTH, WEST, EAST = 22.5, 24.5, 51.5, 55.0
+UAE = timezone(timedelta(hours=4))
+
+TABLES = """
+CREATE TABLE IF NOT EXISTS listings (
+  id TEXT PRIMARY KEY, key TEXT NOT NULL, shown INTEGER NOT NULL DEFAULT 0, changed REAL NOT NULL,
+  name TEXT NOT NULL, kind TEXT NOT NULL, about TEXT NOT NULL, lat REAL NOT NULL, lon REAL NOT NULL,
+  station TEXT NOT NULL, cover TEXT, menu TEXT NOT NULL, phone TEXT, whatsapp TEXT);
+CREATE TABLE IF NOT EXISTS listing_photos (name TEXT PRIMARY KEY, listing TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS listing_counts (
+  listing TEXT NOT NULL, date TEXT NOT NULL, what TEXT NOT NULL, n INTEGER NOT NULL, PRIMARY KEY (listing, date, what));
+"""
+
+ARABIC_DIGITS = {**{0x660 + i: str(i) for i in range(10)}, **{0x6F0 + i: str(i) for i in range(10)}}
+PHOTO_NAME = re.compile(r"[0-9a-f]{24}\.jpg")
+
+
+def short_text(text, most, needed=False):
+    """Plain text of at most `most` characters, or None. Empty is allowed unless `needed`."""
+    if type(text) is not str or len(text) > most * 2:
+        return None
+    text = clean_note(text[: most * 2])
+    if text is None or len(text) > most or (needed and not text):
+        return None
+    return text
+
+
+def uae_number(text):
+    """A UAE phone number as +971..., from what an owner types (050 123 4567, +971 50 123 4567, 971501234567).
+    "" for none; None if it is not a UAE number."""
+    if text in (None, ""):
+        return ""
+    if type(text) is not str or len(text) > 30:
+        return None
+    digits = re.sub(r"[\s()-]", "", text.translate(ARABIC_DIGITS))
+    if not re.fullmatch(r"\+?[0-9]{7,15}", digits):
+        return None
+    digits = digits.lstrip("+")
+    if digits.startswith("00971"):
+        digits = digits[2:]
+    if digits.startswith("0"):
+        digits = "971" + digits[1:]
+    return f"+{digits}" if re.fullmatch(r"971[0-9]{7,9}", digits) else None
+
+
+def is_photo(name):
+    return name is None or (type(name) is str and PHOTO_NAME.fullmatch(name) is not None)
+
+
+def listing_body(body):
+    """What an owner sends, checked: name, kind, about, lat, lon, station, cover, menu. None if anything is wrong
+    or extra. js/listing.js checks the same before sending."""
+    if type(body) is not dict or not {"name", "kind", "lat", "lon", "station"} <= set(body) <= {
+            "name", "kind", "about", "lat", "lon", "station", "cover", "menu", "phone", "whatsapp"}:
+        return None
+    name, about = short_text(body["name"], NAME_MOST, needed=True), short_text(body.get("about", ""), ABOUT_MOST)
+    lat, lon = body["lat"], body["lon"]
+    if name is None or about is None or body["kind"] not in KINDS or type(body["kind"]) is not str:
+        return None
+    if type(lat) not in (int, float) or type(lon) not in (int, float) or not (SOUTH <= lat <= NORTH and WEST <= lon <= EAST):
+        return None
+    if type(body["station"]) is not str or not re.fullmatch(r"[a-z0-9-]{1,40}", body["station"]):
+        return None
+    if not is_photo(body.get("cover")):
+        return None
+    phone, whatsapp = uae_number(body.get("phone", "")), uae_number(body.get("whatsapp", ""))
+    if phone is None or whatsapp is None:
+        return None
+    menu = body.get("menu", [])
+    if type(menu) is not list or len(menu) > MENU_MOST:
+        return None
+    items = []
+    for item in menu:
+        if type(item) is not dict or not {"name"} <= set(item) <= {"name", "price", "photo"}:
+            return None
+        item_name, price = short_text(item["name"], ITEM_MOST, needed=True), item.get("price")
+        if item_name is None or not is_photo(item.get("photo")):
+            return None
+        if price is not None and (type(price) not in (int, float) or not 0 <= price <= PRICE_MOST):
+            return None
+        items.append({"name": item_name, "price": price, "photo": item.get("photo")})
+    return {"name": name, "kind": body["kind"], "about": about, "lat": round(lat, 6), "lon": round(lon, 6),
+            "station": body["station"], "cover": body.get("cover"), "menu": items, "phone": phone or None, "whatsapp": whatsapp or None}
+
+
+def is_jpeg(data):
+    return type(data) is bytes and 100 < len(data) <= PHOTO_MOST and data[:3] == b"\xff\xd8\xff" and data[-2:] == b"\xff\xd9"
+
+
+class Listings:
+    def __init__(self, open_db, photos, clock=time.time):
+        """`open_db` opens the visits file (the same one the board uses); `photos` is the folder for pictures."""
+        self.json = json
+        self.open, self.photos, self.clock = open_db, photos, clock
+        photos.mkdir(parents=True, exist_ok=True)
+        with closing(self.open()) as db, db:
+            db.executescript(TABLES)
+
+    def today(self):
+        return datetime.fromtimestamp(self.clock(), UAE).date().isoformat()
+
+    def row(self, db, id, key=None):
+        found = db.execute("SELECT * FROM listings WHERE id = ?", (id,)).fetchone()
+        if not found:
+            raise Problem(404)
+        if key is not None and not secrets.compare_digest(found["key"], scramble(key)):
+            raise Problem(403)
+        return found
+
+    def public(self, row):
+        return {"id": row["id"], "name": row["name"], "kind": row["kind"], "about": row["about"], "lat": row["lat"],
+                "lon": row["lon"], "station": row["station"], "cover": row["cover"], "menu": self.json.loads(row["menu"]),
+                "phone": row["phone"], "whatsapp": row["whatsapp"]}
+
+    def check_photos(self, db, id, listing):
+        used = [listing["cover"], *(i["photo"] for i in listing["menu"])]
+        for name in filter(None, used):
+            if not db.execute("SELECT 1 FROM listing_photos WHERE name = ? AND listing = ?", (name, id)).fetchone():
+                raise Problem(400)  # only this listing's own photos
+
+    def add(self, body):
+        """A new listing, waiting to be looked at. Answers its id and the owner's secret key."""
+        listing = listing_body(body)
+        if listing is None or listing["cover"] or any(i["photo"] for i in listing["menu"]):
+            raise Problem(400)  # photos come after, with the key
+        id, key = secrets.token_hex(8), secrets.token_urlsafe(24)
+        with closing(self.open()) as db, db:
+            db.execute("BEGIN IMMEDIATE")
+            since = self.clock() - 24 * 3600
+            if db.execute("SELECT COUNT(*) FROM listings WHERE changed > ?", (since,)).fetchone()[0] >= LISTINGS_A_DAY:
+                raise Problem(429)
+            db.execute("""INSERT INTO listings (id, key, shown, changed, name, kind, about, lat, lon, station, cover, menu, phone, whatsapp)
+                          VALUES (?, ?, 0, ?, ?, ?, ?, ?, ?, ?, NULL, ?, ?, ?)""",
+                       (id, scramble(key), self.clock(), listing["name"], listing["kind"], listing["about"], listing["lat"],
+                        listing["lon"], listing["station"], self.json.dumps(listing["menu"]), listing["phone"], listing["whatsapp"]))
+        return {"id": id, "key": key}
+
+    def change(self, id, key, body):
+        """The owner's new version. It waits to be looked at again; photos no longer used are deleted."""
+        listing = listing_body(body)
+        if listing is None:
+            raise Problem(400)
+        with closing(self.open()) as db, db:
+            db.execute("BEGIN IMMEDIATE")
+            self.row(db, id, key)
+            self.check_photos(db, id, listing)
+            db.execute("""UPDATE listings SET shown = 0, changed = ?, name = ?, kind = ?, about = ?, lat = ?, lon = ?,
+                          station = ?, cover = ?, menu = ?, phone = ?, whatsapp = ? WHERE id = ?""",
+                       (self.clock(), listing["name"], listing["kind"], listing["about"], listing["lat"], listing["lon"],
+                        listing["station"], listing["cover"], self.json.dumps(listing["menu"]), listing["phone"], listing["whatsapp"], id))
+            used = {listing["cover"], *(i["photo"] for i in listing["menu"])}
+            for (name,) in db.execute("SELECT name FROM listing_photos WHERE listing = ?", (id,)).fetchall():
+                if name not in used:
+                    db.execute("DELETE FROM listing_photos WHERE name = ?", (name,))
+                    (self.photos / name).unlink(missing_ok=True)
+
+    def add_photo(self, id, key, data):
+        """A JPEG the owner's phone has made small. Answers its name."""
+        if not is_jpeg(data):
+            raise Problem(400)
+        with closing(self.open()) as db, db:
+            db.execute("BEGIN IMMEDIATE")
+            self.row(db, id, key)
+            if db.execute("SELECT COUNT(*) FROM listing_photos WHERE listing = ?", (id,)).fetchone()[0] >= PHOTOS_EACH:
+                raise Problem(429)
+            name = f"{secrets.token_hex(12)}.jpg"
+            (self.photos / name).write_bytes(data)
+            db.execute("INSERT INTO listing_photos (name, listing) VALUES (?, ?)", (name, id))
+        return name
+
+    def photo(self, name):
+        """A photo of a listing that is shown, or of any listing for its owner's preview: the bytes, or None."""
+        if not PHOTO_NAME.fullmatch(name):
+            return None
+        with closing(self.open()) as db:
+            if not db.execute("SELECT 1 FROM listing_photos WHERE name = ?", (name,)).fetchone():
+                return None
+        file = self.photos / name
+        return file.read_bytes() if file.is_file() else None
+
+    def remove(self, id, key):
+        with closing(self.open()) as db, db:
+            self.row(db, id, key)
+            for (name,) in db.execute("SELECT name FROM listing_photos WHERE listing = ?", (id,)).fetchall():
+                (self.photos / name).unlink(missing_ok=True)
+            for table, column in (("listing_photos", "listing"), ("listing_counts", "listing"), ("listings", "id")):
+                db.execute(f"DELETE FROM {table} WHERE {column} = ?", (id,))
+
+    def shown(self):
+        """Every listing that has been looked at and is shown to visitors."""
+        with closing(self.open()) as db:
+            return [self.public(row) for row in db.execute("SELECT * FROM listings WHERE shown = 1 ORDER BY name")]
+
+    def own(self, id, key):
+        """The owner's view: their listing, whether it is shown, and the last 14 days' counts."""
+        with closing(self.open()) as db:
+            row = self.row(db, id, key)
+            since = (datetime.fromtimestamp(self.clock(), UAE).date() - timedelta(days=13)).isoformat()
+            counts = {what: {"today": 0, "days14": 0} for what in COUNTED}
+            for r in db.execute("SELECT date, what, n FROM listing_counts WHERE listing = ? AND date >= ?", (id, since)):
+                counts[r["what"]]["days14"] += r["n"]
+                if r["date"] == self.today():
+                    counts[r["what"]]["today"] += r["n"]
+            return {"listing": self.public(row), "shown": bool(row["shown"]), "counts": counts}
+
+    def count(self, id, what):
+        """One more view, menu opened, directions tapped or share, for a listing that is shown."""
+        if what not in COUNTED or type(what) is not str:
+            raise Problem(400)
+        with closing(self.open()) as db, db:
+            if not db.execute("SELECT 1 FROM listings WHERE id = ? AND shown = 1", (id,)).fetchone():
+                raise Problem(404)
+            db.execute("""INSERT INTO listing_counts (listing, date, what, n) VALUES (?, ?, ?, 1)
+                          ON CONFLICT (listing, date, what) DO UPDATE SET n = n + 1""", (id, self.today(), what))
+
+    # ---------- for whoever runs the server ----------
+
+    def waiting(self):
+        with closing(self.open()) as db:
+            return [{**self.public(row), "photos": [n for n in [row["cover"]] + [i["photo"] for i in self.json.loads(row["menu"])] if n]}
+                    for row in db.execute("SELECT * FROM listings WHERE shown = 0 ORDER BY changed")]
+
+    def set_shown(self, id, shown):
+        with closing(self.open()) as db, db:
+            if db.execute("UPDATE listings SET shown = ? WHERE id = ?", (int(shown), id)).rowcount == 0:
+                raise Problem(404)

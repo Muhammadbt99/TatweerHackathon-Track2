@@ -28,9 +28,11 @@ from pathlib import Path
 from urllib.parse import unquote, urlsplit
 
 from visits import Book, Patience, Problem, counts_csv
+from listings import PHOTO_MOST, Listings
 
 HERE = Path(__file__).resolve().parent
 BIGGEST = 1000  # bytes. A visit is about 170.
+LISTING_MOST = 12000  # bytes: a business with a 20-line menu
 
 # What the pages may load: only our own files. Inline styles are allowed because the screens set small style
 # values (a stop's place in the slide-in, for example). The only inline scripts are our own small ones
@@ -81,12 +83,21 @@ def public_files(folder):
 
 # ---------- the Visitor Board: what each address does ----------
 
-def api(book, method, path, headers, read):
+def listings_of(book):
+    """Local businesses live in the same file as the visits, their photos in a folder beside it."""
+    if getattr(book, "listings", None) is None:
+        book.listings = Listings(book.open, book.file.parent / "photos", book.clock)
+    return book.listings
+
+
+def api(book, method, path, headers, read, read_photo=None):
     key = headers.get("X-Board-Key", "")
     if (method, path) == ("GET", "boards"):
         return {"boards": book.receiving()}
     if (method, path) == ("GET", "says"):  # what owners said about today: public, no key
         return {"says": book.says(), "now": int(book.clock() * 1000)}
+    if path == "listings" or path.startswith("listings/"):
+        return listings_api(listings_of(book), method, path, headers, read, read_photo)
     if (method, path) == ("POST", "feedback"):  # "Did this plan help?": yes or no, and a few words
         book.feedback(read())
         return {}
@@ -116,6 +127,32 @@ def api(book, method, path, headers, read):
         if (method, what) == ("POST", "/status"):  # open, busy or closed today, and a short line
             return {"say": book.tell(place, key, read())}
 
+    raise Problem(404)
+
+
+def listings_api(listings, method, path, headers, read, read_photo):
+    """Local businesses: anyone sees the shown ones; the owner's key edits one; visitors' taps are counted."""
+    key = headers.get("X-Listing-Key", "")
+    if path == "listings":
+        if method == "GET":
+            return {"listings": listings.shown()}
+        if method == "POST":
+            return listings.add(read(LISTING_MOST))
+    if found := re.fullmatch(r"listings/([0-9a-f]{16})(/photos|/seen)?", path):
+        id, what = found.groups()
+        if (method, what) == ("GET", None):
+            return listings.own(id, key)
+        if (method, what) == ("PUT", None):
+            listings.change(id, key, read(LISTING_MOST))
+            return {}
+        if (method, what) == ("DELETE", None):
+            listings.remove(id, key)
+            return {}
+        if (method, what) == ("POST", "/photos") and read_photo:
+            return {"photo": listings.add_photo(id, key, read_photo())}
+        if (method, what) == ("POST", "/seen"):
+            listings.count(id, read().get("what"))
+            return {}
     raise Problem(404)
 
 
@@ -160,6 +197,8 @@ class Handler(SimpleHTTPRequestHandler):
     # ---------- the Visitor Board ----------
 
     def do_GET(self):
+        if found := re.fullmatch(r"/api/photos/([0-9a-f]{24}\.jpg)", urlsplit(self.path).path):
+            return self.send_photo(found[1])
         if self.path.startswith("/api/"):
             self.answer_api("GET")
         else:
@@ -183,7 +222,7 @@ class Handler(SimpleHTTPRequestHandler):
                 raise Problem(403)
             if method != "GET":
                 self.check_writing()
-            status, answer = 200, {"ok": True, **api(self.book, method, path.removeprefix("/api/"), self.headers, self.read_json)}
+            status, answer = 200, {"ok": True, **api(self.book, method, path.removeprefix("/api/"), self.headers, self.read_json, self.read_photo)}
         except Problem as problem:
             status, answer = problem.status, {"ok": False}
         except sqlite3.Error as error:
@@ -208,12 +247,37 @@ class Handler(SimpleHTTPRequestHandler):
         if not self.patience.allows(self.client_address[0]):
             raise Problem(429)
 
-    def read_json(self):
+    def send_photo(self, name):
+        data = listings_of(self.book).photo(name)
+        if data is None:
+            self.send_error(404)
+            return
+        self.send_response(200)
+        self.send_header("Content-Type", "image/jpeg")
+        self.send_header("Content-Length", str(len(data)))
+        self.send_header("Cache-Control", "public, max-age=31536000, immutable")  # a photo's name never changes
+        self.end_headers()
+        self.wfile.write(data)
+
+    def read_photo(self):
+        """A JPEG sent as it is (Content-Type: image/jpeg), at most PHOTO_MOST bytes."""
         length = self.headers.get("Content-Length", "")
         if not re.fullmatch(r"\d{1,9}", length, re.ASCII):
             raise Problem(411)
-        if int(length) > BIGGEST:
-            self.rfile.read(min(int(length), 50 * BIGGEST))  # hear them out a little, so they can hear our "no"
+        if int(length) > PHOTO_MOST:
+            self.rfile.read(min(int(length), 2 * PHOTO_MOST))
+            raise Problem(413)
+        data = self.rfile.read(int(length))
+        if self.headers.get_content_type() != "image/jpeg":
+            raise Problem(415)
+        return data
+
+    def read_json(self, most=BIGGEST):
+        length = self.headers.get("Content-Length", "")
+        if not re.fullmatch(r"\d{1,9}", length, re.ASCII):
+            raise Problem(411)
+        if int(length) > most:
+            self.rfile.read(min(int(length), 50 * most))  # hear them out a little, so they can hear our "no"
             raise Problem(413)
         text = self.rfile.read(int(length))
         if self.headers.get_content_type() != "application/json":
@@ -260,6 +324,9 @@ def main():
     options.add_argument("port", nargs="?", type=int, default=8000)
     options.add_argument("--new-board", metavar="PLACE", help="print a new secret link for this place's Visitor Board")
     options.add_argument("--counts", action="store_true", help="print every place's daily totals as CSV, for evidence/visits-days.csv")
+    options.add_argument("--listings", action="store_true", help="list the businesses waiting to be looked at")
+    options.add_argument("--show", metavar="ID", help="show a business's listing to visitors")
+    options.add_argument("--hide", metavar="ID", help="hide a business's listing from visitors")
     options.add_argument("--feedback", action="store_true", help="print every visitor's \"Did this plan help?\" answer as CSV")
     options.add_argument("--host", default="127.0.0.1", help="who can reach it: 0.0.0.0 lets phones on the same Wi-Fi in")
     options.add_argument("--allow-host", action="append", default=[], metavar="NAME",
@@ -272,6 +339,16 @@ def main():
         return
     if chosen.counts:
         sys.stdout.write(counts_csv(book.all_counts()))  # scripts/csv.js reads Windows line endings too
+        return
+    if chosen.listings:
+        for listing in listings_of(book).waiting():
+            photos = ", ".join(f"/api/photos/{n}" for n in listing["photos"]) or "no photos"
+            print(f"{listing['id']}  {listing['name']} ({listing['kind']})  {listing['lat']},{listing['lon']}  "
+                  f"{len(listing['menu'])} on the menu  {photos}")
+        return
+    if chosen.show or chosen.hide:
+        listings_of(book).set_shown(chosen.show or chosen.hide, bool(chosen.show))
+        print("Shown to visitors." if chosen.show else "Hidden from visitors.")
         return
     if chosen.feedback:
         out = csv.writer(sys.stdout)

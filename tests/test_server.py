@@ -677,3 +677,94 @@ class DidThisPlanHelp(Running):
             with self.subTest(body=body):
                 self.assertEqual(self.api("POST", "feedback", body)[0], 400)
         self.assertEqual(self.book.all_feedback(), [])
+
+
+JPEG = b"\xff\xd8\xff\xe0" + b"\x00" * 200 + b"\xff\xd9"
+SHOP = {"name": "Umm Saeed Kitchen", "kind": "stall", "about": "Fresh luqaimat and karak", "lat": 23.14, "lon": 53.79,
+        "station": "liwa", "phone": "050 123 4567", "whatsapp": "+971 50 123 4567",
+        "menu": [{"name": "Luqaimat", "price": 10}, {"name": "Karak", "price": 2}]}
+
+
+class LocalBusinesses(Running):
+    """An owner lists a business with no account; it waits to be looked at; visitors see it and are counted, never followed."""
+
+    def add(self, body=SHOP):
+        status, answer = self.api("POST", "listings", body)
+        self.assertEqual(status, 200)
+        return answer["id"], answer["key"]
+
+    def photo(self, id, key, data=JPEG):
+        status, answer = self.ask("POST", f"/api/listings/{id}/photos", data, {"Content-Type": "image/jpeg", "X-Listing-Key": key})
+        return status, json.loads(answer)
+
+    def test_a_listing_waits_then_is_shown_with_its_menu_numbers_and_photos(self):
+        id, key = self.add()
+        self.assertEqual(self.api("GET", "listings")[1]["listings"], [])  # nothing unchecked is shown
+        status, answer = self.photo(id, key)
+        self.assertEqual(status, 200)
+        cover = answer["photo"]
+        self.assertEqual(self.api("PUT", f"listings/{id}", {**SHOP, "cover": cover}, **{"X-Listing-Key": key})[0], 200)
+        serve.listings_of(self.book).set_shown(id, True)
+        [shown] = self.api("GET", "listings")[1]["listings"]
+        self.assertEqual((shown["name"], shown["phone"], shown["whatsapp"], shown["cover"]), ("Umm Saeed Kitchen", "+971501234567", "+971501234567", cover))
+        self.assertEqual(shown["menu"], [{"name": "Luqaimat", "price": 10, "photo": None}, {"name": "Karak", "price": 2, "photo": None}])
+        self.assertNotIn("key", shown)
+        status, data = self.ask("GET", f"/api/photos/{cover}")
+        self.assertEqual((status, data), (200, JPEG))
+
+    def test_a_change_waits_to_be_looked_at_again(self):
+        id, key = self.add()
+        serve.listings_of(self.book).set_shown(id, True)
+        self.api("PUT", f"listings/{id}", {**SHOP, "about": "Now with tea"}, **{"X-Listing-Key": key})
+        self.assertEqual(self.api("GET", "listings")[1]["listings"], [])
+
+    def test_only_the_key_edits_and_counts_are_totals_for_the_owner(self):
+        id, key = self.add()
+        self.assertEqual(self.api("PUT", f"listings/{id}", SHOP, **{"X-Listing-Key": "wrong"})[0], 403)
+        self.assertEqual(self.api("GET", f"listings/{id}", **{"X-Listing-Key": "wrong"})[0], 403)
+        self.assertEqual(self.api("POST", f"listings/{id}/seen", {"what": "view"})[0], 404)  # not shown yet: not counted
+        serve.listings_of(self.book).set_shown(id, True)
+        for what in ["view", "view", "menu", "directions", "share"]:
+            self.assertEqual(self.api("POST", f"listings/{id}/seen", {"what": what})[0], 200)
+        self.assertEqual(self.api("POST", f"listings/{id}/seen", {"what": "who"})[0], 400)
+        own = self.api("GET", f"listings/{id}", **{"X-Listing-Key": key})[1]
+        self.assertTrue(own["shown"])
+        self.assertEqual(own["counts"]["view"], {"today": 2, "days14": 2})
+        self.assertEqual(own["counts"]["directions"], {"today": 1, "days14": 1})
+        self.time += 20 * 24 * HOUR  # three weeks later: only the last 14 days count
+        self.assertEqual(self.api("GET", f"listings/{id}", **{"X-Listing-Key": key})[1]["counts"]["view"], {"today": 0, "days14": 0})
+
+    def test_bad_listings_and_photos_are_refused(self):
+        bad = [
+            {**SHOP, "name": ""}, {**SHOP, "kind": "casino"}, {**SHOP, "lat": 25.2, "lon": 55.3},  # Dubai is not Al Dhafra
+            {**SHOP, "phone": "12345"}, {**SHOP, "owner": "Sara"}, {**SHOP, "menu": [{"name": "x", "price": -1}]},
+            {**SHOP, "menu": [{"name": "x"}] * 21}, {**SHOP, "cover": "aaaaaaaaaaaaaaaaaaaaaaaa.jpg"},
+        ]
+        for body in bad:
+            with self.subTest(body=body):
+                self.assertEqual(self.api("POST", "listings", body)[0], 400)
+        id, key = self.add()
+        self.assertEqual(self.photo(id, key, b"GIF89a" + b"\x00" * 200)[0], 400)
+        self.assertEqual(self.photo(id, "wrong")[0], 403)
+        self.assertEqual(self.photo(id, key, b"\xff\xd8\xff" + b"\x00" * 400_000 + b"\xff\xd9")[0], 413)
+        # another listing's photo cannot be borrowed
+        other, other_key = self.add()
+        name = self.photo(other, other_key)[1]["photo"]
+        self.assertEqual(self.api("PUT", f"listings/{id}", {**SHOP, "cover": name}, **{"X-Listing-Key": key})[0], 400)
+
+    def test_the_owner_can_delete_it_and_its_photos_go_too(self):
+        id, key = self.add()
+        name = self.photo(id, key)[1]["photo"]
+        self.assertEqual(self.api("DELETE", f"listings/{id}", **{"X-Listing-Key": key})[0], 200)
+        self.assertEqual(self.ask("GET", f"/api/photos/{name}")[0], 404)
+        self.assertEqual(self.api("GET", f"listings/{id}", **{"X-Listing-Key": key})[0], 404)
+
+    def test_whoever_runs_the_server_lists_shows_and_hides(self):
+        id, _ = self.add()
+        out = io.StringIO()
+        with mock.patch.object(sys, "argv", ["serve.py", "--listings", "--db", str(self.book.file)]), redirect_stdout(out):
+            serve.main()
+        self.assertIn(f"{id}  Umm Saeed Kitchen (stall)", out.getvalue())
+        with mock.patch.object(sys, "argv", ["serve.py", "--show", id, "--db", str(self.book.file)]), redirect_stdout(io.StringIO()):
+            serve.main()
+        self.assertEqual(len(self.api("GET", "listings")[1]["listings"]), 1)

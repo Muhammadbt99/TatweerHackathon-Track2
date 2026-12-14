@@ -8,7 +8,8 @@ import { span, time } from './screen-day.js';
 import { callLink, visitMessage, whatsappLink } from './messages.js';
 import { now } from './clock.js';
 import { alarmFile, alarmFileName, googleLink } from './ics.js';
-import { whereToEat, mapLink } from './eat.js';
+import { whereToEat } from './eat.js';
+import { eatList } from './eat-view.js';
 
 // Places you could add, or swap in at position `replace`. The ones that fit come first.
 // `picked` runs before the change (the sheet closes). `fitting`: only the ones that fit, at most that many.
@@ -89,16 +90,9 @@ export function ridesSheet(app) {
 export function eatSheet(app) {
   const station = app.data.stations.find(s => s.id === app.form.station);
   const list = station ? whereToEat(app.data, station) : [];
-  const distance = n => (n < 0.3 ? t('eat.here') : t('eat.km', { n: n < 10 ? n.toFixed(1) : Math.round(n) }));
   app.sheet(t('eat.title'),
-    list.length === 0 ? el('p', { class: 'quiet' }, t('eat.none')) : el('ul', { class: 'eat' }, list.map(p => el('li', {},
-      el('span', { class: 'eat-node', 'aria-hidden': 'true' }, icon(p.kind === 'cafe' ? 'cafe' : 'restaurant')),
-      el('div', { class: 'eat-what' },
-        el('h3', {}, pick(p.name)),
-        el('p', {}, `${t(`eat.kind.${p.kind}`)} · ${distance(p.km)}`)),
-      el('div', { class: 'eat-go' },
-        p.phone && el('a', { class: 'eat-call', href: callLink(p.phone), 'aria-label': `${t('eat.call')}: ${pick(p.name)}` }, icon('phone')),
-        el('a', { class: 'eat-map', href: mapLink(p), target: '_blank', rel: 'noopener' }, t('eat.map')))))),
+    list.length === 0 ? el('p', { class: 'quiet' }, t('eat.none')) : eatList(list),
+    el('a', { class: 'link eat-food', href: `food.html?station=${station?.id ?? 'liwa'}` }, icon('restaurant'), t('food.title')),
     el('p', { class: 'eat-credit' }, t('eat.credit')));
 }
 

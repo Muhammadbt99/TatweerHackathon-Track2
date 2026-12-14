@@ -19,11 +19,11 @@ test('every file the app uses is saved for offline', () => {
   }
 });
 
-// Five addresses are not talk: a WhatsApp link the visitor taps, a map link the visitor taps (Where to eat), Google Calendar opened on a computer when you
+// Six addresses are not talk: a WhatsApp link the visitor taps, a map link the visitor taps (Where to eat), Google Calendar opened on a computer when you
 // press Add, the weather for Liwa on the cafe's board (Open-Meteo: no key, nothing about anyone is sent), and the app's own live address (the demo's QR code). Nothing is fetched from any of them.
 test('the app only ever talks to its own files', () => {
   for (const f of files.filter(x => /\.(js|css|html)$/.test(x))) {
-    const text = readFileSync(new URL(f, root), 'utf8').replaceAll('http://www.w3.org/2000/svg', '').replaceAll('https://wa.me/', '').replaceAll('https://www.google.com/maps/search/', '').replaceAll('https://calendar.google.com/calendar/render', '').replaceAll('https://api.open-meteo.com/v1/forecast', '')
+    const text = readFileSync(new URL(f, root), 'utf8').replaceAll('http://www.w3.org/2000/svg', '').replaceAll('https://wa.me/', '').replaceAll('https://www.google.com/maps/search/', '').replaceAll('https://www.google.com/maps/dir/', '').replaceAll('https://calendar.google.com/calendar/render', '').replaceAll('https://api.open-meteo.com/v1/forecast', '')
       .replaceAll("'https://track2.technebula.org/'", '');
     assert.ok(!/https?:\/\//.test(text), `${f} has a web address in it`);
     assert.ok(!/innerHTML|insertAdjacentHTML|document\.write|\beval\(/.test(text), `${f} puts text in as code`);

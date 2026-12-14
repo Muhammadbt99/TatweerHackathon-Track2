@@ -27,6 +27,7 @@ export const SHAPES = {
   // the cafes you told: { place: { id, visit, came } }. A broken entry is dropped, the rest kept.
   sent: v => (isObject(v) ? Object.fromEntries(Object.entries(v).filter(([, s]) =>
     isObject(s) && (s.visit == null || (isObject(s.visit) && isText(s.visit.date))))) : null),
+  listing: v => (isObject(v) && /^[0-9a-f]{16}$/.test(v.id) && isText(v.key) ? { id: v.id, key: v.key } : null), // this phone's business listing and its edit key
   answered: v => (isText(v) ? v : null), // the trip date we last said "Did this plan help?" for
   lang: v => (isLang(v) ? v : null),
   boardLang: v => (isLang(v) ? v : null),
@@ -48,7 +49,7 @@ export function save(key, value) {
 }
 
 // "End my trip": everything this app keeps in this browser goes, except the language you chose.
-const KEEP = ['lang', 'boardLang', 'joinLang'];
+const KEEP = ['lang', 'boardLang', 'joinLang', 'listing']; // a business's edit key is not part of a trip
 export function forget() {
   if (isDemo) { for (const key of [...memory.keys()]) if (!KEEP.includes(key)) memory.delete(key); return; }
   try {

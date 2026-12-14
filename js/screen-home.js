@@ -54,5 +54,12 @@ export function homeScreen(app) {
     el('ul', { class: 'doors' },
       el('li', {}, door('visit', '#train', 'train', 'doorVisit', 'doorVisitWhy', trainsToday(app))),
       // The owner's door opens the page for every business: when visitors come, and about how many.
-      el('li', {}, door('owner', `business.html?${lang}`, 'board', 'doorOwner', 'doorOwnerWhy'))));
+      el('li', {}, door('owner', `business.html?${lang}`, 'board', 'doorOwner', 'doorOwnerWhy'))),
+    foodLink(`food.html?${lang}`));
 }
+
+// Food near the station: local menus, photos and directions. Also on Now (js/screen-now.js).
+export const foodLink = href => el('a', { class: 'food-link', href },
+  el('span', { class: 'food-link-node' }, icon('restaurant')),
+  el('span', {}, el('strong', {}, t('foodLink')), el('small', {}, t('foodLinkWhy'))),
+  icon('go'));

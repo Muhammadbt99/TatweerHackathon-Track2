@@ -103,3 +103,26 @@ main { outline: none; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+
+/* Where to eat: in My day's sheet and on food.html */
+.eat { display: grid; gap: 0; margin: 0; padding: 0; list-style: none; }
+.eat li { display: grid; grid-template-columns: 40px minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 12px 0; }
+.eat li + li { border-top: 2px dotted #d3b87f; }
+.eat-node { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: #efe0bf; color: var(--terra); }
+.eat-node .icon { width: 22px; height: 22px; }
+.eat h3 { margin: 0; font: 400 20px/1.15 var(--poster); }
+.eat-what p { margin: 2px 0 0; font-size: 15px; color: var(--earth); }
+.eat-go { display: flex; align-items: center; gap: 8px; }
+.eat-map, .eat-call { display: grid; place-items: center; min-width: 48px; min-height: 44px; padding: 0 14px; border-radius: 22px;
+  background: var(--night); color: var(--cream); font-weight: 700; text-decoration: none; }
+.eat-call { padding: 0; background: #efe0bf; color: var(--ink); }
+.eat-call .icon { width: 20px; height: 20px; }
+.eat-credit { margin-top: 10px; font-size: 13px; color: var(--earth); }
+
+/* Food near the station: a link on Home and on Now */
+.food-link { display: grid; grid-template-columns: 48px minmax(0, 1fr) auto; align-items: center; gap: 12px; min-height: 64px; margin-top: 12px; padding: 8px 16px 8px 10px; border-radius: 20px; background: #fff8e8; color: var(--ink); text-decoration: none; box-shadow: 0 2px 0 #e2cc9c; }
+.food-link-node { display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%; background: #efe0bf; color: var(--terra); }
+.food-link-node .icon { width: 26px; height: 26px; }
+.food-link strong { display: block; font: 400 21px/1.1 var(--poster); color: var(--night); }
+.food-link small { color: var(--earth); font-size: 14px; }
+.food-link > .icon { width: 22px; height: 22px; color: var(--terra); }

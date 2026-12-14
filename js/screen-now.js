@@ -1,6 +1,6 @@
 // Screen 3, "Now": one glance on the day. It asks js/live.js what is happening, and shows it.
 import { el, svgEl, icon } from './dom.js';
-import { t, dateText, lengthText, nextDayText } from './words.js';
+import { t, dateText, lengthText, nextDayText, language } from './words.js';
 import { dubaiMinutes } from './time.js';
 import { now } from './clock.js';
 import { statusAt, markLeft, runLate, nextTrain } from './live.js';
@@ -11,6 +11,7 @@ import { board } from './flaps.js';
 import { dune, palm } from './scene.js';
 import { demoBar } from './demo.js';
 import { boardNews, visitCame } from './coming.js';
+import { foodLink } from './screen-home.js';
 import { alarmsSheet } from './sheets.js';
 import { fillPaper } from './print.js';
 import { savedNote } from './offline.js';
@@ -33,7 +34,7 @@ export function nowScreen(app) {
   const keep = el('div', { class: 'now-keep' }, el('div', {}, alarms, printIt, endIt), savedNote());
   // "Did this plan help?", once you are on the train home or the day is over
   const ask = el('div', { class: 'now-ask' });
-  root.append(...[words, el('div', { class: 'board' }, count.node, spoken, rows), buttons, app.trip() && eventsOn(app, app.trip()), ask, keep, landscape()].filter(Boolean));
+  root.append(...[words, el('div', { class: 'board' }, count.node, spoken, rows), buttons, foodLink(`food.html?station=${app.form.station}&lang=${language()}`), app.trip() && eventsOn(app, app.trip()), ask, keep, landscape()].filter(Boolean));
   const demo = demoBar(app, () => update());
   if (demo) root.append(demo);
 
