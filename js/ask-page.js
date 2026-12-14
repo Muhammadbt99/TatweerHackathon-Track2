@@ -1,0 +1,86 @@
+// Ask about Liwa (ask.html): a visitor types a question about trains, places, food or getting around, and
+// gets a short answer drawn only from this app's data and the local businesses' own listings.
+import { el, icon } from './dom.js';
+import { t, setLanguage, language } from './words.js';
+import { load, save, started } from './store.js';
+import { QUESTION_MOST, askAvailable, askQuestion } from './ask.js';
+
+const $ = id => document.getElementById(id);
+const talk = []; // this visit's questions and answers, on screen only: nothing is saved
+let busy = false;
+
+function drawTalk() {
+  $('talk').replaceChildren(...talk.flatMap(turn => [
+    el('li', { class: 'ask-q' }, el('span', { class: 'sr' }, `${t('ask.you')}: `), turn.question),
+    el('li', { class: `ask-a${turn.answer ? '' : ' none'}` }, el('span', { class: 'sr' }, `${t('ask.guide')}: `),
+      turn.answer ?? t('ask.cannot')),
+  ]));
+}
+
+async function send(question) {
+  question = question.trim();
+  if (!question || busy) return;
+  if (question.length > QUESTION_MOST) { $('status').textContent = t('ask.tooLong'); return; }
+  busy = true;
+  $('send').disabled = true;
+  $('status').classList.remove('wrong');
+  $('status').textContent = t('ask.thinking');
+  const before = talk.filter(turn => turn.answer).map(({ question, answer }) => ({ question, answer }));
+  try {
+    const answer = await askQuestion(question, language(), before);
+    talk.push({ question, answer });
+    $('question').value = '';
+    $('status').textContent = '';
+    drawTalk();
+    $('talk').lastElementChild?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  } catch (error) {
+    $('status').classList.add('wrong');
+    $('status').textContent = t({ offline: 'ask.off', busy: 'ask.busy', wrong: 'ask.tooLong' }[error.why] ?? 'ask.none');
+  } finally {
+    busy = false;
+    $('send').disabled = false;
+  }
+}
+
+function drawWords() {
+  const html = document.documentElement;
+  html.lang = language();
+  html.dir = language() === 'ar' ? 'rtl' : 'ltr';
+  document.title = `${t('ask.pageTitle')} · ${t('appName')}`;
+  $('brand').querySelector('span').textContent = t('appName');
+  const other = language() === 'en' ? 'ar' : 'en';
+  Object.assign($('lang'), { textContent: other === 'ar' ? 'عربي' : 'EN', lang: other, title: t('otherLanguage') });
+  for (const key of ['kicker', 'title', 'lede', 'note']) $(key).textContent = t(`ask.${key}`);
+  $('questionLabel').textContent = t('ask.label');
+  $('question').placeholder = t('ask.placeholder');
+  $('send').replaceChildren(icon('chat'), t('ask.send'));
+  $('tries').replaceChildren(...['try1', 'try2', 'try3'].map(key =>
+    el('button', { class: 'chip', type: 'button', onclick: () => send(t(`ask.${key}`)) }, t(`ask.${key}`))));
+  $('foot').replaceChildren(el('a', { class: 'link', href: `./?lang=${language()}` }, icon('train'), t('ask.back')));
+  drawTalk();
+}
+
+async function start() {
+  const params = new URLSearchParams(location.search);
+  setLanguage(params.get('lang') ?? load('lang') ?? (navigator.language?.startsWith('ar') ? 'ar' : 'en'));
+  $('lang').addEventListener('click', () => {
+    setLanguage(language() === 'en' ? 'ar' : 'en');
+    save('lang', language());
+    drawWords();
+    $('lang').focus();
+  });
+  $('question').maxLength = QUESTION_MOST;
+  $('form').addEventListener('submit', event => { event.preventDefault(); send($('question').value); });
+  $('question').addEventListener('keydown', event => {
+    if (event.key === 'Enter' && !event.shiftKey) { event.preventDefault(); send($('question').value); }
+  });
+  drawWords();
+  started();
+  if (!(await askAvailable())) {
+    $('form').hidden = $('tries').hidden = true;
+    $('status').textContent = t(navigator.onLine === false ? 'ask.off' : 'ask.none');
+  }
+  document.body.dataset.ready = 'true';
+}
+
+start();

@@ -6,6 +6,7 @@ import { now } from './clock.js';
 import { timetable } from './planner.js';
 import { isDemo } from './store.js';
 import { finjan } from './screen-train.js';
+import { askAvailable } from './ask.js';
 
 // The words in the sky: the Arabic name and what it means, then what it does.
 export function homeSky() {
@@ -55,11 +56,22 @@ export function homeScreen(app) {
       el('li', {}, door('visit', '#train', 'train', 'doorVisit', 'doorVisitWhy', trainsToday(app))),
       // The owner's door opens the page for every business: when visitors come, and about how many.
       el('li', {}, door('food', `food.html?${lang}`, 'restaurant', 'foodLink', 'foodLinkWhy')),
-      el('li', {}, door('owner', `business.html?${lang}`, 'board', 'doorOwner', 'doorOwnerWhy'))));
+      el('li', {}, door('owner', `business.html?${lang}`, 'board', 'doorOwner', 'doorOwnerWhy'))),
+    askLink());
 }
 
-// Food near the station: local menus, photos and directions. Also on Now (js/screen-now.js).
-export const foodLink = href => el('a', { class: 'food-link', href },
-  el('span', { class: 'food-link-node' }, icon('restaurant')),
-  el('span', {}, el('strong', {}, t('foodLink')), el('small', {}, t('foodLinkWhy'))),
+const linkBar = (href, name, words) => el('a', { class: 'food-link', href },
+  el('span', { class: 'food-link-node' }, icon(name)),
+  el('span', {}, el('strong', {}, t(words)), el('small', {}, t(`${words}Why`))),
   icon('go'));
+
+// Food near the station: local menus, photos and directions. Also on Now (js/screen-now.js).
+export const foodLink = href => linkBar(href, 'restaurant', 'foodLink');
+
+// Ask about Liwa: shown only once the server says it can answer (it needs a key; offline it cannot).
+export function askLink() {
+  const link = linkBar(`ask.html?lang=${language()}`, 'chat', 'askLink');
+  link.hidden = true;
+  askAvailable().then(yes => { link.hidden = !yes; });
+  return link;
+}

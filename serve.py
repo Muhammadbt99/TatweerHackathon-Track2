@@ -29,11 +29,13 @@ from urllib.parse import unquote, urlsplit
 
 from visits import WRITES_A_MINUTE, Book, Patience, Problem, counts_csv
 from listings import PHOTO_MOST, Listings
+from guide import Guide
 
 HERE = Path(__file__).resolve().parent
 BIGGEST = 1000  # bytes. A visit is about 170.
 SITE_WRITES_A_MINUTE = 600  # behind a proxy, for everyone together
 LISTING_MOST = 12000  # bytes: a business with a 20-line menu
+ASK_MOST = 8000  # bytes: a question and two earlier questions with their answers
 
 # What the pages may load: only our own files. Inline styles are allowed because the screens set small style
 # values (a stop's place in the slide-in, for example). The only inline scripts are our own small ones
@@ -91,6 +93,13 @@ def listings_of(book):
     return book.listings
 
 
+def guide_of(book):
+    """Ask about Liwa: answers from our data files and the shown listings."""
+    if getattr(book, "guide", None) is None:
+        book.guide = Guide(HERE / "data", listings_of(book), book.clock)
+    return book.guide
+
+
 def api(book, method, path, headers, read, read_photo=None):
     key = headers.get("X-Board-Key", "")
     if (method, path) == ("GET", "boards"):
@@ -99,6 +108,10 @@ def api(book, method, path, headers, read, read_photo=None):
         return {"says": book.says(), "now": int(book.clock() * 1000)}
     if path == "listings" or path.startswith("listings/"):
         return listings_api(listings_of(book), method, path, headers, read, read_photo)
+    if (method, path) == ("GET", "ask"):  # can this server answer questions?
+        return {"available": guide_of(book).available()}
+    if (method, path) == ("POST", "ask"):  # a question and up to two earlier ones: nothing is kept
+        return guide_of(book).ask(read(ASK_MOST))
     if (method, path) == ("POST", "feedback"):  # "Did this plan help?": yes or no, and a few words
         book.feedback(read())
         return {}

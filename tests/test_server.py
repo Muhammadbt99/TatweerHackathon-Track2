@@ -17,6 +17,7 @@ from unittest import mock
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
+import guide
 import serve
 import visits
 
@@ -829,3 +830,82 @@ class BehindAProxy(unittest.TestCase):
             server = serve.make_server(0, behind_proxy=proxy, book=visits.Book(Path(tempfile.mkdtemp()) / "v.db", Path(serve.__file__).parent / "data" / "places.json"))
             self.addCleanup(server.server_close)
             self.assertEqual(server.RequestHandlerClass.keywords["patience"].most, most)
+
+
+class StandInClaude:
+    """Takes the place of anthropic's client: keeps what it was asked, says what it is told to."""
+
+    def __init__(self, text="The 14:10 train reaches Liwa at 15:30. Trust the time on your ticket.", stop="end_turn", error=None):
+        self.text, self.stop, self.error, self.calls = text, stop, error, []
+        self.beta = self
+        self.messages = self
+
+    def create(self, **request):
+        self.calls.append(request)
+        if self.error:
+            raise self.error
+        return type("Reply", (), {"stop_reason": self.stop, "content": [type("Block", (), {"type": "text", "text": self.text})()]})()
+
+
+class AskAboutLiwa(Running):
+    """A visitor's question goes to Claude with our data and the shown listings; nothing is kept."""
+
+    def guide(self, **claude):
+        self.claude = StandInClaude(**claude)
+        self.book.guide = guide.Guide(ROOT / "data", serve.listings_of(self.book), self.book.clock, client=self.claude)
+        return self.book.guide
+
+    def test_without_a_key_it_says_it_is_not_available(self):
+        with mock.patch.dict("os.environ", {"ANTHROPIC_API_KEY": ""}):
+            self.assertEqual(self.api("GET", "ask")[1], {"ok": True, "available": False})
+            self.assertEqual(self.api("POST", "ask", {"question": "When is the next train?"})[0], 503)
+
+    def test_it_answers_from_our_data_and_the_shown_listings(self):
+        self.guide()
+        id, key = LocalBusinesses.add(self, SHOP)
+        serve.listings_of(self.book).set_shown(id, True)
+        self.assertEqual(self.api("GET", "ask")[1]["available"], True)
+        status, answer = self.api("POST", "ask", {"question": "When does the afternoon train arrive?", "lang": "ar"})
+        self.assertEqual((status, answer["answer"]), (200, self.claude.text))
+        [request] = self.claude.calls
+        system = "\n".join(block["text"] for block in request["system"])
+        self.assertEqual(request["model"], guide.MODEL)
+        self.assertIn("Answer in the visitor's language: Arabic", system)
+        self.assertIn('"departs":"14:10"', system)  # the train times
+        self.assertIn("Tal Moreeb", system)  # the places
+        self.assertIn("Umm Saeed Kitchen", system)  # a shown listing, with its menu
+        self.assertIn("Luqaimat", system)
+        self.assertNotIn("sourceIds", system)
+        self.assertIn("Saturday 19 December 2026, 12:00", system)  # the time in the UAE
+        self.assertEqual(request["messages"], [{"role": "user", "content": "When does the afternoon train arrive?"}])
+        self.assertIn("cache_control", request["system"][1])  # the data is cached between questions
+        self.assertEqual(request["fallbacks"], "default")
+
+    def test_a_follow_up_carries_two_earlier_questions_at_most(self):
+        self.guide()
+        before = [{"question": "Where can I eat?", "answer": "Try the dates shop."}]
+        self.assertEqual(self.api("POST", "ask", {"question": "How far is it?", "before": before})[0], 200)
+        self.assertEqual([m["role"] for m in self.claude.calls[0]["messages"]], ["user", "assistant", "user"])
+        self.assertEqual(self.api("POST", "ask", {"question": "And?", "before": before * 3})[0], 400)
+
+    def test_it_refuses_odd_questions(self):
+        self.guide()
+        for body in [{}, {"question": ""}, {"question": "   "}, {"question": 5}, {"question": "x" * 301}, ["When?"],
+                     {"question": "Hi", "before": "no"}, {"question": "Hi", "before": [{"question": "a"}]}]:
+            self.assertEqual(self.api("POST", "ask", body)[0], 400, body)
+        self.assertEqual(self.claude.calls, [])
+
+    def test_a_declined_question_comes_back_empty_and_errors_say_not_now(self):
+        self.guide(stop="refusal")
+        self.assertEqual(self.api("POST", "ask", {"question": "Hello"})[1]["answer"], None)
+        self.guide(error=ConnectionError("no line"))
+        with redirect_stderr(io.StringIO()):
+            self.assertEqual(self.api("POST", "ask", {"question": "Hello"})[0], 503)
+
+    def test_a_day_has_a_ceiling(self):
+        self.guide()
+        with mock.patch.object(guide, "ASKS_A_DAY", 2):
+            codes = [self.api("POST", "ask", {"question": "Hello"})[0] for _ in range(3)]
+            self.assertEqual(codes, [200, 200, 429])
+            self.time += 24 * HOUR  # a new day in the UAE
+            self.assertEqual(self.api("POST", "ask", {"question": "Hello"})[0], 200)
