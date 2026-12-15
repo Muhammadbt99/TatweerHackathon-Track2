@@ -5,3 +5,6 @@ node_modules/
 test-results/
 playwright-report/
 
+
+# test videos live on Google Drive, not in the repo
+interviews/

@@ -1,6 +1,6 @@
 # Qadimoon · قادمون
 
-▶ **[Try the app](https://track2.technebula.org/)** · **[Watch the 90-second demo](https://track2.technebula.org/demo/)** (the real app, playing itself)
+▶ **[Try the app](https://track2.technebula.org/)** · **[Watch the 90-second demo](https://track2.technebula.org/demo/)** (the real app, playing itself) · **[Watch 3 real people test it](https://drive.google.com/drive/folders/1zVIekfqEyTkED-IAV1v7v1vdFw98WhuQ?usp=sharing)** (video calls, names blacked out)
 
 **The train tells Liwa who is coming.**
 
@@ -101,7 +101,7 @@ More: [docs/scalability.md](docs/scalability.md)
 - **Every fact has a source and a date,** plus a list of what we could not confirm: [docs/sources.md](docs/sources.md).
 - **Scripts score the claims exactly as written:** `node scripts/claim1.js`, `node scripts/score-results.js`.
 - **3 people outside our team tried the app** over video calls (names blacked out). What they did, said and what we changed: [evidence/testing.md](evidence/testing.md).
-  - Videos: [Person 1](https://github.com/Muhammadbt99/TatweerHackathon-Track2/blob/main/interviews/Tatweer%20Track%202%20Test%201.mp4) · [Person 2](https://github.com/Muhammadbt99/TatweerHackathon-Track2/blob/main/interviews/Tatweer%20Track%202%20Test%202.mp4) · [Person 3](https://github.com/Muhammadbt99/TatweerHackathon-Track2/blob/main/interviews/Tatweer%20Track%202%20Test%203.mp4) · [all in one folder](https://github.com/Muhammadbt99/TatweerHackathon-Track2/tree/main/interviews)
+  - Videos: [Person 1](https://drive.google.com/file/d/1GMhi_HZ-eBowJXQWhMO3KryxM6nlFSWZ/view) · [Person 2](https://drive.google.com/file/d/1iN7pO7ICd-M98JHNNGNzTothCe47dMjU/view) · [Person 3](https://drive.google.com/file/d/1TWdL83GCb41xwo1lR6dBn0Nsurzx8cff/view) · [all in one folder](https://drive.google.com/drive/folders/1zVIekfqEyTkED-IAV1v7v1vdFw98WhuQ?usp=sharing)
 - **Automated tests:** about 400 JavaScript tests, 61 server tests, and browser tests of every page in English and Arabic on phone and desktop, with accessibility checks.
 
 **Limits**
