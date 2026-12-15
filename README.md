@@ -100,10 +100,11 @@ More: [docs/scalability.md](docs/scalability.md)
 - **Every Liwa train time matches Etihad Rail's own feed,** checked every morning.
 - **Every fact has a source and a date,** plus a list of what we could not confirm: [docs/sources.md](docs/sources.md).
 - **Scripts score the claims exactly as written:** `node scripts/claim1.js`, `node scripts/score-results.js`.
+- **3 people outside our team tried the app** over video calls, with their names blacked out: [interviews/](interviews/).
 - **Automated tests:** about 400 JavaScript tests, 61 server tests, and browser tests of every page in English and Arabic on phone and desktop, with accessibility checks.
 
 **Limits**
-- The people tests come next.
+- The claims' own tests (above) come next.
 - No passenger counts are published, so visitor numbers are estimates with a range.
 - No timetable is published after 3 January 2027; the app says so instead of guessing.
 - Drive times have no traffic, so we add 25% and a 30-minute margin.
