@@ -24,8 +24,19 @@ export const CAPTIONS = {
     kicker: { en: 'The visitor · My day', ar: 'الزائر · يومي' },
     main: { en: 'A plan that ends on time: leave by {leaveBy} for the {depart} train.', ar: 'خطة تنتهي في وقتها: غادر قبل {leaveBy} لتلحق بقطار {depart}.' },
     fallback: { en: 'A plan for the day that gets them back for the train home.', ar: 'خطة لليوم تعيدهم في الوقت لقطار العودة.' },
-    sub: { en: 'Local businesses in your day: {local}. The plan puts Liwa’s own places first.', ar: 'مشاريع محلية في يومك: {local}. الخطة تقدّم أماكن ليوا أولًا.' },
-    subFallback: { en: 'The plan puts Liwa’s own places first.', ar: 'الخطة تقدّم أماكن ليوا أولًا.' },
+    sub: { en: 'Local businesses in your day: {local}. Liwa’s own come first.', ar: 'مشاريع محلية في يومك: {local}. أماكن ليوا أولًا.' },
+    subFallback: { en: 'Liwa’s own places come first.', ar: 'أماكن ليوا أولًا.' },
+  },
+  cost: {
+    kicker: { en: 'The visitor · Cost of the day', ar: 'الزائر · كلفة اليوم' },
+    main: { en: 'What the day costs: from Dh {cost}, train there and back, taxis and tickets.', ar: 'كلفة اليوم: من {cost} درهم، القطار ذهابًا وإيابًا وسيارات الأجرة والتذاكر.' },
+    fallback: { en: 'What the day costs: the train there and back, taxis and tickets.', ar: 'كلفة اليوم: القطار ذهابًا وإيابًا وسيارات الأجرة والتذاكر.' },
+    sub: { en: 'At the lowest published fares. Food and discounts are left out, and it says so.', ar: 'بأقل الأسعار المنشورة. الطعام والخصومات غير محسوبة، ويقول ذلك.' },
+  },
+  near: {
+    kicker: { en: 'The visitor · Near the station', ar: 'الزائر · قرب المحطة' },
+    main: { en: 'Near the station: the nearest pharmacies, clinics, mosques and fuel.', ar: 'قرب المحطة: أقرب الصيدليات والعيادات والمساجد ومحطات الوقود.' },
+    sub: { en: 'Each with how far it is, and a map link.', ar: 'لكل منها المسافة ورابط للخريطة.' },
   },
   coming: {
     kicker: { en: 'The visitor · I’m coming', ar: 'الزائر · أنا قادم' },
@@ -62,14 +73,25 @@ export const CAPTIONS = {
     },
     subFallback: { en: 'Each move has its own time to leave, and so does the train home.', ar: 'لكل انتقال وقت مغادرة، ولقطار العودة وقته أيضًا.' },
   },
+  help: {
+    kicker: { en: 'The visitor · If something goes wrong', ar: 'الزائر · إذا حدث طارئ' },
+    main: { en: 'If they miss the {depart} train home: the next train, a hotel to call, taxis and Etihad Rail.', ar: 'إذا فاتهم قطار {depart} للعودة: القطار التالي وفندق للاتصال به وسيارات الأجرة وقطارات الاتحاد.' },
+    fallback: { en: 'If they miss the train home: the next train, a hotel to call, taxis and Etihad Rail.', ar: 'إذا فاتهم قطار العودة: القطار التالي وفندق للاتصال به وسيارات الأجرة وقطارات الاتحاد.' },
+    sub: { en: 'And the UAE’s emergency numbers, one tap each: 999 police, 998 ambulance, 997 fire.', ar: 'وأرقام الطوارئ في الإمارات، بنقرة واحدة: 999 الشرطة، 998 الإسعاف، 997 الدفاع المدني.' },
+  },
   business: {
     kicker: { en: 'Any Liwa business · For businesses', ar: 'أي عمل في ليوا · للأعمال' },
     main: { en: '{about} today. Open by {open}.', ar: '{about} اليوم. افتح قبل {open}.' },
     fallback: { en: 'When do visitors come, and how many? Two weeks ahead, for any shop or cafe.', ar: 'متى يأتي الزوار، وكم عددهم؟ أسبوعان مقدمًا، لأي متجر أو مقهى.' },
     sub: {
-      en: 'From the timetable, published ticket sales, holidays and the weather. An estimate, and it says so.',
-      ar: 'من جدول القطار ومبيعات التذاكر المنشورة والعطل والطقس. تقدير، ويقول ذلك.',
+      en: 'From the timetable, 400 seats a train, Etihad Rail’s ticket sales, holidays and the weather. An estimate, and it says so.',
+      ar: 'من جدول القطار و400 مقعد لكل قطار ومبيعات تذاكر قطارات الاتحاد والعطل والطقس. تقدير، ويقول ذلك.',
     },
+  },
+  listing: {
+    kicker: { en: 'Any Liwa business · Add your business', ar: 'أي عمل في ليوا · أضف نشاطك' },
+    main: { en: 'Any shop or cafe can add itself, free.', ar: 'أي متجر أو مقهى يمكنه إضافة نفسه مجانًا.' },
+    sub: { en: 'A menu with prices, photos and WhatsApp. No account. Train visitors see it under Food near the station.', ar: 'قائمة بالأسعار وصور وواتساب. بلا حساب. يراه زوار القطار في «الطعام قرب المحطة».' },
   },
 
   close: {
@@ -88,11 +110,13 @@ export const HONEST = {
         'The real app you just watched, working offline',
         'Train times and places, each with a source',
         'Two weeks of visitor estimates for any business',
+        'Tried by 3 people outside our team, on video calls',
       ],
       ar: [
         'التطبيق الحقيقي الذي شاهدته، ويعمل بلا إنترنت',
         'مواعيد القطارات والأماكن، ولكل منها مصدر',
         'تقديرات الزوار لأسبوعين لأي عمل',
+        'جرّبه 3 أشخاص من خارج فريقنا عبر مكالمات فيديو',
       ],
     },
   },
@@ -101,12 +125,12 @@ export const HONEST = {
     items: {
       en: [
         'No cafe has joined yet',
-        'No test results yet. Our claims were written down first',
+        'Our three claims about owners and visitors are not tested yet',
         'No passenger counts for Liwa: visitor numbers are estimates',
       ],
       ar: [
         'لم ينضم أي مقهى بعد',
-        'لا نتائج اختبار بعد. كتبنا ادعاءاتنا أولًا',
+        'ادعاءاتنا الثلاثة عن أصحاب الأعمال والزوار لم تُختبر بعد',
         'لا أعداد ركاب لليوا: أعداد الزوار تقديرات',
       ],
     },

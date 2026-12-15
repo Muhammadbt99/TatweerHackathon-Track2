@@ -20,6 +20,14 @@ export const SAFE = {
   sendDemo: { selector: '#sheet[open] .coming-sheet > button.big', word: 'send', unless: '#sheet .card.stamped' },
   // My day: "Start my day", which opens Now
   startDay: { selector: '#main .actions button.big', word: 'start' },
+  // My day: open "Cost of the day" (only if it is closed)
+  openCost: { selector: '#main details.cost:not([open]) > summary' },
+  // My day: "Near the station", which opens a sheet of pharmacies, clinics, mosques and fuel
+  openNear: { selector: '#main .essentials-link' },
+  // the sheet's close button (the scene presses it only while Near the station is open)
+  closeNear: { selector: '#sheet[open] .sheet-close' },
+  // Now: open "If you miss the train" (only if it is closed)
+  openMiss: { selector: '#main details.miss-card:not([open]) > summary' },
   // Now: play or pause the demo's pretend clock (js/demo.js), so the day runs to "Leave now"
   playDay: { selector: '#main .now .demo .demo-play' },
 };

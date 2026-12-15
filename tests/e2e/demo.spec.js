@@ -18,7 +18,9 @@ async function reach(page, id, timeout = 40_000) {
 		{ timeout },
 	);
 }
-const IDS = ["home", "train", "day", "coming", "board", "arrivals", "now", "business", "close"];
+const IDS = ["home", "train", "day", "cost", "near", "coming", "board", "arrivals", "now", "help", "business", "listing", "close"];
+const N = IDS.length;
+const at = (id) => IDS.indexOf(id);
 
 // The middle of a box lies inside another box.
 const inside = (box, outer) => {
@@ -35,7 +37,7 @@ const desktopOnly = (testInfo) => test.skip(testInfo.project.name !== "desktop-1
 test.describe("demo", () => {
 	test("plays the real app through at least 4 scenes, with no errors and nothing sent", async ({ page }, testInfo) => {
 		desktopOnly(testInfo);
-		test.setTimeout(90_000);
+		test.setTimeout(120_000);
 		const problems = watchProblems(page);
 		const api = [];
 		page.on("request", (request) => { if (request.url().includes("/api/")) api.push(request.url()); });
@@ -53,12 +55,12 @@ test.describe("demo", () => {
 		// ...and here we pause it and step through with Next, so a slow computer cannot miss a scene
 		await page.getByRole("button", { name: "Pause" }).click();
 		const captions = new Set([await page.locator("#main").textContent()]);
-		for (const id of ["day", "coming", "board"]) {
+		for (const id of ["day", "cost", "near", "coming", "board"]) {
 			await page.getByRole("button", { name: "Next" }).click();
 			await reach(page, id);
 			captions.add(await page.locator("#main").textContent());
 		}
-		expect(captions.size, "every scene has its own caption").toBe(4);
+		expect(captions.size, "every scene has its own caption").toBe(6);
 		// the numbers in the captions come off the real screens
 		await expect(page.locator("#main")).toContainText(/\d+/);
 		await expect(page.frameLocator("#board").locator("#owner-sum .totals .stat:first-child dd strong")).toHaveText(/[1-9]/);
@@ -134,7 +136,7 @@ test.describe("demo", () => {
 
 	test("after the last scene it starts again with fresh example data, round and round", async ({ page }, testInfo) => {
 		desktopOnly(testInfo);
-		test.setTimeout(180_000);
+		test.setTimeout(240_000);
 		const problems = watchProblems(page);
 		await open(page, "/demo/?lang=en&speed=10");
 		await reach(page, "now", 90_000);
@@ -178,13 +180,13 @@ test.describe("demo", () => {
 
 	test("the captions fit their space in every scene, at laptop and TV sizes", async ({ page }, testInfo) => {
 		desktopOnly(testInfo);
-		test.setTimeout(180_000);
+		test.setTimeout(300_000);
 		const sizes = [[1280, 800], [1366, 768], [1920, 1080]];
 		for (const lang of ["en", "ar"]) {
 			await open(page, `/demo/?lang=${lang}&speed=4`);
 			await reach(page, "home");
 			await page.keyboard.press("Space");
-			for (const [i, id] of ["home", "train", "day", "coming", "board", "arrivals", "now", "business", "close"].entries()) {
+			for (const [i, id] of IDS.entries()) {
 				if (i > 0) {
 					await page.keyboard.press(lang === "ar" ? "ArrowLeft" : "ArrowRight");
 					await reach(page, id, 60_000);
@@ -238,7 +240,7 @@ test.describe("demo", () => {
 
 	test("the cafe's screen comes in only for the scenes about it, as big as the phone", async ({ page }, testInfo) => {
 		desktopOnly(testInfo);
-		test.setTimeout(120_000);
+		test.setTimeout(180_000);
 		await page.setViewportSize({ width: 1440, height: 900 });
 		await open(page, "/demo/?lang=en&speed=4");
 		await reach(page, "home");
@@ -250,7 +252,7 @@ test.describe("demo", () => {
 				await reach(page, id, 60_000);
 			}
 			await page.waitForTimeout(900); // the devices glide into place
-			const tablet = ["board", "arrivals", "business"].includes(id);
+			const tablet = ["board", "arrivals", "business", "listing"].includes(id);
 			expect(await shown(".wall-side"), `${id}: the cafe's screen ${tablet ? "shows" : "is away"}`).toBe(tablet);
 			// the phone: big on its own, small beside the board while it sends, away for the others
 			expect(await shown(".phone-side"), `${id}: the phone`).toBe(!tablet || id === "board");
@@ -293,7 +295,7 @@ test.describe("demo", () => {
 			await page.keyboard.press("Space");
 			for (const [id, shown, hidden] of [["home", "#handset", "#wall"], ["board", "#wall", "#handset"]]) {
 				if (id !== "home") {
-					for (let i = 0; i < 4; i++) await page.keyboard.press(lang === "ar" ? "ArrowLeft" : "ArrowRight");
+					for (let i = 0; i < at("board"); i++) await page.keyboard.press(lang === "ar" ? "ArrowLeft" : "ArrowRight");
 					await reach(page, id, 60_000);
 				}
 				await page.evaluate(() => scrollTo(0, 0));
@@ -321,23 +323,23 @@ test.describe("demo", () => {
 		await open(page, "/demo/?lang=en&speed=2");
 		await reach(page, "home");
 		await page.keyboard.press("Space");
-		for (let i = 0; i < 5; i++) await page.keyboard.press("ArrowRight");
+		for (let i = 0; i < at("arrivals"); i++) await page.keyboard.press("ArrowRight");
 		await reach(page, "arrivals", 60_000);
 		// each press moves on from the last press, even while a scene is getting ready
 		for (let i = 0; i < 3; i++) await page.locator("#back").click();
-		await expect(page.locator("#count")).toHaveText("Scene 3 of 9"); // at once
-		await reach(page, "day", 60_000);
+		await expect(page.locator("#count")).toHaveText(`Scene ${at("arrivals") - 2} of ${N}`); // at once
+		await reach(page, IDS[at("arrivals") - 3], 60_000);
 		for (let i = 0; i < 20; i++) await page.locator("#next").click();
-		await reach(page, IDS[(2 + 20) % 9], 60_000);
+		await reach(page, IDS[(at("arrivals") - 3 + 20) % N], 60_000);
 		for (let i = 0; i < 20; i++) await page.locator("#back").click();
-		await reach(page, IDS[(((4 - 20) % 9) + 9) % 9], 60_000);
+		await reach(page, IDS[(((at("arrivals") - 3) % N) + N) % N], 60_000);
 		// Now takes seconds (the day plays on to "Leave now"); Next answers at once all the same
-		for (let i = 0; i < 4; i++) await page.keyboard.press("ArrowRight");
+		for (let i = 0; i < at("now") - at("arrivals") + 3; i++) await page.keyboard.press("ArrowRight");
 		await page.waitForFunction(() => document.body.dataset.scene === "now");
 		await page.waitForTimeout(800);
 		await page.keyboard.press("ArrowRight");
-		await expect(page.locator("#count")).toHaveText("Scene 8 of 9", { timeout: 500 });
-		await reach(page, "business", 60_000);
+		await expect(page.locator("#count")).toHaveText(`Scene ${at("help") + 1} of ${N}`, { timeout: 500 });
+		await reach(page, "help", 60_000);
 		expect(problems).toEqual([]);
 	});
 
@@ -350,7 +352,7 @@ test.describe("demo", () => {
 				await open(page, `/demo/?lang=${lang}&speed=3`);
 				await reach(page, "home");
 				await page.keyboard.press("Space");
-				for (let i = 0; i < 5; i++) await page.keyboard.press(lang === "ar" ? "ArrowLeft" : "ArrowRight");
+				for (let i = 0; i < at("arrivals"); i++) await page.keyboard.press(lang === "ar" ? "ArrowLeft" : "ArrowRight");
 				await reach(page, "arrivals", 60_000);
 				const wall = await page.locator("#wall").boundingBox();
 				const line = await page.frameLocator("#board").locator("#lines .line:not(.blank)").boundingBox();
@@ -376,7 +378,7 @@ test.describe("demo", () => {
 			await page.keyboard.press("ArrowRight");
 			await reach(page, "train", 30_000);
 			await page.keyboard.press("ArrowLeft");
-			await expect(page.locator("#count")).toHaveText("Scene 1 of 9");
+			await expect(page.locator("#count")).toHaveText(`Scene 1 of ${N}`);
 			expect(errors).toEqual([]);
 		});
 	}

@@ -1,6 +1,6 @@
 # Qadimoon · قادمون
 
-▶ **[Try the app](https://track2.technebula.org/)** · **[Watch the 90-second demo](https://track2.technebula.org/demo/)** (the real app, playing itself) · **[Watch 3 real people test it](https://drive.google.com/drive/folders/1zVIekfqEyTkED-IAV1v7v1vdFw98WhuQ?usp=sharing)** (video calls, names blacked out)
+▶ **[Try the app](https://track2.technebula.org/)** · **[Watch the 2-minute demo](https://track2.technebula.org/demo/)** (the real app, playing itself) · **[Watch 3 real people test it](https://drive.google.com/drive/folders/1zVIekfqEyTkED-IAV1v7v1vdFw98WhuQ?usp=sharing)** (video calls, names blacked out)
 
 **The train tells Liwa who is coming.**
 

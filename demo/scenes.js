@@ -24,11 +24,11 @@ const LEAVE = 'body[data-phase="leave"]'; // the phone says "Leave now"
 
 export const SCENES = [
   {
-    id: 'home', focus: 'phone', side: 'board', caption: 'home', sound: 'chime', hold: 7500,
+    id: 'home', focus: 'phone', side: 'board', caption: 'home', sound: 'chime', hold: 6500,
     steps: [],
   },
   {
-    id: 'train', focus: 'phone', side: 'board', caption: 'train', hold: 8500,
+    id: 'train', focus: 'phone', side: 'board', caption: 'train', hold: 7500,
     steps: [{ press: 'openTrain' }, { wait: 900 }, { press: 'openPairs' }, { wait: 300 }, { show: '#main details.pairs', look: true }],
     read: {
       arrive: { frame: 'phone', selector: '#time-arrive', from: 'value', kind: 'time' },
@@ -36,7 +36,7 @@ export const SCENES = [
     },
   },
   {
-    id: 'day', focus: 'phone', side: 'board', caption: 'day', hold: 8500,
+    id: 'day', focus: 'phone', side: 'board', caption: 'day', hold: 7500,
     steps: [{ press: 'planDay' }, { wait: 1400 }],
     read: {
       leaveBy: { frame: 'phone', selector: '#skyline .sky-huge', kind: 'time' },
@@ -45,8 +45,21 @@ export const SCENES = [
     },
   },
   {
-    id: 'coming', focus: 'phone', side: 'board', caption: 'coming', hold: 7500,
-    steps: [{ show: '#main .invite', look: true }, { wait: 1200 }, { press: 'imComing' }, { wait: 700 }],
+    // what the day costs: the train there and back, taxis and tickets, at published prices
+    id: 'cost', focus: 'phone', side: 'board', caption: 'cost', hold: 7000,
+    steps: [{ press: 'openCost' }, { wait: 400 }, { show: '#main details.cost', look: true }],
+    read: {
+      cost: { frame: 'phone', selector: '#main details.cost summary strong', kind: 'number' },
+    },
+  },
+  {
+    // the nearest pharmacies, clinics, mosques and fuel, each with a map link
+    id: 'near', focus: 'phone', side: 'board', caption: 'near', hold: 7000,
+    steps: [{ show: '#main .essentials-link', look: true }, { wait: 600, look: true }, { press: 'openNear' }, { wait: 500 }],
+  },
+  {
+    id: 'coming', focus: 'phone', side: 'board', caption: 'coming', hold: 7000,
+    steps: [{ press: 'closeNear', only: '#sheet[open] .essentials-note' }, { wait: 300 }, { show: '#main .invite', look: true }, { wait: 1200 }, { press: 'imComing' }, { wait: 700 }],
     read: {
       people: { frame: 'phone', selector: '#sheet .card dd', kind: 'text' },
       expected: { frame: 'phone', selector: '#sheet .card .card-when .sr', kind: 'time' },
@@ -87,12 +100,25 @@ export const SCENES = [
     },
   },
   {
-    id: 'business', focus: 'side', side: 'biz', caption: 'business', hold: 9000,
+    // if something goes wrong: the UAE's emergency numbers, and what to do if they miss the train home
+    id: 'help', focus: 'phone', side: 'board', caption: 'help', hold: 7500,
+    steps: [{ press: 'openMiss' }, { wait: 400 }, { show: '#main .miss-card', block: 'start', look: true }],
+    read: {
+      depart: { frame: 'phone', keep: true }, // read on My day
+    },
+  },
+  {
+    id: 'business', focus: 'side', side: 'biz', caption: 'business', hold: 8000,
     steps: [{ wait: 400 }, { show: '#day', frame: 'biz', block: 'start' }],
     read: {
       about: { frame: 'biz', selector: '.biz-day .biz-big', kind: 'text', settle: true },
       open: { frame: 'biz', selector: '.biz-plan .open', kind: 'timeIn', settle: true },
     },
+  },
+  {
+    // any shop or cafe can put itself in the app, free: the first thing on the page for businesses
+    id: 'listing', focus: 'side', side: 'biz', caption: 'listing', hold: 7000,
+    steps: [{ show: '#list', frame: 'biz', look: true }, { point: '#list', frame: 'biz', look: true }],
   },
   {
     id: 'close', focus: 'close', side: 'biz', caption: 'close', hold: 12000,

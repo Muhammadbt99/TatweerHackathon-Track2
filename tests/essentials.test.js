@@ -31,6 +31,13 @@ test('near a station: each kind the map has, in a set order, its nearest three f
   assert.ok(groups[0].places[0].km > 0.9 && groups[0].places[0].km < 1.1);
 });
 
+test('near a station means near: nothing past 15 km, and a kind with nothing near is left out', () => {
+  const list = [{ id: 'near', kind: 'pharmacy', lat: 23.1265 + 3 / 111, lon: 53.8212, station: 'liwa' },
+    { id: 'far', kind: 'toilets', lat: 23.1265 + 22 / 111, lon: 53.8212, station: 'liwa' }];
+  const groups = nearStation(list, stations[0]);
+  assert.deepEqual(groups.map(g => g.kind), ['pharmacy']);
+});
+
 test('data/essentials.json is in the shape the app reads, and every kind has its words', () => {
   const file = JSON.parse(readFileSync(new URL('../data/essentials.json', import.meta.url), 'utf8'));
   assert.deepEqual(file.sourceIds, ['osm']);

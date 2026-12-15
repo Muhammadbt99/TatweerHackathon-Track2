@@ -68,18 +68,18 @@ describe('pressing buttons', () => {
     assert.equal(coming.clicks + send.clicks, 0);
   });
 
-  test('the safe list only moves, plans, sends the demo visit and plays the pretend clock', () => {
-    assert.deepEqual(Object.keys(SAFE).sort(), ['imComing', 'openPairs', 'openTrain', 'planDay', 'playDay', 'sendDemo', 'startDay']);
+  test('the safe list only moves, plans, opens and closes, sends the demo visit and plays the pretend clock', () => {
+    assert.deepEqual(Object.keys(SAFE).sort(), ['closeNear', 'imComing', 'openCost', 'openMiss', 'openNear', 'openPairs', 'openTrain', 'planDay', 'playDay', 'sendDemo', 'startDay']);
     for (const { selector } of Object.values(SAFE)) assert.doesNotMatch(selector, /share|print|download|ics|tell|call|wa\.me|api/i);
   });
 });
 
 describe('the scenes', () => {
-  test('nine scenes in the order of the story, about 90 seconds in all', () => {
-    assert.deepEqual(SCENES.map(s => s.id), ['home', 'train', 'day', 'coming', 'board', 'arrivals', 'now', 'business', 'close']);
+  test('thirteen scenes in the order of the story, about two minutes in all', () => {
+    assert.deepEqual(SCENES.map(s => s.id), ['home', 'train', 'day', 'cost', 'near', 'coming', 'board', 'arrivals', 'now', 'help', 'business', 'listing', 'close']);
     const seconds = SCENES.reduce((sum, s) => sum + s.hold, 0) / 1000;
     // the holds start once a scene's steps are done; the steps add about 10 s
-    assert.ok(seconds >= 65 && seconds <= 85, `${seconds} s`);
+    assert.ok(seconds >= 85 && seconds <= 105, `${seconds} s`);
   });
 
   test('every press in a scene is on the safe list, and every scene has its caption', () => {
@@ -174,13 +174,13 @@ describe('timing', () => {
     const ids = SCENES.map(s => s.id), n = ids.length;
     const heading = aim(n, ids.indexOf('arrivals'));
     for (let i = 0; i < 3; i++) heading.back();
-    assert.equal(ids[heading.target], 'day');
+    assert.equal(ids[heading.target], 'near');
     heading.to(0);
     for (let i = 0; i < 20; i++) heading.next();
     assert.equal(heading.target, 20 % n); // round and round
     heading.to(ids.indexOf('arrivals'));
     for (let i = 0; i < 20; i++) heading.back();
-    assert.equal(heading.target, ((5 - 20) % n + n) % n);
+    assert.equal(heading.target, ((ids.indexOf('arrivals') - 20) % n + n) % n);
   });
 
   test('the newest press wins, even while an older scene is still getting ready', async () => {
