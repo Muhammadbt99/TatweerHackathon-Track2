@@ -370,6 +370,8 @@ function drawWords() {
   const name = pick(place?.name) || t('appName');
   document.title = `${t('board.title')} · ${name}`;
   $('place').textContent = name;
+  // the example's cafe and visitors are made up: say so under its name
+  Object.assign($('demo-tag'), { hidden: !isDemo, textContent: t('board.example') });
   $('owner-title').textContent = t('owner.title');
   if (place) drawToday();
   $('heads').replaceChildren(...['time', 'people', 'train', 'when'].map(word => el('span', { class: word }, t(`board.${word}`))), el('span', {}));

@@ -146,7 +146,8 @@ function drawWords() {
   $('list').href = `mine.html?lang=${language()}`;
   $('list').querySelector('strong').textContent = t('biz.listLink');
   $('list').querySelector('small').textContent = t('biz.listWhy');
-  $('foot').replaceChildren();
+  // an estimate, and from what: a tester trusted the numbers because they come from seats and train times
+  $('foot').replaceChildren(el('p', { class: 'biz-how' }, t('biz.how')));
   draw();
 }
 

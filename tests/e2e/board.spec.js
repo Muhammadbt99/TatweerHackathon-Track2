@@ -9,6 +9,12 @@ for (const lang of LANGS) {
 	const group = (n) => (n === 1 ? w("onePerson") : w("manyPeople").replace("{n}", n));
 
 	test.describe(`[${lang}] the owner's board`, () => {
+		test("the example says its cafe is made up, next to Live", async ({ page }) => {
+			await openBoard(page, lang);
+			await expect(page.locator("#demo-tag")).toHaveText(w("board.example"));
+			await expect(page.locator("#demo-tag")).toBeVisible();
+		});
+
 		test("shows today's trains before anybody taps, and says a train is not people", async ({ page }) => {
 			await openBoard(page, lang);
 			const owner = page.locator("#owner");

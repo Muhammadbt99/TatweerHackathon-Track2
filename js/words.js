@@ -166,6 +166,7 @@ export const WORDS = {
       row: '{train}: {people}, most around {time}', rowEmpty: '{train}: no taps yet',
     },
     biz: {
+      how: 'These are estimates, not counts. They come from the train timetable, the 400 seats on each train and how many tickets Etihad Rail sold across its network in its first month. Nobody publishes how many people get off at Liwa. Very hot or rainy days come out lower.',
       listLink: 'Add your business, free', listWhy: 'Your menu, photos and WhatsApp in the app, seen by train visitors. No account.',
       pageTitle: 'For businesses', kicker: 'For businesses',
       title: 'When do visitors come?',
@@ -448,6 +449,7 @@ export const WORDS = {
       row: '{train}: {people}، أغلبهم نحو {time}', rowEmpty: '{train}: لا ضغطات بعد',
     },
     biz: {
+      how: 'هذه تقديرات وليست أعدادًا فعلية. نحسبها من جدول القطارات ومقاعد كل قطار الـ400 وعدد التذاكر التي باعتها قطارات الاتحاد على شبكتها في شهرها الأول. لا أحد ينشر عدد من ينزلون في ليوا. وتقل الأرقام في الأيام شديدة الحر أو الممطرة.',
       listLink: 'أضف نشاطك التجاري مجانًا', listWhy: 'قائمتك وصورك وواتساب في التطبيق، يراها زوار القطار. بلا حساب.',
       pageTitle: 'لأصحاب الأعمال', kicker: 'لأصحاب الأعمال',
       title: 'متى يأتي الزوار؟',

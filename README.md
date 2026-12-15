@@ -55,12 +55,12 @@ A free phone web app. **No account, no tracking, no location.** English and Arab
 - **Food near the station:** those menus, directions and a WhatsApp order, then other places to eat from the map.
 - **Today's visitors for an owner:** about how many come by train today, per train, each with a ready post.
 - **Cost of the day:** the train there and back (from Dh59 each way), taxis and festival tickets. Food and discounts aren't counted, and it says so.
-- **Help on the day:** the UAE's emergency numbers (999, 998, 997), what to do if you miss the train, and toilets, mosques, cash and pharmacies near the station.
+- **Help on the day:** the UAE's emergency numbers (999, 998, 997), what to do if you miss the train, and the nearest pharmacies, clinics, mosques and fuel, with how far each is.
 - **Phrases to show a seller,** in the other language, large.
 - **Fort history** from the boards at the forts, and the festival's events on the day you pick.
 - **Weather and what to bring,** from the forecast for that date.
 - **Past trips and a link to share a day,** kept on the phone only.
-- **Ask about Liwa:** questions answered by Claude only from our checked data. Nothing is kept.
+- **Ask about Liwa (built, switched off):** questions answered by Claude only from our checked data. It is off on the live site until we add an API key, so the app hides it.
 - **Train times checked every morning** against Etihad Rail's own feed.
 <!-- /FEATURES -->
 
@@ -102,7 +102,7 @@ More: [docs/scalability.md](docs/scalability.md)
 - **Scripts score the claims exactly as written:** `node scripts/claim1.js`, `node scripts/score-results.js`.
 - **3 people outside our team tried the app** over video calls (names blacked out). What they did, said and what we changed: [evidence/testing.md](evidence/testing.md).
   - Videos: [Person 1](https://drive.google.com/file/d/1GMhi_HZ-eBowJXQWhMO3KryxM6nlFSWZ/view) · [Person 2](https://drive.google.com/file/d/1iN7pO7ICd-M98JHNNGNzTothCe47dMjU/view) · [Person 3](https://drive.google.com/file/d/1TWdL83GCb41xwo1lR6dBn0Nsurzx8cff/view) · [all in one folder](https://drive.google.com/drive/folders/1zVIekfqEyTkED-IAV1v7v1vdFw98WhuQ?usp=sharing)
-- **Automated tests:** about 400 JavaScript tests, 61 server tests, and browser tests of every page in English and Arabic on phone and desktop, with accessibility checks.
+- **Automated tests:** about 400 JavaScript tests, 82 server tests, and browser tests of every page in English and Arabic on phone and desktop, with accessibility checks.
 
 **Limits**
 - The claims' own tests (above) come next.

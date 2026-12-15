@@ -1,8 +1,8 @@
 # Who tested Qadimoon, and what we learned
 
-Three people outside our team used the live app themselves on a video call in December 2026, while one of us watched and answered questions. Videos: [Person 1](https://drive.google.com/file/d/1GMhi_HZ-eBowJXQWhMO3KryxM6nlFSWZ/view), [Person 2](https://drive.google.com/file/d/1iN7pO7ICd-M98JHNNGNzTothCe47dMjU/view), [Person 3](https://drive.google.com/file/d/1TWdL83GCb41xwo1lR6dBn0Nsurzx8cff/view), or [the folder](https://drive.google.com/drive/folders/1zVIekfqEyTkED-IAV1v7v1vdFw98WhuQ?usp=sharing). Their names are blacked out; we give no names here.
+Three people outside our team tried the live app on video calls in December 2026. Person 2 used it on their own phone; with Persons 1 and 3, one of us shared the screen and went through it with them while they asked questions and commented. Videos: [Person 1](https://drive.google.com/file/d/1GMhi_HZ-eBowJXQWhMO3KryxM6nlFSWZ/view), [Person 2](https://drive.google.com/file/d/1iN7pO7ICd-M98JHNNGNzTothCe47dMjU/view), [Person 3](https://drive.google.com/file/d/1TWdL83GCb41xwo1lR6dBn0Nsurzx8cff/view), or [the folder](https://drive.google.com/drive/folders/1zVIekfqEyTkED-IAV1v7v1vdFw98WhuQ?usp=sharing). Their names are blacked out; we give no names here.
 
-The Liwa data in the app is real (Etihad Rail's timetable, real places and their coordinates). The cafe visitors on the owner's board and the stage are a simulation, marked as example data in the app.
+The Liwa data in the app is real (Etihad Rail's timetable, real places and their coordinates). The cafe and its visitors on the example board and the stage are made up, and the board says so under the cafe's name.
 
 ## What each tester did
 
@@ -18,9 +18,9 @@ The Liwa data in the app is real (Etihad Rail's timetable, real places and their
 | --- | --- |
 | A business owner couldn't get from the business page to listing their own place (Person 2). | **Done:** the business page now opens with **Add your business, free**, which goes straight to the listing page. |
 | "Train windows" meant nothing to a tester (Person 1). | **Done:** the gap analysis left the app; businesses now see visitors and trains, not train windows. |
-| It isn't obvious that Now is a live guide for the day (Person 3). | Now also carries the day's help: emergency numbers, what to do if you miss the train, and what's near the station. |
-| Person 1 and Person 2 asked whether the app books trains or rides. | It doesn't, and says so: it plans around the times on your ticket, and gives the ride numbers. |
-| The page for businesses holds a lot, and the blue is hard to read (Person 1). | **Still to do:** a shorter first view with a one-line guide. |
+| It wasn't obvious to Person 3 that Now is a live guide for the day (they asked if it "acts like a tracker"). | Now also carries the day's help: emergency numbers, what to do if you miss the train, and what's near the station. |
+| Person 1 and Person 2 asked whether the app books trains or rides. | It doesn't. It plans around the times on your ticket and gives the ride numbers. **Still to do:** say so on the first screen. |
+| The page for businesses holds a lot, and the blue is hard to read (Person 1). | It now says at the bottom that the numbers are estimates and what they come from. **Still to do:** a shorter first view with a one-line guide. |
 | Person 1 used a laptop and wanted to see a phone. | The app is built phone first and tested at 320 and 390 px wide; Person 2 used it on a phone. |
 
 ## What we have not tested yet

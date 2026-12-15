@@ -21,6 +21,12 @@ test.describe("the business page", () => {
 		await page.goto("/business.html?lang=ar");
 		await expect(page.getByRole("link", { name: /أضف نشاطك التجاري مجانًا/ })).toHaveAttribute("href", "mine.html?lang=ar");
 	});
+	test("the page says the numbers are estimates, and what they come from", async ({ page }) => {
+		await noWeather(page);
+		await page.goto("/business.html?lang=en");
+		await expect(page.locator(".biz-how")).toContainText("estimates, not counts");
+		await expect(page.locator(".biz-how")).toContainText("Nobody publishes how many people get off at Liwa");
+	});
 	test("tiles are all alike and tell days apart by number, and the day shows about, a range and every hour", async ({ page }) => {
 		await noWeather(page);
 		await page.goto("/business.html?lang=en");

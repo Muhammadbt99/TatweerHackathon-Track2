@@ -87,3 +87,4 @@
 .biz-list .icon { flex: none; width: 26px; height: 26px; }
 .biz-list strong { display: block; font-size: 18px; }
 .biz-list small { display: block; font-size: 14px; opacity: .9; }
+.biz-how { margin: 0; font-size: 15px; line-height: 1.5; opacity: .85; }
