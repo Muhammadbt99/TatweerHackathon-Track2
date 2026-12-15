@@ -100,7 +100,7 @@ More: [docs/scalability.md](docs/scalability.md)
 - **Every Liwa train time matches Etihad Rail's own feed,** checked every morning.
 - **Every fact has a source and a date,** plus a list of what we could not confirm: [docs/sources.md](docs/sources.md).
 - **Scripts score the claims exactly as written:** `node scripts/claim1.js`, `node scripts/score-results.js`.
-- **3 people outside our team tried the app** over video calls, with their names blacked out: [interviews/](interviews/).
+- **3 people outside our team tried the app** over video calls: what they did, said and what we changed in [evidence/testing.md](evidence/testing.md); videos in [interviews/](interviews/), names blacked out.
 - **Automated tests:** about 400 JavaScript tests, 61 server tests, and browser tests of every page in English and Arabic on phone and desktop, with accessibility checks.
 
 **Limits**

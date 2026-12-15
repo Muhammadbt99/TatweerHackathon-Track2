@@ -80,3 +80,10 @@
   .biz-print th { font-size: 10pt; }
   .biz-print p { margin-top: 6mm; font-size: 10pt; }
 }
+
+/* Add your business: the way from this page to mine.html */
+.biz-list { display: flex; align-items: center; gap: 12px; margin: 14px 0 6px; padding: 12px 16px; min-height: 56px; border-radius: 18px;
+  background: #1f5a3c; color: #fff6e4; text-decoration: none; }
+.biz-list .icon { flex: none; width: 26px; height: 26px; }
+.biz-list strong { display: block; font-size: 18px; }
+.biz-list small { display: block; font-size: 14px; opacity: .9; }

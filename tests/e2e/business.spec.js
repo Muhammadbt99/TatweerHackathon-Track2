@@ -11,6 +11,16 @@ const forecast = (page, days) => page.route("https://api.open-meteo.com/**", (ro
 }));
 
 test.describe("the business page", () => {
+	test("a business can go straight from here to adding itself to the app, in either language", async ({ page }) => {
+		await noWeather(page);
+		await page.goto("/business.html?lang=en");
+		const link = page.getByRole("link", { name: /Add your business, free/ });
+		await expect(link).toHaveAttribute("href", "mine.html?lang=en");
+		await link.click();
+		await expect(page).toHaveURL(/mine\.html/);
+		await page.goto("/business.html?lang=ar");
+		await expect(page.getByRole("link", { name: /أضف نشاطك التجاري مجانًا/ })).toHaveAttribute("href", "mine.html?lang=ar");
+	});
 	test("tiles are all alike and tell days apart by number, and the day shows about, a range and every hour", async ({ page }) => {
 		await noWeather(page);
 		await page.goto("/business.html?lang=en");

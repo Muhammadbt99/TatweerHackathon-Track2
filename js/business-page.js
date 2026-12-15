@@ -142,6 +142,10 @@ function drawWords() {
   const other = language() === 'en' ? 'ar' : 'en';
   Object.assign($('lang'), { textContent: other === 'ar' ? 'عربي' : 'EN', lang: other, title: t('otherLanguage') });
   for (const [id, key] of [['kicker', 'kicker'], ['title', 'title'], ['lede', 'lede']]) $(id).textContent = t(`biz.${key}`);
+  // put your own business in the app: a tester asked for this link from here
+  $('list').href = `mine.html?lang=${language()}`;
+  $('list').querySelector('strong').textContent = t('biz.listLink');
+  $('list').querySelector('small').textContent = t('biz.listWhy');
   $('foot').replaceChildren();
   draw();
 }

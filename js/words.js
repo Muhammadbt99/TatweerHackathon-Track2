@@ -166,6 +166,7 @@ export const WORDS = {
       row: '{train}: {people}, most around {time}', rowEmpty: '{train}: no taps yet',
     },
     biz: {
+      listLink: 'Add your business, free', listWhy: 'Your menu, photos and WhatsApp in the app, seen by train visitors. No account.',
       pageTitle: 'For businesses', kicker: 'For businesses',
       title: 'When do visitors come?',
       lede: 'For any shop, cafe or stall in Liwa. Busy and quiet hours for the next two weeks. It updates itself.',
@@ -447,6 +448,7 @@ export const WORDS = {
       row: '{train}: {people}، أغلبهم نحو {time}', rowEmpty: '{train}: لا ضغطات بعد',
     },
     biz: {
+      listLink: 'أضف نشاطك التجاري مجانًا', listWhy: 'قائمتك وصورك وواتساب في التطبيق، يراها زوار القطار. بلا حساب.',
       pageTitle: 'لأصحاب الأعمال', kicker: 'لأصحاب الأعمال',
       title: 'متى يأتي الزوار؟',
       lede: 'لأي متجر أو مقهى أو كشك في ليوا. ساعات الازدحام والهدوء للأسبوعين القادمين، وتتحدّث تلقائيًا.',
