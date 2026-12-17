@@ -119,3 +119,8 @@ test("in the demo, what visitors couldn't find is made up and says so, and nothi
 	await expect(board.locator("li").first()).toContainText("mostly");
 	expect(asked).toEqual([]);
 });
+
+test("in the demo, the business page shows the demo's day, Saturday 19 December, like the phone", async ({ page }) => {
+	await page.goto("/business.html?lang=en&demo=1");
+	await expect(page.locator("body")).toContainText(/Sat(urday)?,? 19 Dec/);
+});

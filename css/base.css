@@ -171,3 +171,6 @@ main { outline: none; }
 .demo-tag[hidden] { display: none; }
 /* small side notes, on every page (My day has its own in day.css) */
 .quiet { font-size: 15px; line-height: 1.45; color: var(--earth); }
+.icon-link { display: inline-flex; align-items: center; gap: 8px; } /* an icon and its words, apart */
+.emergency .rail-call { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 14px; border-radius: 22px; background: #fff; color: var(--ink); font-weight: 700; text-decoration: none; }
+.emergency .rail-call .icon { width: 18px; height: 18px; }

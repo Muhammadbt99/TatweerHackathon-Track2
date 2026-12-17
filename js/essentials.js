@@ -32,6 +32,16 @@ export function essentialShape(elements, stations) {
 export const NEAR_KM = 15;
 export function nearStation(list, station, most = 3) {
   const here = (list ?? []).filter(p => p.station === station.id).map(p => ({ ...p, km: km(p, station) })).filter(p => p.km <= NEAR_KM);
-  return ESSENTIALS.map(kind => ({ kind, places: here.filter(p => p.kind === kind).sort((a, b) => a.km - b.km).slice(0, most) }))
+  return ESSENTIALS.map(kind => ({ kind, places: oneEach(here.filter(p => p.kind === kind)).sort((a, b) => a.km - b.km).slice(0, most) }))
     .filter(g => g.places.length);
+}
+
+// The map often has one place twice or three times (a point and its building): within SAME_KM of each other it is
+// one place. The one with the most of its name kept (English and Arabic) stands for it.
+const SAME_KM = 0.15;
+const named = p => Object.keys(p.name ?? {}).length;
+function oneEach(places) {
+  const kept = [];
+  for (const p of [...places].sort((a, b) => named(b) - named(a))) if (!kept.some(k => km(k, p) < SAME_KM)) kept.push(p);
+  return kept;
 }

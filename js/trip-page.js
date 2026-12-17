@@ -49,7 +49,7 @@ function drawWords() {
   $('kicker').textContent = t('tripPage.kicker');
   $('foot').replaceChildren(
     el('p', { class: 'trip-note' }, t('tripPage.note')),
-    el('a', { class: 'link', href: `./?lang=${language()}` }, icon('train'), t('tripPage.own')));
+    el('a', { class: 'link icon-link', href: `./?lang=${language()}` }, icon('train'), t('tripPage.own')));
   draw();
 }
 

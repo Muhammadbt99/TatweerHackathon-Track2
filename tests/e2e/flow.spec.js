@@ -7,6 +7,17 @@ for (const lang of LANGS) {
 
 	test.describe(`[${lang}]`, () => {
 		test.describe.configure({ timeout: 60_000 });
+		test("other trains make a new plan, and the app says so", async ({ page }) => {
+			await openApp(page, lang);
+			await chooseTrain(page, lang, { arrive: "09:20", depart: "21:20" });
+			await waitForScreen(page, lang, "day");
+			await page.evaluate(() => { location.hash = "train"; });
+			await waitForScreen(page, lang, "train");
+			await chooseTrain(page, lang, { arrive: "16:45", depart: "21:20" });
+			await waitForScreen(page, lang, "day");
+			await expect(page.locator("#toast")).toHaveText(w("redone"));
+		});
+
 		test("main flow: choose a train, see My day, start it, and land on Now", async ({ page }) => {
 			await openApp(page, lang);
 			await chooseTrain(page, lang, { arrive: "16:45", depart: "21:20" });

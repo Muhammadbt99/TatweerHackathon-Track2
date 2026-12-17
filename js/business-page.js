@@ -4,8 +4,15 @@
 // holidays and school breaks from data/calendar.json. The numbers: js/visitors.js says where they come from.
 import { el, icon } from './dom.js';
 import { t, pick, setLanguage, language, dateText } from './words.js';
-import { load, save, started } from './store.js';
-import { now } from './clock.js';
+import { load, save, started, isDemo } from './store.js';
+import { now, usePretendClock } from './clock.js';
+
+// In the demo this page shows the demo's day (Saturday 19 December, js/demo.js), not the real today,
+// so the business page and the visitor's phone talk about the same day. It starts mid-afternoon, as the phone does.
+if (isDemo) {
+  const start = Date.UTC(2026, 11, 19, 11, 26), since = Date.now(); // 15:26 in the UAE
+  usePretendClock(() => start + (Date.now() - since));
+}
 import { loadData } from './data.js';
 import { addDays, clockText, dubaiDate, dubaiMinutes } from './time.js';
 import { STEP } from './visitors.js';

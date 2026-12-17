@@ -48,3 +48,17 @@ test('data/essentials.json is in the shape the app reads, and every kind has its
     assert.equal(typeof p.lat, 'number');
   }
 });
+
+test("one place the map has three times, a few metres apart, is shown once, with its English and Arabic name", async () => {
+	const { nearStation } = await import("../js/essentials.js");
+	const station = { id: "liwa", lat: 23.12, lon: 53.77 };
+	const list = [
+		{ id: "a", kind: "health", name: { en: "Liwa Hospital" }, lat: 23.1474, lon: 53.80704, station: "liwa" },
+		{ id: "b", kind: "health", name: { en: "SEHA - Liwa Hospital", ar: "صحه - مستشفى ليوا" }, lat: 23.14731, lon: 53.80748, station: "liwa" },
+		{ id: "c", kind: "health", name: { en: "Liwa hospital", ar: "مستشفى ليوا" }, lat: 23.14711, lon: 53.80748, station: "liwa" },
+		{ id: "d", kind: "health", lat: 23.2, lon: 53.8, station: "liwa" },
+	];
+	const [health] = nearStation(list, station);
+	assert.equal(health.places.length, 2);
+	assert.ok(health.places.some((p) => p.id === "b" || p.id === "c"));
+});

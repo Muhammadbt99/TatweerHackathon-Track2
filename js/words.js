@@ -15,7 +15,7 @@ export const WORDS = {
     hm: '{h} h {m} min', hOnly: '{h} h', mOnly: '{m} min',
     station: 'My station', coming: 'coming soon',
     day: 'Day', today: 'Today, {date}',
-    people: 'people', person: 'person', fewer: 'One fewer', more: 'One more', comma: ', ',
+    people: 'people', person: 'person', inTheirApp: 'Book in their app', fewer: 'One fewer', more: 'One more', comma: ', ',
     arrives: 'My train arrives', leaves: 'My train home leaves',
     nextDay: 'next day',
     noTimes: 'We have no timetable for this day. Check your ticket.', moreTrains: 'More trains stop here. Type the times on your ticket.',
@@ -119,7 +119,7 @@ export const WORDS = {
     weLeft: 'We’ve left', notYet: 'Not yet', runLate: 'Running late +15', callRide: 'Call your ride',
     nextTrain: 'Next train', noNextTrain: 'Ask for the next train', callRail: 'Call the railway',
     endDay: 'End my day',
-    moved: 'Moved 15 minutes.', cannotMove: '{time} can’t move. The train won’t wait.', tookOut: 'Took out {place}.',
+    moved: 'Moved 15 minutes.', redone: 'New train times, so we made a new plan.', cannotMove: '{time} can’t move. The train won’t wait.', tookOut: 'Took out {place}.',
 
     example: 'Example, not a real trip', play: 'Play the day', pause: 'Pause', clock: 'Pretend time',
     loadError: 'Something didn’t load.', retry: 'Try again',
@@ -143,6 +143,7 @@ export const WORDS = {
     // --- Added: which train to buy, why each stop, the festival and the last train, a day with less driving ---
     hmShort: '{h} h {m}',
     festNoFit: 'No time for the festival.',
+    noTimetableShort: 'no timetable yet',
     noTimetableDay: 'We have no train timetable for this day. These are your own times: check them against your ticket.',
     overnight: 'Your train home is the next morning. This plan does not cover the night: arrange somewhere to stay.',
     festTakeHome: 'The {time} home gives you time.', festTakePair: 'The {arrive} and {depart} trains give you time.',
@@ -307,7 +308,7 @@ export const WORDS = {
     hm: '{h} س {m} د', hOnly: '{h} س', mOnly: '{m} د',
     station: 'محطتي', coming: 'قريبًا',
     day: 'اليوم', today: 'اليوم، {date}',
-    people: 'أشخاص', person: 'شخص', fewer: 'أقل بواحد', more: 'أكثر بواحد', comma: '، ',
+    people: 'أشخاص', person: 'شخص', inTheirApp: 'احجز من تطبيقهم', fewer: 'أقل بواحد', more: 'أكثر بواحد', comma: '، ',
     arrives: 'يصل قطاري', leaves: 'يغادر قطار العودة',
     nextDay: 'اليوم التالي',
     noTimes: 'ليس لدينا جدول لهذا اليوم. راجع تذكرتك.', moreTrains: 'تتوقف هنا قطارات أخرى. اكتب الوقت من تذكرتك.',
@@ -407,7 +408,7 @@ export const WORDS = {
     weLeft: 'غادرنا', notYet: 'ليس بعد', runLate: 'تأخرت +15', callRide: 'اتصل بسيارتك',
     nextTrain: 'القطار التالي', noNextTrain: 'اسأل عن القطار التالي', callRail: 'اتصل بالقطار',
     endDay: 'أنهِ يومي',
-    moved: 'أخّرنا الخطة 15 دقيقة.', cannotMove: '{time} لا يتغير. القطار لا ينتظر.', tookOut: 'حذفنا {place}.',
+    moved: 'أخّرنا الخطة 15 دقيقة.', redone: 'مواعيد قطار جديدة، فأعددنا خطة جديدة.', cannotMove: '{time} لا يتغير. القطار لا ينتظر.', tookOut: 'حذفنا {place}.',
 
     example: 'مثال وليس رحلة حقيقية', play: 'شغّل اليوم', pause: 'إيقاف', clock: 'وقت تجريبي',
     loadError: 'لم يكتمل التحميل.', retry: 'حاول مجددًا',
@@ -429,6 +430,7 @@ export const WORDS = {
     // --- أُضيف: أي قطار تحجز، لماذا كل محطة، المهرجان وآخر قطار، يوم بقيادة أقل ---
     hmShort: '{h} س {m}',
     festNoFit: 'لا وقت للمهرجان.',
+    noTimetableShort: 'لا جدول بعد',
     noTimetableDay: 'ليس لدينا جدول قطارات لهذا اليوم. هذه أوقاتك أنت: تحقق منها في تذكرتك.',
     overnight: 'قطار عودتك في صباح اليوم التالي. هذه الخطة لا تشمل الليل: رتّب مكانًا تبيت فيه.',
     festTakeHome: 'مع قطار العودة {time} يتسع الوقت له.', festTakePair: 'مع قطاري {arrive} و{depart} يتسع الوقت له.',
@@ -598,6 +600,14 @@ export function t(key, vars = {}, code = lang) {
   // Arabic: 3 to 10 minutes are دقائق, not دقيقة
   const n = Number(vars.n);
   return code === 'ar' && n % 100 >= 3 && n % 100 <= 10 ? out.replace(/دقيقة/g, 'دقائق') : out;
+}
+
+// One way of writing every UAE number: 600 535353, 800 22739, 02 894 8000 (not +97128948000).
+export function phoneShown(number) {
+  const d = String(number).replace(/\D/g, '').replace(/^971/, '0');
+  if (/^(600|800)/.test(d)) return `${d.slice(0, 3)} ${d.slice(3)}`;
+  if (/^0[2-9]\d{7}$/.test(d)) return `${d.slice(0, 2)} ${d.slice(2, 5)} ${d.slice(5)}`;
+  return String(number);
 }
 
 // "4 people". Arabic changes the word with the number: شخص واحد، شخصان، 3 أشخاص، 11 شخصًا (and 0 شخص).

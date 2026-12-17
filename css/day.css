@@ -149,3 +149,5 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere; font: inherit; }
   .actions .side { width: auto; min-height: 50px; }
   .actions .big { grid-column: 1 / -1; min-height: 56px; }
 }
+.ride-app { flex: none; font-size: 14px; font-weight: 600; color: var(--earth); }
+.ride-price { overflow-wrap: anywhere; }

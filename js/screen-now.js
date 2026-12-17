@@ -36,7 +36,7 @@ export function nowScreen(app) {
   const count = board(), spoken = el('span', { class: 'sr', role: 'timer' });
   const rows = el('ol', { class: 'rows' }), buttons = el('div', { class: 'now-buttons' });
   // Ways to keep the plan when the app is closed or the phone is flat. Not part of the redraw below.
-  const alarms = el('button', { class: 'plain', type: 'button', onclick: () => alarmsSheet(app) }, icon('bell'), t('alarms'));
+  const alarms = el('button', { class: 'plain', type: 'button', onclick: () => alarmsSheet(app) }, icon('clock'), t('alarms'));
   const printIt = el('button', { class: 'plain', type: 'button', onclick: () => { fillPaper(app); window.print(); } }, icon('print'), t('printPlan'));
   const endIt = el('button', { class: 'plain', type: 'button', onclick: () => app.endTrip() }, icon('close'), t('tripEnd'));
   const keep = el('div', { class: 'now-keep' }, el('div', {}, alarms, printIt, endIt), savedNote());

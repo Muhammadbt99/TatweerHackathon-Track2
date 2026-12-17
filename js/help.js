@@ -16,7 +16,7 @@ export function emergencyCard(app) {
     el('ul', {}, EMERGENCY.map(([what, number]) => el('li', {},
       el('a', { href: callLink(number) },
         el('strong', {}, number), ' ', el('span', {}, t(`help.${what}`)))))),
-    app.data.railPhone && el('p', {}, t('help.rail'), ' ', el('a', { href: callLink(app.data.railPhone) }, app.data.railPhone)));
+    app.data.railPhone && el('p', {}, t('help.rail'), ' ', el('a', { class: 'rail-call', href: callLink(app.data.railPhone) }, icon('phone'), el('span', { dir: 'ltr' }, app.data.railPhone))));
 }
 
 // If you miss the train home: the next train (tomorrow's, after the last one), somewhere to stay near the
@@ -52,6 +52,7 @@ const PHRASES = [
 export const phrases = () => PHRASES.map(([ar, en]) => (language() === 'ar' ? { show: en, mine: ar, dir: 'ltr', lang: 'en' } : { show: ar, mine: en, dir: 'rtl', lang: 'ar' }));
 
 export function phrasesSheet(app) {
+  app.redoSheet = () => phrasesSheet(app); // in the other language, if it changes while open
   app.sheet(t('help.phrasesTitle'),
     el('p', { class: 'quiet' }, t('help.phrasesWhy')),
     el('ul', { class: 'phrases' }, phrases().map(p => el('li', {},

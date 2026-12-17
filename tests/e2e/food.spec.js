@@ -140,3 +140,12 @@ test("the wish buttons and the examples pass an accessibility check, in Arabic t
 	const { violations } = await new AxeBuilder({ page }).include("#examples").include("#wishes").analyze();
 	expect(violations).toEqual([]);
 });
+
+test("a menu with no photos shows no empty photo boxes", async ({ page }) => {
+	await page.route("**/api/listings", (route) => route.fulfill({ contentType: "application/json", body: JSON.stringify({ ok: true, listings: [] }) }));
+	await page.goto("/food.html?station=liwa&lang=en");
+	const card = page.locator("#examples .food-card").first();
+	await card.locator(".food-go button[aria-expanded='false']").click();
+	await expect(card.locator(".menu li").first()).toBeVisible();
+	await expect(card.locator(".menu .menu-dot")).toHaveCount(0);
+});

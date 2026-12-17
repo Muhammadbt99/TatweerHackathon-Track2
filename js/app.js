@@ -67,7 +67,10 @@ export const app = {
     if (!trip) return;
     const key = JSON.stringify([trip.station, trip.date, trip.arrive, trip.depart]);
     if (key !== app.planFor) {
+      const before = app.planFor && app.order?.length ? JSON.stringify(app.order) : null;
       app.setOrder(suggestPlan(trip, app.data.plan)?.order ?? []);
+      // the old plan was made for other trains: say so, so a changed plan is no surprise
+      if (before && before !== JSON.stringify(app.order)) setTimeout(() => app.toast(t('redone')), 0);
       app.planFor = key;
       save('planFor', key);
     }
@@ -211,12 +214,14 @@ async function start() {
     setLanguage(lang);
     save('lang', lang);
     if (app.data) draw();
+    if ($('sheet').open) app.redoSheet?.(); // an open sheet is written again in the new language
   });
   document.addEventListener('visibilitychange', rest);
   addEventListener('beforeprint', () => fillPaper(app)); // "Print" or "Save as PDF" gets the plan on one page
   addEventListener('hashchange', show);
   // clicking the dark area around a sheet closes it
   $('sheet').addEventListener('click', e => { if (e.target === $('sheet')) $('sheet').close(); });
+  $('sheet').addEventListener('close', () => { app.redoSheet = null; });
 
   try {
     app.data = await loadData();

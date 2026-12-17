@@ -29,7 +29,8 @@ export function trainScreen(app) {
   const today = dubaiDate(now());
   const dates = Array.from({ length: 30 }, (_, i) => addDays(today, i));
   if (!dates.includes(form.date)) dates.unshift(form.date);
-  const dayName = d => (d === today ? t('today', { date: dateText(d, language(), false) }) : dateText(d));
+  const timetabled = d => app.data.trains.some(x => runsOn(x, d));
+  const dayName = d => (d === today ? t('today', { date: dateText(d, language(), false) }) : dateText(d)) + (timetabled(d) ? '' : ` · ${t('noTimetableShort')}`);
   const day = el('select', { 'aria-label': t('day'), onchange: () => { form.date = day.value; Object.assign(form, snapTrains(form, app.data.trains)); changed(); app.redraw(); } },
     dates.map(d => el('option', { value: d, selected: d === form.date }, dayName(d))));
   // "Wednesday, 23 December" is too wide for one line on a small phone, so the chosen day is shown

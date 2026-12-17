@@ -160,6 +160,7 @@ function card(visit, stamped, came = false) {
 }
 
 export function comingSheet(app, place) {
+  app.redoSheet = () => comingSheet(app, place); // in the other language, if it changes while open
   const { id } = place;
   const body = el('div', { class: 'coming-sheet' }), status = el('div', { role: 'status' });
   const box = app.sheet(pick(place.name), body);

@@ -77,11 +77,12 @@ function menuList(p) {
   };
   const step = (i, by, shown, name) => el('button', { type: 'button', class: 'step', 'aria-label': t(by > 0 ? 'food.more1' : 'food.less1', { item: name }),
     onclick: () => { counts[i] = Math.max(0, Math.min(20, (counts[i] ?? 0) + by)); shown.textContent = String(counts[i]); drawBar(); } }, icon(by > 0 ? 'plus' : 'minus'));
-  return el('div', {}, el('ul', { class: 'menu' }, p.menu.map((item, i) => {
+  const pics = p.menu.some(item => item.photo); // no photos at all: no empty boxes either
+  return el('div', {}, el('ul', { class: pics ? 'menu' : 'menu no-pics' }, p.menu.map((item, i) => {
     const out = sold.has(i), name = itemName(item);
     const shown = el('span', { class: 'step-n', 'aria-hidden': 'true' }, '0');
     return el('li', { class: out ? 'sold' : '' },
-      item.photo ? el('img', { src: photoUrl(item.photo), alt: '', loading: 'lazy', width: 64, height: 64 }) : el('span', { class: 'menu-dot', 'aria-hidden': 'true' }),
+      item.photo ? el('img', { src: photoUrl(item.photo), alt: '', loading: 'lazy', width: 64, height: 64 }) : pics && el('span', { class: 'menu-dot', 'aria-hidden': 'true' }),
       el('span', { class: 'menu-name' }, name,
         item.price !== null && item.price !== undefined && el('span', { class: 'menu-price' }, price(item.price)),
         out && el('small', {}, t('food.soldOut'))),
