@@ -106,7 +106,7 @@
 .own-notthere summary { min-height: 44px; display: flex; align-items: center; color: var(--earth); font-weight: 600; cursor: pointer; }
 .own-check { display: flex; align-items: center; gap: 10px; min-height: 44px; font-weight: 600; }
 .own-check input { width: 22px; height: 22px; accent-color: var(--night); }
-.own-tile { align-content: start; grid-template-rows: 2.6em auto auto; }
+.own-tile { align-content: start; grid-template-rows: 2.6em auto auto; row-gap: 6px; }
 .own-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .own-actions .own-btn { justify-content: center; text-align: center; line-height: 1.15; }
 .own-head + h3, .own-form + * { margin-top: 0; }
@@ -115,7 +115,8 @@
 /* ---- Haiku's review and ordering ---- */
 /* a card's buttons: Directions across, then four even buttons */
 .food-go { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
-.food-go .food-btn { flex-direction: column; justify-content: center; gap: 4px; min-height: 60px; padding: 6px 4px; border-radius: 16px; font-size: 13px; text-align: center; }
+.food-go .food-btn { flex-direction: column; justify-content: center; gap: 4px; min-width: 0; min-height: 60px; padding: 6px 2px; border-radius: 16px; font-size: 12.5px; line-height: 1.15; text-align: center; overflow-wrap: anywhere; }
+.food-card.example .food-go .food-btn { grid-column: 1 / -1; flex-direction: row; min-height: 50px; font-size: 16px; border-radius: 25px; } /* an example has only its menu */
 .food-go .food-btn.main { grid-column: 1 / -1; flex-direction: row; min-height: 50px; font-size: 16px; border-radius: 25px; }
 .food-today { display: inline-block; margin-inline-start: 8px; padding: 3px 10px; border-radius: 12px; font: 700 13px/1.4 var(--text); vertical-align: middle; }
 .food-today.open { background: #d8eadf; color: var(--palm); }
@@ -194,15 +195,16 @@
 .own-trains > .link { display: inline-flex; margin-top: 10px; }
 
 /* made-up example businesses, labelled on each card (js/example-food.js) */
-.demo-tag { width: fit-content; margin: 4px 0 8px; padding: 4px 12px; border-radius: 999px; background: var(--brass); color: #13214a; font-size: 14px; font-weight: 700; }
 .food-examples .food-list { margin-top: 10px; }
 .example-order { flex-basis: 100%; margin: 0; font-size: 14px; color: var(--earth); }
 .example-message { flex-basis: 100%; margin: 0; padding: 10px 12px; border-radius: 14px; background: #e7f6e9; color: var(--ink); font: 14px/1.45 var(--text); white-space: pre-wrap; }
 
 /* "Couldn't find something?" (js/wishes.js) */
-.wish { margin-top: 28px; padding: 18px; border-radius: 22px; background: #fff8e8; box-shadow: 0 2px 0 #e2cc9c; }
-.wish h2 { margin: 0 0 6px; font-size: 20px; }
+.wish { margin: 28px 0; padding: 18px; border-radius: 22px; background: #fff8e8; box-shadow: 0 2px 0 #e2cc9c; }
+.wish h2 { margin: 0 0 6px; font: 400 22px/1.2 var(--poster); color: var(--night); }
 .wish-lede, .wish-private { margin: 0 0 12px; font-size: 15px; line-height: 1.45; }
 .wish-private { margin: 10px 0 0; font-size: 13px; color: var(--earth); }
 .wish-choices { display: flex; flex-wrap: wrap; gap: 8px; }
-.wish-said { min-height: 1.4em; margin: 10px 0 0; font-weight: 700; }
+.wish-chip:not([aria-pressed="true"]) { background: #fff; }
+.wish-said { margin: 10px 0 0; font-weight: 700; }
+.wish-said:empty { display: none; }

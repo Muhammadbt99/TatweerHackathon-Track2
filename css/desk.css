@@ -265,6 +265,7 @@
 		background: linear-gradient(160deg, #1d2b5a, #0b1430 75%); color: #f3e6cc;
 		box-shadow: inset 0 0 0 1px rgb(229 176 76 / .35), 0 18px 30px -14px rgb(0 0 0 / .7);
 	}
+	.day > .stub .helps, .day > .stub small, .day > .stub .cost summary { color: #f3e6cc; } /* light words on the navy */
 	.day > .add-list { background: rgb(251 240 218 / .95); border-radius: 18px; }
 	/* My day: the line on the left, and beside it only the buttons, the summary and the day's events.
 	   The places that would fit go in a wide row under both, so nothing stretches the line. */

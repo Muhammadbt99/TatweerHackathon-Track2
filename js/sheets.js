@@ -30,7 +30,7 @@ export function placeRows(app, change, { replace = null, picked = () => {}, fitt
     .sort((a, b) => b.got.fits - a.got.fits || (a.got.reason?.short ?? 9999) - (b.got.reason?.short ?? 9999));
   if (fitting) rows = rows.filter(r => r.got.fits).slice(0, fitting);
   return rows.map(({ p, got }) => {
-    const text = el('span', {}, el('strong', {}, pick(p.name)), el('small', {}, got.fits ? pick(p.what) : why(got.reason)));
+    const text = el('span', {}, el('strong', { dir: 'auto' }, pick(p.name)), el('small', {}, got.fits ? pick(p.what) : why(got.reason)));
     return el('li', {}, got.fits
       ? el('button', { class: 'pick', type: 'button', onclick: () => { picked(); change(got.order); } }, icon(p.kind), text, icon('plus'))
       : el('div', { class: 'pick no' }, icon(p.kind), text));
@@ -65,7 +65,7 @@ function priceText(app, ride) {
   if (ride.kind === 'taxi') {
     const trip = app.trip(), plan = trip && comfyPlan(trip, app.order, app.data.plan);
     const cost = plan?.ok && taxiEstimate(trip, plan, app.data.rides, app.data.drives.km);
-    return cost ? `${t('taxis', { cost: span(cost) })}, ${t('estimate')}` : null;
+    return cost ? `${t('taxis', { cost: span(cost) })}${t('comma')}${t('estimate')}` : null;
   }
   if (p.flat) return `Dh ${p.flat}`;
   if (p.perDayFrom) return t('perDay', { low: p.perDayFrom, high: p.perDayTo ?? '' });
@@ -80,7 +80,7 @@ export function ridesSheet(app) {
     app.data.advice && el('p', { class: 'advice' }, pick(app.data.advice)),
     el('ul', { class: 'rides' }, rides.map(r => el('li', {},
       el('div', { class: 'ride-what' },
-        el('h3', {}, pick(r.name)),
+        el('h3', { dir: 'auto' }, pick(r.name)),
         priceText(app, r) && el('p', { class: 'ride-price' }, priceText(app, r))),
       r.phone
         ? el('a', { class: 'ride-call', href: callLink(r.phone) }, icon('phone'), el('span', { dir: 'ltr' }, r.phone))
@@ -108,7 +108,7 @@ export function essentialsSheet(app) {
         el('h3', {}, t(`essentials.kind.${g.kind}`)),
         el('ul', { class: 'eat' }, g.places.map(p => el('li', {},
           el('div', { class: 'eat-what' },
-            el('h4', {}, p.name ? pick(p.name) : t(`essentials.one.${g.kind}`)),
+            el('h4', { dir: 'auto' }, p.name ? pick(p.name) : t(`essentials.one.${g.kind}`)),
             el('p', {}, distanceText(p.km))),
           el('div', { class: 'eat-go' },
             el('a', { class: 'eat-map', href: mapLink(p), target: '_blank', rel: 'noopener' }, t('eat.map'))))))))),

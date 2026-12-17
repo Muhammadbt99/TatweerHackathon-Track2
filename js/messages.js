@@ -1,12 +1,12 @@
 // The messages we write for people: to a business, and to their friends.
-import { t, dateText, pick, clockDay } from './words.js';
+import { t, dateText, pick, clockDay, peopleText } from './words.js';
 import { clockText } from './time.js';
 import { tripLink, tripOf } from './trips.js';
 
 const digits = phone => phone.replace(/\D/g, '');
 export const callLink = phone => `tel:${phone.replace(/[^\d+]/g, '')}`;
 
-const group = (n, lang) => (n === 1 ? t('onePerson', {}, lang) : t('manyPeople', { n }, lang));
+const group = (n, lang) => peopleText(n, lang);
 
 // "Hello! We are coming to ..." in English or Arabic, whichever the business prefers.
 export function visitMessage(place, trip, at, lang) {
@@ -18,7 +18,7 @@ export const whatsappLink = (phone, text) => `https://wa.me/${digits(phone)}?tex
 export function planText(app, plan) {
   const trip = app.trip();
   return [
-    `${t('shareTitle', { station: app.stationName() })}, ${dateText(trip.date)}`,
+    `${t('shareTitle', { station: app.stationName() })}${t('comma')}${dateText(trip.date)}`,
     t('shareArrive', { time: clockText(trip.arrive) }),
     ...plan.stops.map(s => t('sharePlace', { time: clockDay(s.begin), place: app.placeName(s.id) })),
     t('shareLeave', { time: clockDay(plan.leaveBy) }),

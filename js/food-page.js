@@ -17,6 +17,7 @@ const $ = id => document.getElementById(id);
 const STATIONS = ['liwa', 'madinat-zayed']; // the Al Dhafra stops with food near them
 let data = null, local = null, station = null;
 const seen = new Set(); // counted once a page visit, per listing
+const wished = new Set(); // "Couldn't find…" taps sent this visit, as 'station|what': a redraw keeps them
 
 // the demo, and the made-up examples, count nothing and send nothing
 const counted = (id, what) => (isDemo || String(id).startsWith('example-') ? undefined : count(id, what));
@@ -65,7 +66,7 @@ function menuList(p) {
   const drawBar = () => {
     const picked = basket(p.menu, counts);
     bar.hidden = picked.count === 0;
-    const sum = el('span', { class: 'basket-sum' }, t('food.basket', { n: picked.count, total: price(picked.total) }));
+    const sum = el('span', { class: 'basket-sum' }, t(picked.count === 1 ? 'food.basketOne' : 'food.basket', { n: picked.count, total: price(picked.total) }));
     if (p.example) { // nothing to send to: show the message a real listing would send on WhatsApp
       bar.replaceChildren(sum, el('p', { class: 'example-order' }, t('sample.order')), el('pre', { class: 'example-message', dir: 'auto' }, orderText(p, picked)));
       return;
@@ -85,7 +86,7 @@ function menuList(p) {
         item.price !== null && item.price !== undefined && el('span', { class: 'menu-price' }, price(item.price)),
         out && el('small', {}, t('food.soldOut'))),
       canOrder && !out ? el('span', { class: 'stepper' }, step(i, -1, shown, name), shown, step(i, 1, shown, name)) : el('span', {}));
-  })), canOrder && bar, canOrder && el('p', { class: 'basket-note' }, t('food.payAtPickup')));
+  })), canOrder && bar, canOrder && !p.example && el('p', { class: 'basket-note' }, t('food.payAtPickup')));
 }
 
 function card(p) {
@@ -98,14 +99,14 @@ function card(p) {
     toggle.lastChild.textContent = t(menu.hidden ? 'food.menu' : 'food.hideMenu');
     if (!menu.hidden) counted(p.id, 'menu');
   } }, icon('restaurant'), el('span', {}, t('food.menu')));
-  const li = el('li', { class: 'food-card', id: p.id, 'data-id': p.id },
+  const li = el('li', { class: `food-card${p.example ? ' example' : ''}`, id: p.id, 'data-id': p.id },
     p.cover ? el('img', { class: 'food-cover', src: photoUrl(p.cover), alt: '', loading: 'lazy' }) : el('div', { class: 'food-cover none', 'aria-hidden': 'true' }, icon(p.kind === 'cafe' ? 'cafe' : p.kind === 'farm' ? 'farm' : p.kind === 'shop' ? 'shop' : p.kind === 'stall' ? 'stall' : 'restaurant')),
     el('div', { class: 'food-body' },
-      el('h2', {}, p.name),
+      el('h2', { dir: 'auto' }, p.name),
       p.example && el('p', { class: 'demo-tag' }, t('sample.tag')),
       el('p', { class: 'food-kind' }, [t(`food.kind.${p.kind}`), far].filter(Boolean).join(' · '),
         p.today?.status && el('span', { class: `food-today ${p.today.status}` }, t(`food.status.${p.today.status}`))),
-      p.about && el('p', { class: 'food-about' }, p.about),
+      p.about && el('p', { class: 'food-about', dir: 'auto' }, p.about),
       el('div', { class: 'food-go' },
         toggle,
         ...(p.example ? [] : [
@@ -142,9 +143,9 @@ function draw() {
   for (const li of $('list').children) watcher?.observe(li);
   const examples = examplesFor(station, language(), here.length);
   $('examples').replaceChildren(...(examples.length ? [
-    el('h2', { class: 'food-more' }, t('sample.title')), el('p', { class: 'quiet' }, t('sample.why')),
+    el('h2', { class: 'food-more' }, t('sample.title')), el('p', { class: 'quiet' }, t(here.length ? 'sample.whyFew' : 'sample.why')),
     el('ul', { class: 'food-list' }, examples.map(card))] : []));
-  $('wishes').replaceChildren(wishCard(station));
+  $('wishes').replaceChildren(wishCard(station, undefined, wished));
   $('status').textContent = local === null ? t('food.offline') : here.length || examples.length ? '' : t('food.none');
   const s = data.stations.find(x => x.id === station);
   const more = s ? whereToEat(data, s) : [];

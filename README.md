@@ -11,7 +11,7 @@ Tatweer Hackathon Edition 2, Track 2: Community · Team TechNebula, GEMS Westmin
 ### Try it in 3 minutes
 
 1. **As a visitor:** open the [app](https://track2.technebula.org/), tap **I'm visiting by train**, pick two train times, then **Plan my day**.
-2. **As a cafe:** open the [stage](https://track2.technebula.org/stage.html?demo=1). Tap **I'm coming** on the phone, and the cafe's board on the right counts them in by train.
+2. **As a cafe:** open the [stage](https://track2.technebula.org/stage.html?demo=1). On the phone tap **Plan my day**, then **I'm coming**, then **Send**, and the cafe's board on the right counts them in by train.
 3. **As any business:** open [For businesses](https://track2.technebula.org/business.html): the next two weeks, and about how many train visitors each day and hour.
 
 | Home | The owner's board | My day, after the owner says "Closed today" |

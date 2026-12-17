@@ -42,3 +42,9 @@ test("example businesses are made up, say so, and can't be called, ordered from 
 	assert.deepEqual(examplesFor("liwa", "en", SHOW_UNTIL), [], "enough real listings: no examples");
 	assert.ok(WORDS.en.sample.tag.includes("made up") && WORDS.ar.sample.tag);
 });
+
+test("counts read as words: once, 3 times; in Arabic the number picks the form", async () => {
+	const { timesText } = await import("../js/wishes.js");
+	assert.deepEqual([1, 3].map(n => timesText(n, "en")), ["once", "3 times"]);
+	assert.deepEqual([1, 2, 3, 10, 11].map(n => timesText(n, "ar")), ["مرة واحدة", "مرتان", "3 مرات", "10 مرات", "11 مرة"]);
+});

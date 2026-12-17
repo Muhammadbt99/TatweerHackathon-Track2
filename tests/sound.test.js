@@ -131,8 +131,24 @@ describe("sound", () => {
 		assert.equal(sound.wanted(), false);
 	});
 
-	it("knows its five sounds, and no others", () => {
-		assert.deepEqual(Object.keys(SOUNDS).sort(), ["chime", "ding", "success", "tap", "whoosh"]);
+	it("plays every sound through the room, the panning and the compressor when the browser has them", () => {
+		const { made, make } = fakeAudio();
+		const param = () => ({ value: 0, setValueAtTime() {}, linearRampToValueAtTime() {}, exponentialRampToValueAtTime() {} });
+		const parts = { convolver: 0, panner: 0, squeeze: 0 };
+		const full = () => Object.assign(make(), {
+			createConvolver: () => { parts.convolver++; return { connect: (next) => next }; },
+			createStereoPanner: () => { parts.panner++; return { pan: param(), connect: (next) => next }; },
+			createDynamicsCompressor: () => { parts.squeeze++; return { threshold: param(), knee: param(), ratio: param(), attack: param(), release: param(), connect: (next) => next }; },
+		});
+		const sound = makeSound({ name: "demo", storage: memoryStorage(), audio: full });
+		sound.unlock();
+		for (const kind of Object.keys(SOUNDS)) assert.equal(sound.play(kind), true, kind);
+		assert.deepEqual([made.contexts, parts.convolver, parts.squeeze], [1, 1, 1], "one room and one compressor for the page");
+		assert.ok(parts.panner > 0, "some sounds move left and right");
+	});
+
+	it("knows its six sounds, and no others", () => {
+		assert.deepEqual(Object.keys(SOUNDS).sort(), ["chime", "ding", "leave", "success", "tap", "whoosh"]);
 		const { make } = fakeAudio();
 		const sound = makeSound({ name: "x", storage: null, audio: make });
 		sound.unlock();

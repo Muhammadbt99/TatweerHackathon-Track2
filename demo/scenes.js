@@ -29,7 +29,7 @@ export const SCENES = [
   },
   {
     id: 'train', focus: 'phone', side: 'board', caption: 'train', hold: 7500,
-    steps: [{ press: 'openTrain' }, { wait: 900 }, { press: 'openPairs' }, { wait: 300 }, { show: '#main details.pairs', look: true }],
+    steps: [{ press: 'openTrain' }, { wait: 900 }, { show: '#main .times', look: true }],
     read: {
       arrive: { frame: 'phone', selector: '#time-arrive', from: 'value', kind: 'time' },
       depart: { frame: 'phone', selector: '#time-depart', from: 'value', kind: 'time' },
@@ -68,7 +68,7 @@ export const SCENES = [
   {
     id: 'board', focus: 'side', side: 'board', pip: true, sound: 'ding', caption: 'board', hold: 7500,
     // a language switch closes the phone's sheet, so open it again first if it is closed
-    steps: [{ press: 'imComing', only: '#sheet:not([open])' }, { wait: 500 }, { press: 'sendDemo' }, { wait: 1200 }],
+    steps: [{ press: 'imComing', only: '#sheet:not([open])' }, { wait: 500 }, { press: 'sendDemo' }, { wait: 1200 }, { show: '#owner-sum .totals', frame: 'board' }],
     read: {
       expectedToday: { frame: 'board', selector: '#owner-sum .totals .stat:first-child dd strong', kind: 'number', settle: true },
     },
@@ -112,7 +112,7 @@ export const SCENES = [
     id: 'food', focus: 'phone', side: 'board', caption: 'food', hold: 7500,
     steps: [{ show: '#main a.food-link', look: true }, { press: 'openFood' }, { until: '#examples .food-card', ms: 6000 },
       { press: 'openExampleMenu' }, { wait: 400 }, { press: 'addExample' }, { wait: 200 }, { press: 'addExample' }, { wait: 300 },
-      { show: '#examples .basket', look: true }],
+      { show: '#examples .food-card:first-child', look: true }],
     read: {
       name: { frame: 'phone', selector: '#examples .food-card:first-child h2', kind: 'text', settle: true },
     },

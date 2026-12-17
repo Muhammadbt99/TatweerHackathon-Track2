@@ -141,7 +141,7 @@ export function trainScreen(app) {
       : [el('p', { class: 'sum-big' }, t('hero', { station: app.stationName() }))]).filter(Boolean));
   }
   const bar = el('div', { class: 'stick' }, sum,
-    el('div', { class: 'stepper', role: 'group', 'aria-label': t('people') }, less, el('div', {}, count, el('span', {}, t('people'))), more),
+    el('div', { class: 'stepper', role: 'group', 'aria-label': t('people') }, less, el('div', {}, count, el('span', {}, form.people === 1 ? t('person') : t('people'))), more),
     el('button', { class: 'big', type: 'submit' }, t('planIt')));
   let shown = false;
   function place() {

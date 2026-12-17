@@ -121,7 +121,10 @@ test("a visitor taps what they couldn't find: only the station and the choice ar
 	await expect(page.locator(".wish-said")).toHaveText("Thank you. Owners can see it now.");
 	await expect(coffee).toHaveAttribute("aria-pressed", "true");
 	await coffee.click(); // once is enough
+	await page.locator("#lang").click(); // a redraw (another language) still knows it was sent
+	await page.getByRole("button", { name: "قهوة أو كرك" }).click();
 	expect(sent).toEqual([{ station: "liwa", what: "coffee" }]);
+	await page.locator("#lang").click();
 	await page.goto("/business.html?lang=en");
 	const board = page.locator(".biz-wishes");
 	await expect(board.locator("h2")).toHaveText("What visitors couldn’t find (last 14 days)");

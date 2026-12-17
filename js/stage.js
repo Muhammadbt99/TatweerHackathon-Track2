@@ -28,7 +28,7 @@ channel.onmessage = ({ data }) => {
 
 function travel() {
   if (still.matches) return;
-  $('engine').animate([{ left: '0%', opacity: 1 }, { left: '100%', opacity: 1 }], { duration: 900, easing: 'cubic-bezier(.45, 0, .3, 1)', fill: 'forwards' });
+  $('engine').animate([{ insetInlineStart: '0px', opacity: 1 }, { insetInlineStart: 'calc(100% - 34px)', opacity: 1 }], { duration: 900, easing: 'cubic-bezier(.45, 0, .3, 1)', fill: 'forwards' });
 }
 
 function showQr() {

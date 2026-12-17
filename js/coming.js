@@ -1,7 +1,7 @@
 // "I'm coming": tell a cafe when to expect you. Its screen is the Visitor Board.
 // You always see exactly what will be sent, and nothing is sent until you press Send.
 import { el, icon } from './dom.js';
-import { t, pick, dateText } from './words.js';
+import { t, pick, dateText, peopleText } from './words.js';
 import { now } from './clock.js';
 import { dubaiMinutes } from './time.js';
 import { isDemo } from './store.js';
@@ -42,7 +42,7 @@ function stopsNow(app) {
 }
 
 const says = (app, id) => (visitCame(app, id) ? 'came' : boardSays(sentTo(app, id), planned(app, id)));
-const groupText = n => (n === 1 ? t('onePerson') : t('manyPeople', { n }));
+const groupText = n => peopleText(n);
 const isOver = (app, id) => {
   const stop = stopsNow(app).find(s => s.id === id);
   return !stop || dubaiMinutes(now(), app.trip().date) > stop.leave;

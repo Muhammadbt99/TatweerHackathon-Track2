@@ -115,7 +115,7 @@ summary { min-height: 48px; display: flex; align-items: center; cursor: pointer;
 .sources { padding-top: 12px; }
 .sources li { padding: 4px 0; }
 .sources a { display: inline-block; min-height: 48px; padding-block: 10px; font-size: 16px; }
-pre { white-space: pre-wrap; font: inherit; }
+pre { white-space: pre-wrap; overflow-wrap: anywhere; font: inherit; }
 
 
 /* --- what an owner said about today, from their board --- */

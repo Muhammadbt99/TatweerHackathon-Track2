@@ -6,7 +6,7 @@ const NEWS_AGAIN = 60000;  // a phone asks what owners said about today this oft
 const NEWS_PATIENCE = 4000; // and waits this long: with a weak signal, the last answer will do
 
 const problem = why => Object.assign(new Error(why), { why });
-const WHY = { 403: 'key', 409: 'came', 425: 'early', 429: 'busy' };
+const WHY = { 403: 'key', 404: 'gone', 409: 'came', 425: 'early', 429: 'busy' };
 
 async function ask(method, path, { body, key, door, patience = PATIENCE } = {}) {
   let response;

@@ -45,3 +45,12 @@ test('a time after midnight says "next day", and the leave-by line names the dat
   assert.match(leaveByText({ date: '2026-12-19', depart: 1495 }, '00:55'), /00:55.*20/);
   setLanguage('en');
 });
+
+test("Arabic says دقائق for 3 to 10 minutes, and keeps دقيقة otherwise", async () => {
+	const { t } = await import("../js/words.js");
+	assert.equal(t("drive", { n: 7 }, "ar"), "نحو 7 دقائق بالسيارة");
+	assert.equal(t("drive", { n: 15 }, "ar"), "نحو 15 دقيقة بالسيارة");
+	assert.equal(t("cost.title", { people: "1 person" }, "en"), "Cost of the day, 1 person:");
+	assert.equal(typeof t("history.title"), "string");
+	assert.notEqual(t("history.title", {}, "en"), "history.title", "the history words are not hidden by another key");
+});

@@ -69,7 +69,7 @@ describe('pressing buttons', () => {
   });
 
   test('the safe list only moves, plans, opens and closes, sends the demo visit and plays the pretend clock', () => {
-    assert.deepEqual(Object.keys(SAFE).sort(), ['addExample', 'closeNear', 'imComing', 'openCost', 'openExampleMenu', 'openFood', 'openMiss', 'openNear', 'openPairs', 'openTrain', 'planDay', 'playDay', 'sendDemo', 'startDay']);
+    assert.deepEqual(Object.keys(SAFE).sort(), ['addExample', 'closeNear', 'imComing', 'openCost', 'openExampleMenu', 'openFood', 'openMiss', 'openNear', 'openTrain', 'planDay', 'playDay', 'sendDemo', 'startDay']);
     for (const { selector } of Object.values(SAFE)) assert.doesNotMatch(selector, /share|print|download|ics|tell|call|wa\.me|api/i);
     // on the food page the demo only touches the made-up examples, and the link only if it keeps demo mode
     for (const name of ['openExampleMenu', 'addExample']) assert.match(SAFE[name].selector, /^#examples /);

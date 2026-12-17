@@ -11,7 +11,6 @@ export const SAFE = {
   // Home: the "I'm visiting by train" door, which opens My train
   openTrain: { selector: '#main .door.visit' },
   // My train: open "Which train should I buy?" (only if it is closed, or we would close it)
-  openPairs: { selector: '#main details.pairs:not([open]) > summary' },
   // My train: "Plan my day"
   planDay: { selector: '#main form.tray button.big[type="submit"]', word: 'planIt' },
   // My day: "I'm coming", only while nothing has been sent to that place yet

@@ -18,6 +18,12 @@ import { fillPaper } from './print.js';
 import { savedNote } from './offline.js';
 import { feedbackCard } from './feedback.js';
 import { isDemo } from './store.js';
+import { makeSound } from './sound.js';
+
+// "Leave now": a calm call as well as the buzz, only after somebody has tapped this page (browsers ask that),
+// never inside the demo's frames. The same stored choice as "I'm coming"'s sound (js/coming.js).
+const sound = makeSound({ name: 'app', start: true, storage: isDemo ? null : globalThis.localStorage, framed: globalThis.top !== globalThis });
+sound.listen();
 import { emergencyCard, missCard, phrasesLink } from './help.js';
 
 let ticking = 0, wake = () => {};
@@ -59,7 +65,7 @@ export function nowScreen(app) {
     // the rest only needs redrawing when something really changed
     const key = JSON.stringify([bigWords(s), s.leg, s.riding, app.day, app.sent]);
     if (key === last) return;
-    if (phase === 'leave' && last && navigator.userActivation?.hasBeenActive) navigator.vibrate?.(200);
+    if (phase === 'leave' && last && navigator.userActivation?.hasBeenActive) { navigator.vibrate?.(200); sound.play('leave'); }
     last = key;
     document.body.dataset.phase = phase;
     words.replaceChildren(

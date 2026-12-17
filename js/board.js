@@ -5,7 +5,7 @@
 // The link looks like  board.html#place=palm-cafe&key=...   Browsers keep the part after # to
 // themselves, so the key is never in a web address that travels or gets written down.
 import { el, icon } from './dom.js';
-import { t, pick, setLanguage, language, dateText, lengthText } from './words.js';
+import { t, pick, setLanguage, language, dateText, lengthText, peopleText } from './words.js';
 import { isDemo, load, save, started } from './store.js';
 import { now, usePretendClock } from './clock.js';
 import { clockText, dubaiDate, dubaiMinutes } from './time.js';
@@ -39,7 +39,7 @@ const FRESH = 9000; // a new arrival glows for this long, in milliseconds
 const EMPTY_LINES = matchMedia('(min-width: 700px)').matches ? 4 : 1; // blank lines to show when few people are coming
 
 const time = minutes => `\u2066${clockText(minutes)}\u2069`; // times read left to right, even inside Arabic
-const group = n => (n === 1 ? t('onePerson') : t('manyPeople', { n }));
+const group = n => peopleText(n);
 
 let place = null;
 let data = null;          // our data files: the timetable and the drives, for the owner's summary

@@ -1,6 +1,6 @@
 // Screen 2, "My day": the plan, drawn as a train line on a ticket.
 import { el, icon } from './dom.js';
-import { t, pick, dateText, lengthText, leaveByText, nextDayText } from './words.js';
+import { t, pick, dateText, lengthText, leaveByText, nextDayText, peopleText } from './words.js';
 import { clockText, dubaiDate, dubaiMinutes } from './time.js';
 import { RULES } from './rules.js';
 import { bestSubset, busierDay, comfyPlan, festivalFix, lastTrainNote, needsCheck, tripWarnings, whyStop } from './planner.js';
@@ -138,7 +138,7 @@ export function dayScreen(app) {
     if (!c) return null;
     const dh = n => `\u2066${n}\u2069`;
     return el('details', { class: 'cost' },
-      el('summary', {}, t('cost.title', { people: c.people }), ' ',
+      el('summary', {}, t('cost.title', { people: peopleText(c.people) }), ' ',
         el('strong', {}, t('cost.total', { cost: dh(c.low) }))),
       el('ul', {},
         el('li', {}, t('cost.train', { fare: dh(c.fare), cost: dh(c.train) })),
@@ -250,7 +250,7 @@ export function dayScreen(app) {
         opener(stop.id, t('edit', { place: pick(place.name) })),
         open === stop.id && el('div', { class: 'more' },
           el('p', {}, pick(place.what)),
-          place.history && el('p', { class: 'history' }, el('strong', {}, t('history')), ' ', pick(place.history)),
+          place.history && el('p', { class: 'history' }, el('strong', {}, t('historyLabel')), ' ', pick(place.history)),
           !place.hours && place.hoursNote && el('p', {}, pick(place.hoursNote)),
           taxi && el('p', {}, t('taxiThere', { cost: span(taxi) })),
           el('div', { class: 'tools' },

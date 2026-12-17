@@ -4,7 +4,7 @@
 // businesses, so they know what is missing and when. visits.py WISHES has the same list.
 // In the demo (?demo=1) nothing is sent, and the counts are made up and say so.
 import { el } from './dom.js';
-import { t, pick } from './words.js';
+import { t, pick, language } from './words.js';
 import { isDemo } from './store.js';
 import { clockText } from './time.js';
 
@@ -46,16 +46,22 @@ export function wishHours(hours) {
   return `${clockText(busy[0] * 60)}–${clockText(((busy.at(-1) + 1) % 24) * 60)}`;
 }
 
+// "3 times"; in Arabic مرة واحدة، مرتان، 3 مرات، 11 مرة (the number decides the form)
+export function timesText(n, code = language()) {
+  if (code !== 'ar') return t(n === 1 ? 'wish.timesOne' : 'wish.times', { n }, code);
+  return t(n === 1 ? 'wish.timesOne' : n === 2 ? 'wish.timesTwo' : n <= 10 ? 'wish.timesFew' : 'wish.times', { n }, code);
+}
+
 // For visitors: the buttons. Each one sends once; it then says thanks.
-export function wishCard(station, send = sendWish) {
+export function wishCard(station, send = sendWish, sent = new Set()) {
   const said = el('p', { class: 'wish-said', role: 'status' });
-  const choice = what => el('button', { type: 'button', class: 'chip wish-chip', 'aria-pressed': 'false', onclick: async e => {
+  const choice = what => el('button', { type: 'button', class: 'chip wish-chip', 'aria-pressed': String(sent.has(`${station}|${what}`)), onclick: async e => {
     const b = e.currentTarget;
     if (b.getAttribute('aria-pressed') === 'true') return;
     b.disabled = true;
     const ok = await send(station, what);
     b.disabled = false;
-    if (ok) b.setAttribute('aria-pressed', 'true');
+    if (ok) { b.setAttribute('aria-pressed', 'true'); sent.add(`${station}|${what}`); }
     said.textContent = t(ok ? 'wish.thanks' : 'wish.notSent');
   } }, t(`wish.what.${what}`));
   return el('section', { class: 'wish', 'aria-labelledby': 'wish-title' },
@@ -79,5 +85,5 @@ export function wishBoard(answer, stations) {
         : el('ol', { class: 'wish-list' }, list.slice(0, 10).map(w => el('li', {},
           el('strong', {}, t(`wish.what.${w.what}`)),
           el('span', {}, [name(w.station), wishHours(w.hours) && t('wish.mostly', { hours: `⁦${wishHours(w.hours)}⁩` })].filter(Boolean).join(' · ')),
-          el('b', { class: 'wish-n' }, t('wish.times', { n: w.n }))))));
+          el('b', { class: 'wish-n' }, timesText(w.n))))));
 }

@@ -115,7 +115,7 @@ iframe { display: block; border: 0; background: #13214a; }
 .sub { max-width: 38ch; font-size: calc(clamp(18px, min(3.6cqi, 3.3svh), 34px) * max(var(--fit), .75)); line-height: 1.42; color: rgb(251 240 218 / .9); text-wrap: pretty; }
 
 /* the last scene: what is real, and what is not yet */
-.honest-lists { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 18px 32px; margin-top: 6px; }
+.honest-lists { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 18px 32px; margin: 6px 0 22px; }
 .honest-list h2 { font: 400 calc(clamp(22px, 3cqi, 34px) * max(var(--fit), .8))/1.1 var(--poster); color: #9fd7b8; padding-top: 4px; }
 .honest-list.notYet h2 { color: #f3a77f; }
 .honest-list ul { display: grid; gap: .5em; margin-top: .5em; font-size: calc(clamp(15px, 1.9cqi, 21px) * max(var(--fit), .8)); line-height: 1.32; font-weight: 600; }

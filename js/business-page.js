@@ -62,7 +62,7 @@ function drawDay(d) {
   $('day').replaceChildren(
     el('h2', {}, dateText(d.date)),
     ...(v.arrive.length === 0 ? [el('p', { class: 'biz-big' }, t('biz.noTrains'))] : [
-      el('p', { class: 'biz-big' }, t('biz.about', { n: number(v.about) })),
+      el('p', { class: 'biz-big' }, t(v.about % 100 >= 3 && v.about % 100 <= 10 ? 'biz.aboutFew' : 'biz.about', { n: number(v.about) })),
       el('p', { class: 'biz-range' }, t('biz.range', { low: number(v.low), high: number(v.high) })),
       el('ol', { class: 'biz-plan', 'aria-label': t('biz.planTitle') }, dayPlan(v).map(s => el('li', { class: `biz-do ${s.key}` },
         t(`biz.do.${s.key}`, { time: hour(s.time ?? 0), from: hour(s.from ?? 0), to: hour(s.to ?? 0), n: number(s.n ?? 0) })))),

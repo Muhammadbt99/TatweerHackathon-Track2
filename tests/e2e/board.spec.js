@@ -6,7 +6,7 @@ import { openBoard, seriousProblems, tapFromAudience } from "./board-helpers.js"
 
 for (const lang of LANGS) {
 	const w = words(lang);
-	const group = (n) => (n === 1 ? w("onePerson") : w("manyPeople").replace("{n}", n));
+	const group = (n) => w(n === 1 ? "onePerson" : n === 2 ? "twoPeople" : n >= 3 && n <= 10 ? "fewPeople" : "manyPeople").replace("{n}", n);
 
 	test.describe(`[${lang}] the owner's board`, () => {
 		test("the example says its cafe is made up, next to Live", async ({ page }) => {

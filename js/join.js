@@ -6,7 +6,7 @@
 //   join.html#place=palm-cafe&door=...   on our server; the door is the short code in the owner's QR code
 //   join.html?demo=1&room=...            in the example: over the stage's BroadcastChannel, this browser only
 import { el, icon } from './dom.js';
-import { t, pick, setLanguage, language } from './words.js';
+import { t, pick, setLanguage, language, peopleText } from './words.js';
 import { isDemo, load, save, started } from './store.js';
 import { now } from './clock.js';
 import { clockText } from './time.js';
@@ -22,8 +22,8 @@ const MOST = 6; // buttons for 1 to 6 people; a bigger group is not a demo
 const link = new URLSearchParams(location.hash.slice(1));
 const params = new URLSearchParams(location.search);
 const time = minutes => `⁦${clockText(minutes)}⁩`; // times read left to right, even inside Arabic
-const group = n => (n === 1 ? t('onePerson') : t('manyPeople', { n }));
-const WHY = { key: 'join.closed', busy: 'join.busy', nobody: 'join.nobody', came: 'alreadyCame' };
+const group = n => peopleText(n);
+const WHY = { key: 'join.closed', gone: 'join.gone', busy: 'join.busy', nobody: 'join.nobody', came: 'alreadyCame' };
 
 let data = null, place = null;
 let people = 2, busy = false, why = null;

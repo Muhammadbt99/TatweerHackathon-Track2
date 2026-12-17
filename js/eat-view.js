@@ -10,7 +10,7 @@ export function eatList(list) {
   return el('ul', { class: 'eat' }, list.map(p => el('li', {},
     el('span', { class: 'eat-node', 'aria-hidden': 'true' }, icon(p.kind === 'cafe' ? 'cafe' : 'restaurant')),
     el('div', { class: 'eat-what' },
-      el('h3', {}, pick(p.name)),
+      el('h3', { dir: 'auto' }, pick(p.name)),
       el('p', {}, `${t(`eat.kind.${p.kind}`)} · ${distanceText(p.km)}`)),
     el('div', { class: 'eat-go' },
       p.phone && el('a', { class: 'eat-call', href: callLink(p.phone), 'aria-label': `${t('eat.call')}: ${pick(p.name)}` }, icon('phone')),

@@ -16,8 +16,8 @@ export const CAPTIONS = {
     main: { en: 'In on the {arrive}, home on the {depart}: the train sets the day.', ar: 'الوصول بقطار {arrive} والعودة بقطار {depart}: القطار يحدد اليوم.' },
     fallback: { en: 'First, the visitor picks their trains: the train sets the day.', ar: 'أولًا، يختار الزائر قطاريه: القطار يحدد اليوم.' },
     sub: {
-      en: 'Not sure which ticket to buy? This grid compares every train in and home.',
-      ar: 'لست متأكدًا أي تذكرة تشتري؟ هذا الجدول يقارن كل قطارات الذهاب والعودة.',
+      en: 'Tap a train time from the timetable, or type the times on your ticket.',
+      ar: 'اضغط على موعد قطار من الجدول، أو اكتب المواعيد المكتوبة في تذكرتك.',
     },
   },
   day: {
@@ -29,8 +29,8 @@ export const CAPTIONS = {
   },
   cost: {
     kicker: { en: 'The visitor · Cost of the day', ar: 'الزائر · كلفة اليوم' },
-    main: { en: 'What the day costs: from Dh {cost}, train there and back, taxis and tickets.', ar: 'كلفة اليوم: من {cost} درهم، القطار ذهابًا وإيابًا وسيارات الأجرة والتذاكر.' },
-    fallback: { en: 'What the day costs: the train there and back, taxis and tickets.', ar: 'كلفة اليوم: القطار ذهابًا وإيابًا وسيارات الأجرة والتذاكر.' },
+    main: { en: 'What the day costs: from Dh {cost}, the train there and back and taxis.', ar: 'كلفة اليوم: من {cost} درهم، القطار ذهابًا وإيابًا وسيارات الأجرة.' },
+    fallback: { en: 'What the day costs: the train there and back, taxis, and any tickets.', ar: 'كلفة اليوم: القطار ذهابًا وإيابًا وسيارات الأجرة وأي تذاكر.' },
     sub: { en: 'At the lowest published fares. Food and discounts are left out, and it says so.', ar: 'بأقل الأسعار المنشورة. الطعام والخصومات غير محسوبة، ويقول ذلك.' },
   },
   near: {
@@ -40,13 +40,13 @@ export const CAPTIONS = {
   },
   coming: {
     kicker: { en: 'The visitor · I’m coming', ar: 'الزائر · أنا قادم' },
-    main: { en: 'One tap tells the cafe: {people}, here around {expected}.', ar: 'نقرة واحدة تخبر المقهى: {people}، يصلون نحو {expected}.' },
-    fallback: { en: 'One tap on “I’m coming” tells the cafe how many, and when.', ar: 'نقرة واحدة على «أنا قادم» تخبر المقهى بالعدد والوقت.' },
+    main: { en: '“I’m coming”, then Send, tells the cafe: {people}, here around {expected}.', ar: '«أنا قادم» ثم «أرسل» يخبران المقهى: {people}، يصلون نحو {expected}.' },
+    fallback: { en: '“I’m coming”, then Send, tells the cafe how many, and when.', ar: '«أنا قادم» ثم «أرسل» يخبران المقهى بالعدد والوقت.' },
     sub: { en: 'No name. No phone number. Not a booking.', ar: 'بلا اسم. بلا رقم هاتف. وليس حجزًا.' },
   },
   board: {
     kicker: { en: 'The cafe owner', ar: 'صاحب المقهى' },
-    main: { en: 'The cafe’s screen climbs: {expectedToday} people expected today.', ar: 'ترتفع شاشة المقهى: {expectedToday} أشخاص متوقعون اليوم.' },
+    main: { en: 'The cafe’s count climbs: {expectedToday} people expected today.', ar: 'يرتفع العدد على شاشة المقهى: المتوقع اليوم {expectedToday}.' },
     fallback: { en: 'The cafe’s screen hears it at once, and its count climbs.', ar: 'تسمع شاشة المقهى ذلك فورًا، ويرتفع العدد.' },
     sub: {
       en: 'The tap travels inside this browser. Nothing is saved.',
@@ -133,12 +133,12 @@ export const HONEST = {
     items: {
       en: [
         'No cafe has joined yet: the businesses shown are made up',
-        'Our three claims about owners and visitors are not tested yet',
+        'Our three claims are not tested yet',
         'No passenger counts for Liwa: visitor numbers are estimates',
       ],
       ar: [
         'لم ينضم أي مقهى بعد: الأعمال المعروضة خيالية',
-        'ادعاءاتنا الثلاثة عن أصحاب الأعمال والزوار لم تُختبر بعد',
+        'ادعاءاتنا الثلاثة لم تُختبر بعد',
         'لا أعداد ركاب لليوا: أعداد الزوار تقديرات',
       ],
     },
@@ -164,7 +164,7 @@ export const UI = {
     phoneFrame: 'تطبيق الزائر، يعرض يومًا تجريبيًا', boardFrame: 'شاشة المقهى، ببيانات تجريبية', bizFrame: 'صفحة الأعمال',
     pause: 'إيقاف مؤقت', play: 'تشغيل', back: 'السابق', next: 'التالي', other: 'EN', otherName: 'Switch to English',
     scene: 'المشهد {n} من {all}', example: 'بيانات تجريبية. لا يُحفظ شيء ولا يُرسل.',
-    keys: 'المسافة توقف العرض مؤقتًا. والأسهم للسابق والتالي.',
+    keys: 'مفتاح المسافة يوقف العرض مؤقتًا، والأسهم للسابق والتالي.',
     byline: 'كيف يعمل، مشهدًا بمشهد', tryIt: 'جرّبه على هاتفك', qr: 'رمز QR للتطبيق',
     sound: 'الصوت', soundOn: 'يعمل', soundOff: 'متوقف',
     controls: 'أزرار العرض', progress: 'التقدم في العرض',

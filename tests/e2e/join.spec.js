@@ -27,7 +27,7 @@ for (const lang of LANGS) {
 			await page.getByRole("button", { name: w("join.send") }).click();
 			await expect(page.locator(".stamp")).toHaveText(w("onBoard"));
 			await expect(board.locator(".line:not(.blank)")).toHaveCount(1);
-			await expect(board.locator("#owner .trains .next")).toContainText(w("manyPeople").replace("{n}", 5));
+			await expect(board.locator("#owner .trains .next")).toContainText(w("fewPeople").replace("{n}", 5));
 			// and cancelling takes it off again
 			await page.getByRole("button", { name: w("cancelVisit") }).click();
 			await expect(page.locator(".join-send")).toBeVisible();
