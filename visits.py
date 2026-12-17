@@ -31,6 +31,10 @@ STAGE_MINUTES = 30      # how long an audience QR code keeps working after the o
 STATUSES = ("open", "busy", "closed")  # what an owner can say about today. js/visits.js checks the same.
 NOTE_MOST = 80          # characters in the owner's short line for visitors
 WORDS_MOST = 200        # characters in a visitor's "Did this plan help?" words
+# "I couldn't find...": what a visitor looked for near a station and did not find. js/wishes.js has the same list.
+WISHES = ("coffee", "meal", "sweets", "dates", "drinks", "gifts", "toilet", "shade", "charging", "taxi")
+WISHES_A_DAY = 500      # for the whole site, so a flood cannot bury the real ones
+WISH_DAYS = 14          # how far back the public counts go
 
 # The first shape of the file. Newer columns are added by ADDED, so an old file and a new one end up the same.
 TABLES = """
@@ -46,6 +50,8 @@ CREATE TABLE IF NOT EXISTS says (
   place TEXT PRIMARY KEY, date TEXT NOT NULL, status TEXT NOT NULL, note TEXT NOT NULL, at INTEGER NOT NULL);
 CREATE TABLE IF NOT EXISTS feedback (
   date TEXT NOT NULL, station TEXT NOT NULL, helped INTEGER NOT NULL, words TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS wishes (
+  date TEXT NOT NULL, hour INTEGER NOT NULL, station TEXT NOT NULL, what TEXT NOT NULL);
 """
 
 # Added on 13 Dec 2026, for claim 1 and audience mode. A day closed before then gets NULL ("we don't know"), never 0.
@@ -410,6 +416,34 @@ class Book:
             raise Problem(400)
         with closing(self.open()) as db, db:
             db.execute("INSERT INTO feedback (date, station, helped, words) VALUES (?, ?, ?, ?)", answer)
+
+    def wish(self, body):
+        """Keeps one "I couldn't find...": {"station": "liwa", "what": "coffee"}, nothing else. The day and the hour
+        come from our own clock (UAE time), so a visitor sends no time, and nothing about who they are."""
+        if type(body) is not dict or set(body) != {"station", "what"} or body["what"] not in WISHES:
+            raise Problem(400)
+        if type(body["station"]) is not str or not re.fullmatch(r"[a-z0-9-]{1,40}", body["station"]):
+            raise Problem(400)
+        local = datetime.fromtimestamp(self.clock(), timezone.utc) + timedelta(hours=4)
+        with closing(self.open()) as db, db:
+            db.execute("BEGIN IMMEDIATE")
+            if db.execute("SELECT COUNT(*) FROM wishes WHERE date = ?", (local.date().isoformat(),)).fetchone()[0] >= WISHES_A_DAY:
+                raise Problem(429)
+            db.execute("INSERT INTO wishes (date, hour, station, what) VALUES (?, ?, ?, ?)",
+                       (local.date().isoformat(), local.hour, body["station"], body["what"]))
+
+    def wishes(self):
+        """What visitors could not find in the last WISH_DAYS days, as counts: public, for owners and young sellers.
+        [{"station", "what", "n", "hours": {"13": 2, ...}}], most asked first."""
+        local = datetime.fromtimestamp(self.clock(), timezone.utc) + timedelta(hours=4)
+        since = (local.date() - timedelta(days=WISH_DAYS - 1)).isoformat()
+        found = {}
+        with closing(self.open()) as db:
+            for row in db.execute("SELECT station, what, hour, COUNT(*) AS n FROM wishes WHERE date >= ? GROUP BY station, what, hour", (since,)):
+                one = found.setdefault((row["station"], row["what"]), {"station": row["station"], "what": row["what"], "n": 0, "hours": {}})
+                one["n"] += row["n"]
+                one["hours"][str(row["hour"])] = row["n"]
+        return sorted(found.values(), key=lambda w: (-w["n"], w["station"], w["what"]))
 
     def all_feedback(self):
         """Every answer, for whoever runs the server (python serve.py --feedback)."""

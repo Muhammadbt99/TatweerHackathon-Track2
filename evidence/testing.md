@@ -10,7 +10,7 @@ The Liwa data in the app is real (Etihad Rail's timetable, real places and their
 | --- | --- | --- |
 | **[Person 1](https://drive.google.com/file/d/1GMhi_HZ-eBowJXQWhMO3KryxM6nlFSWZ/view)** | Home, My train (12 people), My day (moved and removed places, shared and printed the plan), Now, and the page for businesses | Liked the look ("it matches the vibe") and that the business numbers come from seats and train times, "not just a guesstimation". Said they would use it. Found the blue hard to read, the hour-by-hour page too full, and asked what "96 train windows" meant. Asked for a short guide at the start, and to see it on a phone. |
 | **[Person 2](https://drive.google.com/file/d/1iN7pO7ICd-M98JHNNGNzTothCe47dMjU/view)** | My train, My day (the three-dots menu to remove, swap and add), booking a ride, Now, and the page for businesses | "Overall well built, quite easy to understand." The visitor side is "perfect". Asked whether train times are fixed, and for **a link from the business page to set up their own place**. |
-| **[Person 3](https://drive.google.com/file/d/1TWdL83GCb41xwo1lR6dBn0Nsurzx8cff/view)** | My train, My day (rearranging places), rides, Now with Running late | Wrote in the chat: "details seem good", "lot of places", "very informative". Asked "so if it's on the day it acts like a tracker?" before Now made sense. |
+| **[Person 3](https://drive.google.com/file/d/1TWdL83GCb41xwo1lR6dBn0Nsurzx8cff/view)** | My train, My day (rearranging places), rides, Now with Running late | Wrote in the chat: "details seem good", "lot of places", "very informative". Asked "so if it's on the day it acts like a tracker?" before Now made sense. Suggested direct links to book taxis. |
 
 ## What we learned, and what we changed
 

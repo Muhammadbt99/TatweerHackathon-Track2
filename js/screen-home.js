@@ -58,7 +58,7 @@ export function homeScreen(app) {
     el('ul', { class: 'doors' },
       el('li', {}, door('visit', '#train', 'train', 'doorVisit', 'doorVisitWhy', trainsToday(app))),
       // The owner's door opens the page for every business: when visitors come, and about how many.
-      el('li', {}, door('food', `food.html?${lang}`, 'restaurant', 'foodLink', 'foodLinkWhy')),
+      el('li', {}, door('food', `food.html?${lang}${isDemo ? '&demo=1' : ''}`, 'restaurant', 'foodLink', 'foodLinkWhy')),
       el('li', {}, door('owner', `business.html?${lang}`, 'board', 'doorOwner', 'doorOwnerWhy'))),
     askLink(),
     history(app));
@@ -110,7 +110,8 @@ export const essentialsLink = app => el('button', { class: 'food-link essentials
   icon('go'));
 
 // Food near the station: local menus, photos and directions. Also on Now (js/screen-now.js).
-export const foodLink = href => linkBar(href, 'restaurant', 'foodLink');
+// in the demo it stays in the demo, so the food page sends nothing either
+export const foodLink = href => linkBar(isDemo ? `${href}&demo=1` : href, 'restaurant', 'foodLink');
 
 // Ask about Liwa: shown only once the server says it can answer (it needs a key; offline it cannot).
 export function askLink() {

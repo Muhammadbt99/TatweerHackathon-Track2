@@ -38,7 +38,7 @@ test("a QR code's link opens that business's menu, and counts the scan; visitors
 		await route.fulfill({ contentType: "application/json", body: '{"ok":true}' });
 	});
 	await page.goto(`/food.html?lang=en&src=qr#${SHOP.id}`);
-	const card = page.locator(".food-card");
+	const card = page.locator("#list .food-card");
 	await expect(card.locator("h2")).toHaveText("Umm Saeed Kitchen");
 	await expect(card.locator(".menu li")).toHaveCount(2); // opened at once
 	await expect(card.locator(".menu-price").first()).toHaveText("Dh 10");
@@ -83,4 +83,57 @@ test("in Arabic, menu items show their Arabic names", async ({ page }) => {
 	await page.goto(`/food.html?lang=ar#${SHOP.id}`);
 	await expect(page.locator(".menu-name").first()).toContainText("لقيمات");
 	await expect(page.locator(".menu-name").nth(1)).toContainText("Karak"); // no Arabic name given: the one we have
+});
+
+test("with no real listings, made-up examples show a menu and the WhatsApp message, and say they are made up", async ({ page }) => {
+	await page.route("**/api/listings", route => route.fulfill({ json: { ok: true, listings: [] } }));
+	const seen = [];
+	page.on("request", r => { if (r.url().includes("/seen")) seen.push(r.url()); });
+	await page.goto("/food.html?lang=en&station=liwa");
+	const first = page.locator("#examples .food-card").first();
+	await expect(first.locator("h2")).toHaveText("Bait Al Rutab Kitchen");
+	await expect(first.locator(".demo-tag")).toHaveText("Example: made up");
+	await expect(first.getByRole("link")).toHaveCount(0); // no directions, call or WhatsApp to a place that does not exist
+	await first.getByRole("button", { name: "Menu" }).click();
+	await first.getByRole("button", { name: "One more Chicken machboos" }).click();
+	await expect(first.locator(".example-message")).toContainText("1 × Chicken machboos: Dh 35");
+	await expect(page.locator("#status")).toHaveText("");
+	expect(seen).toEqual([]); // examples count nothing
+});
+
+test("enough real listings, and the examples go", async ({ page }) => {
+	const listings = [1, 2, 3].map(i => ({ ...SHOP, id: `${i}`.repeat(16), name: `Shop ${i}` }));
+	await page.route("**/api/listings", route => route.fulfill({ json: { ok: true, listings } }));
+	await page.goto("/food.html?lang=en&station=liwa");
+	await expect(page.locator("#list .food-card")).toHaveCount(3);
+	await expect(page.locator("#examples .food-card")).toHaveCount(0);
+});
+
+test("a visitor taps what they couldn't find: only the station and the choice are sent, and owners see the count", async ({ page }) => {
+	const sent = [];
+	await page.route("**/api/wishes", route => {
+		if (route.request().method() === "POST") sent.push(route.request().postDataJSON());
+		return route.continue();
+	});
+	await page.goto("/food.html?lang=en&station=liwa");
+	const coffee = page.getByRole("button", { name: "Coffee or karak" });
+	await coffee.click();
+	await expect(page.locator(".wish-said")).toHaveText("Thank you. Owners can see it now.");
+	await expect(coffee).toHaveAttribute("aria-pressed", "true");
+	await coffee.click(); // once is enough
+	expect(sent).toEqual([{ station: "liwa", what: "coffee" }]);
+	await page.goto("/business.html?lang=en");
+	const board = page.locator(".biz-wishes");
+	await expect(board.locator("h2")).toHaveText("What visitors couldn’t find (last 14 days)");
+	await expect(board.locator("li").filter({ hasText: "Coffee or karak" })).toContainText("Liwa");
+	await expect(board.locator(".demo-tag")).toHaveCount(0);
+});
+
+test("the wish buttons and the examples pass an accessibility check, in Arabic too", async ({ page }) => {
+	await page.route("**/api/listings", route => route.fulfill({ json: { ok: true, listings: [] } }));
+	await page.goto("/food.html?lang=ar&station=liwa");
+	await expect(page.getByRole("button", { name: "قهوة أو كرك" })).toBeVisible();
+	await expect(page.locator("#examples .demo-tag").first()).toHaveText("مثال: خيالي");
+	const { violations } = await new AxeBuilder({ page }).include("#examples").include("#wishes").analyze();
+	expect(violations).toEqual([]);
 });

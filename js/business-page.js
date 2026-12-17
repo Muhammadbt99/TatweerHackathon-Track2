@@ -12,10 +12,12 @@ import { STEP } from './visitors.js';
 import { liwaWeather } from './busy.js';
 import { expectDay } from './expect.js';
 import { buildScene, setHour } from './scene.js';
+import { getWishes, wishBoard } from './wishes.js';
 
 const $ = id => document.getElementById(id);
 const DAYS = 14;
 let data = null, riders = null, calendar = null, weather = {}, picked = null;
+let wishes; // what visitors could not find: undefined while loading, null if it could not load
 
 const number = n => n.toLocaleString(language() === 'ar' ? 'ar-AE-u-nu-latn' : 'en-GB');
 const hour = at => clockText(at % 1440);
@@ -131,6 +133,7 @@ function draw() {
   drawDays(days);
   drawDay(days.find(d => d.date === picked) ?? days[0]);
   drawPaper(days);
+  if (wishes !== undefined) $('wishes').replaceChildren(wishBoard(wishes, data.stations));
 }
 
 function drawWords() {
@@ -179,6 +182,7 @@ async function start() {
   weather = load('weather') ?? {};
   drawWords();
   document.body.dataset.ready = 'true'; // for the demo and the browser tests
+  getWishes().catch(() => null).then(w => { wishes = w; draw(); });
   liwaWeather(calendar).then(w => {
     const changed = JSON.stringify(w) !== JSON.stringify(weather);
     if (Object.keys(w).length) { weather = w; save('weather', w); }

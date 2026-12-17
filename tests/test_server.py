@@ -11,7 +11,7 @@ import tempfile
 import threading
 import unittest
 from contextlib import closing, redirect_stderr, redirect_stdout
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from unittest import mock
 
@@ -909,3 +909,37 @@ class AskAboutLiwa(Running):
             self.assertEqual(codes, [200, 200, 429])
             self.time += 24 * HOUR  # a new day in the UAE
             self.assertEqual(self.api("POST", "ask", {"question": "Hello"})[0], 200)
+
+
+class ICouldNotFind(Running):
+    """"I couldn't find...": a station and one thing from a short list. The time comes from our clock; nothing about the visitor."""
+
+    def test_a_wish_is_counted_by_station_what_and_hour(self):
+        for what in ["coffee", "coffee", "toilet"]:
+            self.assertEqual(self.api("POST", "wishes", {"station": "liwa", "what": what}), (200, {"ok": True}))
+        status, answer = self.api("GET", "wishes")
+        self.assertEqual(status, 200)
+        self.assertEqual(answer["days"], 14)
+        hour = str((datetime.fromtimestamp(NOON, timezone.utc) + timedelta(hours=4)).hour)
+        self.assertEqual(answer["wishes"], [{"station": "liwa", "what": "coffee", "n": 2, "hours": {hour: 2}},
+                                            {"station": "liwa", "what": "toilet", "n": 1, "hours": {hour: 1}}])
+        with closing(sqlite3.connect(self.book.file)) as db:
+            self.assertEqual([row[1] for row in db.execute("PRAGMA table_info(wishes)")], ["date", "hour", "station", "what"])
+
+    def test_only_the_last_two_weeks_show(self):
+        self.api("POST", "wishes", {"station": "liwa", "what": "dates"})
+        self.time = NOON + 14 * 86400
+        self.assertEqual(self.api("GET", "wishes")[1]["wishes"], [])
+
+    def test_anything_else_is_refused(self):
+        bad = [{"station": "liwa", "what": "a cold beer"}, {"station": "Liwa Station", "what": "coffee"},
+               {"station": "liwa", "what": "coffee", "name": "Sara"}, {"station": "liwa"}, ["coffee"]]
+        for body in bad:
+            with self.subTest(body=body):
+                self.assertEqual(self.api("POST", "wishes", body)[0], 400)
+        self.assertEqual(self.api("GET", "wishes")[1]["wishes"], [])
+
+    def test_a_flood_stops_at_the_daily_cap(self):
+        with mock.patch.object(visits, "WISHES_A_DAY", 2):
+            codes = [self.api("POST", "wishes", {"station": "liwa", "what": "meal"})[0] for _ in range(3)]
+        self.assertEqual(codes, [200, 200, 429])

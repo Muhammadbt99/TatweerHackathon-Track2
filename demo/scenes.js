@@ -108,7 +108,17 @@ export const SCENES = [
     },
   },
   {
-    id: 'business', focus: 'side', side: 'biz', caption: 'business', hold: 8000,
+    // food near the station: menus with prices and a WhatsApp order. The businesses are made up and say so.
+    id: 'food', focus: 'phone', side: 'board', caption: 'food', hold: 7500,
+    steps: [{ show: '#main a.food-link', look: true }, { press: 'openFood' }, { until: '#examples .food-card', ms: 6000 },
+      { press: 'openExampleMenu' }, { wait: 400 }, { press: 'addExample' }, { wait: 200 }, { press: 'addExample' }, { wait: 300 },
+      { show: '#examples .basket', look: true }],
+    read: {
+      name: { frame: 'phone', selector: '#examples .food-card:first-child h2', kind: 'text', settle: true },
+    },
+  },
+  {
+    id: 'business', focus: 'side', side: 'biz', caption: 'business', hold: 7500,
     steps: [{ wait: 400 }, { show: '#day', frame: 'biz', block: 'start' }],
     read: {
       about: { frame: 'biz', selector: '.biz-day .biz-big', kind: 'text', settle: true },
@@ -121,7 +131,7 @@ export const SCENES = [
     steps: [{ show: '#list', frame: 'biz', look: true }, { point: '#list', frame: 'biz', look: true }],
   },
   {
-    id: 'close', focus: 'close', side: 'biz', caption: 'close', hold: 12000,
+    id: 'close', focus: 'close', side: 'biz', caption: 'close', hold: 10000,
     steps: [],
   },
 ];

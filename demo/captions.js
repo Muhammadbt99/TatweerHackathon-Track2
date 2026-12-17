@@ -79,13 +79,19 @@ export const CAPTIONS = {
     fallback: { en: 'If they miss the train home: the next train, a hotel to call, taxis and Etihad Rail.', ar: 'إذا فاتهم قطار العودة: القطار التالي وفندق للاتصال به وسيارات الأجرة وقطارات الاتحاد.' },
     sub: { en: 'And the UAE’s emergency numbers, one tap each: 999 police, 998 ambulance, 997 fire.', ar: 'وأرقام الطوارئ في الإمارات، بنقرة واحدة: 999 الشرطة، 998 الإسعاف، 997 الدفاع المدني.' },
   },
+  food: {
+    kicker: { en: 'The visitor · Food near the station', ar: 'الزائر · الطعام قرب المحطة' },
+    main: { en: 'Menus with prices. {name} is an example, and says so.', ar: 'قوائم بالأسعار. {name} مثال، ويقول ذلك.' },
+    fallback: { en: 'Menus with prices, from local businesses. These examples are made up, and say so.', ar: 'قوائم بالأسعار من أعمال محلية. هذه الأمثلة خيالية، وتقول ذلك.' },
+    sub: { en: 'Pick dishes and the order goes to the owner on WhatsApp. Pay at pickup.', ar: 'اختر الأطباق ويصل الطلب إلى صاحب العمل عبر واتساب. الدفع عند الاستلام.' },
+  },
   business: {
     kicker: { en: 'Any Liwa business · For businesses', ar: 'أي عمل في ليوا · للأعمال' },
     main: { en: '{about} today. Open by {open}.', ar: '{about} اليوم. افتح قبل {open}.' },
     fallback: { en: 'When do visitors come, and how many? Two weeks ahead, for any shop or cafe.', ar: 'متى يأتي الزوار، وكم عددهم؟ أسبوعان مقدمًا، لأي متجر أو مقهى.' },
     sub: {
-      en: 'From the timetable, 400 seats a train, Etihad Rail’s ticket sales, holidays and the weather. An estimate, and it says so.',
-      ar: 'من جدول القطار و400 مقعد لكل قطار ومبيعات تذاكر قطارات الاتحاد والعطل والطقس. تقدير، ويقول ذلك.',
+      en: 'From train times, 400 seats a train, ticket sales, holidays and weather. An estimate.',
+      ar: 'من مواعيد القطار و400 مقعد لكل قطار ومبيعات التذاكر والعطل والطقس. تقدير.',
     },
   },
   listing: {
@@ -111,12 +117,14 @@ export const HONEST = {
         'Train times and places, each with a source',
         'Two weeks of visitor estimates for any business',
         'Tried by 3 people outside our team, on video calls',
+        '43 of 50 people we asked said they would use it',
       ],
       ar: [
         'التطبيق الحقيقي الذي شاهدته، ويعمل بلا إنترنت',
         'مواعيد القطارات والأماكن، ولكل منها مصدر',
         'تقديرات الزوار لأسبوعين لأي عمل',
         'جرّبه 3 أشخاص من خارج فريقنا عبر مكالمات فيديو',
+        '43 من 50 شخصًا سألناهم قالوا إنهم سيستخدمونه',
       ],
     },
   },
@@ -124,12 +132,12 @@ export const HONEST = {
     title: { en: 'Not yet', ar: 'لم يتحقق بعد' },
     items: {
       en: [
-        'No cafe has joined yet',
+        'No cafe has joined yet: the businesses shown are made up',
         'Our three claims about owners and visitors are not tested yet',
         'No passenger counts for Liwa: visitor numbers are estimates',
       ],
       ar: [
-        'لم ينضم أي مقهى بعد',
+        'لم ينضم أي مقهى بعد: الأعمال المعروضة خيالية',
         'ادعاءاتنا الثلاثة عن أصحاب الأعمال والزوار لم تُختبر بعد',
         'لا أعداد ركاب لليوا: أعداد الزوار تقديرات',
       ],

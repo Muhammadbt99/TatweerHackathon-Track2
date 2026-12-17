@@ -27,7 +27,7 @@ from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import unquote, urlsplit
 
-from visits import WRITES_A_MINUTE, Book, Patience, Problem, counts_csv
+from visits import WISH_DAYS, WRITES_A_MINUTE, Book, Patience, Problem, counts_csv
 from listings import PHOTO_MOST, Listings
 from guide import Guide
 
@@ -115,6 +115,11 @@ def api(book, method, path, headers, read, read_photo=None):
     if (method, path) == ("POST", "feedback"):  # "Did this plan help?": yes or no, and a few words
         book.feedback(read())
         return {}
+    if (method, path) == ("POST", "wishes"):  # "I couldn't find...": a station and one thing from a short list
+        book.wish(read())
+        return {}
+    if (method, path) == ("GET", "wishes"):  # what visitors could not find, as counts: public, no key
+        return {"wishes": book.wishes(), "days": WISH_DAYS}
 
     if found := re.fullmatch(r"visits/([0-9a-f]{32})", path):
         if method == "GET":

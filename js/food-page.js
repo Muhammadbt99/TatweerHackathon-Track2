@@ -5,16 +5,21 @@ import { el, icon } from './dom.js';
 import { t, pick, setLanguage, language, dateText } from './words.js';
 import { now } from './clock.js';
 import { dubaiDate } from './time.js';
-import { load, save, started } from './store.js';
+import { load, save, started, isDemo } from './store.js';
 import { loadData } from './data.js';
 import { whereToEat, km } from './eat.js';
 import { eatList } from './eat-view.js';
-import { basket, reportListing, listings, counted, photoUrl, listingLink, directionsLink, phoneLink, chatLink } from './listing.js';
+import { basket, reportListing, listings, counted as count, photoUrl, listingLink, directionsLink, phoneLink, chatLink } from './listing.js';
+import { examplesFor } from './example-food.js';
+import { wishCard } from './wishes.js';
 
 const $ = id => document.getElementById(id);
 const STATIONS = ['liwa', 'madinat-zayed']; // the Al Dhafra stops with food near them
 let data = null, local = null, station = null;
 const seen = new Set(); // counted once a page visit, per listing
+
+// the demo, and the made-up examples, count nothing and send nothing
+const counted = (id, what) => (isDemo || String(id).startsWith('example-') ? undefined : count(id, what));
 
 const wanted = () => decodeURIComponent(location.hash.slice(1));
 
@@ -54,14 +59,18 @@ function orderText(p, picked) {
 function menuList(p) {
   if (!p.menu.length) return el('p', { class: 'quiet' }, t('food.noMenu'));
   const sold = new Set(p.today?.soldOut ?? []);
-  const canOrder = Boolean(p.whatsapp) && p.today?.status !== 'closed';
+  const canOrder = (p.example || Boolean(p.whatsapp)) && p.today?.status !== 'closed';
   const counts = {};
   const bar = el('div', { class: 'basket', hidden: true, 'aria-live': 'polite' });
   const drawBar = () => {
     const picked = basket(p.menu, counts);
     bar.hidden = picked.count === 0;
-    bar.replaceChildren(
-      el('span', { class: 'basket-sum' }, t('food.basket', { n: picked.count, total: price(picked.total) })),
+    const sum = el('span', { class: 'basket-sum' }, t('food.basket', { n: picked.count, total: price(picked.total) }));
+    if (p.example) { // nothing to send to: show the message a real listing would send on WhatsApp
+      bar.replaceChildren(sum, el('p', { class: 'example-order' }, t('sample.order')), el('pre', { class: 'example-message', dir: 'auto' }, orderText(p, picked)));
+      return;
+    }
+    bar.replaceChildren(sum,
       el('a', { class: 'food-btn main', href: chatLink(p.whatsapp ?? '', orderText(p, picked)), target: '_blank', rel: 'noopener',
         onclick: () => counted(p.id, 'order') }, icon('chat'), t('food.order')));
   };
@@ -81,7 +90,7 @@ function menuList(p) {
 
 function card(p) {
   const s = data.stations.find(x => x.id === station);
-  const far = s ? distanceFrom(p, s) : null;
+  const far = s && !p.example ? distanceFrom(p, s) : null;
   const menu = el('div', { class: 'food-menu', id: `menu-${p.id}`, hidden: true }, menuList(p));
   const toggle = el('button', { class: 'food-btn', type: 'button', 'aria-expanded': 'false', 'aria-controls': menu.id, onclick: () => {
     menu.hidden = !menu.hidden;
@@ -93,17 +102,19 @@ function card(p) {
     p.cover ? el('img', { class: 'food-cover', src: photoUrl(p.cover), alt: '', loading: 'lazy' }) : el('div', { class: 'food-cover none', 'aria-hidden': 'true' }, icon(p.kind === 'cafe' ? 'cafe' : p.kind === 'farm' ? 'farm' : p.kind === 'shop' ? 'shop' : p.kind === 'stall' ? 'stall' : 'restaurant')),
     el('div', { class: 'food-body' },
       el('h2', {}, p.name),
+      p.example && el('p', { class: 'demo-tag' }, t('sample.tag')),
       el('p', { class: 'food-kind' }, [t(`food.kind.${p.kind}`), far].filter(Boolean).join(' · '),
         p.today?.status && el('span', { class: `food-today ${p.today.status}` }, t(`food.status.${p.today.status}`))),
       p.about && el('p', { class: 'food-about' }, p.about),
       el('div', { class: 'food-go' },
         toggle,
+        ...(p.example ? [] : [
         el('a', { class: 'food-btn main', href: directionsLink(p), target: '_blank', rel: 'noopener', onclick: () => counted(p.id, 'directions') }, icon('go'), t('food.directions')),
         p.phone && el('a', { class: 'food-btn', href: phoneLink(p.phone), 'aria-label': `${t('food.call')}: ${p.name}` }, icon('phone'), el('span', {}, t('food.call'))),
         p.whatsapp && el('a', { class: 'food-btn', href: chatLink(p.whatsapp, t('food.hello', { name: p.name })), target: '_blank', rel: 'noopener' }, icon('chat'), el('span', {}, t('food.whatsapp'))),
-        el('button', { class: 'food-btn', type: 'button', onclick: () => share(p) }, icon('share'), el('span', {}, t('food.share')))),
+        el('button', { class: 'food-btn', type: 'button', onclick: () => share(p) }, icon('share'), el('span', {}, t('food.share')))])),
       menu,
-      el('button', { type: 'button', class: 'link food-report', onclick: () => report(p) }, t('food.report'))));
+      !p.example && el('button', { type: 'button', class: 'link food-report', onclick: () => report(p) }, t('food.report'))));
   return li;
 }
 
@@ -129,7 +140,12 @@ function draw() {
   watcher?.disconnect();
   $('list').replaceChildren(...here.map(card));
   for (const li of $('list').children) watcher?.observe(li);
-  $('status').textContent = local === null ? t('food.offline') : here.length ? '' : t('food.none');
+  const examples = examplesFor(station, language(), here.length);
+  $('examples').replaceChildren(...(examples.length ? [
+    el('h2', { class: 'food-more' }, t('sample.title')), el('p', { class: 'quiet' }, t('sample.why')),
+    el('ul', { class: 'food-list' }, examples.map(card))] : []));
+  $('wishes').replaceChildren(wishCard(station));
+  $('status').textContent = local === null ? t('food.offline') : here.length || examples.length ? '' : t('food.none');
   const s = data.stations.find(x => x.id === station);
   const more = s ? whereToEat(data, s) : [];
   $('moreTitle').textContent = t('food.more');
@@ -141,7 +157,7 @@ function draw() {
 
 // food.html#<id>: that business, scrolled to, menu open
 function open() {
-  const id = wanted(), p = local?.find(x => x.id === id);
+  const id = wanted(), p = [...(local ?? []), ...examplesFor(station, language())].find(x => x.id === id);
   if (!p) return;
   if (p.station !== station) { station = p.station; return draw(); }
   if (new URLSearchParams(location.search).get('src') === 'qr' && !seen.has(`qr-${id}`)) { seen.add(`qr-${id}`); counted(id, 'scan'); }
@@ -177,9 +193,11 @@ async function start() {
   drawWords();
   started();
   data = await loadData();
-  local = await listings().catch(() => null);
+  local = isDemo ? [] : await listings().catch(() => null); // the demo talks to no server
   drawWords();
   addEventListener('hashchange', open);
+  // the demo changes language with a message, not a reload (demo/demo.js)
+  if (isDemo) addEventListener('message', e => { if (e.data?.type === 'lang' && ['en', 'ar'].includes(e.data.lang)) { setLanguage(e.data.lang); drawWords(); } });
   document.body.dataset.ready = 'true';
 }
 

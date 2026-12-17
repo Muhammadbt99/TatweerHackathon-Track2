@@ -18,7 +18,7 @@ async function reach(page, id, timeout = 40_000) {
 		{ timeout },
 	);
 }
-const IDS = ["home", "train", "day", "cost", "near", "coming", "board", "arrivals", "now", "help", "business", "listing", "close"];
+const IDS = ["home", "train", "day", "cost", "near", "coming", "board", "arrivals", "now", "help", "food", "business", "listing", "close"];
 const N = IDS.length;
 const at = (id) => IDS.indexOf(id);
 
@@ -176,6 +176,26 @@ test.describe("demo", () => {
 		await reach(page, "train");
 		await expect(phone(page).locator("#main form.tray")).toBeVisible();
 		await context.setOffline(false);
+	});
+
+	test("the food scene opens the food page in demo mode, fills a made-up example's basket, and sends nothing", async ({ page }, testInfo) => {
+		desktopOnly(testInfo);
+		test.setTimeout(150_000);
+		const api = [];
+		page.on("request", (request) => { if (request.url().includes("/api/")) api.push(request.url()); });
+		await open(page, "/demo/?lang=en&speed=4");
+		await reach(page, "home");
+		await page.keyboard.press("Space");
+		for (const id of IDS.slice(1, at("food") + 1)) {
+			await page.keyboard.press("ArrowRight");
+			await reach(page, id, 60_000);
+		}
+		const food = phone(page);
+		await expect(food.locator("#examples .food-card").first().locator(".demo-tag")).toHaveText("Example: made up");
+		await expect(food.locator("#examples .example-message")).toContainText("2 × Chicken machboos", { timeout: 15_000 });
+		await expect(page.locator("#main")).toHaveText(/^Menus with prices\. \u2068?Bait Al Rutab Kitchen\u2069? is an example, and says so\.$/);
+		expect(await page.locator("#phone").evaluate((f) => f.contentWindow.location.search)).toContain("demo=1");
+		expect(api, "the demo never talks to the server").toEqual([]);
 	});
 
 	test("the captions fit their space in every scene, at laptop and TV sizes", async ({ page }, testInfo) => {

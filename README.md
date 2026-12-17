@@ -1,6 +1,6 @@
 # Qadimoon · قادمون
 
-▶ **[Try the app](https://track2.technebula.org/)** · **[Watch the 2-minute demo](https://track2.technebula.org/demo/)** (the real app, playing itself) · **[Watch 3 real people test it](https://drive.google.com/drive/folders/1zVIekfqEyTkED-IAV1v7v1vdFw98WhuQ?usp=sharing)** (video calls, names blacked out)
+▶ **[Try the app](https://track2.technebula.org/)** · **[Watch the 2-minute demo](https://track2.technebula.org/demo/)** (the real app, playing itself) · **[Watch 3 real people test it](https://drive.google.com/drive/folders/1zVIekfqEyTkED-IAV1v7v1vdFw98WhuQ?usp=sharing)** (video calls, names blacked out) · **43 of 50 people we asked said they would use it**
 
 **The train tells Liwa who is coming.**
 
@@ -52,7 +52,8 @@ A free phone web app. **No account, no tracking, no location.** English and Arab
 ### Also in the app
 
 - **Local businesses list themselves, free:** name, photo, menu with prices, WhatsApp. No account; we check each listing before it shows.
-- **Food near the station:** those menus, directions and a WhatsApp order, then other places to eat from the map.
+- **Food near the station:** those menus, directions and a WhatsApp order, then other places to eat from the map. Until real businesses join, made-up examples show how it works, each marked "Example: made up".
+- **"Couldn't find something?":** visitors tap what they looked for and didn't find (coffee, shade, a toilet, phone charging…). Only the station and the choice are sent. The page for businesses shows the counts for the last 14 days, and at what hours, so owners and young sellers know what to sell and when.
 - **Today's visitors for an owner:** about how many come by train today, per train, each with a ready post.
 - **Cost of the day:** the train there and back (from Dh59 each way), taxis and festival tickets. Food and discounts aren't counted, and it says so.
 - **Help on the day:** the UAE's emergency numbers (999, 998, 997), what to do if you miss the train, and the nearest pharmacies, clinics, mosques and fuel, with how far each is.
@@ -101,12 +102,18 @@ More: [docs/scalability.md](docs/scalability.md)
 - **Every fact has a source and a date,** plus a list of what we could not confirm: [docs/sources.md](docs/sources.md).
 - **Scripts score the claims exactly as written:** `node scripts/claim1.js`, `node scripts/score-results.js`.
 - **3 people outside our team tried the app** over video calls (names blacked out). What they did, said and what we changed: [evidence/testing.md](evidence/testing.md).
+  - In short, from each video (our summary; the quotes are their words):
+    - **Person 1:** liked the look ("it matches the vibe") and trusted the business numbers because they come from seats and train times, "not just a guesstimation". Would use it. Wants an easier-to-read blue, a lighter hour-by-hour page and a short guide at the start.
+    - **Person 2:** "Overall well built, quite easy to understand", and the visitor side is "perfect". Asked for a link from the business page to add their own place (now added).
+    - **Person 3:** "details seem good", "lot of places", "very informative". Suggested direct links to book taxis.
   - Videos: [Person 1](https://drive.google.com/file/d/1GMhi_HZ-eBowJXQWhMO3KryxM6nlFSWZ/view) · [Person 2](https://drive.google.com/file/d/1iN7pO7ICd-M98JHNNGNzTothCe47dMjU/view) · [Person 3](https://drive.google.com/file/d/1TWdL83GCb41xwo1lR6dBn0Nsurzx8cff/view) · [all in one folder](https://drive.google.com/drive/folders/1zVIekfqEyTkED-IAV1v7v1vdFw98WhuQ?usp=sharing)
-- **Automated tests:** about 400 JavaScript tests, 82 server tests, and browser tests of every page in English and Arabic on phone and desktop, with accessibility checks.
+- **Survey:** we asked 50 people at random whether they would use the app; 43 said yes (86%).
+- **Automated tests:** about 400 JavaScript tests, 86 server tests, and browser tests of every page in English and Arabic on phone and desktop, with accessibility checks.
 
 **Limits**
 - The claims' own tests (above) come next.
 - No passenger counts are published, so visitor numbers are estimates with a range.
+- No business has listed itself yet, so the food page shows made-up examples, labelled as such.
 - No timetable is published after 3 January 2027; the app says so instead of guessing.
 - Drive times have no traffic, so we add 25% and a 30-minute margin.
 
