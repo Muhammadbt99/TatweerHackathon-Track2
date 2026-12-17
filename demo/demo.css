@@ -78,6 +78,8 @@ iframe { display: block; border: 0; background: #13214a; }
 	/* the phone steps aside: small, in front of the tablet's corner, while it sends; else away */
 	[data-focus=side] .phone-side { z-index: 3; }
 	[data-focus=side] .phone-side .label { opacity: 0; }
+	/* only as wide as the small phone, so its hidden name (wider in English) cannot move it */
+	[data-focus=side] .phone-side { width: calc(414px * var(--phone)); }
 	[data-focus=side]:not([data-pip]) .phone-side {
 		opacity: 0; visibility: hidden;
 		transition: inset-inline-start .8s var(--ease), top .8s var(--ease), --phone .8s var(--ease), opacity .4s var(--ease), visibility 0s .5s;
@@ -104,7 +106,7 @@ iframe { display: block; border: 0; background: #13214a; }
 [dir=rtl] .progress span::after { transform-origin: right; }
 
 /* the words: one big line and two or three plain ones. demo.js shrinks --fit if a long one would not fit */
-.caption { flex: 1; min-height: 0; overflow: hidden; display: flex; flex-direction: column; justify-content: center; gap: clamp(8px, 1.6svh, 20px); }
+.caption { flex: 1; min-height: 0; overflow: hidden; display: flex; flex-direction: column; justify-content: flex-start; padding-top: clamp(12px, 5svh, 64px); gap: clamp(8px, 1.6svh, 20px); } /* the kicker stays put from scene to scene */
 .caption .fresh { animation: fresh .45s var(--ease); }
 @keyframes fresh { from { opacity: 0; } }
 .kicker { font-weight: 700; font-size: calc(clamp(16px, min(2.2cqi, 2.4svh), 24px) * max(var(--fit), .8)); color: var(--brass); }
@@ -171,7 +173,7 @@ iframe { display: block; border: 0; background: #13214a; }
 	.brand .icon { width: 40px; height: 40px; padding: 8px; border-radius: 12px; }
 	#byline { display: none; }
 	.track { order: 2; padding: 4px 16px; max-width: none; gap: 6px; }
-	.caption { order: 3; overflow: visible; justify-content: flex-start; min-height: 6.5em; padding: 6px 16px 8px; gap: 4px; }
+	.caption { order: 3; flex: none; overflow: visible; justify-content: flex-start; min-height: 6.5em; padding: 6px 16px 8px; gap: 4px; }
 	.kicker { font-size: 15px; }
 	.main { font-size: 26px; }
 	.sub { font-size: 16px; max-width: none; }
@@ -185,9 +187,11 @@ iframe { display: block; border: 0; background: #13214a; }
 	.wall { border-radius: 18px; }
 	/* only the device the story is about: the other is not there */
 	[data-focus=phone] .wall-side, [data-focus=side] .phone-side, [data-focus=close] .wall-side { display: none; }
-	.band { order: 5; display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 6px 16px 22px; }
-	.controls { justify-content: center; }
-	.controls button { min-height: 52px; padding: 0 16px; font-size: 16px; }
+	.band { order: 5; position: relative; display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 6px 16px 22px; }
+	/* Back, Pause and Next always on one row, Sound under them */
+	.controls { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); width: 100%; max-width: 440px; }
+	.controls button { min-height: 52px; padding: 0 10px; font-size: 16px; justify-content: center; }
+	.controls .sound { grid-column: 1 / -1; justify-self: center; padding: 0 18px; }
 	.controls .pause { min-width: 0; }
 	.ticket { display: none; } /* this is already a phone */
 	.fine { text-align: center; }
@@ -199,8 +203,29 @@ iframe { display: block; border: 0; background: #13214a; }
 }
 
 /* a narrower story (a laptop): the four buttons still fit on one line */
-@container (max-width: 640px) {
+@container (max-width: 760px) {
 	.controls { gap: 8px; }
 	.controls button { padding: 0 16px; font-size: 17px; }
 	.controls .pause { min-width: 120px; }
 }
+
+/* the ticket's notches are a mask, which would hide an outline: its focus ring is drawn inside */
+.ticket:focus-visible { outline: none; box-shadow: inset 0 0 0 4px var(--ink), 0 18px 40px rgb(3 7 22 / .38); }
+/* into the last card the phone fades in where it stands, not grown out of the corner it was hidden in */
+[data-focus=close] .phone-side { transition: opacity .5s var(--ease), visibility 0s; }
+/* a very wide screen (2560): the page stays together in the middle, not spread to both edges */
+@media (min-width: 2200px) { .stage { width: 100%; max-width: 2100px; margin-inline: auto; } }
+/* a small laptop (1024 by 768): the last card has the room it needs */
+@media (min-width: 900px) and (max-width: 1199px) {
+	.honest-lists { grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px 24px; }
+	[data-focus=close] .fine { display: none; }
+	[data-focus=close] .caption { padding-top: 0; gap: 6px; }
+	[data-focus=close] .story { gap: 8px; }
+}
+/* while the frames load again (the loop back to the start), they fade over the app's night colour */
+.handset, .wall { background: #0b1430; }
+.handset iframe, .wall iframe { transition: opacity .35s var(--ease); }
+.reloading .handset iframe, .reloading .wall iframe { opacity: 0; }
+/* the demo page itself shows no scroll bar */
+html, body { scrollbar-width: none; }
+html::-webkit-scrollbar, body::-webkit-scrollbar { display: none; }

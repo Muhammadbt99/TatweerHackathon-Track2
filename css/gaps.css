@@ -4,7 +4,7 @@
 .gap-bar .gap-brand { display: flex; align-items: center; gap: 8px; min-height: 48px; font: 400 22px/1 var(--poster); text-decoration: none; padding-top: 4px; }
 .gap-bar .gap-brand .icon { margin-top: -5px; }
 
-.gap-sheet { max-width: 980px; margin: 0 auto; padding: 22px 16px calc(32px + env(safe-area-inset-bottom)); background: var(--cream); border-radius: 28px 28px 0 0; min-height: calc(100svh - 56px); }
+.gap-sheet { box-sizing: border-box; width: 100%; max-width: 980px; margin: 0 auto; padding: 22px 16px calc(32px + env(safe-area-inset-bottom)); background: var(--cream); border-radius: 28px 28px 0 0; min-height: calc(100svh - 56px); }
 .gap-kicker { color: var(--terra); font-weight: 600; font-size: 16px; }
 .gap-sheet h1 { font: 400 clamp(36px, 10vw, 58px)/1.02 var(--poster); padding-top: 8px; text-wrap: balance; }
 .gap-lede { margin-top: 10px; font-size: 18px; max-width: 46em; }

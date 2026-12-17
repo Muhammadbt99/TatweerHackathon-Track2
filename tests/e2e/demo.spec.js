@@ -35,6 +35,56 @@ const open = (page, url) => page.goto(url, { waitUntil: "domcontentloaded" });
 const desktopOnly = (testInfo) => test.skip(testInfo.project.name !== "desktop-1280", "the same at every size");
 
 test.describe("demo", () => {
+	test("the demo shows no scroll bars, in itself or in its frames; the site's are in its colours", async ({ page }, testInfo) => {
+		desktopOnly(testInfo);
+		await open(page, "/demo/?lang=en");
+		await reach(page, "home");
+		expect(await page.evaluate(() => getComputedStyle(document.documentElement).scrollbarWidth)).toBe("none");
+		await expect(phone(page).locator("#demo-bare")).toHaveCount(1);
+		await page.goto("/");
+		expect(await page.evaluate(() => getComputedStyle(document.documentElement).scrollbarColor)).toMatch(/229, 176, 76/);
+	});
+
+	test("a caption appears once, with its numbers, and is never swapped for another while it shows", async ({ page }, testInfo) => {
+		desktopOnly(testInfo);
+		test.setTimeout(90_000);
+		await page.addInitScript(() => {
+			window.__lines = [];
+			new MutationObserver(() => {
+				const main = document.getElementById("main");
+				if (main && main.textContent) window.__lines.push([document.body.dataset.scene, main.textContent]);
+			}).observe(document, { subtree: true, childList: true, characterData: true });
+		});
+		await open(page, "/demo/?lang=en&speed=3");
+		await reach(page, "coming");
+		const lines = await page.evaluate(() => window.__lines);
+		for (const id of ["train", "day", "cost"]) {
+			const shown = [...new Set(lines.filter(([scene]) => scene === id).map(([, text]) => text))];
+			expect(shown, `${id} showed ${shown.length} different sentences`).toHaveLength(1);
+			expect(shown[0]).toMatch(/\d/);
+		}
+	});
+
+	test("Space pauses even after a button was clicked, and a language switch keeps what the scene opened", async ({ page }, testInfo) => {
+		desktopOnly(testInfo);
+		test.setTimeout(90_000);
+		await open(page, "/demo/?lang=en&speed=3");
+		await reach(page, "train");
+		await page.getByRole("button", { name: "Next" }).click();
+		await reach(page, "day");
+		await page.keyboard.press("Space");
+		await expect(page.locator("body")).toHaveClass(/paused/);
+		await expect(page.locator("#progress")).toHaveAttribute("aria-valuetext", "Scene 3 of 14");
+		await page.keyboard.press("Space");
+		await reach(page, "cost");
+		await page.keyboard.press("Space");
+		await page.getByRole("button", { name: "عربي", exact: true }).click();
+		await reach(page, "cost");
+		await expect(phone(page).locator("html")).toHaveAttribute("dir", "rtl");
+		await expect(phone(page).locator("#main details.cost")).toHaveAttribute("open", "");
+		await expect(page.locator("#main")).toContainText("527");
+	});
+
 	test("plays the real app through at least 4 scenes, with no errors and nothing sent", async ({ page }, testInfo) => {
 		desktopOnly(testInfo);
 		test.setTimeout(120_000);
@@ -76,14 +126,14 @@ test.describe("demo", () => {
 		await open(page, "/demo/?lang=en&speed=3");
 		await reach(page, "train");
 		await page.getByRole("button", { name: "Pause" }).click();
-		await expect(page.locator("#pause")).toHaveAttribute("aria-pressed", "true");
+		await expect(page.locator("body")).toHaveClass(/paused/);
 		const stopped = await progress(page);
 		await page.waitForTimeout(1500);
 		expect(await progress(page)).toBe(stopped);
 		expect(await scene(page)).toBe("train");
 
 		await page.keyboard.press("Space");
-		await expect(page.locator("#pause")).toHaveAttribute("aria-pressed", "false");
+		await expect(page.locator("body")).not.toHaveClass(/paused/);
 		await expect.poll(() => progress(page)).toBeGreaterThan(stopped);
 	});
 
@@ -143,8 +193,8 @@ test.describe("demo", () => {
 		// the pretend clock runs the day on to "Leave now", and stops there
 		await page.waitForFunction(() => document.getElementById("main").textContent.includes("Leave now"), null, { timeout: 30_000 });
 		await expect(phone(page).locator("body")).toHaveAttribute("data-phase", "leave");
-		await reach(page, "close", 90_000);
-		await expect(page.locator("#honest")).toBeVisible();
+		// the last card shows for a second at this speed: seen as it comes, not after a busy machine has moved on
+		await page.waitForFunction(() => document.body.dataset.scene === "close" && !document.getElementById("honest").hidden, null, { timeout: 90_000 });
 		await reach(page, "home", 30_000);
 		await page.keyboard.press("Space"); // pause on the first scene, so a busy machine cannot race past it
 		await expect(phone(page).locator("#main .home .door").first()).toBeVisible();
@@ -193,7 +243,7 @@ test.describe("demo", () => {
 		const food = phone(page);
 		await expect(food.locator("#examples .food-card").first().locator(".demo-tag")).toHaveText("Example: made up");
 		await expect(food.locator("#examples .example-message")).toContainText("2 × Chicken machboos", { timeout: 15_000 });
-		await expect(page.locator("#main")).toHaveText(/^Menus with prices\. \u2068?Bait Al Rutab Kitchen\u2069? is an example, and says so\.$/);
+		await expect(page.locator("#main")).toHaveText(/^Menus with prices\. \u2068?Bait Al Rutab Kitchen\u2069?\sis an example, and says so\.$/);
 		expect(await page.locator("#phone").evaluate((f) => f.contentWindow.location.search)).toContain("demo=1");
 		expect(api, "the demo never talks to the server").toEqual([]);
 	});
@@ -213,6 +263,7 @@ test.describe("demo", () => {
 				}
 				for (const [width, height] of sizes) {
 					await page.setViewportSize({ width, height });
+					await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)))); // the demo has fitted itself
 					const { scroll, client } = await page.locator("#caption").evaluate((n) => ({ scroll: n.scrollHeight, client: n.clientHeight }));
 					expect(scroll, `${lang} ${id} at ${width}×${height}: the caption is cut off`).toBeLessThanOrEqual(client + 1);
 				}

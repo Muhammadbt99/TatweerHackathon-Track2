@@ -50,6 +50,7 @@ export const SCENES = [
     steps: [{ press: 'openCost' }, { wait: 400 }, { show: '#main details.cost', look: true }],
     read: {
       cost: { frame: 'phone', selector: '#main details.cost summary strong', kind: 'number' },
+      people: { frame: 'phone', selector: '#main details.cost summary', kind: 'number' }, // "Cost of the day, 4 people" → 4
     },
   },
   {
@@ -79,7 +80,11 @@ export const SCENES = [
     steps: [{ show: '#lines .line:not(.blank)', frame: 'board', look: true },
       { point: '#lines .line:not(.blank) .cell.train', frame: 'board', look: true }],
     read: {
-      line: { frame: 'board', selector: '#lines .line:not(.blank) > p.sr', kind: 'text', settle: true },
+      // the numbers on the screen. The flip digits hold extra faces, so people and time come from the row's plain
+      // sentence ("4 people, expected 15:55, 15:30 train"): the same numbers, said once.
+      people: { frame: 'board', selector: '#lines .line:not(.blank) > p.sr', kind: 'number', settle: true },
+      at: { frame: 'board', selector: '#lines .line:not(.blank) > p.sr', kind: 'timeIn', settle: true },
+      train: { frame: 'board', selector: '#lines .line:not(.blank) .cell.train', kind: 'timeIn' },
     },
   },
   {
@@ -131,7 +136,7 @@ export const SCENES = [
     steps: [{ show: '#list', frame: 'biz', look: true }, { point: '#list', frame: 'biz', look: true }],
   },
   {
-    id: 'close', focus: 'close', side: 'biz', caption: 'close', hold: 10000,
+    id: 'close', focus: 'close', side: 'biz', caption: 'close', hold: 10000, fresh: 'phone', // the app as it opens, beside the last card
     steps: [],
   },
 ];

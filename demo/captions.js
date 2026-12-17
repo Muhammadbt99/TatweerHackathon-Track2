@@ -17,25 +17,25 @@ export const CAPTIONS = {
     fallback: { en: 'First, the visitor picks their trains: the train sets the day.', ar: 'أولًا، يختار الزائر قطاريه: القطار يحدد اليوم.' },
     sub: {
       en: 'Tap a train time from the timetable, or type the times on your ticket.',
-      ar: 'اضغط على موعد قطار من الجدول، أو اكتب المواعيد المكتوبة في تذكرتك.',
+      ar: 'اضغط على موعد قطار من الجدول، أو اكتب مواعيد تذكرتك.',
     },
   },
   day: {
     kicker: { en: 'The visitor · My day', ar: 'الزائر · يومي' },
     main: { en: 'A plan that ends on time: leave by {leaveBy} for the {depart} train.', ar: 'خطة تنتهي في وقتها: غادر قبل {leaveBy} لتلحق بقطار {depart}.' },
     fallback: { en: 'A plan for the day that gets them back for the train home.', ar: 'خطة لليوم تعيدهم في الوقت لقطار العودة.' },
-    sub: { en: 'Local businesses in your day: {local}. Liwa’s own come first.', ar: 'مشاريع محلية في يومك: {local}. أماكن ليوا أولًا.' },
-    subFallback: { en: 'Liwa’s own places come first.', ar: 'أماكن ليوا أولًا.' },
+    sub: { en: 'Local businesses in your day: {local}. And if a later train home gives more time, it says so.', ar: 'مشاريع محلية في يومك: {local}. وإذا كان قطار عودة أحدث يمنحك وقتًا أطول، ينبّهك إليه.' },
+    subFallback: { en: 'Liwa’s own places come first. And if a later train home gives more time, it says so.', ar: 'أماكن ليوا أولًا. وإذا كان قطار عودة أحدث يمنحك وقتًا أطول، ينبّهك إليه.' },
   },
   cost: {
     kicker: { en: 'The visitor · Cost of the day', ar: 'الزائر · كلفة اليوم' },
-    main: { en: 'What the day costs: from Dh {cost}, the train there and back and taxis.', ar: 'كلفة اليوم: من {cost} درهم، القطار ذهابًا وإيابًا وسيارات الأجرة.' },
+    main: { en: 'The day for {people} people: from Dh {cost}, with the train both ways and taxis.', ar: 'اليوم لـ{people} أشخاص: من {cost} درهمًا، مع القطار ذهابًا وإيابًا وسيارات الأجرة.' },
     fallback: { en: 'What the day costs: the train there and back, taxis, and any tickets.', ar: 'كلفة اليوم: القطار ذهابًا وإيابًا وسيارات الأجرة وأي تذاكر.' },
-    sub: { en: 'At the lowest published fares. Food and discounts are left out, and it says so.', ar: 'بأقل الأسعار المنشورة. الطعام والخصومات غير محسوبة، ويقول ذلك.' },
+    sub: { en: 'At the lowest published fares. Food and discounts are left out, and it says so.', ar: 'بأقل الأسعار المنشورة. الطعام والخصومات غير محسوبة، وهذا مكتوب فيه.' },
   },
   near: {
     kicker: { en: 'The visitor · Near the station', ar: 'الزائر · قرب المحطة' },
-    main: { en: 'Near the station: the nearest pharmacies, clinics, mosques and fuel.', ar: 'قرب المحطة: أقرب الصيدليات والعيادات والمساجد ومحطات الوقود.' },
+    main: { en: 'Near the station: the nearest mosques, pharmacies, clinics and fuel.', ar: 'قرب المحطة: أقرب المساجد والصيدليات والعيادات ومحطات الوقود.' },
     sub: { en: 'Each with how far it is, and a map link.', ar: 'لكل منها المسافة ورابط للخريطة.' },
   },
   coming: {
@@ -46,7 +46,7 @@ export const CAPTIONS = {
   },
   board: {
     kicker: { en: 'The cafe owner', ar: 'صاحب المقهى' },
-    main: { en: 'The cafe’s count climbs: {expectedToday} people expected today.', ar: 'يرتفع العدد على شاشة المقهى: المتوقع اليوم {expectedToday}.' },
+    main: { en: 'The cafe’s count climbs: {expectedToday} people expected today.', ar: 'يرتفع العدد على شاشة المقهى: {expectedToday} أشخاص متوقعون اليوم.' },
     fallback: { en: 'The cafe’s screen hears it at once, and its count climbs.', ar: 'تسمع شاشة المقهى ذلك فورًا، ويرتفع العدد.' },
     sub: {
       en: 'The tap travels inside this browser. Nothing is saved.',
@@ -55,11 +55,11 @@ export const CAPTIONS = {
   },
   arrivals: {
     kicker: { en: 'The cafe owner · Arrivals', ar: 'صاحب المقهى · الوصول' },
-    main: { en: 'Arrivals by train: “{line}”', ar: 'الوصول بالقطار: «{line}»' },
+    main: { en: 'Arrivals: {people} people off the {train} train, here around {at}.', ar: 'الوصول: {people} أشخاص من قطار {train}، يصلون نحو {at}.' },
     fallback: { en: 'The owner sees who is coming, by train and time.', ar: 'يرى صاحب المقهى من القادم، بالقطار والوقت.' },
     sub: {
-      en: 'When they walk in, the owner taps “They came”. That is how we will measure it.',
-      ar: 'عندما يدخلون، ينقر صاحب المقهى «وصلوا». هكذا سنقيس ذلك.',
+      en: 'When they walk in, the owner taps “They came”. That is how we will measure if the app brings visitors.',
+      ar: 'عندما يدخلون، ينقر صاحب المقهى «وصلوا». هكذا نقيس إن كان التطبيق يأتي بالزوار.',
     },
   },
   now: {
@@ -81,8 +81,8 @@ export const CAPTIONS = {
   },
   food: {
     kicker: { en: 'The visitor · Food near the station', ar: 'الزائر · الطعام قرب المحطة' },
-    main: { en: 'Menus with prices. {name} is an example, and says so.', ar: 'قوائم بالأسعار. {name} مثال، ويقول ذلك.' },
-    fallback: { en: 'Menus with prices, from local businesses. These examples are made up, and say so.', ar: 'قوائم بالأسعار من أعمال محلية. هذه الأمثلة خيالية، وتقول ذلك.' },
+    main: { en: 'Menus with prices. {name} is an example, and says so.', ar: 'قوائم بالأسعار. {name} مثال خيالي، ومكتوب عليه ذلك.' },
+    fallback: { en: 'Menus with prices, from local businesses. These examples are made up, and say so.', ar: 'قوائم بالأسعار من أعمال محلية. هذه الأمثلة خيالية، ومكتوب عليها ذلك.' },
     sub: { en: 'Pick dishes and the order goes to the owner on WhatsApp. Pay at pickup.', ar: 'اختر الأطباق ويصل الطلب إلى صاحب العمل عبر واتساب. الدفع عند الاستلام.' },
   },
   business: {
@@ -91,13 +91,13 @@ export const CAPTIONS = {
     fallback: { en: 'When do visitors come, and how many? Two weeks ahead, for any shop or cafe.', ar: 'متى يأتي الزوار، وكم عددهم؟ أسبوعان مقدمًا، لأي متجر أو مقهى.' },
     sub: {
       en: 'From train times, 400 seats a train, ticket sales, holidays and weather. An estimate.',
-      ar: 'من مواعيد القطار و400 مقعد لكل قطار ومبيعات التذاكر والعطل والطقس. تقدير.',
+      ar: 'من مواعيد القطار و400 مقعد لكل قطار ومبيعات التذاكر والعطل والطقس، وهو تقدير.',
     },
   },
   listing: {
     kicker: { en: 'Any Liwa business · Add your business', ar: 'أي عمل في ليوا · أضف نشاطك' },
     main: { en: 'Any shop or cafe can add itself, free.', ar: 'أي متجر أو مقهى يمكنه إضافة نفسه مجانًا.' },
-    sub: { en: 'A menu with prices, photos and WhatsApp. No account. Train visitors see it under Food near the station.', ar: 'قائمة بالأسعار وصور وواتساب. بلا حساب. يراه زوار القطار في «الطعام قرب المحطة».' },
+    sub: { en: 'A menu with prices, photos and WhatsApp. No account. Train visitors see it under Food near the station.', ar: 'قائمة بالأسعار وصور وواتساب. بلا حساب. يراها زوار القطار في «الطعام قرب المحطة».' },
   },
 
   close: {
@@ -162,7 +162,7 @@ export const UI = {
     title: 'قادمون: العرض', heading: 'قادمون · العرض',
     phone: 'هاتف زائر', board: 'شاشة مقهى في ليوا', biz: 'للأعمال',
     phoneFrame: 'تطبيق الزائر، يعرض يومًا تجريبيًا', boardFrame: 'شاشة المقهى، ببيانات تجريبية', bizFrame: 'صفحة الأعمال',
-    pause: 'إيقاف مؤقت', play: 'تشغيل', back: 'السابق', next: 'التالي', other: 'EN', otherName: 'Switch to English',
+    pause: 'إيقاف', play: 'تشغيل', back: 'السابق', next: 'التالي', other: 'EN', otherName: 'Switch to English',
     scene: 'المشهد {n} من {all}', example: 'بيانات تجريبية. لا يُحفظ شيء ولا يُرسل.',
     keys: 'مفتاح المسافة يوقف العرض مؤقتًا، والأسهم للسابق والتالي.',
     byline: 'كيف يعمل، مشهدًا بمشهد', tryIt: 'جرّبه على هاتفك', qr: 'رمز QR للتطبيق',

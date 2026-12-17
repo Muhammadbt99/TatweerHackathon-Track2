@@ -208,4 +208,5 @@
 .wish-chip:not([aria-pressed="true"]) { background: #fff; }
 .wish-said { margin: 10px 0 0; font-weight: 700; }
 .wish-said:empty { display: none; }
-.menu.no-pics li { grid-template-columns: minmax(0, 1fr) auto; } /* a menu with no photos: no photo column */
+.menu.no-pics li { grid-template-columns: minmax(0, 1fr) auto; }
+.menu.no-pics .menu-name { grid-column: 1; } /* a menu with no photos: no photo column */

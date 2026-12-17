@@ -43,6 +43,8 @@ const pause = ms => new Promise(done => setTimeout(done, ms / SPEED));
 
 const frame = name => $(name);
 const doc = name => { try { return frame(name).contentDocument; } catch { return null; } };
+// every page a frame opens, also the ones the app goes to by itself (the food page), hides its scroll bars
+for (const name of ['phone', 'board', 'biz']) frame(name)?.addEventListener('load', () => noScrollBars(doc(name)));
 const href = name => { try { return frame(name).contentWindow.location.href; } catch { return ''; } };
 
 function address(name) {
@@ -68,21 +70,34 @@ const isReady = {
 };
 
 // Open a frame fresh, and wait for it to be drawn.
-async function load(name, my) {
-  frame(name).src = address(name);
+async function load(name, my, again = false) {
+  const to = new URL(address(name), location.href).href;
+  if (again || frame(name).src !== to) frame(name).src = to; // already there or on its way: not again
   const mine = name === 'biz' ? `lang=${lang}` : `room=${room}`; // not the page that was there before
   await until(() => href(name).includes(mine) && isReady[name](), 10000, my);
+  noScrollBars(doc(name));
+}
+
+// The pages in the frames scroll as they do on a real phone or tablet: with no scroll bar showing.
+const BARE = '* { scrollbar-width: none !important; } *::-webkit-scrollbar { display: none !important; }';
+function noScrollBars(page) {
+  if (!page?.head || page.getElementById('demo-bare')) return;
+  page.head.append(Object.assign(page.createElement('style'), { id: 'demo-bare', textContent: BARE }));
 }
 
 // Fresh frames with a new room, so the example day starts clean and two demos never mix.
 async function reset(my) {
-  room = Math.random().toString(36).slice(2, 10);
+  // a reset cut short by a press keeps its room, so frames already on their way are not loaded twice
+  if (applied !== Infinity || !room) room = Math.random().toString(36).slice(2, 10);
   values = {};
-  applied = 0;
+  applied = Infinity; // until the frames are loaded: a press in the meantime starts fresh again
   const bizOpen = frame('biz').src.includes(`lang=${lang}`);
   if (bizOpen) doc('biz')?.scrollingElement?.scrollTo(0, 0); // it keeps nothing, so it only goes back to the top
   if (!bizOpen) load('biz', my); // works out two weeks of visitors, which takes a moment; it is needed only near the end
+  document.body.classList.add('reloading'); // the frames fade while they load, not a black phone
   await Promise.all([load('phone', my), load('board', my)]);
+  document.body.classList.remove('reloading');
+  if (my === run) applied = 0;
 }
 
 // ---------- one scene ----------
@@ -206,8 +221,11 @@ async function readAll(scene, my, fast = false) {
 
 // Only the lines that change are rewritten, and only they fade in, so a number arriving does not
 // make the whole caption blink.
-function drawCaption() {
+// `waiting`: the scene's numbers are not read yet, so only the kicker shows. The sentence appears once, with
+// its numbers, and is never swapped for another while somebody reads it.
+function drawCaption(waiting = false) {
   const words = captionText(CAPTIONS[SCENES[at].caption], lang, values);
+  if (waiting && Object.values(SCENES[at].read ?? {}).some(r => !r.keep)) Object.assign(words, { main: '', sub: '' });
   for (const [id, text] of Object.entries(words)) {
     const line = $(id);
     if (line.textContent === text) continue;
@@ -263,7 +281,8 @@ function iconOf(name) {
 function drawProgress() {
   const { part, whole } = progress(at, elapsed, SCENES[at].hold, SCENES.length);
   [...$('progress').children].forEach((seg, i) => seg.style.setProperty('--fill', i < at ? 1 : i === at ? part.toFixed(3) : 0));
-  $('progress').setAttribute('aria-valuenow', String(Math.round(whole * 100)));
+  const value = String(Math.round(whole * 100));
+  if ($('progress').getAttribute('aria-valuenow') !== value) $('progress').setAttribute('aria-valuenow', value); // not on every frame
 }
 
 function drawScene() {
@@ -275,6 +294,7 @@ function drawScene() {
   $('side-label').textContent = ui(scene.side);
   fit();
   $('count').textContent = ui('scene').replace('{n}', at + 1).replace('{all}', SCENES.length);
+  $('progress').setAttribute('aria-valuetext', $('count').textContent); // "Scene 8 of 14", not "57"
   drawProgress();
 }
 
@@ -322,7 +342,6 @@ sound.onChange(on => drawSound(on));
 function drawPlay() {
   $('pause').querySelector('span').textContent = ui(playing ? 'pause' : 'play');
   $('pause').querySelector('use').setAttribute('href', playing ? '#d-pause' : '#d-play');
-  $('pause').setAttribute('aria-pressed', String(!playing));
   document.body.classList.toggle('paused', !playing);
 }
 
@@ -332,6 +351,7 @@ function drawPlay() {
 async function goTo(k) {
   heading.to(k);
   const my = ++run;
+  document.body.classList.remove('reloading'); // a load the last run left halfway never hides the frames for good
   setReady(false);
   // a breath of air as the scene changes, but not twenty in a row for twenty quick presses
   if (k !== at && performance.now() - whooshed > 600) { whooshed = performance.now(); sound.play('whoosh'); }
@@ -340,7 +360,7 @@ async function goTo(k) {
   at = k;
   elapsed = 0;
   drawScene();
-  drawCaption();
+  drawCaption(true);
   // the scenes in between happen quickly, so the frames are where scene k expects them
   const { reset: fresh, replay } = catchUp(applied, k);
   if (fresh || !room) await reset(my);
@@ -348,6 +368,14 @@ async function goTo(k) {
     if (my !== run) return;
     if (await steps(SCENES[i], my, true)) applied = i + 1;
     await readAll(SCENES[i], my, true); // a later caption may use its numbers (keep: true)
+  }
+  if (my !== run) return;
+  if (SCENES[k].fresh) { // e.g. the last card: the phone back on Home, faded while it loads
+    document.body.classList.add('reloading');
+    await new Promise((done) => setTimeout(done, 400)); // quick presses go past without loading it
+    if (my !== run) return;
+    await load(SCENES[k].fresh, my, true);
+    document.body.classList.remove('reloading');
   }
   if (my !== run) return;
   if (await steps(SCENES[k], my, false)) applied = k + 1;
@@ -391,12 +419,10 @@ function tick(time) {
 async function setLang(code) {
   lang = code;
   drawWords();
-  for (const name of ['phone', 'board']) frame(name).contentWindow?.postMessage({ type: 'lang', lang }, '*');
-  const my = run;
-  load('biz', my);
-  await pause(400);
-  await readAll(SCENES[at], my);
-  if (my === run) drawCaption();
+  // The scene starts again in the new language, from fresh frames: a redraw alone would close what the scene
+  // opened (a menu, the cost), lose a basket, or leave the business page at its top.
+  applied = Infinity;
+  await goTo(at);
 }
 
 // ---------- keys and buttons ----------
@@ -405,7 +431,8 @@ function onKey(event) {
   if (event.altKey || event.ctrlKey || event.metaKey) return;
   const rtl = lang === 'ar';
   if (event.key === ' ' || event.key === 'Spacebar') {
-    if (event.target.closest?.('button, a')) return; // Space presses the focused button, as usual
+    // Space presses a link as usual; on the buttons it pauses, as the hint says (not "Next" again after a click)
+    if (event.target.closest?.('a')) return;
     event.preventDefault();
     setPlaying(!playing);
   }
@@ -443,7 +470,9 @@ function fit() {
   if (slim) {
     // the height left under the caption, less the device's name and a margin
     const free = innerHeight - $('devices').offsetTop - 56;
-    style.setProperty('--phone', Math.max(0.3, Math.min(1.25, (innerWidth - 40) / PHONE.width, free / PHONE.height)).toFixed(4));
+    // never a thumbnail too small to read (at least 0.6, as far as the width allows): the page scrolls a little instead
+    const wide = (innerWidth - 40) / PHONE.width;
+    style.setProperty('--phone', Math.min(1.25, wide, Math.max(0.6, free / PHONE.height)).toFixed(4));
     style.setProperty('--th', px(Math.max(280, free - 20)));
     style.removeProperty('--tw');
   } else {
@@ -463,8 +492,9 @@ function fit() {
     // in the scene where it sends, it stands out past the tablet's edge, into the page's margin, covering little
     const margin = parseFloat(getComputedStyle($('stage')).paddingInlineStart) - 8;
     style.setProperty('--px', px(side ? -Math.min(PHONE.width * small * 0.55, margin) : (wide - PHONE.width * big) / 2));
-    // (its name above it is hidden there, but still takes its LABEL of room)
-    style.setProperty('--py', px(side ? top + tall - PHONE.height * small + 18 : top));
+    // In the scene where it sends, it sits at the tablet's top corner, over the owner's status buttons, and leaves the
+    // totals and the train list below in sight. (Its name above it is hidden there, but still takes its LABEL of room.)
+    style.setProperty('--py', px(side ? top + 30 : top));
   }
   const wall = $('wall');
   if (wall.clientWidth) { // hidden on a phone while the phone shows: sized when it shows

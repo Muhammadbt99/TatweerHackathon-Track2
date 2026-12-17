@@ -106,10 +106,12 @@ export function fill(template, values = {}) {
 export function captionText(caption, lang, values = {}) {
   const part = key => caption[key]?.[lang] ?? caption[key]?.en ?? '';
   const isolated = Object.fromEntries(Object.entries(values).map(([k, v]) => [k, v ? `\u2068${v}\u2069` : v]));
+  // a number stays on the same line as the word after it ("4 people", never "4" alone at a line's end)
+  const keep = text => text?.replace(/\u2069 /g, '\u2069\u00a0');
   return {
     kicker: part('kicker'),
-    main: fill(part('main'), isolated) ?? part('fallback'),
-    sub: fill(part('sub'), isolated) ?? part('subFallback'),
+    main: keep(fill(part('main'), isolated)) ?? part('fallback'),
+    sub: keep(fill(part('sub'), isolated)) ?? part('subFallback'),
   };
 }
 
