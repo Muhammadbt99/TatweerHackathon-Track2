@@ -1,41 +1,38 @@
 # Feasibility: what it costs, who runs it, what could go wrong
 
-Written 13 Dec 2026, and updated the same day for the change of name to Qadimoon ([pivot.md](pivot.md)). Facts about Liwa come from [sources.md](sources.md). Facts about the code come from the files named.
+Written 13 Dec 2026, updated 19 Dec 2026. Facts about Liwa come from [sources.md](sources.md). Facts about the code come from the files named.
 
 ## The short version
 
-- **The trip planner and the gap map cost nothing to run today.** They are plain files on GitHub Pages, with no server, no database, no paid keys and no accounts. Everything the site publishes, the demo page included, was about 0.7 MB when measured on 13 Dec.
-- **Keeping it right takes one person editing data files**, then running `npm run gaps` again. No code changes are needed when trains, places or rides change.
-- **The demand board (the Visitor Board) runs on one small server.** It is built, tested and hardened. Going online takes one small host with HTTPS in front (section 4).
-- **Owners opt in.** Visitors can only send to a cafe whose owner said yes, and claim 1 starts with the first partner cafe.
-- **The main risks are outside the app:** signing the first partner cafe, taxi supply at the station, no confirmed shuttle yet, and a timetable that ends on 3 January. Each has a plan in section 5.
+- **It costs nothing to run, and needs one volunteer.**
+- **The visitor app is plain files:** HTML, CSS and JavaScript, about 0.7 MB, with no build step, no paid keys and no accounts. Any free static host can serve it: GitHub Pages (`.github/workflows/pages.yml`), or Vercel's free plan.
+- **The cafe board needs one tiny server:** Python's standard library and one SQLite file (`serve.py`). Today it runs on a server the team already owns, so it costs us nothing extra. If that server went away, the same few `api/` calls could move to a free serverless host such as Vercel, with a small free database. That move is not built yet.
+- **One volunteer keeps it going:** they edit the data files when trains, places or rides change, and add a cafe when its owner says yes. No coding is needed for either.
+- **Owners opt in.** Visitors can only send to a place whose owner said yes.
+- **The main risks are outside the app:** cafes joining, taxis at the station, no confirmed shuttle, and a timetable that ends on 3 January. Each has a plan in section 5.
 
-## 1. The trip planner (what visitors use)
+## 1. The visitor app
 
 | Question | Answer | Where to check |
 | --- | --- | --- |
-| Where does it run? | GitHub Pages: https://track2.technebula.org/ | `.github/workflows/pages.yml` |
-| What does hosting cost? | Nothing. GitHub's plans page lists "GitHub Pages in public repositories" under GitHub Free. | [GitHub's plans](https://docs.github.com/en/get-started/learning-about-github/githubs-plans), read 13 Dec 2026 |
-| Will it fit? | Late on 13 Dec, with the gap map and the demo page, the published app was 75 files, about 702 KB (the files the publish job copies from the list in `sw.js`). GitHub's limits are 1 GB per site and a soft 100 GB of traffic a month. | [GitHub Pages limits](https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits), read 13 Dec 2026 |
+| Where does it run? | https://track2.technebula.org/, on the team's own server. The same files also publish to GitHub Pages. | `Dockerfile`, `.github/workflows/pages.yml` |
+| What does hosting cost? | Nothing. The files are small and static, so any free static host works. | `sw.js` lists every file |
 | Does it need signal in the desert? | Only for the first visit. After that a service worker keeps every file on the phone. | `sw.js`, `tests/offline.test.js` |
-| Does it call anyone else's servers? | No. A test fails if any app file contains a web address (apart from WhatsApp links the user taps). | `tests/offline.test.js` |
+| Does it call anyone else's servers? | Only the weather forecast (Open-Meteo, free, no key). A test fails if any other app file contains a web address (apart from WhatsApp and map links the user taps). | `tests/offline.test.js` |
 | Accounts, tracking, location? | None. The trip is kept in the phone's own storage. | `js/store.js` |
-| Can a broken change go live? | The team runs `npm test`, the server tests and the browser tests (`npm run test:e2e`) before each push. | `package.json`, [tests/](../tests/) |
-| What if a file fails to load? | Every page has a small "Something didn't load" note in English and Arabic, with a **Try again** button, that shows if the page's script never starts. So a visitor never sees a blank page. | `tests/fallback.test.js` |
-| What if we have no timetable for the day, or the train home is the next morning? | My day says so above the plan: the times are only the visitor's own, or the plan does not cover the night. | `tripWarnings` in `js/planner.js` |
+| Can a broken change go live? | The team runs the tests before each push. | `package.json`, [tests/](../tests/) |
+| What if a file fails to load? | Every page has a small "Something didn't load" note in English and Arabic, with a **Try again** button. | `tests/fallback.test.js` |
 
-**So the planner can run for a whole season at no cost.** The only ongoing work is keeping the data true.
+## 2. Who runs it
 
-## 2. The gap map (what young locals and would-be sellers use)
+**One volunteer**, the keeper. They:
 
-| Question | Answer | Where to check |
-| --- | --- | --- |
-| What does it cost? | Nothing. `npm run gaps` runs the planner over every train pair and day on a laptop, and writes `evidence/gaps.md` and `evidence/gaps.json`. The page `gaps.html` shows the gap map on GitHub Pages, with no server: it works the map out **in the browser**, from the same `data/` files and the same `gapMap()` in `js/gaps.js`, so it needs no precomputed file and works offline. `evidence/gaps.md` and `evidence/gaps.json` are the written copy; a test fails if they differ from a fresh run. | `scripts/gaps.js`, `js/gaps.js`, `js/gaps-page.js`, `tests/gaps.test.js` |
-| Does it need users or a server? | No. It is computed from the data in `data/`, so it works before anyone signs up. | `js/gaps.js` |
-| When must it be run again? | Each time the timetable, a place's hours or a drive time changes. The data keeper does it in the same step as the data edit. | step 3 below |
-| Can anyone check it? | Yes. The same data gives the same result, and both files are in the repo. | `evidence/gaps.md` |
+1. Check the sources in [sources.md](sources.md) once a week, and the festival page for a shuttle in the season.
+2. Edit the JSON file in `data/` and the matching row in `docs/sources.md`, with the date checked.
+3. Run the tests and push. The site updates itself.
+4. When an owner says yes: log it in `evidence/contact-log.csv`, set `ownerAgreed`, make their board link (`python serve.py --new-board <place-id>`) and give it to them.
 
-**How long it takes:** measured on 13 Dec 2026 with `time npm run gaps -- --check` (it works out the whole map and compares it with the committed files, writing nothing): **4.0 to 5.5 seconds** of wall time over three runs (about 2 seconds of CPU), each ending "Gap map evidence is up to date." The machine was a laptop with an 11th Gen Intel Core i7-1185G7 (`x86_64`, 8 threads, 16 GB of memory), on Linux. `npm run gaps`, which also writes the files, does the same work.
+A GitHub Action checks every Liwa train against Etihad Rail's own feed each morning and opens an issue if anything changes (`.github/workflows/check-trains.yml`), so the keeper doesn't have to watch the timetable by hand.
 
 ## 3. Keeping the data true
 
@@ -48,12 +45,7 @@ All facts live in four files in `data/`. Each fact has its sources and the date 
 | `data/rides.json` | Taxis, buses, rental cars, the festival shuttle | When a shuttle is confirmed, or a fare changes |
 | `data/drive-times.json` | Minutes and km between every pair of places | When a place is added |
 
-**Who:** one named **data keeper** in the team (the team decides who: see [humans-todo.md](humans-todo.md)). Their job:
-
-1. Check the official sources in [sources.md](sources.md) each week, and the festival page for a shuttle each day in the season.
-2. Edit only the JSON file and the matching row in `docs/sources.md`, with the date checked.
-3. Run `npm test`, `node scripts/check-data.js` and `npm run gaps`, and commit the new `evidence/gaps.md` with the data change. The check refuses a fact with no source, a place with no date or no drive time, and a ride called "confirmed" with only one unofficial source.
-4. Push. The site updates itself if the tests pass.
+**Who:** the one volunteer from section 2. Before pushing they run `npm test` and `node scripts/check-data.js`, which refuses a fact with no source, a place with no date or no drive time, and a ride called "confirmed" with only one unofficial source.
 
 **When data runs out, the app says so.** A day with no known trains shows "We have no timetable for this day. Check your ticket." (`js/words.js`, `noTimes`). The Village is never planned after its `validTo` date, 2 Jan.
 
@@ -87,34 +79,23 @@ The "too many writes" counter (40 a minute from one computer) lives only in memo
 
 The phone asks the board server at the address `api/...` **on the same site the app came from** (`js/post-server.js`). So:
 
-- The GitHub Pages copy plans days, but has no board server behind it to send "I'm coming" to.
+- A copy on a static host alone (GitHub Pages, Vercel) plans days, but has no board behind it to send "I'm coming" to.
 - To go live, the **whole app** must also be served by `serve.py` on one host, with HTTPS in front of it.
 - `serve.py` only listens on the computer itself (`127.0.0.1`), so the host needs a web server in front of it (for example Caddy or nginx) that adds HTTPS and passes requests on. That needs no code change.
 - The host needs a disk that keeps `private/visits.db` between restarts (or another file, with `--db PATH`).
 - The board's `api/` only answers when the address typed was an IP address or `localhost`, so another website cannot point its own name at the server (DNS rebinding). On a real host, add its public name: `python serve.py --allow-host qadimoon.example` (repeat it for more names). Every answer also carries a Content-Security-Policy that only allows our own files, `X-Frame-Options: SAMEORIGIN`, `Referrer-Policy: no-referrer` and `nosniff`.
 - `--new-board` prints a `localhost` link. On a real host, the team swaps in the host's address before giving the link to the owner.
 
-### Hosting options
-
-| Option | Good | Bad |
-| --- | --- | --- |
-| A small always-on Linux server from any cloud company, with Caddy or nginx in front | Simple. Matches how `serve.py` already works. | Costs money each month. Someone must update it. |
-| A computer at school or at home, reached through a tunnel service | Maybe free | Goes down when the computer sleeps. Not good enough for a real cafe. |
-| The cafe's own computer on its Wi-Fi | No outside host | Visitors on mobile data cannot reach it, so it does not work for this idea. |
-
-**Prices:** a price goes in this file only once a team member has read it on the host's own page and dated it ([humans-todo.md](humans-todo.md)).
-
 ### Hosting the board: cost, who runs it, upkeep
 
 | | |
 | --- | --- |
-| **Cost** | A small always-on Linux server is the likely choice. Its price goes here, read from the host's own page and dated, before the board goes live. |
-| **Who pays** | The team decides, before the board goes live. The first goal is the season: until 3 January 2027, the end of the published timetable. |
-| **Who runs it** | One named team member, the **board keeper**. It can be the same person as the data keeper. |
-| **Weekly upkeep** | Check the board opens on a phone with mobile data. Install the host's security updates. Copy `private/visits.db` somewhere safe. |
-| **For each new cafe** | Only after the owner says yes, logged in `evidence/contact-log.csv`: set `ownerAgreed` to true, run `python serve.py --new-board <place-id>`, swap `localhost` for the host's address, and give the owner the link in person. |
-| **If it goes down** | Visitors can still plan their day, because the planner is on GitHub Pages. "I'm coming" says it could not reach the board. The cafe misses taps for that time, and claim 1's report says so. |
-| **At the end** | Download the day totals, then delete `private/visits.db` and switch the server off. Totals have no names or phone numbers. |
+| **Cost** | Nothing. It runs on a server the team already owns. It needs very little: one Python process and one small SQLite file. |
+| **If that server goes** | Move the `api/` calls to a free serverless host (for example Vercel's free plan) with a small free database. Not built yet. |
+| **Who runs it** | The same one volunteer as above. |
+| **Weekly upkeep** | Check the board opens on a phone with mobile data, and copy `private/visits.db` somewhere safe. |
+| **If it goes down** | Visitors can still plan their day, because the app works offline. "I'm coming" says it could not reach the board. |
+| **At the end** | Download the day totals, then delete `private/visits.db`. Totals have no names or phone numbers. |
 
 ## 5. Risks, and the plan for each
 
@@ -124,7 +105,7 @@ The phone asks the board server at the address `api/...` **on the same site the 
 | **No festival shuttle is confirmed.** | Medium. If one starts, it helps visitors and changes our plans. | The shuttle is in `data/rides.json` as "planned". When it is confirmed, it is a data change. |
 | **The timetable ends on 3 January 2027.** | High after that date. | The app says when it has no timetable, and the daily train check opens an issue as soon as Etihad Rail lists trains after 3 January. See [scalability.md](scalability.md). |
 | **Signing the first partner cafe.** | High: claim 1 starts only with a partner. | We message only public numbers, and log every answer in `evidence/contact-log.csv`. We write "Owner agreed" only when it is true. Signing one real cafe is first on [humans-todo.md](humans-todo.md). |
-| **Hosting the board server.** | High for claim 1 and for the live final. | One small host with HTTPS, as in "What it needs to go online" and "Hosting the board" above. The planner and the gap map work without it. |
+| **Hosting the board server.** | Low: it runs today at no cost. | If the team's server goes, the board moves to a free serverless host. The planner works without it. |
 | **The gap map is only as good as our data.** | Medium: a missing cafe makes a false "dead hour". | Claim 2 asks five locals before they see the map. Places they name are added with a source, then `npm run gaps` again. |
 | **Nearly every plan includes Liwa Dates**, because only its two shops are marked as locally owned (from its own website). | Medium: other local shops should get the same boost. | We mark other shops as local as soon as an owner tells us. |
 | **Opening hours come from map listings**, not owners. | Medium | The plan says "Check it's open" for places with no known hours or that we could not confirm are open (`needsCheck` in `js/planner.js`). Owners who reply can correct their hours. |
