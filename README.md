@@ -107,6 +107,7 @@ More: [docs/scalability.md](docs/scalability.md)
     - **Person 2:** "Overall well built, quite easy to understand", and the visitor side is "perfect". Asked for a link from the business page to add their own place (now added).
     - **Person 3:** "details seem good", "lot of places", "very informative". Suggested direct links to book taxis.
   - Videos: [Person 1](https://drive.google.com/file/d/1GMhi_HZ-eBowJXQWhMO3KryxM6nlFSWZ/view) · [Person 2](https://drive.google.com/file/d/1iN7pO7ICd-M98JHNNGNzTothCe47dMjU/view) · [Person 3](https://drive.google.com/file/d/1TWdL83GCb41xwo1lR6dBn0Nsurzx8cff/view) · [all in one folder](https://drive.google.com/drive/folders/1zVIekfqEyTkED-IAV1v7v1vdFw98WhuQ?usp=sharing)
+- **A local business agreed in writing:** La Familia Farm in Liwa approved its listing in Qadimoon on 18 December 2026. The emails, word for word: [evidence/partnership-la-familia-farm.md](evidence/partnership-la-familia-farm.md).
 - **Survey:** we asked 50 people at random whether they would use the app; 43 said yes (86%).
 - **Automated tests:** about 400 JavaScript tests, 86 server tests, and browser tests of every page in English and Arabic on phone and desktop, with accessibility checks.
 
