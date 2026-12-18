@@ -113,7 +113,7 @@ More: [docs/scalability.md](docs/scalability.md)
 **Limits**
 - The claims' own tests (above) come next.
 - No passenger counts are published, so visitor numbers are estimates with a range.
-- No business has listed itself yet, so the food page shows made-up examples, labelled as such.
+- One business has agreed in writing to be listed: La Familia Farm, an egg farm in Liwa (18 December 2026). Its egg sales are paused and the farm is not open to visitors, so it is shown for information only. No business that visitors can go to has joined yet, so the food page also shows made-up examples, labelled as such.
 - No timetable is published after 3 January 2027; the app says so instead of guessing.
 - Drive times have no traffic, so we add 25% and a 30-minute margin.
 

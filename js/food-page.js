@@ -12,6 +12,7 @@ import { eatList } from './eat-view.js';
 import { basket, reportListing, listings, counted as count, photoUrl, listingLink, directionsLink, phoneLink, chatLink } from './listing.js';
 import { examplesFor } from './example-food.js';
 import { wishCard } from './wishes.js';
+import { infoOnlyFor, infoOnlySection } from './info-only.js';
 
 const $ = id => document.getElementById(id);
 const STATIONS = ['liwa', 'madinat-zayed']; // the Al Dhafra stops with food near them
@@ -142,9 +143,11 @@ function draw() {
   watcher?.disconnect();
   $('list').replaceChildren(...here.map(card));
   for (const li of $('list').children) watcher?.observe(li);
+  const info = infoOnlyFor(station); // owners who agreed, but whom visitors cannot go to now
+  $('infoOnly')?.replaceChildren(...infoOnlySection(info));
   const examples = examplesFor(station, language(), here.length);
   $('examples').replaceChildren(...(examples.length ? [
-    el('h2', { class: 'food-more' }, t('sample.title')), el('p', { class: 'quiet' }, t(here.length ? 'sample.whyFew' : 'sample.why')),
+    el('h2', { class: 'food-more' }, t('sample.title')), el('p', { class: 'quiet' }, t(here.length || info.length ? 'sample.whyFew' : 'sample.why')),
     el('ul', { class: 'food-list' }, examples.map(card))] : []));
   $('wishes').replaceChildren(wishCard(station, undefined, wished));
   $('status').textContent = local === null ? t('food.offline') : here.length || examples.length ? '' : t('food.none');
