@@ -149,3 +149,14 @@ test("a menu with no photos shows no empty photo boxes", async ({ page }) => {
 	await expect(card.locator(".menu li").first()).toBeVisible();
 	await expect(card.locator(".menu .menu-dot")).toHaveCount(0);
 });
+
+test("La Familia Farm shows as Coming soon, with its two conditions and no way to go there", async ({ page }) => {
+	await page.goto("/food.html?lang=en&station=liwa");
+	const farm = page.locator('.info-only[data-info="la-familia-farm"]');
+	await expect(farm.locator(".soon-tag")).toHaveText("Coming soon");
+	await expect(farm).toContainText("Egg sales are paused for now.");
+	await expect(farm).toContainText("Not open to visitors.");
+	await expect(farm.locator("a")).toHaveCount(0);
+	await page.goto("/food.html?lang=ar&station=liwa");
+	await expect(page.locator('.info-only[data-info="la-familia-farm"] .soon-tag')).toHaveText("قريبًا");
+});

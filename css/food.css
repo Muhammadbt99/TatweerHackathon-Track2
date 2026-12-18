@@ -213,3 +213,5 @@
 .wish-said:empty { display: none; }
 .menu.no-pics li { grid-template-columns: minmax(0, 1fr) auto; }
 .menu.no-pics .menu-name { grid-column: 1; } /* a menu with no photos: no photo column */
+/* a business that joined but is not open yet: a small brass tag beside its name */
+.info-only .soon-tag { margin-inline-start: auto; padding: 3px 10px; border-radius: 12px; background: var(--brass); color: var(--ink); font: 700 13px/1.3 var(--text); white-space: nowrap; }
