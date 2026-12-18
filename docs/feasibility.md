@@ -7,6 +7,7 @@ Written 13 Dec 2026, updated 19 Dec 2026. Facts about Liwa come from [sources.md
 - **It costs nothing to run, and needs one volunteer.**
 - **The visitor app is plain files:** HTML, CSS and JavaScript, about 0.7 MB, with no build step, no paid keys and no accounts. Any free static host can serve it: GitHub Pages (`.github/workflows/pages.yml`), or Vercel's free plan.
 - **The cafe board needs one tiny server:** Python's standard library and one SQLite file (`serve.py`). Today it runs on a server the team already owns, so it costs us nothing extra. If that server went away, the same few `api/` calls could move to a free serverless host such as Vercel, with a small free database. That move is not built yet.
+- **A cost table and the volunteer's weekly steps** are in [handover.md](handover.md).
 - **One volunteer keeps it going:** they edit the data files when trains, places or rides change, and add a cafe when its owner says yes. No coding is needed for either.
 - **Owners opt in.** Visitors can only send to a place whose owner said yes.
 - **The main risks are outside the app:** cafes joining, taxis at the station, no confirmed shuttle, and a timetable that ends on 3 January. Each has a plan in section 5.

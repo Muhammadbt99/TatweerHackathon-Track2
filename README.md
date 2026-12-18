@@ -1,12 +1,25 @@
 # Qadimoon · قادمون
 
-▶ **[Try the app](https://track2.technebula.org/)** · **[Watch the 2-minute demo](https://track2.technebula.org/demo/)** (the real app, playing itself) · **[Watch 3 real people test it](https://drive.google.com/drive/folders/1zVIekfqEyTkED-IAV1v7v1vdFw98WhuQ?usp=sharing)** (video calls, names blacked out) · **43 of 50 people we asked said they would use it**
+▶ **[Try the app](https://track2.technebula.org/)** · **[Watch the 2-minute demo](https://track2.technebula.org/demo/)** (the real app, playing itself) · **[Watch 3 real people test it](https://drive.google.com/drive/folders/1zVIekfqEyTkED-IAV1v7v1vdFw98WhuQ?usp=sharing)** (video calls, names blacked out) · **43 of 50 people a volunteer asked said they would use it**
 
 **The train tells Liwa who is coming.**
 
 The train tells us when visitors arrive and when they must leave. We turn that into **a plan for the visitor**, **a heads-up for Liwa's cafes**, and **two weeks ahead for every business: when visitors come, and about how many**.
 
 Tatweer Hackathon Edition 2, Track 2: Community · Team TechNebula, GEMS Westminster School Sharjah · A school project, **not an official railway app**.
+
+### For the judges: each score, and its proof
+
+| Criterion | What we show | Proof |
+| --- | --- | --- |
+| **Working MVP** (30) | ✅ The live app, in English and Arabic, offline after the first visit. ✅ A 2-minute demo that is the real app playing itself. ✅ About 400 JavaScript, 86 server and many browser tests. | [Live app](https://track2.technebula.org/) · [Demo](https://track2.technebula.org/demo/) · [tests/](tests/) |
+| **Problem and fit** (20) | ✅ Trains to Liwa began on 30 Nov 2026; taxis come from 65 km away; owners want train visitors. Every fact dated and sourced. | [§1](#1-the-problem) · [docs/sources.md](docs/sources.md) |
+| **Evidence from real users** (20) | ✅ 3 people outside the team tested it on video. ✅ What they said, and what we changed. ⚠️ A survey: 43 of 50 would use it; the answers are being added. ❌ Our 3 claims are not tested yet. | [evidence/testing.md](evidence/testing.md) · [evidence/survey.md](evidence/survey.md) · [§4](#4-testable-claims) |
+| **Novelty** (15) | ✅ The train itself is the signal: a cafe learns who is coming on which train, and every business sees its busy hours from the timetable. | [What's new about it](#whats-new-about-it) |
+| **Feasibility and impact** (15) | ✅ Zero cost: free static hosting for the app, the board on a server we already own. ✅ One volunteer runs it, with no coding. | [docs/feasibility.md](docs/feasibility.md) · [docs/handover.md](docs/handover.md) |
+| **Partnership** (bonus) | ✅ La Familia Farm, Liwa, agreed in writing on 18 Dec 2026 and gave permission to show its emails. It shows in the app as **Coming soon**: egg sales are paused and it takes no visitors. | [evidence/partnership-la-familia-farm.md](evidence/partnership-la-familia-farm.md) |
+
+✅ done · ⚠️ partly · ❌ not yet
 
 ### Try it in 3 minutes
 
@@ -122,7 +135,7 @@ More: [docs/scalability.md](docs/scalability.md)
 **Limits**
 - The claims' own tests (above) come next.
 - No passenger counts are published, so visitor numbers are estimates with a range.
-- One business has agreed in writing to be listed: La Familia Farm, an egg farm in Liwa (18 December 2026). Its egg sales are paused and the farm is not open to visitors, so it is shown for information only. No business that visitors can go to has joined yet, so the food page also shows made-up examples, labelled as such.
+- One business has agreed in writing: La Familia Farm in Liwa (18 December 2026). Its egg sales are paused and it takes no visitors, so the app shows it as **Coming soon**. No cafe that visitors can go to has joined yet, so the food page also shows made-up examples, labelled as such.
 - No timetable is published after 3 January 2027; the app says so instead of guessing.
 - Drive times have no traffic, so we add 25% and a 30-minute margin.
 
