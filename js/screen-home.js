@@ -60,6 +60,7 @@ export function homeScreen(app) {
       // The owner's door opens the page for every business: when visitors come, and about how many.
       el('li', {}, door('food', `food.html?${lang}${isDemo ? '&demo=1' : ''}`, 'restaurant', 'foodLink', 'foodLinkWhy')),
       el('li', {}, door('owner', `business.html?${lang}`, 'board', 'doorOwner', 'doorOwnerWhy'))),
+    el('p', { class: 'home-note' }, t('homeNote')),
     askLink(),
     history(app));
 }

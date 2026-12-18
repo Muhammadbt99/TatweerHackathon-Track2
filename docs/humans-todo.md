@@ -21,7 +21,7 @@ Tick a box only when it is really done, and write the evidence where the line sa
   - Explain "I'm coming" and "They came" in person if you can, and show the [stage demo](https://track2.technebula.org/stage.html?demo=1).
   - Only when the owner clearly says yes: set `ownerAgreed` to true, run `python serve.py --new-board <place-id>` on the hosted server, and give them the link.
   - Ask them to tap **They came** for every visitor who tapped "I'm coming". Claim 1 depends on it.
-- [ ] **B. Host the board server.** Pick a host, read its price on its own page, and write it with the date in [feasibility.md](feasibility.md) ("Hosting the board"). Name the board keeper. Check the board opens on a phone with mobile data before giving any link to an owner.
+- [x] **B. Host the board server.** Done: it runs on a server the team already owns, at no cost ([feasibility.md](feasibility.md)).
 - [ ] **C. Run `npm run gaps` and commit the result**, before talking to any local. The top 3 rows of `evidence/gaps.md` are then frozen for claim 2. Write that commit's hash at the top of `evidence/gap-check.md`. Then fill the gap-map placeholders in both READMEs.
 - [ ] **D. Ask 5 locals for the gap check (claim 2).** Adults who run a business in Liwa or live there, not team members or family.
   - Ask the open question in [evidence/test-plan.md](../evidence/test-plan.md) **before** showing the map. Write the answer word for word.
@@ -70,7 +70,7 @@ Tick a box only when it is really done, and write the evidence where the line sa
 ## Running it for real
 
 - [ ] **14. Keep the board running** through the season (see B). No guessed prices. Someone must pay and keep it updated, and delete `private/visits.db` at the end.
-- [ ] **15. Name the data keeper**: the person who checks sources each week and edits `data/` ([feasibility.md](feasibility.md)).
+- [ ] **15. Name the one volunteer** who checks sources each week and edits `data/` ([feasibility.md](feasibility.md)).
 - [ ] **16. Test the calendar file** on a real iPhone and a real Android phone.
 - [ ] **17. Ask permission before putting up any poster** or QR code, at the station or in a cafe.
 

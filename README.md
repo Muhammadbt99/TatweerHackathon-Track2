@@ -67,6 +67,14 @@ A free phone web app. **No account, no tracking, no location.** English and Arab
 
 **Privacy.** "I'm coming" sends the place, the day, the number of people and the times. No name, no phone number, no location. Visits are deleted after the cafe's day ends; only daily counts stay.
 
+### What's new about it
+
+Map apps show what's in Liwa, the rail app sells the ticket, and delivery apps take orders. None of them uses **the train itself** as the signal. Qadimoon does:
+
+- **The cafe learns before the visitor arrives:** how many people, on which train, around what time. It's an anonymous tap, not a booking or an account.
+- **Every business sees its busy hours from the timetable,** two weeks ahead, before a single customer has used the app.
+- **The day is planned backwards from the train home,** so a visitor without a car never misses the last train.
+
 ## 4. Testable claims
 
 Written before testing, with what makes each one fail: [evidence/test-plan.md](evidence/test-plan.md).

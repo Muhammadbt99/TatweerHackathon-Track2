@@ -118,6 +118,7 @@ export const HONEST = {
         'Two weeks of visitor estimates for any business',
         'Tried by 3 people outside our team, on video calls',
         '43 of 50 people we asked said they would use it',
+        'A farm in Liwa agreed in writing to be listed',
       ],
       ar: [
         'التطبيق الحقيقي الذي شاهدته، ويعمل بلا إنترنت',
@@ -125,6 +126,7 @@ export const HONEST = {
         'تقديرات الزوار لأسبوعين لأي عمل',
         'جرّبه 3 أشخاص من خارج فريقنا عبر مكالمات فيديو',
         '43 من 50 شخصًا سألناهم قالوا إنهم سيستخدمونه',
+        'مزرعة في ليوا وافقت كتابيًا على إدراجها',
       ],
     },
   },
@@ -132,12 +134,12 @@ export const HONEST = {
     title: { en: 'Not yet', ar: 'لم يتحقق بعد' },
     items: {
       en: [
-        'No cafe has joined yet: the businesses shown are made up',
+        'No cafe has joined yet: the cafe and menus shown are made up',
         'Our three claims are not tested yet',
         'No passenger counts for Liwa: visitor numbers are estimates',
       ],
       ar: [
-        'لم ينضم أي مقهى بعد: الأعمال المعروضة خيالية',
+        'لم ينضم أي مقهى بعد: المقهى والقوائم المعروضة خيالية',
         'ادعاءاتنا الثلاثة لم تُختبر بعد',
         'لا أعداد ركاب لليوا: أعداد الزوار تقديرات',
       ],
