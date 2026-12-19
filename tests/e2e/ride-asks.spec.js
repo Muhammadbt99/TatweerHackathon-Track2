@@ -52,7 +52,7 @@ test("drivers stop seeing a ride when the trip changes or ends, on the real serv
 		const day = addDays(dubaiDate(Date.now()), back); // each project has its own day: they share one server
 		save("form", { station: "liwa", date: day, people: 5, arrive: "15:30", depart: "19:20", backBefore: 30 });
 		return day;
-	}, test.info().project.name.length);
+	}, test.info().project.name.length - 8); // 1 and 4 days ahead, both with trains
 	const wanted = async () => (await (await page.request.get(`${base}/api/rides`)).json()).rides.filter(r => r.date === date);
 	const ask = async () => {
 		await page.locator(".actions .side").first().click();
@@ -63,6 +63,12 @@ test("drivers stop seeing a ride when the trip changes or ends, on the real serv
 	await page.goto("/?lang=en&again=1#day");
 	await ask();
 	expect(await wanted()).toEqual([{ date, station: "liwa", train: 930, people: 5, cars: 2 }]);
+	const board = await page.context().newPage(); // what a driver sees, not the demo
+	await board.route("https://api.open-meteo.com/**", (route) => route.abort());
+	await board.goto("/business.html?lang=en#rides");
+	await expect(board.locator("#rides .demo-tag")).toHaveCount(0);
+	await expect(board.locator("#rides li").filter({ hasText: "5 people" }).filter({ hasText: "15:30" }).first()).toBeVisible();
+	await board.close();
 	await page.evaluate(async () => { const { app } = await import("/js/app.js"); app.form.arrive = "16:45"; app.keepPlan(); });
 	await expect.poll(wanted).toEqual([]);
 	await ask();

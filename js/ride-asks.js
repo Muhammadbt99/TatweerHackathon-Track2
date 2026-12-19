@@ -9,6 +9,7 @@ import { isDemo, load, save } from './store.js';
 import { clockText, dubaiDate, dubaiMinutes } from './time.js';
 import { newId } from './visits.js';
 import { now } from './clock.js';
+import { timetable } from './planner.js';
 
 const DAY = 1440;
 const GONE = 30; // minutes after a train gets in, when its row leaves the list
@@ -72,6 +73,10 @@ export function askRows(rides, at, runs = () => true) {
     .sort((a, b) => a.date.localeCompare(b.date) || a.train - b.train);
 }
 
+// Is it a train in our timetable that day? Drivers are shown no others, so a visitor is never offered to ask for one.
+export const knownTrain = (trains, { station, date, train }) => timetable(trains, station, date).arrive.includes(train);
+export const canAsk = (trip, trains) => isDemo || knownTrain(trains, askOf(trip));
+
 // For visitors, in "Get a ride".
 export function askCard(trip) {
   const said = el('p', { class: 'ride-ask-said', role: 'status' }); // stays in the page, so a screen reader hears it change
@@ -100,7 +105,7 @@ export function askCard(trip) {
 // For drivers, on the page for businesses.
 export function askBoard(answer, data) {
   const name = id => pick(data.stations.find(s => s.id === id)?.name ?? { en: id, ar: id });
-  const runs = r => data.trains.some(x => x.toStation === r.station && x.arrives === clockText(r.train));
+  const runs = r => answer?.example || knownTrain(data.trains, r);
   const rows = askRows(answer?.rides, now(), runs);
   return el('section', { class: 'biz-wishes', id: 'rides', tabIndex: -1, 'aria-labelledby': 'rides-title' },
     el('h2', { id: 'rides-title' }, t('rideAsk.boardTitle')),

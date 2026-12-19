@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import { askOf, askRide, askRows, dropOldAsk, EXAMPLE_ASKS } from "../js/ride-asks.js";
+import { knownTrain, askOf, askRide, askRows, dropOldAsk, EXAMPLE_ASKS } from "../js/ride-asks.js";
 import { RULES } from "../js/rules.js";
 import { worth } from "../js/worth.js";
 
@@ -51,4 +51,12 @@ test("a changed trip takes the old ask back; the same trip keeps it", async () =
 	assert.deepEqual(calls, ["PUT", "DELETE"]);
 	assert.equal(await dropOldAsk(trip), false, "nothing left to take back");
 	delete globalThis.localStorage;
+});
+
+test("only a train that runs that day can be asked for", () => {
+	const trains = JSON.parse(readFileSync(new URL("../data/stations.json", import.meta.url), "utf8")).trains;
+	const ask = { date: "2026-12-19", station: "liwa", train: 930 };
+	assert.equal(knownTrain(trains, ask), true);
+	assert.equal(knownTrain(trains, { ...ask, train: 931 }), false);
+	assert.equal(knownTrain(trains, { ...ask, date: "2030-01-01" }), false);
 });
