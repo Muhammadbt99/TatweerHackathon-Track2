@@ -123,7 +123,7 @@ const stillUseful = ({ date, train }, at) => { const today = dubaiDate(at); retu
 export const canAsk = (trip, trains) => isDemo || (knownTrain(trains, askOf(trip)) && stillUseful(askOf(trip), now()));
 
 // For visitors, in "Get a ride".
-export function askCard(trip) {
+export function askCard(trip, trains) {
   const said = el('p', { class: 'ride-ask-said', role: 'status' }); // stays in the page, so a screen reader hears it change
   let on = false; // what the button says now: the tap does that, whatever another tab did meanwhile
   const button = el('button', { type: 'button', onclick: async () => {
@@ -133,13 +133,15 @@ export function askCard(trip) {
     draw(answer);
     button.focus({ preventScroll: true });
   } });
-  // a new tab, so the trip stays open here
+  // A new tab, so the trip stays open here. The demo's link carries the ask, and which demo day it is.
+  const long = new URLSearchParams(location.search).get('day') === 'long' ? 'long' : '';
+  const shown = knownTrain(trains, askOf(trip)) && stillUseful(askOf(trip), now()); // drivers see only real trains
   const see = el('a', { class: 'link ride-ask-see', target: '_blank', rel: 'noopener',
-    href: `business.html?lang=${language()}${isDemo ? `&demo=1&ride=${rideText(askOf(trip))}` : ''}#rides` }, t('rideAsk.see'));
+    href: `business.html?lang=${language()}${isDemo ? `&demo=1&ride=${rideText(askOf(trip))}${long ? `&day=${long}` : ''}` : ''}#rides` }, t('rideAsk.see'));
   const draw = answer => {
     const asked = load('rideAsk');
     on = !!asked?.sent && !asked.gone && same(asked, askOf(trip));
-    see.hidden = !on;
+    see.hidden = !on || !shown;
     button.className = on ? 'plain' : 'big';
     button.textContent = on ? t('rideAsk.undo') : t('rideAsk.button', { people: peopleText(trip.people) });
     said.textContent = answer === 'offline' ? t(asked?.gone ? 'rideAsk.later' : 'rideAsk.notSent')
@@ -156,8 +158,9 @@ export function askCard(trip) {
 // For drivers, on the page for businesses.
 export function askBoard(answer, data) {
   const name = id => pick(data.stations.find(s => s.id === id)?.name ?? { en: id, ar: id });
-  const runs = r => answer?.example || knownTrain(data.trains, r);
-  const rows = askRows(answer?.rides, now(), runs), mine = ownRide();
+  const mine = ownRide();
+  const runs = r => (answer?.example && !sameTrain(r, mine)) || knownTrain(data.trains, r);
+  const rows = askRows(answer?.rides, now(), runs);
   return el('section', { class: 'biz-wishes', id: 'rides', tabIndex: -1, 'aria-labelledby': 'rides-title' },
     el('h2', { id: 'rides-title' }, t('rideAsk.boardTitle')),
     answer?.example && el('p', { class: 'demo-tag' }, t('wish.example')),

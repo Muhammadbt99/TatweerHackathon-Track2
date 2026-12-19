@@ -74,7 +74,8 @@ const BUTTONS = { plan: 'planIt', coming: 'imComing', send: 'send', none: 'stage
 function drawGuide() {
   const step = landed === undefined ? stepNow() : null;
   const board = boardStep(), onCafe = document.body.dataset.view === 'cafe';
-  const n = ['plan', 'coming', 'send', 'done', 'in'].indexOf(step ?? board) + 1;
+  const skips = board === 'done' && !!$('phone').contentDocument?.body?.dataset.screen; // the audience's page keeps no pretend clock to move on
+  const n = board === 'done' && !skips ? 0 : ['plan', 'coming', 'send', 'done', 'in'].indexOf(step ?? board) + 1;
   const text = landed ? t(`guide.${board}`, { people: peopleText(landed.people), time: clock(landed.trainIn), button: t('board.theyCame') })
     : landed === null ? t('guide.gone') : step ? t(`guide.${step}`, { button: t(BUTTONS[step]), place: pick(exampleCafe.name) }) : '';
   // written only when it changes, so a screen reader hears each step once
@@ -87,8 +88,7 @@ function drawGuide() {
   $('guide').classList.toggle('done', !!landed);
   // a wide screen shows both sides, so it never needs this one (css/stage.css)
   $('guide-look').hidden = !landed || (onCafe ? board !== 'came' : board === 'came');
-  // the audience's page keeps no pretend clock to move on
-  $('guide-skip').hidden = board !== 'done' || !$('phone').contentDocument?.body?.dataset.screen;
+  $('guide-skip').hidden = !skips;
 }
 
 // The phone draws its own screens: look again whenever one changes.
