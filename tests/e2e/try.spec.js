@@ -19,4 +19,17 @@ for (const lang of LANGS) {
 			await expect(page.locator("html")).toHaveAttribute("lang", lang);
 		}
 	});
+
+	test(`${lang}: change the language, open a side, come Back: your language is kept`, async ({ page }) => {
+		const other = lang === "en" ? "ar" : "en";
+		await page.goto(`/try.html?lang=${lang}`);
+		await page.locator("#lang").click();
+		await page.locator(".side-card.owner").click();
+		await expect(page.locator("html")).toHaveAttribute("lang", other);
+		const day = page.locator("#days button").nth(2);
+		await day.press("Enter");
+		await expect(page.locator("#days button").nth(2)).toBeFocused(); // the tiles are drawn anew
+		await page.goBack();
+		await expect(page.locator("html")).toHaveAttribute("lang", other);
+	});
 }

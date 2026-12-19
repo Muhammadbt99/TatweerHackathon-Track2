@@ -4,7 +4,7 @@
 // holidays and school breaks from data/calendar.json. The numbers: js/visitors.js says where they come from.
 import { el, icon } from './dom.js';
 import { t, pick, setLanguage, language, dateText } from './words.js';
-import { load, save, started, isDemo } from './store.js';
+import { keepLang, load, save, started, isDemo } from './store.js';
 import { now, usePretendClock } from './clock.js';
 
 // In the demo this page shows the demo's day (Saturday 19 December, js/demo.js), not the real today,
@@ -39,12 +39,14 @@ const hour = at => clockText(at % 1440);
 const dayFacts = date => expectDay({ data, riders, calendar, weather, date });
 
 function drawDays(days) {
+  const at = [...$('days').children].findIndex(li => li.contains(document.activeElement)); // the tiles are drawn anew: keep the keyboard where it was
   $('days').replaceChildren(...days.map(d => el('li', {}, el('button', {
     type: 'button', class: 'biz-tile', 'aria-pressed': String(d.date === picked),
     onclick: () => { picked = d.date; draw(); },
   }, el('span', { class: 'biz-when' }, dateText(d.date)),
   el('strong', {}, d.visitors.arrive.length ? `~${number(d.visitors.about)}` : '–'),
   weather[d.date] && el('span', { class: 'biz-weather' }, `${weather[d.date].max}°${weather[d.date].rain >= 1 ? ' ☂' : ''}`)))));
+  if (at >= 0) $('days').children[at]?.querySelector('button').focus({ preventScroll: true });
 }
 
 // What to do about it: when to open, when to have the most staff, a quieter stretch to restock, and the last
@@ -199,7 +201,7 @@ async function start() {
   setLanguage(wanted ?? load('lang') ?? (navigator.language?.startsWith('ar') ? 'ar' : 'en'));
   $('lang').addEventListener('click', () => {
     setLanguage(language() === 'en' ? 'ar' : 'en');
-    save('lang', language());
+    keepLang(language());
     drawWords();
     $('lang').focus();
   });

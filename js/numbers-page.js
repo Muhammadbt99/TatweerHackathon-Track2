@@ -2,7 +2,7 @@
 // numbers()); there are no names and no single cafe's numbers in them. Nothing here comes from the demo.
 import { el } from './dom.js';
 import { t, setLanguage, language, dateText } from './words.js';
-import { load, save, started } from './store.js';
+import { keepLang, load, started } from './store.js';
 import { now } from './clock.js';
 import { clockText, dubaiDate, dubaiMinutes } from './time.js';
 import { buildScene, setHour } from './scene.js';
@@ -40,7 +40,7 @@ function draw() {
 
 if (globalThis.document) {
   setLanguage(new URLSearchParams(location.search).get('lang') ?? load('lang') ?? (navigator.language?.startsWith('ar') ? 'ar' : 'en'));
-  $('lang').addEventListener('click', () => { setLanguage(language() === 'en' ? 'ar' : 'en'); save('lang', language()); draw(); });
+  $('lang').addEventListener('click', () => { setLanguage(language() === 'en' ? 'ar' : 'en'); keepLang(language()); draw(); });
   buildScene($('view'));
   setHour($('view'), 16.5);
   read = now();

@@ -2,7 +2,7 @@
 // Each link is the demo, so the people and the cafes are made up, and nothing typed there is sent.
 import { el, icon } from './dom.js';
 import { t, setLanguage, language } from './words.js';
-import { load, save, started } from './store.js';
+import { keepLang, load, started } from './store.js';
 import { buildScene, setHour } from './scene.js';
 
 const $ = id => document.getElementById(id);
@@ -34,7 +34,7 @@ function draw() {
 
 if (globalThis.document) {
   setLanguage(new URLSearchParams(location.search).get('lang') ?? load('lang') ?? (navigator.language?.startsWith('ar') ? 'ar' : 'en'));
-  $('lang').addEventListener('click', () => { setLanguage(language() === 'en' ? 'ar' : 'en'); save('lang', language()); draw(); });
+  $('lang').addEventListener('click', () => { setLanguage(language() === 'en' ? 'ar' : 'en'); keepLang(language()); draw(); });
   buildScene($('view'));
   setHour($('view'), 16.5);
   draw();

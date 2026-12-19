@@ -68,3 +68,12 @@ export function started() {
   document.documentElement.dataset.started = '1';
   try { sessionStorage.removeItem('triedAgain'); } catch { /* blocked storage: nothing to clear */ }
 }
+
+// The language you chose, also put in the address if it names one: Back and reload then keep your choice.
+export function keepLang(lang) {
+  save('lang', lang);
+  const url = new URL(location.href);
+  if (!url.searchParams.has('lang')) return;
+  url.searchParams.set('lang', lang);
+  history.replaceState(history.state, '', url);
+}
