@@ -7,7 +7,7 @@ Written 13 Dec 2026, and updated the same day for the change of name to Qadimoon
 - **A new station or town is a data pack, not new code.** The planner has no place names in it. Only the station picked on first open (`js/app.js`) and the demo (`js/demo.js`) say "liwa".
 - **We already run two stations.** Liwa and Madinat Zayed both plan days today.
 - **Three more are waiting in the data.** Al Mirfa, Al Dhannah and Al Sila are in `data/stations.json` as "coming", and the app shows them as "coming soon". Sources say more stations open in "early January" ([sources.md](sources.md): `er-inauguration`, `national-dhafra`). We do not know the dates.
-- **After 3 January the timetable is unknown.** The app says so and does not guess. A new timetable is one data edit.
+- **After 3 January there are fewer trains.** On 19 December the feed listed one each way a day from 4 to 15 January. The live site added them by itself. Past the last listed day the app says it has no timetable and does not guess.
 - **The gap map and the demand board move with the data.** Both work from the same data pack as the planner, so a new station gets them too.
 
 ## What a data pack is
@@ -38,7 +38,7 @@ A station appears in the station list as soon as it is `coming`, or once it has 
 3. **Places.** Add a few places near it, each with hours, a source and `lastChecked`. Leave `localOwned` as `null` and `ownerAgreed` as `false` until an owner tells us.
 4. **Drive times.** Add minutes and km between the station and every place, and between the places. We used the public OSRM server ([sources.md](sources.md): `osrm`). **There is no script for this in the repo yet**, so today it is done by hand. With n places that is about n² pairs, so a fetch script is the next thing to build if we add many stations.
 5. **Rides.** Add the station id to each ride that serves it, only if a source says so.
-6. **Check.** Run `node scripts/check-data.js` and `npm test`. Push. The site updates only if every test passes.
+6. **Check.** Run `node scripts/check-data.js` and `npm test`. Push. GitHub runs the tests again on every push (`.github/workflows/tests.yml`).
 
 No step needs JavaScript. The Arabic names still need a fluent reader.
 
@@ -73,7 +73,7 @@ No other event's timetable is in the data yet, so this is the plan for the next 
 
 | What changes | What happens in the app | What we would do |
 | --- | --- | --- |
-| The festival timetable ends on 3 Jan 2027 | Days after it show "We have no timetable for this day. Check your ticket." | Add the new trains when Etihad Rail publishes them |
+| The festival timetable ends on 3 Jan 2027 | The live site already has the trains listed for 4 to 15 January. Later days show "We have no timetable for this day. Check your ticket." | Nothing: the live site reads the feed every day |
 | Liwa Village closes on 2 Jan (`validTo` in `data/places.json`) | It is never planned after that date | Nothing. Dunes, forts, cafes and date shops stay. |
 | Sunset gets later (17:52 on 3 Jan, 18:11 on 31 Jan) | The app still ends dune and fort visits at 17:40 (`js/rules.js`), which is too cautious, not unsafe ([sources.md](sources.md): `tad-sun-moreeb`) | Add a sourced dusk time for each month to `daylightByMonth` in `js/rules.js`. This is a data edit, not new code. |
 | A festival shuttle starts | Nothing yet | Add it to `data/rides.json` as `confirmed` with its source |

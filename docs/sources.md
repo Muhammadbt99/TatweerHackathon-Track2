@@ -1,11 +1,11 @@
 # Where our facts come from
 
-Almost everything here was looked up on **10 December 2026** on public web pages. A few rows were added or re-checked on **13 December 2026**, and they say so. We contacted nobody. The Arabic in the data files is a draft and needs a fluent reader.
+Almost everything here was looked up on **10 December 2026** on public web pages. A few rows were added or re-checked on **13 December 2026**, and they say so. We contacted nobody for these facts. (On 18 December we emailed La Familia Farm about being listed: [the emails](../evidence/partnership-la-familia-farm.md).) The Arabic in the data files is a draft and needs a fluent reader.
 
 ## Read this first
 
 - **The "only 3.5 hours in Liwa" fact is out of date.** It was true from 30 November to 9 December, when there was one train each way. From 10 December to 3 January there are four each way, so a visitor from Abu Dhabi can have 10 to 12 hours.
-- **After 3 January 2027 we do not know.** No later timetable has been published.
+- **After 3 January 2027 there are fewer trains.** Read on 19 December, the feed (`er-feed`) lists one each way a day from 4 to 15 January: Abu Dhabi 14:40 to Liwa 16:03, and Liwa 19:35 to Abu Dhabi 20:58. After that we do not know.
 - **The 10 to 12 hours depend on the 08:00 train.** Several sites read it on Etihad Rail's booking page, but we did not see it on the official page ourselves, because we looked in the afternoon. Check it on the Live Schedule in the morning.
 - **A same-day train trip from Dubai does not work.** The first Dubai train reaches Abu Dhabi at 08:50, after the 08:00 Liwa train has left. The first Liwa evening train gets back to Abu Dhabi at 20:40, after the last Dubai train (18:35).
 - **No bus or shuttle from Liwa Station to the festival is confirmed.** The festival's own page still said on 10 December that details "are being confirmed".

@@ -18,7 +18,7 @@ A free phone app that plans a visitor's day around their train, and tells Liwa's
 <table align="center">
 <tr>
 <td align="center"><h2>4</h2>trains each way a day,<br>to 3 January</td>
-<td align="center"><h2>~286</h2>people on a train,<br>on average</td>
+<td align="center"><h2>~286</h2>people a train, average<br>for all Etihad Rail lines</td>
 <td align="center"><h2>3</h2>people tested it<br>on video</td>
 <td align="center"><h2>1</h2>Liwa farm said yes<br><a href="evidence/partnership-la-familia-farm.md">in writing</a></td>
 <td align="center"><h2>AED 0</h2>to run, with<br>one volunteer</td>
@@ -103,7 +103,7 @@ The full test, and what would prove us wrong: [evidence/test-plan.md](evidence/t
 
 - **AED 0 to run.** The app is plain files on any free host. The cafe board runs on a server we already own.
 - **One volunteer** updates the data each week, with no coding: [docs/handover.md](docs/handover.md).
-- **Biggest risks:** finding the first cafe, taxis at the station, and no timetable after 3 January 2027. Our plan for each: [docs/feasibility.md](docs/feasibility.md).
+- **Biggest risks:** finding the first cafe, taxis at the station, and fewer trains after the festival: from 4 January Etihad Rail lists one each way a day. The app picked those up by itself. Our plan for each: [docs/feasibility.md](docs/feasibility.md).
 
 ## 6. Scalability
 
@@ -115,7 +115,7 @@ A new station is a data edit, not new code. Liwa and Madinat Zayed work today; t
 - **La Familia Farm in Liwa agreed in writing** to be listed, on 18 December 2026. It shows as **Coming soon**, because its egg sales are paused and it takes no visitors.
 - **Survey:** a volunteer asked 50 people if they would use the app. **28 said yes, 16 maybe, 6 no.** The answers were voice-recorded and turned into text with AI. 15 of them are dated 5 to 9 December, before our first app code on 10 December, so those dates need correcting. [All 50 answers](evidence/survey.csv) · [The questions](evidence/survey.md).
 
-**Limits:** no cafe has joined yet, so the cafe and some menus are examples, and are labelled. Visitor numbers are estimates, because nobody publishes the real ones.
+**Limits:** no cafe has joined yet, so the cafe and some menus are examples, and are labelled. Visitor numbers are high estimates, because nobody publishes how many people get off at Liwa. The Arabic still needs a check by a fluent reader.
 
 ### Changes since Milestone 3 (15 December)
 
@@ -126,6 +126,7 @@ A new station is a data edit, not new code. Liwa and Madinat Zayed work today; t
 - **Better demo:** smoother scenes, calmer sounds, and many small fixes across the app.
 - **Survey:** the form and all 50 answers are here. We corrected the result from 43 yes to 28 yes, 16 maybe, 6 no.
 - **Pitch and guides:** a video and slides in English and Arabic, a [handover guide](docs/handover.md), and a shorter README.
+- **Honest numbers:** the business page now says its visitor numbers are high estimates, and the app hides festival events when your trains leave no time for them.
 
 ## 8. Run it yourself
 

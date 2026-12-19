@@ -4,13 +4,15 @@
 
 ## What is here
 
-| File | What it is | State on 13 Dec 2026 |
+| File | What it is | State on 19 Dec 2026 |
 | --- | --- | --- |
 | [test-plan.md](test-plan.md) | Our three claims and how we test each one. Claim 3 (the planner test) was written on 10 Dec, before testing anybody, and changed once on 13 Dec (15 to 20 minutes), still before testing. Claims 1 and 2 were added on 13 Dec, before any testing of them. | Ready |
 | [observer-sheet.md](observer-sheet.md) | One sheet per tester, filled in on paper | Ready |
 | [results.csv](results.csv) | One row per tester (codes P01, P02..., no names) | **Header only: not yet tested** |
 | [contact-log.csv](contact-log.csv) | Every business we message, including "no reply" | 18 Dec 2026: one yes logged, La Familia Farm. The other messages we sent that day are not logged yet |
 | [partnership-la-familia-farm.md](partnership-la-familia-farm.md) | La Familia Farm's written agreement to be listed: the emails, word for word | 18 Dec 2026: agreed |
+| [testing.md](testing.md) | 3 people who tried the app on video calls, and what we changed | Done. They tried the app; this is not the claim 3 test |
+| [survey.md](survey.md), [survey.csv](survey.csv) | The survey form, and 50 answers collected by a volunteer | 28 yes, 16 maybe, 6 no. Some dates need correcting ([testing.md](testing.md)) |
 | [drive-check.csv](drive-check.csv) | Our drive times checked by hand on Google Maps | **Header only: nothing logged yet** |
 | [business-message.md](business-message.md) | The message we send to businesses (Arabic is a draft) | Ready |
 | `gaps.md`, `gaps.json` | The gap map's dead hours, written by `npm run gaps`. Computed from our data, not from people. Claim 2 freezes the top 3 from the committed `gaps.md`. | Made by the script |

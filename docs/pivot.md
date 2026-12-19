@@ -26,7 +26,7 @@ The Track 2 brief asks how "the people of Al Dhafra" can turn visits into lastin
 
 ## Why: what is unique about it
 
-The train is the one thing in Al Dhafra that makes visitor demand predictable: every visitor arrives at a known time and must leave at a known time. We found no other entry that builds on the train timetable ([README note 1](../README.md#note-1)). Qadimoon turns that timetable into a signal that owners can act on.
+The train is the one thing in Al Dhafra that makes visitor demand predictable: every visitor arrives at a known time and must leave at a known time. Qadimoon turns that timetable into a signal that owners can act on.
 
 ## How each group is measured
 
@@ -37,5 +37,5 @@ The train is the one thing in Al Dhafra that makes visitor demand predictable: e
 ## What we count, and what we don't
 
 - The gap map counts **train windows** (a train in and a train home), because no passenger numbers are published.
-- The timetable is published only until **3 January 2027**. After that, the app asks for the time on your ticket.
+- The festival timetable runs until **3 January 2027**. From 4 January there is one train each way a day, and the live site picks it up by itself.
 - A business appears on the board only once its owner agrees.

@@ -37,8 +37,8 @@ test.describe("the business page", () => {
 		expect(new Set(numbers).size, "not every day the same number").toBeGreaterThan(1);
 		expect(new Set(await tiles.evaluateAll((all) => all.map((t) => t.className))).size).toBe(1);
 		await expect(page.locator(".biz-look")).toHaveCount(0);
-		await expect(page.locator(".biz-day .biz-big")).toContainText(/About [\d,]+ visitors/);
-		await expect(page.locator(".biz-day .biz-range")).toContainText(/Likely [\d,]+–[\d,]+/);
+		await expect(page.locator(".biz-day .biz-big")).toContainText(/Up to about [\d,]+ visitors/);
+		await expect(page.locator(".biz-day .biz-range")).toContainText(/Our range: [\d,]+–[\d,]+/);
 		await expect(page.locator(".biz-hours li")).toHaveCount(41);
 		await expect(page.locator(".biz-hours li .sr").first()).toHaveText(/06:00: ~0/);
 		// each bar stays in its own column (no overlap), and an hour with nobody draws nothing below the line
@@ -98,7 +98,7 @@ test.describe("the business page", () => {
 		await page.goto("/business.html?lang=en");
 		await page.getByRole("button", { name: "Share this day" }).click();
 		const [{ text }] = await page.evaluate(() => window.shared);
-		expect(text).toMatch(/^Mon 14 Dec: About [\d,]+ visitors by train \(Likely [\d,]+–[\d,]+\)\nBusiest \d{2}:\d{2}–\d{2}:\d{2}\nTrains in: \d{2}:\d{2}/);
+		expect(text).toMatch(/^Mon 14 Dec: Up to about [\d,]+ visitors by train \(Our range: [\d,]+–[\d,]+\)\nBusiest \d{2}:\d{2}–\d{2}:\d{2}\nTrains in: \d{2}:\d{2}/);
 		expect(text).toContain("Last train home: ");
 		expect(text).toContain("/business.html");
 		await expect(page.locator("#paper")).toBeHidden();

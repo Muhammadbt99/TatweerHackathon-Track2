@@ -3,7 +3,7 @@ name: Website
 # Puts the app online at https://track2.technebula.org/, on every push and again every morning
 # with the train times read fresh from Etihad Rail's own feed (scripts/refresh-trains.js).
 # Only the files the app itself uses are published (the list in sw.js). Everything
-# else, such as our test notes and messages, stays in the private repo.
+# else, such as our test notes and messages, stays in the repo only.
 
 on:
   push:

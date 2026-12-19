@@ -1,6 +1,6 @@
 # Demo video: script and shot list (90 seconds)
 
-**Status: not recorded yet.** The team records it. Captions are ready: [English](video-captions.en.srt) and [Arabic, draft](video-captions.ar.srt). Both have the same 15 cues with the same times, so they line up with this script.
+**Status: this 90-second live recording was not made.** We made a 69-second animated [pitch video](pitch/qadimoon-video-en.mp4) instead. Captions are ready: [English](video-captions.en.srt) and [Arabic, draft](video-captions.ar.srt). Both have the same 15 cues with the same times, so they line up with this script.
 
 **The story in one line:** the train tells Liwa who is coming. The key moment is shots 6 and 7: **people scan a QR code, tap "I'm coming", and the cafe's board climbs live.**
 

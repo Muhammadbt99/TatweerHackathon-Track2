@@ -1,6 +1,6 @@
 # Handover: running Qadimoon with one volunteer
 
-Everything one person needs to keep the app going after the hackathon. No coding is needed.
+Everything one person needs to keep the app going after the hackathon. No coding is needed, only a few typed commands, all listed here.
 
 ## What it costs
 

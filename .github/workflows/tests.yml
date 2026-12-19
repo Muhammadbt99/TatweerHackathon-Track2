@@ -1,0 +1,23 @@
+name: Tests
+
+# Every push: the unit tests, the server's tests, and the checks of our data and docs.
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm test
+      - run: npm run test:server
+      - run: node scripts/check-data.js
+      - run: node scripts/check-docs.js

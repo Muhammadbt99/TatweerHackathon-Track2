@@ -10,7 +10,7 @@ Written 13 Dec 2026, updated 19 Dec 2026. Facts about Liwa come from [sources.md
 - **A cost table and the volunteer's weekly steps** are in [handover.md](handover.md).
 - **One volunteer keeps it going:** they edit the data files when trains, places or rides change, and add a cafe when its owner says yes. No coding is needed for either.
 - **Owners opt in.** Visitors can only send to a place whose owner said yes.
-- **The main risks are outside the app:** cafes joining, taxis at the station, no confirmed shuttle, and a timetable that ends on 3 January. Each has a plan in section 5.
+- **The main risks are outside the app:** cafes joining, taxis at the station, no confirmed shuttle, and fewer trains after 3 January. Each has a plan in section 5.
 
 ## 1. The visitor app
 
@@ -41,7 +41,7 @@ All facts live in four files in `data/`. Each fact has its sources and the date 
 
 | File | What changes | How often it may change |
 | --- | --- | --- |
-| `data/stations.json` | Train times, with `validFrom` and `validTo` dates | When Etihad Rail publishes a new timetable. The current one ends on 3 Jan 2027 ([sources.md](sources.md)). A GitHub Action checks every Liwa train against Etihad Rail's own timetable feed each day, and opens an issue if anything changes or a new timetable appears (`scripts/check-trains.js`). |
+| `data/stations.json` | Train times, with `validFrom` and `validTo` dates | When Etihad Rail publishes a new timetable. The festival one ends on 3 Jan 2027, and the live site adds newer trains from the feed every day ([sources.md](sources.md)). A GitHub Action checks every Liwa train against Etihad Rail's own timetable feed each day, and opens an issue if anything changes or a new timetable appears (`scripts/check-trains.js`). |
 | `data/places.json` | Places, opening hours, phone numbers, `ownerAgreed`, `localOwned` | When an owner replies, or a listing changes |
 | `data/rides.json` | Taxis, buses, rental cars, the festival shuttle | When a shuttle is confirmed, or a fare changes |
 | `data/drive-times.json` | Minutes and km between every pair of places | When a place is added |
@@ -104,7 +104,7 @@ The phone asks the board server at the address `api/...` **on the same site the 
 | --- | --- | --- |
 | **Not enough taxis**, especially for late trains. About 50 were expected, and drivers come from about 65 km away. | High: the plan assumes a car is there each time. | The "Get a ride" list says taxis may be few, and shows the X60 bus as a backup if you miss the train. "Running late" replans the day. We have not checked that a taxi can be booked from the station ([sources.md](sources.md), items 4 and 16). |
 | **No festival shuttle is confirmed.** | Medium. If one starts, it helps visitors and changes our plans. | The shuttle is in `data/rides.json` as "planned". When it is confirmed, it is a data change. |
-| **The timetable ends on 3 January 2027.** | High after that date. | The app says when it has no timetable, and the daily train check opens an issue as soon as Etihad Rail lists trains after 3 January. See [scalability.md](scalability.md). |
+| **The festival timetable ends on 3 January 2027.** | High after that date: from 4 January the feed lists one train each way a day, 14:40 to Liwa and 19:35 back (read 19 Dec, up to 15 January). | The live site reads the feed every day and already plans with the new trains. Where it has none, it says so, and a daily check opens an issue when times change. See [scalability.md](scalability.md). |
 | **Signing the first partner cafe.** | High: claim 1 starts only with a partner. | We message only public numbers, and log every answer in `evidence/contact-log.csv`. We write "Owner agreed" only when it is true. Signing one real cafe is first on [humans-todo.md](humans-todo.md). |
 | **Hosting the board server.** | Low: it runs today at no cost. | If the team's server goes, the board moves to a free serverless host. The planner works without it. |
 | **The gap map is only as good as our data.** | Medium: a missing cafe makes a false "dead hour". | Claim 2 asks five locals before they see the map. Places they name are added with a source, then `npm run gaps` again. |

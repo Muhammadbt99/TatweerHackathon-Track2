@@ -94,7 +94,9 @@ export const eventNames = (app, station, date) => [...new Set((app.data.events ?
   .filter(e => (!e.station || e.station === station) && date >= e.from && date <= e.to)
   .map(e => pick(e.name)))];
 
+// Nothing when these trains leave no time for the festival: the events are all there.
 export function eventsOn(app, trip) {
+  if (festivalFix(trip, app.data.trains, app.data.plan)) return null;
   const names = eventNames(app, trip.station, trip.date);
   return names.length ? el('section', { class: 'events' }, el('h2', {}, t('eventsTitle')), el('ul', {}, names.map(n => el('li', {}, n)))) : null;
 }
