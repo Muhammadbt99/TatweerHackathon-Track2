@@ -13,6 +13,7 @@ import { eatList, distanceText } from './eat-view.js';
 import { nearStation } from './essentials.js';
 import { mapLink } from './eat.js';
 import { askCard, canAsk } from './ride-asks.js';
+import { driverDay, driverLink } from './help.js';
 
 // Places you could add, or swap in at position `replace`. The ones that fit come first.
 // `picked` runs before the change (the sheet closes). `fitting`: only the ones that fit, at most that many.
@@ -82,7 +83,7 @@ export function ridesSheet(app) {
   const rides = app.data.rides.filter(r => r.stations.includes(app.form.station));
   app.sheet(t('book'),
     app.data.advice && el('p', { class: 'advice' }, pick(app.data.advice)),
-    app.trip() && canAsk(app.trip(), app.data.trains) && askCard(app.trip()),
+    app.trip() && canAsk(app.trip(), app.data.trains) && askCard(app.trip(), app.data.trains),
     el('ul', { class: 'rides' }, rides.map(r => el('li', {},
       el('div', { class: 'ride-what' },
         el('h3', { dir: 'auto' }, pick(r.name)),
@@ -90,7 +91,8 @@ export function ridesSheet(app) {
       r.phone
         ? el('a', { class: 'ride-call', href: callLink(r.phone) }, icon('phone'), el('span', { dir: 'ltr' }, phoneShown(r.phone)))
         : r.url ? el('a', { class: 'ride-call quiet-call', href: r.url, target: '_blank', rel: 'noopener' }, icon('go'), t('openSite'))
-        : el('span', { class: 'ride-app' }, t('inTheirApp'))))));
+        : el('span', { class: 'ride-app' }, t('inTheirApp'))))),
+    driverDay(app) && driverLink(app));
 }
 
 // Where to eat near the station: our own checked places and the map's, nearest first. Each one opens in the
