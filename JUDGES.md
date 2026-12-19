@@ -151,7 +151,17 @@ GitHub runs them on every push: [see the results](https://github.com/Muhammadbt9
 
 > "We would be happy for you to include La Familia Farm in your app."
 
-The farm set two conditions, and the listing follows both: it says egg sales are paused, and that the farm takes no visitors. They then confirmed their approval and let us share the emails with you. [All five emails, word for word](evidence/partnership-la-familia-farm.md).
+The farm set two conditions, and the listing follows both: it says egg sales are paused, and that the farm takes no visitors. They then confirmed their approval and let us share the emails with you.
+
+**The farm said yes** (18 December, 1:29 PM)
+
+<img src="evidence/la-familia-farm-email-1.png" width="600" alt="La Familia Farm's email in Gmail, Friday 18 December, 1:29 PM: we would be happy for you to include La Familia Farm in your app. Egg sales are paused and the farm is not open to public visits.">
+
+**Then it confirmed the listing** (18 December, 1:54 PM)
+
+<img src="evidence/la-familia-farm-email-2.png" width="600" alt="La Familia Farm's email in Gmail, Friday 18 December, 1:54 PM: we are happy to confirm our approval of the listing and give you permission to include our correspondence in your hackathon submission.">
+
+[All five emails, word for word](evidence/partnership-la-familia-farm.md).
 
 **Three people outside our team tried the app on video.** We changed it because of what they said. For example, one couldn't find how to add their own business, so the business page now opens with that button. [What they said and what we changed](evidence/testing.md).
 

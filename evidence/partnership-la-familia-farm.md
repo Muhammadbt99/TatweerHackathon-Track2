@@ -17,6 +17,16 @@ The listing is on the food page (`food.html`), for the Liwa station. Its text is
 
 **What this is not:** the farm is not selling or taking visitors now, and no money is involved. They hope to start again later, and we will update the listing when they tell us.
 
+## Screenshots of the farm's emails
+
+**The farm said yes** (18 December, 1:29 PM)
+
+<img src="la-familia-farm-email-1.png" width="600" alt="La Familia Farm's email in Gmail, Friday 18 December, 1:29 PM: we would be happy for you to include La Familia Farm in your app. Egg sales are paused and the farm is not open to public visits.">
+
+**Then it confirmed the listing** (18 December, 1:54 PM)
+
+<img src="la-familia-farm-email-2.png" width="600" alt="La Familia Farm's email in Gmail, Friday 18 December, 1:54 PM: we are happy to confirm our approval of the listing and give you permission to include our correspondence in your hackathon submission.">
+
 ## The emails, word for word
 
 Subject: "Free listing for La Familia Farm in our Liwa train visitor app". Times are UAE time. Email addresses, our school's name and the repeated quoted text under each reply are left out. We can show the original emails to the judges.
@@ -41,7 +51,7 @@ Subject: "Free listing for La Familia Farm in our Liwa train visitor app". Times
 > Muhammad
 > Team TechNebula, [school name left out]
 
-### 2. From La Familia Farm, 13:17
+### 2. From La Familia Farm, 13:18
 
 > Dear Muhammad,
 >
@@ -54,7 +64,7 @@ Subject: "Free listing for La Familia Farm in our Liwa train visitor app". Times
 > Kind regards,
 > La Familia Farm Team
 
-### 3. From La Familia Farm, 13:28
+### 3. From La Familia Farm, 13:29
 
 > Following up on our previous email, we would be happy for you to include La Familia Farm in your app.
 >
