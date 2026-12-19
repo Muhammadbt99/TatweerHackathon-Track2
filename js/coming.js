@@ -109,7 +109,7 @@ export function comingRow(app, place) {
       el('p', { class: 'flag' }, t('stillSays', sentWords(app, place.id))),
       el('button', { class: 'coming', type: 'button', 'data-coming': place.id, onclick: open }, icon('bell'), t('sendChange')));
   }
-  // Not in the example, and no owner has agreed: one quiet line, so a missing button never looks broken.
+  // Not in the example, and no owner has agreed: say where the details come from.
   if (!isDemo && place.ownerAgreed !== true) return el('p', { class: 'not-joined' }, t('notJoined'));
   if (!canTell(app, place)) return null;
   // The main thing to do on this stop, so it gets a box of its own and one line on what it does.

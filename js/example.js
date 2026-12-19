@@ -1,5 +1,5 @@
-// The made-up cafe in the demo. No real business has joined the Visitor Board yet, so we never
-// show it with a real one. This cafe is added in memory, only in the demo, and is in no data file.
+// The made-up cafe in the demo. The example board never uses a real business's
+// name. This cafe is added in memory, only in the demo, and is in no data file.
 
 export const EXAMPLE_ID = 'example-cafe';
 const STANDS_NEAR = 'almaha-cafe'; // it borrows the driving times of a real place in the same street
