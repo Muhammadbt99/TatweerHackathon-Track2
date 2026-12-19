@@ -41,14 +41,16 @@ A free phone app that plans a visitor's day around their train, and tells Liwa's
 
 | Criterion | What we have | Proof |
 | --- | --- | --- |
-| **Working MVP** | ✅ Live, in English and Arabic (checked by a fluent speaker, except today’s two new features), works offline<br>✅ 515 automatic tests, run on every push | [App](https://track2.technebula.org/) · [Demo](https://track2.technebula.org/demo/) · [Tests](https://github.com/Muhammadbt99/TatweerHackathon-Track2/actions/workflows/tests.yml) |
+| **Working MVP** | ✅ Live, in English and Arabic (checked by a fluent speaker, except today’s two new features), works offline<br>✅ 516 automatic tests, run on every push | [App](https://track2.technebula.org/) · [Demo](https://track2.technebula.org/demo/) · [Tests](https://github.com/Muhammadbt99/TatweerHackathon-Track2/actions/workflows/tests.yml) |
 | **Problem and fit** | ✅ Every fact has a source and a date | [Sources](docs/sources.md) |
 | **Evidence from users** | ✅ 3 testers on video, and what we changed<br>A survey of 50 people | [Testing](evidence/testing.md) · [Survey answers](evidence/survey.csv) |
-| **Novelty** | ✅ The train itself is the signal | [Section 3](#3-the-solution) |
+| **Novelty** | ✅ The train itself is the signal, for cafes and for drivers | [Section 3](#3-the-solution) · [What already exists](docs/what-exists.md) |
 | **Feasibility** | ✅ AED 0 to run, one volunteer | [Feasibility](docs/feasibility.md) · [One-cafe pilot](docs/pilot.md) |
 | **Partnership** | ✅ A Liwa farm agreed in writing | [The emails](evidence/partnership-la-familia-farm.md) |
 
 ### A 2-minute tour
+
+**Quickest:** [try every side](https://track2.technebula.org/try.html), one tap each for the visitor, cafe, driver and owner. Or step by step:
 
 1. **Visitor:** open the [app](https://track2.technebula.org/), tap **I'm visiting by train**, pick two train times, then **Plan my day**.
 2. **Cafe:** open the [stage](https://track2.technebula.org/stage.html?demo=1). On the phone tap **Plan my day**, **I'm coming**, then **Send**. The cafe's board counts them in.
@@ -79,7 +81,7 @@ So the visit isn't turned into business, and its value leaves on the train.
 | **Drivers** | A visitor taps **We need a ride**. Drivers see how many people, and how many cars, for each train. |
 | **Any business** | About how many train visitors to expect, each day and hour, two weeks ahead. Type your average sale to see what they could be worth. |
 
-**What's new:** map apps show places, the rail app sells tickets, delivery apps take orders. None of them uses the train to tell a cafe who is coming, or a driver who needs a ride.
+**What's new:** map apps show places, the rail app sells tickets, delivery apps take orders. None of them uses the train to tell a cafe who is coming, or a driver who needs a ride. [How it compares](docs/what-exists.md).
 
 **Private:** no account, no tracking, no location. "I'm coming" and "We need a ride" send no name and no phone number.
 
@@ -126,6 +128,7 @@ A new station is a data edit, not new code. Liwa and Madinat Zayed work today; t
 
 - **A partner:** La Familia Farm in Liwa agreed in writing. It shows in the app as **Coming soon**.
 - **Rides wanted:** visitors say they need a ride off their train, and drivers see how many people and cars, train by train. It books nothing.
+- **[Try every side](https://track2.technebula.org/try.html):** one page that opens the app as a visitor, cafe, driver or owner.
 - **What is it worth?:** an owner types their own average sale and sees what train visitors could bring in two weeks.
 - **"Couldn't find something?":** visitors tap what was missing near the station, and businesses see the counts.
 - **Food page:** example menus with prices, each labelled as made up.
