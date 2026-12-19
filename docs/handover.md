@@ -6,7 +6,7 @@ Everything one person needs to keep the app going after the hackathon. No coding
 
 | Part | Where it runs | Cost |
 | --- | --- | --- |
-| The visitor app (plain files, about 0.7 MB) | The team's own server today; any free static host works (GitHub Pages, Vercel's free plan) | AED 0 |
+| The visitor app (plain files, about 1 MB) | The team's own server today; any free static host works (GitHub Pages, Vercel's free plan) | AED 0 |
 | The cafe board and listings (`serve.py`, one SQLite file) | The team's own server | AED 0 extra |
 | Train times | Etihad Rail's own feed, checked every morning by a GitHub Action | AED 0 |
 | Weather | Open-Meteo's free forecast, no key | AED 0 |
