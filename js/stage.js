@@ -112,10 +112,9 @@ function showArrivals() {
 function showQr() {
   const href = new URL(page('join.html'), location.href).href;
   $('qr-box').replaceChildren(
-    el('h2', { id: 'qr-title' }, t('audience.title')),
+    el('h2', { id: 'qr-title' }, t('audience.titleDemo')),
     el('div', { class: 'qr-code' }, qrSvg(href, t('audience.code', { link: href }))),
-    el('p', {}, t('audience.intro')),
-    el('p', { class: 'qr-warn' }, t('audience.demoOnly')),
+    el('p', {}, t('audience.demoOnly')),
     el('div', { class: 'qr-actions' },
       el('button', { class: 'qr-button main', type: 'button', onclick: tryOnPhone }, t('audience.tryPhone')),
       el('a', { class: 'qr-button', href, target: '_blank', rel: 'noopener' }, t('audience.openHere')),

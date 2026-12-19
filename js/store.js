@@ -11,17 +11,18 @@ const isObject = v => v !== null && typeof v === 'object' && !Array.isArray(v);
 const isText = v => typeof v === 'string';
 const isNumber = v => typeof v === 'number' && Number.isFinite(v);
 const isStop = s => isObject(s) && isText(s.id) && [s.arrive, s.begin, s.leave].every(isNumber);
+const isDate = v => isText(v) && /^\d{4}-\d{2}-\d{2}$/.test(v) && !Number.isNaN(Date.parse(v));
 const isLang = v => v === 'en' || v === 'ar';
 
 export const SHAPES = {
   // the trip form: keep each field only if it has the right type (missing fields come from the defaults)
   form: v => (isObject(v) ? Object.fromEntries(Object.entries(v).filter(([k, x]) =>
-    (['people', 'backBefore'].includes(k) ? isNumber(x) : isText(x)))) : null),
+    (['people', 'backBefore'].includes(k) ? isNumber(x) : k === 'date' ? isDate(x) : isText(x)))) : null),
   order: v => (Array.isArray(v) && v.every(isText) ? v : null),
   planFor: v => (isText(v) ? v : null),
   screen: v => (isText(v) ? v : null),
   // the started day, read every second on "Now"
-  day: v => (isObject(v) && isObject(v.trip) && isText(v.trip.date) && isNumber(v.trip.arrive) && isNumber(v.trip.depart)
+  day: v => (isObject(v) && isObject(v.trip) && isDate(v.trip.date) && isNumber(v.trip.arrive) && isNumber(v.trip.depart)
     && Array.isArray(v.stops) && v.stops.every(isStop) && [v.leaveBy, v.leaveStation, v.left].every(isNumber)
     && (v.skipped === undefined || Array.isArray(v.skipped)) ? v : null),
   // the cafes you told: { place: { id, visit, came } }. A broken entry is dropped, the rest kept.
@@ -29,11 +30,13 @@ export const SHAPES = {
     isObject(s) && (s.visit == null || (isObject(s.visit) && isText(s.visit.date))))) : null),
   listing: v => (isObject(v) && /^[0-9a-f]{16}$/.test(v.id) && isText(v.key) ? { id: v.id, key: v.key } : null), // this phone's business listing and its edit key
   // past trips, kept on this phone only (js/trips.js)
-  trips: v => (Array.isArray(v) ? v.filter(x => isObject(x) && isText(x.station) && isText(x.date) && isNumber(x.arrive) && isNumber(x.depart)
+  trips: v => (Array.isArray(v) ? v.filter(x => isObject(x) && isText(x.station) && isDate(x.date) && isNumber(x.arrive) && isNumber(x.depart)
     && Array.isArray(x.order) && x.order.every(isText)).slice(0, 12) : null),
   // "we need a ride" (js/ride-asks.js): the one ask this phone sent, so it can change it or take it back
   rideAsk: v => (isObject(v) && /^[0-9a-f]{32}$/.test(v.id) && isText(v.date) && isText(v.station) && isNumber(v.train) && isNumber(v.people) ? v : null),
   answered: v => (isText(v) ? v : null), // the trip date we last said "Did this plan help?" for
+  reported: v => (Array.isArray(v) && v.every(isText) ? v : null), // the businesses this phone reported: one report each
+  viewed: v => (isObject(v) && isText(v.date) && Array.isArray(v.seen) && v.seen.every(isText) ? v : null), // counted once a day
   lang: v => (isLang(v) ? v : null),
   boardLang: v => (isLang(v) ? v : null),
   joinLang: v => (isLang(v) ? v : null),
@@ -60,6 +63,11 @@ export function forget() {
   try {
     for (const key of Object.keys(localStorage)) if (key.startsWith('liwa.') && !KEEP.includes(key.slice(5))) localStorage.removeItem(key);
   } catch { /* storage blocked: nothing was kept */ }
+}
+
+// The browser's storage, or null where it is blocked: even asking for it can throw.
+export function storage() {
+  try { return globalThis.localStorage ?? null; } catch { return null; }
 }
 
 // The page is drawn: hide the "Something didn't load" note in the HTML, and allow one more

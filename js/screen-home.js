@@ -2,7 +2,7 @@
 import { essentialsSheet } from './sheets.js';
 import { el, icon } from './dom.js';
 import { t, language, dateText } from './words.js';
-import { clockText, dubaiDate } from './time.js';
+import { addDays, clockText, dubaiDate, dubaiMinutes } from './time.js';
 import { now } from './clock.js';
 import { snapTrains, timetable } from './planner.js';
 import { isDemo } from './store.js';
@@ -10,6 +10,7 @@ import { finjan } from './screen-train.js';
 import { askAvailable } from './ask.js';
 import { pastTrips, forgetTrips, tripLink } from './trips.js';
 import { save } from './store.js';
+import { copySheet } from './messages.js';
 
 // The words in the sky: the Arabic name and what it means, then what it does.
 export function homeSky() {
@@ -26,16 +27,19 @@ const door = (kind, href, node, word, why, tags = []) => el('a', { class: `door 
   el('span', { class: 'door-words' }, el('strong', {}, t(word)), el('small', {}, t(why))),
   icon('go'));
 
-// Today's trains into Liwa, from the timetable: "08:55 · 15:30 · …"
+// Today's trains still to come into Liwa (or tomorrow's, late in the day), from the timetable: "08:55 · 15:30 · …"
 const trainsToday = app => {
   if (!app.data) return [];
-  const { arrive } = timetable(app.data.trains, 'liwa', dubaiDate(now()));
-  return arrive.length ? [t('doorTrainsToday'), ...arrive.map(m => clockText(m))] : [];
+  const today = dubaiDate(now()), trainsOn = date => timetable(app.data.trains, 'liwa', date).arrive;
+  const left = trainsOn(today).filter(m => m > dubaiMinutes(now(), today)); // a train that has gone helps nobody
+  const next = left.length ? left : trainsOn(addDays(today, 1));
+  return next.length ? [t(left.length ? 'doorTrainsToday' : 'doorTrainsTomorrow'), ...next.map(m => clockText(m))] : [];
 };
 
 // A trip already planned in this browser: back to it in one tap (it ends from the Now screen).
 function tripCard(app) {
-  const trip = app.trip();
+  const trip = app.day?.trip ?? app.trip(); // a started day is the one you go back to, whatever is being planned
+  const places = app.day ? app.day.stops.length : app.order.length;
   if (isDemo || !trip || (!app.day && !app.order.length)) return null; // the demo's trip is pretend
   const open = () => (app.day ? app.go('now') : app.planDay());
   return el('section', { class: 'trip-card', 'aria-labelledby': 'trip-card-title' },
@@ -43,7 +47,7 @@ function tripCard(app) {
       el('h2', { id: 'trip-card-title' }, t('tripCard')),
       el('p', { class: 'trip-card-when' }, dateText(trip.date)),
       el('p', {}, t('tripLine', { arrive: clockText(trip.arrive), depart: clockText(trip.depart % 1440) }),
-        app.order.length ? ` · ${app.order.length === 1 ? t('tripPlace') : t('tripPlaces', { n: app.order.length })}` : '')),
+        places ? ` · ${places === 1 ? t('tripPlace') : t('tripPlaces', { n: places })}` : '')),
     el('div', { class: 'trip-card-buttons' },
       el('button', { class: 'big', type: 'button', onclick: open }, t(app.day ? 'tripNow' : 'tripOpen'))));
 }
@@ -61,6 +65,7 @@ export function homeScreen(app) {
       el('li', {}, door('food', `food.html?${lang}${isDemo ? '&demo=1' : ''}`, 'restaurant', 'foodLink', 'foodLinkWhy')),
       el('li', {}, door('owner', `business.html?${lang}`, 'board', 'doorOwner', 'doorOwnerWhy'))),
     el('p', { class: 'home-note' }, t('homeNote'), ' ', el('a', { class: 'link', href: `try.html?${lang}` }, t('sides.link'))),
+    el('p', { class: 'home-note' }, el('a', { class: 'link', href: `business.html?${lang}#rides` }, t('rideAsk.jump'))),
     askLink(),
     history(app));
 }
@@ -82,7 +87,7 @@ function history(app) {
   const share = async kept => {
     const url = tripLink(kept);
     if (navigator.share) { try { await navigator.share({ url }); return; } catch (error) { if (error.name === 'AbortError') return; } }
-    try { await navigator.clipboard.writeText(url); app.toast(t('copied')); } catch { app.sheet(t('history.share'), el('p', {}, url)); }
+    try { await navigator.clipboard.writeText(url); app.toast(t('copied')); } catch { copySheet(app, t('history.share'), url); }
   };
   const places = kept => (kept.order.length === 0 ? t('history.none') : kept.order.length === 1 ? t('history.place') : t('history.places', { n: kept.order.length }));
   const section = el('section', { class: 'history', 'aria-labelledby': 'history-title' },

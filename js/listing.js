@@ -2,6 +2,7 @@
 // (listings.py); this file talks to it, makes photos small on the phone, and builds the links.
 import { km } from './eat.js';
 import { callLink, whatsappLink } from './messages.js';
+import { readPrice } from './worth.js';
 
 export const KINDS = ['restaurant', 'cafe', 'stall', 'shop', 'farm', 'other'];
 export const MOST = { name: 60, about: 140, item: 40, menu: 20, price: 10000 }; // listings.py checks the same
@@ -74,6 +75,12 @@ export async function shrinkPhoto(file, most = PHOTO_MOST) {
   throw problem('big');
 }
 
+// "12,5", "٢٥" or "Dh 10" as dirhams and fils; null when empty, NaN when it is not a price.
+const menuPrice = typed => {
+  const price = readPrice(typed, 0, MOST.price);
+  return price === null ? null : Math.round(price * 100) / 100;
+};
+
 // What an owner typed, made ready to send, or the first thing that is wrong.
 export function checkListing(form) {
   const name = form.name.trim(), about = form.about.trim();
@@ -86,10 +93,10 @@ export function checkListing(form) {
   const menu = form.menu.filter(i => i.name.trim()).map(i => ({
     name: i.name.trim().slice(0, MOST.item),
     nameAr: (i.nameAr ?? '').trim().slice(0, MOST.item) || null,
-    price: i.price === '' || i.price == null ? null : Number(latinDigits(i.price)),
+    price: menuPrice(i.price),
     photo: i.photo ?? null,
   }));
-  if (menu.some(i => i.price !== null && (!Number.isFinite(i.price) || i.price < 0 || i.price > MOST.price))) return { wrong: 'price' };
+  if (menu.some(i => Number.isNaN(i.price))) return { wrong: 'price' };
   if (menu.length > MOST.menu) return { wrong: 'menu' };
   for (const field of ['phone', 'whatsapp']) if (form[field].trim() && !uaeNumber(form[field])) return { wrong: field };
   return { body: { name, kind: form.kind, about, lat: form.lat, lon: form.lon, station: form.station, cover: form.cover ?? null,

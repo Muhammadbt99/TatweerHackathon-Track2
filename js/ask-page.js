@@ -2,7 +2,7 @@
 // gets a short answer drawn only from this app's data and the local businesses' own listings.
 import { el, icon } from './dom.js';
 import { t, setLanguage, language } from './words.js';
-import { load, save, started } from './store.js';
+import { load, started, keepLang } from './store.js';
 import { QUESTION_MOST, askAvailable, askQuestion } from './ask.js';
 
 const $ = id => document.getElementById(id);
@@ -65,7 +65,7 @@ async function start() {
   setLanguage(params.get('lang') ?? load('lang') ?? (navigator.language?.startsWith('ar') ? 'ar' : 'en'));
   $('lang').addEventListener('click', () => {
     setLanguage(language() === 'en' ? 'ar' : 'en');
-    save('lang', language());
+    keepLang(language());
     drawWords();
     $('lang').focus();
   });

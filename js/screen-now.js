@@ -3,7 +3,7 @@ import { el, svgEl, icon } from './dom.js';
 import { t, dateText, lengthText, nextDayText, language } from './words.js';
 import { dubaiMinutes } from './time.js';
 import { now } from './clock.js';
-import { statusAt, markLeft, runLate, nextTrain } from './live.js';
+import { statusAt, markLeft, runLate, nextTrain, lastCallWhy } from './live.js';
 import { taxiOf } from './rides.js';
 import { callLink } from './messages.js';
 import { time, nextDay, eventsOn } from './screen-day.js';
@@ -17,16 +17,17 @@ import { alarmsSheet } from './sheets.js';
 import { fillPaper } from './print.js';
 import { savedNote } from './offline.js';
 import { feedbackCard } from './feedback.js';
-import { isDemo } from './store.js';
+import { isDemo, storage } from './store.js';
 import { makeSound } from './sound.js';
 
 // "Leave now": a calm call as well as the buzz, only after somebody has tapped this page (browsers ask that),
 // never inside the demo's frames. The same stored choice as "I'm coming"'s sound (js/coming.js).
-const sound = makeSound({ name: 'app', start: true, storage: isDemo ? null : globalThis.localStorage, framed: globalThis.top !== globalThis });
+const sound = makeSound({ name: 'app', start: true, storage: isDemo ? null : storage(), framed: globalThis.top !== globalThis });
 sound.listen();
 import { emergencyCard, missCard, phrasesLink } from './help.js';
 
 let ticking = 0, wake = () => {};
+let late = null; // the last "running late": { before, after }, so one tap undoes it
 
 export const nowSky = () => null;
 
@@ -101,6 +102,8 @@ export function nowScreen(app) {
       return t('trainAt', { time: time(s.trainAt) + (after && ` (${after})`) }) + '.' + gates();
     }
     if (s.phase === 'gone') return following() ? '' : t('noNextTrain');
+    const why = s.to === null && s.target < app.day.leaveBy && lastCallWhy(app.day, app.data.plan);
+    if (why) return t(why === 'dark' ? 'leaveDark' : 'leaveCloses', { place: app.placeName(s.from), time: time(s.target) });
     return s.from ? t('leavePlace', { place: app.placeName(s.from), time: time(s.target) }) : t('leaveStation', { time: time(s.target) });
   }
 
@@ -135,13 +138,16 @@ export function nowScreen(app) {
     const call = cls => taxi?.phone && el('a', { class: cls, href: callLink(taxi.phone) }, icon('phone'), t('callRide'));
     const rail = cls => app.data.railPhone && el('a', { class: cls, href: callLink(app.data.railPhone) }, icon('phone'), t('callRail'));
     const left = cls => press('weLeft', null, () => { app.setDay(markLeft(app.day, minutesNow(), app.data.plan)); update(); }, cls);
-    const late = press('runLate', null, () => {
+    const lateNow = press('runLate', null, () => {
       const got = runLate(app.day, minutesNow(), app.data.plan);
+      late = got.moved ? { before: late?.after === app.day ? late.before : app.day, after: got.day } : late;
       app.setDay(got.day);
       app.toast(!got.moved ? t('cannotMove', { time: time(got.day.leaveBy) })
         : got.dropped.length ? t('tookOut', { place: got.dropped.map(id => app.placeName(id)).join(' + ') }) : t('moved'));
       update();
     });
+    // pressed it by mistake, or caught up: the times from before
+    const undo = late?.after === app.day && press('undoLate', null, () => { app.setDay(late.before); late = null; app.toast(t('undone')); update(); });
     const end = press('endDay', null, () => { app.setDay(null); app.go('train'); });
     if (s.phase === 'gone') return [rail('big'), call('second'), end];
     if (s.phase === 'miss') return [call('big'), s.leg <= app.day.stops.length && left('second'), rail('second')];
@@ -151,10 +157,10 @@ export function nowScreen(app) {
     if (s.phase === 'stay') return [rail('second'), end];
     // once the cafe has marked them here, "running late" is no longer the right message
     const here = visitCame(app, s.from) || visitCame(app, s.to);
-    const maybeLate = here ? null : late;
-    if (s.phase === 'before') return [late];
-    if (s.phase === 'plenty') return s.riding ? [maybeLate].filter(Boolean) : [left('big'), maybeLate].filter(Boolean); // no "we've left" before you get there
-    return [left('big'), call('second'), maybeLate].filter(Boolean);
+    const maybeLate = here ? null : lateNow;
+    if (s.phase === 'before') return [lateNow, undo];
+    if (s.phase === 'plenty') return s.riding ? [maybeLate, undo].filter(Boolean) : [left('big'), maybeLate, undo].filter(Boolean); // no "we've left" before you get there
+    return [left('big'), call('second'), maybeLate, undo].filter(Boolean);
   }
 
   clearInterval(ticking);

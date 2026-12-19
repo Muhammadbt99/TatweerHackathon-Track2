@@ -4,7 +4,7 @@
 // a link to share, and a QR code to print for the counter or the door.
 import { el, icon } from './dom.js';
 import { t, pick, setLanguage, language } from './words.js';
-import { load, save, started } from './store.js';
+import { load, save, started, keepLang } from './store.js';
 import { loadData } from './data.js';
 import { now } from './clock.js';
 import { clockText, dubaiDate, dubaiMinutes } from './time.js';
@@ -74,7 +74,7 @@ function setPlace(lat, lon) {
 
 function drawForm() {
   const text = (key, most, type = 'text') => {
-    const input = el('input', { type, value: form[key], maxLength: most, autocomplete: 'off', oninput: () => { form[key] = input.value; } });
+    const input = el('input', { type, value: form[key], maxLength: most, autocomplete: 'off', oninput: () => { form[key] = input.value; if ($('status').classList.contains('wrong')) say(''); } });
     return input;
   };
   const kinds = el('div', { class: 'own-kinds', role: 'radiogroup', 'aria-label': t('own.kind') }, KINDS.map(k => el('button', {
@@ -139,6 +139,7 @@ async function send() {
   const button = $('save');
   button.disabled = true;
   button.textContent = t('own.saving');
+  let sending = false; // a photo is on its way, so a "no" is about the photo
   try {
     const body = checked.body;
     if (!mine) {
@@ -146,14 +147,16 @@ async function send() {
       save('listing', mine);
     }
     // photos go one by one with the key, then the whole listing with their names
+    sending = true;
     if (form.coverFile) { form.cover = await addPhoto(mine.id, mine.key, form.coverFile); form.coverFile = null; }
     for (const item of form.menu) if (item.file) { item.photo = await addPhoto(mine.id, mine.key, item.file); item.file = null; }
+    sending = false;
     await changeListing(mine.id, mine.key, checkListing(form).body);
     editing = false;
     await refresh();
     say(t('own.saved')); // the status under the name says the rest
   } catch (error) {
-    say(t(`own.wrong.${['offline', 'key', 'busy', 'big', 'wrong'].includes(error.why) ? (error.why === 'big' || error.why === 'wrong' ? 'photo' : error.why) : 'refused'}`), true);
+    say(t(`own.wrong.${['offline', 'key', 'busy', 'big', 'wrong'].includes(error.why) ? (error.why === 'big' || (error.why === 'wrong' && sending) ? 'photo' : error.why === 'wrong' ? 'refused' : error.why) : 'refused'}`), true);
     button.disabled = false;
     button.textContent = t('own.save');
   }
@@ -191,7 +194,7 @@ function drawPaper(kind = 'card') {
     el('p', { class: 'qr-brand' }, t('appName', {}, 'en'), ' · ', t('appName', {}, 'ar')));
   const sticker = () => el('div', { class: 'qr-sticker' }, el('div', { class: 'qr-code' }, qrSvg(url, t('own.qrTitle'))), el('p', {}, l.name), el('p', {}, both('own.qrTitle')));
   $('paper').className = `qr-paper ${kind}`;
-  $('paper').replaceChildren(...(kind === 'card' ? [card()] : Array.from({ length: 12 }, sticker)));
+  $('paper').replaceChildren(...(kind === 'card' ? [card()] : Array.from({ length: 9 }, sticker)));
 }
 
 // The same card as a picture, to post to a WhatsApp status or send to customers.
@@ -287,8 +290,9 @@ function drawOwn() {
       el('div', {}, el('h2', {}, l.name),
         el('p', { class: `own-status ${own.shown ? 'shown' : 'waiting'}` }, icon(own.shown ? 'check' : 'clock'), t(`own.status.${own.shown ? 'shown' : 'waiting'}`)))),
     el('div', { class: 'own-actions' },
-      el('button', { type: 'button', class: 'own-btn main', onclick: shareIt }, icon('share'), t('own.shareIt')),
+      own.shown && el('button', { type: 'button', class: 'own-btn main', onclick: shareIt }, icon('share'), t('own.shareIt')),
       el('button', { type: 'button', class: 'own-btn', onclick: () => { editing = true; form = fromListing(l); draw(); } }, icon('dots'), t('own.edit'))),
+    !own.shown && el('p', { class: 'quiet own-approved' }, t('whenApproved')),
     todayBox(),
     trainsBox(),
     el('h3', {}, t('own.counts'), el('small', {}, ` · ${t('own.days14')}`)),
@@ -299,7 +303,7 @@ function drawOwn() {
       el('button', { type: 'button', class: 'own-btn', onclick: () => printAs('sticker') }, icon('print'), t('own.qrSticker')),
       el('button', { type: 'button', class: 'own-btn', onclick: () => picture().catch(() => say(t('own.wrong.refused'), true)) }, icon('share'), t('own.qrPicture'))),
     el('div', { class: 'own-keep' },
-      el('a', { class: 'link', href: listingLink(mine.id), target: '_blank' }, t('own.open')),
+      own.shown && el('a', { class: 'link', href: listingLink(mine.id), target: '_blank' }, t('own.open')),
       el('button', { type: 'button', class: 'link', onclick: () => copy(editLink()) }, t('own.keepLink')),
       el('p', {}, t('own.keepNote')),
       el('button', { type: 'button', class: 'link danger', onclick: async () => {
@@ -344,7 +348,7 @@ async function start() {
   setLanguage(new URLSearchParams(location.search).get('lang') ?? load('lang') ?? (navigator.language?.startsWith('ar') ? 'ar' : 'en'));
   $('lang').addEventListener('click', () => {
     setLanguage(language() === 'en' ? 'ar' : 'en');
-    save('lang', language());
+    keepLang(language());
     drawWords();
     $('lang').focus();
   });
@@ -355,7 +359,8 @@ async function start() {
   form = blank();
   drawWords();
   started();
-  data = await loadData();
+  data = await loadData().catch(() => null);
+  if (!data) { say(t('tripPage.offline'), true); return; }
   // for today's expected visitors (js/expect.js): nice to have, never a reason not to start
   const json = name => fetch(`data/${name}.json`).then(r => r.json());
   [riders, calendar] = await Promise.all([json('riders'), json('calendar')]).catch(() => [null, null]);

@@ -10,7 +10,8 @@
 .night .sun::before { box-shadow: 0 0 0 calc(var(--r) * .6) rgb(255 240 210 / .08); }
 
 .strip { position: absolute; inset-inline: 0; bottom: -1px; direction: ltr; }
-.strip svg { position: absolute; left: 0; bottom: 0; height: 100%; min-width: 200cqw; animation: glide linear infinite; will-change: transform; }
+/* more tiles follow on the right (js/scene.js), so a wide window is never short of land */
+.strip svg { position: absolute; left: 0; bottom: 0; height: 100%; overflow: visible; animation: glide linear infinite; will-change: transform; }
 /* each strip is two tiles wide, so sliding by exactly half its width makes a perfect loop */
 @keyframes glide { to { transform: translateX(-50%); } }
 .resting .strip svg { animation-play-state: paused; }

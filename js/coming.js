@@ -4,17 +4,18 @@ import { el, icon } from './dom.js';
 import { t, pick, dateText, peopleText } from './words.js';
 import { now } from './clock.js';
 import { dubaiMinutes } from './time.js';
-import { isDemo } from './store.js';
+import { isDemo, storage } from './store.js';
 import { comfyPlan } from './planner.js';
 import { boardSays, cafeNow, canReceive, makeVisit, newId, sentEntry } from './visits.js';
 import { post } from './post.js';
+import { isDayOf } from './live.js';
 import { time } from './screen-day.js';
 import { timeFlaps } from './flaps.js';
 import { makeSound } from './sound.js';
 
 // A quiet "sent" sound, only after a real press of Send (the press is the tap browsers ask for before
 // any sound). The app has no settings screen, so it follows a stored choice that starts on.
-const sound = makeSound({ name: 'app', start: true, storage: isDemo ? null : globalThis.localStorage, framed: globalThis.top !== globalThis });
+const sound = makeSound({ name: 'app', start: true, storage: isDemo ? null : storage(), framed: globalThis.top !== globalThis });
 
 const ASK_AGAIN = 30000; // how long we believe the last answer about which boards are there
 
@@ -36,9 +37,7 @@ function planned(app, id) {
 function stopsNow(app) {
   const trip = app.trip(), { day } = app;
   if (!trip) return [];
-  const sameDay = day && ['station', 'date', 'arrive', 'depart', 'people'].every(k => day.trip[k] === trip[k])
-    && [...day.stops.map(s => s.id), ...day.skipped].sort().join() === [...app.order].sort().join();
-  return sameDay ? day.stops : comfyPlan(trip, app.order, app.data.plan).stops;
+  return isDayOf(day, trip, app.order) ? day.stops : comfyPlan(trip, app.order, app.data.plan).stops;
 }
 
 const says = (app, id) => (visitCame(app, id) ? 'came' : boardSays(sentTo(app, id), planned(app, id)));
@@ -73,6 +72,28 @@ export function followVisits(app) {
   }, known);
 }
 
+// Cancelled with no signal: the cafe still expects them, so the phone cancels it as soon as it can.
+let finishing = false;
+export async function finishCancels(app) {
+  if (finishing) return;
+  finishing = true;
+  for (const [id, { cancel, visit }] of Object.entries(app.sent)) {
+    if (!cancel || !visit) continue;
+    try { await post.cancel(visit); } catch (error) {
+      if (error.why === 'offline') break; // still no signal: the next time
+      app.setSent(id, { ...app.sent[id], cancel: false });
+      app.redraw();
+      continue;
+    }
+    app.setSent(id, null);
+    if ($open(id)) document.getElementById('sheet').close();
+    app.redraw();
+    app.toast(t('cancelled'));
+  }
+  finishing = false;
+}
+const $open = id => document.querySelector(`#sheet[open] .coming-sheet[data-place="${id}"]`);
+
 // Ask our server which boards are there. We only ask if an owner in your plan has agreed, so for
 // now nothing is ever asked. No server, or no signal: no button.
 async function findBoards(app) {
@@ -101,7 +122,7 @@ export function comingRow(app, place) {
   if (state === 'same') {
     const { people, expected } = sentTo(app, place.id);
     return el('div', { class: 'told' },
-      el('p', {}, icon('check'), el('span', {}, t('onBoard'), el('small', {}, t('pair', { a: groupText(people), b: time(expected) })))),
+      el('p', {}, icon('check'), el('span', {}, t('onBoard'), el('small', {}, app.sent[place.id].cancel ? t('cancelLater') : t('pair', { a: groupText(people), b: time(expected) })))),
       el('button', { class: 'plain', type: 'button', 'data-coming': place.id, onclick: open }, t('cancel')));
   }
   if (state === 'moved') {
@@ -162,9 +183,9 @@ function card(visit, stamped, came = false) {
 export function comingSheet(app, place) {
   app.redoSheet = () => comingSheet(app, place); // in the other language, if it changes while open
   const { id } = place;
-  const body = el('div', { class: 'coming-sheet' }), status = el('div', { role: 'status' });
+  const body = el('div', { class: 'coming-sheet', 'data-place': id }), status = el('div', { role: 'status' });
   const box = app.sheet(pick(place.name), body);
-  let busy = false;
+  let busy = false, lastWhy = null;
 
   box.addEventListener('close', () => document.querySelector(`[data-coming="${id}"]`)?.focus({ preventScroll: true }), { once: true });
   // the cafe may mark them here while this sheet is open
@@ -186,6 +207,7 @@ export function comingSheet(app, place) {
     pressed.textContent = t('sending');
     body.querySelectorAll('button').forEach(b => { b.disabled = true; });
     try { await action(); return true; } catch (error) {
+      lastWhy = error.why;
       failed(word, error.why);
       pressed.textContent = word === 'notSent' && error.why !== 'came' ? t('retry') : words;
       body.querySelectorAll('button').forEach(b => { b.disabled = false; });
@@ -199,14 +221,20 @@ export function comingSheet(app, place) {
     const visit = planned(app, id), seen = app.sent[id];
     app.setSent(id, { ...seen, id: visit.id, visit: seen?.visit ?? null }); // keep the number first, so trying again can never make two
     if (!await attempt('notSent', e.currentTarget, () => post.send(visit))) return;
-    app.setSent(id, { ...app.sent[id], id: visit.id, visit });
+    app.setSent(id, { ...app.sent[id], id: visit.id, visit, cancel: false });
     sound.play('success');
     app.redraw();
     draw(true);
   }
 
   async function cancel(e) {
-    if (!await attempt('notCancelled', e.currentTarget, () => post.cancel(sentTo(app, id)))) return;
+    if (!await attempt('notCancelled', e.currentTarget, () => post.cancel(sentTo(app, id)))) {
+      if (lastWhy !== 'offline') return;
+      app.setSent(id, { ...app.sent[id], cancel: true }); // finishCancels() sends it when there is a connection
+      status.replaceChildren(el('div', { class: 'failed' }, el('p', {}, t('cancelLater'))));
+      app.redraw();
+      return;
+    }
     app.setSent(id, null);
     app.redraw();
     box.close();

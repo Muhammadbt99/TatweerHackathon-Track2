@@ -112,7 +112,7 @@ function strip([height, seconds, shapes]) {
   const picture = s('g', { id }, shapes(height));
   const copies = [-TILE, TILE].map(x => s('use', { href: `#${id}`, x }));
   const svg = s('svg', { viewBox: `0 0 ${TILE * 2} ${height}`, preserveAspectRatio: 'xMinYMax slice' }, picture, copies,
-    s('use', { href: `#${id}`, x: TILE * 2 }));
+    [2, 3, 4].map(n => s('use', { href: `#${id}`, x: TILE * n })));
   const div = document.createElement('div');
   div.className = 'strip';
   div.style.height = `${height / 8}%`; // the whole view is 800 units tall

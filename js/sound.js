@@ -12,6 +12,8 @@
 // Whether sound is wanted is remembered on this device, one choice per place (the demo, the board, the app).
 
 const KEY = 'liwa.sound.';
+// the browser's storage; where it is blocked, even asking for it can throw
+const kept = () => { try { return globalThis.localStorage ?? null; } catch { return null; } };
 
 // One page's sound. Everything it touches comes in from outside, so a test can give it a fake.
 //   name      which choice to remember ('demo', 'board', 'app')
@@ -19,7 +21,7 @@ const KEY = 'liwa.sound.';
 //   storage   where the choice is kept (null: kept for this visit only)
 //   audio     makes the AudioContext, only ever inside a tap
 //   framed    true inside another page: never a sound
-export function makeSound({ name, start = true, storage = globalThis.localStorage ?? null, audio = () => new AudioContext(), framed = false } = {}) {
+export function makeSound({ name, start = true, storage = kept(), audio = () => new AudioContext(), framed = false } = {}) {
 	let choice = read(storage, name); // true, false, or null when nobody has chosen
 	let unlocked = false, context = null, out = null;
 	const watchers = new Set();

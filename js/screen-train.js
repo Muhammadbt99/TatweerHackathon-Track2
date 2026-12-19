@@ -1,8 +1,8 @@
 // Screen 1, "My train": which station, which day, and the two times on your ticket.
 import { el, svgEl, icon } from './dom.js';
 import { t, pick, dateText, language, lengthText, leaveByText } from './words.js';
-import { tidyTime, toMinutes, addDays, dubaiDate, departAfter, clockText } from './time.js';
-import { runsOn, snapTrains, festivalFix, suggestPlan } from './planner.js';
+import { tidyTime, toMinutes, addDays, dubaiDate, dubaiMinutes, departAfter, clockText } from './time.js';
+import { runsOn, snapTrains, festivalFix, festivalNeeds, suggestPlan } from './planner.js';
 import { taxiEstimate } from './rides.js';
 import { now } from './clock.js';
 import { time, span, festivalNote, eventNames } from './screen-day.js';
@@ -89,11 +89,13 @@ export function trainScreen(app) {
       boxes[key].chips.replaceChildren(...times.map(x => el('button', {
         type: 'button', 'aria-pressed': String(form[key] === x), onclick: () => accept(key, x, true) }, x)));
     }
-    const { note } = boxes.depart;
-    if (!note.classList.contains('bad')) note.textContent = app.trip()?.depart >= 1440 ? t('nextDay') : '';
+    const { note } = boxes.depart, going = app.trip(), minute = dubaiMinutes(now(), form.date);
+    if (!note.classList.contains('bad')) note.textContent = going && going.depart < minute ? t('goneOut') : going?.depart >= 1440 ? t('nextDay') : '';
+    const inNote = boxes.arrive.note;
+    if (!inNote.classList.contains('bad')) inNote.textContent = arrive !== null && arrive < minute ? t('goneIn') : '';
     // Say straight away when these trains leave no time for the festival, and which ones would.
     const trip = app.trip(), fix = trip && festivalFix(trip, app.data.trains, app.data.plan);
-    festival.replaceChildren(...(fix ? [festivalNote(fix, useTrains)] : []));
+    festival.replaceChildren(...(fix ? [festivalNote(fix, useTrains, festivalNeeds(trip, app.data.plan))] : []));
     drawSum();
     requestAnimationFrame(place); // the chips may now take more rows
   }

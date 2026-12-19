@@ -3,10 +3,10 @@ import { el, icon } from './dom.js';
 import { t, pick, dateText, lengthText, leaveByText, nextDayText, peopleText } from './words.js';
 import { clockText, dubaiDate, dubaiMinutes } from './time.js';
 import { RULES } from './rules.js';
-import { bestSubset, busierDay, comfyPlan, festivalFix, lastTrainNote, needsCheck, tripWarnings, whyStop } from './planner.js';
+import { bestSubset, busierDay, comfyPlan, festivalFix, festivalNeeds, lastTrainNote, mustBeBack, needsCheck, tripWarnings, whyStop } from './planner.js';
 import { driveEstimate, taxiEstimate } from './rides.js';
 import { dayCost } from './cost.js';
-import { startDay } from './live.js';
+import { isDayOf, lastCallWhy, startDay } from './live.js';
 import { callLink, sharePlan } from './messages.js';
 import { remember } from './trips.js';
 import { essentialsLink } from './screen-home.js';
@@ -28,7 +28,15 @@ export const span = ({ low, high }) => `\u2066${low}\u2060–\u2060${high}\u2069
 // After a redraw, put the keyboard back where it was.
 const focusOpener = id => document.querySelector(`[data-opener="${id}"]`)?.focus({ preventScroll: true });
 
-const planOf = app => comfyPlan(app.trip(), app.order, app.data.plan);
+// Once the day has started, its own times are the true ones: "running late" moved them.
+const onNow = app => isDayOf(app.day, app.trip(), app.order);
+function planOf(app) {
+  const plan = comfyPlan(app.trip(), app.order, app.data.plan);
+  if (!plan.ok || !onNow(app)) return plan;
+  const { day } = app, drive = new Map(plan.stops.map(s => [s.id, s.drive]));
+  return { ...plan, stops: day.stops.map(s => ({ ...s, drive: drive.get(s.id) })), leaveBy: day.leaveBy, back: day.back,
+    spare: Math.max(0, mustBeBack(day.trip) - day.back) };
+}
 
 // When an owner said something, as a time of day in the UAE.
 const saidAt = ms => time(Math.floor(dubaiMinutes(ms, dubaiDate(ms))));
@@ -53,12 +61,12 @@ export const isLocal = place => place?.localOwned === true && !place.example;
 
 // "No time for the festival with these trains", and the trains that would leave time for it.
 // `fix` comes from festivalFix(); `use` changes the trains.
-export function festivalNote(fix, use) {
+export function festivalNote(fix, use, needs = null) {
   const say = fix.depart == null ? t('festNoTrain')
     : fix.arrive == null ? t('festTakeHome', { time: time(fix.depart) })
       : t('festTakePair', { arrive: time(fix.arrive), depart: time(fix.depart) });
   return el('div', { class: 'notice fest' }, icon('festival'),
-    el('div', {}, el('p', {}, el('strong', {}, t('festNoFit')), ' ', say),
+    el('div', {}, el('p', {}, el('strong', {}, t('festNoFit')), ' ', needs && `${t('festNeeds', { need: lengthText(needs.need), have: lengthText(needs.have) })} `, say),
       fix.depart != null && el('button', { class: 'plain', type: 'button', onclick: () => use(fix) },
         fix.arrive == null ? t('festUseHome', { time: time(fix.depart) }) : t('festUsePair'))));
 }
@@ -126,7 +134,8 @@ export function dayScreen(app) {
     const cost = taxiEstimate(trip, plan, app.data.rides, app.data.drives.km);
     const fix = festivalFix(trip, app.data.trains, app.data.plan);
     return el('section', { class: 'stub' }, line, ...warnings,
-      fix && festivalNote(fix, useTrains),
+      onNow(app) && el('p', { class: 'day-on' }, icon('check'), t('dayOn')),
+      fix && festivalNote(fix, useTrains, festivalNeeds(trip, app.data.plan)),
       helps(),
       el('div', { class: 'stub-facts' },
         el('p', {}, plan.spare > 0 ? t('spare', { time: lengthText(plan.spare) }) : t('noSpare')),
@@ -220,6 +229,12 @@ export function dayScreen(app) {
   const tool = (name, word, action, off = false) =>
     el('button', { class: 'tool', type: 'button', disabled: off, onclick: action }, icon(name), t(word));
 
+  // When "Now" will say to leave the last place, if that is before the train needs it and later than the plan.
+  function startDayCall(stop) {
+    const day = onNow(app) ? app.day : startDay(trip, app.order, app.data.plan), why = lastCallWhy(day, app.data.plan);
+    return why && day.lastCall > stop.leave ? { why, at: day.lastCall } : null;
+  }
+
   function placeRow(stop, i) {
     const place = byId.get(stop.id), at = app.order.indexOf(stop.id);
     const swapWith = j => { const order = [...app.order]; [order[at], order[j]] = [order[j], order[at]]; app.setOrder(order); app.redraw(); focusOpener(stop.id); };
@@ -228,6 +243,8 @@ export function dayScreen(app) {
     const late = lastTrainNote(trip, plan, i, app.data.trains, app.data.plan);
     // the note about the last train already says when it closes
     // ...and "local" only from the "Locally owned" flag, which never marks the made-up demo cafe
+    // the last place of the day: you may stay on, until it closes or gets dark
+    const called = plan.ok && i === plan.stops.length - 1 ? startDayCall(stop) : null;
     const reasons = plan.ok ? whyStop(trip, plan, i, app.data.plan)
       .filter(r => (late === null || r.key !== 'openUntil') && r.key !== 'local') : [];
     const tell = place.whatsapp
@@ -244,6 +261,7 @@ export function dayScreen(app) {
           place.ownerAgreed === true && el('span', { class: 'flag good' }, t('ownerAgreed'))),
         ownerLine(app, place),
         reasons.length > 0 && el('p', { class: 'why' }, reasons.map(why).join(' · ')),
+        called && el('p', { class: 'why' }, t(called.why === 'dark' ? 'untilDark' : 'untilClose', { time: time(called.at) })),
         late !== null && el('p', { class: 'late' }, icon('clock'), t('lastTrainNote', { close: time(late), time: time(trip.depart) })),
         comingRow(app, place), // first: the tap that tells the place's own screen
         tell,
@@ -324,5 +342,9 @@ export function dayScreen(app) {
       el('button', { class: 'side print-it', type: 'button', disabled: !ready, onclick: () => { fillPaper(app); window.print(); } },
         icon('print'), t('printPlan')),
       el('button', { class: 'big', type: 'button', disabled: !ready,
-        onclick: () => { if (!isDemo) remember(trip, app.order); app.setDay(startDay(trip, app.order, app.data.plan)); app.go('now'); } }, t('start'))));
+        onclick: () => {
+          if (performance.now() - app.cameAt < 400) return; // the second half of a double tap on "Plan my day", which was in the same spot
+          if (!onNow(app)) { if (!isDemo) remember(trip, app.order); app.setDay(startDay(trip, app.order, app.data.plan)); } // started already: keep its times
+          app.go('now');
+        } }, t(onNow(app) ? 'backToNow' : 'start'))));
 }

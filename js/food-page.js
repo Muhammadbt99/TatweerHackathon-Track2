@@ -6,7 +6,7 @@ import { t, pick, setLanguage, language, dateText } from './words.js';
 import { now } from './clock.js';
 import { clockText, DAY, dubaiDate, toMinutes } from './time.js';
 import { RULES } from './rules.js';
-import { load, save, started, isDemo } from './store.js';
+import { load, save, started, isDemo, keepLang } from './store.js';
 import { loadData } from './data.js';
 import { whereToEat, km } from './eat.js';
 import { eatList } from './eat-view.js';
@@ -21,10 +21,21 @@ let data = null, local = null, station = null;
 const seen = new Set(); // counted once a page visit, per listing
 const wished = new Set(); // "Couldn't find…" taps sent this visit, as 'station|what': a redraw keeps them
 
-// the demo, and the made-up examples, count nothing and send nothing
-const counted = (id, what) => (isDemo || String(id).startsWith('example-') ? undefined : count(id, what));
+// What is in each business's order and whether its menu is open: kept when the cards are drawn again (another language)
+const orders = new Map();
+const orderOf = id => { if (!orders.has(id)) orders.set(id, { counts: {}, takeHome: false, open: false }); return orders.get(id); };
 
-const wanted = () => decodeURIComponent(location.hash.slice(1));
+// the demo, and the made-up examples, count nothing and send nothing
+// and one phone adds one a day to each number, so a reload changes nothing. Only this phone knows it did.
+const counted = (id, what) => {
+  if (isDemo || String(id).startsWith('example-')) return;
+  const date = dubaiDate(now()), kept = load('viewed'), seen = kept?.date === date ? kept.seen : [], key = `${what} ${id}`;
+  if (seen.includes(key)) return;
+  save('viewed', { date, seen: [...seen, key] });
+  count(id, what);
+};
+
+const wanted = () => location.hash.slice(1);
 
 function stationName(id) {
   return pick(data?.stations.find(s => s.id === id)?.name ?? { en: id, ar: id });
@@ -72,10 +83,9 @@ function menuList(p) {
   if (!p.menu.length) return el('p', { class: 'quiet' }, t('food.noMenu'));
   const sold = new Set(p.today?.soldOut ?? []);
   const canOrder = (p.example || Boolean(p.whatsapp)) && p.today?.status !== 'closed';
-  const counts = {};
-  let takeHome = false;
-  const when = (home, word) => el('button', { type: 'button', class: 'chip', 'aria-pressed': String(home === takeHome), onclick: e => {
-    takeHome = home;
+  const kept = orderOf(p.id), { counts } = kept;
+  const when = (home, word) => el('button', { type: 'button', class: 'chip', 'aria-pressed': String(home === kept.takeHome), onclick: e => {
+    kept.takeHome = home;
     for (const b of e.currentTarget.parentNode.querySelectorAll('button')) b.setAttribute('aria-pressed', String(b === e.currentTarget));
     drawBar();
   } }, t(word));
@@ -88,19 +98,20 @@ function menuList(p) {
     choice.hidden = bar.hidden || !tripHere(p)?.depart; // asked each time: the trip may be planned in another tab
     const sum = el('span', { class: 'basket-sum' }, t(picked.count === 1 ? 'food.basketOne' : 'food.basket', { n: picked.count, total: price(picked.total) }));
     if (p.example) { // nothing to send to: show the message a real listing would send on WhatsApp
-      bar.replaceChildren(sum, el('p', { class: 'example-order' }, t('sample.order')), el('pre', { class: 'example-message', dir: 'auto' }, orderText(p, picked, takeHome)));
+      bar.replaceChildren(sum, el('p', { class: 'example-order' }, t('sample.order')), el('pre', { class: 'example-message', dir: 'auto' }, orderText(p, picked, kept.takeHome)));
       return;
     }
     bar.replaceChildren(sum,
-      el('a', { class: 'food-btn main', href: chatLink(p.whatsapp ?? '', orderText(p, picked, takeHome)), target: '_blank', rel: 'noopener',
+      el('a', { class: 'food-btn main', href: chatLink(p.whatsapp ?? '', orderText(p, picked, kept.takeHome)), target: '_blank', rel: 'noopener',
         onclick: () => counted(p.id, 'order') }, icon('chat'), t('food.order')));
   };
   const step = (i, by, shown, name) => el('button', { type: 'button', class: 'step', 'aria-label': t(by > 0 ? 'food.more1' : 'food.less1', { item: name }),
     onclick: () => { counts[i] = Math.max(0, Math.min(20, (counts[i] ?? 0) + by)); shown.textContent = String(counts[i]); drawBar(); } }, icon(by > 0 ? 'plus' : 'minus'));
+  if (canOrder) drawBar();
   const pics = p.menu.some(item => item.photo); // no photos at all: no empty boxes either
   return el('div', {}, el('ul', { class: pics ? 'menu' : 'menu no-pics' }, p.menu.map((item, i) => {
     const out = sold.has(i), name = itemName(item);
-    const shown = el('span', { class: 'step-n', 'aria-hidden': 'true' }, '0');
+    const shown = el('span', { class: 'step-n', 'aria-hidden': 'true' }, String(counts[i] ?? 0));
     return el('li', { class: out ? 'sold' : '' },
       item.photo ? el('img', { src: photoUrl(item.photo), alt: '', loading: 'lazy', width: 64, height: 64 }) : pics && el('span', { class: 'menu-dot', 'aria-hidden': 'true' }),
       el('span', { class: 'menu-name' }, name,
@@ -113,13 +124,15 @@ function menuList(p) {
 function card(p) {
   const s = data.stations.find(x => x.id === station);
   const far = s && !p.example ? distanceFrom(p, s) : null;
-  const menu = el('div', { class: 'food-menu', id: `menu-${p.id}`, hidden: true }, menuList(p));
-  const toggle = el('button', { class: 'food-btn', type: 'button', 'aria-expanded': 'false', 'aria-controls': menu.id, onclick: () => {
+  const kept = orderOf(p.id);
+  const menu = el('div', { class: 'food-menu', id: `menu-${p.id}`, hidden: !kept.open }, menuList(p));
+  const toggle = el('button', { class: 'food-btn', type: 'button', 'aria-expanded': String(kept.open), 'aria-controls': menu.id, onclick: () => {
     menu.hidden = !menu.hidden;
+    kept.open = !menu.hidden;
     toggle.setAttribute('aria-expanded', String(!menu.hidden));
     toggle.lastChild.textContent = t(menu.hidden ? 'food.menu' : 'food.hideMenu');
     if (!menu.hidden) counted(p.id, 'menu');
-  } }, icon('restaurant'), el('span', {}, t('food.menu')));
+  } }, icon('restaurant'), el('span', {}, t(kept.open ? 'food.hideMenu' : 'food.menu')));
   const li = el('li', { class: `food-card${p.example ? ' example' : ''}`, id: p.id, 'data-id': p.id },
     p.cover ? el('img', { class: 'food-cover', src: photoUrl(p.cover), alt: '', loading: 'lazy' }) : el('div', { class: 'food-cover none', 'aria-hidden': 'true' }, icon(p.kind === 'cafe' ? 'cafe' : p.kind === 'farm' ? 'farm' : p.kind === 'shop' ? 'shop' : p.kind === 'stall' ? 'stall' : 'restaurant')),
     el('div', { class: 'food-body' },
@@ -141,8 +154,10 @@ function card(p) {
 }
 
 async function report(p) {
+  const told = load('reported') ?? [];
+  if (told.includes(p.id)) { $('status').textContent = t('food.reported'); return; } // once from each phone
   if (!confirm(t('food.reportSure'))) return;
-  try { await reportListing(p.id); $('status').textContent = t('food.reported'); } catch { $('status').textContent = t('food.offline'); }
+  try { await reportListing(p.id); save('reported', [...told, p.id]); $('status').textContent = t('food.reported'); } catch { $('status').textContent = t('food.offline'); }
 }
 
 function distanceFrom(p, s) {
@@ -182,7 +197,8 @@ function draw() {
 // food.html#<id>: that business, scrolled to, menu open
 function open() {
   const id = wanted(), p = [...(local ?? []), ...examplesFor(station, language())].find(x => x.id === id);
-  if (!p) return;
+  // a shared link or QR code of a business visitors cannot see (yet): say so, instead of just showing the others
+  if (!p) { if (/^[0-9a-f]{16}$/.test(id) && local !== null) $('status').textContent = t('notListed'); return; }
   if (p.station !== station) { station = p.station; return draw(); }
   if (new URLSearchParams(location.search).get('src') === 'qr' && !seen.has(`qr-${id}`)) { seen.add(`qr-${id}`); counted(id, 'scan'); }
   const li = $(id);
@@ -209,14 +225,15 @@ async function start() {
   setLanguage(params.get('lang') ?? load('lang') ?? (navigator.language?.startsWith('ar') ? 'ar' : 'en'));
   $('lang').addEventListener('click', () => {
     setLanguage(language() === 'en' ? 'ar' : 'en');
-    save('lang', language());
+    keepLang(language());
     drawWords();
     $('lang').focus();
   });
   station = [params.get('station'), load('form')?.station, load('foodStation')].find(id => STATIONS.includes(id)) ?? 'liwa';
   drawWords();
   started();
-  data = await loadData();
+  data = await loadData().catch(() => null);
+  if (!data) { $('status').textContent = t('tripPage.offline'); return; }
   local = isDemo ? [] : await listings().catch(() => null); // the demo talks to no server
   drawWords();
   addEventListener('hashchange', open);

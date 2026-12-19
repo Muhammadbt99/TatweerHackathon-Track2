@@ -71,7 +71,7 @@ export function board() {
   return {
     node,
     set(a, b, names) {
-      [...String(a).padStart(2, '0'), ...String(b).padStart(2, '0')].forEach((digit, i) => flaps[i].set(digit));
+      [...String(Math.min(a, 99)).padStart(2, '0'), ...String(b).padStart(2, '0')].forEach((digit, i) => flaps[i].set(digit));
       units.forEach((u, i) => { if (u.textContent !== names[i]) u.textContent = names[i]; });
     },
   };

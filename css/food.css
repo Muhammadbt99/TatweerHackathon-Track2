@@ -118,7 +118,7 @@
 /* ---- Haiku's review and ordering ---- */
 /* a card's buttons: Directions across, then four even buttons */
 .food-go { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
-.food-go .food-btn { flex-direction: column; justify-content: center; gap: 4px; min-width: 0; min-height: 60px; padding: 6px 2px; border-radius: 16px; font-size: 12.5px; line-height: 1.15; text-align: center; overflow-wrap: anywhere; }
+.food-go .food-btn { flex-direction: column; justify-content: center; gap: 4px; min-width: 0; min-height: 60px; padding: 6px 2px; border-radius: 16px; font-size: 12.5px; letter-spacing: -.01em; line-height: 1.15; text-align: center; overflow-wrap: break-word; }
 .food-card.example .food-go .food-btn { grid-column: 1 / -1; flex-direction: row; min-height: 50px; font-size: 16px; border-radius: 25px; } /* an example has only its menu */
 .food-go .food-btn.main { grid-column: 1 / -1; flex-direction: row; min-height: 50px; font-size: 16px; border-radius: 25px; }
 .food-today { display: inline-block; margin-inline-start: 8px; padding: 3px 10px; border-radius: 12px; font: 700 13px/1.4 var(--text); vertical-align: middle; }
@@ -157,6 +157,7 @@
 .own-today-box h4 { margin-top: 12px; font-size: 15px; color: var(--earth); }
 .own-today-box .own-kinds { margin: 10px 0 0; }
 .own-sold { display: grid; gap: 0; margin: 4px 0 0; padding: 0; list-style: none; }
+.own-approved { margin-top: 12px; }
 .own-later { padding: 14px 16px; border-radius: 18px; background: #fff8e8; }
 .own-keep { display: grid; justify-items: start; gap: 2px; }
 .own-keep > a { min-height: 44px; display: inline-flex; align-items: center; }

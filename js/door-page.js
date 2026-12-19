@@ -41,7 +41,7 @@ function drawPoster() {
   if (!times) { $('paper').replaceChildren(); return; }
   const dates = lang => ({ from: dateText(times.from, lang, false), to: dateText(times.to, lang, false) });
   $('paper').replaceChildren(
-    typed.name.trim() && el('p', { class: 'door-name', dir: 'auto' }, typed.name.trim()),
+    typed.name.trim() && el('p', { class: `door-name${typed.name.trim().length > 30 ? ' long' : ''}`, dir: 'auto' }, typed.name.trim()),
     el('div', { class: 'door-title' }, both('h2', 'posterTitle', lang => ({ station: pick(station.name, lang) }))),
     el('table', {},
       el('thead', {}, el('tr', {}, ['leave', 'train'].map(k => el('th', { scope: 'col' }, both('span', k))))),

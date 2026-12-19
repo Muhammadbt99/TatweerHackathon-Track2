@@ -3,7 +3,7 @@
 import { el, icon } from './dom.js';
 import { t, pick, setLanguage, language, dateText, clockDay } from './words.js';
 import { clockText } from './time.js';
-import { load, save, started } from './store.js';
+import { load, started, keepLang } from './store.js';
 import { loadData } from './data.js';
 import { RULES } from './rules.js';
 import { comfyPlan } from './planner.js';
@@ -58,7 +58,7 @@ async function start() {
   setLanguage(params.get('lang') ?? load('lang') ?? (navigator.language?.startsWith('ar') ? 'ar' : 'en'));
   $('lang').addEventListener('click', () => {
     setLanguage(language() === 'en' ? 'ar' : 'en');
-    save('lang', language());
+    keepLang(language());
     drawWords();
     $('lang').focus();
   });

@@ -6,7 +6,7 @@
 // themselves, so the key is never in a web address that travels or gets written down.
 import { el, icon } from './dom.js';
 import { t, pick, setLanguage, language, dateText, lengthText, peopleText } from './words.js';
-import { isDemo, load, save, started } from './store.js';
+import { isDemo, load, save, started, storage } from './store.js';
 import { now, usePretendClock } from './clock.js';
 import { clockText, dubaiDate, dubaiMinutes } from './time.js';
 import { loadData } from './data.js';
@@ -24,7 +24,7 @@ import { dayLook, dayReasons, liwaWeather } from './busy.js';
 
 // A ding when a new visitor appears: useful in a busy cafe. On by default, from the owner's first tap
 // (browsers allow no sound before one). The example board remembers nothing, like the rest of the demo.
-const sound = makeSound({ name: 'board', start: true, storage: isDemo ? null : globalThis.localStorage, framed: window.top !== window });
+const sound = makeSound({ name: 'board', start: true, storage: isDemo ? null : storage(), framed: window.top !== window });
 sound.listen();
 // The first tap anywhere turns the sound on: only the button changes, in place. Redrawing all the tools
 // would replace the very button being tapped, and its click would be lost.

@@ -24,6 +24,14 @@ test('15:30 to 19:20 has no time for the festival, and the 21:20 home would', ()
   assert.equal(fix('15:30', '21:20'), null, '15:30 to 21:20 fits');
 });
 
+test('it says how long the festival takes, and how long you have', () => {
+  const t = trip('15:30', '19:20'), { need, have } = p.festivalNeeds(t, data.plan);
+  assert.equal(have, 230);
+  assert.ok(need > have);
+  assert.ok(p.festivalFits({ ...t, depart: t.arrive + need }, data.plan), 'that long is enough');
+  assert.ok(!p.festivalFits({ ...t, depart: t.arrive + need - 5 }, data.plan), 'and it is the least');
+});
+
 test('arriving 16:45 or 18:40, the festival needs the 00:55', () => {
   assert.deepEqual(fix('16:45', '21:20'), { depart: 1440 + 55 });
   assert.deepEqual(fix('18:40', '21:20'), { depart: 1440 + 55 });

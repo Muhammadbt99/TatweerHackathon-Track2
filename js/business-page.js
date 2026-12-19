@@ -143,7 +143,8 @@ function drawPaper(days) {
 
 // The week's trains into the phone's own calendar, with an alarm before each. Made on the phone, nothing is sent.
 function trainCalendar(days) {
-  const trains = days.slice(0, CAL_DAYS).flatMap(d => d.visitors.byTrain.map(x => ({ date: d.date, at: x.at, about: x.about })));
+  const trains = days.slice(0, CAL_DAYS).flatMap(d => d.visitors.byTrain.map(x => ({ date: d.date, at: x.at, about: x.about })))
+    .filter(x => x.at > dubaiMinutes(now(), x.date)); // not the ones that have already come in today
   if (!trains.length) return null;
   const said = el('p', { class: 'cal-said', role: 'status' }, calMade ? t('trainCal.made') : '');
   const place = t('trainCal.place', { station: pick(data.stations.find(s => s.id === 'liwa').name) });

@@ -8,7 +8,7 @@
 
 import { RULES } from './rules.js';
 import { DAY, addDays, toMinutes } from './time.js';
-import { bestSubset, comfyPlan, driveMinutes, latestLeave, mustBeBack, runsOn } from './planner.js';
+import { bestSubset, comfyPlan, driveMinutes, isSight, latestLeave, mustBeBack, runsOn } from './planner.js';
 
 const toPlace = p => ({ id: p.id, arrive: p.arrive, begin: p.begin, leave: p.leave });
 
@@ -27,6 +27,18 @@ export function startDay(trip, order, data) {
     leaveBy: plan.leaveBy, back: plan.back, left: 0, skipped: [],
   }, data);
 }
+
+// Why you go before the train needs you to: 'dark' at a dune or a fort, 'closes' anywhere else, or null.
+export function lastCallWhy(day, data) {
+  const last = day.stops.at(-1), place = last && data.places.find(p => p.id === last.id);
+  return !place || (day.lastCall ?? day.leaveBy) >= day.leaveBy ? null : isSight(place) ? 'dark' : 'closes';
+}
+
+// Is the started day still this trip, with these same places? "Running late" can only have moved times and
+// dropped places, so everything in the order is either still a stop or was skipped.
+export const isDayOf = (day, trip, order) => !!day && !!trip
+  && ['station', 'date', 'arrive', 'depart', 'people'].every(k => day.trip[k] === trip[k])
+  && [...day.stops.map(s => s.id), ...(day.skipped ?? [])].sort().join() === [...order].sort().join();
 
 // Leg 0 leaves the station, leg 1 leaves the first place, ... the last leg goes back to the train.
 const lastLeg = day => day.stops.length;

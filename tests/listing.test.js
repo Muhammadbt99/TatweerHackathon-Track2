@@ -33,6 +33,9 @@ describe('business listings', () => {
     assert.equal(checkListing({ ...FORM, lat: 25.2, lon: 55.3 }).wrong, 'far');
     assert.equal(checkListing({ ...FORM, phone: '123' }).wrong, 'phone');
     assert.equal(checkListing({ ...FORM, menu: [{ name: 'x', price: 'abc' }] }).wrong, 'price');
+    const priced = price => checkListing({ ...FORM, menu: [{ name: 'x', price }] });
+    for (const [typed, price] of [['12,5', 12.5], ['Dh 10', 10], ['1.999', 2], [' ', null], ['0', 0], [8, 8], ['1,200', 1200]]) assert.equal(priced(typed).body.menu[0].price, price, typed);
+    for (const typed of ['0x10', '1e3', '-1', '20000']) assert.equal(priced(typed).wrong, 'price', typed);
   });
 
   it('adds up a basket: only what was picked, and items with no price add nothing', () => {

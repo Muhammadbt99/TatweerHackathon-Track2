@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { startDay, statusAt, markLeft, runLate, nextTrain } from '../js/live.js';
+import { isDayOf, lastCallWhy, startDay, statusAt, markLeft, runLate, nextTrain } from '../js/live.js';
 import { dubaiMinutes } from '../js/time.js';
 import { data, trip, everyDay } from './fixtures/data.js';
 
@@ -145,4 +145,24 @@ test('"Now" does not keep you at the last place after dark, but the train still 
   assert.equal(statusAt(d, 1000).target, 1060, 'leave the fort at 17:40, when it gets dark');
   assert.equal(phase(d, 1070), 'leave');
   assert.equal(phase(d, d.leaveBy + 10), 'miss');
+});
+
+test('a started day is still this trip after running late, but not with other places, people or trains', () => {
+  const d = day(), order = ['farm', 'cafe'];
+  assert.ok(isDayOf(d, trip(), order));
+  const late = runLate(d, 660, data(), 100).day; // a place was dropped, and it still is the same day
+  assert.ok(late.skipped.length > 0);
+  assert.ok(isDayOf(late, trip(), order));
+  assert.ok(!isDayOf(d, trip(), ['farm']));
+  assert.ok(!isDayOf(d, trip({ people: 9 }), order));
+  assert.ok(!isDayOf(d, trip({ depart: 900 }), order));
+  assert.ok(!isDayOf(null, trip(), order));
+});
+
+test('why you leave before the train needs you to: it closes, it gets dark, or not at all', () => {
+  const d = day(), kinds = kind => ({ places: [{ id: 'cafe', kind }] });
+  assert.equal(lastCallWhy({ ...d, lastCall: d.leaveBy }, kinds('cafe')), null);
+  assert.equal(lastCallWhy({ ...d, lastCall: d.leaveBy - 20 }, kinds('cafe')), 'closes');
+  assert.equal(lastCallWhy({ ...d, lastCall: d.leaveBy - 20 }, kinds('dunes')), 'dark');
+  assert.equal(lastCallWhy({ ...d, stops: [] }, kinds('dunes')), null);
 });

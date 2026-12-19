@@ -38,3 +38,5 @@
   .door-poster th { font-size: 16pt; } .door-poster td { font-size: 30pt; } .door-poster .door-leave { font-size: 46pt; }
   .door-poster td small { font-size: 12pt; } .door-foot { font-size: 16pt; } .door-code { width: 38mm; } .door-small { font-size: 11pt; }
 }
+.door-name.long { font-size: 20px; }
+@media print { .door-name.long { font-size: 18pt; } }

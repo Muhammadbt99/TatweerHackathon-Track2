@@ -2,7 +2,7 @@
 import { dropOldAsk, takeBack } from './ride-asks.js';
 import { el, icon } from './dom.js';
 import { t, setLanguage, language, pick } from './words.js';
-import { forget, isDemo, load, save, started } from './store.js';
+import { forget, isDemo, load, save, started, keepLang } from './store.js';
 import { now } from './clock.js';
 import { toMinutes, departAfter, dubaiDate, dubaiMinutes } from './time.js';
 import { RULES } from './rules.js';
@@ -15,7 +15,7 @@ import { dayScreen, daySky } from './screen-day.js';
 import { nowScreen, nowSky } from './screen-now.js';
 import { demoTrip, leadDemo, startDemo } from './demo.js';
 import { withExample } from './example.js';
-import { forgetOldVisits, followVisits } from './coming.js';
+import { finishCancels, forgetOldVisits, followVisits } from './coming.js';
 import { followOwners } from './owner-news.js';
 import { startDay } from './live.js';
 import { fillPaper } from './print.js';
@@ -178,10 +178,11 @@ function show() {
   if (wanted === 'now' && isDemo && !app.day && app.trip()) app.setDay(startDay(app.trip(), app.order, app.data.plan));
   // Nothing asked for: Home. "My day" or "Now" with no trip yet: My train, where a trip starts.
   else dropOldAsk(null); // a ride to take back that had no connection last time
-  const screen = SCREENS[wanted] && canOpen(wanted) ? wanted : SCREENS[wanted] ? 'train' : 'home';
-  if (LATER[wanted] && screen !== wanted) setTimeout(() => app.toast(t(LATER[wanted])), 0); // say why we are not there
+  const screen = Object.hasOwn(SCREENS, wanted) ? (canOpen(wanted) ? wanted : 'train') : 'home';
+  if (Object.hasOwn(LATER, wanted) && screen !== wanted) setTimeout(() => app.toast(t(LATER[wanted])), 0); // say why we are not there
   const moved = screen !== app.screen;
   app.screen = screen;
+  if (moved) app.cameAt = performance.now(); // so the second half of a double tap does nothing on the new screen
   app.entering = moved; // the line only lights up when you arrive on the screen
   if ($('sheet').open) $('sheet').close();
   draw();
@@ -204,11 +205,11 @@ async function start() {
   setLanguage(wantedLang ?? load('lang') ?? (navigator.language?.startsWith('ar') ? 'ar' : 'en'));
   buildScene($('view'));
   startDemo();
-  addEventListener('online', () => dropOldAsk(null)); // a ride that could not be taken back with no signal
+  addEventListener('online', () => { dropOldAsk(null); finishCancels(app); }); // what could not be taken back with no signal
   leadDemo();
   $('lang').addEventListener('click', () => {
     setLanguage(language() === 'en' ? 'ar' : 'en');
-    save('lang', language());
+    keepLang(language());
     draw();
     // the stage and the cafe board follow the phone, not just the other way round
     parent.postMessage({ type: 'lang', lang: language() }, '*');
@@ -217,7 +218,7 @@ async function start() {
     const lang = event.data?.lang;
     if (event.source === window || event.data?.type !== 'lang' || !['en', 'ar'].includes(lang)) return;
     setLanguage(lang);
-    save('lang', lang);
+    keepLang(lang);
     if (app.data) draw();
     if ($('sheet').open) app.redoSheet?.(); // an open sheet is written again in the new language
   });
@@ -240,6 +241,7 @@ async function start() {
   }
   forgetOldVisits(app);
   followVisits(app);
+  finishCancels(app); // cancelled with no signal last time
   followOwners(app); // owners' Open, Busy or Closed today, before any plan is suggested
   if (app.form.date < dubaiDate(now()) && !app.day) app.form.date = dubaiDate(now()); // an old trip
   if (!app.day) Object.assign(app.form, snapTrains(app.form, app.data.trains)); // only trains that run that day

@@ -449,6 +449,16 @@ export function festivalFix(trip, trains, data) {
   return best ? { arrive: best.arrive, depart: best.depart } : {};
 }
 
+// How long the festival takes from your train in to a train home, and how long you have: { need, have }, in
+// minutes. null when no length of day would do (it is closed then).
+export function festivalNeeds(trip, data) {
+  const festival = festivalFor(trip, data);
+  for (let depart = trip.depart + 5; festival && depart <= trip.arrive + DAY; depart += 5) {
+    if (festivalFits({ ...trip, depart }, data, festival)) return { need: depart - trip.arrive, have: trip.depart - trip.arrive };
+  }
+  return null;
+}
+
 // ---------- explaining a plan ----------
 
 // Why a stop is in the plan, from our data, most useful first: [{ key, ...blanks }], at most two.

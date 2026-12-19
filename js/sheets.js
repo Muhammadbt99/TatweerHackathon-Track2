@@ -70,7 +70,7 @@ function priceText(app, ride) {
     const cost = plan?.ok && taxiEstimate(trip, plan, app.data.rides, app.data.drives.km);
     return cost ? `${t('taxis', { cost: span(cost) })}${t('comma')}${t('estimate')}` : null;
   }
-  if (p.flat) return `Dh ${p.flat}`;
+  if (p.flat) return t('food.price', { n: p.flat });
   if (p.perDayFrom) return t('perDay', { low: p.perDayFrom, high: p.perDayTo ?? '' });
   return null;
 }

@@ -1,5 +1,6 @@
 // The messages we write for people: to a business, and to their friends.
 import { t, dateText, pick, clockDay, peopleText } from './words.js';
+import { el } from './dom.js';
 import { clockText } from './time.js';
 import { tripLink, tripOf } from './trips.js';
 
@@ -26,6 +27,15 @@ export function planText(app, plan) {
   ].join('\n');
 }
 
+// The text in a box with a Copy button, for a browser that will not let us use its clipboard directly.
+export function copySheet(app, title, text) {
+  const box = el('textarea', { class: 'copy-box', readOnly: true, rows: 8, dir: 'auto', 'aria-label': title, value: text });
+  app.sheet(title, box, el('button', { class: 'big', type: 'button', onclick: () => {
+    box.select();
+    if (document.execCommand('copy')) app.toast(t('copied'));
+  } }, t('copyIt')));
+}
+
 export async function sharePlan(app, plan) {
   // the link opens this day, read-only, on any phone: the trip rides in the link, nothing is sent to us
   const text = `${planText(app, plan)}\n${t('shareSee', { link: tripLink(tripOf(app.trip(), app.order)) })}`;
@@ -36,8 +46,6 @@ export async function sharePlan(app, plan) {
     await navigator.clipboard.writeText(text);
     app.toast(t('copied'));
   } catch {
-    const box = document.createElement('pre');
-    box.textContent = text;
-    app.sheet(t('share'), box); // last resort: show it, so people can copy it themselves
+    copySheet(app, t('share'), text); // last resort: show it, so people can copy it themselves
   }
 }
