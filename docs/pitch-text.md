@@ -9,12 +9,12 @@ For anyone who would rather read than watch. This is what each one shows on scre
 | Scene | What it says |
 | --- | --- |
 | Title | Qadimoon · قادمون. Arabic for "they are coming". The train tells Liwa who is coming. |
-| Since 30 November 2026 | Trains bring visitors to Liwa at known times. 4 trains each way a day, to 3 January. 65 km away is where the taxis come from. About 286 people on a train, on average. But the cafe doesn't know who is coming. |
-| One free app | **Visitors:** a day of open places that ends 30 minutes before the train home. **Cafes:** a visitor taps "I'm coming". No name, no number. **Every business:** about how many train visitors, each day and hour, two weeks ahead. |
+| Since 30 November 2026 | Trains bring visitors to Liwa at known times. 4 trains each way a day, to 3 January. 65 km away is where the taxis come from. About 286 people on an average train, all lines. But the cafe doesn't know who is coming. |
+| One free app | **Visitors:** a day of open places that ends 30 minutes before the train home. **Cafes:** a visitor taps "I'm coming". No name, no number. **Shops and drivers:** train visitors by the hour, two weeks ahead. Rides wanted, train by train. |
 | What's new | The train itself is the signal. The 15:30 train, then "I'm coming", then the cafe's screen: 4 people expected, off the 15:30, here around 15:55. |
 | On the day | **Leave now:** a countdown to every move, and the train home. **If the day goes wrong:** the next train, a hotel, a taxi, and 999. **Food near the station:** menus with prices, ordered on WhatsApp. |
 | Real people | 3 testers outside our team. 28 of 50 would use it, 16 said maybe. 1 Liwa farm agreed in writing. "Overall well built, quite easy to understand." (Person 2, a tester) |
-| Feasible | AED 0 to run: free hosting, no paid keys. 1 volunteer keeps it going, no coding. 0 accounts, tracking or location. |
+| Feasible | AED 0 to run: a server we already own. 1 volunteer keeps it going, no coding. 0 accounts, tracking or location. |
 | End | Try it on your phone: track2.technebula.org. Example data in the app screens: the cafe and its visitors are made up. |
 
 ## The slides

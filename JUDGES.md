@@ -91,7 +91,7 @@ On Windows, type `python` instead of `python3`. Then open:
 
 ### Run the tests
 
-540 automatic tests. The first command needs Node 22, and neither needs an install.
+541 automatic tests. The first command needs Node 22, and neither needs an install.
 
 ```bash
 npm test
