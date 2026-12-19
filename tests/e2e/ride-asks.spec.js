@@ -41,3 +41,32 @@ for (const lang of LANGS) {
 		expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
 	});
 }
+
+test("drivers stop seeing a ride when the trip changes or ends, on the real server", async ({ page }) => {
+	page.on("dialog", d => d.accept());
+	const base = new URL(test.info().project.use.baseURL ?? "http://localhost:8000").origin;
+	await page.goto("/?lang=en");
+	const date = await page.evaluate(async (back) => {
+		const { addDays, dubaiDate } = await import("/js/time.js");
+		const { save } = await import("/js/store.js");
+		const day = addDays(dubaiDate(Date.now()), back); // each project has its own day: they share one server
+		save("form", { station: "liwa", date: day, people: 5, arrive: "15:30", depart: "19:20", backBefore: 30 });
+		return day;
+	}, test.info().project.name.length);
+	const wanted = async () => (await (await page.request.get(`${base}/api/rides`)).json()).rides.filter(r => r.date === date);
+	const ask = async () => {
+		await page.locator(".actions .side").first().click();
+		await page.locator(".ride-ask button").click();
+		await expect(page.locator(".ride-ask-said")).not.toHaveText("");
+		await page.keyboard.press("Escape");
+	};
+	await page.goto("/?lang=en&again=1#day");
+	await ask();
+	expect(await wanted()).toEqual([{ date, station: "liwa", train: 930, people: 5, cars: 2 }]);
+	await page.evaluate(async () => { const { app } = await import("/js/app.js"); app.form.arrive = "16:45"; app.keepPlan(); });
+	await expect.poll(wanted).toEqual([]);
+	await ask();
+	expect((await wanted()).length).toBe(1);
+	await page.evaluate(async () => { const { app } = await import("/js/app.js"); app.endTrip(); });
+	await expect.poll(wanted).toEqual([]);
+});
