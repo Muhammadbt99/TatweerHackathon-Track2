@@ -24,7 +24,8 @@ for (const lang of LANGS) {
 			await expect(page.getByRole("link", { name: w("doorOwner") })).toBeVisible();
 			await expect(page.getByRole("link", { name: w("doorGaps") })).toHaveCount(0);
 			// it says plainly that it books nothing (a tester asked whether it sells tickets or rides)
-			await expect(page.locator(".home-note")).toHaveText(w("homeNote"));
+			await expect(page.locator(".home-note")).toContainText(w("homeNote"));
+			await expect(page.locator(".home-note a")).toHaveText(w("sides.link"));
 			// no "How it works": the two doors are all there is
 			// no arrows on a phone: the whole card is the button
 			if ((page.viewportSize()?.width ?? 0) < 900) await expect(page.locator(".door > .icon").first()).toBeHidden();
@@ -123,7 +124,7 @@ test.describe("coming back", () => {
 });
 
 test.describe("a trip already planned", () => {
-	const trip = { station: "liwa", date: "2026-12-19", arrive: "15:30", depart: "19:20", people: 2, backBefore: 30 };
+	const trip = { station: "liwa", date: "2026-12-19", arrive: "15:30", depart: "21:20", people: 2, backBefore: 30 }; // long enough for the festival
 	test("Home shows it and opens it in one tap, with no End my trip button", async ({ page }) => {
 		await page.addInitScript((items) => {
 			if (sessionStorage.seeded) return;
