@@ -13,6 +13,8 @@ A free phone app that plans a visitor's day around their train, and tells Liwa's
 <a href="https://drive.google.com/drive/folders/1zVIekfqEyTkED-IAV1v7v1vdFw98WhuQ?usp=sharing"><img src="https://img.shields.io/badge/See_people_test_it-5B4628?style=for-the-badge" alt="Watch 3 people test it"></a>
 </p>
 
+<p align="center"><a href="https://github.com/Muhammadbt99/TatweerHackathon-Track2/actions/workflows/tests.yml"><img src="https://github.com/Muhammadbt99/TatweerHackathon-Track2/actions/workflows/tests.yml/badge.svg?branch=main" alt="Tests on GitHub"></a></p>
+
 <p align="center">بالعربية: <a href="docs/pitch/qadimoon-video-ar.mp4">الفيديو</a> · <a href="docs/pitch/qadimoon-slides-ar.pdf">العرض</a></p>
 
 <table align="center">
@@ -39,7 +41,7 @@ A free phone app that plans a visitor's day around their train, and tells Liwa's
 
 | Criterion | What we have | Proof |
 | --- | --- | --- |
-| **Working MVP** | ✅ Live, in English and Arabic, works offline | [App](https://track2.technebula.org/) · [Demo](https://track2.technebula.org/demo/) |
+| **Working MVP** | ✅ Live, in English and Arabic, works offline<br>✅ 506 automatic tests, run on every push | [App](https://track2.technebula.org/) · [Demo](https://track2.technebula.org/demo/) · [Tests](https://github.com/Muhammadbt99/TatweerHackathon-Track2/actions/workflows/tests.yml) |
 | **Problem and fit** | ✅ Every fact has a source and a date | [Sources](docs/sources.md) |
 | **Evidence from users** | ✅ 3 testers on video, and what we changed<br>A survey of 50 people | [Testing](evidence/testing.md) · [Survey answers](evidence/survey.csv) |
 | **Novelty** | ✅ The train itself is the signal | [Section 3](#3-the-solution) |
