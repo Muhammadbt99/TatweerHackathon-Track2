@@ -1,10 +1,10 @@
 /* The stage: a visitor's phone and the cafe's screen, side by side, for a demo or a video. */
 .stage { min-height: 100svh; color: var(--cream); --focus: var(--brass); background: repeating-linear-gradient(90deg, transparent 0 3.9%, rgb(255 255 255 / .04) 3.9% 4%), radial-gradient(circle at 62% 30%, #2c4587, #13214a 55%, #0b1430); }
-.scene { display: grid; grid-template-columns: auto 1fr; grid-template-rows: 1fr auto; gap: 8px 26px; height: 100svh; padding: 14px 26px 12px 22px; }
+.scene { display: grid; grid-template-columns: auto 1fr; grid-template-rows: auto minmax(0, 1fr) auto; gap: 8px 26px; height: 100svh; padding: 14px 26px 12px 22px; }
 iframe { display: block; border: 0; background: #13214a; }
 
 /* the phone: 390 by 844, plus its edge, all multiplied by --size */
-.handset { --edge: 12px; grid-row: 1 / 3; align-self: center; width: calc(414px * var(--size)); height: calc(868px * var(--size)); border-radius: calc(58px * var(--size)); overflow: hidden; box-shadow: 0 0 0 2.5px #c8923a, 0 24px 50px rgb(0 0 0 / .5); direction: ltr; }
+.handset { --edge: 12px; grid-row: 1 / 4; align-self: center; width: calc(414px * var(--size)); height: calc(868px * var(--size)); border-radius: calc(58px * var(--size)); overflow: clip; box-shadow: 0 0 0 2.5px #c8923a, 0 24px 50px rgb(0 0 0 / .5); direction: ltr; }
 /* ltr inside the case, even on an Arabic stage: the frame must sit at the top left, where it is scaled from */
 .handset iframe { box-sizing: content-box; width: 390px; height: 844px; border: 12px solid #070b18; border-radius: 58px; transform: scale(var(--size)); transform-origin: 0 0; }
 
@@ -13,6 +13,16 @@ iframe { display: block; border: 0; background: #13214a; }
 .wall iframe { width: 100%; height: 100%; border-radius: 30px; }
 .lit { animation: lit 1.6s var(--ease); }
 @keyframes lit { 15% { box-shadow: 0 0 0 5px #0a1230, 0 0 0 9px #f0cf85, 0 0 0 12px #fff1c9, 0 0 90px 26px rgb(255 214 122 / .6); } }
+
+/* the guide: the next thing to tap, then what the cafe sees (js/stage.js) */
+.guide { grid-column: 2; display: flex; align-items: center; gap: 12px; margin: 0 4px; padding: 8px 18px; border-radius: 22px; background: var(--cream); color: var(--ink); --focus: var(--ink); }
+.guide p { flex: 1; font-size: 18px; line-height: 1.35; font-weight: 600; text-wrap: pretty; }
+.guide strong { margin-inline-end: 6px; color: var(--terra); }
+.guide strong:empty { display: none; }
+.guide.done { background: var(--brass); color: #1b1a2e; }
+.guide-look { display: none; }
+.wall { grid-column: 2; grid-row: 2; }
+.track { grid-column: 2; grid-row: 3; }
 
 /* the little railway between them */
 .track { display: flex; align-items: center; gap: 14px; padding: 0 8px; min-height: 48px; font-weight: 600; }
@@ -38,15 +48,18 @@ iframe { display: block; border: 0; background: #13214a; }
 .qr-button.main { background: var(--ink); color: var(--cream); }
 
 @media (max-width: 899px) {
-  .scene { height: 100svh; grid-template-columns: 1fr; grid-template-rows: auto minmax(0, 1fr) auto; gap: 6px; padding: 8px; }
+  .scene { height: 100svh; grid-template-columns: 1fr; grid-template-rows: auto auto minmax(0, 1fr) auto; gap: 6px; padding: 8px; }
   .tabs { display: flex; grid-row: 1; grid-column: 1; justify-content: center; gap: 8px; padding: 2px 4px; }
   .tabs button { flex: 1; max-width: 190px; min-height: 44px; padding: 0 12px; border-radius: 22px; font-size: clamp(13px, 3.6vw, 16px); font-weight: 600; white-space: nowrap; color: var(--cream); box-shadow: inset 0 0 0 2px rgb(251 240 218 / .35); }
   .tabs button[aria-pressed="true"] { background: var(--brass); color: #1b1a2e; box-shadow: none; }
-  .handset { grid-row: 2; grid-column: 1; justify-self: center; align-self: center; }
-  .wall { grid-row: 2; grid-column: 1; justify-self: stretch; align-self: stretch; width: auto; height: auto; min-height: 0; margin: 8px; }
+  .guide { grid-row: 2; grid-column: 1; min-height: 60px; padding: 6px 8px 6px 14px; gap: 8px; }
+  .guide p { font-size: 15px; }
+  .guide-look { display: block; min-height: 44px; max-width: 44%; padding: 4px 14px; border-radius: 22px; background: var(--ink); color: var(--cream); font-size: 14px; font-weight: 700; line-height: 1.2; }
+  .handset { grid-row: 3; grid-column: 1; justify-self: center; align-self: center; }
+  .wall { grid-row: 3; grid-column: 1; justify-self: stretch; align-self: stretch; width: auto; height: auto; min-height: 0; margin: 8px; }
   .stage[data-view="phone"] .wall { display: none; }
   .stage[data-view="cafe"] .handset { display: none; }
-  .track { grid-row: 3; flex-wrap: wrap; justify-content: center; gap: 8px; }
+  .track { grid-row: 4; grid-column: 1; flex-wrap: wrap; justify-content: center; gap: 8px; }
   .again { margin-inline-start: 0; }
   .line, .halt { display: none; }
 }
