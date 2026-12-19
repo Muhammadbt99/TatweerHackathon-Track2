@@ -36,6 +36,24 @@ for (const lang of LANGS) {
 			await expect(page.locator("#show-cafe")).toBeFocused();
 		}
 		await expect.poll(() => inFrame(cafe.locator("#lines .line:not(.blank)"))).toBe(true);
+		// their train gets in, they walk in, and the cafe says so in one tap
+		const time = cafe.locator("#lines .line:not(.blank) .sr").first();
+		await expect(time).toContainText("15:30");
+		const skip = page.locator("#guide-skip");
+		expect((await skip.boundingBox()).height).toBeGreaterThanOrEqual(44);
+		await skip.click();
+		await expect(skip).toBeHidden();
+		await expect(text).toHaveText(t("guide.in", { time: "\u206615:30\u2069", button: w("board.theyCame") }, lang));
+		const mark = cafe.locator("#lines .line:not(.blank) .mark");
+		await expect(mark).toBeFocused();
+		await expect(mark).toHaveAttribute("aria-disabled", "false");
+		await mark.dblclick(); // in and out again
+		await expect(text).toContainText(w("board.theyCame"));
+		await mark.click();
+		await expect(text).toHaveText(w("guide.came"));
+		await expect(cafe.locator(".totals .stat").nth(1)).toContainText(peopleText(4, lang)); // arrived
+		if (!wide) { await look.click(); await expect(page.locator("#show-phone")).toBeFocused(); }
+		await expect(phone.locator(".coming-sheet .stamp")).toHaveText(w("hereNow"));
 		const { scrollWidth, innerWidth } = await horizontalOverflow(page);
 		expect(scrollWidth).toBeLessThanOrEqual(innerWidth);
 		await page.locator("#again").click();

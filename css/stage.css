@@ -20,7 +20,9 @@ iframe { display: block; border: 0; background: #13214a; }
 .guide strong { margin-inline-end: 6px; color: var(--terra); }
 .guide strong:empty { display: none; }
 .guide.done { background: var(--brass); color: #1b1a2e; }
-.guide-look { display: none; }
+.guide.done strong { color: inherit; }
+.guide-button { min-height: 44px; padding: 4px 20px; border-radius: 22px; background: var(--ink); color: var(--cream); font-size: 16px; font-weight: 700; line-height: 1.2; }
+#guide-look { display: none; }
 .wall { grid-column: 2; grid-row: 2; }
 .track { grid-column: 2; grid-row: 3; }
 
@@ -54,7 +56,9 @@ iframe { display: block; border: 0; background: #13214a; }
   .tabs button[aria-pressed="true"] { background: var(--brass); color: #1b1a2e; box-shadow: none; }
   .guide { grid-row: 2; grid-column: 1; min-height: 60px; padding: 6px 8px 6px 14px; gap: 8px; }
   .guide p { font-size: 15px; }
-  .guide-look { display: block; min-height: 44px; max-width: 44%; padding: 4px 14px; border-radius: 22px; background: var(--ink); color: var(--cream); font-size: 14px; font-weight: 700; line-height: 1.2; }
+  .guide-button { max-width: 44%; padding: 4px 14px; font-size: 14px; }
+  #guide-look { display: block; }
+  .stage[data-view="phone"] #guide-skip { display: none; }
   .handset { grid-row: 3; grid-column: 1; justify-self: center; align-self: center; }
   .wall { grid-row: 3; grid-column: 1; justify-self: stretch; align-self: stretch; width: auto; height: auto; min-height: 0; margin: 8px; }
   .stage[data-view="phone"] .wall { display: none; }

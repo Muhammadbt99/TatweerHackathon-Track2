@@ -4,7 +4,8 @@
 // this browser, so the QR code is for show; "Try it on the phone" puts join.html in the handset instead.
 import { el, icon } from './dom.js';
 import { t, pick, peopleText, setLanguage, language } from './words.js';
-import { clockText } from './time.js';
+import { clockText, dubaiMinutes } from './time.js';
+import { trainArrived } from './visits.js';
 import { exampleCafe } from './example.js';
 import { qrSvg } from './qr.js';
 import { started } from './store.js';
@@ -26,6 +27,8 @@ let times = 0;
 channel.onmessage = ({ data }) => {
   if (data?.type === 'visit' || data?.type === 'cancel') { asked.set(data.visit?.id ?? data.id, data.visit ?? null); travel(); }
   if (data?.type === 'got' && !data.why) heard(data.id);
+  if (data?.type === 'clock') { const got = Date.now(); cafeTime = () => data.ms + Date.now() - got; drawGuide(); }
+  if (data?.type === 'came' && landed && data.id === landed.id) { welcomed = data.came; drawGuide(); }
   if (data?.type === 'got' && !data.why) { $('wall').classList.remove('lit'); void $('wall').offsetWidth; $('wall').classList.add('lit'); }
 };
 
@@ -38,17 +41,22 @@ function travel() {
 
 const asked = new Map(); // what the phone has sent: visit id → the visit, or null for a cancel
 let landed;              // the visit on the board; null once it was cancelled; undefined before any
+let welcomed = false;    // the cafe marked that visit as here
+let restarting = false;  // "Start again" was pressed and the phone is loading
+let cafeTime = null;     // the demo's pretend clock, as the phone tells it to the board
 
 // The board answered, so it has drawn the change. Bring that part of it into view.
 function heard(id) {
   if (!asked.has(id)) return;
   landed = asked.get(id);
+  welcomed = false;
   drawGuide();
   showArrivals();
 }
 
 // Where the visitor's phone is: 'plan', 'coming', 'send' or 'none' (no cafe in this day). null: nothing to say.
 function stepNow() {
+  if (restarting) return 'plan'; // the old page is still there for a moment
   const page = $('phone').contentDocument, screen = page?.body?.dataset.screen;
   if (!screen || screen === 'now') return null; // the audience's page in the handset, or the day has begun
   if (screen !== 'day') return 'plan';
@@ -56,24 +64,36 @@ function stepNow() {
   return page.querySelector('[data-coming]') ? 'coming' : 'none';
 }
 
+const clock = minutes => `\u2066${clockText(minutes)}\u2069`;
+const trainIn = () => !!cafeTime && trainArrived(landed, dubaiMinutes(cafeTime(), landed.date));
+
+// On the board: 'done' (they are expected), 'in' (their train is here) or 'came'. null: nobody is on it.
+const boardStep = () => (!landed ? null : welcomed ? 'came' : trainIn() ? 'in' : 'done');
+
 const BUTTONS = { plan: 'planIt', coming: 'imComing', send: 'send', none: 'stage.again' };
 function drawGuide() {
   const step = landed === undefined ? stepNow() : null;
-  const n = ['plan', 'coming', 'send'].indexOf(step) + 1;
-  const text = landed ? t('guide.done', { people: peopleText(landed.people), time: `\u2066${clockText(landed.trainIn)}\u2069` })
+  const board = boardStep(), onCafe = document.body.dataset.view === 'cafe';
+  const n = ['plan', 'coming', 'send', 'done', 'in'].indexOf(step ?? board) + 1;
+  const text = landed ? t(`guide.${board}`, { people: peopleText(landed.people), time: clock(landed.trainIn), button: t('board.theyCame') })
     : landed === null ? t('guide.gone') : step ? t(`guide.${step}`, { button: t(BUTTONS[step]), place: pick(exampleCafe.name) }) : '';
   // written only when it changes, so a screen reader hears each step once
   const write = (id, words) => { if ($(id).textContent !== words) $(id).textContent = words; };
   write('guide-step', n ? t('guide.step', { n }) : '');
   write('guide-text', text);
-  write('guide-look', t('guide.look'));
+  write('guide-look', t(onCafe ? 'guide.back' : 'guide.look'));
+  write('guide-skip', landed ? t('guide.skip', { time: clock(landed.expected) }) : '');
   $('guide').hidden = !text;
   $('guide').classList.toggle('done', !!landed);
-  $('guide-look').hidden = !landed || document.body.dataset.view === 'cafe'; // a wide screen shows both (css/stage.css)
+  // a wide screen shows both sides, so it never needs this one (css/stage.css)
+  $('guide-look').hidden = !landed || (onCafe ? board !== 'came' : board === 'came');
+  // the audience's page keeps no pretend clock to move on
+  $('guide-skip').hidden = board !== 'done' || !$('phone').contentDocument?.body?.dataset.screen;
 }
 
 // The phone draws its own screens: look again whenever one changes.
 function watchPhone() {
+  restarting = false;
   const page = $('phone').contentDocument;
   if (page?.body) new MutationObserver(drawGuide).observe(page.body, { subtree: true, childList: true, attributes: true, attributeFilter: ['data-screen', 'open'] });
   drawGuide();
@@ -114,6 +134,9 @@ function startAgain() {
   channel.postMessage({ type: 'reset' });
   asked.clear();
   landed = undefined;
+  restarting = true;
+  welcomed = false;
+  cafeTime = null;
   $('cafe').contentWindow.scrollTo(0, 0);
   $('phone').contentWindow.location.replace(page('index.html', `&again=${++times}`));
   $('engine').getAnimations().forEach(a => a.cancel());
@@ -193,6 +216,18 @@ $('lang').addEventListener('click', () => {
   fit(); // the buttons' words changed width
   tellLang(language());
 });
-$('guide-look').addEventListener('click', () => { showView('cafe'); $('show-cafe').focus(); });
+$('guide-look').addEventListener('click', () => {
+  const next = document.body.dataset.view === 'cafe' ? 'phone' : 'cafe';
+  showView(next);
+  $(`show-${next}`).focus();
+});
+// Their train gets in and they walk in: the phone leads the pretend clock, and the board follows it.
+$('guide-skip').addEventListener('click', () => {
+  if (!landed) return;
+  $('phone').contentWindow.postMessage({ type: 'skip', minute: landed.expected }, location.origin);
+  showArrivals();
+  $('cafe').contentDocument.querySelector('#lines .line:not(.blank) .mark')?.focus({ preventScroll: true }); // this button is about to go
+});
+setInterval(() => { if (boardStep() === 'done') drawGuide(); }, 1000); // the pretend clock also runs by itself
 addEventListener('resize', fit);
 new ResizeObserver(fit).observe($('guide')); // its words take one line or two

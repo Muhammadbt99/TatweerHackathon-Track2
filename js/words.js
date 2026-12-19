@@ -117,9 +117,11 @@ export const WORDS = {
     stage: { phone: 'A visitor’s phone', cafe: 'The cafe’s screen', again: 'Start again', title: 'Qadimoon · قادمون: a live example' },
     // the stage's guide: one line at a time, and what the cafe sees once the visit lands
     guide: {
-      step: 'Step {n} of 3', plan: 'On the phone, tap “{button}”.', coming: 'Scroll down to {place} and tap “{button}”.', send: 'Tap “{button}”. The cafe gets only what you see there.',
+      step: 'Step {n} of 5', plan: 'On the phone, tap “{button}”.', coming: 'Scroll down to {place} and tap “{button}”.', send: 'Tap “{button}”. The cafe gets only what you see there.',
       none: '{place} isn’t in this day. Tap “{button}”.',
       done: 'The cafe now expects {people} off the {time} train.', gone: 'Cancelled. The cafe doesn’t expect them any more.', look: 'See the cafe’s screen',
+      skip: 'Skip to {time}', in: 'The {time} train is in. When they walk in, tap “{button}” on the board.',
+      came: 'The cafe welcomed them, and their phone says so too. No names, no accounts.', back: 'See the visitor’s phone',
     },
     // "Is it working?" on the cafe's board (js/score.js)
     score: {
@@ -429,9 +431,11 @@ export const WORDS = {
     stage: { phone: 'هاتف الزائر', cafe: 'شاشة المقهى', again: 'ابدأ من جديد', title: 'قادمون · Qadimoon: مثال مباشر' },
     // دليل المسرح: سطر واحد في كل مرة، ثم ما يراه المقهى
     guide: {
-      step: 'الخطوة {n} من 3', plan: 'على الهاتف، اضغط «{button}».', coming: 'انزل إلى {place} واضغط «{button}».', send: 'اضغط «{button}». لا يصل إلى المقهى إلا ما تراه هناك.',
+      step: 'الخطوة {n} من 5', plan: 'على الهاتف، اضغط «{button}».', coming: 'انزل إلى {place} واضغط «{button}».', send: 'اضغط «{button}». لا يصل إلى المقهى إلا ما تراه هناك.',
       none: '{place} ليس في هذا اليوم. اضغط «{button}».',
       done: 'المقهى ينتظر الآن {people} من قطار {time}.', gone: 'أُلغيت الزيارة. لم يعد المقهى ينتظرهم.', look: 'شاهد شاشة المقهى',
+      skip: 'انتقل إلى {time}', in: 'وصل قطار {time}. عندما يدخلون، اضغط «{button}» على اللوحة.',
+      came: 'رحّب بهم المقهى، وهاتفهم يقول ذلك أيضًا. بلا أسماء ولا حسابات.', back: 'شاهد هاتف الزائر',
     },
     // «هل ينجح؟» على لوحة المقهى
     score: {
