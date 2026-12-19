@@ -5,7 +5,9 @@
 //   node scripts/check-trains.js              checks every day from today to 7 days after our last date
 //   node scripts/check-trains.js --out FILE   also writes the report, in Markdown, to FILE
 //
-// It prints "Train times OK" or every difference, and exits 1 if there is one. A browser cannot read
+// It prints "Train times OK" or every difference, and exits 1 if there is one to fix. New trains on days
+// after our timetable ends are listed but are not a fault: scripts/refresh-trains.js adds them to the
+// live site by itself every day. A browser cannot read
 // the feed (it allows no other sites), so the app itself never calls it: this script keeps
 // data/stations.json right instead.
 
@@ -54,9 +56,14 @@ export async function checkTrains(trains, from, fetchDay) {
 	return problems;
 }
 
+// The days someone must fix: not the ones where the live site adds the new trains by itself.
+export const toFix = (problems) => problems.filter((p) => !p.published);
+
 // The report, in Markdown, for the console and the GitHub issue.
 export function report(problems, from) {
-	if (!problems.length) return `Train times OK: every Liwa train from ${from} matches Etihad Rail's timetable feed.`;
+	const ok = `Train times OK: every Liwa train from ${from} matches Etihad Rail's timetable feed.`;
+	if (!problems.length) return ok;
+	if (!toFix(problems).length) return `${ok} The feed also lists trains on ${problems.length} day(s) after our timetable ends, from ${problems[0].date}. The live site adds those by itself.`;
 	const rows = problems.map((p) => [
 		`- **${p.date}**${p.published ? " (after our timetable ends: Etihad Rail has published new trains)" : ""}`,
 		...p.missing.map((x) => `  - in our data, not in the feed: ${x}`),
@@ -97,5 +104,5 @@ if (isMain(import.meta.url)) {
 	console.log(text);
 	const out = process.argv.indexOf("--out");
 	if (out > 0 && process.argv[out + 1]) writeFileSync(process.argv[out + 1], text + "\n");
-	process.exitCode = problems.length ? 1 : 0;
+	process.exitCode = toFix(problems).length ? 1 : 0;
 }

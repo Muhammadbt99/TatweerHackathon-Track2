@@ -73,5 +73,5 @@ We don't write down anyone's name, phone number or exact address. Answers go in 
 ## How we count it
 
 - "Would use it" = the people who answered **Yes** to question 6. Maybe and No are counted apart, never added to Yes.
-- We report Al Dhafra residents (question 1: Liwa, Madinat Zayed, elsewhere in Al Dhafra) and everyone else separately.
+- Question 1 (Liwa, Madinat Zayed, elsewhere in Al Dhafra, or somewhere else) says where a person lives, so answers from Al Dhafra can be counted apart from the rest.
 - We report the numbers as they are, with how many people were asked, where and when.

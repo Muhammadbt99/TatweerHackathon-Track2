@@ -3,7 +3,7 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { checkTrains, compareDay, expectedOn, feedTrains, report } from "../scripts/check-trains.js";
+import { checkTrains, compareDay, expectedOn, feedTrains, report, toFix } from "../scripts/check-trains.js";
 
 const { trains } = JSON.parse(readFileSync(new URL("../data/stations.json", import.meta.url), "utf8"));
 const MON = "2026-12-21", SAT = "2026-12-19";
@@ -57,6 +57,15 @@ describe("checking train times against Etihad Rail's feed", () => {
 		const text = report(problems, SAT);
 		assert.match(text, /2026-12-19\*\*\n {2}- in our data, not in the feed: abu-dhabi 14:10 → liwa 15:30\n {2}- in the feed, not in our data: abu-dhabi 14:25 → liwa 15:45/);
 		assert.match(text, /2027-01-05\*\* \(after our timetable ends/);
+	});
+
+	it("does not call new trains after our timetable ends a fault: the live site adds them by itself", async () => {
+		const later = await checkTrains(trains, "2027-01-03", agreeing({ "2027-01-05": ["abu-dhabi 14:40 → liwa 16:03"] }));
+		assert.equal(later.length, 1);
+		assert.deepEqual(toFix(later), []);
+		assert.match(report(later, "2027-01-03"), /^Train times OK.*1 day\(s\) after our timetable ends, from 2027-01-05/);
+		const gone = await checkTrains(trains, "2027-01-03", agreeing({ "2027-01-03": [] }));
+		assert.equal(toFix(gone).length, 1, "a train of ours that vanished is still a fault");
 	});
 
 	it("reports a day the feed lists nothing on, while our data has trains", async () => {
