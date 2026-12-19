@@ -45,7 +45,7 @@ Tick a box only when it is really done, and write the evidence where the line sa
   - Set `ownerAgreed` or `localOwned` to true in `data/places.json` only when the owner said so.
   - If one says yes: `python serve.py --new-board <place-id>` and give them the link.
 - [ ] **8. Fluent Arabic review.** The app is done. What is left of this list, plus Arabic changed since, still needs a fluent reader:
-  - `js/words.js`, above all the words for **Rides wanted** (`rideAsk`) and **What is it worth to you?** (`worth`), added on 19 December
+  - `js/words.js`
   - every `ar` field in `data/`
   - [video-captions.ar.srt](video-captions.ar.srt)
   - the Arabic in `evidence/business-message.md`
