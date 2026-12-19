@@ -182,10 +182,10 @@ function show() {
   if (Object.hasOwn(LATER, wanted) && screen !== wanted) setTimeout(() => app.toast(t(LATER[wanted])), 0); // say why we are not there
   const moved = screen !== app.screen;
   app.screen = screen;
-  if (moved) app.cameAt = performance.now(); // so the second half of a double tap does nothing on the new screen
   app.entering = moved; // the line only lights up when you arrive on the screen
   if ($('sheet').open) $('sheet').close();
   draw();
+  if (moved) app.cameAt = performance.now(); // so the second half of a double tap does nothing on the new screen
   app.entering = false;
   if (screen !== 'now') save('screen', screen); // where to come back to next time
   if (moved) { scrollTo(0, 0); $('phone').scrollTop = 0; $('main').scrollTop = 0; $('main').focus({ preventScroll: true }); }
