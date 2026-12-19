@@ -22,7 +22,7 @@ A free phone app that plans a visitor's day around their train, and tells Liwa's
 <td align="center"><h2>4</h2>trains each way a day,<br>to 3 January</td>
 <td align="center"><h2>~286</h2>people a train, average<br>for all Etihad Rail lines</td>
 <td align="center"><h2>3</h2>people tested it<br>on video</td>
-<td align="center"><h2>1</h2>Liwa farm said yes<br><a href="evidence/partnership-la-familia-farm.md">in writing</a></td>
+<td align="center"><h2>1</h2>Liwa farm works with us,<br><a href="evidence/partnership-la-familia-farm.md">in writing</a></td>
 <td align="center"><h2>AED 0</h2>to run, with<br>one volunteer</td>
 </tr>
 </table>
@@ -122,11 +122,13 @@ A new station is a data edit, not new code. Liwa and Madinat Zayed work today; t
 
 - **3 people outside our team tried the app** on video calls. One said "overall well built, quite easy to understand". What each one said, and what we changed: [evidence/testing.md](evidence/testing.md).
 - **La Familia Farm in Liwa confirmed in writing** on 19 December 2026 that it is working with us on Qadimoon. It shows as **Coming soon**, because its egg sales are paused and it takes no visitors.
-- **Survey:** a volunteer asked 50 people if they would use the app. **28 said yes, 16 maybe, 6 no.** The answers were voice-recorded and turned into text with AI. [All 50 answers](evidence/survey.csv) · [How they were collected, and their dates](evidence/testing.md#since-these-sessions) · [The questions](evidence/survey.md).
+- **Survey:** a volunteer asked 50 people if they would use the app. **28 said yes, 16 maybe, 6 no.** Everyone asked after the app was running went through it first, then answered. The answers were voice-recorded and turned into text with AI. [All 50 answers](evidence/survey.csv) · [How they were collected, and their dates](evidence/testing.md#since-these-sessions) · [The questions](evidence/survey.md).
 
 **Real and example:** the cafe in the demo and the sample menus are examples, and are labelled. [The full list](JUDGES.md#5-what-is-real). Visitor numbers are high estimates, because nobody publishes how many people get off at Liwa.
 
 ### Changes since Milestone 3 (15 December)
+
+The short version for judges is in [JUDGES.md](JUDGES.md#7-changes-since-milestone-3).
 
 - **A partner:** La Familia Farm in Liwa confirmed in writing that it is working with us. It shows in the app as **Coming soon**.
 - **Rides wanted:** visitors say they need a ride off their train, and drivers see how many people and cars, train by train. It books nothing.
@@ -142,7 +144,11 @@ A new station is a data edit, not new code. Liwa and Madinat Zayed work today; t
 - **[Live numbers](https://track2.technebula.org/numbers.html):** the app's real counts for anyone to see, zeros included.
 - **What is it worth?:** an owner types their own average sale and sees what train visitors could bring in two weeks.
 - **"Couldn't find something?":** visitors tap what was missing near the station, and businesses see the counts.
-- **Food page:** example menus with prices, each labelled as made up.
+- **Photo menus:** tap **Menu** on the [food page](https://track2.technebula.org/food.html) and the dishes open with a picture and a price each. The example businesses are labelled as made up.
+- **A Back button on every page:** it returns you to exactly where you were, so the app works well from a phone's home screen.
+- **Better long days:** lunch in town, then the dunes, then the festival as it opens, with no more hours waiting in one cafe.
+- **Larger text:** the app follows the text size people choose in their browser.
+- **Fair listings:** a report never hides a checked business. It comes back to us to check, and visitors are asked to call first.
 - **Clearer home page:** it now says the app doesn't sell tickets or book rides, because testers asked.
 - **Better demo:** smoother scenes, calmer sounds, and many small fixes across the app.
 - **Survey:** the form and all 50 answers are here. We corrected the result from 43 yes to 28 yes, 16 maybe, 6 no.

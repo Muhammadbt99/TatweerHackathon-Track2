@@ -10,7 +10,7 @@ Everything you need to check our work, on one page. The story is in the [README]
 | --- | --- | --- |
 | **Working MVP** (30) | A live app in English and Arabic: a tap on a visitor's phone shows on a cafe's board within seconds. | [The stage](https://track2.technebula.org/stage.html?demo=1) (example cafe) |
 | **Problem and fit** (20) | Trains reached Liwa on 30 November 2026, but a cafe there can't see who is coming, or on which train. | [The sources](docs/sources.md) |
-| **Evidence from real users** (20) | 3 people outside our team tried the app on video, and we changed it because of what they said. A volunteer also asked 50 people. | [What they said, and what we changed](evidence/testing.md) |
+| **Evidence from real users** (20) | 3 people outside our team tried the app on video, and we changed it because of what they said. A volunteer also asked 50 people: 28 would use it. | [What they said, and what we changed](evidence/testing.md) |
 | **Novelty** (15) | The train timetable and one tap tell a cafe who is coming before they arrive. | [How it compares](docs/what-exists.md) |
 | **Feasibility and impact** (15) | It costs AED 0 to run on a server we already own, and one volunteer can keep it going. | [Costs, risks and plans](docs/feasibility.md) |
 | **Partnership** (bonus) | La Familia Farm in Liwa confirmed in writing that it is working with us on Qadimoon. | [Screenshots](#6-partnership-and-users) · [The emails](evidence/partnership-la-familia-farm.md) |
@@ -23,6 +23,7 @@ Everything you need to check our work, on one page. The story is in the [README]
 | Find what is new | [4. Novelty](#4-novelty) |
 | Know what is real and what is an example | [5. What is real](#5-what-is-real) |
 | See who we worked with and who tried it | [6. Partnership and users](#6-partnership-and-users) |
+| See what we added since Milestone 3 | [7. Changes since Milestone 3](#7-changes-since-milestone-3) |
 
 ## 1. The working MVP
 
@@ -139,7 +140,7 @@ GitHub runs them on every push: [see the results](https://github.com/Muhammadbt9
 | Day planner, countdown, offline use | **Live** |
 | "I'm coming", cafe's board, "We need a ride" | **Live and working.** The cafe and the numbers you see in the demo are **examples** |
 | La Familia Farm's listing | **Real,** with the farm's written permission. Shown as "Coming soon" |
-| Menus on the food page | **Examples,** each marked "Example: made up" |
+| Sample menus and their photos on the food page | **Examples,** each business marked "Example: made up" |
 | Drive times | **Calculated** from road maps, plus 25% to be safe |
 | Number of visitors expected | **Our estimate,** from published ticket sales. It is a high one, because nobody publishes how many people get off at Liwa |
 | [Live numbers](https://track2.technebula.org/numbers.html) | **Real counts** from the app, zeros included |
@@ -171,7 +172,23 @@ It first agreed on 18 December, with two conditions. The [listing](https://track
 
 **Three people outside our team tried the app on video.** We changed it because of what they said. For example, one couldn't find how to add their own business, so the business page now opens with that button. [What they said and what we changed](evidence/testing.md).
 
-**We asked 50 people if they would use it:** 28 said yes, 16 maybe and 6 no. [The answers](evidence/survey.csv) · [How they were collected, and their dates](evidence/testing.md#since-these-sessions).
+**We asked 50 people if they would use it:** 28 said yes, 16 maybe and 6 no. Everyone asked after the app was running went through it first, then answered. [The answers](evidence/survey.csv) · [How they were collected, and their dates](evidence/testing.md#since-these-sessions).
+
+## 7. Changes since Milestone 3
+
+Added after 15 December 2026. [The full list](README.md#changes-since-milestone-3-15-december).
+
+| New | Why it matters | See it |
+| --- | --- | --- |
+| **A partner:** La Familia Farm | A Liwa farm is working with us, in writing | [Section 6](#6-partnership-and-users) |
+| **Rides wanted** | Drivers see how many people and cars each train needs | [Open](https://track2.technebula.org/business.html?demo=1#rides) |
+| **Try every side** | One tap each for the visitor, cafe, driver and owner | [Open](https://track2.technebula.org/try.html) |
+| **A guided stage, up to They came** | You see a visit from the first tap to the cafe's welcome | [Open](https://track2.technebula.org/stage.html?demo=1) |
+| **Is it working?** | The cafe's board scores itself against our pilot's goals | [Open](https://track2.technebula.org/board.html?demo=1) |
+| **A poster for the door** | Customers without the app get back for their train too | [Open](https://track2.technebula.org/door.html) |
+| **Photo menus** | Visitors see the dishes and prices, then order on WhatsApp | [Open](https://track2.technebula.org/food.html) |
+| **Live numbers** | The app's real counts, zeros included | [Open](https://track2.technebula.org/numbers.html) |
+| **Easier to use** | A Back button on every page, larger text, and better long days | [Open](https://track2.technebula.org/) |
 
 ## The rest
 
