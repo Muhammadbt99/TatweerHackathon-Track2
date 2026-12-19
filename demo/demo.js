@@ -251,7 +251,7 @@ function fitCaption() {
 }
 
 function drawHonest() {
-  $('honest-lists').replaceChildren(...['real', 'notYet'].map(kind => {
+  $('honest-lists').replaceChildren(...['real', 'example'].map(kind => {
     const list = document.createElement('section');
     list.className = `honest-list ${kind}`;
     const title = document.createElement('h2');

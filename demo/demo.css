@@ -119,11 +119,11 @@ iframe { display: block; border: 0; background: #13214a; }
 /* the last scene: what is real, and what is not yet */
 .honest-lists { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 18px 32px; margin: 6px 0 22px; }
 .honest-list h2 { font: 400 calc(clamp(22px, 3cqi, 34px) * max(var(--fit), .8))/1.1 var(--poster); color: #9fd7b8; padding-top: 4px; }
-.honest-list.notYet h2 { color: #f3a77f; }
+.honest-list.example h2 { color: #f3a77f; }
 .honest-list ul { display: grid; gap: .5em; margin-top: .5em; font-size: calc(clamp(15px, 1.9cqi, 21px) * max(var(--fit), .8)); line-height: 1.32; font-weight: 600; }
 .honest-list li { display: flex; align-items: flex-start; gap: .55em; }
 .honest-list .icon { width: 1.25em; height: 1.25em; margin-top: .02em; padding: 3px; border-radius: 50%; color: #fff; background: var(--palm); stroke-width: 2.6; flex: none; }
-.honest-list.notYet .icon { background: var(--terra); }
+.honest-list.example .icon { background: var(--terra); }
 [data-focus=close] .sub { display: none; } /* "scan the code": the ticket beside the buttons says it */
 
 /* ---------- the buttons and the ticket ---------- */

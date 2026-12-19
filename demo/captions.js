@@ -1,4 +1,4 @@
-// The words of the self-playing demo, in English and Arabic (the Arabic is a draft).
+// The words of the self-playing demo, in English and Arabic.
 // A {blank} is a number read off the app's own screen. If it cannot be read, the demo shows the
 // fallback, which has no number in it. We never type a number here.
 
@@ -101,13 +101,13 @@ export const CAPTIONS = {
   },
 
   close: {
-    kicker: { en: 'Honest limits', ar: 'حدود صريحة' },
-    main: { en: 'What is real, and what is not yet.', ar: 'ما هو حقيقي، وما لم يتحقق بعد.' },
+    kicker: { en: 'What is real', ar: 'ما هو حقيقي' },
+    main: { en: 'What is real, and what is an example.', ar: 'ما هو حقيقي، وما هو مثال.' },
     sub: { en: 'Try it on your phone: scan the code.', ar: 'جرّبه على هاتفك: امسح الرمز.' },
   },
 };
 
-// The last card: what is real today, and what is not yet. From the README's "Limits and honesty".
+// The last card: what is real today, and what is an example (JUDGES.md, "What is real").
 export const HONEST = {
   real: {
     title: { en: 'Real today', ar: 'حقيقي اليوم' },
@@ -130,18 +130,18 @@ export const HONEST = {
       ],
     },
   },
-  notYet: {
-    title: { en: 'Not yet', ar: 'لم يتحقق بعد' },
+  example: {
+    title: { en: 'Examples and estimates', ar: 'أمثلة وتقديرات' },
     items: {
       en: [
-        'No cafe has joined yet: the cafe and menus shown are made up',
-        'Our three claims are not tested yet',
-        'No passenger counts for Liwa: visitor numbers are estimates',
+        'The cafe, its visitors and the menus shown are made up',
+        'Visitor numbers are our estimates, from published ticket sales',
+        'Next: a four-week pilot with one Liwa cafe and one driver',
       ],
       ar: [
-        'لم ينضم أي مقهى بعد: المقهى والقوائم المعروضة خيالية',
-        'ادعاءاتنا الثلاثة لم تُختبر بعد',
-        'لا أعداد ركاب لليوا: أعداد الزوار تقديرات',
+        'المقهى وزواره والقوائم المعروضة خيالية',
+        'أعداد الزوار تقديرات منا، من مبيعات التذاكر المنشورة',
+        'التالي: تجربة لأربعة أسابيع مع مقهى واحد وسائق واحد في ليوا',
       ],
     },
   },

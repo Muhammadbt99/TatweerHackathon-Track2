@@ -122,7 +122,7 @@ describe('captions', () => {
       if (blanks(caption.sub?.en).length) assert.ok(caption.subFallback, `${id} needs a sub fallback`);
     }
     assert.deepEqual(Object.keys(UI.ar).sort(), Object.keys(UI.en).sort());
-    for (const kind of ['real', 'notYet']) assert.equal(HONEST[kind].items.ar.length, HONEST[kind].items.en.length);
+    for (const kind of ['real', 'example']) assert.equal(HONEST[kind].items.ar.length, HONEST[kind].items.en.length);
   });
 
   test('a number that could not be read is never shown: the caption falls back', () => {
