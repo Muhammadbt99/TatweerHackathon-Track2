@@ -43,7 +43,7 @@ A free phone app that plans a visitor's day around their train, and tells Liwa's
 
 | Criterion | What we have | Proof |
 | --- | --- | --- |
-| **Working MVP** | ✅ Live, in English and Arabic, works offline<br>✅ 534 automatic tests, run on every push | [App](https://track2.technebula.org/) · [Demo](https://track2.technebula.org/demo/) · [Tests](https://github.com/Muhammadbt99/TatweerHackathon-Track2/actions/workflows/tests.yml) |
+| **Working MVP** | ✅ Live, in English and Arabic, works offline<br>✅ 540 automatic tests, run on every push | [App](https://track2.technebula.org/) · [Demo](https://track2.technebula.org/demo/) · [Tests](https://github.com/Muhammadbt99/TatweerHackathon-Track2/actions/workflows/tests.yml) |
 | **Problem and fit** | ✅ Every fact has a source and a date | [Sources](docs/sources.md) |
 | **Evidence from users** | ✅ 3 testers on video, and what we changed<br>A survey of 50 people | [Testing](evidence/testing.md) · [Survey answers](evidence/survey.csv) |
 | **Novelty** | ✅ The train itself is the signal, for cafes and for drivers | [Section 3](#3-the-solution) · [What already exists](docs/what-exists.md) |

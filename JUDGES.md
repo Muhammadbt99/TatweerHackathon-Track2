@@ -31,7 +31,7 @@ Nothing to install, and no account. It works on a phone or a computer, in Englis
 | Time | Open | What you will see |
 | --- | --- | --- |
 | 1 min | [Try every side](https://track2.technebula.org/try.html) | One tap each for the visitor, cafe, driver and owner |
-| 2 min | [The stage](https://track2.technebula.org/stage.html?demo=1) | A phone beside a cafe's board. On the phone tap **Plan my day**, **I'm coming**, then **Send**. The board counts them in. |
+| 2 min | [The stage](https://track2.technebula.org/stage.html?demo=1) | A phone beside a cafe's board. On the phone tap **Plan my day**, **I'm coming**, then **Send**. The board counts them in. Then **Skip to 15:55** and **They came**: both sides update. |
 | 2 min | [The demo](https://track2.technebula.org/demo/) | The whole story, playing by itself |
 | 1 min | [The real app](https://track2.technebula.org/) | Tap **I'm visiting by train**, pick two trains, then **Plan my day** |
 
@@ -91,7 +91,7 @@ On Windows, type `python` instead of `python3`. Then open:
 
 ### Run the tests
 
-534 automatic tests. The first command needs Node 22, and neither needs an install.
+540 automatic tests. The first command needs Node 22, and neither needs an install.
 
 ```bash
 npm test
@@ -125,6 +125,7 @@ GitHub runs them on every push: [see the results](https://github.com/Muhammadbt9
 | Drivers see how many people and cars each train needs | [Rides wanted](https://track2.technebula.org/business.html?demo=1#rides) | [js/ride-asks.js](js/ride-asks.js) |
 | The day is planned **backwards from the train home** | [The app](https://track2.technebula.org/) | `mustBeBack` and `choosePlans` in [js/planner.js](js/planner.js) |
 | Finds hours when train visitors are in Liwa and nothing they need is open | [The results](evidence/gaps.md) | [js/gaps.js](js/gaps.js) |
+| The cafe's board scores itself: how many taps became visits, and how many came on time | Last panel of [the board](https://track2.technebula.org/board.html?demo=1) (example numbers) | [js/score.js](js/score.js) |
 | A door poster that tells any customer when to leave for their train | [Make a poster](https://track2.technebula.org/door.html) | [js/door-page.js](js/door-page.js) |
 
 ## 5. What is real

@@ -109,7 +109,7 @@ The page for businesses multiplies three numbers, and shows them all: the train 
 
 | Risk | How bad | What we do about it |
 | --- | --- | --- |
-| **Not enough taxis**, especially for late trains. About 50 were expected, and drivers come from about 65 km away. | High: the plan assumes a car is there each time. | **Rides wanted** shows drivers how many people need a car off each train, before it gets in. The "Get a ride" list says taxis may be few, and shows the X60 bus as a backup if you miss the train. "Running late" replans the day. We have not checked that a taxi can be booked from the station ([sources.md](sources.md), items 4 and 16). |
+| **Not enough taxis**, especially for late trains. About 50 were expected, and drivers come from about 65 km away. | High: the plan assumes a car is there each time. | **Rides wanted** shows drivers how many people need a car off each train, before it gets in. The "Get a ride" list says taxis may be few, and shows the X60 bus as a backup if you miss the train. "Running late" replans the day. Sources: [sources.md](sources.md), items 4 and 16. |
 | **False ride requests.** Anyone can tap the button. | Medium | A request must match a real train on that date, and each train has a limit of 100 groups. We can't prove a request is real, so the page shows counts, not promises. |
 | **Who may drive visitors.** Carrying paying passengers needs a licence. | Medium | Rides wanted only shows a count, on a page written for licensed taxi and ride drivers. It has no names, no prices, no payments and no way to accept a passenger, so it is not a ride-hailing service. The visitor still calls or books a licensed taxi. Before the pilot we will ask the driver's company if it is happy with this. |
 | **No festival shuttle is confirmed.** | Medium. If one starts, it helps visitors and changes our plans. | The shuttle is in `data/rides.json` as "planned". When it is confirmed, it is a data change. |
@@ -119,6 +119,19 @@ The page for businesses multiplies three numbers, and shows them all: the train 
 | **The gap map is only as good as our data.** | Medium: a missing cafe makes a false "dead hour". | Claim 2 asks five locals before they see the map. Places they name are added with a source, then `npm run gaps` again. |
 | **Nearly every plan includes Liwa Dates**, because only its two shops are marked as locally owned (from its own website). | Medium: other local shops should get the same boost. | We mark other shops as local as soon as an owner tells us. |
 | **Opening hours come from map listings**, not owners. | Medium | The plan says "Check it's open" for places with no known hours or that we could not confirm are open (`needsCheck` in `js/planner.js`). Owners who reply can correct their hours. |
-| **Drive times have no traffic.** | Medium on festival nights | We add 25% to every drive. This is our own choice, not a measured figure (`data/drive-times.json`). A hand check is planned (`evidence/drive-check.csv`). |
+| **Drive times have no traffic.** | Medium on festival nights | We add 25% to every drive. This is our own choice, not a measured figure (`data/drive-times.json`). |
 | **New Arabic text can have mistakes.** | Low | A fluent Arabic speaker checked the app. The volunteer asks a fluent reader to check new text. |
 | **Keeping it going after the hackathon.** | Medium | The data keeper job is small and needs no coding. Anyone can follow [scalability.md](scalability.md). |
+
+## 6. After the festival: from 4 January
+
+Etihad Rail's feed lists one train each way a day: 14:40 to Liwa and 19:35 back (read 19 December, up to 15 January). Fewer trains means fewer visitors, and it also makes each train easier to plan around.
+
+| What changes | What it means for Qadimoon |
+| --- | --- |
+| One arrival a day | A cafe or driver looks at the board once a day, before one known time. |
+| One train home | Missing it means a night in Liwa, so the countdown and "leave by" time matter more. |
+| About five hours between the two trains | Enough for two or three places. The planner already uses these trains. |
+| Fewer visitors | Each one a small business knows about in advance counts for more than on a festival night. |
+
+**What we do:** run the [four-week pilot](pilot.md) with one cafe and one driver. If the numbers hold, add a second of each, then Madinat Zayed. The same app serves the next event with a timetable: the trains and places are data, not code ([scalability.md](scalability.md)).
