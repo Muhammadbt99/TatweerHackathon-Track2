@@ -48,7 +48,7 @@ A free phone app that plans a visitor's day around their train, and tells Liwa's
 | **Evidence from users** | ✅ 3 testers on video, and what we changed<br>A survey of 50 people | [Testing](evidence/testing.md) · [Survey answers](evidence/survey.csv) |
 | **Novelty** | ✅ The train itself is the signal, for cafes and for drivers | [Section 3](#3-the-solution) · [What already exists](docs/what-exists.md) |
 | **Feasibility** | ✅ AED 0 to run, one volunteer | [Feasibility](docs/feasibility.md) · [One-cafe pilot](docs/pilot.md) |
-| **Partnership** | ✅ A Liwa farm agreed in writing | [The emails](evidence/partnership-la-familia-farm.md) |
+| **Partnership** | ✅ A Liwa farm confirmed in writing that it is working with us | [The emails](evidence/partnership-la-familia-farm.md) |
 
 ### A 2-minute tour
 
@@ -121,14 +121,14 @@ A new station is a data edit, not new code. Liwa and Madinat Zayed work today; t
 ## 7. Evidence
 
 - **3 people outside our team tried the app** on video calls. One said "overall well built, quite easy to understand". What each one said, and what we changed: [evidence/testing.md](evidence/testing.md).
-- **La Familia Farm in Liwa agreed in writing** to be listed, on 18 December 2026. It shows as **Coming soon**, because its egg sales are paused and it takes no visitors.
+- **La Familia Farm in Liwa confirmed in writing** on 19 December 2026 that it is working with us on Qadimoon. It shows as **Coming soon**, because its egg sales are paused and it takes no visitors.
 - **Survey:** a volunteer asked 50 people if they would use the app. **28 said yes, 16 maybe, 6 no.** The answers were voice-recorded and turned into text with AI. [All 50 answers](evidence/survey.csv) · [How they were collected, and their dates](evidence/testing.md#since-these-sessions) · [The questions](evidence/survey.md).
 
 **Real and example:** the cafe in the demo and the sample menus are examples, and are labelled. [The full list](JUDGES.md#5-what-is-real). Visitor numbers are high estimates, because nobody publishes how many people get off at Liwa.
 
 ### Changes since Milestone 3 (15 December)
 
-- **A partner:** La Familia Farm in Liwa agreed in writing. It shows in the app as **Coming soon**.
+- **A partner:** La Familia Farm in Liwa confirmed in writing that it is working with us. It shows in the app as **Coming soon**.
 - **Rides wanted:** visitors say they need a ride off their train, and drivers see how many people and cars, train by train. It books nothing.
 - **See what drivers see:** after you ask for a ride, one tap opens the drivers' page with your group counted in.
 - **Show your driver:** the day in big letters in the driver's language: where to go, and when to be back for the train.

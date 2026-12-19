@@ -13,7 +13,7 @@ Everything you need to check our work, on one page. The story is in the [README]
 | **Evidence from real users** (20) | 3 people outside our team tried the app on video, and we changed it because of what they said. A volunteer also asked 50 people. | [What they said, and what we changed](evidence/testing.md) |
 | **Novelty** (15) | The train timetable and one tap tell a cafe who is coming before they arrive. | [How it compares](docs/what-exists.md) |
 | **Feasibility and impact** (15) | It costs AED 0 to run on a server we already own, and one volunteer can keep it going. | [Costs, risks and plans](docs/feasibility.md) |
-| **Partnership** (bonus) | La Familia Farm in Liwa agreed in writing to be listed in the app. | [All five emails](evidence/partnership-la-familia-farm.md) |
+| **Partnership** (bonus) | La Familia Farm in Liwa confirmed in writing that it is working with us on Qadimoon. | [Screenshots](#6-partnership-and-users) · [The emails](evidence/partnership-la-familia-farm.md) |
 
 | You want to | Go to |
 | --- | --- |
@@ -147,21 +147,27 @@ GitHub runs them on every push: [see the results](https://github.com/Muhammadbt9
 
 ## 6. Partnership and users
 
-**La Familia Farm, an egg farm in Liwa, agreed in writing** on 18 December 2026 to be part of Qadimoon:
+**La Familia Farm, an egg farm in Liwa, confirmed in writing that it is working with us** on 19 December 2026:
 
-> "We would be happy for you to include La Familia Farm in your app."
+> "We are happy to confirm that we are working with Team TechNebula on Qadimoon and that La Familia Farm is listed in the app for informational purposes. You have our permission to share this confirmation publicly."
+>
+> Al Anood Al Mansoori, Manager, La Familia Farm
 
-The farm set two conditions, and the listing follows both: it says egg sales are paused, and that the farm takes no visitors. They then confirmed their approval and let us share the emails with you.
+It first agreed on 18 December, with two conditions. The [listing](https://track2.technebula.org/food.html) follows both: it says egg sales are paused, and that the farm takes no visitors.
+
+**The farm's manager confirmed we are working together** (19 December, 9:59 PM)
+
+<img src="evidence/la-familia-farm-email-3.png" width="600" alt="La Familia Farm's email in Gmail, 9:59 PM on 19 December: we are happy to confirm that we are working with Team TechNebula on Qadimoon and that La Familia Farm is listed in the app for informational purposes. Signed Al Anood Al Mansoori, Manager.">
 
 **The farm said yes** (18 December, 1:29 PM)
 
 <img src="evidence/la-familia-farm-email-1.png" width="600" alt="La Familia Farm's email in Gmail, Friday 18 December, 1:29 PM: we would be happy for you to include La Familia Farm in your app. Egg sales are paused and the farm is not open to public visits.">
 
-**Then it confirmed the listing** (18 December, 1:54 PM)
+**It approved the listing** (18 December, 1:54 PM)
 
 <img src="evidence/la-familia-farm-email-2.png" width="600" alt="La Familia Farm's email in Gmail, Friday 18 December, 1:54 PM: we are happy to confirm our approval of the listing and give you permission to include our correspondence in your hackathon submission.">
 
-[All five emails, word for word](evidence/partnership-la-familia-farm.md).
+[The emails, word for word](evidence/partnership-la-familia-farm.md).
 
 **Three people outside our team tried the app on video.** We changed it because of what they said. For example, one couldn't find how to add their own business, so the business page now opens with that button. [What they said and what we changed](evidence/testing.md).
 

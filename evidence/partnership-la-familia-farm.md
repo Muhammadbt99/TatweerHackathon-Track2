@@ -1,6 +1,12 @@
 # Partnership proof: La Familia Farm, Liwa
 
-**On 18 December 2026, La Familia Farm agreed in writing to be included in Qadimoon.** It is an egg farm in Liwa, Al Dhafra.
+**On 19 December 2026, La Familia Farm's manager confirmed in writing that the farm is working with us on Qadimoon.** It is an egg farm in Liwa, Al Dhafra.
+
+> "We are happy to confirm that we are working with Team TechNebula on Qadimoon and that La Familia Farm is listed in the app for informational purposes. You have our permission to share this confirmation publicly."
+>
+> Al Anood Al Mansoori, Manager, La Familia Farm
+
+The farm first agreed on 18 December 2026:
 
 > "We would be happy for you to include La Familia Farm in your app."
 
@@ -19,11 +25,15 @@ The listing is on the food page (`food.html`), for the Liwa station. Its text is
 
 ## Screenshots of the farm's emails
 
+**The farm's manager confirmed we are working together** (19 December, 9:59 PM)
+
+<img src="la-familia-farm-email-3.png" width="600" alt="La Familia Farm's email in Gmail, 9:59 PM on 19 December: we are happy to confirm that we are working with Team TechNebula on Qadimoon and that La Familia Farm is listed in the app for informational purposes. Signed Al Anood Al Mansoori, Manager.">
+
 **The farm said yes** (18 December, 1:29 PM)
 
 <img src="la-familia-farm-email-1.png" width="600" alt="La Familia Farm's email in Gmail, Friday 18 December, 1:29 PM: we would be happy for you to include La Familia Farm in your app. Egg sales are paused and the farm is not open to public visits.">
 
-**Then it confirmed the listing** (18 December, 1:54 PM)
+**It approved the listing** (18 December, 1:54 PM)
 
 <img src="la-familia-farm-email-2.png" width="600" alt="La Familia Farm's email in Gmail, Friday 18 December, 1:54 PM: we are happy to confirm our approval of the listing and give you permission to include our correspondence in your hackathon submission.">
 
@@ -103,3 +113,36 @@ Subject: "Free listing for La Familia Farm in our Liwa train visitor app". Times
 >
 > Kind regards,
 > La Familia Farm Team
+
+### 6. From us, 19 December 2026, 21:56
+
+> Dear La Familia Farm team,
+>
+> Thank you again for your support. Your farm is now listed in Qadimoon, with your notes that egg sales are paused and the farm is not open to visitors.
+>
+> The organisers now ask for a message confirming that we are working together. If you're happy to, could you please reply before 11 pm tonight with your name and job title and:
+> "We are working with Team TechNebula on Qadimoon, and our farm is listed in the app. You can show this message publicly."
+>
+> Thank you,
+> Muhammad
+> Team TechNebula
+
+### 7. From La Familia Farm, 19 December 2026, 21:59
+
+> Dear Muhammad,
+>
+> We are happy to confirm that we are working with Team TechNebula on Qadimoon and that La Familia Farm is listed in the app for informational purposes. You have our permission to share this confirmation publicly.
+>
+> Wishing you and your team continued success with your project.
+>
+> Kind regards,
+> Al Anood Al Mansoori
+> Manager, La Familia Farm
+
+### 8. From La Familia Farm, 22:02
+
+> Following up on our previous correspondence, could you kindly share the link to Qadimoon and let us know where we can view La Familia Farm’s listing?
+>
+> We would love to see your team’s work and learn more about the project.
+
+We sent the links at 22:04.

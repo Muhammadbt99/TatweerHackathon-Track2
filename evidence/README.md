@@ -10,7 +10,7 @@
 | [observer-sheet.md](observer-sheet.md) | One sheet per tester, filled in on paper | Ready |
 | [results.csv](results.csv) | One row per tester (codes P01, P02..., no names) | The sheet for claim 3 |
 | [contact-log.csv](contact-log.csv) | Every business we message, including "no reply" | 18 Dec 2026: one yes logged, La Familia Farm. |
-| [partnership-la-familia-farm.md](partnership-la-familia-farm.md) | La Familia Farm's written agreement to be listed: the emails, word for word | 18 Dec 2026: agreed |
+| [partnership-la-familia-farm.md](partnership-la-familia-farm.md) | La Familia Farm's emails, word for word, with screenshots | 18 Dec 2026: agreed to be listed. 19 Dec 2026: confirmed it is working with us |
 | [testing.md](testing.md) | 3 people who tried the app on video calls, and what we changed | Done. They tried the app; this is not the claim 3 test |
 | [survey.md](survey.md), [survey.csv](survey.csv) | The survey form, and 50 answers collected by a volunteer | 28 yes, 16 maybe, 6 no. How they were collected, and their dates: [testing.md](testing.md) |
 | [drive-check.csv](drive-check.csv) | Our drive times checked by hand on Google Maps | The sheet for drive times |
