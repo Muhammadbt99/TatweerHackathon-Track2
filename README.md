@@ -43,7 +43,7 @@ A free phone app that plans a visitor's day around their train, and tells Liwa's
 
 | Criterion | What we have | Proof |
 | --- | --- | --- |
-| **Working MVP** | ✅ Live, in English and Arabic, works offline<br>✅ 527 automatic tests, run on every push | [App](https://track2.technebula.org/) · [Demo](https://track2.technebula.org/demo/) · [Tests](https://github.com/Muhammadbt99/TatweerHackathon-Track2/actions/workflows/tests.yml) |
+| **Working MVP** | ✅ Live, in English and Arabic, works offline<br>✅ 534 automatic tests, run on every push | [App](https://track2.technebula.org/) · [Demo](https://track2.technebula.org/demo/) · [Tests](https://github.com/Muhammadbt99/TatweerHackathon-Track2/actions/workflows/tests.yml) |
 | **Problem and fit** | ✅ Every fact has a source and a date | [Sources](docs/sources.md) |
 | **Evidence from users** | ✅ 3 testers on video, and what we changed<br>A survey of 50 people | [Testing](evidence/testing.md) · [Survey answers](evidence/survey.csv) |
 | **Novelty** | ✅ The train itself is the signal, for cafes and for drivers | [Section 3](#3-the-solution) · [What already exists](docs/what-exists.md) |
@@ -131,6 +131,7 @@ A new station is a data edit, not new code. Liwa and Madinat Zayed work today; t
 - **A partner:** La Familia Farm in Liwa agreed in writing. It shows in the app as **Coming soon**.
 - **Rides wanted:** visitors say they need a ride off their train, and drivers see how many people and cars, train by train. It books nothing.
 - **See what drivers see:** after you ask for a ride, one tap opens the drivers' page with your group counted in.
+- **Show your driver:** the day in big letters in the driver's language: where to go, and when to be back for the train.
 - **[Try every side](https://track2.technebula.org/try.html):** one page that opens the app as a visitor, cafe, driver or owner.
 - **A guide on the [stage](https://track2.technebula.org/stage.html?demo=1):** it says what to tap next, then shows the cafe's board counting the visitors in, on a phone too.
 - **They came, both sides:** on the stage, skip to the visit, tap **They came** on the board, and the visitor's phone says so too.

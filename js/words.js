@@ -123,6 +123,8 @@ export const WORDS = {
       skip: 'Skip to {time}', in: 'The {time} train is in. When they walk in, tap “{button}” on the board.',
       came: 'The cafe welcomed them, and their phone says so too. No names, no accounts.', back: 'See the visitor’s phone',
     },
+    // the day, for a driver to read (js/help.js)
+    driver: { title: 'Show your driver', why: 'Your day in Arabic, in big letters.', go: 'Please take us to:', back: 'Back at {station} station by {time}', train: 'Our train leaves at {time}.' },
     // "Is it working?" on the cafe's board (js/score.js)
     score: {
       title: 'Is it working?', lede: 'From this board’s finished days. A cancelled visit counts as one that didn’t come.',
@@ -437,6 +439,8 @@ export const WORDS = {
       skip: 'انتقل إلى {time}', in: 'وصل قطار {time}. عندما يدخلون، اضغط «{button}» على اللوحة.',
       came: 'رحّب بهم المقهى، وهاتفهم يقول ذلك أيضًا. بلا أسماء ولا حسابات.', back: 'شاهد هاتف الزائر',
     },
+    // اليوم ليقرأه السائق
+    driver: { title: 'اعرضه على السائق', why: 'يومك بالإنجليزية وبخط كبير.', go: 'من فضلك خذنا إلى:', back: 'العودة إلى محطة {station} قبل {time}', train: 'قطارنا يغادر الساعة {time}.' },
     // «هل ينجح؟» على لوحة المقهى
     score: {
       title: 'هل ينجح هذا؟', lede: 'من الأيام المنتهية على هذه اللوحة. الزيارة الملغاة تُحسب زيارة لم تتم.',

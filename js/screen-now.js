@@ -24,7 +24,7 @@ import { makeSound } from './sound.js';
 // never inside the demo's frames. The same stored choice as "I'm coming"'s sound (js/coming.js).
 const sound = makeSound({ name: 'app', start: true, storage: isDemo ? null : globalThis.localStorage, framed: globalThis.top !== globalThis });
 sound.listen();
-import { emergencyCard, missCard, phrasesLink } from './help.js';
+import { driverLink, emergencyCard, missCard, phrasesLink } from './help.js';
 
 let ticking = 0, wake = () => {};
 
@@ -42,8 +42,8 @@ export function nowScreen(app) {
   const keep = el('div', { class: 'now-keep' }, el('div', {}, alarms, printIt, endIt), savedNote());
   // "Did this plan help?", once you are on the train home or the day is over
   const ask = el('div', { class: 'now-ask' });
-  const miss = missCard(app);
-  root.append(...[words, el('div', { class: 'board' }, count.node, spoken, rows), buttons, foodLink(`food.html?station=${app.form.station}&lang=${language()}`), essentialsLink(app), phrasesLink(app), askLink(), app.trip() && eventsOn(app, app.trip()), app.trip() && weatherBox(app.trip().date), ask, miss, emergencyCard(app), keep, landscape()].filter(Boolean));
+  const miss = missCard(app), drive = driverLink(app);
+  root.append(...[words, el('div', { class: 'board' }, count.node, spoken, rows), buttons, foodLink(`food.html?station=${app.form.station}&lang=${language()}`), essentialsLink(app), drive, phrasesLink(app), askLink(), app.trip() && eventsOn(app, app.trip()), app.trip() && weatherBox(app.trip().date), ask, miss, emergencyCard(app), keep, landscape()].filter(Boolean));
   const demo = demoBar(app, () => update());
   if (demo) root.append(demo);
 
@@ -56,7 +56,7 @@ export function nowScreen(app) {
     showCount(s);
     // calendar alarms only help before it is time to leave for the train; paper needs places to print
     alarms.hidden = !app.day.stops.length || minutesNow() >= app.day.leaveBy;
-    keep.hidden = phase === 'gone';
+    keep.hidden = drive.hidden = phase === 'gone';
     if (['miss', 'gone'].includes(phase)) miss.open = true; // the train is at risk or gone: what to do now
     const after = phase === 'returning' || phase === 'gone'; // heading back to the train, or the day is over
     if (after && !ask.firstChild && !isDemo) ask.append(feedbackCard(app.day.trip) ?? '');

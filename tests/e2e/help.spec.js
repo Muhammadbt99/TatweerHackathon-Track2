@@ -1,6 +1,7 @@
 // On Now: the UAE's emergency numbers, what to do if you miss the train home, and phrases to show a seller.
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
+import { t } from "../../js/words.js";
 
 async function startDay(page, lang, plan, start) {
 	await page.goto(`/?lang=${lang}#train`);
@@ -52,3 +53,33 @@ test("[ar] the phrases are in English, large, for a seller who reads English; th
 	await expect(page.locator(".miss-card")).toHaveAttribute("open", "");
 	await expect(page.locator(".miss-card")).toContainText(/إذا فاتك قطار \u2066?21:20/);
 });
+
+for (const lang of ["en", "ar"]) {
+	const say = (key, vars, code = lang) => t(key, vars, code), other = lang === "ar" ? "en" : "ar";
+	test(`${lang}: the day to show a driver, in the driver's language, from Get a ride and from Now`, async ({ page }) => {
+		await page.goto(`/?demo=1&lang=${lang}#day`);
+		const sheet = page.locator("dialog[open]"), card = sheet.locator(".driver-card"), link = page.locator(".driver-link:visible");
+		await page.getByRole("button", { name: say("book"), exact: true }).first().click();
+		await link.click();
+		const stops = await page.locator(".ticket .stop.place h2").allTextContents();
+		await expect(card.locator("li strong + span")).toHaveText(stops); // your language, small
+		await expect(card.locator("li strong").first()).toHaveAttribute("lang", other);
+		const back = (code) => say("driver.back", { station: code === "ar" ? "ليوا" : "Liwa", time: "\u206618:50\u2069" }, code);
+		await expect(card.locator(".driver-back strong").first()).toHaveText(back(other));
+		await expect(card.locator(".driver-back strong + span").first()).toHaveText(back(lang));
+		const { violations } = await new AxeBuilder({ page }).include("#sheet").analyze();
+		expect(violations).toEqual([]);
+		expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+		await page.keyboard.press("Escape");
+		await expect(card).toHaveCount(0);
+		// on Now, only the places still to come
+		await page.getByRole("button", { name: say("start") }).click();
+		await link.click();
+		await expect(card.locator("li")).toHaveCount(stops.length);
+		await page.keyboard.press("Escape");
+		await page.locator(".demo input").fill("1135"); // 18:55: every place is behind them
+		await page.locator(".demo input").dispatchEvent("input");
+		await link.click();
+		await expect(card.locator(".driver-back")).toBeVisible();
+	});
+}

@@ -1,9 +1,13 @@
 // Help on the Now screen: the UAE's emergency numbers, what to do if you miss the train home, and phrases to
-// show a seller. All works with no signal: the numbers and phrases are here, the trains and stays are in our data.
+// show a seller, and the day to show a driver. All works with no signal: the numbers and phrases are here, the trains and stays are in our data.
 import { el, icon } from './dom.js';
-import { t, pick, language } from './words.js';
+import { t, pick, language, peopleText } from './words.js';
+import { now } from './clock.js';
+import { dubaiMinutes } from './time.js';
+import { comfyPlan } from './planner.js';
+import { RULES } from './rules.js';
 import { callLink } from './messages.js';
-import { nextTrain } from './live.js';
+import { nextTrain, statusAt } from './live.js';
 import { taxiOf } from './rides.js';
 import { time, nextDay } from './screen-day.js';
 
@@ -62,4 +66,38 @@ export function phrasesSheet(app) {
 export const phrasesLink = app => el('button', { class: 'food-link phrases-link', type: 'button', onclick: () => phrasesSheet(app) },
   el('span', { class: 'food-link-node' }, icon('chat')),
   el('span', {}, el('strong', {}, t('help.phrasesTitle')), el('small', {}, t('help.phrasesWhy'))),
+  icon('go'));
+
+// The day for a driver to read: where to go next, and when to be back at the station. Like the phrases, the
+// other language is large and yours is small under it. On Now, the places you have already left are gone from it.
+export function driverDay(app) {
+  if (app.screen === 'now' && app.day) {
+    const { trip, stops } = app.day;
+    const { leg, riding } = statusAt(app.day, dubaiMinutes(now(), trip.date));
+    return { trip, stops: stops.slice(riding ? leg - 1 : leg) }; // on the way there still counts
+  }
+  const trip = app.trip(), plan = trip && comfyPlan(trip, app.order, app.data.plan);
+  return plan?.ok && plan.stops.length ? { trip, stops: plan.stops } : null;
+}
+
+export function driverSheet(app) {
+  const day = driverDay(app);
+  if (!day) return;
+  app.redoSheet = () => driverSheet(app); // in the other language, if it changes while open
+  const { trip, stops } = day, mine = language(), theirs = mine === 'ar' ? 'en' : 'ar';
+  const name = (list, id, lang) => pick(list.find(x => x.id === id)?.name, lang) || id;
+  const back = time(trip.depart - Math.max(trip.backBefore ?? 0, RULES.backBefore));
+  const both = words => [el('strong', { lang: theirs, dir: theirs === 'ar' ? 'rtl' : 'ltr' }, words(theirs)), el('span', {}, words(mine))];
+  app.sheet(t('driver.title'), el('div', { class: 'driver-card' },
+    stops.length > 0 && el('p', {}, both(lang => t('driver.go', {}, lang))),
+    stops.length > 0 && el('ol', {}, stops.map(s => el('li', {},
+      el('span', { class: 'at' }, time(s.begin)), el('div', {}, both(lang => name(app.data.places, s.id, lang)))))),
+    el('div', { class: 'driver-back' },
+      el('p', {}, both(lang => t('driver.back', { station: name(app.data.stations, trip.station, lang), time: back }, lang))),
+      el('p', {}, both(lang => `${peopleText(trip.people, lang)}. ${t('driver.train', { time: time(trip.depart) }, lang)}`)))));
+}
+
+export const driverLink = app => el('button', { class: 'food-link driver-link', type: 'button', onclick: () => driverSheet(app) },
+  el('span', { class: 'food-link-node' }, icon('car')),
+  el('span', {}, el('strong', {}, t('driver.title')), el('small', {}, t('driver.why'))),
   icon('go'));
