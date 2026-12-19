@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import { askOf, askRide, askRows, EXAMPLE_ASKS } from "../js/ride-asks.js";
+import { askOf, askRide, askRows, dropOldAsk, EXAMPLE_ASKS } from "../js/ride-asks.js";
 import { RULES } from "../js/rules.js";
 import { worth } from "../js/worth.js";
 
@@ -38,4 +38,17 @@ test("what it is worth: visitors, times the owner's share, times the owner's sal
 	assert.deepEqual(worth({ visitors: 15000, inHundred: 2, sale: "25" }), { customers: 300, money: 7500 });
 	for (const sale of ["", "0", "-5", "abc", "999999"]) assert.equal(worth({ visitors: 15000, inHundred: 1, sale }).money, null, sale);
 	assert.deepEqual(worth({ visitors: 0, inHundred: 5, sale: "25" }), { customers: 0, money: 0 });
+});
+
+test("a changed trip takes the old ask back; the same trip keeps it", async () => {
+	const kept = new Map(), calls = [];
+	globalThis.localStorage = { getItem: k => kept.get(k) ?? null, setItem: (k, v) => kept.set(k, v) };
+	globalThis.fetch = async (url, o) => { calls.push(o.method); return { ok: true, json: async () => ({ ok: true }) }; };
+	await askRide(trip);
+	assert.equal(await dropOldAsk(trip), false);
+	assert.deepEqual(calls, ["PUT"]);
+	assert.equal(await dropOldAsk({ ...trip, arrive: 1005 }), true);
+	assert.deepEqual(calls, ["PUT", "DELETE"]);
+	assert.equal(await dropOldAsk(trip), false, "nothing left to take back");
+	delete globalThis.localStorage;
 });

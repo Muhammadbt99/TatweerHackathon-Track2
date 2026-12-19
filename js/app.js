@@ -1,5 +1,5 @@
 // The conductor: loads the data, remembers the trip, and shows one of the four screens.
-import { takeBack } from './ride-asks.js';
+import { dropOldAsk, takeBack } from './ride-asks.js';
 import { el, icon } from './dom.js';
 import { t, setLanguage, language, pick } from './words.js';
 import { forget, isDemo, load, save, started } from './store.js';
@@ -67,6 +67,7 @@ export const app = {
   keepPlan() {
     const trip = app.trip();
     if (!trip) return;
+    dropOldAsk(trip).then(gone => { if (gone) app.toast(t('rideAsk.dropped')); });
     const key = JSON.stringify([trip.station, trip.date, trip.arrive, trip.depart]);
     if (key !== app.planFor) {
       const before = app.planFor && app.order?.length ? JSON.stringify(app.order) : null;

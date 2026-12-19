@@ -50,6 +50,13 @@ export async function takeBack() {
   return true;
 }
 
+// Other trains, another day or more people: the old ask is wrong now, so drivers must stop seeing it.
+// true if there was one and it is gone.
+export async function dropOldAsk(trip) {
+  const asked = load('rideAsk');
+  return !!asked && !same(asked, askOf(trip)) && takeBack();
+}
+
 export async function getAsks() {
   if (isDemo) return { rides: EXAMPLE_ASKS, example: true };
   const response = await fetch('api/rides', { cache: 'no-store', signal: AbortSignal.timeout(6000) });
