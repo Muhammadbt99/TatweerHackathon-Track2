@@ -12,6 +12,7 @@ import { whereToEat } from './eat.js';
 import { eatList, distanceText } from './eat-view.js';
 import { nearStation } from './essentials.js';
 import { mapLink } from './eat.js';
+import { askCard } from './ride-asks.js';
 
 // Places you could add, or swap in at position `replace`. The ones that fit come first.
 // `picked` runs before the change (the sheet closes). `fitting`: only the ones that fit, at most that many.
@@ -81,6 +82,7 @@ export function ridesSheet(app) {
   const rides = app.data.rides.filter(r => r.stations.includes(app.form.station));
   app.sheet(t('book'),
     app.data.advice && el('p', { class: 'advice' }, pick(app.data.advice)),
+    app.trip() && askCard(app.trip()),
     el('ul', { class: 'rides' }, rides.map(r => el('li', {},
       el('div', { class: 'ride-what' },
         el('h3', { dir: 'auto' }, pick(r.name)),

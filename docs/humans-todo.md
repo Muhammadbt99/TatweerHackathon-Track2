@@ -1,6 +1,6 @@
 # What only the team can do
 
-Made 13 Dec 2026 from the critic's report (`research/how-we-can-be-better.md`), and updated the same day for Qadimoon ([pivot.md](pivot.md)). **Most important first.** The AI can build code and docs. It cannot meet people, make calls, give consent or decide for the team.
+Made 13 Dec 2026 from an outside review, and updated the same day for Qadimoon ([pivot.md](pivot.md)). **Most important first.** The AI can build code and docs. It cannot meet people, make calls, give consent or decide for the team.
 
 Tick a box only when it is really done, and write the evidence where the line says.
 
@@ -8,7 +8,6 @@ Tick a box only when it is really done, and write the evidence where the line sa
 
 - [x] **1. Make the repo public.** Done by 19 December. Judges cannot score a private repo, and the official guide asks for "one public GitHub repository". First:
   - check that `evidence/` has nothing private
-  - decide whether `research/` goes public (it names other teams)
 - [ ] **2. Pull before you work** (`git pull`). Old copies cause merge pain.
 - [ ] **3. Keep the proof commits.** Do not squash or rebase the commits "Write the test plan and observer sheet before testing anyone" (`7c0ea27`) and "Test plan: be back 20 minutes before the train, not 15" (`2413113`), and "Add claims 1 and 2 to the test plan, written before any testing" (`650de58`). The READMEs quote their hashes. If a merge changes a hash, update both READMEs.
 - [ ] **4. Check the real Edition 2 deadline.** The handbook we have describes the June Al Qua'a edition.

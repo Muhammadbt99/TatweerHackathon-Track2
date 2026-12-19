@@ -41,11 +41,11 @@ A free phone app that plans a visitor's day around their train, and tells Liwa's
 
 | Criterion | What we have | Proof |
 | --- | --- | --- |
-| **Working MVP** | ✅ Live, in English and Arabic (checked by a fluent speaker), works offline<br>✅ 506 automatic tests, run on every push | [App](https://track2.technebula.org/) · [Demo](https://track2.technebula.org/demo/) · [Tests](https://github.com/Muhammadbt99/TatweerHackathon-Track2/actions/workflows/tests.yml) |
+| **Working MVP** | ✅ Live, in English and Arabic (checked by a fluent speaker, except today’s two new features), works offline<br>✅ 514 automatic tests, run on every push | [App](https://track2.technebula.org/) · [Demo](https://track2.technebula.org/demo/) · [Tests](https://github.com/Muhammadbt99/TatweerHackathon-Track2/actions/workflows/tests.yml) |
 | **Problem and fit** | ✅ Every fact has a source and a date | [Sources](docs/sources.md) |
 | **Evidence from users** | ✅ 3 testers on video, and what we changed<br>A survey of 50 people | [Testing](evidence/testing.md) · [Survey answers](evidence/survey.csv) |
 | **Novelty** | ✅ The train itself is the signal | [Section 3](#3-the-solution) |
-| **Feasibility** | ✅ AED 0 to run, one volunteer | [Feasibility](docs/feasibility.md) |
+| **Feasibility** | ✅ AED 0 to run, one volunteer | [Feasibility](docs/feasibility.md) · [One-cafe pilot](docs/pilot.md) |
 | **Partnership** | ✅ A Liwa farm agreed in writing | [The emails](evidence/partnership-la-familia-farm.md) |
 
 ### A 2-minute tour
@@ -75,11 +75,12 @@ So the visit isn't turned into business, and its value leaves on the train.
 | --- | --- |
 | **Visitors** | Type two train times. Get a day of open places that ends **30 minutes before the train home**. |
 | **Cafes** | A visitor taps **I'm coming**. The cafe's board shows how many people, on which train, and when. |
-| **Any business** | About how many train visitors to expect, each day and hour, two weeks ahead. |
+| **Drivers** | A visitor taps **We need a ride**. Drivers see how many people, and how many cars, for each train. |
+| **Any business** | About how many train visitors to expect, each day and hour, two weeks ahead. Type your average sale to see what they could be worth. |
 
-**What's new:** map apps show places, the rail app sells tickets, delivery apps take orders. None of them uses the train to tell a business who is coming.
+**What's new:** map apps show places, the rail app sells tickets, delivery apps take orders. None of them uses the train to tell a cafe who is coming, or a driver who needs a ride.
 
-**Private:** no account, no tracking, no location. "I'm coming" sends no name and no phone number.
+**Private:** no account, no tracking, no location. "I'm coming" and "We need a ride" send no name and no phone number.
 
 <!-- FEATURES -->
 **Also in the app**
@@ -105,6 +106,7 @@ The full test, and what would prove us wrong: [evidence/test-plan.md](evidence/t
 
 - **AED 0 to run.** The app is plain files on any free host. The cafe board runs on a server we already own.
 - **One volunteer** updates the data each week, with no coding: [docs/handover.md](docs/handover.md).
+- **Ready to try:** a [four-week pilot with one cafe and one driver](docs/pilot.md), with the numbers that would make us stop.
 - **Biggest risks:** finding the first cafe, taxis at the station, and fewer trains after the festival: from 4 January Etihad Rail lists one each way a day. The app picked those up by itself. Our plan for each: [docs/feasibility.md](docs/feasibility.md).
 
 ## 6. Scalability
@@ -117,11 +119,13 @@ A new station is a data edit, not new code. Liwa and Madinat Zayed work today; t
 - **La Familia Farm in Liwa agreed in writing** to be listed, on 18 December 2026. It shows as **Coming soon**, because its egg sales are paused and it takes no visitors.
 - **Survey:** a volunteer asked 50 people if they would use the app. **28 said yes, 16 maybe, 6 no.** The answers were voice-recorded and turned into text with AI. 15 of them are dated 5 to 9 December, before our first app code on 10 December, so those dates need correcting. [All 50 answers](evidence/survey.csv) · [The questions](evidence/survey.md).
 
-**Limits:** no cafe has joined yet, so the cafe and some menus are examples, and are labelled. Visitor numbers are high estimates, because nobody publishes how many people get off at Liwa.
+**Limits:** no cafe or driver has joined yet, so the cafe and some menus are examples, and are labelled. Visitor numbers are high estimates, because nobody publishes how many people get off at Liwa.
 
 ### Changes since Milestone 3 (15 December)
 
 - **A partner:** La Familia Farm in Liwa agreed in writing. It shows in the app as **Coming soon**.
+- **Rides wanted:** visitors say they need a ride off their train, and drivers see how many people and cars, train by train. It books nothing.
+- **What is it worth?:** an owner types their own average sale and sees what train visitors could bring in two weeks.
 - **"Couldn't find something?":** visitors tap what was missing near the station, and businesses see the counts.
 - **Food page:** example menus with prices, each labelled as made up.
 - **Clearer home page:** it now says the app doesn't sell tickets or book rides, because testers asked.

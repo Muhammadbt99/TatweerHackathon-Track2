@@ -113,7 +113,7 @@ test("in the demo, what visitors couldn't find is made up and says so, and nothi
 	const asked = [];
 	page.on("request", r => { if (r.url().includes("/api/")) asked.push(r.url()); });
 	await page.goto("/business.html?lang=en&demo=1");
-	const board = page.locator(".biz-wishes");
+	const board = page.locator("#wishes");
 	await expect(board.locator(".demo-tag")).toHaveText("Example numbers: made up");
 	await expect(board.locator("li").first()).toContainText("Coffee or karak");
 	await expect(board.locator("li").first()).toContainText("mostly");

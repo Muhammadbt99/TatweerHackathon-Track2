@@ -31,6 +31,8 @@ export const SHAPES = {
   // past trips, kept on this phone only (js/trips.js)
   trips: v => (Array.isArray(v) ? v.filter(x => isObject(x) && isText(x.station) && isText(x.date) && isNumber(x.arrive) && isNumber(x.depart)
     && Array.isArray(x.order) && x.order.every(isText)).slice(0, 12) : null),
+  // "we need a ride" (js/ride-asks.js): the one ask this phone sent, so it can change it or take it back
+  rideAsk: v => (isObject(v) && /^[0-9a-f]{32}$/.test(v.id) && isText(v.date) && isText(v.station) && isNumber(v.train) && isNumber(v.people) ? v : null),
   answered: v => (isText(v) ? v : null), // the trip date we last said "Did this plan help?" for
   lang: v => (isLang(v) ? v : null),
   boardLang: v => (isLang(v) ? v : null),

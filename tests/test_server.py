@@ -911,6 +911,45 @@ class AskAboutLiwa(Running):
             self.assertEqual(self.api("POST", "ask", {"question": "Hello"})[0], 200)
 
 
+class WeNeedARide(Running):
+    """"We need a ride off this train": drivers see people and cars for each train, never who asked."""
+    A, B = "a" * 32, "b" * 32
+
+    def need(self, id=None, **change):
+        body = {"date": datetime.fromtimestamp(NOON, timezone.utc).date().isoformat(), "station": "liwa", "train": 930, "people": 5, **change}
+        return self.api("PUT", f"rides/{id or self.A}", body)[0]
+
+    def rows(self):
+        status, answer = self.api("GET", "rides")
+        self.assertEqual(status, 200)
+        return [(r["train"], r["people"], r["cars"]) for r in answer["rides"]]
+
+    def test_drivers_see_people_and_cars_for_each_train(self):
+        self.assertEqual([self.need(), self.need(self.B, people=2), self.need("c" * 32, train=1005, people=4)], [200] * 3)
+        self.assertEqual(self.rows(), [(930, 7, 3), (1005, 4, 1)])  # 5 people need two cars, and the 2 others their own
+        self.assertNotIn(self.A, str(self.api("GET", "rides")[1]), "the secret number is never shown")
+
+    def test_asking_again_replaces_and_taking_it_back_removes(self):
+        self.need()
+        self.need(train=1120, people=1)
+        self.assertEqual(self.rows(), [(1120, 1, 1)])
+        self.assertEqual(self.api("DELETE", f"rides/{self.A}")[0], 200)
+        self.assertEqual(self.rows(), [])
+
+    def test_anything_else_is_refused(self):
+        for change in [{"people": 0}, {"people": 13}, {"people": True}, {"train": 1440}, {"train": "15:30"}, {"station": "Liwa Station"},
+                       {"date": "2020-01-01"}, {"date": "2026-02-30"}, {"date": "2099-01-01"}, {"name": "Sara"}]:
+            with self.subTest(change=change):
+                self.assertEqual(self.need(**change), 400)
+        self.assertEqual(self.rows(), [])
+
+    def test_old_asks_go_and_a_flood_stops(self):
+        with mock.patch.object(visits, "ASKS_A_DAY", 1):
+            self.assertEqual([self.need(), self.need(self.B), self.need(people=3)], [200, 429, 200], "changing your own ask still works")
+        self.time = NOON + 2 * 86400
+        self.assertEqual(self.rows(), [])
+
+
 class ICouldNotFind(Running):
     """"I couldn't find...": a station and one thing from a short list. The time comes from our clock; nothing about the visitor."""
 

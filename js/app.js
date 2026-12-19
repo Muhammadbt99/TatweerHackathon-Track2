@@ -1,4 +1,5 @@
 // The conductor: loads the data, remembers the trip, and shows one of the four screens.
+import { takeBack } from './ride-asks.js';
 import { el, icon } from './dom.js';
 import { t, setLanguage, language, pick } from './words.js';
 import { forget, isDemo, load, save, started } from './store.js';
@@ -37,8 +38,9 @@ export const app = {
 
   saveForm() { save('form', app.form); },
   // End the trip early: forget it in this browser, and start again from Home.
-  endTrip() {
+  async endTrip() {
     if (!confirm(t('endConfirm'))) return;
+    await takeBack(); // a ride they asked for is no longer needed
     forget();
     location.replace(location.pathname + location.search);
   },

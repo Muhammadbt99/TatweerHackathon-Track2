@@ -35,6 +35,8 @@ WORDS_MOST = 200        # characters in a visitor's "Did this plan help?" words
 WISHES = ("coffee", "meal", "sweets", "dates", "drinks", "gifts", "toilet", "shade", "charging", "taxi")
 WISHES_A_DAY = 500      # for the whole site, so a flood cannot bury the real ones
 WISH_DAYS = 14          # how far back the public counts go
+ASKS_A_DAY = 400        # "we need a ride" for one day of trains, for the whole site
+CAR_SEATS = 4           # people in one taxi: js/rules.js taxiSeats
 
 # The first shape of the file. Newer columns are added by ADDED, so an old file and a new one end up the same.
 TABLES = """
@@ -52,6 +54,8 @@ CREATE TABLE IF NOT EXISTS feedback (
   date TEXT NOT NULL, station TEXT NOT NULL, helped INTEGER NOT NULL, words TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS wishes (
   date TEXT NOT NULL, hour INTEGER NOT NULL, station TEXT NOT NULL, what TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS rideAsks (
+  id TEXT PRIMARY KEY, date TEXT NOT NULL, station TEXT NOT NULL, train INTEGER NOT NULL, people INTEGER NOT NULL);
 """
 
 # Added on 13 Dec 2026, for claim 1 and audience mode. A day closed before then gets NULL ("we don't know"), never 0.
@@ -444,6 +448,49 @@ class Book:
                 one["n"] += row["n"]
                 one["hours"][str(row["hour"])] = row["n"]
         return sorted(found.values(), key=lambda w: (-w["n"], w["station"], w["what"]))
+
+    def ask_ride(self, id, body):
+        """"We need a ride off this train": {"date", "station", "train" (minutes), "people"}, nothing else. The phone's
+        secret number lets it change its mind: asking again replaces the first ask, so a group is never counted twice."""
+        if type(body) is not dict or set(body) != {"date", "station", "train", "people"}:
+            raise Problem(400)
+        whole = lambda n, low, high: type(n) is int and low <= n <= high
+        if not whole(body["train"], 0, DAY - 1) or not whole(body["people"], 1, MOST_PEOPLE):
+            raise Problem(400)
+        if type(body["station"]) is not str or not re.fullmatch(r"[a-z0-9-]{1,40}", body["station"]):
+            raise Problem(400)
+        if type(body["date"]) is not str or not re.fullmatch(r"\d{4}-\d{2}-\d{2}", body["date"], re.ASCII):
+            raise Problem(400)
+        try:
+            day = date.fromisoformat(body["date"])
+        except ValueError:
+            raise Problem(400)
+        today = cafe_today(self.clock())
+        if not today <= day <= today + timedelta(days=FURTHEST):
+            raise Problem(400)
+        with closing(self.open()) as db, db:
+            db.execute("BEGIN IMMEDIATE")
+            db.execute("DELETE FROM rideAsks WHERE date < ?", (today.isoformat(),))
+            others = db.execute("SELECT COUNT(*) FROM rideAsks WHERE date = ? AND id != ?", (body["date"], id)).fetchone()[0]
+            if others >= ASKS_A_DAY:
+                raise Problem(429)
+            db.execute("""INSERT INTO rideAsks (id, date, station, train, people) VALUES (:id, :date, :station, :train, :people)
+                          ON CONFLICT (id) DO UPDATE SET date = :date, station = :station, train = :train, people = :people""",
+                       {**body, "id": id})
+
+    def unask_ride(self, id):
+        with closing(self.open()) as db, db:
+            db.execute("DELETE FROM rideAsks WHERE id = ?", (id,))
+
+    def ride_asks(self):
+        """How many people asked for a ride off each coming train, and how many cars that is (one group never shares):
+        public, for drivers. [{"date", "station", "train", "people", "cars"}], soonest first. No secret numbers."""
+        today = cafe_today(self.clock()).isoformat()
+        with closing(self.open()) as db:
+            rows = db.execute("""SELECT date, station, train, SUM(people) AS people, SUM((people + :seats - 1) / :seats) AS cars
+                                 FROM rideAsks WHERE date >= :today GROUP BY date, station, train ORDER BY date, train, station""",
+                              {"today": today, "seats": CAR_SEATS})
+            return [dict(row) for row in rows]
 
     def all_feedback(self):
         """Every answer, for whoever runs the server (python serve.py --feedback)."""

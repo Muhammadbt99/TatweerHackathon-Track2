@@ -126,7 +126,7 @@ test("a visitor taps what they couldn't find: only the station and the choice ar
 	expect(sent).toEqual([{ station: "liwa", what: "coffee" }]);
 	await page.locator("#lang").click();
 	await page.goto("/business.html?lang=en");
-	const board = page.locator(".biz-wishes");
+	const board = page.locator("#wishes");
 	await expect(board.locator("h2")).toHaveText("What visitors couldn’t find (last 14 days)");
 	await expect(board.locator("li").filter({ hasText: "Coffee or karak" })).toContainText("Liwa");
 	await expect(board.locator(".demo-tag")).toHaveCount(0);

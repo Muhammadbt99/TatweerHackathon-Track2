@@ -20,11 +20,15 @@ import { liwaWeather } from './busy.js';
 import { expectDay } from './expect.js';
 import { buildScene, setHour } from './scene.js';
 import { getWishes, wishBoard } from './wishes.js';
+import { askBoard, getAsks } from './ride-asks.js';
+import { worthCard } from './worth.js';
 
 const $ = id => document.getElementById(id);
 const DAYS = 14;
 let data = null, riders = null, calendar = null, weather = {}, picked = null;
 let wishes; // what visitors could not find: undefined while loading, null if it could not load
+let asks; // rides wanted, for drivers: the same three states
+let value = null; // "What is it worth to you?": kept between draws, so typing is never interrupted
 
 const number = n => n.toLocaleString(language() === 'ar' ? 'ar-AE-u-nu-latn' : 'en-GB');
 const hour = at => clockText(at % 1440);
@@ -140,6 +144,9 @@ function draw() {
   drawDays(days);
   drawDay(days.find(d => d.date === picked) ?? days[0]);
   drawPaper(days);
+  if (value?.lang !== language()) { value = worthCard(); $('worth').replaceChildren(value.node); }
+  value.set(days.reduce((sum, d) => sum + (d.visitors.arrive.length ? d.visitors.about : 0), 0));
+  if (asks !== undefined) $('asks').replaceChildren(askBoard(asks, data));
   if (wishes !== undefined) $('wishes').replaceChildren(wishBoard(wishes, data.stations));
 }
 
@@ -156,6 +163,7 @@ function drawWords() {
   $('list').href = `mine.html?lang=${language()}`;
   $('list').querySelector('strong').textContent = t('biz.listLink');
   $('list').querySelector('small').textContent = t('biz.listWhy');
+  $('jump').textContent = t('rideAsk.jump');
   // an estimate, and from what: a tester trusted the numbers because they come from seats and train times
   $('foot').replaceChildren(el('p', { class: 'biz-how' }, t('biz.how')));
   draw();
@@ -190,6 +198,9 @@ async function start() {
   drawWords();
   document.body.dataset.ready = 'true'; // for the demo and the browser tests
   getWishes().catch(() => null).then(w => { wishes = w; draw(); });
+  const loadAsks = () => getAsks().catch(() => null).then(a => { asks = a; $('asks').replaceChildren(askBoard(asks, data)); });
+  loadAsks().then(() => { if (location.hash === '#rides') document.getElementById('rides')?.scrollIntoView(); });
+  if (!isDemo) setInterval(() => { if (!document.hidden) loadAsks(); }, 60_000); // a driver can leave the page open
   liwaWeather(calendar).then(w => {
     const changed = JSON.stringify(w) !== JSON.stringify(weather);
     if (Object.keys(w).length) { weather = w; save('weather', w); }

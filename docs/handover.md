@@ -39,6 +39,10 @@ After any data edit, run `npm test` and `node scripts/check-data.js`, then push.
 
 A business that agreed but can't take visitors yet goes in `js/info-only.js`. The app shows it as **Coming soon**, with no directions.
 
+## When a driver wants to help
+
+Give licensed drivers this link: <https://track2.technebula.org/business.html#rides>. It shows how many people asked for a ride off each train. There is nothing to set up, and it books nothing: the visitor still calls or books a car.
+
 ## At the end of a season
 
 Download the day totals from the board, then delete the visits file. The totals have no names or phone numbers.
