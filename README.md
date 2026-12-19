@@ -98,6 +98,16 @@ A new station is a data edit, not new code. Liwa and Madinat Zayed work today; t
 
 **Limits:** no cafe has joined yet, so the cafe and some menus are examples, and are labelled. Visitor numbers are estimates, because nobody publishes the real ones.
 
+### Changes since Milestone 3 (15 December)
+
+- **A partner:** La Familia Farm in Liwa agreed in writing. It shows in the app as **Coming soon**.
+- **"Couldn't find something?":** visitors tap what was missing near the station, and businesses see the counts.
+- **Food page:** example menus with prices, each labelled as made up.
+- **Clearer home page:** it now says the app doesn't sell tickets or book rides, because testers asked.
+- **Better demo:** smoother scenes, calmer sounds, and many small fixes across the app.
+- **Survey:** the form and all 50 answers are here. We corrected the result from 43 yes to 28 yes, 16 maybe, 6 no.
+- **Pitch and guides:** a video and slides in English and Arabic, a [handover guide](docs/handover.md), and a shorter README.
+
 ## 8. Run it yourself
 
 Needs Python 3.
