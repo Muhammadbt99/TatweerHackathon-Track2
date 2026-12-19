@@ -121,6 +121,8 @@ def api(book, method, path, headers, read, read_photo=None):
     if (method, path) == ("GET", "wishes"):  # what visitors could not find, as counts: public, no key
         return {"wishes": book.wishes(), "days": WISH_DAYS}
 
+    if (method, path) == ("GET", "numbers"):  # the public totals: no names, never one cafe's numbers
+        return {**book.numbers(), "listed": len(listings_of(book).shown())}
     if (method, path) == ("GET", "rides"):  # how many people need a ride off each train: public, for drivers
         return {"rides": book.ride_asks()}
     if found := re.fullmatch(r"rides/([0-9a-f]{32})", path):  # "we need a ride", and taking it back

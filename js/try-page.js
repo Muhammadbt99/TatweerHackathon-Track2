@@ -29,6 +29,7 @@ function draw() {
     el('span', {}, el('strong', {}, t(`sides.${s.key}`)), el('small', {}, t(`sides.${s.key}Try`))),
     icon('go')))));
   $('demo').textContent = t('sides.demo');
+  Object.assign($('numbers'), { textContent: t('numbers.link'), href: `numbers.html?lang=${language()}` });
 }
 
 if (globalThis.document) {

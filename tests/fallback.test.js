@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
 const read = file => readFileSync(new URL(`../${file}`, import.meta.url), 'utf8');
-const PAGES = { 'index.html': 'js/app.js', 'board.html': 'js/board.js', 'business.html': 'js/business-page.js', 'join.html': 'js/join.js', 'stage.html': 'js/stage.js', 'food.html': 'js/food-page.js', 'mine.html': 'js/mine-page.js', 'ask.html': 'js/ask-page.js', 'trip.html': 'js/trip-page.js', 'try.html': 'js/try-page.js' };
+const PAGES = { 'index.html': 'js/app.js', 'board.html': 'js/board.js', 'business.html': 'js/business-page.js', 'join.html': 'js/join.js', 'stage.html': 'js/stage.js', 'food.html': 'js/food-page.js', 'mine.html': 'js/mine-page.js', 'ask.html': 'js/ask-page.js', 'trip.html': 'js/trip-page.js', 'try.html': 'js/try-page.js', 'numbers.html': 'js/numbers-page.js' };
 const note = html => html.match(/<!-- If the page cannot start[\s\S]*?<\/script>/)?.[0];
 
 test('the note is in every page, the same each time', () => {

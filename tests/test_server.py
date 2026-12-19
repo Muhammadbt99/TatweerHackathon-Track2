@@ -911,6 +911,29 @@ class AskAboutLiwa(Running):
             self.assertEqual(self.api("POST", "ask", {"question": "Hello"})[0], 200)
 
 
+class PublicNumbers(Running):
+    """numbers.html: totals only. One or two cafes' taps stay private."""
+
+    def numbers(self):
+        status, answer = self.api("GET", "numbers")
+        self.assertEqual(status, 200)
+        return answer
+
+    def test_zeros_are_zeros_and_nothing_else_is_told(self):
+        self.assertEqual(self.numbers(), {"ok": True, "cafes": 2, "visits": None, "visitsFrom": 3, "ridePeople": 0, "wishes": 0,
+                                          "days": 14, "answers": 0, "helped": 0, "listed": 0})
+
+    def test_counts_add_up_but_a_few_cafes_stay_private(self):
+        self.api("POST", "wishes", {"station": "liwa", "what": "coffee"})
+        self.api("POST", "feedback", {"helped": True, "date": GOOD["date"], "station": "liwa"})
+        self.api("POST", "feedback", {"helped": False, "date": GOOD["date"], "station": "liwa"})
+        self.assertEqual(self.send(), 200)
+        n = self.numbers()
+        self.assertEqual((n["wishes"], n["answers"], n["helped"], n["visits"]), (1, 2, 1, None))
+        with mock.patch.object(visits, "CAFES_FOR_TOTALS", 1):
+            self.assertEqual(self.numbers()["visits"], {"taps": 1, "came": 0})
+
+
 class WeNeedARide(Running):
     """"We need a ride off this train": drivers see people and cars for each train, never who asked."""
     A, B = "a" * 32, "b" * 32

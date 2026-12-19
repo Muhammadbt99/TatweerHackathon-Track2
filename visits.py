@@ -35,6 +35,7 @@ WORDS_MOST = 200        # characters in a visitor's "Did this plan help?" words
 WISHES = ("coffee", "meal", "sweets", "dates", "drinks", "gifts", "toilet", "shade", "charging", "taxi")
 WISHES_A_DAY = 500      # for the whole site, so a flood cannot bury the real ones
 WISH_DAYS = 14          # how far back the public counts go
+CAFES_FOR_TOTALS = 3    # taps and visits are public only as a total of this many cafes: one cafe's numbers are its own
 ASKS_A_TRAIN = 100      # "we need a ride" groups for one train: a train has up to 400 seats
 CAR_SEATS = 4           # people in one taxi: js/rules.js taxiSeats
 
@@ -500,6 +501,19 @@ class Book:
                                  FROM rideAsks WHERE date >= :today GROUP BY date, station, train ORDER BY date, train, station""",
                               {"today": today, "seats": CAR_SEATS})
             return [dict(row) for row in rows]
+
+    def numbers(self):
+        """The public counts (numbers.html): only totals, never one cafe's."""
+        with closing(self.open()) as db, db:
+            db.execute("BEGIN IMMEDIATE")
+            cafes = len(self.boards(db))
+            days = self.totals(db)
+            answers, helped = db.execute("SELECT COUNT(*), COALESCE(SUM(helped), 0) FROM feedback").fetchone()
+        with_taps = {row["place"] for row in days}
+        visits = {"taps": sum(r["expected"] + (r["cancelled"] or 0) for r in days), "came": sum(r["arrived"] or 0 for r in days)}
+        return {"cafes": cafes, "visits": visits if len(with_taps) >= CAFES_FOR_TOTALS else None, "visitsFrom": CAFES_FOR_TOTALS,
+                "ridePeople": sum(r["people"] for r in self.ride_asks()), "wishes": sum(w["n"] for w in self.wishes()), "days": WISH_DAYS,
+                "answers": answers, "helped": helped}
 
     def all_feedback(self):
         """Every answer, for whoever runs the server (python serve.py --feedback)."""
