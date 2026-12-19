@@ -1,20 +1,39 @@
-# Qadimoon · قادمون
+<a href="https://track2.technebula.org/"><img src="docs/readme/banner.png" width="100%" alt="Qadimoon, قادمون: the train tells Liwa who is coming. Three screens of the app, and a train crossing the dunes."></a>
 
-**The train tells Liwa who is coming.** A free phone app that plans a visitor's day around their train, and tells Liwa's cafes who is on the way.
+<h1 align="center">Qadimoon · قادمون</h1>
 
-▶ **[Try the app](https://track2.technebula.org/)** · **[Watch the 2-minute demo](https://track2.technebula.org/demo/)** · **[Watch 3 people test it](https://drive.google.com/drive/folders/1zVIekfqEyTkED-IAV1v7v1vdFw98WhuQ?usp=sharing)**
+<p align="center"><b>The train tells Liwa who is coming.</b><br>
+A free phone app that plans a visitor's day around their train, and tells Liwa's cafes who is on the way.</p>
 
-**Pitch:** video, 69 seconds ([English](docs/pitch/qadimoon-video-en.mp4), [Arabic](docs/pitch/qadimoon-video-ar.mp4)) · slides ([English](docs/pitch/qadimoon-slides-en.pdf), [Arabic](docs/pitch/qadimoon-slides-ar.pdf))
+<p align="center">
+<a href="https://track2.technebula.org/"><img src="https://img.shields.io/badge/Try_the_app-A93A16?style=for-the-badge" alt="Try the app"></a>
+<a href="https://track2.technebula.org/demo/"><img src="https://img.shields.io/badge/Watch_the_demo-13214A?style=for-the-badge" alt="Watch the 2-minute demo"></a>
+<a href="docs/pitch/qadimoon-video-en.mp4"><img src="https://img.shields.io/badge/Pitch_video-1C5540?style=for-the-badge" alt="Pitch video, 69 seconds"></a>
+<a href="docs/pitch/qadimoon-slides-en.pdf"><img src="https://img.shields.io/badge/Slides-8D5430?style=for-the-badge" alt="Pitch slides"></a>
+<a href="https://drive.google.com/drive/folders/1zVIekfqEyTkED-IAV1v7v1vdFw98WhuQ?usp=sharing"><img src="https://img.shields.io/badge/See_people_test_it-5B4628?style=for-the-badge" alt="Watch 3 people test it"></a>
+</p>
 
-**A Liwa business has said yes in writing:** La Familia Farm, on 18 December 2026 ([the emails](evidence/partnership-la-familia-farm.md)).
+<p align="center">بالعربية: <a href="docs/pitch/qadimoon-video-ar.mp4">الفيديو</a> · <a href="docs/pitch/qadimoon-slides-ar.pdf">العرض</a></p>
 
-Tatweer Hackathon Edition 2, Track 2: Community · Team TechNebula, GEMS Westminster School Sharjah · A school project, not an official railway app.
+<table align="center">
+<tr>
+<td align="center"><h2>4</h2>trains each way a day,<br>to 3 January</td>
+<td align="center"><h2>~286</h2>people on a train,<br>on average</td>
+<td align="center"><h2>3</h2>people tested it<br>on video</td>
+<td align="center"><h2>1</h2>Liwa farm said yes<br><a href="evidence/partnership-la-familia-farm.md">in writing</a></td>
+<td align="center"><h2>AED 0</h2>to run, with<br>one volunteer</td>
+</tr>
+</table>
 
-| Home | The cafe's board | The visitor's day |
-| --- | --- | --- |
-| ![The home screen](docs/screenshots/home-en.png) | ![The example board: who is coming today, train by train](docs/screenshots/board-390.png) | ![My day: the owner says it is closed today, with one tap to take it out](docs/screenshots/day-closed.png) |
+### The idea in 9 seconds
 
-The screenshots use example data: the cafe and its visitors are made up.
+<img src="docs/readme/how-it-works.gif" width="100%" alt="A train reaches Liwa, a visitor taps I'm coming, and the cafe's screen counts up to 4 people expected, off the 15:30, here around 15:55.">
+
+### The app
+
+<img src="docs/readme/screens.png" width="100%" alt="Four screens: plan the day, tap I'm coming, the cafe sees how many people are on which train, and a countdown to leave on time.">
+
+<sub>Real screens with example data: the cafes and their visitors are made up.</sub>
 
 ### For the judges
 
@@ -121,3 +140,9 @@ python serve.py
 Open <http://localhost:8000>, or <http://localhost:8000/?demo=1> for example data. To run the tests, with Node 22: `npm test`.
 
 Built with plain HTML, CSS, JavaScript and Python. Fonts: Lalezar and Alexandria ([Open Font License](fonts/)). AI tools, including Anthropic's Claude, helped with code, tests, research and drafts.
+
+---
+
+<p align="center"><b>Team TechNebula</b> · GEMS Westminster School Sharjah<br>
+Tatweer Hackathon Edition 2 · Track 2: Community<br>
+<sub>A school project, not an official railway app.</sub></p>
