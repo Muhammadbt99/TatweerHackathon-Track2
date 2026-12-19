@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { alarmFile, alarmFileName, dubaiMoment, escapeText, fold, googleLink } from '../js/ics.js';
+import { alarmFile, alarmFileName, trainsFile, dubaiMoment, escapeText, fold, googleLink } from '../js/ics.js';
 import { dubaiDate, dubaiMinutes } from '../js/time.js';
 import { WORDS } from '../js/words.js';
 import { trip } from './fixtures/data.js';
@@ -123,4 +123,15 @@ test('on a computer: a Google Calendar page with the trip filled in, at the righ
   const file = alarmFile({ trip: trip(), leaveBy: 782, made, lang: 'en' });
   assert.equal(url.searchParams.get('dates'), `${value(file, 'DTSTART')[0]}/${value(file, 'DTEND')[0]}`);
   assert.equal(url.searchParams.get('location'), 'cafe');
+});
+
+test('train reminders: one event a train, 30 minutes of warning, in UTC, and the same id next time', () => {
+  for (const lang of ['en', 'ar']) {
+    const text = trainsFile({ trains: [{ date: '2026-12-19', at: 930, about: 236 }, { date: '2026-12-19', at: 1005, about: 240 }], station: 'liwa', place: 'Liwa', made, lang });
+    assert.equal(value(text, 'UID').join(), 'in-2026-12-19-liwa-930@qadimoon,in-2026-12-19-liwa-1005@qadimoon');
+    assert.equal(value(text, 'DTSTART')[0], '20261219T113000Z');
+    assert.deepEqual(value(text, 'TRIGGER'), ['-PT30M', '-PT30M']);
+    assert.match(value(text, 'SUMMARY')[0], /15:30.*236/);
+    assert.ok(text.split('\r\n').every(l => new TextEncoder().encode(l).length <= 75));
+  }
 });

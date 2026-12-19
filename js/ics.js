@@ -85,3 +85,38 @@ export function googleLink({ trip, leaveBy, from = '', gates = null, lang }) {
   if (from) query.set('location', from);
   return `https://calendar.google.com/calendar/render?${query}`;
 }
+
+// For owners and drivers: one event for each train that gets in, with an alarm before it.
+// trains: [{ date, at (minutes), about (visitors) }]. Adding a newer file changes the same events.
+export const TRAIN_ALARM = 30; // minutes before the train gets in
+export function trainsFile({ trains, station, place, made, lang }) {
+  const words = (key, vars) => escapeText(t(key, vars, lang));
+  const lines = [
+    'BEGIN:VCALENDAR', 'VERSION:2.0', `PRODID:-//Qadimoon//${lang.toUpperCase()}`, 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH',
+    ...trains.flatMap(({ date, at, about }) => {
+      const facts = { time: clockText(at), n: about };
+      return [
+        'BEGIN:VEVENT', `UID:in-${date}-${station}-${at}@qadimoon`, `DTSTAMP:${stamp(made)}`,
+        `DTSTART:${stamp(dubaiMoment(date, at))}`, `DTEND:${stamp(dubaiMoment(date, at + 30))}`, 'TRANSP:TRANSPARENT',
+        `SUMMARY;LANGUAGE=${lang}:${words('trainCal.event', facts)}`,
+        `LOCATION;LANGUAGE=${lang}:${escapeText(place)}`,
+        `DESCRIPTION;LANGUAGE=${lang}:${words('trainCal.about')}`,
+        'BEGIN:VALARM', 'ACTION:DISPLAY', `TRIGGER:-PT${TRAIN_ALARM}M`, `DESCRIPTION:${words('trainCal.event', facts)}`, 'END:VALARM',
+        'END:VEVENT',
+      ];
+    }), 'END:VCALENDAR'];
+  return lines.map(fold).join('\r\n') + '\r\n';
+}
+
+// Hands a calendar file to the phone. Safari on an iPhone shows "Add to Calendar" for a file opened in place,
+// not for a download; everything else gets a download.
+export function giveCalendar(text, name) {
+  const ios = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  if (ios) { location.href = `data:text/calendar;charset=utf-8,${encodeURIComponent(text)}`; return false; }
+  const link = document.createElement('a');
+  link.href = URL.createObjectURL(new Blob([text], { type: 'text/calendar;charset=utf-8' }));
+  link.download = name;
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(link.href), 60000);
+  return true;
+}

@@ -41,7 +41,7 @@ A free phone app that plans a visitor's day around their train, and tells Liwa's
 
 | Criterion | What we have | Proof |
 | --- | --- | --- |
-| **Working MVP** | ✅ Live, in English and Arabic (checked by a fluent speaker, except today’s two new features), works offline<br>✅ 516 automatic tests, run on every push | [App](https://track2.technebula.org/) · [Demo](https://track2.technebula.org/demo/) · [Tests](https://github.com/Muhammadbt99/TatweerHackathon-Track2/actions/workflows/tests.yml) |
+| **Working MVP** | ✅ Live, in English and Arabic (checked by a fluent speaker, except the features added on 19 December), works offline<br>✅ 516 automatic tests, run on every push | [App](https://track2.technebula.org/) · [Demo](https://track2.technebula.org/demo/) · [Tests](https://github.com/Muhammadbt99/TatweerHackathon-Track2/actions/workflows/tests.yml) |
 | **Problem and fit** | ✅ Every fact has a source and a date | [Sources](docs/sources.md) |
 | **Evidence from users** | ✅ 3 testers on video, and what we changed<br>A survey of 50 people | [Testing](evidence/testing.md) · [Survey answers](evidence/survey.csv) |
 | **Novelty** | ✅ The train itself is the signal, for cafes and for drivers | [Section 3](#3-the-solution) · [What already exists](docs/what-exists.md) |
@@ -129,6 +129,8 @@ A new station is a data edit, not new code. Liwa and Madinat Zayed work today; t
 - **A partner:** La Familia Farm in Liwa agreed in writing. It shows in the app as **Coming soon**.
 - **Rides wanted:** visitors say they need a ride off their train, and drivers see how many people and cars, train by train. It books nothing.
 - **[Try every side](https://track2.technebula.org/try.html):** one page that opens the app as a visitor, cafe, driver or owner.
+- **Train reminders:** one tap puts this week's trains in an owner's own phone calendar, with a reminder 30 minutes before each one.
+- **[Live numbers](https://track2.technebula.org/numbers.html):** the app's real counts for anyone to see, zeros included.
 - **What is it worth?:** an owner types their own average sale and sees what train visitors could bring in two weeks.
 - **"Couldn't find something?":** visitors tap what was missing near the station, and businesses see the counts.
 - **Food page:** example menus with prices, each labelled as made up.

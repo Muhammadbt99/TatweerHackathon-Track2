@@ -7,7 +7,7 @@ import { taxiEstimate } from './rides.js';
 import { span, time } from './screen-day.js';
 import { callLink, visitMessage, whatsappLink } from './messages.js';
 import { now } from './clock.js';
-import { alarmFile, alarmFileName, googleLink } from './ics.js';
+import { alarmFile, alarmFileName, giveCalendar, googleLink } from './ics.js';
 import { whereToEat } from './eat.js';
 import { eatList, distanceText } from './eat-view.js';
 import { nearStation } from './essentials.js';
@@ -140,18 +140,9 @@ export function alarmsSheet(app) {
       return;
     }
     const text = alarmFile({ ...facts, made: now() });
-    const ios = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-    if (ios) {
-      // Safari on an iPhone shows "Add to Calendar" for a calendar file opened in place, not for a download
-      location.href = `data:text/calendar;charset=utf-8,${encodeURIComponent(text)}`;
-      box.close();
-      return;
-    }
-    const link = el('a', { href: URL.createObjectURL(new Blob([text], { type: 'text/calendar;charset=utf-8' })), download: alarmFileName(day.trip) });
-    link.click();
-    setTimeout(() => URL.revokeObjectURL(link.href), 60000);
+    const saved = giveCalendar(text, alarmFileName(day.trip));
     box.close();
-    app.toast(t('alarmsMade'));
+    if (saved) app.toast(t('alarmsMade'));
   };
   const box = app.sheet(t('alarmsTitle'),
     el('p', {}, t('alarmsWhy')),

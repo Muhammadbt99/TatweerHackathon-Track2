@@ -22,11 +22,14 @@ import { buildScene, setHour } from './scene.js';
 import { getWishes, wishBoard } from './wishes.js';
 import { askBoard, getAsks } from './ride-asks.js';
 import { worthCard } from './worth.js';
+import { giveCalendar, trainsFile, TRAIN_ALARM } from './ics.js';
 
 const $ = id => document.getElementById(id);
 const DAYS = 14;
 let data = null, riders = null, calendar = null, weather = {}, picked = null;
 let wishes; // what visitors could not find: undefined while loading, null if it could not load
+let calMade = false; // the weather can redraw the card just after the tap: "Done" has to stay
+const CAL_DAYS = 7; // a week of reminders: enough to plan, not a flood
 let asks; // rides wanted, for drivers: the same three states
 let value = null; // "What is it worth to you?": kept between draws, so typing is never interrupted
 
@@ -136,6 +139,23 @@ function drawPaper(days) {
     el('p', {}, t('biz.paperNote')));
 }
 
+// The week's trains into the phone's own calendar, with an alarm before each. Made on the phone, nothing is sent.
+function trainCalendar(days) {
+  const trains = days.slice(0, CAL_DAYS).flatMap(d => d.visitors.byTrain.map(x => ({ date: d.date, at: x.at, about: x.about })));
+  if (!trains.length) return null;
+  const said = el('p', { class: 'cal-said', role: 'status' }, calMade ? t('trainCal.made') : '');
+  const place = t('trainCal.place', { station: pick(data.stations.find(s => s.id === 'liwa').name) });
+  return el('section', { class: 'biz-wishes', 'aria-labelledby': 'cal-title' },
+    el('h2', { id: 'cal-title' }, t('trainCal.title')),
+    el('p', { class: 'quiet' }, t('trainCal.lede', { min: TRAIN_ALARM })),
+    el('div', { class: 'biz-keep' }, el('button', { type: 'button', class: 'biz-share', onclick: () => {
+      const saved = giveCalendar(trainsFile({ trains, station: 'liwa', place, made: now(), lang: language() }), `qadimoon-trains-${days[0].date}.ics`);
+      calMade = saved;
+      said.textContent = saved ? t('trainCal.made') : '';
+    } }, icon('clock'), t('trainCal.button'))),
+    said);
+}
+
 function draw() {
   if (!data) return;
   const today = dubaiDate(now());
@@ -146,6 +166,8 @@ function draw() {
   drawPaper(days);
   if (value?.lang !== language()) { value = worthCard(); $('worth').replaceChildren(value.node); }
   value.set(days.reduce((sum, d) => sum + (d.visitors.arrive.length ? d.visitors.about : 0), 0));
+  const cal = [language(), days[0].date, Object.keys(weather).length].join(); // only when it changes, so the focus stays on the button
+  if ($('calendar').dataset.key !== cal) { $('calendar').dataset.key = cal; $('calendar').replaceChildren(...[trainCalendar(days)].filter(Boolean)); }
   if (asks !== undefined) $('asks').replaceChildren(askBoard(asks, data));
   if (wishes !== undefined) $('wishes').replaceChildren(wishBoard(wishes, data.stations));
 }
