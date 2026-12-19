@@ -8,7 +8,7 @@ Written 13 Dec 2026, and updated the same day for the change of name to Qadimoon
 - **We already run two stations.** Liwa and Madinat Zayed both plan days today.
 - **Three more are waiting in the data.** Al Mirfa, Al Dhannah and Al Sila are in `data/stations.json` as "coming", and the app shows them as "coming soon". Sources say more stations open in "early January" ([sources.md](sources.md): `er-inauguration`, `national-dhafra`). We do not know the dates.
 - **After 3 January there are fewer trains.** On 19 December the feed listed one each way a day from 4 to 15 January. The live site added them by itself. Past the last listed day the app says it has no timetable and does not guess.
-- **The gap map and the demand board move with the data.** Both work from the same data pack as the planner, so a new station gets them too.
+- **The gap map, the demand board and Rides wanted move with the data.** All three work from the same data pack as the planner, so a new station gets them too.
 
 ## What a data pack is
 
