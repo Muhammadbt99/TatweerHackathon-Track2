@@ -1,10 +1,33 @@
 # real visits and the secret keys of the boards: never share these
 private/
+*.db
+*.db-*
+*.sqlite*
+
+# keys and passwords
+.env
+.env.*
+*.env
+*.pem
+*.key
+credentials*
+
+# test videos live on Google Drive, not in the repo
+interviews/
+
+# the team's own notes, and the working copy of the survey (evidence/survey.csv is the public one)
+research/
+/survey-answers.csv
+
+# made by tools, on each computer
 __pycache__/
 node_modules/
 test-results/
 playwright-report/
-
-
-# test videos live on Google Drive, not in the repo
-interviews/
+.playwright-mcp/
+.claude/
+.vscode/
+.idea/
+*.log
+.DS_Store
+Thumbs.db
