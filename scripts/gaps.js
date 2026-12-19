@@ -41,8 +41,8 @@ function words(data, map) {
 		.map((a) => `${clockText(a)} → ${pairs.filter((p) => p.arrive === a).map((p) => clockText(p.depart)).join(", ")}`).join("; ");
 	const days = (d) => `${d.n} days, ${day(d.first)} – ${day(d.last)} (${d.sunThu ?? 0} Sun–Thu, ${d.friSat ?? 0} Fri–Sat)`;
 	const unchecked = (g) => (g.dependsOnUnchecked
-		? `**Depends on an unchecked place:** ${g.maybe.map((id) => place(id).name.en).join(" · ")} might be open the whole time`
-		: g.maybe.length ? `Sure. Might be smaller: ${g.maybe.map((id) => place(id).name.en).join(" · ")} (not checked)` : "Sure");
+		? `**Hours unconfirmed:** ${g.maybe.map((id) => place(id).name.en).join(" · ")} might be open the whole time`
+		: g.maybe.length ? `Sure. Might be smaller: ${g.maybe.map((id) => place(id).name.en).join(" · ")} (hours unconfirmed)` : "Sure");
 	return { place, area, areaName, station, trains, days, unchecked };
 }
 
@@ -60,7 +60,7 @@ function table(rows, w) {
 }
 
 function also(rows, w) {
-	return rows.flatMap((g) => g.related.map((r) => `- Row ${g.rank} also: ${needs(r.needs).toLowerCase()} near ${w.area(r.area).town.en}, ${hours(r)}, ${r.windows} train windows on ${r.days} days${r.dependsOnUnchecked ? " (depends on an unchecked place)" : ""}.`));
+	return rows.flatMap((g) => g.related.map((r) => `- Row ${g.rank} also: ${needs(r.needs).toLowerCase()} near ${w.area(r.area).town.en}, ${hours(r)}, ${r.windows} train windows on ${r.days} days${r.dependsOnUnchecked ? " (hours unconfirmed)" : ""}.`));
 }
 
 export function buildMarkdown(data, map, others, planner) {
@@ -85,9 +85,9 @@ export function buildMarkdown(data, map, others, planner) {
 	lines.push(
 		"Claim 2 in [test-plan.md](test-plan.md) uses the first rows of the dead-hours table above as its top 3. Its question asks only about places to eat, drink or buy, so gaps in things to do are in their own table below, outside the claim.",
 		"",
-		"## Check these first",
+		"## Hours to confirm",
 		"",
-		"Places that might be open in the gaps above, but that we have not checked. One phone call each could make a row smaller or erase it, so check them before anyone relies on this table (see [gap-check.md](gap-check.md)).",
+		"These places have no confirmed hours. If one is open during a gap, that row gets smaller or goes away. We confirm them before the check with locals (see [gap-check.md](gap-check.md)).",
 		"",
 		...[...new Set([...map.top, ...map.todo].flatMap((g) => g.maybe))].sort().map((id) => {
 			const rows = [...map.top.map((g) => [g, ""]), ...map.todo.map((g) => [g, "do "])].filter(([g]) => g.maybe.includes(id)).map(([g, k]) => `${k}${g.rank}`);
@@ -106,7 +106,7 @@ export function buildMarkdown(data, map, others, planner) {
 		`- **Free time** is from ${RULES.leaveStation} minutes after the train gets in (out of the station) until ${RULES.backBefore} minutes before the train home: the planner's own rules (\`js/rules.js\`). To be in an area, take off the drive there and back. Drive times are a map route plus 25% (\`data/drive-times.json\`), not measured.`,
 		`- **Nearby** means up to ${NEAR} minutes' drive each way: half of the ${RULES.extraDrive} minutes of extra driving the planner accepts to eat or wait less (\`RULES.extraDrive\`).`,
 		`- **Open** means a place the planner may suggest, open at some minute of the half hour by its listed hours. ${festival ? `${festival.name.en} counts only from ${festival.hours.sun[0][0]}, and only from ${day(festival.validFrom)} to ${day(festival.validTo)}.` : ""} Forts and dunes count in daylight only (until ${daylightOn(map.dates[0])[1]}). We look in ${SLOT}-minute steps, and a gap is a run of half hours with nothing open.`,
-		"- **Not checked:** a place with status `check`, or with no published hours, never counts as open. It is named in the last column. If it might be open at every half hour of a gap, the row says **Depends on an unchecked place** and comes after the gaps we are sure of: one phone call could erase it.",
+		"- **Hours unconfirmed:** a place with status `check`, or with no published hours, never counts as open. It is named in the last column. If it might be open at every half hour of a gap, the row says **Hours unconfirmed** and comes after the gaps we are sure of.",
 		"- **Which windows fit a gap:** the visitor can be in the area for at least one whole half hour of it, on a date when every half hour of it is dead. Days with the same opening hours give the same gap. A gap of the same kind at overlapping hours, in an area a short drive away, is folded into the bigger row (\"also\"), so nothing is counted twice.",
 		`- **Sun–Thu and Fri–Sat:** ${map.dayTypesDiffer ? "the dead hours differ, so the page has a day filter." : "the dead hours are the same in our data while visitors are about, so the page has no day filter."}`,
 		"- **The planner:** the gap map uses the planner's own rules (which trains pair up, when people must be back, which places it may suggest, opening hours), for every train pair on every date. It does not run the planner's search for every day; the table at the end does that for two dates, as a check.",
@@ -213,7 +213,7 @@ function main() {
 	for (const [kind, file] of Object.entries(FILES)) writeFileSync(new URL(file, ROOT), fresh[kind]);
 	console.log(`Wrote ${FILES.md} and ${FILES.json}.`);
 	for (const g of fresh.map.top.slice(0, 5)) {
-		console.log(`  ${g.rank}. ${needs(g.needs)} near ${fresh.map.areas.find((a) => a.id === g.area).town.en}, ${hours(g)}: fits ${g.windows} train windows${g.dependsOnUnchecked ? " (depends on an unchecked place)" : ""}`);
+		console.log(`  ${g.rank}. ${needs(g.needs)} near ${fresh.map.areas.find((a) => a.id === g.area).town.en}, ${hours(g)}: fits ${g.windows} train windows${g.dependsOnUnchecked ? " (hours unconfirmed)" : ""}`);
 	}
 	return 0;
 }

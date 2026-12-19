@@ -15,7 +15,7 @@ May we include your business, for free? If YES, please tell us:
 Also: have train visitors come to you yet? Thank you!
 ```
 
-## العربية (مسودة)
+## العربية
 
 ```text
 السلام عليكم! نحن طلاب من GEMS Westminster School Sharjah ونشارك في هاكاثون تطوير. نصمم تطبيقًا مجانيًا لمن يزورون منطقة الظفرة بالقطار، ليجدوا الأماكن المحلية ويعودوا في موعد قطارهم.

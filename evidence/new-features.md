@@ -1,6 +1,6 @@
-# What's new since the first tests, and what to try
+# A guided tour of the newest features
 
-The three people in [testing.md](testing.md) used an earlier version. Everything below was added after those sessions (14 to 17 December 2026). Use the live app at https://track2.technebula.org on your own phone if you can.
+Added 14 to 17 December 2026, after the sessions in [testing.md](testing.md). Open the live app at https://track2.technebula.org, on a phone if you can.
 
 The trains and places are real. The businesses with menus and the cafe on the board are made up, and each one says so.
 

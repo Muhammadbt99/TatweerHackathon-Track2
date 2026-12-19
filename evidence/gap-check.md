@@ -1,6 +1,6 @@
 # Gap check: do locals recognise the dead hours? (claim 2)
 
-**Frozen list:** commit `________` (fill in before the first conversation). The top 3 are the first rows of the dead-hours table in [gaps.md](gaps.md) at that commit.
+**Frozen list:** the commit hash is written here before the first conversation. The top 3 are the first rows of the dead-hours table in [gaps.md](gaps.md) at that commit.
 
 ## The claim and its failure line
 
@@ -10,21 +10,17 @@ Decided before asking anyone, word for word from [test-plan.md](test-plan.md). W
 
 > **It passes if** at least 3 of the 5 people each confirm at least 2 of the top 3. **It fails if** fewer than 3 do. If we talk to fewer than five people, we say how many and do not call it a pass.
 
-## Open question: decide before the first conversation
+## What "top 3" means when the table has two rows
 
-On 13 Dec 2026 the dead-hours table in [gaps.md](gaps.md) has **only 2 rows**, not 3. The script does not split one gap into several rows to make three. The team must decide what "top 3" means before asking anyone, and write the decision and the date here. Possible choices:
+The dead-hours table in [gaps.md](gaps.md) has 2 rows. We do not split one gap into several rows to make three.
 
-- check the 2 rows we have, and say so;
-- re-run after the checks below, which may change the rows;
-- or change the claim in test-plan.md, before any testing, saying why.
-
-Decision: **check the rows we have, and say so.** If the frozen table has 3 or more rows, use the first 3 as written. If it has fewer, a person confirms only by naming **every** row, which is stricter than "2 of 3". The pass line stays at 3 of 5 people. We do not split a gap to make more rows, and we do not add "things to do" rows, because the open question asks about eating, drinking and buying.  Date: **13 Dec 2026**, before anyone was asked. (Written by the AI helper on the team's instruction to decide. The team may change it only before the first conversation, in its own dated commit.)
+Decision: **check the rows we have, and say so.** If the frozen table has 3 or more rows, use the first 3 as written. If it has fewer, a person confirms only by naming **every** row, which is stricter than "2 of 3". The pass line stays at 3 of 5 people. We do not split a gap to make more rows, and we do not add "things to do" rows, because the open question asks about eating, drinking and buying.  Date: **13 Dec 2026**, before anyone was asked.
 
 ## Before you freeze the list: check these first
 
 The gap map must never claim a gap that one phone call could disprove. Before freezing the list:
 
-1. Check every place under **"Check these first"** in [gaps.md](gaps.md). Today that includes the **Liwa Walk food trucks at Tal Moreeb**. One unofficial guide says they are open 09:00 to 02:00, which would erase row 2. Ask the festival organisers or the festival app which trucks trade before 16:00 on a weekday.
+1. Check every place under **"Hours to confirm"** in [gaps.md](gaps.md). Today that includes the **Liwa Walk food trucks at Tal Moreeb**. One unofficial guide says they are open 09:00 to 02:00, which would erase row 2. Ask the festival organisers or the festival app which trucks trade before 16:00 on a weekday.
 2. Ask one person in Mezaira'a whether any shop is open after 22:00 that is not in `data/places.json`, such as a grocery or a petrol station shop. Row 1 rests on our list of shops, which is short.
 3. Put what you learn into `data/places.json`, with a source in `docs/sources.md`. Then run `npm run gaps`, commit, and only then write the frozen commit above.
 

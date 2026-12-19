@@ -4,20 +4,20 @@
 
 ## What is here
 
-| File | What it is | State on 19 Dec 2026 |
+| File | What it is | On 19 Dec 2026 |
 | --- | --- | --- |
 | [test-plan.md](test-plan.md) | Our three claims and how we test each one. Claim 3 (the planner test) was written on 10 Dec, before testing anybody, and changed once on 13 Dec (15 to 20 minutes), still before testing. Claims 1 and 2 were added on 13 Dec, before any testing of them. | Ready |
 | [observer-sheet.md](observer-sheet.md) | One sheet per tester, filled in on paper | Ready |
-| [results.csv](results.csv) | One row per tester (codes P01, P02..., no names) | The form for claim 3 |
+| [results.csv](results.csv) | One row per tester (codes P01, P02..., no names) | The sheet for claim 3 |
 | [contact-log.csv](contact-log.csv) | Every business we message, including "no reply" | 18 Dec 2026: one yes logged, La Familia Farm. |
 | [partnership-la-familia-farm.md](partnership-la-familia-farm.md) | La Familia Farm's written agreement to be listed: the emails, word for word | 18 Dec 2026: agreed |
 | [testing.md](testing.md) | 3 people who tried the app on video calls, and what we changed | Done. They tried the app; this is not the claim 3 test |
 | [survey.md](survey.md), [survey.csv](survey.csv) | The survey form, and 50 answers collected by a volunteer | 28 yes, 16 maybe, 6 no. How they were collected, and their dates: [testing.md](testing.md) |
-| [drive-check.csv](drive-check.csv) | Our drive times checked by hand on Google Maps | The form |
+| [drive-check.csv](drive-check.csv) | Our drive times checked by hand on Google Maps | The sheet for drive times |
 | [business-message.md](business-message.md) | The message we send to businesses | Ready |
 | `gaps.md`, `gaps.json` | The gap map's dead hours, written by `npm run gaps`. Computed from our data, not from people. Claim 2 freezes the top 3 from the committed `gaps.md`. | Made by the script |
-| `gap-check.csv`, `gap-check.md` | Claim 2: one row per local we ask, and the summary. The dead-hours table has only 2 rows, so `gap-check.md` says how "top 3" is read: a person confirms only by naming both. | The form for claim 2 |
-| `visits-days.csv` | Claim 1: the partner cafe's day totals from the board server, counts only (`python serve.py --counts`, or "Download counts" on the board) | The form for claim 1 |
+| `gap-check.csv`, `gap-check.md` | Claim 2: one row per local we ask, and the summary. The dead-hours table has only 2 rows, so `gap-check.md` says how "top 3" is read: a person confirms only by naming both. | The sheet for claim 2 |
+| `visits-days.csv` | Claim 1: the partner cafe's day totals from the board server, counts only (`python serve.py --counts`, or "Download counts" on the board) | The pilot's sheet for claim 1 |
 
 ## The three claims, in one line each
 
@@ -49,7 +49,7 @@ From `visits.py`. A cafe's day ends at 4 am, UAE time.
 
 ## Scoring claim 2
 
-Before the first conversation, run `npm run gaps` and commit `evidence/gaps.md`. Its first three rows are the top 3 dead hours. On 14 Dec 2026 it has only 2 rows: shops near Mezaira'a, 22:00–00:00 (96 train windows), and food, drink and shops near the Liwa desert, 10:30–16:00 (74 train windows, **depends on an unchecked place**, the Liwa Walk food trucks). See `gap-check.md` for what that means for the claim. Write that commit's hash at the top of `evidence/gap-check.md`. A second team member marks each answer, as [test-plan.md](test-plan.md) says.
+Before the first conversation, run `npm run gaps` and commit `evidence/gaps.md`. Its first three rows are the top 3 dead hours. It has 2 rows: shops near Mezaira'a, 22:00–00:00 (96 train windows), and food, drink and shops near the Liwa desert, 10:30–16:00 (74 train windows, **hours unconfirmed** for the Liwa Walk food trucks). See `gap-check.md` for what that means for the claim. Write that commit's hash at the top of `evidence/gap-check.md`. A second team member marks each answer, as [test-plan.md](test-plan.md) says.
 
 ## Scoring claim 3 (the planner test)
 
