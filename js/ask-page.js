@@ -1,6 +1,7 @@
 // Ask about Liwa (ask.html): a visitor types a question about trains, places, food or getting around, and
 // gets a short answer drawn only from this app's data and the local businesses' own listings.
 import { el, icon } from './dom.js';
+import { drawBack } from './back.js';
 import { t, setLanguage, language } from './words.js';
 import { load, started, keepLang } from './store.js';
 import { QUESTION_MOST, askAvailable, askQuestion } from './ask.js';
@@ -47,6 +48,7 @@ function drawWords() {
   html.lang = language();
   html.dir = language() === 'ar' ? 'rtl' : 'ltr';
   document.title = `${t('ask.pageTitle')} · ${t('appName')}`;
+  drawBack($('brand').parentNode, './');
   $('brand').querySelector('span').textContent = t('appName');
   const other = language() === 'en' ? 'ar' : 'en';
   Object.assign($('lang'), { textContent: other === 'ar' ? 'عربي' : 'EN', lang: other, title: t('otherLanguage') });

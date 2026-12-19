@@ -5,6 +5,7 @@
 // The link looks like  board.html#place=palm-cafe&key=...   Browsers keep the part after # to
 // themselves, so the key is never in a web address that travels or gets written down.
 import { el, icon } from './dom.js';
+import { backLink } from './back.js';
 import { t, pick, setLanguage, language, dateText, lengthText, peopleText } from './words.js';
 import { isDemo, load, save, started, storage } from './store.js';
 import { now, usePretendClock } from './clock.js';
@@ -391,6 +392,7 @@ function drawTools() {
   const minutes = cafeNow(now()).minutes;
   const hasStale = (visits ?? []).some(v => !isHidden(v, minutes) && isStale(v, minutes));
   $('tools').replaceChildren(...[
+    isDemo && parent === window && backLink('./', true), // the example only: a cafe's own screen stays where it is
     el('p', { class: `dot ${state}` }, trouble ? '' : t(visits ? 'board.live' : 'board.connecting')),
     tool(sound.audible() ? 'sound' : 'mute', 'board.sound', () => sound.toggle(), { class: 'tool-button sound', 'aria-pressed': String(sound.audible()), 'data-sound': '' }),
     // with a bad key these cannot work either

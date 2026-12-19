@@ -3,6 +3,7 @@
 // "Audience QR" shows the link to join.html for this stage's room. A BroadcastChannel never leaves
 // this browser, so the QR code is for show; "Try it on the phone" puts join.html in the handset instead.
 import { el, icon } from './dom.js';
+import { drawBack } from './back.js';
 import { t, pick, peopleText, setLanguage, language } from './words.js';
 import { clockText, dubaiMinutes } from './time.js';
 import { trainArrived } from './visits.js';
@@ -173,6 +174,7 @@ function words() {
   $('qr').replaceChildren(icon('qr'), t('audience.show'));
   if ($('qr-box').open) showQr();
   const other = language() === 'en' ? 'ar' : 'en';
+  drawBack(document.querySelector('.track'), 'try.html', true);
   $('lang').textContent = other === 'ar' ? 'عربي' : 'EN';
   $('lang').title = t('otherLanguage'); // its name is the word you see, for voice control
   $('lang').lang = other;

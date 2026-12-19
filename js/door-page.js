@@ -1,6 +1,7 @@
 // A poster for a door (door.html): when to leave this place for each train home, so a visitor who never saw the app
 // gets back in time too. Both languages are on the sheet. The name typed here stays on this page.
 import { el, icon } from './dom.js';
+import { drawBack } from './back.js';
 import { t, setLanguage, language, dateText, pick } from './words.js';
 import { keepLang, load, started } from './store.js';
 import { now } from './clock.js';
@@ -62,6 +63,7 @@ function draw() {
   html.lang = language();
   html.dir = language() === 'ar' ? 'rtl' : 'ltr';
   document.title = `${t('door.title')} · ${t('appName')}`;
+  drawBack($('brand').parentNode, 'business.html');
   $('brand').querySelector('span').textContent = t('appName');
   const other = language() === 'en' ? 'ar' : 'en';
   Object.assign($('lang'), { textContent: other === 'ar' ? 'عربي' : 'EN', lang: other, title: t('otherLanguage') });

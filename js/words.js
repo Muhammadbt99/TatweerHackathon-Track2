@@ -246,7 +246,7 @@ export const WORDS = {
     },
 
     // ---- rebrand and home ----
-    home: 'Home', brandMeans: 'means “they are coming”',
+    home: 'Home', back: 'Back', brandMeans: 'means “they are coming”',
     tagline: 'The train tells Liwa who is coming.',
     doorsTitle: 'Who are you?',
     doorVisit: 'I’m visiting by train', doorVisitWhy: 'Plan your hours in Liwa.',
@@ -568,7 +568,7 @@ export const WORDS = {
     },
 
     // ---- إعادة التسمية والصفحة الرئيسية ----
-    home: 'الرئيسية', brandMeans: 'تعني «إنهم في الطريق»',
+    home: 'الرئيسية', back: 'رجوع', brandMeans: 'تعني «إنهم في الطريق»',
     tagline: 'القطار يخبر ليوا بمن هو قادم.',
     doorsTitle: 'من أنت؟',
     doorVisit: 'أنا زائر بالقطار', doorVisitWhy: 'خطّط لساعاتك في ليوا.',

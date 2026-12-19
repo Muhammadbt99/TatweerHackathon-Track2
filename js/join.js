@@ -6,6 +6,7 @@
 //   join.html#place=palm-cafe&door=...   on our server; the door is the short code in the owner's QR code
 //   join.html?demo=1&room=...            in the example: over the stage's BroadcastChannel, this browser only
 import { el, icon } from './dom.js';
+import { drawBack } from './back.js';
 import { t, pick, setLanguage, language, peopleText } from './words.js';
 import { isDemo, load, save, started } from './store.js';
 import { now } from './clock.js';
@@ -39,6 +40,7 @@ function draw(focus = null) {
   $('place').textContent = pick(place?.name);
   $('ask').replaceChildren(icon('train'), t('join.ask'));
   const other = language() === 'en' ? 'ar' : 'en';
+  if (parent === window) drawBack($('lang').parentNode, './', true); // not inside the stage's phone
   $('lang').textContent = other === 'ar' ? 'عربي' : 'EN';
   $('lang').lang = other;
   $('lang').title = t('otherLanguage'); // its name is the word you see, for voice control

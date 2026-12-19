@@ -3,6 +3,7 @@
 // another phone. Once listed: how many visitors saw it, opened the menu, asked for directions or shared it,
 // a link to share, and a QR code to print for the counter or the door.
 import { el, icon } from './dom.js';
+import { drawBack } from './back.js';
 import { t, pick, setLanguage, language } from './words.js';
 import { load, save, started, keepLang } from './store.js';
 import { loadData } from './data.js';
@@ -335,6 +336,7 @@ function drawWords() {
   html.lang = language();
   html.dir = language() === 'ar' ? 'rtl' : 'ltr';
   document.title = `${t('own.pageTitle')} · ${t('appName')}`;
+  drawBack($('brand').parentNode, 'business.html');
   $('brand').querySelector('span').textContent = t('appName');
   const other = language() === 'en' ? 'ar' : 'en';
   Object.assign($('lang'), { textContent: other === 'ar' ? 'عربي' : 'EN', lang: other, title: t('otherLanguage') });
@@ -354,7 +356,7 @@ async function start() {
   });
   // an edit link opened on this phone: keep its key, and take it out of the address bar
   const link = location.hash.match(/^#key=([0-9a-f]{16})\.([\w-]+)$/);
-  if (link) { save('listing', { id: link[1], key: link[2] }); history.replaceState(null, '', location.pathname + location.search); }
+  if (link) { save('listing', { id: link[1], key: link[2] }); history.replaceState(history.state, '', location.pathname + location.search); }
   mine = load('listing');
   form = blank();
   drawWords();

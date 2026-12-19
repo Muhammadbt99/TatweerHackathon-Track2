@@ -3,6 +3,7 @@
 // day from Etihad Rail's own feed when the site is published), the weather from Open-Meteo, the
 // holidays and school breaks from data/calendar.json. The numbers: js/visitors.js says where they come from.
 import { el, icon } from './dom.js';
+import { drawBack } from './back.js';
 import { t, pick, setLanguage, language, dateText } from './words.js';
 import { keepLang, load, save, started, isDemo } from './store.js';
 import { now, usePretendClock } from './clock.js';
@@ -182,6 +183,7 @@ function drawWords() {
   html.lang = language();
   html.dir = language() === 'ar' ? 'rtl' : 'ltr';
   document.title = `${t('biz.pageTitle')} · ${t('appName')}`;
+  drawBack($('brand').parentNode, './');
   $('brand').querySelector('span').textContent = t('appName');
   const other = language() === 'en' ? 'ar' : 'en';
   Object.assign($('lang'), { textContent: other === 'ar' ? 'عربي' : 'EN', lang: other, title: t('otherLanguage') });

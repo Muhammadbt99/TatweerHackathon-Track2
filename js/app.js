@@ -1,6 +1,7 @@
 // The conductor: loads the data, remembers the trip, and shows one of the four screens.
 import { dropOldAsk, takeBack } from './ride-asks.js';
 import { el, icon } from './dom.js';
+import './back.js'; // so a page opened from here knows the way back
 import { t, setLanguage, language, pick } from './words.js';
 import { forget, isDemo, load, save, started, keepLang } from './store.js';
 import { now } from './clock.js';

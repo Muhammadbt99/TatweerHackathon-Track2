@@ -1,6 +1,7 @@
 // The real counts, for anyone (numbers.html): zeros are shown as zeros. The server adds them up (visits.py
 // numbers()); there are no names and no single cafe's numbers in them. Nothing here comes from the demo.
 import { el } from './dom.js';
+import { drawBack } from './back.js';
 import { t, setLanguage, language, dateText } from './words.js';
 import { keepLang, load, started } from './store.js';
 import { now } from './clock.js';
@@ -24,6 +25,7 @@ function draw() {
   html.lang = language();
   html.dir = language() === 'ar' ? 'rtl' : 'ltr';
   document.title = `${t('numbers.title')} · ${t('appName')}`;
+  drawBack($('brand').parentNode, 'try.html');
   $('brand').querySelector('span').textContent = t('appName');
   const other = language() === 'en' ? 'ar' : 'en';
   Object.assign($('lang'), { textContent: other === 'ar' ? 'عربي' : 'EN', lang: other, title: t('otherLanguage') });

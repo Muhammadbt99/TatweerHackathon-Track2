@@ -2,6 +2,7 @@
 // directions, a call and WhatsApp; then the other places to eat from our data and the map. food.html#<id>
 // opens one business's menu: the link an owner shares or prints as a QR code.
 import { el, icon } from './dom.js';
+import { drawBack } from './back.js';
 import { t, pick, setLanguage, language, dateText } from './words.js';
 import { now } from './clock.js';
 import { clockText, DAY, dubaiDate, toMinutes } from './time.js';
@@ -214,6 +215,7 @@ function drawWords() {
   html.lang = language();
   html.dir = language() === 'ar' ? 'rtl' : 'ltr';
   document.title = `${t('food.pageTitle')} · ${t('appName')}`;
+  drawBack($('brand').parentNode, './');
   $('brand').querySelector('span').textContent = t('appName');
   const other = language() === 'en' ? 'ar' : 'en';
   Object.assign($('lang'), { textContent: other === 'ar' ? 'عربي' : 'EN', lang: other, title: t('otherLanguage') });

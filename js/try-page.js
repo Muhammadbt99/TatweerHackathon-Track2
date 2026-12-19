@@ -1,6 +1,7 @@
 // Every side of Qadimoon in one place (try.html): one tap opens it as a visitor, a cafe, a driver or an owner.
 // Each link is the demo, so the people and the cafes are made up, and nothing typed there is sent.
 import { el, icon } from './dom.js';
+import { drawBack } from './back.js';
 import { t, setLanguage, language } from './words.js';
 import { keepLang, load, started } from './store.js';
 import { buildScene, setHour } from './scene.js';
@@ -19,6 +20,7 @@ function draw() {
   html.lang = language();
   html.dir = language() === 'ar' ? 'rtl' : 'ltr';
   document.title = `${t('sides.title')} · ${t('appName')}`;
+  drawBack($('brand').parentNode, './');
   $('brand').querySelector('span').textContent = t('appName');
   const other = language() === 'en' ? 'ar' : 'en';
   Object.assign($('lang'), { textContent: other === 'ar' ? 'عربي' : 'EN', lang: other, title: t('otherLanguage') });
