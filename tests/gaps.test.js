@@ -139,12 +139,13 @@ describe('the gap map on our real data', () => {
     assert.equal(desertFood.windows, morning.length, 'every morning window on every date');
   });
 
-  test('...and our own planner agrees: it waits at a cafe in town from about 11:00 until the Village opens', () => {
+  test('...and our own planner agrees: lunch is in town, before the dunes, and the desert feeds nobody until the Village opens', () => {
     const day = g.plannerDays(data, '2026-12-12').find(d => d.station === 'liwa' && d.arrive === at('09:20') && d.depart === at('21:20'));
-    const cafe = day.stops.findIndex(s => s.id === 'almaha-cafe');
-    assert.ok(cafe >= 0 && day.stops[cafe].begin <= at('11:00') && day.stops[cafe].leave >= at('15:00'));
-    assert.deepEqual([day.stops[cafe + 1].id, day.stops[cafe + 1].begin], ['liwa-village', at('16:00')]);
-    assert.ok(day.idle > 180, `${day.idle} minutes waiting`);
+    const ids = day.stops.map(s => s.id), cafe = day.stops[ids.indexOf('almaha-cafe')], dunes = day.stops[ids.indexOf('tal-moreeb')];
+    assert.ok(cafe.begin <= at('12:00') && cafe.leave >= at('12:15') && cafe.leave < dunes.begin);
+    assert.ok(dunes.leave - dunes.begin > 120, 'a long afternoon at the dunes');
+    assert.deepEqual([day.stops.at(-1).id, day.stops.at(-1).begin], ['liwa-village', at('16:00')]);
+    assert.ok(day.idle > 120, `${day.idle} minutes to fill before it opens`);
   });
 
   test('the Liwa Walk food trucks are not checked, so that gap is marked as depending on them', () => {

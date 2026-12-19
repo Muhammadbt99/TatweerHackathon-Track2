@@ -92,13 +92,34 @@ test('the 09:20 to 19:20 day is mostly time in places, not in a taxi', () => {
   assert.ok(plan.driving <= (t.depart - t.arrive) / 4, `${plan.driving} min driving in a ${t.depart - t.arrive} min day`);
 });
 
-test('the long day offers the busier day with Tal Moreeb, and says what it costs', () => {
+test('the long day offers the busier day, and says what it costs', () => {
   const t = trip('09:20', '21:20'), busy = p.busierDay(t, data.plan);
-  assert.ok(busy.adds.includes('tal-moreeb'));
+  assert.ok(busy.other.idle < busy.plan.idle);
   assert.equal(busy.extra, busy.other.driving - busy.plan.driving);
   assert.ok(busy.extra > RULES.extraDrive);
   const cost = x => taxiEstimate(t, x, data.rides, data.drives.km);
   assert.ok(cost(busy.other).low > cost(busy.plan).low);
+});
+
+test('the long day: lunch in town, then the dunes, then the festival beside them', () => {
+  const plan = p.suggestPlan(trip('09:20', '21:20'), data.plan);
+  assert.deepEqual(plan.order.slice(-3), ['almaha-cafe', 'tal-moreeb', 'liwa-village']);
+  const [cafe, dunes, village] = plan.stops.slice(-3);
+  assert.ok(cafe.leave >= toMinutes('12:15'), 'still there for lunch');
+  assert.ok(dunes.leave <= village.begin && village.begin === toMinutes('16:00'));
+});
+
+test('no suggested day leaves you hours in one place, waiting for the next to open', () => {
+  for (const date of [SAT, '2026-12-21']) {
+    for (const pair of p.trainPairs(data.trains, 'liwa', date)) {
+      const plan = p.suggestPlan({ station: 'liwa', date, backBefore: 30, people: 2, ...pair }, data.plan);
+      for (const s of plan?.stops ?? []) {
+        const stay = s.leave - s.begin, most = Math.max(byId.get(s.id).minutes * RULES.longStay, 180);
+        assert.ok(stay <= most, `${date} ${pair.arrive}-${pair.depart}: ${stay} min at ${s.id}`);
+        assert.equal(p.visitStart(byId.get(s.id), date, s.begin, stay, 0), s.begin, `${s.id} is open the whole time`);
+      }
+    }
+  }
 });
 
 test('a short day has nothing to trade', () => {

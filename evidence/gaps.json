@@ -5117,17 +5117,17 @@
         {
           "id": "liwa-dates-store",
           "begin": "09:44",
-          "leave": "10:14"
-        },
-        {
-          "id": "mezairaa-fort",
-          "begin": "10:21",
-          "leave": "10:51"
+          "leave": "10:49"
         },
         {
           "id": "almaha-cafe",
-          "begin": "10:55",
-          "leave": "15:08"
+          "begin": "10:56",
+          "leave": "12:31"
+        },
+        {
+          "id": "tal-moreeb",
+          "begin": "13:23",
+          "leave": "15:58"
         },
         {
           "id": "liwa-village",
@@ -5135,22 +5135,22 @@
           "leave": "18:30"
         }
       ],
-      "idle": 208,
+      "idle": 165,
       "other": {
         "stops": [
           {
             "id": "liwa-dates-store",
             "begin": "09:44",
-            "leave": "10:14"
+            "leave": "10:29"
           },
           {
             "id": "tal-moreeb",
-            "begin": "11:08",
-            "leave": "12:23"
+            "begin": "11:23",
+            "leave": "13:13"
           },
           {
             "id": "almaha-cafe",
-            "begin": "13:15",
+            "begin": "14:05",
             "leave": "15:08"
           },
           {
@@ -5160,7 +5160,7 @@
           }
         ],
         "idle": 68,
-        "extraDrive": 95
+        "extraDrive": 97
       }
     },
     {
@@ -5172,17 +5172,17 @@
         {
           "id": "liwa-dates-store",
           "begin": "09:44",
-          "leave": "10:29"
-        },
-        {
-          "id": "mezairaa-fort",
-          "begin": "10:36",
-          "leave": "11:21"
+          "leave": "10:44"
         },
         {
           "id": "almaha-cafe",
-          "begin": "11:25",
-          "leave": "15:08"
+          "begin": "10:51",
+          "leave": "12:26"
+        },
+        {
+          "id": "tal-moreeb",
+          "begin": "13:18",
+          "leave": "15:58"
         },
         {
           "id": "liwa-village",
@@ -5190,7 +5190,7 @@
           "leave": "19:45"
         }
       ],
-      "idle": 153,
+      "idle": 85,
       "other": {
         "stops": [
           {
@@ -5215,7 +5215,7 @@
           }
         ],
         "idle": 0,
-        "extraDrive": 95
+        "extraDrive": 97
       }
     },
     {
@@ -5457,17 +5457,17 @@
         {
           "id": "liwa-dates-store",
           "begin": "09:44",
-          "leave": "10:14"
-        },
-        {
-          "id": "mezairaa-fort",
-          "begin": "10:21",
-          "leave": "10:51"
+          "leave": "10:49"
         },
         {
           "id": "almaha-cafe",
-          "begin": "10:55",
-          "leave": "15:08"
+          "begin": "10:56",
+          "leave": "12:31"
+        },
+        {
+          "id": "tal-moreeb",
+          "begin": "13:23",
+          "leave": "15:58"
         },
         {
           "id": "liwa-village",
@@ -5475,22 +5475,22 @@
           "leave": "18:30"
         }
       ],
-      "idle": 208,
+      "idle": 165,
       "other": {
         "stops": [
           {
             "id": "liwa-dates-store",
             "begin": "09:44",
-            "leave": "10:14"
+            "leave": "10:29"
           },
           {
             "id": "tal-moreeb",
-            "begin": "11:08",
-            "leave": "12:23"
+            "begin": "11:23",
+            "leave": "13:13"
           },
           {
             "id": "almaha-cafe",
-            "begin": "13:15",
+            "begin": "14:05",
             "leave": "15:08"
           },
           {
@@ -5500,7 +5500,7 @@
           }
         ],
         "idle": 68,
-        "extraDrive": 95
+        "extraDrive": 97
       }
     },
     {
@@ -5512,17 +5512,17 @@
         {
           "id": "liwa-dates-store",
           "begin": "09:44",
-          "leave": "10:29"
-        },
-        {
-          "id": "mezairaa-fort",
-          "begin": "10:36",
-          "leave": "11:21"
+          "leave": "10:44"
         },
         {
           "id": "almaha-cafe",
-          "begin": "11:25",
-          "leave": "15:08"
+          "begin": "10:51",
+          "leave": "12:26"
+        },
+        {
+          "id": "tal-moreeb",
+          "begin": "13:18",
+          "leave": "15:58"
         },
         {
           "id": "liwa-village",
@@ -5530,7 +5530,7 @@
           "leave": "19:45"
         }
       ],
-      "idle": 153,
+      "idle": 85,
       "other": {
         "stops": [
           {
@@ -5555,7 +5555,7 @@
           }
         ],
         "idle": 0,
-        "extraDrive": 95
+        "extraDrive": 97
       }
     },
     {

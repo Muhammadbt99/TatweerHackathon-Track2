@@ -295,7 +295,7 @@ function describe(ctx, area, need, start, end, fits, runSlots, isHere) {
 // ---------- a check against the planner ----------
 
 // What our own planner suggests for every train pair on one date: where people are, and how long they wait.
-// This is how we found the long-day problem: a café from 10:55 to 15:08, waiting for the Village at 16:00.
+// This is how we found the long-day problem: hours to fill before the Village opens at 16:00, and no food near the dunes.
 export function plannerDays(data, date) {
   return data.stations.filter(s => s.status === 'open').flatMap(s => trainPairs(data.trains, s.id, date).map(pair => {
     const trip = { station: s.id, date, ...pair, backBefore: RULES.backBefore, people: 2 };

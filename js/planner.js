@@ -100,6 +100,23 @@ export function latestLeave(place, date, begin) {
 // A dune has no door, so there is nothing to check.
 export const needsCheck = place => place.status === 'check' || (!place.hours && place.kind !== 'dunes');
 
+// The next place opens `wait` minutes after we could be there. Share those minutes between the places before it, the
+// longer visits getting more, so nobody sits four hours in one cafe. null if a place would then be closed or dark.
+function shareWait(stops, wait, date, byId) {
+  const whole = stops.reduce((sum, s) => sum + s.leave - s.begin, 0);
+  let moved = 0, left = wait;
+  const out = [];
+  for (const [i, s] of stops.entries()) {
+    const more = i === stops.length - 1 ? left : Math.round(wait * (s.leave - s.begin) / whole / 5) * 5;
+    const begin = s.begin + moved, leave = s.leave + moved + more, place = byId.get(s.id);
+    if (more < 0 || visitStart(place, date, begin, leave - begin, 0) !== begin || leave > latestLeave(place, date, begin)) return null;
+    out.push({ ...s, arrive: s.arrive + moved, begin, leave });
+    moved += more;
+    left -= more;
+  }
+  return out;
+}
+
 // ---------- one plan ----------
 
 export const mustBeBack = trip => trip.depart - Math.max(trip.backBefore ?? 0, RULES.backBefore);
@@ -129,7 +146,13 @@ export function timePlan(trip, order, data, from = null, stay = 1) {
       // opening after you must be back counts as closed: it is closed for as long as you are here
       if (begin === null || begin + minutes > mustBeBack(trip)) { problems.push({ type: 'closed', id }); continue; }
       const setOff = begin - drive, last = stops.at(-1);
-      if (last && setOff <= latestLeave(byId.get(last.id), trip.date, last.begin)) { idle += setOff - last.leave; last.leave = setOff; arrive = begin; }
+      if (last && setOff <= latestLeave(byId.get(last.id), trip.date, last.begin)) {
+        const wait = setOff - last.leave;
+        idle += wait;
+        const shared = from ? null : shareWait(stops, wait, trip.date, byId); // once the day has started, what is behind you stays
+        if (shared) stops.splice(0, stops.length, ...shared); else last.leave = setOff;
+        arrive = begin;
+      }
       else if (!last && !from) { idle += setOff - start; start = setOff; arrive = begin; } // still at the station, which has coffee and seats
       // otherwise you wait at the door, and "My day" says when it opens
     }
@@ -254,9 +277,10 @@ function search(trip, data) {
 
   let top = null;
   // For each number of meals and festivals ("1|1": one meal and the festival), the plan with the
-  // least driving, after local places and different kinds. Waiting does not count here.
+  // least driving, after local places and different kinds. Four minutes of waiting count as one of driving:
+  // two minutes more in the car are worth an afternoon at the dunes instead of the cafe.
   const lean = new Map();
-  const leanScore = (plan, s) => [s[2], s[4], -plan.driving, plan.spare];
+  const leanScore = (plan, s) => [s[2], s[4], -(plan.driving + plan.idle / 4), plan.spare];
   const tryFrom = order => {
     if (order.length) {
       const plan = comfyPlan(trip, order, data);
