@@ -54,6 +54,9 @@
 @media (max-width: 899px) {
   .home.tray { display: flex; flex-direction: column; }
   [data-screen=home] .window { height: clamp(220px, 30cqh, 460px); }
+  /* the words stand in front of the sun: one line above, and the land a little darker behind them */
+  [data-screen=home] .sky-small { font-size: clamp(14px, 4.3cqw, 19px); white-space: nowrap; margin-bottom: 6px; }
+  [data-screen=home] .window::after { content: ""; position: absolute; inset: 0; background: radial-gradient(90% 60% at 50% 60%, rgb(19 16 52 / .58), rgb(19 16 52 / .18) 75%, transparent); pointer-events: none; }
   .home .doors { flex: 1; grid-auto-rows: minmax(0, 1fr); }
   .home .doors li { display: flex; }
   .home .door {
