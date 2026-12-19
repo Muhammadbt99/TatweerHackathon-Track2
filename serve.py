@@ -202,7 +202,7 @@ class Server(ThreadingHTTPServer):
 class Handler(SimpleHTTPRequestHandler):
     extensions_map = {**SimpleHTTPRequestHandler.extensions_map, ".js": "text/javascript"}  # some Windows PCs get this wrong
     version_string = staticmethod(lambda: "Qadimoon")  # never tell the world which Python we run
-    timeout = 20  # nobody can hold a line open and say nothing
+    timeout = 60  # nobody can hold a line open and say nothing for longer. Browsers open spare lines early, so a slow phone needs some time
 
     def __init__(self, *args, files, book, patience, safety, **kwargs):
         self.files, self.book, self.patience, self.safety = files, book, patience, safety
@@ -359,7 +359,10 @@ class Handler(SimpleHTTPRequestHandler):
 
     def log_message(self, text, *args):
         if not self.path.startswith("/api/"):  # the boards ask every two seconds: too much to read
-            print(text % args)  # like the usual message, but without the visitor's address
+            try:
+                print(text % args)  # like the usual message, but without the visitor's address
+            except OSError:
+                pass  # the window or file we print to has gone: the visitor still gets an answer
 
 
 def make_server(port, folder=HERE, book=None, host="127.0.0.1", allow_hosts=(), behind_proxy=False):

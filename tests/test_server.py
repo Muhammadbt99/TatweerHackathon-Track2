@@ -838,6 +838,16 @@ class LocalBusinesses(Running):
         self.assertEqual(len(self.api("GET", "listings")[1]["listings"]), 1)
 
 
+class WhenTheLogIsGone(Running):
+    """The window it prints to may be closed: people still get their pages."""
+
+    def test_a_broken_log_does_not_stop_the_answer(self):
+        with mock.patch("builtins.print", side_effect=BrokenPipeError):
+            status, page = self.ask("GET", "/index.html")
+        self.assertEqual(status, 200)
+        self.assertIn(b"<html", page)
+
+
 class BehindAProxy(unittest.TestCase):
     """Behind Traefik on Swarm every request comes from one address: the write limit becomes the whole site's."""
 
