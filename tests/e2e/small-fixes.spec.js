@@ -32,13 +32,13 @@ test("My day says why there is no time for the festival", async ({ page }) => {
 test("changing the language keeps a food order", async ({ page }) => {
 	await page.goto("/food.html?demo=1&lang=en");
 	const card = page.locator("#examples .food-card").first();
-	await card.locator("[aria-controls]").click();
+	await card.locator("[aria-haspopup]").click();
 	await card.locator(".stepper button").nth(1).click();
 	await card.locator(".stepper button").nth(1).click();
 	await expect(card.locator(".step-n").first()).toHaveText("2");
-	await page.locator("#lang").click();
+	await page.evaluate(() => postMessage({ type: "lang", lang: "ar" }, "*")); // the demo changes language while the menu is open
 	await expect(page.locator("html")).toHaveAttribute("lang", "ar");
-	await expect(card.locator(".food-menu")).toBeVisible();
+	await expect(card.locator(".menu-sheet")).toBeVisible();
 	await expect(card.locator(".step-n").first()).toHaveText("2");
 	await expect(card.locator(".basket")).toBeVisible();
 });

@@ -6,32 +6,32 @@
 
 export const SHOW_UNTIL = 3;
 
-const item = (name, nameAr, price) => ({ name, nameAr, price, photo: null });
+const item = (name, nameAr, price, picture) => ({ name, nameAr, price, photo: null, picture: `photos/${picture}.jpg` });
 
 export const EXAMPLE_FOOD = [
   {
     id: 'example-kitchen', station: 'liwa', kind: 'restaurant',
     name: { en: 'Bait Al Rutab Kitchen', ar: 'مطبخ بيت الرطب' },
     about: { en: 'Home cooking for train visitors. Order before you arrive.', ar: 'طبخ بيتي لزوار القطار. اطلب قبل وصولك.' },
-    menu: [item('Chicken machboos', 'مجبوس دجاج', 35), item('Lamb harees', 'هريس لحم', 30), item('Fresh lemon mint', 'ليمون بالنعناع', 12)],
+    menu: [item('Chicken machboos', 'مجبوس دجاج', 35, 'machboos'), item('Chicken biryani', 'برياني دجاج', 30, 'biryani'), item('Samosa, 5 pieces', 'سمبوسة، 5 قطع', 10, 'samosa'), item('Fresh lemon mint', 'ليمون بالنعناع', 12, 'lemon-mint')],
   },
   {
     id: 'example-stall', station: 'liwa', kind: 'stall',
     name: { en: 'Sadu Corner', ar: 'ركن السدو' },
     about: { en: 'Karak and luqaimat, made while you wait.', ar: 'كرك ولقيمات تُحضّر أمامك.' },
-    menu: [item('Karak', 'كرك', 3), item('Luqaimat, 10 pieces', 'لقيمات، 10 قطع', 10), item('Arabic coffee and dates', 'قهوة عربية وتمر', 8)],
+    menu: [item('Karak', 'كرك', 3, 'karak'), item('Luqaimat, 10 pieces', 'لقيمات، 10 قطع', 10, 'luqaimat'), item('Arabic coffee', 'قهوة عربية', 8, 'arabic-coffee')],
   },
   {
     id: 'example-farm', station: 'liwa', kind: 'farm',
     name: { en: 'Al Waha Farm Dates', ar: 'تمور مزرعة الواحة' },
     about: { en: 'Dates from a family farm, packed to take home on the train.', ar: 'تمور من مزرعة عائلية، مغلّفة لتأخذها معك في القطار.' },
-    menu: [item('Khalas dates, 1 kg', 'تمر خلاص، 1 كغ', 40), item('Date paste, 500 g', 'معجون تمر، 500 غ', 20), item('Rutab box', 'علبة رطب', 35)],
+    menu: [item('Fresh yellow dates, 1 kg', 'تمر أصفر طازج، 1 كغ', 40, 'fresh-dates'), item('Date pastries, a box', 'معجنات بالتمر، علبة', 20, 'date-pastries'), item('A pot of Arabic coffee', 'دلة قهوة عربية', 15, 'coffee-pot')],
   },
   {
     id: 'example-bakery', station: 'madinat-zayed', kind: 'shop',
     name: { en: 'Dhafra Bread Corner', ar: 'ركن خبز الظفرة' },
-    about: { en: 'Fresh regag and manakish for the train.', ar: 'رقاق ومناقيش طازجة للقطار.' },
-    menu: [item('Regag with egg and cheese', 'رقاق بالبيض والجبن', 7), item('Zaatar manakish', 'مناقيش زعتر', 5), item('Tea', 'شاي', 2)],
+    about: { en: 'Fresh cheese and zaatar bread for the train.', ar: 'خبز طازج بالجبن والزعتر للقطار.' },
+    menu: [item('Cheese bread', 'خبز بالجبن', 7, 'cheese-bread'), item('Zaatar bread', 'خبز بالزعتر', 5, 'zaatar-bread'), item('Karak', 'كرك', 3, 'karak')],
   },
 ];
 
@@ -41,6 +41,6 @@ export function examplesFor(station, lang, real = 0) {
   if (real >= SHOW_UNTIL) return [];
   return EXAMPLE_FOOD.filter(p => p.station === station).map(p => ({
     ...p, example: true, name: p.name[lang] ?? p.name.en, about: p.about[lang] ?? p.about.en,
-    phone: null, whatsapp: null, cover: null, today: null,
+    phone: null, whatsapp: null, cover: null, picture: p.menu[0].picture, today: null,
   }));
 }

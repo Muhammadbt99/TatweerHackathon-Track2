@@ -96,12 +96,18 @@ test("with no real listings, made-up examples show a menu and the WhatsApp messa
 	page.on("request", r => { if (r.url().includes("/seen")) seen.push(r.url()); });
 	await page.goto("/food.html?lang=en&station=liwa");
 	const first = page.locator("#examples .food-card").first();
-	await expect(first.locator("h2")).toHaveText("Bait Al Rutab Kitchen");
+	await expect(first.locator(".food-body > h2")).toHaveText("Bait Al Rutab Kitchen");
 	await expect(first.locator(".demo-tag")).toHaveText("Example: made up");
 	await expect(first.getByRole("link")).toHaveCount(0); // no directions, call or WhatsApp to a place that does not exist
 	await first.getByRole("button", { name: "Menu" }).click();
+	const sheet = first.getByRole("dialog", { name: "Bait Al Rutab Kitchen" });
+	await expect(sheet.locator(".menu img")).toHaveCount(4); // a picture for every dish, and each one loads
+	await expect(sheet.locator(".menu-tag")).toHaveText("Example: made up");
+	for (const img of await sheet.locator(".menu img").all()) { await img.scrollIntoViewIfNeeded(); await expect.poll(() => img.evaluate(i => i.naturalWidth)).toBeGreaterThan(0); }
 	await first.getByRole("button", { name: "One more Chicken machboos" }).click();
 	await expect(first.locator(".example-message")).toContainText("1 × Chicken machboos: Dh 35");
+	await sheet.getByRole("button", { name: "Close" }).click();
+	await expect(sheet).toBeHidden();
 	await expect(page.locator("#status")).toHaveText("");
 	expect(seen).toEqual([]); // examples count nothing
 });
@@ -147,9 +153,9 @@ test("the wish buttons and the examples pass an accessibility check, in Arabic t
 });
 
 test("a menu with no photos shows no empty photo boxes", async ({ page }) => {
-	await page.route("**/api/listings", (route) => route.fulfill({ contentType: "application/json", body: JSON.stringify({ ok: true, listings: [] }) }));
+	await page.route("**/api/listings", (route) => route.fulfill({ contentType: "application/json", body: JSON.stringify({ ok: true, listings: [SHOP] }) }));
 	await page.goto("/food.html?station=liwa&lang=en");
-	const card = page.locator("#examples .food-card").first();
+	const card = page.locator("#list .food-card").first();
 	await card.locator(".food-go button[aria-expanded='false']").click();
 	await expect(card.locator(".menu li").first()).toBeVisible();
 	await expect(card.locator(".menu .menu-dot")).toHaveCount(0);

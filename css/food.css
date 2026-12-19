@@ -222,3 +222,13 @@
 .basket-when { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 14px; }
 .basket-when[hidden] { display: none; }
 .basket-when > span { flex-basis: 100%; font-weight: 700; }
+
+/* an example's menu, over the page: a big picture for each dish, two in a row */
+.menu-sheet .menu { grid-template-columns: repeat(auto-fill, minmax(min(100%, 9.25rem), 1fr)); gap: 14px; }
+.menu-sheet .menu li { display: flex; flex-direction: column; align-items: stretch; gap: 8px; overflow: hidden; padding-bottom: 10px; border-radius: 18px; background: #fff9ec; box-shadow: 0 2px 0 #d9c191; }
+.menu-sheet .menu img { width: 100%; height: auto; aspect-ratio: 4 / 3; border-radius: 0; }
+.menu-sheet .menu-name { flex: 1; padding: 0 12px; }
+.menu-sheet .stepper { justify-content: space-between; padding: 0 8px; }
+.menu-sheet .step { width: 44px; height: 44px; }
+.menu-sheet .basket { position: static; } /* the order comes after the dishes, never over them */
+.menu-tag { width: fit-content; margin: 0 0 14px; padding: 3px 12px; border-radius: 12px; background: var(--brass); color: #1b1a2e; font-weight: 700; font-size: 0.875rem; }

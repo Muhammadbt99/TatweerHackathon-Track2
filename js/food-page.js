@@ -109,12 +109,12 @@ function menuList(p) {
   const step = (i, by, shown, name) => el('button', { type: 'button', class: 'step', 'aria-label': t(by > 0 ? 'food.more1' : 'food.less1', { item: name }),
     onclick: () => { counts[i] = Math.max(0, Math.min(20, (counts[i] ?? 0) + by)); shown.textContent = String(counts[i]); drawBar(); } }, icon(by > 0 ? 'plus' : 'minus'));
   if (canOrder) drawBar();
-  const pics = p.menu.some(item => item.photo); // no photos at all: no empty boxes either
+  const pics = p.menu.some(item => item.photo || item.picture); // no photos at all: no empty boxes either
   return el('div', {}, el('ul', { class: pics ? 'menu' : 'menu no-pics' }, p.menu.map((item, i) => {
     const out = sold.has(i), name = itemName(item);
     const shown = el('span', { class: 'step-n', 'aria-hidden': 'true' }, String(counts[i] ?? 0));
     return el('li', { class: out ? 'sold' : '' },
-      item.photo ? el('img', { src: photoUrl(item.photo), alt: '', loading: 'lazy', width: 64, height: 64 }) : pics && el('span', { class: 'menu-dot', 'aria-hidden': 'true' }),
+      item.photo || item.picture ? el('img', { src: item.picture ?? photoUrl(item.photo), alt: '', loading: 'lazy', width: 64, height: 64 }) : pics && el('span', { class: 'menu-dot', 'aria-hidden': 'true' }),
       el('span', { class: 'menu-name' }, name,
         item.price !== null && item.price !== undefined && el('span', { class: 'menu-price' }, price(item.price)),
         out && el('small', {}, t('food.soldOut'))),
@@ -122,12 +122,22 @@ function menuList(p) {
   })), canOrder && choice, canOrder && bar, canOrder && !p.example && el('p', { class: 'basket-note' }, t('food.payAtPickup')));
 }
 
+// An example's menu opens over the page: one big picture for each dish
+function menuSheet(p, kept) {
+  const id = `menu-title-${p.id}`;
+  const sheet = el('dialog', { class: 'sheet menu-sheet', id: `menu-${p.id}`, 'aria-labelledby': id, onclose: () => { if (sheet.isConnected) kept.open = false; }, onclick: e => { if (e.target === sheet) sheet.close(); } },
+    el('div', { class: 'sheet-head' }, el('h2', { id, dir: 'auto' }, p.name),
+      el('button', { class: 'sheet-close', type: 'button', 'aria-label': t('close'), onclick: () => sheet.close() }, icon('close'))),
+    el('div', { class: 'sheet-body' }, el('p', { class: 'menu-tag' }, t('sample.tag')), menuList(p)));
+  return sheet;
+}
+
 function card(p) {
   const s = data.stations.find(x => x.id === station);
   const far = s && !p.example ? distanceFrom(p, s) : null;
   const kept = orderOf(p.id);
-  const menu = el('div', { class: 'food-menu', id: `menu-${p.id}`, hidden: !kept.open }, menuList(p));
-  const toggle = el('button', { class: 'food-btn', type: 'button', 'aria-expanded': String(kept.open), 'aria-controls': menu.id, onclick: () => {
+  const menu = p.example ? menuSheet(p, kept) : el('div', { class: 'food-menu', id: `menu-${p.id}`, hidden: !kept.open }, menuList(p));
+  const toggle = p.example ? el('button', { class: 'food-btn main', type: 'button', 'aria-haspopup': 'dialog', onclick: () => { kept.open = true; menu.showModal(); } }, icon('restaurant'), el('span', {}, t('food.menu'))) : el('button', { class: 'food-btn', type: 'button', 'aria-expanded': String(kept.open), 'aria-controls': menu.id, onclick: () => {
     menu.hidden = !menu.hidden;
     kept.open = !menu.hidden;
     toggle.setAttribute('aria-expanded', String(!menu.hidden));
@@ -135,7 +145,7 @@ function card(p) {
     if (!menu.hidden) counted(p.id, 'menu');
   } }, icon('restaurant'), el('span', {}, t(kept.open ? 'food.hideMenu' : 'food.menu')));
   const li = el('li', { class: `food-card${p.example ? ' example' : ''}`, id: p.id, 'data-id': p.id },
-    p.cover ? el('img', { class: 'food-cover', src: photoUrl(p.cover), alt: '', loading: 'lazy' }) : el('div', { class: 'food-cover none', 'aria-hidden': 'true' }, icon(p.kind === 'cafe' ? 'cafe' : p.kind === 'farm' ? 'farm' : p.kind === 'shop' ? 'shop' : p.kind === 'stall' ? 'stall' : 'restaurant')),
+    p.cover || p.picture ? el('img', { class: 'food-cover', src: p.picture ?? photoUrl(p.cover), alt: '', loading: 'lazy' }) : el('div', { class: 'food-cover none', 'aria-hidden': 'true' }, icon(p.kind === 'cafe' ? 'cafe' : p.kind === 'farm' ? 'farm' : p.kind === 'shop' ? 'shop' : p.kind === 'stall' ? 'stall' : 'restaurant')),
     el('div', { class: 'food-body' },
       el('h2', { dir: 'auto' }, p.name),
       p.example && el('p', { class: 'demo-tag' }, t('sample.tag')),
@@ -185,6 +195,7 @@ function draw() {
   $('examples').replaceChildren(...(examples.length ? [
     el('h2', { class: 'food-more' }, t('sample.title')), el('p', { class: 'quiet' }, t(here.length || info.length ? 'sample.whyFew' : 'sample.why')),
     el('ul', { class: 'food-list' }, examples.map(card))] : []));
+  for (const p of examples) if (orderOf(p.id).open) $(`menu-${p.id}`).showModal(); // drawn again in another language: still open
   $('wishes').replaceChildren(wishCard(station, undefined, wished));
   $('status').textContent = local === null ? t('food.offline') : here.length || examples.length ? '' : t('food.none');
   const s = data.stations.find(x => x.id === station);
@@ -205,7 +216,7 @@ function open() {
   if (new URLSearchParams(location.search).get('src') === 'qr' && !seen.has(`qr-${id}`)) { seen.add(`qr-${id}`); counted(id, 'scan'); }
   const li = $(id);
   const button = li.querySelector('[aria-controls]');
-  if (button.getAttribute('aria-expanded') === 'false') button.click();
+  if (button?.getAttribute('aria-expanded') === 'false') button.click();
   li.scrollIntoView({ block: 'start' });
   li.classList.add('picked');
 }

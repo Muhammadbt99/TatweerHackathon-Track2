@@ -30,7 +30,7 @@ export const SAFE = {
   // Now: "Food near the station", only the link that stays in demo mode (it goes to food.html?...&demo=1)
   openFood: { selector: '#main a.food-link[href^="food.html"][href*="demo=1"]' },
   // food.html: open the first made-up example's menu (only if it is closed)
-  openExampleMenu: { selector: '#examples .food-card:first-child .food-go button[aria-expanded="false"]' },
+  openExampleMenu: { selector: '#examples .food-card:first-child .food-go button[aria-haspopup="dialog"]' },
   // food.html: one more of the example's first dish. An example sends nothing: it only shows the message.
   addExample: { selector: '#examples .food-card:first-child .menu li:first-child .stepper button:last-child' },
   // Now: play or pause the demo's pretend clock (js/demo.js), so the day runs to "Leave now"

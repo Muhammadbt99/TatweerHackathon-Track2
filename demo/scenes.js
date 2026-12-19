@@ -117,7 +117,7 @@ export const SCENES = [
     id: 'food', focus: 'phone', side: 'board', caption: 'food', hold: 7500,
     steps: [{ show: '#main a.food-link', look: true }, { press: 'openFood' }, { until: '#examples .food-card', ms: 6000 },
       { press: 'openExampleMenu' }, { wait: 400 }, { press: 'addExample' }, { wait: 200 }, { press: 'addExample' }, { wait: 300 },
-      { show: '#examples .food-card:first-child', look: true }],
+      { show: '#examples .food-card:first-child .basket', look: true }],
     read: {
       name: { frame: 'phone', selector: '#examples .food-card:first-child h2', kind: 'text', settle: true },
     },

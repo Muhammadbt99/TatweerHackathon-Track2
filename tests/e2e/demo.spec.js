@@ -242,7 +242,7 @@ test.describe("demo", () => {
 		}
 		const food = phone(page);
 		await expect(food.locator("#examples .food-card").first().locator(".demo-tag")).toHaveText("Example: made up");
-		await expect(food.locator("#examples .example-message")).toContainText("2 × Chicken machboos", { timeout: 15_000 });
+		await expect(food.locator("#examples .food-card").first().locator(".example-message")).toContainText("2 × Chicken machboos", { timeout: 15_000 });
 		await expect(page.locator("#main")).toHaveText(/^Menus with prices\. \u2068?Bait Al Rutab Kitchen\u2069?\sis an example, and says so\.$/);
 		expect(await page.locator("#phone").evaluate((f) => f.contentWindow.location.search)).toContain("demo=1");
 		expect(api, "the demo never talks to the server").toEqual([]);
