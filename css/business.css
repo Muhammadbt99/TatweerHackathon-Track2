@@ -115,3 +115,4 @@
 /* a week of trains in the owner's own calendar */
 .cal-said { margin: 10px 0 0; font-weight: 700; }
 .cal-said:empty { margin: 0; }
+.biz-keep .door-link { flex: 1 1 180px; display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 52px; padding: 0 16px; border-radius: 26px; background: #efe0bf; color: var(--ink); font-weight: 600; text-decoration: none; }

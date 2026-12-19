@@ -154,7 +154,8 @@ function trainCalendar(days) {
       const saved = giveCalendar(trainsFile({ trains, station: 'liwa', place, made: now(), lang: language() }), `qadimoon-trains-${days[0].date}.ics`);
       calMade = saved;
       said.textContent = saved ? t('trainCal.made') : '';
-    } }, icon('clock'), t('trainCal.button'))),
+    } }, icon('clock'), t('trainCal.button')),
+      el('a', { class: 'door-link', href: `door.html?lang=${language()}` }, icon('print'), t('door.link'))),
     said);
 }
 
