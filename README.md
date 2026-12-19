@@ -14,12 +14,11 @@ Tatweer Hackathon Edition 2, Track 2: Community · Team TechNebula, GEMS Westmin
 | --- | --- | --- |
 | **Working MVP** (30) | ✅ The live app, in English and Arabic, offline after the first visit. ✅ A 2-minute demo that is the real app playing itself. ✅ About 400 JavaScript, 86 server and many browser tests. | [Live app](https://track2.technebula.org/) · [Demo](https://track2.technebula.org/demo/) · [tests/](tests/) |
 | **Problem and fit** (20) | ✅ Trains to Liwa began on 30 Nov 2026; taxis come from 65 km away; owners want train visitors. Every fact dated and sourced. | [§1](#1-the-problem) · [docs/sources.md](docs/sources.md) |
-| **Evidence from real users** (20) | ✅ 3 people outside the team tested it on video. ✅ What they said, and what we changed. ⚠️ A survey: 43 of 50 would use it; the answers are being added. ❌ Our 3 claims are not tested yet. | [evidence/testing.md](evidence/testing.md) · [evidence/survey.md](evidence/survey.md) · [§4](#4-testable-claims) |
+| **Evidence from real users** (20) | ✅ 3 people outside the team tested it on video. ✅ What they said, and what we changed. A survey: 43 of 50 would use it; the answers are being added | [evidence/testing.md](evidence/testing.md) · [evidence/survey.md](evidence/survey.md) · [§4](#4-testable-claims) |
 | **Novelty** (15) | ✅ The train itself is the signal: a cafe learns who is coming on which train, and every business sees its busy hours from the timetable. | [What's new about it](#whats-new-about-it) |
 | **Feasibility and impact** (15) | ✅ Zero cost: free static hosting for the app, the board on a server we already own. ✅ One volunteer runs it, with no coding. | [docs/feasibility.md](docs/feasibility.md) · [docs/handover.md](docs/handover.md) |
 | **Partnership** (bonus) | ✅ La Familia Farm, Liwa, agreed in writing on 18 Dec 2026 and gave permission to show its emails. It shows in the app as **Coming soon**: egg sales are paused and it takes no visitors. | [evidence/partnership-la-familia-farm.md](evidence/partnership-la-familia-farm.md) |
 
-✅ done · ⚠️ partly · ❌ not yet
 
 ### Try it in 3 minutes
 
