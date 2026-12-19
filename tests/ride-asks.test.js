@@ -5,7 +5,7 @@ import { test } from "node:test";
 import { knownTrain, takeBack, askOf, askRide, askRows, dropOldAsk, EXAMPLE_ASKS } from "../js/ride-asks.js";
 import { usePretendClock } from "../js/clock.js";
 import { RULES } from "../js/rules.js";
-import { worth } from "../js/worth.js";
+import { readPrice, worth } from "../js/worth.js";
 
 const trip = { date: "2026-12-19", station: "liwa", arrive: 930, depart: 1160, people: 4, backBefore: 30 };
 
@@ -122,4 +122,10 @@ test("a ride from a finished day is forgotten quietly", async () => {
 	await askRide(trip);
 	usePretendClock(() => Date.UTC(2026, 11, 20, 8));
 	assert.equal(await dropOldAsk({ ...trip, date: "2026-12-20" }), false);
+});
+
+test("a price can be typed the way people type it", () => {
+	for (const [text, price] of [["25", 25], ["٢٥", 25], ["٢٥٫٥", 25.5], ["12,5", 12.5], ["12.50", 12.5], ["25 Dh", 25], ["25 درهم", 25], ["1,000", 1000], ["۲۵", 25]]) assert.equal(readPrice(text), price, text);
+	assert.equal(readPrice(""), null);
+	for (const text of ["0", "-5", "0.4", "1001", "999999999", "abc", "1e3"]) assert.ok(Number.isNaN(readPrice(text)), text);
 });

@@ -204,6 +204,7 @@ async function start() {
   setLanguage(wantedLang ?? load('lang') ?? (navigator.language?.startsWith('ar') ? 'ar' : 'en'));
   buildScene($('view'));
   startDemo();
+  addEventListener('online', () => dropOldAsk(null)); // a ride that could not be taken back with no signal
   leadDemo();
   $('lang').addEventListener('click', () => {
     setLanguage(language() === 'en' ? 'ar' : 'en');

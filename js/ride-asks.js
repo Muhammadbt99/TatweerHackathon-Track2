@@ -112,7 +112,7 @@ export function askCard(trip) {
     button.className = on ? 'plain' : 'big';
     button.textContent = on ? t('rideAsk.undo') : t('rideAsk.button', { people: peopleText(trip.people) });
     said.textContent = answer === 'offline' ? t(asked?.gone ? 'rideAsk.later' : 'rideAsk.notSent')
-      : answer === 'refused' ? t('rideAsk.refused') : on ? t(isDemo ? 'rideAsk.sentDemo' : 'rideAsk.sent') : '';
+      : answer === 'refused' ? t('rideAsk.refused') : asked?.gone ? t('rideAsk.stillThere') : on ? t(isDemo ? 'rideAsk.sentDemo' : 'rideAsk.sent') : '';
   };
   draw();
   return el('section', { class: 'ride-ask', 'aria-labelledby': 'ride-ask-title' },
