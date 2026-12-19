@@ -3,7 +3,7 @@
 //   node scripts/check-docs.js     prints "Docs OK" or every problem, and exits 1 if there is one
 //
 // It checks:
-//   - every link to a file in this repo (README.md, docs/*.md, evidence/*.md) points to a real file
+//   - every link to a file in this repo (README.md, JUDGES.md, docs/*.md, evidence/*.md) points to a real file
 //   - each README links to the other
 //   - README.md has its numbered sections (## 1. to ## 8.)
 //   - both have the <!-- FEATURES --> ... <!-- /FEATURES --> block, with the same number of lines in it
@@ -61,7 +61,7 @@ export function checkDocs(files, exists) {
 export function loadDocs(root = new URL("../", import.meta.url)) {
 	const files = {};
 	const add = (path) => { files[path] = readFileSync(new URL(path, root), "utf8"); };
-	for (const path of ["README.md"]) if (existsSync(new URL(path, root))) add(path);
+	for (const path of ["README.md", "JUDGES.md"]) if (existsSync(new URL(path, root))) add(path);
 	for (const folder of ["docs", "evidence"]) {
 		for (const name of readdirSync(new URL(`${folder}/`, root)).filter((n) => n.endsWith(".md"))) add(`${folder}/${name}`);
 	}

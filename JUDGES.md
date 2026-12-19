@@ -1,0 +1,152 @@
+# For the judges: Qadimoon · قادمون
+
+Everything you need to check our work, on one page. The story is in the [README](README.md).
+
+**What it is:** a free phone app for day visitors who reach Liwa by train. It plans their day so they get back in time, and tells Liwa's cafes and drivers who is on the next train.
+
+| You want to | Go to |
+| --- | --- |
+| See it work | [1. The working MVP](#1-the-working-mvp) |
+| See how the data flows | [2. How it works](#2-how-it-works) |
+| Run it and read the code | [3. Technical notes](#3-technical-notes) |
+| Find what is new | [4. Novelty](#4-novelty) |
+| Know what is real and what is an example | [5. What is real](#5-what-is-real) |
+| See who we worked with and who tried it | [6. Partnership and users](#6-partnership-and-users) |
+
+## 1. The working MVP
+
+Nothing to install, and no account. It works on a phone or a computer, in English and Arabic.
+
+| Time | Open | What you will see |
+| --- | --- | --- |
+| 1 min | [Try every side](https://track2.technebula.org/try.html) | One tap each for the visitor, cafe, driver and owner |
+| 2 min | [The stage](https://track2.technebula.org/stage.html?demo=1) | A phone beside a cafe's board. On the phone tap **Plan my day**, **I'm coming**, then **Send**. The board counts them in. |
+| 2 min | [The demo](https://track2.technebula.org/demo/) | The whole story, playing by itself |
+| 1 min | [The real app](https://track2.technebula.org/) | Tap **I'm visiting by train**, pick two trains, then **Plan my day** |
+
+**Try it offline:** open the app once, switch the phone to flight mode, and open it again. It still plans your day.
+
+**Hardware:** we built none. Qadimoon is software, and runs on the phone people already have. Here it is working:
+
+<img src="docs/readme/screens.png" width="100%" alt="Four real screens: plan the day, tap I'm coming, the cafe sees how many people are on which train, and a countdown to leave on time.">
+
+**Videos:** [people outside our team trying it](https://drive.google.com/drive/folders/1zVIekfqEyTkED-IAV1v7v1vdFw98WhuQ?usp=sharing) · [pitch video, 69 seconds](docs/pitch/qadimoon-video-en.mp4) · [بالعربية](docs/pitch/qadimoon-video-ar.mp4)
+
+## 2. How it works
+
+```mermaid
+flowchart LR
+  feed["Etihad Rail timetable feed"] -->|"read once a day"| data
+  facts["Places, opening hours, fares, drive times"] -->|"each with a source"| data
+  data["data/*.json"] --> app
+
+  subgraph phone ["Visitor's phone, works offline"]
+    app["Planner<br>js/planner.js"] --> day["My day, then Now<br>countdown to the train"]
+  end
+
+  day -->|"I'm coming: people, train, time"| server
+  day -->|"We need a ride: people, train"| server
+
+  subgraph small ["One small server"]
+    server["serve.py + visits.py"] --- db[("SQLite file")]
+  end
+
+  server -->|"who is coming, by train"| board["Cafe's board"]
+  server -->|"people and cars, by train"| rides["Rides wanted, for drivers"]
+  board -->|"Open, Busy or Closed today"| server
+```
+
+1. **The plan is made on the phone.** The planner takes two train times and finds open places that fit, ending 30 minutes before the train home. No server is needed for this part.
+2. **The visitor chooses to tell someone.** "I'm coming" sends the cafe, the date, how many people, the two trains and the time they should arrive. It sends no name, phone number or location.
+3. **The cafe sees it within seconds.** Its board asks the server for news every two seconds.
+4. **Visits don't stay.** Once a cafe's day ends at 4 am, its visits are cleared and only the totals are kept.
+
+## 3. Technical notes
+
+### Run it
+
+Needs Python 3 and nothing else. No install, no build and no keys.
+
+```bash
+git clone https://github.com/Muhammadbt99/TatweerHackathon-Track2.git
+cd TatweerHackathon-Track2
+python3 serve.py
+```
+
+On Windows, type `python` instead of `python3`. Then open:
+
+- <http://localhost:8000> for the app
+- <http://localhost:8000/stage.html?demo=1> for the phone and the cafe's board side by side
+
+### Run the tests
+
+527 automatic tests. The first command needs Node 22, and neither needs an install.
+
+```bash
+npm test
+python3 -m unittest discover tests
+```
+
+GitHub runs them on every push: [see the results](https://github.com/Muhammadbt99/TatweerHackathon-Track2/actions/workflows/tests.yml).
+
+### Where things are
+
+| Part | File | What it does |
+| --- | --- | --- |
+| Planner | [js/planner.js](js/planner.js) | Chooses and orders places that are open, reachable, and leave time for the train |
+| Our rules | [js/rules.js](js/rules.js) | Every number we chose ourselves, in one place |
+| On the day | [js/live.js](js/live.js) | What to do next, and what changes when you run late |
+| Cafe's board | [js/visits.js](js/visits.js), [visits.py](visits.py) | Groups visitors by train. The server checks everything again. |
+| Server | [serve.py](serve.py) | Python's standard library and SQLite |
+| Works offline | [sw.js](sw.js) | Keeps the app on the phone after the first visit |
+| Train times | [scripts/refresh-trains.js](scripts/refresh-trains.js) | Reads Etihad Rail's feed each day. If it can't be read, the last good times stay. |
+| Facts | [data/](data/) | Stations, places, fares and rides, with [their sources](docs/sources.md) |
+
+**How we built it:** plain HTML, CSS, JavaScript and Python, in small steps you can follow in the [commit history](https://github.com/Muhammadbt99/TatweerHackathon-Track2/commits/main). AI tools, including Anthropic's Claude, helped with code, tests, research and drafts.
+
+## 4. Novelty
+
+**The train is the signal.** Popular-times tools look at past visits. A train timetable says when people will arrive before they do, so a cafe or a driver can get ready. [How it compares with what exists](docs/what-exists.md).
+
+| What is new here | See it | In the code |
+| --- | --- | --- |
+| A cafe sees its visitors **by train**, before they arrive | [The stage](https://track2.technebula.org/stage.html?demo=1) | `trainsToday` in [js/visits.js](js/visits.js) |
+| Drivers see how many people and cars each train needs | [Rides wanted](https://track2.technebula.org/business.html?demo=1#rides) | [js/ride-asks.js](js/ride-asks.js) |
+| The day is planned **backwards from the train home** | [The app](https://track2.technebula.org/) | `mustBeBack` and `choosePlans` in [js/planner.js](js/planner.js) |
+| Finds hours when train visitors are in Liwa and nothing they need is open | [The results](evidence/gaps.md) | [js/gaps.js](js/gaps.js) |
+| A door poster that tells any customer when to leave for their train | [Make a poster](https://track2.technebula.org/door.html) | [js/door-page.js](js/door-page.js) |
+
+## 5. What is real
+
+**In the app, example data always says so.** It shows in the demo, on the stage, and as sample menus on the food page.
+
+| Part | Status |
+| --- | --- |
+| Train times | **Live.** Read each day from Etihad Rail's own timetable feed |
+| Places, opening hours, fares, taxi prices | **Real,** collected from public sources, each with a date |
+| Day planner, countdown, offline use | **Live** |
+| "I'm coming", cafe's board, "We need a ride" | **Live and working.** The cafe and the numbers you see in the demo are **examples** |
+| La Familia Farm's listing | **Real,** with the farm's written permission. Shown as "Coming soon" |
+| Menus on the food page | **Examples,** each marked "Example: made up" |
+| Drive times | **Calculated** from road maps, plus 25% to be safe |
+| Number of visitors expected | **Our estimate,** from published ticket sales. It is a high one, because nobody publishes how many people get off at Liwa |
+| [Live numbers](https://track2.technebula.org/numbers.html) | **Real counts** from the app, zeros included |
+| Ask about Liwa (AI questions) | **Built, but switched off.** It needs a paid key, and we keep the app free to run |
+
+## 6. Partnership and users
+
+**La Familia Farm, an egg farm in Liwa, agreed in writing** on 18 December 2026 to be part of Qadimoon:
+
+> "We would be happy for you to include La Familia Farm in your app."
+
+The farm set two conditions, and the listing follows both: it says egg sales are paused, and that the farm takes no visitors. They then confirmed their approval and let us share the emails with you. [All five emails, word for word](evidence/partnership-la-familia-farm.md).
+
+**Three people outside our team tried the app on video.** We changed it because of what they said. For example, one couldn't find how to add their own business, so the business page now opens with that button. [What they said and what we changed](evidence/testing.md).
+
+**We asked 50 people if they would use it:** 28 said yes, 16 maybe and 6 no. [The answers](evidence/survey.csv) · [How they were collected, and their dates](evidence/testing.md#since-these-sessions).
+
+## The rest
+
+[Sources](docs/sources.md) · [Costs and risks](docs/feasibility.md) · [Growing to new stations](docs/scalability.md) · [One-cafe pilot](docs/pilot.md) · [Handover guide](docs/handover.md) · [Slides](docs/pitch/qadimoon-slides-en.pdf) · [العرض](docs/pitch/qadimoon-slides-ar.pdf)
+
+**Team TechNebula** · Tatweer Hackathon Edition 2 · Track 2: Community

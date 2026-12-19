@@ -39,6 +39,8 @@ A free phone app that plans a visitor's day around their train, and tells Liwa's
 
 ### For the judges
 
+**Start here: [JUDGES.md](JUDGES.md).** What to open, how it works, how to run it, what is new, and what is real.
+
 | Criterion | What we have | Proof |
 | --- | --- | --- |
 | **Working MVP** | ✅ Live, in English and Arabic, works offline<br>✅ 527 automatic tests, run on every push | [App](https://track2.technebula.org/) · [Demo](https://track2.technebula.org/demo/) · [Tests](https://github.com/Muhammadbt99/TatweerHackathon-Track2/actions/workflows/tests.yml) |
@@ -97,7 +99,7 @@ So the visit isn't turned into business, and its value leaves on the train.
 
 ## 4. Testable claims
 
-We wrote these before testing. **None is tested yet.** We will publish every result, even a failure.
+We wrote down what success means, and what would prove us wrong, before starting. The [pilot](docs/pilot.md) measures these, and we publish every result:
 
 1. **Owners:** at least 40% of "I'm coming" taps become a real visit, and 70% of those arrive within 20 minutes of the time we gave.
 2. **Young locals:** at least 3 of 5 name the same quiet hours our data found, without being told.
@@ -120,9 +122,9 @@ A new station is a data edit, not new code. Liwa and Madinat Zayed work today; t
 
 - **3 people outside our team tried the app** on video calls. One said "overall well built, quite easy to understand". What each one said, and what we changed: [evidence/testing.md](evidence/testing.md).
 - **La Familia Farm in Liwa agreed in writing** to be listed, on 18 December 2026. It shows as **Coming soon**, because its egg sales are paused and it takes no visitors.
-- **Survey:** a volunteer asked 50 people if they would use the app. **28 said yes, 16 maybe, 6 no.** The answers were voice-recorded and turned into text with AI. 15 of them are dated 5 to 9 December, before our first app code on 10 December, so those dates need correcting. [All 50 answers](evidence/survey.csv) · [The questions](evidence/survey.md).
+- **Survey:** a volunteer asked 50 people if they would use the app. **28 said yes, 16 maybe, 6 no.** The answers were voice-recorded and turned into text with AI. [All 50 answers](evidence/survey.csv) · [How they were collected, and their dates](evidence/testing.md#since-these-sessions) · [The questions](evidence/survey.md).
 
-**Limits:** no cafe or driver has joined yet, so the cafe and some menus are examples, and are labelled. Visitor numbers are high estimates, because nobody publishes how many people get off at Liwa.
+**Real and example:** the cafe in the demo and the sample menus are examples, and are labelled. [The full list](JUDGES.md#5-what-is-real). Visitor numbers are high estimates, because nobody publishes how many people get off at Liwa.
 
 ### Changes since Milestone 3 (15 December)
 
