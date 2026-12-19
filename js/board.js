@@ -19,6 +19,7 @@ import { qrSvg } from './qr.js';
 import { flap, timeFlaps } from './flaps.js';
 import { post } from './post.js';
 import { makeSound } from './sound.js';
+import { EXAMPLE_DAYS, scoreCard } from './score.js';
 import { dayLook, dayReasons, liwaWeather } from './busy.js';
 
 // A ding when a new visitor appears: useful in a busy cafe. On by default, from the owner's first tap
@@ -379,6 +380,7 @@ function drawWords() {
   draw();
   drawTools();
   if ($('qr-box').open) drawQr();
+  drawScore();
 }
 
 function drawTools() {
@@ -459,6 +461,23 @@ function shine() {
   sign.classList.add('shine');
 }
 
+// "Is it working?": asked for once a cafe day, because only finished days count. null: not heard yet.
+let days = null, daysFor = null;
+async function loadDays() {
+  const today = cafeNow(now()).date;
+  if (isDemo) days = EXAMPLE_DAYS;
+  else if (post.counts && daysFor !== today && trouble === null) {
+    daysFor = today;
+    days = await post.counts().catch(() => { daysFor = null; return days; });
+  }
+  drawScore();
+}
+
+function drawScore() {
+  $('score').hidden = !days || trouble === 'badKey';
+  if (days) $('score').replaceChildren(...scoreCard(days, cafeNow(now()).date, isDemo));
+}
+
 async function download() {
   try {
     const text = countsFile(await post.counts());
@@ -526,6 +545,8 @@ async function start() {
     clock: ms => { const got = Date.now(); usePretendClock(() => ms + Date.now() - got); draw(); },
   });
   setInterval(draw, 1000);
+  loadDays();
+  setInterval(loadDays, 60000);
   setInterval(() => setHour($('view'), (cafeNow(now()).minutes % 1440) / 60), 60000);
   keepAwake();
 }

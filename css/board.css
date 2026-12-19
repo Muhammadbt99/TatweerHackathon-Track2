@@ -230,3 +230,19 @@ html[lang="ar"] .rail-title span[lang="en"] { display: none; }
 .busy-why li { display: inline-flex; align-items: center; gap: 4px; }
 .busy-why .icon { width: 16px; height: 16px; }
 .busy-why .down .icon { opacity: .6; }
+
+/* "Is it working?": two bars, each with a mark at its goal (js/score.js) */
+.score .demo-tag { margin: 12px 18px 0; }
+.score-rows { display: grid; gap: 16px 28px; margin: 0; padding: 14px 18px 4px; }
+.score-row dt { font-size: 16px; font-weight: 600; }
+.score-row dd { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 4px 12px; margin: 4px 0 0; }
+.score-row strong { min-width: 2.4em; font: 400 28px/1 var(--poster); padding-top: .12em; color: #ffe2a1; }
+.score-bar { position: relative; height: 14px; border-radius: 7px; background: linear-gradient(#8f7a4c, #8f7a4c) 0 / var(--n) 100% no-repeat #2a3552; }
+[dir=rtl] .score-bar { background-position: 100% 0; }
+.score-row.met .score-bar { background-image: linear-gradient(#8fe0b0, #8fe0b0); }
+.score-bar::after { content: ''; position: absolute; inset-block: -5px; inset-inline-start: var(--goal); width: 3px; border-radius: 2px; background: #fff; }
+.score-row dd span:last-child { grid-column: 1 / -1; font-size: 15px; color: #e6d8b6; }
+.score-says { padding: 10px 18px 4px; font-weight: 700; color: #ffe2a1; }
+.score-says.good { color: #8fe0b0; }
+@media (min-width: 700px) { .score-rows { grid-template-columns: 1fr 1fr; } }
+@media (min-width: 1400px) { .boards { grid-template-rows: auto 1fr; } .score { grid-column: 1; grid-row: 2; } .owner:not(.score) { grid-row: 1 / 3; } }

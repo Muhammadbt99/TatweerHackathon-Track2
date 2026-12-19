@@ -121,6 +121,12 @@ export const WORDS = {
       none: '{place} isn’t in this day. Tap “{button}”.',
       done: 'The cafe now expects {people} off the {time} train.', gone: 'Cancelled. The cafe doesn’t expect them any more.', look: 'See the cafe’s screen',
     },
+    // "Is it working?" on the cafe's board (js/score.js)
+    score: {
+      title: 'Is it working?', lede: 'From this board’s finished days. A cancelled visit counts as one that didn’t come.',
+      came: 'Tapped “I’m coming”, and came', onTime: 'Came within 20 minutes of their time', of: '{n} of {all}', goal: 'goal: {n}% or more',
+      few: 'Fewer than {n} taps so far: too few to judge.', good: 'Both goals met: keep going.', missed: 'A goal was missed: change something, or stop.',
+    },
 
     // Now
     phase: {
@@ -426,6 +432,12 @@ export const WORDS = {
       step: 'الخطوة {n} من 3', plan: 'على الهاتف، اضغط «{button}».', coming: 'انزل إلى {place} واضغط «{button}».', send: 'اضغط «{button}». لا يصل إلى المقهى إلا ما تراه هناك.',
       none: '{place} ليس في هذا اليوم. اضغط «{button}».',
       done: 'المقهى ينتظر الآن {people} من قطار {time}.', gone: 'أُلغيت الزيارة. لم يعد المقهى ينتظرهم.', look: 'شاهد شاشة المقهى',
+    },
+    // «هل ينجح؟» على لوحة المقهى
+    score: {
+      title: 'هل ينجح هذا؟', lede: 'من الأيام المنتهية على هذه اللوحة. الزيارة الملغاة تُحسب زيارة لم تتم.',
+      came: 'ضغطوا «أنا قادم» ووصلوا', onTime: 'وصلوا في حدود 20 دقيقة من موعدهم', of: '{n} من {all}', goal: 'الهدف: {n}% أو أكثر',
+      few: 'أقل من {n} ضغطات حتى الآن: لا يكفي للحكم.', good: 'تحقق الهدفان: استمر.', missed: 'لم يتحقق أحد الهدفين: غيّر شيئًا أو توقف.',
     },
 
     phase: {
