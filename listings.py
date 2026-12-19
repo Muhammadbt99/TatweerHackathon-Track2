@@ -51,8 +51,8 @@ def short_text(text, most, needed=False):
     """Plain text of at most `most` characters, or None. Empty is allowed unless `needed`."""
     if type(text) is not str or len(text) > most * 2:
         return None
-    text = clean_note(text[: most * 2])
-    if text is None or len(text) > most or (needed and not text):
+    text = clean_note(text, most)
+    if text is None or (needed and not text):
         return None
     return text
 
@@ -171,6 +171,14 @@ class Listings:
             db.execute("UPDATE listings SET today = ? WHERE id = ?",
                        (json.dumps({"date": self.today(), "status": status, "soldOut": sorted(set(sold))}), id))
 
+    def sold_after(self, row, menu):
+        """Sold-out items are kept as places in the menu, so after an edit each one is found again by its name."""
+        if not row["today"]:
+            return None
+        said, old = json.loads(row["today"]), json.loads(row["menu"])
+        names = {old[i]["name"] for i in said.get("soldOut", []) if i < len(old)}
+        return json.dumps({**said, "soldOut": [i for i, item in enumerate(menu) if item["name"] in names]})
+
     def report(self, id):
         """A visitor says something is wrong. After REPORTS_HIDE, the listing waits to be looked at again."""
         with closing(self.open()) as db, db:
@@ -215,12 +223,13 @@ class Listings:
             raise Problem(400)
         with closing(self.open()) as db, db:
             db.execute("BEGIN IMMEDIATE")
-            self.row(db, id, key)
+            before = self.row(db, id, key)
             self.check_photos(db, id, listing)
+            today = self.sold_after(before, listing["menu"])
             db.execute("""UPDATE listings SET shown = 0, changed = ?, name = ?, kind = ?, about = ?, lat = ?, lon = ?,
-                          station = ?, cover = ?, menu = ?, phone = ?, whatsapp = ? WHERE id = ?""",
+                          station = ?, cover = ?, menu = ?, phone = ?, whatsapp = ?, today = ? WHERE id = ?""",
                        (self.clock(), listing["name"], listing["kind"], listing["about"], listing["lat"], listing["lon"],
-                        listing["station"], listing["cover"], self.json.dumps(listing["menu"]), listing["phone"], listing["whatsapp"], id))
+                        listing["station"], listing["cover"], self.json.dumps(listing["menu"]), listing["phone"], listing["whatsapp"], today, id))
             used = {listing["cover"], *(i["photo"] for i in listing["menu"])}
             for (name,) in db.execute("SELECT name FROM listing_photos WHERE listing = ?", (id,)).fetchall():
                 if name not in used:

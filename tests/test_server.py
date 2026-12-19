@@ -664,6 +664,8 @@ class DidThisPlanHelp(Running):
     def test_no_words_is_fine(self):
         self.assertEqual(self.api("POST", "feedback", {"helped": False, "date": "2026-12-19", "station": "liwa"})[0], 200)
         self.assertEqual(self.book.all_feedback()[0]["words"], "")
+        for n, status in [(81, 200), (200, 200), (201, 400)]:  # as long as the box on the page allows
+            self.assertEqual(self.api("POST", "feedback", {"helped": True, "words": "a" * n, "date": "2026-12-19", "station": "liwa"})[0], status, n)
 
     def test_anything_else_is_refused(self):
         bad = [
@@ -773,6 +775,20 @@ class LocalBusinesses(Running):
         self.assertEqual(self.api("PUT", f"listings/{id}/today", {"status": "open"}, **{"X-Listing-Key": "wrong"})[0], 403)
         self.time += 24 * HOUR
         self.assertEqual(self.api("GET", "listings")[1]["listings"][0]["today"], {"status": None, "soldOut": []})
+
+    def test_sold_out_follows_its_item_through_a_menu_edit(self):
+        id, key = self.add()
+        own = {"X-Listing-Key": key}
+        self.api("PUT", f"listings/{id}/today", {"status": "open", "soldOut": [1]}, **own)  # no more karak
+        menu = SHOP["menu"]
+        self.api("PUT", f"listings/{id}", {**SHOP, "menu": [{"name": "Dates"}, *menu]}, **own)
+        self.assertEqual(self.api("GET", f"listings/{id}", **own)[1]["listing"]["today"], {"status": "open", "soldOut": [2]})
+        self.api("PUT", f"listings/{id}", {**SHOP, "menu": menu[:1]}, **own)  # karak is gone: nothing else is sold out
+        self.assertEqual(self.api("GET", f"listings/{id}", **own)[1]["listing"]["today"], {"status": "open", "soldOut": []})
+
+    def test_the_line_about_it_may_be_as_long_as_the_page_allows(self):
+        for n, status in [(81, 200), (140, 200), (141, 400)]:
+            self.assertEqual(self.api("POST", "listings", {**SHOP, "about": "a" * n})[0], status, n)
 
     def test_arabic_item_names_are_kept(self):
         id, key = self.add({**SHOP, "menu": [{"name": "Karak", "nameAr": "كرك", "price": 2}]})

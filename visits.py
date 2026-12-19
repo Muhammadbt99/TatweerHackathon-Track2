@@ -162,14 +162,14 @@ HIDDEN = re.compile("[\u200e\u200f\u202a-\u202e\u2066-\u2069\ufeff]")
 SPACES = re.compile("[\\s\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000]+")
 
 
-def clean_note(text):
-    """The owner's short line as plain text: no control characters, one space between words, at most NOTE_MOST
-    characters. None if it is not text or is too long. js/visits.js does the same."""
+def clean_note(text, most=NOTE_MOST):
+    """What somebody typed as plain text: no control characters, one space between words, at most `most`
+    characters (the owner's short line: NOTE_MOST). None if it is not text or is too long. js/visits.js does the same."""
     if type(text) is not str or any(0xD800 <= ord(c) <= 0xDFFF for c in text):  # half an emoji is not text
         return None
     text = "".join(" " if unicodedata.category(c) == "Cc" else c for c in HIDDEN.sub("", text))
     text = SPACES.sub(" ", text).strip(" ")
-    return text if len(text) <= NOTE_MOST else None
+    return text if len(text) <= most else None
 
 
 def owner_say(body):
@@ -195,7 +195,7 @@ def visitor_feedback(body):
     words = body.get("words", "")
     if type(words) is not str or len(words) > WORDS_MOST:
         return None
-    words = clean_note(LONG_NUMBER.sub("…", words)[:NOTE_MOST * 3])
+    words = clean_note(LONG_NUMBER.sub("…", words), WORDS_MOST)
     if type(body["helped"]) is not bool or words is None:
         return None
     if type(body["date"]) is not str or not re.fullmatch(r"\d{4}-\d{2}-\d{2}", body["date"]):
