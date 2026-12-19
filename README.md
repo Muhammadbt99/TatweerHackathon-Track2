@@ -99,7 +99,7 @@ So the visit isn't turned into business, and its value leaves on the train.
 
 ## 4. Testable claims
 
-We wrote down what success means, and what would prove us wrong, before starting. The [pilot](docs/pilot.md) measures these, and we publish every result:
+We wrote down what success means, and what would prove us wrong, before any pilot. The [pilot](docs/pilot.md) will measure these (none is tested yet), and we will publish every result:
 
 1. **Owners:** at least 40% of "I'm coming" taps become a real visit, and 70% of those arrive within 20 minutes of the time we gave.
 2. **Young locals:** at least 3 of 5 name the same quiet hours our data found, without being told.
@@ -120,7 +120,7 @@ A new station is a data edit, not new code. Liwa and Madinat Zayed work today; t
 
 ## 7. Evidence
 
-- **3 people outside our team tried the app** on video calls. One said "overall well built, quite easy to understand". What each one said, and what we changed: [evidence/testing.md](evidence/testing.md).
+- **3 people outside our team tested the app** on video calls: one on their own phone, two through our shared screen. One said "overall well built, quite easy to understand". What each one said, and what we changed: [evidence/testing.md](evidence/testing.md).
 - **La Familia Farm in Liwa confirmed in writing** on 19 December 2026 that it is working with us on Qadimoon. It shows as **Coming soon**, because its egg sales are paused and it takes no visitors.
 - **Survey:** a volunteer asked 50 people if they would use the app. **28 said yes, 16 maybe, 6 no.** Everyone asked after the app was running went through it first, then answered. The answers were voice-recorded and turned into text with AI. [All 50 answers](evidence/survey.csv) · [How they were collected, and their dates](evidence/testing.md#since-these-sessions) · [The questions](evidence/survey.md).
 
