@@ -10,7 +10,7 @@ Tick a box only when it is really done, and write the evidence where the line sa
   - check that `evidence/` has nothing private
 - [ ] **2. Pull before you work** (`git pull`). Old copies cause merge pain.
 - [ ] **3. Keep the proof commits.** Do not squash or rebase the commits "Write the test plan and observer sheet before testing anyone" (`7c0ea27`) and "Test plan: be back 20 minutes before the train, not 15" (`2413113`), and "Add claims 1 and 2 to the test plan, written before any testing" (`650de58`). The READMEs quote their hashes. If a merge changes a hash, update both READMEs.
-- [ ] **4. Check the real Edition 2 deadline.** The handbook we have describes the June Al Qua'a edition.
+- [x] **4. Check the real Edition 2 deadline.** The organisers said commits count until 23:59 on 19 December 2026.
 
 ## This week: evidence (it moves the most points)
 
@@ -38,13 +38,14 @@ Tick a box only when it is really done, and write the evidence where the line sa
   - If the result goes against our claim, publish it anyway.
 - [ ] **6. Record the demo video.** Script and captions: [video-script.md](video-script.md). The key shot is the audience scanning the QR and the board climbing, so it needs the hosted board (B). Then replace "Coming" at the top of both READMEs with the link.
 - [x] **6b. Retake the screenshots.** Done on 13 Dec 2026 from the example (`?demo=1`): home (English and Arabic), the board with Open, Busy and Closed today, My day with an owner's closed line, Now, the gap map and the demo page. Retake them if the screens change.
+- [ ] **A2. Find one licensed driver** for the [pilot](pilot.md). Show them [Rides wanted](https://track2.technebula.org/business.html?demo=1#rides) and ask if they would check it before a train.
 - [ ] **7. Contact more businesses** (after A). Use [evidence/business-message.md](../evidence/business-message.md), public numbers only.
   - Log **every** message and reply, including "no reply", in [evidence/contact-log.csv](../evidence/contact-log.csv).
   - Ask each one: "Is this business locally owned?"
   - Set `ownerAgreed` or `localOwned` to true in `data/places.json` only when the owner said so.
   - If one says yes: `python serve.py --new-board <place-id>` and give them the link.
 - [ ] **8. Fluent Arabic review.** The app is done. What is left of this list, plus Arabic changed since, still needs a fluent reader:
-  - `js/words.js`
+  - `js/words.js`, above all the words for **Rides wanted** (`rideAsk`) and **What is it worth to you?** (`worth`), added on 19 December
   - every `ar` field in `data/`
   - [video-captions.ar.srt](video-captions.ar.srt)
   - the Arabic in `evidence/business-message.md`
