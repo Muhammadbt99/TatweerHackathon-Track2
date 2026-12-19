@@ -117,7 +117,7 @@ export const HONEST = {
         'Train times and places, each with a source',
         'Two weeks of visitor estimates for any business',
         'Tried by 3 people outside our team, on video calls',
-        '43 of 50 people we asked said they would use it',
+        'Of 50 people a volunteer asked, 28 would use it and 16 said maybe',
         'A farm in Liwa agreed in writing to be listed',
       ],
       ar: [
@@ -125,7 +125,7 @@ export const HONEST = {
         'مواعيد القطارات والأماكن، ولكل منها مصدر',
         'تقديرات الزوار لأسبوعين لأي عمل',
         'جرّبه 3 أشخاص من خارج فريقنا عبر مكالمات فيديو',
-        '43 من 50 شخصًا سألناهم قالوا إنهم سيستخدمونه',
+        'سأل متطوع 50 شخصًا: 28 سيستخدمونه و16 قالوا ربما',
         'مزرعة في ليوا وافقت كتابيًا على إدراجها',
       ],
     },
