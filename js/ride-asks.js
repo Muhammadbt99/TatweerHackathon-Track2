@@ -25,37 +25,55 @@ export const EXAMPLE_ASKS = [
 export const askOf = trip => ({ date: trip.date, station: trip.station, train: trip.arrive % DAY, people: trip.people });
 const same = (a, b) => !!a && !!b && ['date', 'station', 'train', 'people'].every(k => a[k] === b[k]);
 
+// 'ok', 'refused' (the server said no) or 'offline' (we cannot know whether it arrived)
 async function call(method, id, body) {
-  if (isDemo) return true; // the demo talks to no server
+  if (isDemo) return 'ok'; // the demo talks to no server
   try {
     const response = await fetch(`api/rides/${id}`, {
       method, cache: 'no-store', signal: AbortSignal.timeout(6000),
       ...(body && { headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }),
     });
-    return response.ok && (await response.json().catch(() => null))?.ok === true;
-  } catch { return false; }
+    if (response.ok && (await response.json().catch(() => null))?.ok === true) return 'ok';
+    return response.status >= 400 && response.status < 500 ? 'refused' : 'offline';
+  } catch { return 'offline'; }
 }
 
-// Asking again for another train, or with more people, replaces the first ask: never counted twice.
-export async function askRide(trip) {
-  const id = load('rideAsk')?.id ?? newId(), ask = askOf(trip);
-  if (!await call('PUT', id, ask)) return false;
-  save('rideAsk', { id, ...ask });
-  return true;
-}
+// One at a time: a slow "take it back" must never land on top of a new ask.
+let last = Promise.resolve();
+const inTurn = job => (last = last.then(job, job));
 
-export async function takeBack() {
+// What this phone keeps: { id, ...ask, sent, gone }. The secret number is kept before anything is sent, so a
+// second try after a lost answer replaces the first ask and the group is never counted twice.
+// `sent`: the server said yes. `gone`: to be taken back, as soon as there is a connection.
+export const askRide = trip => inTurn(async () => {
+  const kept = load('rideAsk'), ask = { id: kept?.id ?? newId(), ...askOf(trip) };
+  save('rideAsk', { ...ask, sent: false });
+  const { id, ...body } = ask;
+  const said = await call('PUT', id, body);
+  if (said === 'ok') save('rideAsk', { ...ask, sent: true });
+  // refused, so nothing new is there; an older ask with this number still is, and has to go
+  if (said === 'refused') save('rideAsk', kept ? { ...kept, gone: true } : null);
+  return said;
+});
+
+export const takeBack = () => inTurn(async () => {
   const asked = load('rideAsk');
-  if (asked && !await call('DELETE', asked.id)) return false;
-  save('rideAsk', null);
-  return true;
-}
+  if (!asked) return 'ok';
+  if (!isDemo && asked.date < dubaiDate(now())) { save('rideAsk', null); return 'ok'; } // its day is over: the server forgets it too
+  save('rideAsk', { ...asked, gone: true });
+  const said = await call('DELETE', asked.id);
+  if (said !== 'offline') save('rideAsk', null);
+  return said;
+});
 
-// Other trains, another day or more people: the old ask is wrong now, so drivers must stop seeing it.
-// true if there was one and it is gone.
+// Other trains, another day or more people: the old ask is wrong now, so drivers must stop seeing it. Also
+// finishes a "take it back" that had no connection. true if a coming ride was taken back because the trip changed.
 export async function dropOldAsk(trip) {
   const asked = load('rideAsk');
-  return !!asked && !same(asked, askOf(trip)) && takeBack();
+  if (!asked) return false;
+  const over = asked.date < dubaiDate(now()), changed = !!trip && !asked.gone && !same(asked, askOf(trip));
+  if (!over && !asked.gone && !changed) return false;
+  return (await takeBack()) === 'ok' && changed && !over;
 }
 
 export async function getAsks() {
@@ -68,33 +86,35 @@ export async function getAsks() {
 
 // The rows a driver can still use: trains in our timetable that have not been in for long, soonest first.
 export function askRows(rides, at, runs = () => true) {
-  const today = dubaiDate(at), minutes = dubaiMinutes(at, today);
-  return (rides ?? []).filter(r => (r.date > today || (r.date === today && r.train + GONE >= minutes)) && runs(r))
+  return (rides ?? []).filter(r => stillUseful(r, at) && runs(r))
     .sort((a, b) => a.date.localeCompare(b.date) || a.train - b.train);
 }
 
 // Is it a train in our timetable that day? Drivers are shown no others, so a visitor is never offered to ask for one.
 export const knownTrain = (trains, { station, date, train }) => timetable(trains, station, date).arrive.includes(train);
-export const canAsk = (trip, trains) => isDemo || knownTrain(trains, askOf(trip));
+const stillUseful = ({ date, train }, at) => { const today = dubaiDate(at); return date > today || (date === today && train + GONE >= dubaiMinutes(at, today)); };
+export const canAsk = (trip, trains) => isDemo || (knownTrain(trains, askOf(trip)) && stillUseful(askOf(trip), now()));
 
 // For visitors, in "Get a ride".
 export function askCard(trip) {
   const said = el('p', { class: 'ride-ask-said', role: 'status' }); // stays in the page, so a screen reader hears it change
+  let on = false; // what the button says now: the tap does that, whatever another tab did meanwhile
   const button = el('button', { type: 'button', onclick: async () => {
     button.disabled = true;
-    const ok = await (isOn() ? takeBack() : askRide(trip));
+    const answer = await (on ? takeBack() : askRide(trip));
     button.disabled = false;
-    draw(!ok);
+    draw(answer);
     button.focus({ preventScroll: true });
   } });
-  const isOn = () => same(load('rideAsk'), askOf(trip));
-  const draw = failed => {
-    const on = isOn();
+  const draw = answer => {
+    const asked = load('rideAsk');
+    on = !!asked?.sent && !asked.gone && same(asked, askOf(trip));
     button.className = on ? 'plain' : 'big';
     button.textContent = on ? t('rideAsk.undo') : t('rideAsk.button', { people: peopleText(trip.people) });
-    said.textContent = failed ? t('rideAsk.notSent') : on ? t('rideAsk.sent') : '';
+    said.textContent = answer === 'offline' ? t(asked?.gone ? 'rideAsk.later' : 'rideAsk.notSent')
+      : answer === 'refused' ? t('rideAsk.refused') : on ? t(isDemo ? 'rideAsk.sentDemo' : 'rideAsk.sent') : '';
   };
-  draw(false);
+  draw();
   return el('section', { class: 'ride-ask', 'aria-labelledby': 'ride-ask-title' },
     el('h3', { id: 'ride-ask-title' }, t('rideAsk.title')),
     el('p', {}, t('rideAsk.lede', { time: `\u2066${clockText(trip.arrive)}\u2069` })),
@@ -113,7 +133,7 @@ export function askBoard(answer, data) {
     el('p', { class: 'quiet' }, t('rideAsk.boardWhy')),
     answer === null ? el('p', { class: 'quiet' }, t('wish.offline'))
       : rows.length === 0 ? el('p', { class: 'wish-none' }, t('rideAsk.none'))
-        : el('ol', { class: 'wish-list' }, rows.slice(0, 12).map(r => el('li', {},
+        : el('ol', { class: 'wish-list' }, rows.map(r => el('li', {},
           el('strong', {}, t('rideAsk.row', { time: `\u2066${clockText(r.train)}\u2069`, station: name(r.station) })),
           el('span', {}, `${dateText(r.date)} · ${t(r.cars === 1 ? 'rideAsk.car' : r.cars === 2 ? 'rideAsk.carsTwo' : r.cars <= 10 ? 'rideAsk.carsFew' : 'rideAsk.cars', { n: r.cars })}`),
           el('b', { class: 'wish-n' }, peopleText(r.people))))));

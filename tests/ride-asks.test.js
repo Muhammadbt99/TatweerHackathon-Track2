@@ -2,21 +2,24 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import { knownTrain, askOf, askRide, askRows, dropOldAsk, EXAMPLE_ASKS } from "../js/ride-asks.js";
+import { knownTrain, takeBack, askOf, askRide, askRows, dropOldAsk, EXAMPLE_ASKS } from "../js/ride-asks.js";
+import { usePretendClock } from "../js/clock.js";
 import { RULES } from "../js/rules.js";
 import { worth } from "../js/worth.js";
 
 const trip = { date: "2026-12-19", station: "liwa", arrive: 930, depart: 1160, people: 4, backBefore: 30 };
 
+const store = () => { const kept = new Map(); globalThis.localStorage = { getItem: k => kept.get(k) ?? null, setItem: (k, v) => kept.set(k, v) }; return kept; };
+
 test("an ask holds the day, station, train and people, and nothing else", async () => {
 	assert.deepEqual(askOf(trip), { date: "2026-12-19", station: "liwa", train: 930, people: 4 });
 	const sent = [];
 	globalThis.fetch = async (url, o) => { sent.push([url, o.method, JSON.parse(o.body)]); return { ok: true, json: async () => ({ ok: true }) }; };
-	assert.equal(await askRide(trip), true);
+	assert.equal(await askRide(trip), "ok");
 	assert.match(sent[0][0], /^api\/rides\/[0-9a-f]{32}$/);
 	assert.deepEqual(sent[0].slice(1), ["PUT", askOf(trip)]);
 	globalThis.fetch = async () => { throw new Error("offline"); };
-	assert.equal(await askRide(trip), false);
+	assert.equal(await askRide(trip), "offline");
 });
 
 test("drivers see coming trains, soonest first; a train that came in over 30 minutes ago goes", () => {
@@ -41,8 +44,8 @@ test("what it is worth: visitors, times the owner's share, times the owner's sal
 });
 
 test("a changed trip takes the old ask back; the same trip keeps it", async () => {
-	const kept = new Map(), calls = [];
-	globalThis.localStorage = { getItem: k => kept.get(k) ?? null, setItem: (k, v) => kept.set(k, v) };
+	usePretendClock(() => Date.UTC(2026, 11, 19, 8));
+	const kept = store(), calls = [];
 	globalThis.fetch = async (url, o) => { calls.push(o.method); return { ok: true, json: async () => ({ ok: true }) }; };
 	await askRide(trip);
 	assert.equal(await dropOldAsk(trip), false);
@@ -59,4 +62,64 @@ test("only a train that runs that day can be asked for", () => {
 	assert.equal(knownTrain(trains, ask), true);
 	assert.equal(knownTrain(trains, { ...ask, train: 931 }), false);
 	assert.equal(knownTrain(trains, { ...ask, date: "2030-01-01" }), false);
+});
+
+// A pretend server that can lose its answers: it does what was asked, but the phone never hears.
+function server() {
+	const rows = new Map(), s = { rows, lose: false, down: false };
+	globalThis.fetch = async (url, o) => {
+		if (s.down) throw new Error("offline");
+		const id = url.split("/").pop();
+		if (o.method === "PUT") rows.set(id, JSON.parse(o.body)); else rows.delete(id);
+		if (s.lose) throw new Error("timeout");
+		return { ok: true, status: 200, json: async () => ({ ok: true }) };
+	};
+	return s;
+}
+
+test("a lost answer and a second tap count the group once, and it can still be taken back", async () => {
+	usePretendClock(() => Date.UTC(2026, 11, 19, 8));
+	store();
+	const s = server();
+	s.lose = true;
+	assert.equal(await askRide(trip), "offline");
+	s.lose = false;
+	assert.equal(await askRide(trip), "ok");
+	assert.equal(s.rows.size, 1);
+	assert.equal(await takeBack(), "ok");
+	assert.equal(s.rows.size, 0);
+});
+
+test("taking it back with no signal is finished the next time the app opens", async () => {
+	usePretendClock(() => Date.UTC(2026, 11, 19, 8));
+	store();
+	const s = server();
+	await askRide(trip);
+	s.down = true;
+	assert.equal(await takeBack(), "offline");
+	assert.equal(s.rows.size, 1);
+	s.down = false;
+	assert.equal(await dropOldAsk(null), false, "no message about a changed trip");
+	assert.equal(s.rows.size, 0);
+});
+
+test("asking again while the old one is being taken back leaves one ask, with its number kept", async () => {
+	usePretendClock(() => Date.UTC(2026, 11, 19, 8));
+	store();
+	const s = server();
+	await askRide(trip);
+	const later = { ...trip, arrive: 1005 };
+	await Promise.all([dropOldAsk(later), askRide(later)]);
+	assert.deepEqual([...s.rows.values()].map(r => r.train), [1005]);
+	await takeBack();
+	assert.equal(s.rows.size, 0);
+});
+
+test("a ride from a finished day is forgotten quietly", async () => {
+	usePretendClock(() => Date.UTC(2026, 11, 19, 8));
+	store();
+	server();
+	await askRide(trip);
+	usePretendClock(() => Date.UTC(2026, 11, 20, 8));
+	assert.equal(await dropOldAsk({ ...trip, date: "2026-12-20" }), false);
 });

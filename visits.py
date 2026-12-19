@@ -35,7 +35,7 @@ WORDS_MOST = 200        # characters in a visitor's "Did this plan help?" words
 WISHES = ("coffee", "meal", "sweets", "dates", "drinks", "gifts", "toilet", "shade", "charging", "taxi")
 WISHES_A_DAY = 500      # for the whole site, so a flood cannot bury the real ones
 WISH_DAYS = 14          # how far back the public counts go
-ASKS_A_DAY = 400        # "we need a ride" for one day of trains, for the whole site
+ASKS_A_TRAIN = 100      # "we need a ride" groups for one train: a train has up to 400 seats
 CAR_SEATS = 4           # people in one taxi: js/rules.js taxiSeats
 
 # The first shape of the file. Newer columns are added by ADDED, so an old file and a new one end up the same.
@@ -449,6 +449,14 @@ class Book:
                 one["hours"][str(row["hour"])] = row["n"]
         return sorted(found.values(), key=lambda w: (-w["n"], w["station"], w["what"]))
 
+    def train_runs(self, ask):
+        """Is it a train in our timetable (stations.json, beside places.json) on that date? js/planner.js runsOn() checks the same."""
+        at = f"{ask['train'] // 60:02}:{ask['train'] % 60:02}"
+        day = ("mon", "tue", "wed", "thu", "fri", "sat", "sun")[date.fromisoformat(ask["date"]).weekday()]
+        trains = json.loads(self.places_file.with_name("stations.json").read_text("utf-8"))["trains"]
+        return any(t["toStation"] == ask["station"] and t["arrives"] == at
+                   and t.get("validFrom", "") <= ask["date"] <= t.get("validTo", "9999") and day in t.get("weekdays", [day]) for t in trains)
+
     def ask_ride(self, id, body):
         """"We need a ride off this train": {"date", "station", "train" (minutes), "people"}, nothing else. The phone's
         secret number lets it change its mind: asking again replaces the first ask, so a group is never counted twice."""
@@ -466,13 +474,14 @@ class Book:
         except ValueError:
             raise Problem(400)
         today = cafe_today(self.clock())
-        if not today <= day <= today + timedelta(days=FURTHEST):
+        if not today <= day <= today + timedelta(days=FURTHEST) or not self.train_runs(body):
             raise Problem(400)
         with closing(self.open()) as db, db:
             db.execute("BEGIN IMMEDIATE")
             db.execute("DELETE FROM rideAsks WHERE date < ?", (today.isoformat(),))
-            others = db.execute("SELECT COUNT(*) FROM rideAsks WHERE date = ? AND id != ?", (body["date"], id)).fetchone()[0]
-            if others >= ASKS_A_DAY:
+            others = db.execute("SELECT COUNT(*) FROM rideAsks WHERE date = ? AND station = ? AND train = ? AND id != ?",
+                                (body["date"], body["station"], body["train"], id)).fetchone()[0]
+            if others >= ASKS_A_TRAIN:
                 raise Problem(429)
             db.execute("""INSERT INTO rideAsks (id, date, station, train, people) VALUES (:id, :date, :station, :train, :people)
                           ON CONFLICT (id) DO UPDATE SET date = :date, station = :station, train = :train, people = :people""",

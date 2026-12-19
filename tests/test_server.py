@@ -915,6 +915,10 @@ class WeNeedARide(Running):
     """"We need a ride off this train": drivers see people and cars for each train, never who asked."""
     A, B = "a" * 32, "b" * 32
 
+    def setUp(self):
+        super().setUp()
+        (self.folder / "stations.json").write_bytes((ROOT / "data" / "stations.json").read_bytes())
+
     def need(self, id=None, **change):
         body = {"date": datetime.fromtimestamp(NOON, timezone.utc).date().isoformat(), "station": "liwa", "train": 930, "people": 5, **change}
         return self.api("PUT", f"rides/{id or self.A}", body)[0]
@@ -938,14 +942,15 @@ class WeNeedARide(Running):
 
     def test_anything_else_is_refused(self):
         for change in [{"people": 0}, {"people": 13}, {"people": True}, {"train": 1440}, {"train": "15:30"}, {"station": "Liwa Station"},
-                       {"date": "2020-01-01"}, {"date": "2026-02-30"}, {"date": "2099-01-01"}, {"name": "Sara"}]:
+                       {"date": "2020-01-01"}, {"date": "2026-02-30"}, {"date": "2099-01-01"}, {"station": "nowhere"}, {"train": 931}, {"date": "2026-12-21", "train": 560}, {"name": "Sara"}]:
             with self.subTest(change=change):
                 self.assertEqual(self.need(**change), 400)
         self.assertEqual(self.rows(), [])
 
     def test_old_asks_go_and_a_flood_stops(self):
-        with mock.patch.object(visits, "ASKS_A_DAY", 1):
+        with mock.patch.object(visits, "ASKS_A_TRAIN", 1):
             self.assertEqual([self.need(), self.need(self.B), self.need(people=3)], [200, 429, 200], "changing your own ask still works")
+            self.assertEqual(self.need(self.B, train=1005), 200, "another train has its own room")
         self.time = NOON + 2 * 86400
         self.assertEqual(self.rows(), [])
 

@@ -11,7 +11,7 @@ for (const lang of LANGS) {
 		await page.getByRole("button", { name: say("book"), exact: true }).first().click();
 		const card = page.locator("#sheet .ride-ask");
 		await card.getByRole("button").click();
-		await expect(card.getByRole("status")).toHaveText(say("rideAsk.sent"));
+		await expect(card.getByRole("status")).toHaveText(say("rideAsk.sentDemo"));
 		const { violations } = await new AxeBuilder({ page }).include("#sheet .ride-ask").analyze();
 		expect(violations).toEqual([]);
 		await card.getByRole("button", { name: say("rideAsk.undo") }).click();

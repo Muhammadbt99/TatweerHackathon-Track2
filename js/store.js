@@ -54,7 +54,7 @@ export function save(key, value) {
 }
 
 // "End my trip": everything this app keeps in this browser goes, except the language you chose, a business's edit key and the list of past trips.
-const KEEP = ['lang', 'boardLang', 'joinLang', 'listing', 'trips']; // a business's edit key and past trips are not part of this trip
+const KEEP = ['lang', 'boardLang', 'joinLang', 'listing', 'trips', 'rideAsk']; // a business's edit key and past trips are not part of this trip; a ride still to be taken back needs its number (js/ride-asks.js clears it)
 export function forget() {
   if (isDemo) { for (const key of [...memory.keys()]) if (!KEEP.includes(key)) memory.delete(key); return; }
   try {

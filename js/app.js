@@ -40,7 +40,7 @@ export const app = {
   // End the trip early: forget it in this browser, and start again from Home.
   async endTrip() {
     if (!confirm(t('endConfirm'))) return;
-    await takeBack(); // a ride they asked for is no longer needed
+    await takeBack(); // a ride they asked for is no longer needed; with no signal, the next visit finishes it
     forget();
     location.replace(location.pathname + location.search);
   },
@@ -66,7 +66,7 @@ export const app = {
   },
   keepPlan() {
     const trip = app.trip();
-    if (!trip) return;
+    if (!trip) { dropOldAsk(null); return; }
     dropOldAsk(trip).then(gone => { if (gone) app.toast(t('rideAsk.dropped')); });
     const key = JSON.stringify([trip.station, trip.date, trip.arrive, trip.depart]);
     if (key !== app.planFor) {
@@ -177,6 +177,7 @@ function show() {
   // The demo remembers nothing, so a reload on "Now" starts the pretend day again.
   if (wanted === 'now' && isDemo && !app.day && app.trip()) app.setDay(startDay(app.trip(), app.order, app.data.plan));
   // Nothing asked for: Home. "My day" or "Now" with no trip yet: My train, where a trip starts.
+  else dropOldAsk(null); // a ride to take back that had no connection last time
   const screen = SCREENS[wanted] && canOpen(wanted) ? wanted : SCREENS[wanted] ? 'train' : 'home';
   if (LATER[wanted] && screen !== wanted) setTimeout(() => app.toast(t(LATER[wanted])), 0); // say why we are not there
   const moved = screen !== app.screen;
