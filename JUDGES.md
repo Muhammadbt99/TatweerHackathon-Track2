@@ -35,7 +35,7 @@ Nothing to install, and no account. It works on a phone or a computer, in Englis
 ## 2. How it works
 
 ```mermaid
-flowchart LR
+flowchart TB
   feed["Etihad Rail timetable feed"] -->|"read once a day"| data
   facts["Places, opening hours, fares, drive times"] -->|"each with a source"| data
   data["data/*.json"] --> app
