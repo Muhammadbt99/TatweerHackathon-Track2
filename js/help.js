@@ -86,14 +86,15 @@ export function driverSheet(app) {
   app.redoSheet = () => driverSheet(app); // in the other language, if it changes while open
   const { trip, stops } = day, mine = language(), theirs = mine === 'ar' ? 'en' : 'ar';
   const name = (list, id, lang) => pick(list.find(x => x.id === id)?.name, lang) || id;
-  const back = time(trip.depart - Math.max(trip.backBefore ?? 0, RULES.backBefore));
+  const backBy = trip.depart - Math.max(trip.backBefore ?? 0, RULES.backBefore);
+  const late = app.screen === 'now' && app.day && dubaiMinutes(now(), trip.date) > backBy; // that time has gone: just hurry
   const both = words => [el('strong', { lang: theirs, dir: theirs === 'ar' ? 'rtl' : 'ltr' }, words(theirs)), el('span', {}, words(mine))];
   app.sheet(t('driver.title'), el('div', { class: 'driver-card' },
     stops.length > 0 && el('p', {}, both(lang => t('driver.go', {}, lang))),
     stops.length > 0 && el('ol', {}, stops.map(s => el('li', {},
       el('span', { class: 'at' }, time(s.begin)), el('div', {}, both(lang => name(app.data.places, s.id, lang)))))),
     el('div', { class: 'driver-back' },
-      el('p', {}, both(lang => t('driver.back', { station: name(app.data.stations, trip.station, lang), time: back }, lang))),
+      el('p', {}, both(lang => t(late ? 'driver.backNow' : 'driver.back', { station: name(app.data.stations, trip.station, lang), time: time(backBy) }, lang))),
       el('p', {}, both(lang => `${peopleText(trip.people, lang)}. ${t('driver.train', { time: time(trip.depart) }, lang)}`)))));
 }
 

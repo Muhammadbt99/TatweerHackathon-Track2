@@ -76,10 +76,10 @@ function makeLine() {
     el('div', { class: 'cell people', 'aria-hidden': 'true' }, people.node, peopleWord, tags[0]),
     el('div', { class: 'cell train', 'aria-hidden': 'true' }, trainWord, train.node, home, tags[1]),
     el('div', { class: 'cell press' }, button));
-  let shown = null, changedAt = 0, busy = false;
+  let shown = null, here = false, changedAt = 0, busy = false;
 
   button.addEventListener('click', async () => {
-    // the line has just changed under your finger, so that tap was meant for somebody else
+    // the line has just changed under your finger: that tap was meant for somebody else, or is the second half of a double tap
     if (!shown || busy || Date.now() - changedAt < 700) return;
     // nobody can be here before their train gets in, however sure the cafe is
     if (!shown.came && !trainArrived(shown, cafeNow(now()).minutes)) {
@@ -96,7 +96,8 @@ function makeLine() {
     node,
     show(visit, minutes) {
       const blank = !visit, other = visit?.key !== shown?.key;
-      if (other) changedAt = Date.now();
+      if (other || !!visit?.came !== here) changedAt = Date.now();
+      here = !!visit?.came; // kept apart: the same visit may be changed in place
       shown = visit;
       node.classList.toggle('blank', blank);
       node.classList.toggle('here', !!visit?.came);

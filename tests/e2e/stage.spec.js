@@ -47,9 +47,7 @@ for (const lang of LANGS) {
 		const mark = cafe.locator("#lines .line:not(.blank) .mark");
 		await expect(mark).toBeFocused();
 		await expect(mark).toHaveAttribute("aria-disabled", "false");
-		await mark.dblclick(); // in and out again
-		await expect(text).toContainText(w("board.theyCame"));
-		await mark.click();
+		await mark.dblclick(); // a double tap counts once
 		await expect(text).toHaveText(w("guide.came"));
 		await expect(cafe.locator(".totals .stat").nth(1)).toContainText(peopleText(4, lang)); // arrived
 		if (!wide) { await look.click(); await expect(page.locator("#show-phone")).toBeFocused(); }

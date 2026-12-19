@@ -8,7 +8,7 @@ import { clockText, dubaiMinutes } from './time.js';
 import { trainArrived } from './visits.js';
 import { exampleCafe } from './example.js';
 import { qrSvg } from './qr.js';
-import { started } from './store.js';
+import { keepLang, started } from './store.js';
 
 const $ = id => document.getElementById(id);
 const PHONE = { width: 390, height: 844, edge: 12 };
@@ -192,7 +192,7 @@ addEventListener('message', event => {
   if (event.data?.type !== 'lang' || !['en', 'ar'].includes(lang)) return;
   const from = [$('phone'), $('cafe')].find(frame => frame.contentWindow === event.source);
   if (!from) return;
-  if (lang !== language()) { setLanguage(lang); words(); fit(); }
+  if (lang !== language()) { setLanguage(lang); keepLang(lang); words(); fit(); }
   tellLang(lang, from);
 });
 
@@ -211,6 +211,7 @@ $('show-phone').addEventListener('click', () => showView('phone'));
 $('show-cafe').addEventListener('click', () => showView('cafe'));
 $('lang').addEventListener('click', () => {
   setLanguage(language() === 'en' ? 'ar' : 'en');
+  keepLang(language());
   words();
   fit(); // the buttons' words changed width
   tellLang(language());

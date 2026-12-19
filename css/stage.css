@@ -49,6 +49,14 @@ iframe { display: block; border: 0; background: #13214a; }
 .qr-button { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 2px 20px 0; border-radius: 24px; box-shadow: inset 0 0 0 2px var(--ink); font-weight: 600; text-decoration: none; }
 .qr-button.main { background: var(--ink); color: var(--cream); }
 
+/* a laptop: keep enough line between the two names for the little train to stand on */
+@media (min-width: 900px) and (max-width: 1400px) {
+  .track { gap: 10px; padding: 0 4px; }
+  .halt { gap: 7px; font-size: 15px; }
+  .line { min-width: 64px; margin-inline-end: 34px; }
+  .again { margin-inline-start: 0; padding: 0 13px; font-size: 15px; }
+}
+
 @media (max-width: 899px) {
   .scene { height: 100svh; grid-template-columns: 1fr; grid-template-rows: auto auto minmax(0, 1fr) auto; gap: 6px; padding: 8px; }
   .tabs { display: flex; grid-row: 1; grid-column: 1; justify-content: center; gap: 8px; padding: 2px 4px; }

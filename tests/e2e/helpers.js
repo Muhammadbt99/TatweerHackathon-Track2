@@ -56,7 +56,8 @@ export async function walkToNow(page, lang) {
 	await openApp(page, lang);
 	await chooseTrain(page, lang);
 	await waitForScreen(page, lang, "day");
-	await page.getByRole("button", { name: w("start") }).click();
+	// a day already started for the same trip offers the way back to it instead
+	await page.getByRole("button", { name: w("start") }).or(page.getByRole("button", { name: w("backToNow"), exact: true })).click();
 	await waitForScreen(page, lang, "now");
 }
 

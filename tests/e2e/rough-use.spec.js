@@ -19,6 +19,35 @@ test("a double tap on Plan my day stays on My day", async ({ page }) => {
 	await waitForScreen(page, "en", "now");
 });
 
+test("a double tap on They came marks them once, and the stage keeps its language after a reload", async ({ page }) => {
+	await page.goto("/stage.html?demo=1&lang=en");
+	const phone = page.frameLocator("#phone"), cafe = page.frameLocator("#cafe");
+	await phone.getByRole("button", { name: w("planIt") }).click();
+	await phone.locator("[data-coming]").first().click();
+	await phone.locator(".coming-sheet > .big").click();
+	if (page.viewportSize().width < 900) await page.locator("#show-cafe").click();
+	await page.locator("#guide-skip").click();
+	const mark = cafe.locator("#lines .line:not(.blank) .mark").first();
+	await expect(mark).toContainText(w("board.theyCame"));
+	await page.waitForTimeout(800); // the line itself has just arrived
+	await mark.dblclick({ delay: 20 });
+	await expect(mark).toContainText(w("board.undo"));
+	await page.waitForTimeout(900);
+	await expect(mark).toContainText(w("board.undo"));
+	await mark.click(); // later, on purpose: undone
+	await expect(mark).toContainText(w("board.theyCame"));
+	// the little train never stands on the name beside it
+	if (page.viewportSize().width >= 900) {
+		const [name, line] = [await page.locator("#from").boundingBox(), await page.locator(".track .line").boundingBox()];
+		expect(line.x).toBeGreaterThanOrEqual(name.x + name.width);
+		expect(line.width).toBeGreaterThanOrEqual(60);
+		expect(await page.evaluate(() => document.scrollingElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+	}
+	await page.locator("#lang").click();
+	await page.reload();
+	await expect(page.locator("html")).toHaveAttribute("lang", "ar");
+});
+
 test("with the browser's storage blocked, the app and the board still open", async ({ page }) => {
 	await page.addInitScript(() => Object.defineProperty(window, "localStorage", { get() { throw new DOMException("blocked", "SecurityError"); } }));
 	await page.goto("/?lang=en#train");
