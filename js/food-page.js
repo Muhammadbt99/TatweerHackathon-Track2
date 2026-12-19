@@ -4,7 +4,8 @@
 import { el, icon } from './dom.js';
 import { t, pick, setLanguage, language, dateText } from './words.js';
 import { now } from './clock.js';
-import { dubaiDate } from './time.js';
+import { clockText, DAY, dubaiDate, toMinutes } from './time.js';
+import { RULES } from './rules.js';
 import { load, save, started, isDemo } from './store.js';
 import { loadData } from './data.js';
 import { whereToEat, km } from './eat.js';
@@ -45,17 +46,26 @@ async function share(p) {
 
 const itemName = item => (language() === 'ar' && item.nameAr ? item.nameAr : item.name);
 
+// The visitor's saved trip, if it is to this business's station, today or later
+function tripHere(p) {
+  const form = load('form');
+  return form?.station === p.station && form.date >= dubaiDate(now()) ? form : null;
+}
+
+// When they must be at the station for the train home. We leave the drive out: the shop knows it better than we do.
+const backBy = form => clockText((toMinutes(form.depart) + DAY - Math.max(form.backBefore ?? 0, RULES.backBefore)) % DAY);
+
 // The WhatsApp message for an order, in the visitor's language: what, how many, the total, and the train
 // they are on, from their plan, if it is for this station and today or later. Paid at pickup.
-function orderText(p, picked) {
-  const form = load('form');
+function orderText(p, picked, takeHome) {
+  const form = tripHere(p);
   const lines = picked.lines.map(l => (l.item.price === null || l.item.price === undefined
     ? t('food.orderLine', { n: l.n, item: itemName(l.item) })
     : t('food.orderLinePrice', { n: l.n, item: itemName(l.item), price: price(l.n * l.item.price) })));
-  const coming = form?.station === p.station && form?.date >= dubaiDate(now()) && form?.arrive
-    ? t('food.orderTrain', { time: form.arrive, date: dateText(form.date) }) : null;
+  const coming = form?.arrive ? t('food.orderTrain', { time: form.arrive, date: dateText(form.date) }) : null;
+  const home = form?.depart && takeHome ? t('food.orderHome', { train: form.depart, back: backBy(form) }) : null;
   return [t('food.orderHello', { name: p.name }), '', ...lines, '',
-    picked.total > 0 ? t('food.orderTotal', { total: price(picked.total) }) : null, coming, t('food.orderPay')].filter(l => l !== null).join('\n');
+    picked.total > 0 ? t('food.orderTotal', { total: price(picked.total) }) : null, coming, home, t('food.orderPay')].filter(l => l !== null).join('\n');
 }
 
 function menuList(p) {
@@ -63,17 +73,26 @@ function menuList(p) {
   const sold = new Set(p.today?.soldOut ?? []);
   const canOrder = (p.example || Boolean(p.whatsapp)) && p.today?.status !== 'closed';
   const counts = {};
+  let takeHome = false;
+  const when = (home, word) => el('button', { type: 'button', class: 'chip', 'aria-pressed': String(home === takeHome), onclick: e => {
+    takeHome = home;
+    for (const b of e.currentTarget.parentNode.querySelectorAll('button')) b.setAttribute('aria-pressed', String(b === e.currentTarget));
+    drawBar();
+  } }, t(word));
+  const choice = el('div', { class: 'basket-when', role: 'group', 'aria-label': t('food.when'), hidden: true },
+    el('span', { 'aria-hidden': 'true' }, t('food.when')), when(false, 'food.whenArrive'), when(true, 'food.whenHome'));
   const bar = el('div', { class: 'basket', hidden: true, 'aria-live': 'polite' });
   const drawBar = () => {
     const picked = basket(p.menu, counts);
     bar.hidden = picked.count === 0;
+    choice.hidden = bar.hidden || !tripHere(p)?.depart; // asked each time: the trip may be planned in another tab
     const sum = el('span', { class: 'basket-sum' }, t(picked.count === 1 ? 'food.basketOne' : 'food.basket', { n: picked.count, total: price(picked.total) }));
     if (p.example) { // nothing to send to: show the message a real listing would send on WhatsApp
-      bar.replaceChildren(sum, el('p', { class: 'example-order' }, t('sample.order')), el('pre', { class: 'example-message', dir: 'auto' }, orderText(p, picked)));
+      bar.replaceChildren(sum, el('p', { class: 'example-order' }, t('sample.order')), el('pre', { class: 'example-message', dir: 'auto' }, orderText(p, picked, takeHome)));
       return;
     }
     bar.replaceChildren(sum,
-      el('a', { class: 'food-btn main', href: chatLink(p.whatsapp ?? '', orderText(p, picked)), target: '_blank', rel: 'noopener',
+      el('a', { class: 'food-btn main', href: chatLink(p.whatsapp ?? '', orderText(p, picked, takeHome)), target: '_blank', rel: 'noopener',
         onclick: () => counted(p.id, 'order') }, icon('chat'), t('food.order')));
   };
   const step = (i, by, shown, name) => el('button', { type: 'button', class: 'step', 'aria-label': t(by > 0 ? 'food.more1' : 'food.less1', { item: name }),
@@ -88,7 +107,7 @@ function menuList(p) {
         item.price !== null && item.price !== undefined && el('span', { class: 'menu-price' }, price(item.price)),
         out && el('small', {}, t('food.soldOut'))),
       canOrder && !out ? el('span', { class: 'stepper' }, step(i, -1, shown, name), shown, step(i, 1, shown, name)) : el('span', {}));
-  })), canOrder && bar, canOrder && !p.example && el('p', { class: 'basket-note' }, t('food.payAtPickup')));
+  })), canOrder && choice, canOrder && bar, canOrder && !p.example && el('p', { class: 'basket-note' }, t('food.payAtPickup')));
 }
 
 function card(p) {

@@ -130,6 +130,7 @@ A new station is a data edit, not new code. Liwa and Madinat Zayed work today; t
 - **Rides wanted:** visitors say they need a ride off their train, and drivers see how many people and cars, train by train. It books nothing.
 - **[Try every side](https://track2.technebula.org/try.html):** one page that opens the app as a visitor, cafe, driver or owner.
 - **[A poster for the door](https://track2.technebula.org/door.html):** a cafe prints when to leave for each train home, in English and Arabic, so visitors without the app get back in time too.
+- **Take it home:** an order on WhatsApp can ask the shop to have it ready for the train home, with the time.
 - **Train reminders:** one tap puts this week's trains in an owner's own phone calendar, with a reminder 30 minutes before each one.
 - **[Live numbers](https://track2.technebula.org/numbers.html):** the app's real counts for anyone to see, zeros included.
 - **What is it worth?:** an owner types their own average sale and sees what train visitors could bring in two weeks.

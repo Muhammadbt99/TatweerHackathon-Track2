@@ -54,6 +54,11 @@ test("a QR code's link opens that business's menu, and counts the scan; visitors
 	expect(order).toContain("2 × Luqaimat: Dh 20");
 	expect(order).toContain("Total: Dh 20");
 	expect(order).toContain("I am coming on the 15:30 train");
+	expect(order).not.toContain("take home");
+	await card.getByRole("button", { name: "To take home" }).click(); // ready for the train home instead
+	await expect(card.getByRole("button", { name: "To take home" })).toHaveAttribute("aria-pressed", "true");
+	const home = new URL(await card.getByRole("link", { name: "Order on WhatsApp" }).getAttribute("href")).searchParams.get("text");
+	expect(home).toMatch(/My train leaves at \d\d:\d\d, so I must be at the station by \d\d:\d\d/);
 	await expect(card.getByRole("link", { name: "Directions" })).toHaveAttribute("href", "https://www.google.com/maps/dir/?api=1&destination=23.1401,53.7712");
 	await expect(card.getByRole("link", { name: "WhatsApp", exact: true })).toHaveAttribute("href", /^https:\/\/wa\.me\/971501234567\?text=/);
 	await expect(page.locator(".food-more-list li").first()).toBeVisible(); // more places from the map, below
