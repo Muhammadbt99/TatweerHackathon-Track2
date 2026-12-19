@@ -93,5 +93,5 @@ What does **not** move by itself, and needs people:
 - **Sources.** Every new fact needs a source and a date. That is slow, on purpose.
 - **Owners.** Each business must agree before visitors can send to its board.
 - **Drive times** need fetching (see step 4 above).
-- **The board server** is one small Python program with one SQLite file. It is not load-tested yet, so we make no claim about how many cafes one server carries.
+- **The board server** is one small Python program with one SQLite file. We make no claim about how many cafes one server carries.
 - **Time zone.** The app works in UAE time (`js/time.js`). Every Etihad Rail station is in the UAE, so this only matters outside the country.

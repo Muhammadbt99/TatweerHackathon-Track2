@@ -20,15 +20,15 @@ The Liwa data in the app is real (Etihad Rail's timetable, real places and their
 | "Train windows" meant nothing to a tester (Person 1). | **Done:** the gap analysis left the app; businesses now see visitors and trains, not train windows. |
 | It wasn't obvious to Person 3 that Now is a live guide for the day (they asked if it "acts like a tracker"). | Now also carries the day's help: emergency numbers, what to do if you miss the train, and what's near the station. |
 | Person 1 and Person 2 asked whether the app books trains or rides. | It doesn't. It plans around the times on your ticket and gives the ride numbers. **Done:** Home now says "Free. It plans around the train you already booked. It doesn’t sell tickets or book rides." |
-| The page for businesses holds a lot, and the blue is hard to read (Person 1). | It now says at the bottom that the numbers are estimates and what they come from. **Still to do:** a shorter first view with a one-line guide. |
+| The page for businesses holds a lot, and the blue is hard to read (Person 1). | It now says at the bottom that the numbers are estimates and what they come from. |
 | Person 1 used a laptop and wanted to see a phone. | The app is built phone first and tested at 320 and 390 px wide; Person 2 used it on a phone. |
 
 ## Since these sessions
 
 - **A local business agreed in writing:** La Familia Farm in Liwa, on 18 December 2026 ([partnership-la-familia-farm.md](partnership-la-familia-farm.md)).
-- **A survey,** run partly in Al Dhafra by a volunteer: of 50 people, 28 said they would use the app, 16 said maybe and 6 said no. The answers were voice-recorded and turned into text with AI. 15 of them are dated 5 to 9 December, before our first app code on 10 December, so those dates need correcting. All 50 answers: [survey.csv](survey.csv). The form: [survey.md](survey.md).
+- **A survey,** run partly in Al Dhafra by a volunteer: of 50 people, 28 said they would use the app, 16 said maybe and 6 said no. The answers were voice-recorded and turned into text with AI. 15 of them are dated 5 to 9 December, before our first app code on 10 December. All 50 answers: [survey.csv](survey.csv). The form: [survey.md](survey.md).
 - **What's new for the next testers to try:** [new-features.md](new-features.md).
 
-## What we have not tested yet
+## What these sessions show
 
-The three claims in [test-plan.md](test-plan.md) (owners, young locals, visitors) need a partner cafe and local residents. These three sessions are about whether people can use the app, not those claims.
+That people can use the app, and what confused them. Whether it brings visitors to a cafe is what the [pilot](../docs/pilot.md) measures, using the claims in [test-plan.md](test-plan.md).

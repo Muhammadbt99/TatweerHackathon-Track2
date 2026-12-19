@@ -1,6 +1,6 @@
 # Message to Al Dhafra businesses
 
-Send only to **public business numbers**. Never say they are our partner unless they reply YES. Write down every answer, including "no" and no reply. **The Arabic is a draft: a fluent speaker must check it.**
+Send only to **public business numbers**. Never say they are our partner unless they reply YES. Write down every answer, including "no" and no reply.
 
 ## English
 

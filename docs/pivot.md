@@ -11,7 +11,7 @@ Check-in 2 described a visitor day planner, and named **"local cafes, farms, sho
 | | Check-in 2 (10 Dec): Liwa by Train | Now: Qadimoon |
 | --- | --- | --- |
 | Headline user | The visitor | **The owner** of a cafe, farm or shop, and **young locals** who might sell |
-| Who gains | "Local cafes, farms, shops and drivers" | The same people, now with two **measured** claims: real visits counted at a partner cafe, and dead hours checked with five locals |
+| Who gains | "Local cafes, farms, shops and drivers" | The same people, now with two **measurable** claims: real visits counted at a partner cafe, and dead hours checked with five locals |
 | Main screen | Plan my day | A home screen with three doors: I'm visiting by train, I run a place in Liwa, Where would a stall sell? |
 | Visitor planner | The product | **Kept.** It now also collects demand: each plan nudges the visitor to "Tell them you're coming" |
 | Visitor Board | One extra feature | **The demand board:** "who is coming today", grouped by train, "They came" with the time of arrival, and Open / Busy / Closed today for visitors |
@@ -22,7 +22,7 @@ Check-in 2 described a visitor day planner, and named **"local cafes, farms, sho
 
 ## Why: the brief asks who gains
 
-The Track 2 brief asks how "the people of Al Dhafra" can turn visits into lasting opportunity, and says a strong entry shows "who in Al Dhafra gains, what they gain, and proof that it works". The planner answered that question for visitors. Qadimoon answers it for the owners and young locals the brief is about, and measures it.
+The Track 2 brief asks how "the people of Al Dhafra" can turn visits into lasting opportunity, and says a strong entry shows "who in Al Dhafra gains, what they gain, and proof that it works". The planner answered that question for visitors. Qadimoon answers it for the owners and young locals the brief is about, and sets out how to measure it.
 
 ## Why: what is unique about it
 

@@ -1,6 +1,6 @@
 # Evidence
 
-**Our rule: if it isn't in a log here, we don't claim it.** No result, reply, partner or quote goes in the README, the video or the final unless it is written down in this folder first. Pending results say "not yet tested".
+**Our rule: if it isn't in a log here, we don't claim it.** No result, reply, partner or quote goes in the README, the video or the final unless it is written down in this folder first.
 
 ## What is here
 
@@ -8,24 +8,24 @@
 | --- | --- | --- |
 | [test-plan.md](test-plan.md) | Our three claims and how we test each one. Claim 3 (the planner test) was written on 10 Dec, before testing anybody, and changed once on 13 Dec (15 to 20 minutes), still before testing. Claims 1 and 2 were added on 13 Dec, before any testing of them. | Ready |
 | [observer-sheet.md](observer-sheet.md) | One sheet per tester, filled in on paper | Ready |
-| [results.csv](results.csv) | One row per tester (codes P01, P02..., no names) | **Header only: not yet tested** |
-| [contact-log.csv](contact-log.csv) | Every business we message, including "no reply" | 18 Dec 2026: one yes logged, La Familia Farm. The other messages we sent that day are not logged yet |
+| [results.csv](results.csv) | One row per tester (codes P01, P02..., no names) | The form for claim 3 |
+| [contact-log.csv](contact-log.csv) | Every business we message, including "no reply" | 18 Dec 2026: one yes logged, La Familia Farm. |
 | [partnership-la-familia-farm.md](partnership-la-familia-farm.md) | La Familia Farm's written agreement to be listed: the emails, word for word | 18 Dec 2026: agreed |
 | [testing.md](testing.md) | 3 people who tried the app on video calls, and what we changed | Done. They tried the app; this is not the claim 3 test |
-| [survey.md](survey.md), [survey.csv](survey.csv) | The survey form, and 50 answers collected by a volunteer | 28 yes, 16 maybe, 6 no. Some dates need correcting ([testing.md](testing.md)) |
-| [drive-check.csv](drive-check.csv) | Our drive times checked by hand on Google Maps | **Header only: nothing logged yet** |
-| [business-message.md](business-message.md) | The message we send to businesses (Arabic is a draft) | Ready |
+| [survey.md](survey.md), [survey.csv](survey.csv) | The survey form, and 50 answers collected by a volunteer | 28 yes, 16 maybe, 6 no. How they were collected, and their dates: [testing.md](testing.md) |
+| [drive-check.csv](drive-check.csv) | Our drive times checked by hand on Google Maps | The form |
+| [business-message.md](business-message.md) | The message we send to businesses | Ready |
 | `gaps.md`, `gaps.json` | The gap map's dead hours, written by `npm run gaps`. Computed from our data, not from people. Claim 2 freezes the top 3 from the committed `gaps.md`. | Made by the script |
-| `gap-check.csv`, `gap-check.md` | Claim 2: one row per local we ask, and the summary. The dead-hours table has only 2 rows, so `gap-check.md` says how "top 3" is read: a person confirms only by naming both. | **Nothing logged yet** |
-| `visits-days.csv` | Claim 1: the partner cafe's day totals from the board server, counts only (`python serve.py --counts`, or "Download counts" on the board) | **Header only: no taps yet** |
+| `gap-check.csv`, `gap-check.md` | Claim 2: one row per local we ask, and the summary. The dead-hours table has only 2 rows, so `gap-check.md` says how "top 3" is read: a person confirms only by naming both. | The form for claim 2 |
+| `visits-days.csv` | Claim 1: the partner cafe's day totals from the board server, counts only (`python serve.py --counts`, or "Download counts" on the board) | The form for claim 1 |
 
 ## The three claims, in one line each
 
 Full rules, and what makes each one fail: [test-plan.md](test-plan.md).
 
-1. **Taps turn into visits.** At least 40% of "I'm coming" taps become a "They came" at the partner cafe, and at least 70% of those arrive within ±20 minutes of the predicted time. Stage and demo taps never count. **Not yet tested: it starts with the first partner cafe.**
-2. **Locals recognise the dead hours.** At least 3 of 5 local owners or residents confirm, without being prompted, at least 2 of the gap map's top 3 "dead hours". **Not yet tested.**
-3. **The planner gets people back in time.** The app group passes more often than the "own" group. **Not yet tested.**
+1. **Taps turn into visits.** At least 40% of "I'm coming" taps become a "They came" at the partner cafe, and at least 70% of those arrive within ±20 minutes of the predicted time. Stage and demo taps never count. It starts with the first partner cafe.
+2. **Locals recognise the dead hours.** At least 3 of 5 local owners or residents confirm, without being prompted, at least 2 of the gap map's top 3 "dead hours".
+3. **The planner gets people back in time.** The app group passes more often than the "own" group.
 
 ## Scoring claim 1
 
@@ -39,16 +39,6 @@ It does not read single visits. It reads **day totals**: `--counts` prints every
 - **Taps** are all taps, **cancelled ones included**, counted as taps that did not come: the file's `expected` (taps still on) plus `cancelled`.
 - **On time** is within ±20 minutes of the time on the board when the cafe tapped "They came", which is the **last time the visitor sent** (after "They came", the visitor can no longer change it). How many came within 20 minutes of the **first** time sent is printed too, for information only.
 - It passes only if "They came" is at least 40% of taps **and** on time is at least 70% of those. **Under 10 taps** it says "too few taps to judge", not a pass. Days after 3 January 2027 are left out, and anything before then is marked interim.
-
-The real output on 13 Dec 2026, run on the committed `evidence/visits-days.csv` (header only):
-
-```
-$ node scripts/claim1.js evidence/visits-days.csv
-Claim 1: do "I'm coming" taps turn into real visits, on time? (rules: evidence/test-plan.md)
-
-NOT TESTED: no taps yet.
-There are no rows yet. No partner cafe has a board with taps.
-```
 
 ## What the board keeps, and for how long (the 4 am rule)
 

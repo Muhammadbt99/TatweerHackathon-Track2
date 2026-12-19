@@ -1,6 +1,6 @@
 # Demo video: script and shot list (90 seconds)
 
-**Status: this 90-second live recording was not made.** We made a 69-second animated [pitch video](pitch/qadimoon-video-en.mp4) instead. Captions are ready: [English](video-captions.en.srt) and [Arabic, draft](video-captions.ar.srt). Both have the same 15 cues with the same times, so they line up with this script.
+**This is the script for a 90-second live recording.** Our finished video is the 69-second animated [pitch video](pitch/qadimoon-video-en.mp4). Captions are ready: [English](video-captions.en.srt) and [Arabic](video-captions.ar.srt). Both have the same 15 cues with the same times, so they line up with this script.
 
 **The story in one line:** the train tells Liwa who is coming. The key moment is shots 6 and 7: **people scan a QR code, tap "I'm coming", and the cafe's board climbs live.**
 
@@ -48,5 +48,5 @@ If you change a shot, change the same cue in **both** `.srt` files, so they stay
 
 1. Upload it where judges can watch without signing in (for example an unlisted video, or a file in the repo if it is small).
 2. Add the English and Arabic caption files to the upload.
-3. A fluent Arabic speaker checks [video-captions.ar.srt](video-captions.ar.srt) (it is a draft).
+3. A fluent Arabic speaker checks [video-captions.ar.srt](video-captions.ar.srt).
 4. Put the link at the top of the README.

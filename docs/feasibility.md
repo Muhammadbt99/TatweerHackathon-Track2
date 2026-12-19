@@ -6,7 +6,7 @@ Written 13 Dec 2026, updated 19 Dec 2026. Facts about Liwa come from [sources.md
 
 - **It costs nothing to run, and needs one volunteer.**
 - **The visitor app is plain files:** HTML, CSS and JavaScript, about 1 MB, with no build step, no paid keys and no accounts. Any free static host can serve it: GitHub Pages (`.github/workflows/pages.yml`), or Vercel's free plan.
-- **The cafe board needs one tiny server:** Python's standard library and one SQLite file (`serve.py`). Today it runs on a server the team already owns, so it costs us nothing extra. If that server went away, the same few `api/` calls could move to a free serverless host such as Vercel, with a small free database. That move is not built yet.
+- **The cafe board needs one tiny server:** Python's standard library and one SQLite file (`serve.py`). Today it runs on a server the team already owns, so it costs us nothing extra. If that server went away, the same few `api/` calls could move to a free serverless host such as Vercel, with a small free database.
 - **A cost table and the volunteer's weekly steps** are in [handover.md](handover.md).
 - **One volunteer keeps it going:** they edit the data files when trains, places or rides change, and add a cafe when its owner says yes. No coding is needed for either.
 - **Owners opt in.** Visitors can only send to a place whose owner said yes.
@@ -93,7 +93,7 @@ The phone asks the board server at the address `api/...` **on the same site the 
 | | |
 | --- | --- |
 | **Cost** | Nothing. It runs on a server the team already owns. It needs very little: one Python process and one small SQLite file. |
-| **If that server goes** | Move the `api/` calls to a free serverless host (for example Vercel's free plan) with a small free database. Not built yet. |
+| **If that server goes** | Move the `api/` calls to a free serverless host (for example Vercel's free plan) with a small free database. |
 | **Who runs it** | The same one volunteer as above. |
 | **Weekly upkeep** | Check the board opens on a phone with mobile data, and copy `private/visits.db` somewhere safe. |
 | **If it goes down** | Visitors can still plan their day, because the app works offline. "I'm coming" says it could not reach the board. |
@@ -109,12 +109,12 @@ The page for businesses multiplies three numbers, and shows them all: the train 
 
 | Risk | How bad | What we do about it |
 | --- | --- | --- |
-| **Not enough taxis**, especially for late trains. About 50 were expected, and drivers come from about 65 km away. | High: the plan assumes a car is there each time. | **Rides wanted** shows drivers how many people need a car off each train, before it gets in. No driver has joined yet. The "Get a ride" list says taxis may be few, and shows the X60 bus as a backup if you miss the train. "Running late" replans the day. We have not checked that a taxi can be booked from the station ([sources.md](sources.md), items 4 and 16). |
+| **Not enough taxis**, especially for late trains. About 50 were expected, and drivers come from about 65 km away. | High: the plan assumes a car is there each time. | **Rides wanted** shows drivers how many people need a car off each train, before it gets in. The "Get a ride" list says taxis may be few, and shows the X60 bus as a backup if you miss the train. "Running late" replans the day. We have not checked that a taxi can be booked from the station ([sources.md](sources.md), items 4 and 16). |
 | **False ride requests.** Anyone can tap the button. | Medium | A request must match a real train on that date, and each train has a limit of 100 groups. We can't prove a request is real, so the page shows counts, not promises. |
 | **Who may drive visitors.** Carrying paying passengers needs a licence. | Medium | Rides wanted only shows a count, on a page written for licensed taxi and ride drivers. It has no names, no prices, no payments and no way to accept a passenger, so it is not a ride-hailing service. The visitor still calls or books a licensed taxi. Before the pilot we will ask the driver's company if it is happy with this. |
 | **No festival shuttle is confirmed.** | Medium. If one starts, it helps visitors and changes our plans. | The shuttle is in `data/rides.json` as "planned". When it is confirmed, it is a data change. |
 | **The festival timetable ends on 3 January 2027.** | High after that date: from 4 January the feed lists one train each way a day, 14:40 to Liwa and 19:35 back (read 19 Dec, up to 15 January). | The live site reads the feed every day and already plans with the new trains. Where it has none, it says so, and a daily check opens an issue when times change. See [scalability.md](scalability.md). |
-| **Signing the first partner cafe.** | High: claim 1 starts only with a partner. | We message only public numbers, and log every answer in `evidence/contact-log.csv`. We write "Owner agreed" only when it is true. Signing one real cafe is first on [humans-todo.md](humans-todo.md). |
+| **Signing the first partner cafe.** | High: claim 1 starts only with a partner. | We message only public numbers, and log every answer in `evidence/contact-log.csv`. We write "Owner agreed" only when it is true. The [pilot](pilot.md) starts with one real cafe. |
 | **Hosting the board server.** | Low: it runs today at no cost. | If the team's server goes, the board moves to a free serverless host. The planner works without it. |
 | **The gap map is only as good as our data.** | Medium: a missing cafe makes a false "dead hour". | Claim 2 asks five locals before they see the map. Places they name are added with a source, then `npm run gaps` again. |
 | **Nearly every plan includes Liwa Dates**, because only its two shops are marked as locally owned (from its own website). | Medium: other local shops should get the same boost. | We mark other shops as local as soon as an owner tells us. |

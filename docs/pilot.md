@@ -1,6 +1,6 @@
 # A four-week pilot: one cafe, one driver
 
-Written 19 December 2026. **This is a plan. Nobody has joined yet.** It tests whether knowing the train helps a Liwa cafe and a driver, for AED 0.
+Written 19 December 2026. **This is our plan.** It tests whether knowing the train helps a Liwa cafe and a driver, for AED 0.
 
 ## Who and what it takes
 

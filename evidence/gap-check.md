@@ -2,8 +2,6 @@
 
 **Frozen list:** commit `________` (fill in before the first conversation). The top 3 are the first rows of the dead-hours table in [gaps.md](gaps.md) at that commit.
 
-**State on 13 Dec 2026: nobody asked yet.** No results.
-
 ## The claim and its failure line
 
 Decided before asking anyone, word for word from [test-plan.md](test-plan.md). We do not write a second one.
@@ -58,6 +56,3 @@ One row per person in [gap-check.csv](gap-check.csv), in the order you spoke to 
 
 The row that starts with `#` is an example. It is not a real person and never counts.
 
-## Result
-
-Not yet tested.

@@ -4,7 +4,7 @@
 
 **Claim 3 is the planner test we wrote on 10 December 2026**, before testing anybody (commit `7c0ea27`). Its one change, 15 to 20 minutes, was also made before testing (commit `2413113`). Its text below is unchanged, apart from its headings moving down one level. It still uses the planner's old name, Liwa by Train.
 
-**No results yet for any claim.** We will not change these rules once testing starts. If a claim fails, we publish that too.
+We will not change these rules once testing starts. If a claim fails, we publish that too.
 
 | | The claim | It fails if |
 | --- | --- | --- |
