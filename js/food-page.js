@@ -140,6 +140,7 @@ function card(p) {
       p.example && el('p', { class: 'demo-tag' }, t('sample.tag')),
       el('p', { class: 'food-kind' }, [t(`food.kind.${p.kind}`), far].filter(Boolean).join(' · '),
         p.today?.status && el('span', { class: `food-today ${p.today.status}` }, t(`food.status.${p.today.status}`))),
+      p.checkFirst && el('p', { class: 'food-check' }, t('food.checkFirst')),
       p.about && el('p', { class: 'food-about', dir: 'auto' }, p.about),
       el('div', { class: 'food-go' },
         toggle,

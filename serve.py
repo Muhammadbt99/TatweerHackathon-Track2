@@ -415,7 +415,7 @@ def main():
     if chosen.listings:
         for listing in listings_of(book).waiting():
             photos = ", ".join(f"/api/photos/{n}" for n in listing["photos"]) or "no photos"
-            print(f"{listing['id']}  {listing['name']} ({listing['kind']}){'  REPORTED ' + str(listing['reports']) + ' times' if listing['reports'] else ''}  {listing['lat']},{listing['lon']}  "
+            print(f"{listing['id']}  {listing['name']} ({listing['kind']}){'  SHOWN NOW' if listing['shown'] else ''}{'  REPORTED ' + str(listing['reports']) + ' times' if listing['reports'] else ''}  {listing['lat']},{listing['lon']}  "
                   f"{len(listing['menu'])} on the menu  {photos}")
         return
     if chosen.show or chosen.hide:

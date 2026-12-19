@@ -20,7 +20,7 @@ from visits import Problem, clean_note, scramble
 KINDS = ("restaurant", "cafe", "stall", "shop", "farm", "other")
 COUNTED = ("view", "scan", "menu", "directions", "share", "order")
 STATUSES = ("open", "busy", "closed")
-REPORTS_HIDE = 3            # visitors' reports that hide a listing until it is looked at again
+REPORTS_ASK = 3             # visitors' reports that ask people to check first, until we look at the listing again
 NAME_MOST = 60
 ABOUT_MOST = 140
 ITEM_MOST = 40
@@ -147,7 +147,8 @@ class Listings:
     def public(self, row):
         return {"id": row["id"], "name": row["name"], "kind": row["kind"], "about": row["about"], "lat": row["lat"],
                 "lon": row["lon"], "station": row["station"], "cover": row["cover"], "menu": self.json.loads(row["menu"]),
-                "phone": row["phone"], "whatsapp": row["whatsapp"], "today": self.today_of(row)}
+                "phone": row["phone"], "whatsapp": row["whatsapp"], "today": self.today_of(row),
+                "checkFirst": bool(row["shown"]) and row["reports"] >= REPORTS_ASK}
 
     def today_of(self, row):
         """The owner's Open, Busy or Closed and the items sold out, for today only: tomorrow starts fresh."""
@@ -180,12 +181,12 @@ class Listings:
         return json.dumps({**said, "soldOut": [i for i, item in enumerate(menu) if item["name"] in names]})
 
     def report(self, id):
-        """A visitor says something is wrong. After REPORTS_HIDE, the listing waits to be looked at again."""
+        """A visitor says something is wrong. A person looked at every shown listing and we cannot tell one
+        visitor from another, so reports never hide it: they put it on our list again, with a note for visitors."""
         with closing(self.open()) as db, db:
             if not db.execute("SELECT 1 FROM listings WHERE id = ? AND shown = 1", (id,)).fetchone():
                 raise Problem(404)
             db.execute("UPDATE listings SET reports = reports + 1 WHERE id = ?", (id,))
-            db.execute("UPDATE listings SET shown = 0 WHERE id = ? AND reports >= ?", (id, REPORTS_HIDE))
 
     def preview(self, id):
         """A shown listing, for the link preview at /l/<id>; None if it is not shown."""
@@ -298,9 +299,10 @@ class Listings:
     # ---------- for whoever runs the server ----------
 
     def waiting(self):
+        """New and changed listings, and shown ones that visitors reported."""
         with closing(self.open()) as db:
-            return [{**self.public(row), "reports": row["reports"], "photos": [n for n in [row["cover"]] + [i["photo"] for i in self.json.loads(row["menu"])] if n]}
-                    for row in db.execute("SELECT * FROM listings WHERE shown = 0 ORDER BY changed")]
+            return [{**self.public(row), "reports": row["reports"], "shown": bool(row["shown"]), "photos": [n for n in [row["cover"]] + [i["photo"] for i in self.json.loads(row["menu"])] if n]}
+                    for row in db.execute("SELECT * FROM listings WHERE shown = 0 OR reports > 0 ORDER BY shown, changed")]
 
     def set_shown(self, id, shown):
         with closing(self.open()) as db, db:

@@ -794,18 +794,21 @@ class LocalBusinesses(Running):
         id, key = self.add({**SHOP, "menu": [{"name": "Karak", "nameAr": "كرك", "price": 2}]})
         self.assertEqual(self.api("GET", f"listings/{id}", **{"X-Listing-Key": key})[1]["listing"]["menu"][0]["nameAr"], "كرك")
 
-    def test_three_reports_hide_it_until_it_is_looked_at_again(self):
+    def test_reports_never_hide_it_but_ask_for_another_look(self):
         id, _ = self.add()
         listings = serve.listings_of(self.book)
         self.assertEqual(self.api("POST", f"listings/{id}/report", {})[0], 404)  # not shown: nothing to report
         listings.set_shown(id, True)
-        for _ in range(3):
+        self.assertEqual(listings.waiting(), [])
+        for n in range(1, 4):
             self.assertEqual(self.api("POST", f"listings/{id}/report", {})[0], 200)
-        self.assertEqual(self.api("GET", "listings")[1]["listings"], [])
-        self.assertEqual(listings.waiting()[0]["reports"], 3)
-        listings.set_shown(id, True)
-        self.assertEqual(self.api("POST", f"listings/{id}/report", {})[0], 200)  # counting starts again
-        self.assertEqual(len(self.api("GET", "listings")[1]["listings"]), 1)
+            [seen] = self.api("GET", "listings")[1]["listings"]  # still there
+            self.assertIs(seen["checkFirst"], n >= 3)
+            self.assertNotIn("reports", seen)  # the number is for us, not for visitors
+            self.assertEqual([(w["reports"], w["shown"]) for w in listings.waiting()], [(n, True)])
+        listings.set_shown(id, True)  # looked at again: all clear
+        self.assertEqual(listings.waiting(), [])
+        self.assertIs(self.api("GET", "listings")[1]["listings"][0]["checkFirst"], False)
 
     def test_orders_are_counted(self):
         id, key = self.add()
