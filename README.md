@@ -122,7 +122,7 @@ A new station is a data edit, not new code. Liwa and Madinat Zayed work today; t
 
 - **3 people outside our team tested the app** on video calls: one on their own phone, two through our shared screen. One said "overall well built, quite easy to understand". What each one said, and what we changed: [evidence/testing.md](evidence/testing.md).
 - **La Familia Farm in Liwa confirmed in writing** on 19 December 2026 that it is working with us on Qadimoon. It shows as **Coming soon**, because its egg sales are paused and it takes no visitors.
-- **Survey:** a volunteer asked 50 people if they would use the app. **28 said yes, 16 maybe, 6 no.** Everyone asked after the app was running went through it first, then answered. The answers were voice-recorded and turned into text with AI. [All 50 answers](evidence/survey.csv) · [How they were collected, and their dates](evidence/testing.md#since-these-sessions) · [The questions](evidence/survey.md).
+- **Survey:** a volunteer asked 50 people if they would use the app. **28 said yes, 16 maybe, 6 no.** Everyone asked after the app was running went through it first, then answered. The answers were voice-recorded and then transcribed and summarised with AI. [All 50 answers](evidence/survey.csv) · [How they were collected, and their dates](evidence/testing.md#since-these-sessions) · [The questions](evidence/survey.md).
 
 **Real and example:** the cafe in the demo and the sample menus are examples, and are labelled. [The full list](JUDGES.md#5-what-is-real). Visitor numbers are high estimates, because nobody publishes how many people get off at Liwa.
 
