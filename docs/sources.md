@@ -1,6 +1,6 @@
 # Where our facts come from
 
-Almost everything here was looked up on **10 December 2026** on public web pages. A few rows were added or re-checked on **13 December 2026**, and they say so. We contacted nobody for these facts. (On 18 December we emailed La Familia Farm about being listed: [the emails](../evidence/partnership-la-familia-farm.md).) The Arabic in the data files is a draft and needs a fluent reader.
+Almost everything here was looked up on **10 December 2026** on public web pages. A few rows were added or re-checked on **13 December 2026**, and they say so. We contacted nobody for these facts. (On 18 December we emailed La Familia Farm about being listed: [the emails](../evidence/partnership-la-familia-farm.md).) A fluent Arabic speaker checked the app's Arabic.
 
 ## Read this first
 

@@ -1,5 +1,5 @@
 // Every word in the app, in both languages, in one place.
-// The Arabic is a DRAFT: a fluent speaker should read it before real people use it.
+// A fluent Arabic speaker checked the app. New or changed Arabic needs the same check.
 // {curly} parts are filled in by the app.
 import { DAY, addDays, clockText } from './time.js';
 

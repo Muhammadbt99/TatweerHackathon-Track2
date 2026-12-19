@@ -40,7 +40,7 @@ A station appears in the station list as soon as it is `coming`, or once it has 
 5. **Rides.** Add the station id to each ride that serves it, only if a source says so.
 6. **Check.** Run `node scripts/check-data.js` and `npm test`. Push. GitHub runs the tests again on every push (`.github/workflows/tests.yml`).
 
-No step needs JavaScript. The Arabic names still need a fluent reader.
+No step needs JavaScript. A fluent reader should check the Arabic names of any new place.
 
 ## The gap map for any station's timetable
 

@@ -111,5 +111,5 @@ The phone asks the board server at the address `api/...` **on the same site the 
 | **Nearly every plan includes Liwa Dates**, because only its two shops are marked as locally owned (from its own website). | Medium: other local shops should get the same boost. | We mark other shops as local as soon as an owner tells us. |
 | **Opening hours come from map listings**, not owners. | Medium | The plan says "Check it's open" for places with no known hours or that we could not confirm are open (`needsCheck` in `js/planner.js`). Owners who reply can correct their hours. |
 | **Drive times have no traffic.** | Medium on festival nights | We add 25% to every drive. This is our own choice, not a measured figure (`data/drive-times.json`). A hand check is planned (`evidence/drive-check.csv`). |
-| **The Arabic is a draft.** | Medium for Arabic speakers | A fluent reader must review it before real use. |
+| **New Arabic text can have mistakes.** | Low | A fluent Arabic speaker checked the app. Anything added later needs the same check. |
 | **Keeping it going after the hackathon.** | Medium | The data keeper job is small and needs no coding. Anyone can follow [scalability.md](scalability.md). |

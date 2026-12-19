@@ -41,7 +41,7 @@ A free phone app that plans a visitor's day around their train, and tells Liwa's
 
 | Criterion | What we have | Proof |
 | --- | --- | --- |
-| **Working MVP** | ✅ Live, in English and Arabic, works offline<br>✅ 506 automatic tests, run on every push | [App](https://track2.technebula.org/) · [Demo](https://track2.technebula.org/demo/) · [Tests](https://github.com/Muhammadbt99/TatweerHackathon-Track2/actions/workflows/tests.yml) |
+| **Working MVP** | ✅ Live, in English and Arabic (checked by a fluent speaker), works offline<br>✅ 506 automatic tests, run on every push | [App](https://track2.technebula.org/) · [Demo](https://track2.technebula.org/demo/) · [Tests](https://github.com/Muhammadbt99/TatweerHackathon-Track2/actions/workflows/tests.yml) |
 | **Problem and fit** | ✅ Every fact has a source and a date | [Sources](docs/sources.md) |
 | **Evidence from users** | ✅ 3 testers on video, and what we changed<br>A survey of 50 people | [Testing](evidence/testing.md) · [Survey answers](evidence/survey.csv) |
 | **Novelty** | ✅ The train itself is the signal | [Section 3](#3-the-solution) |
@@ -117,7 +117,7 @@ A new station is a data edit, not new code. Liwa and Madinat Zayed work today; t
 - **La Familia Farm in Liwa agreed in writing** to be listed, on 18 December 2026. It shows as **Coming soon**, because its egg sales are paused and it takes no visitors.
 - **Survey:** a volunteer asked 50 people if they would use the app. **28 said yes, 16 maybe, 6 no.** The answers were voice-recorded and turned into text with AI. 15 of them are dated 5 to 9 December, before our first app code on 10 December, so those dates need correcting. [All 50 answers](evidence/survey.csv) · [The questions](evidence/survey.md).
 
-**Limits:** no cafe has joined yet, so the cafe and some menus are examples, and are labelled. Visitor numbers are high estimates, because nobody publishes how many people get off at Liwa. The Arabic still needs a check by a fluent reader.
+**Limits:** no cafe has joined yet, so the cafe and some menus are examples, and are labelled. Visitor numbers are high estimates, because nobody publishes how many people get off at Liwa.
 
 ### Changes since Milestone 3 (15 December)
 
