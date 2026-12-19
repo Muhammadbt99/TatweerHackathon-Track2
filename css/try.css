@@ -1,0 +1,12 @@
+/* Every side in one place (try.html): four big cards. */
+.sides { display: grid; gap: 12px; margin: 22px 0 0; padding: 0; list-style: none; }
+.side-card { display: grid; grid-template-columns: auto 1fr auto; gap: 16px; align-items: center; height: 100%; padding: 18px; border-radius: 22px; background: #fff8ea; color: var(--ink); text-decoration: none; box-shadow: 0 10px 24px -14px rgb(60 40 10 / .5); transition: transform .15s; }
+.side-card:hover { transform: translateY(-2px); }
+.side-icon { display: grid; place-items: center; width: 56px; height: 56px; border-radius: 50%; background: var(--night); color: var(--cream); }
+.side-icon .icon { width: 28px; height: 28px; }
+.side-card strong { display: block; font: 400 24px/1.15 var(--poster); padding-top: 4px; color: var(--terra); }
+.side-card small { display: block; margin-top: 4px; font-size: 16px; line-height: 1.4; }
+.sides-demo { margin-top: 18px; }
+.sides-demo a { display: inline-flex; align-items: center; min-height: 48px; font-weight: 700; }
+@media (min-width: 900px) { .sides { grid-template-columns: 1fr 1fr; gap: 16px; } }
+@media (prefers-reduced-motion: reduce) { .side-card { transition: none; } .side-card:hover { transform: none; } }

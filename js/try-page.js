@@ -1,0 +1,41 @@
+// Every side of Qadimoon in one place (try.html): one tap opens it as a visitor, a cafe, a driver or an owner.
+// Each link is the demo, so the people and the cafes are made up, and nothing typed there is sent.
+import { el, icon } from './dom.js';
+import { t, setLanguage, language } from './words.js';
+import { load, save, started } from './store.js';
+import { buildScene, setHour } from './scene.js';
+
+const $ = id => document.getElementById(id);
+
+export const SIDES = [
+  { key: 'visitor', icon: 'train', page: lang => `./?demo=1&lang=${lang}#day` },
+  { key: 'cafe', icon: 'cafe', page: lang => `stage.html?demo=1&lang=${lang}` },
+  { key: 'driver', icon: 'car', page: lang => `business.html?demo=1&lang=${lang}#rides` },
+  { key: 'owner', icon: 'shop', page: lang => `business.html?demo=1&lang=${lang}` },
+];
+
+function draw() {
+  const html = document.documentElement;
+  html.lang = language();
+  html.dir = language() === 'ar' ? 'rtl' : 'ltr';
+  document.title = `${t('sides.title')} · ${t('appName')}`;
+  $('brand').querySelector('span').textContent = t('appName');
+  const other = language() === 'en' ? 'ar' : 'en';
+  Object.assign($('lang'), { textContent: other === 'ar' ? 'عربي' : 'EN', lang: other, title: t('otherLanguage') });
+  $('title').textContent = t('sides.title');
+  $('lede').textContent = t('sides.lede');
+  $('sides').replaceChildren(...SIDES.map(s => el('li', {}, el('a', { class: `side-card ${s.key}`, href: s.page(language()) },
+    el('span', { class: 'side-icon' }, icon(s.icon)),
+    el('span', {}, el('strong', {}, t(`sides.${s.key}`)), el('small', {}, t(`sides.${s.key}Try`))),
+    icon('go')))));
+  $('demo').textContent = t('sides.demo');
+}
+
+if (globalThis.document) {
+  setLanguage(new URLSearchParams(location.search).get('lang') ?? load('lang') ?? (navigator.language?.startsWith('ar') ? 'ar' : 'en'));
+  $('lang').addEventListener('click', () => { setLanguage(language() === 'en' ? 'ar' : 'en'); save('lang', language()); draw(); });
+  buildScene($('view'));
+  setHour($('view'), 16.5);
+  draw();
+  started();
+}
