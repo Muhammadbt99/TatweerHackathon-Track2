@@ -136,6 +136,6 @@ The booking page was only checked by others for 10, 11 and 12 December. We found
 14. **Left out:** Al Dhafra Fort museum (about 30 km from Madinat Zayed, and two sources disagree on its hours) and the Al Dhafra camel festival (ended 10 December).
 15. **Careem, Uber or Yango at Liwa.** Only one news guide (`emirates247-guide`) says they work at the stations. A second search on 13 December found no other source. The app shows them as "Not checked by us".
 16. **Booking a taxi from Liwa Station.** Khaleej Times saw taxis waiting outside, but no source says you can book one to or from the station ahead of time. 600 53 53 53 is Abu Dhabi's general booking number. Someone should call it and ask.
-17. **How many people ride to Liwa.** We found no published ridership: not per train, not per day, not in total, and no sold-out report (`research/ridership-and-trains.md`, 13 Dec 2026). The only figure is a ceiling, "up to 400 passengers" per train (`er-capacity`). So the gap map counts train windows, and never people.
+17. **How many people ride to Liwa.** We found no published ridership: not per train, not per day, not in total, and no sold-out report. The only figure is a ceiling, "up to 400 passengers" per train (`er-capacity`). So the gap map counts train windows, and never people.
 
 `safetyFactor` 1.25 in `drive-times.json` is **our own choice**, not from a source.
