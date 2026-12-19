@@ -4,6 +4,10 @@
 
 ▶ **[Try the app](https://track2.technebula.org/)** · **[Watch the 2-minute demo](https://track2.technebula.org/demo/)** · **[Watch 3 people test it](https://drive.google.com/drive/folders/1zVIekfqEyTkED-IAV1v7v1vdFw98WhuQ?usp=sharing)**
 
+**Pitch:** video, 69 seconds ([English](docs/pitch/qadimoon-video-en.mp4), [Arabic](docs/pitch/qadimoon-video-ar.mp4)) · slides ([English](docs/pitch/qadimoon-slides-en.pdf), [Arabic](docs/pitch/qadimoon-slides-ar.pdf))
+
+**A Liwa business has said yes in writing:** La Familia Farm, on 18 December 2026 ([the emails](evidence/partnership-la-familia-farm.md)).
+
 Tatweer Hackathon Edition 2, Track 2: Community · Team TechNebula, GEMS Westminster School Sharjah · A school project, not an official railway app.
 
 | Home | The cafe's board | The visitor's day |
@@ -18,12 +22,16 @@ The screenshots use example data: the cafe and its visitors are made up.
 | --- | --- | --- |
 | **Working MVP** | ✅ Live, in English and Arabic, works offline | [App](https://track2.technebula.org/) · [Demo](https://track2.technebula.org/demo/) |
 | **Problem and fit** | ✅ Every fact has a source and a date | [Sources](docs/sources.md) |
-| **Evidence from users** | ✅ 3 testers on video, and what we changed<br>⚠️ A survey of 50 people<br>❌ Our 3 claims are not tested yet | [Testing](evidence/testing.md) |
+| **Evidence from users** | ✅ 3 testers on video, and what we changed | [Testing](evidence/testing.md) |
 | **Novelty** | ✅ The train itself is the signal | [Section 3](#3-the-solution) |
 | **Feasibility** | ✅ AED 0 to run, one volunteer | [Feasibility](docs/feasibility.md) |
 | **Partnership** | ✅ A Liwa farm agreed in writing | [The emails](evidence/partnership-la-familia-farm.md) |
 
-✅ done · ⚠️ partly · ❌ not yet
+### A 2-minute tour
+
+1. **Visitor:** open the [app](https://track2.technebula.org/), tap **I'm visiting by train**, pick two train times, then **Plan my day**.
+2. **Cafe:** open the [stage](https://track2.technebula.org/stage.html?demo=1). On the phone tap **Plan my day**, **I'm coming**, then **Send**. The cafe's board counts them in.
+3. **Any business:** open [For businesses](https://track2.technebula.org/business.html) to see the next two weeks.
 
 ## 1. The problem
 
