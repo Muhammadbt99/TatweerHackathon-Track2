@@ -16,7 +16,7 @@ body[data-screen=now] { background: var(--field); transition: background-color .
 
 .now-words { text-align: center; }
 .now-words h1 { font: 400 clamp(52px, 16cqw, 76px)/1 var(--poster); padding-top: 6px; }
-.now-words p { font-size: 20px; font-weight: 600; line-height: 1.35; text-wrap: balance; }
+.now-words p { font-size: 1.25rem; font-weight: 600; line-height: 1.35; text-wrap: balance; }
 [data-phase=leave] .now-words h1 { animation: beat 1s ease-in-out infinite alternate; }
 @keyframes beat { to { transform: scale(1.05); } }
 
@@ -25,7 +25,7 @@ body[data-screen=now] { background: var(--field); transition: background-color .
 .board::before { content: ''; position: absolute; inset-inline: 22%; bottom: 100%; height: 26px; border-inline: 5px solid #c8923a; }
 .flaps { display: flex; justify-content: center; align-items: flex-start; gap: 4px; direction: ltr; perspective: 700px; }
 .pair { display: grid; grid-template-columns: auto auto; gap: 6px; }
-.unit { grid-column: 1 / -1; text-align: center; font-size: 16px; color: #d9c8a2; }
+.unit { grid-column: 1 / -1; text-align: center; font-size: 1rem; color: #d9c8a2; }
 .colon { font: 400 64px/1 var(--poster); padding-top: 26px; width: 20px; text-align: center; color: #e5b04c; }
 .flap { --h: clamp(96px, 29cqw, 124px); position: relative; display: block; width: clamp(62px, 18.5cqw, 82px); height: var(--h); font: 400 calc(var(--h) * .86)/1 var(--poster); transform-style: preserve-3d; }
 .half { position: absolute; inset-inline: 0; height: 50%; overflow: hidden; background: #1d2740; backface-visibility: hidden; }
@@ -38,8 +38,8 @@ body[data-screen=now] { background: var(--field); transition: background-color .
 .half.bottom.fold { transform: rotateX(91deg); }
 
 .rows { margin-top: 8px; }
-.rows li { display: grid; grid-template-columns: 78px 1fr; gap: 10px; align-items: center; min-height: 46px; padding: 4px 8px; border-top: 2px dotted rgb(229 176 76 / .35); font-size: 18px; }
-.rows .at { font-size: 25px; color: #e5b04c; text-align: start; padding: 6px 0 0; }
+.rows li { display: grid; grid-template-columns: 78px 1fr; gap: 10px; align-items: center; min-height: 46px; padding: 4px 8px; border-top: 2px dotted rgb(229 176 76 / .35); font-size: 1.125rem; }
+.rows .at { font-size: 1.5625rem; color: #e5b04c; text-align: start; padding: 6px 0 0; }
 .rows .key { background: #e5b04c; color: #1b1a2e; font-weight: 700; border-radius: 12px; border: 0; }
 .rows .key .at { color: inherit; }
 .rows .key + li { border: 0; }
@@ -52,13 +52,13 @@ body[data-screen=now] { background: var(--field); transition: background-color .
 /* keep the plan when the app is closed or the phone is flat, and say when it works with no signal */
 .now-keep { display: grid; gap: 4px; justify-items: center; padding-top: 8px; border-top: 2px dotted color-mix(in srgb, currentColor 35%, transparent); }
 .now-keep > div { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 20px; }
-.now-keep .plain { font-size: 16px; }
+.now-keep .plain { font-size: 1rem; }
 
 /* the alarms sheet */
 .alarm-list { margin: 16px 0; border-block: 2px dotted #d3b87f; }
-.alarm-list li { display: grid; grid-template-columns: 78px 1fr; gap: 10px; align-items: center; min-height: 54px; font-weight: 600; font-size: 19px; }
+.alarm-list li { display: grid; grid-template-columns: 78px 1fr; gap: 10px; align-items: center; min-height: 54px; font-weight: 600; font-size: 1.1875rem; }
 .alarm-list li + li { border-top: 2px dotted #d3b87f; }
-.alarm-list .at { font-size: 27px; padding: 6px 0 0; text-align: start; color: var(--terra); }
+.alarm-list .at { font-size: 1.6875rem; padding: 6px 0 0; text-align: start; color: var(--terra); }
 .alarm-list + .big { margin-bottom: 10px; }
 
 .now > .landscape { position: absolute; inset-inline: 0; bottom: 0; width: 100%; height: 190px; z-index: 0; }
@@ -78,14 +78,14 @@ body[data-screen=now] { background: var(--field); transition: background-color .
 }
 
 /* --- demo only --- */
-.example { position: fixed; inset-inline: 0; top: 0; z-index: 30; height: 28px; background: #fff4de; color: #1b1a2e; font-size: 16px; line-height: 28px; font-weight: 600; text-align: center; }
+.example { position: fixed; inset-inline: 0; top: 0; z-index: 30; height: 28px; background: #fff4de; color: #1b1a2e; font-size: 1rem; line-height: 28px; font-weight: 600; text-align: center; }
 .is-demo { padding-top: 28px; }
 .is-demo[data-screen=day] .bar { top: 28px; }
 .now > .demo { position: fixed; z-index: 10; inset-inline: 12px; bottom: 14px; display: grid; grid-template-columns: 56px 1fr 62px; gap: 10px; align-items: center; padding: 6px 12px 6px 8px; border-radius: 36px; background: #0b1120; color: #fff4de; }
 .demo-play { display: grid; place-items: center; width: 52px; height: 52px; border-radius: 50%; background: #e5b04c; color: #1b1a2e; }
 .demo-play .icon { fill: currentColor; }
 .demo input { width: 100%; height: 48px; accent-color: #e5b04c; }
-.demo-time { font: 400 23px/1 var(--poster); padding-top: 4px; }
+.demo-time { font: 400 1.4375rem/1 var(--poster); padding-top: 4px; }
 body:has(.demo) .now { padding-bottom: 150px; }
 
 @media (min-width: 900px) {
@@ -105,7 +105,7 @@ body:has(.demo) .now { padding-bottom: 150px; }
 /* "Did this plan help?" after the trip */
 .now-ask:empty { display: none; }
 .feedback { display: grid; gap: 12px; padding: 18px; border-radius: 18px; background: #fbf0da; color: var(--ink); }
-.feedback h2 { margin: 0; font: 400 24px/1.15 var(--poster); color: var(--ink); }
+.feedback h2 { margin: 0; font: 400 1.5rem/1.15 var(--poster); color: var(--ink); }
 .feedback-choices { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .feedback-choice { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 52px; border-radius: 14px; background: #efe0bf; color: var(--ink); font-weight: 700; }
 .feedback-choice .icon { width: 20px; height: 20px; }
@@ -114,6 +114,6 @@ body:has(.demo) .now { padding-bottom: 150px; }
 .feedback-more[hidden] { display: none; }
 .feedback-more label { font-weight: 600; }
 .feedback-more textarea { width: 100%; padding: 10px 12px; border: 2px solid #d3b87f; border-radius: 12px; font: inherit; background: #fffaf0; color: var(--ink); resize: vertical; }
-.feedback-note { margin: 0; font-size: 14px; color: var(--earth); }
+.feedback-note { margin: 0; font-size: 0.875rem; color: var(--earth); }
 .feedback-said:empty { display: none; }
 .feedback-said, .feedback-thanks { margin: 0; font-weight: 600; }

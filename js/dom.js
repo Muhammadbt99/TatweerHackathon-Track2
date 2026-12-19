@@ -1,6 +1,17 @@
 // Small helpers for building the page. Text always goes in as text, never as HTML,
 // so nothing in our data files can ever run as code.
 
+// Our text sizes are in rem, so they follow the browser's text size. An iPhone keeps its own "Larger text" setting
+// and only tells a page about it through this one system font: 17px is the usual size. We only ever go up.
+if (globalThis.CSS?.supports?.('font', '-apple-system-body') && globalThis.document?.body) {
+  const probe = document.createElement('span');
+  probe.style.font = '-apple-system-body';
+  document.body.append(probe);
+  const larger = parseFloat(getComputedStyle(probe).fontSize) / 17;
+  probe.remove();
+  if (larger > 1) document.documentElement.style.fontSize = `${Math.min(larger, 1.5) * 100}%`;
+}
+
 export function el(tag, props = {}, ...children) {
   const node = document.createElement(tag);
   for (const [key, value] of Object.entries(props)) {

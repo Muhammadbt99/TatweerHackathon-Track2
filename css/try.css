@@ -4,8 +4,8 @@
 .side-card:hover { transform: translateY(-2px); }
 .side-icon { display: grid; place-items: center; width: 56px; height: 56px; border-radius: 50%; background: var(--night); color: var(--cream); }
 .side-icon .icon { width: 28px; height: 28px; }
-.side-card strong { display: block; font: 400 24px/1.15 var(--poster); padding-top: 4px; color: var(--terra); }
-.side-card small { display: block; margin-top: 4px; font-size: 16px; line-height: 1.4; }
+.side-card strong { display: block; font: 400 1.5rem/1.15 var(--poster); padding-top: 4px; color: var(--terra); }
+.side-card small { display: block; margin-top: 4px; font-size: 1rem; line-height: 1.4; }
 .sides-demo { display: flex; flex-wrap: wrap; gap: 0 28px; margin-top: 18px; }
 .sides-demo a { display: inline-flex; align-items: center; min-height: 48px; font-weight: 700; }
 @media (min-width: 900px) { .sides { grid-template-columns: 1fr 1fr; gap: 16px; } }

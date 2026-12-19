@@ -21,8 +21,8 @@
 .door-node { display: grid; place-items: center; width: 52px; height: 52px; border-radius: 50%; background: var(--door); color: #fff6e4; }
 .door-node .icon { width: 27px; height: 27px; }
 .door-words { min-width: 0; }
-.door strong { display: block; font: 400 25px/1.05 var(--poster); padding-top: 4px; color: var(--door); overflow-wrap: anywhere; }
-.door small { display: block; padding-top: 3px; font-size: 16px; line-height: 1.35; color: var(--earth); }
+.door strong { display: block; font: 400 1.5625rem/1.05 var(--poster); padding-top: 4px; color: var(--door); overflow-wrap: anywhere; }
+.door small { display: block; padding-top: 3px; font-size: 1rem; line-height: 1.35; color: var(--earth); }
 .door > .icon { color: var(--door); width: 22px; height: 22px; stroke-width: 2.4; }
 
 /* --- how it works: three stations on one line --- */
@@ -30,13 +30,13 @@
 @media (max-width: 359px) {
   .door { grid-template-columns: 44px minmax(0, 1fr) 18px; gap: 10px; padding-inline: 10px; }
   .door-node { width: 44px; height: 44px; }
-  .door strong { font-size: 22px; }
+  .door strong { font-size: 1.375rem; }
 }
 
 /* a trip already planned here: back to it, or end it */
 .trip-card { display: grid; gap: 14px; padding: 18px 18px 16px; border-radius: 22px; background: var(--night); color: var(--cream); box-shadow: 0 0 0 3px var(--brass); }
-.trip-card h2 { font: 400 26px/1.1 var(--poster); padding-top: 4px; color: var(--brass); }
-.trip-card-when { font-weight: 600; font-size: 18px; }
+.trip-card h2 { font: 400 1.625rem/1.1 var(--poster); padding-top: 4px; color: var(--brass); }
+.trip-card-when { font-weight: 600; font-size: 1.125rem; }
 .trip-card-buttons { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; }
 .trip-card .big { flex: 1 1 200px; }
 @media (min-width: 900px) {
@@ -55,7 +55,7 @@
   .home.tray { display: flex; flex-direction: column; }
   [data-screen=home] .window { height: clamp(220px, 30cqh, 460px); }
   /* the words stand in front of the sun: one line above, and the land a little darker behind them */
-  [data-screen=home] .sky-small { font-size: clamp(14px, 4.3cqw, 19px); white-space: nowrap; margin-bottom: 6px; }
+  [data-screen=home] .sky-small { font-size: max(14px, min(4.3cqw, 1.1875rem)); white-space: nowrap; margin-bottom: 6px; }
   [data-screen=home] .window::after { content: ""; position: absolute; inset: 0; background: radial-gradient(90% 60% at 50% 60%, rgb(19 16 52 / .58), rgb(19 16 52 / .18) 75%, transparent); pointer-events: none; }
   .home .doors { flex: 1; grid-auto-rows: minmax(0, 1fr); }
   .home .doors li { display: flex; }
@@ -67,11 +67,11 @@
   .home .door-node { width: 80px; height: 80px; box-shadow: 0 8px 18px color-mix(in srgb, var(--door) 35%, transparent); }
   .home .door-node .icon { width: 46px; height: 46px; }
   .home .door-words { order: 1; }
-  .home .door strong { font-size: clamp(26px, 7.6cqw, 32px); }
+  .home .door strong { font-size: clamp(1.625rem, 7.6cqw, 2rem); }
   .home .door small { max-width: 30ch; }
-  .home .door small { font-size: 16px; padding-top: 4px; }
+  .home .door small { font-size: 1rem; padding-top: 4px; }
   .home .door-tags { display: flex; order: 2; flex-wrap: wrap; justify-content: center; gap: 4px; }
-  .home .door-tags span { padding: 2px 7px; border-radius: 999px; font-size: 13px; font-weight: 700; background: color-mix(in srgb, var(--door) 12%, #fffaf0); color: var(--door); direction: ltr; }
+  .home .door-tags span { padding: 2px 7px; border-radius: 999px; font-size: 0.8125rem; font-weight: 700; background: color-mix(in srgb, var(--door) 12%, #fffaf0); color: var(--door); direction: ltr; }
   .home .door.visit .door-tags span:first-child { background: none; padding-inline: 2px; color: var(--earth); font-weight: 600; direction: inherit; }
   .home .door > .icon { display: none; }
   /* three doors: the train across the top, food and businesses side by side under it */
@@ -80,24 +80,24 @@
   .home .door.food, .home .door.owner { padding: 12px 8px; gap: 6px; }
   .home .door.food .door-node, .home .door.owner .door-node { width: 56px; height: 56px; }
   .home .door.food .door-node .icon, .home .door.owner .door-node .icon { width: 30px; height: 30px; }
-  .home .door.food strong, .home .door.owner strong { font-size: clamp(19px, 5.4cqw, 24px); }
-  .home .door.food small, .home .door.owner small { font-size: 14px; }
+  .home .door.food strong, .home .door.owner strong { font-size: clamp(1.1875rem, 5.4cqw, 1.5rem); }
+  .home .door.food small, .home .door.owner small { font-size: 0.875rem; }
 }
 
 /* Your past trips (js/screen-home.js): on this phone only */
 .history { margin-top: 18px; padding: 16px 18px; border-radius: 20px; background: #fff8e8; color: var(--ink); box-shadow: 0 2px 0 #e2cc9c; }
-.history h2 { margin: 0 0 4px; font: 400 21px/1.2 var(--poster); color: var(--night); }
+.history h2 { margin: 0 0 4px; font: 400 1.3125rem/1.2 var(--poster); color: var(--night); }
 .history ul { margin: 0; padding: 0; list-style: none; }
 .history li { padding: 12px 0; border-top: 2px dotted #e2cc9c; }
 .history li:first-child { border-top: 0; }
 .history-when { margin: 0; font-weight: 700; }
-.history-what { margin: 2px 0 8px; color: var(--earth); font-size: 15px; }
+.history-what { margin: 2px 0 8px; color: var(--earth); font-size: 0.9375rem; }
 .history-buttons { display: flex; flex-wrap: wrap; gap: 8px; }
-.history-buttons button { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 6px 16px; border: 2px solid var(--night); border-radius: 22px; background: transparent; color: var(--night); font: 700 15px/1 var(--text); cursor: pointer; }
+.history-buttons button { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 6px 16px; border: 2px solid var(--night); border-radius: 22px; background: transparent; color: var(--night); font: 700 0.9375rem/1 var(--text); cursor: pointer; }
 .history-buttons button:first-child { background: var(--night); color: var(--cream); }
 .history-buttons .icon { width: 18px; height: 18px; }
-.history-note { margin: 10px 0 0; color: var(--earth); font-size: 14px; }
-.history .link-button { min-height: 44px; padding: 0; border: 0; background: none; color: var(--terra); font: 600 14px/1 var(--text); text-decoration: underline; cursor: pointer; }
+.history-note { margin: 10px 0 0; color: var(--earth); font-size: 0.875rem; }
+.history .link-button { min-height: 44px; padding: 0; border: 0; background: none; color: var(--terra); font: 600 0.875rem/1 var(--text); text-decoration: underline; cursor: pointer; }
 
 /* what the app is not: it plans around a booked train, it sells nothing */
-.home-note { margin: 14px 4px 0; font-size: 14px; line-height: 1.4; color: var(--earth); text-align: center; }
+.home-note { margin: 14px 4px 0; font-size: 0.875rem; line-height: 1.4; color: var(--earth); text-align: center; }

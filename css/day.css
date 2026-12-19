@@ -17,12 +17,12 @@
   mask: radial-gradient(var(--hole) at 0 100%, #0000 97%, #000) 0 0 / 51% 100% no-repeat, radial-gradient(var(--hole) at 100% 100%, #0000 97%, #000) 100% 0 / 51% 100% no-repeat; }
 .ticket { border-radius: 0 0 24px 24px; padding: 22px 12px 26px 14px; margin-top: -1px;
   mask: radial-gradient(13px at 0 0, #0000 97%, #000) 0 0 / 51% 100% no-repeat, radial-gradient(13px at 100% 0, #0000 97%, #000) 100% 0 / 51% 100% no-repeat; }
-.stub-line { display: flex; align-items: center; gap: 8px; color: var(--terra); font: 400 21px/1 var(--poster); padding-top: 4px; }
+.stub-line { display: flex; align-items: center; gap: 8px; color: var(--terra); font: 400 1.3125rem/1 var(--poster); padding-top: 4px; }
 .stub-line .icon { margin-top: -5px; }
 .stub-facts { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; font-weight: 600; line-height: 1.3; }
-.stub-facts small { display: block; font-size: 16px; font-weight: 400; color: var(--earth); }
+.stub-facts small { display: block; font-size: 1rem; font-weight: 400; color: var(--earth); }
 /* who in Liwa your day helps */
-.helps { display: grid; gap: 4px; font-size: 16px; font-weight: 600; line-height: 1.35; color: var(--palm); }
+.helps { display: grid; gap: 4px; font-size: 1rem; font-weight: 600; line-height: 1.35; color: var(--palm); }
 .helps p { display: flex; gap: 8px; align-items: flex-start; }
 .helps .icon { width: 20px; height: 20px; margin-top: 1px; }
 .helps small { display: block; font-weight: 400; color: var(--earth); }
@@ -33,30 +33,30 @@
 .stop:first-child::before { top: 24px; }
 .stop:last-child::before { bottom: auto; height: 24px; }
 .stop.ride::before, .stop.add::before { background: radial-gradient(circle, var(--night) 2.6px, transparent 3.2px) 50% 0 / 6px 11px repeat-y; }
-.at { font: 400 22px/1 var(--poster); padding-top: 13px; direction: ltr; text-align: end; padding-inline-end: 4px; }
+.at { font: 400 1.375rem/1 var(--poster); padding-top: 13px; direction: ltr; text-align: end; padding-inline-end: 4px; }
 [dir=rtl] .stop .at { text-align: start; padding-inline: 6px 0; }
 .node { position: relative; z-index: 1; justify-self: center; display: grid; place-items: center; width: 42px; height: 42px; border-radius: 50%; background: var(--night); color: var(--cream); }
 .node .icon { width: 23px; height: 23px; }
 .what { padding-inline-start: 10px; min-width: 0; }
-.what h2 { font: 400 24px/1.08 var(--poster); padding-top: 11px; overflow-wrap: anywhere; }
-.sub { font-size: 16px; color: var(--earth); display: flex; flex-wrap: wrap; gap: 2px 12px; }
-.flag { color: var(--terra); font-weight: 600; font-size: 16px; }
+.what h2 { font: 400 1.5rem/1.08 var(--poster); padding-top: 11px; overflow-wrap: anywhere; }
+.sub { font-size: 1rem; color: var(--earth); display: flex; flex-wrap: wrap; gap: 2px 12px; }
+.flag { color: var(--terra); font-weight: 600; font-size: 1rem; }
 .flag.good { color: var(--palm); }
-.why { font-size: 16px; color: var(--palm); padding-top: 2px; }
+.why { font-size: 1rem; color: var(--palm); padding-top: 2px; }
 /* "I'm coming", when this place has a screen that can show it: the main thing to do on the stop */
 .invite { display: grid; justify-items: start; margin: 8px -44px 4px 0; padding: 2px 14px 12px; border-radius: 18px; background: rgb(28 85 64 / .11); }
 [dir=rtl] .invite { margin: 8px 0 4px -44px; }
 .invite .coming { margin: 10px 0 6px; }
-.invite p { font-size: 16px; line-height: 1.35; color: var(--earth); }
+.invite p { font-size: 1rem; line-height: 1.35; color: var(--earth); }
 .invite .coming { max-width: 100%; white-space: normal; text-align: start; line-height: 1.05; }
 @media (max-width: 359px) { /* the smallest phones: the button keeps one line */
   .invite { padding-inline: 10px; }
-  .invite .coming { font-size: 19px; gap: 6px; padding-inline: 10px 12px; }
+  .invite .coming { font-size: 1.1875rem; gap: 6px; padding-inline: 10px 12px; }
 }
-.late { display: flex; gap: 6px; align-items: flex-start; padding-top: 4px; font-size: 16px; font-weight: 600; line-height: 1.35; color: var(--terra); }
+.late { display: flex; gap: 6px; align-items: flex-start; padding-top: 4px; font-size: 1rem; font-weight: 600; line-height: 1.35; color: var(--terra); }
 .late .icon { width: 18px; height: 18px; margin-top: 2px; }
 
-.ride { color: var(--earth); font-size: 16px; align-items: center; min-height: 50px; }
+.ride { color: var(--earth); font-size: 1rem; align-items: center; min-height: 50px; }
 .ride .node { background: var(--paper); color: var(--earth); width: 34px; height: 34px; }
 .train .node { background: var(--brass); color: var(--ink); }
 .leave .node { background: var(--terra); }
@@ -73,9 +73,9 @@
 .plain, .tell { display: inline-flex; align-items: center; gap: 8px; min-height: 48px; font-weight: 600; text-align: start; text-decoration: underline; text-underline-offset: 4px; }
 .tell { color: var(--palm); }
 .tell .icon, .plain .icon { width: 21px; height: 21px; }
-.more { grid-column: 3 / -1; display: grid; gap: 8px; padding: 6px 4px 8px 10px; font-size: 16px; color: var(--earth); animation: fade .3s var(--ease); }
+.more { grid-column: 3 / -1; display: grid; gap: 8px; padding: 6px 4px 8px 10px; font-size: 1rem; color: var(--earth); animation: fade .3s var(--ease); }
 .tools { display: grid; grid-template-columns: 1fr 1fr; gap: 2px 10px; }
-.tool { display: inline-flex; align-items: center; gap: 6px; min-height: 48px; font-weight: 600; font-size: 16px; color: var(--ink); }
+.tool { display: inline-flex; align-items: center; gap: 6px; min-height: 48px; font-weight: 600; font-size: 1rem; color: var(--ink); }
 .tool .icon { width: 20px; height: 20px; }
 .tool:disabled { opacity: .4; cursor: default; }
 
@@ -86,59 +86,59 @@
 
 /* --- the buttons at the bottom --- */
 .actions { position: sticky; bottom: 0; z-index: 4; display: grid; grid-template-columns: auto auto 1fr; gap: 10px; margin: 0 -14px; padding: 22px 14px calc(14px + env(safe-area-inset-bottom)); background: linear-gradient(rgb(14 25 56 / 0), #0e1938 34px); color: var(--cream); --focus: var(--brass); }
-.side { display: grid; justify-items: center; align-content: center; gap: 2px; min-height: 62px; width: 84px; font-size: 16px; line-height: 1.1; }
-.actions .big { font-size: 24px; padding-inline: 8px; }
+.side { display: grid; justify-items: center; align-content: center; gap: 2px; min-height: 62px; width: 84px; font-size: 1rem; line-height: 1.1; }
+.actions .big { font-size: 1.5rem; padding-inline: 8px; }
 .actions button:disabled { opacity: .45; cursor: default; }
 
 /* --- inside the sheets --- */
 .picks li + li, .rides li + li { border-top: 2px dotted #d3b87f; }
 .pick { display: grid; grid-template-columns: 30px 1fr 24px; gap: 12px; align-items: center; width: 100%; min-height: 64px; padding: 10px 0; text-align: start; }
-.pick strong { display: block; font: 400 22px/1.1 var(--poster); }
-.pick small { font-size: 16px; line-height: 1.35; color: var(--earth); display: block; }
+.pick strong { display: block; font: 400 1.375rem/1.1 var(--poster); }
+.pick small { font-size: 1rem; line-height: 1.35; color: var(--earth); display: block; }
 .pick.no strong, .pick.no > .icon { opacity: .72; }
 .chips.two { margin-bottom: 14px; }
 .message { padding: 16px 18px; border-radius: 20px 20px 20px 4px; background: #e3edd3; }
 .message[dir=rtl] { border-radius: 20px 20px 4px 20px; }
 .message + .big { margin: 16px 0 10px; background: var(--palm); }
-.quiet { font-size: 16px; color: var(--earth); text-align: center; }
+.quiet { font-size: 1rem; color: var(--earth); text-align: center; }
 .advice { font-weight: 600; padding-bottom: 8px; }
 .rides li { display: flex; align-items: center; gap: 14px; padding: 12px 0; }
 .ride-what { flex: 1; min-width: 0; }
-.rides h3 { font: 400 20px/1.2 var(--poster); padding-top: 3px; }
+.rides h3 { font: 400 1.25rem/1.2 var(--poster); padding-top: 3px; }
 .ride-price { font-weight: 600; color: var(--palm); }
-.rides .flag { display: block; font-size: 14px; color: var(--earth); }
+.rides .flag { display: block; font-size: 0.875rem; color: var(--earth); }
 .ride-call { flex: none; display: inline-flex; align-items: center; gap: 8px; min-height: 48px; padding: 0 16px; border-radius: 24px; background: var(--palm); color: #fff6e4; font-weight: 600; text-decoration: none; white-space: nowrap; }
 .ride-call.quiet-call { background: none; color: var(--night); box-shadow: inset 0 0 0 2px var(--night); }
 summary { min-height: 48px; display: flex; align-items: center; cursor: pointer; color: var(--earth); text-decoration: underline; text-underline-offset: 4px; width: fit-content; }
 .facts { display: grid; gap: 12px; padding-bottom: 16px; }
-.facts small { display: block; font-size: 16px; color: var(--earth); }
+.facts small { display: block; font-size: 1rem; color: var(--earth); }
 .sources { padding-top: 12px; }
 .sources li { padding: 4px 0; }
-.sources a { display: inline-block; min-height: 48px; padding-block: 10px; font-size: 16px; }
+.sources a { display: inline-block; min-height: 48px; padding-block: 10px; font-size: 1rem; }
 pre { white-space: pre-wrap; overflow-wrap: anywhere; font: inherit; }
 
 
 /* --- what an owner said about today, from their board --- */
 .owner-says { padding-top: 4px; }
-.owner-says > p:first-child { display: flex; gap: 8px; align-items: flex-start; font-size: 16px; font-weight: 700; line-height: 1.35; overflow-wrap: anywhere; }
+.owner-says > p:first-child { display: flex; gap: 8px; align-items: flex-start; font-size: 1rem; font-weight: 700; line-height: 1.35; overflow-wrap: anywhere; }
 .owner-says > p .icon { flex: none; width: 18px; height: 18px; margin-top: 2px; }
 .owner-says small { display: block; font-weight: 400; color: var(--earth); }
 .owner-says.open > p:first-child { color: var(--palm); }
 .owner-says.busy > p:first-child { color: var(--earth); }
 .owner-says.closed p { overflow-wrap: anywhere; }
-.owner-note { font-size: 16px; color: var(--ink); overflow-wrap: anywhere; padding-inline-start: 26px; }
+.owner-note { font-size: 1rem; color: var(--ink); overflow-wrap: anywhere; padding-inline-start: 26px; }
 .owner-says.closed .owner-note { padding-inline-start: 0; }
-.owner-age { display: flex; gap: 6px; align-items: flex-start; padding-top: 4px; font-size: 15px; color: var(--earth); }
+.owner-age { display: flex; gap: 6px; align-items: flex-start; padding-top: 4px; font-size: 0.9375rem; color: var(--earth); }
 .owner-age .icon { flex: none; width: 16px; height: 16px; margin-top: 3px; }
 /* "next day" beside a time after midnight: a train home at 00:55 is tomorrow's */
-.next-day { display: inline-block; margin-inline-start: 8px; padding: 1px 8px; border-radius: 999px; background: var(--ink); color: var(--cream); font-size: 13px; font-weight: 600; line-height: 1.5; vertical-align: middle; white-space: nowrap; }
+.next-day { display: inline-block; margin-inline-start: 8px; padding: 1px 8px; border-radius: 999px; background: var(--ink); color: var(--cream); font-size: 0.8125rem; font-weight: 600; line-height: 1.5; vertical-align: middle; white-space: nowrap; }
 .what > .next-day { margin: 4px 0 2px; }
 
 /* the places to add, listed beside the day: only on a wide screen (css/desk.css) */
 .add-list { display: none; }
 .actions .print-it { display: none; } /* shown on a wide screen, in css/desk.css */
 .events { margin-top: 18px; padding: 16px 18px; border-radius: 18px; background: #fbf0da; color: var(--ink); }
-.events h2 { font: 400 20px/1.2 var(--poster); margin: 0 0 10px; color: var(--ink); }
+.events h2 { font: 400 1.25rem/1.2 var(--poster); margin: 0 0 10px; color: var(--ink); }
 .events ul { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
 .events li { padding: 6px 12px; border-radius: 999px; background: #efe0bf; font-weight: 600; color: var(--ink); }
 
@@ -149,20 +149,20 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere; font: inherit; }
   .actions .side { width: auto; min-height: 50px; }
   .actions .big { grid-column: 1 / -1; min-height: 56px; }
 }
-.ride-app { flex: none; font-size: 14px; font-weight: 600; color: var(--earth); }
+.ride-app { flex: none; font-size: 0.875rem; font-weight: 600; color: var(--earth); }
 .ride-price { overflow-wrap: anywhere; }
 
 /* "We need a ride off this train" (js/ride-asks.js) */
 .ride-ask { margin: 0 0 14px; padding: 16px; border-radius: 18px; background: #f3e2bd; }
-.ride-ask h3 { margin: 0 0 6px; font: 400 21px/1.2 var(--poster); padding-top: 3px; }
+.ride-ask h3 { margin: 0 0 6px; font: 400 1.3125rem/1.2 var(--poster); padding-top: 3px; }
 .ride-ask p { margin: 0 0 12px; }
 .ride-ask .ride-ask-said { margin: 10px 0 0; font-weight: 700; }
 .ride-ask .ride-ask-said:empty { margin: 0; }
 .ride-ask-see { display: inline-flex; align-items: center; min-height: 44px; font-weight: 700; }
-.ride-ask .ride-ask-note { margin: 12px 0 0; font-size: 14px; }
+.ride-ask .ride-ask-note { margin: 12px 0 0; font-size: 0.875rem; }
 
 /* your day has started: its times are the moved ones */
 .day-on { display: flex; gap: 8px; align-items: center; font-weight: 600; color: var(--palm); }
 .day-on .icon { width: 20px; height: 20px; }
 /* the words to share, where the browser gives us no clipboard */
-.copy-box { width: 100%; margin: 0 0 14px; padding: 14px; border: 2px solid #d8c295; border-radius: 16px; background: #fffaf0; color: var(--ink); font: 500 16px/1.5 var(--text); resize: vertical; }
+.copy-box { width: 100%; margin: 0 0 14px; padding: 14px; border: 2px solid #d8c295; border-radius: 16px; background: #fffaf0; color: var(--ink); font: 500 1rem/1.5 var(--text); resize: vertical; }

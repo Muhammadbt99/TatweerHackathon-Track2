@@ -6,9 +6,9 @@
 .ask-a { justify-self: start; background: #fff8e8; box-shadow: 0 2px 0 #e2cc9c; border-end-start-radius: 6px; }
 .ask-a.none { color: var(--earth); }
 .ask-form { display: grid; gap: 10px; margin-top: 16px; }
-.ask-form textarea { width: 100%; min-height: 88px; padding: 12px 14px; border: 2px solid #d3b87f; border-radius: 16px; background: #fff; color: var(--ink); font: 16px/1.4 var(--text); resize: vertical; }
+.ask-form textarea { width: 100%; min-height: 88px; padding: 12px 14px; border: 2px solid #d3b87f; border-radius: 16px; background: #fff; color: var(--ink); font: 1rem/1.4 var(--text); resize: vertical; }
 .ask-form textarea:focus-visible { outline: 3px solid var(--brass); outline-offset: 1px; }
 .ask-form .food-btn { justify-self: start; }
 .ask-tries { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 0; }
 .ask-tries .chip { text-align: start; }
-.ask-note { margin: 18px 0 0; color: var(--earth); font-size: 14px; }
+.ask-note { margin: 18px 0 0; color: var(--earth); font-size: 0.875rem; }

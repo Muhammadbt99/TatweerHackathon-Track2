@@ -1,28 +1,29 @@
 /* A poster for a door (door.html): a short form, and the sheet as it will print */
 .door-form { display: grid; gap: 6px; max-width: 420px; margin-top: 20px; }
 .door-form label { margin-top: 10px; font-weight: 700; }
-.door-form input, .door-form select { min-height: 48px; padding: 8px 14px; border: 2px solid var(--earth); border-radius: 12px; background: #fff; color: var(--ink); font: 600 18px/1.2 var(--text); }
-.door-form button { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 52px; margin-top: 16px; border-radius: 26px; background: var(--night); color: var(--cream); font: 700 18px/1 var(--text); }
+.door-form { grid-template-columns: minmax(0, 1fr); }
+.door-form input, .door-form select { width: 100%; min-width: 0; min-height: 48px; padding: 8px 14px; border: 2px solid var(--earth); border-radius: 12px; background: #fff; color: var(--ink); font: 600 1.125rem/1.2 var(--text); }
+.door-form button { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 52px; margin-top: 16px; border-radius: 26px; background: var(--night); color: var(--cream); font: 700 1.125rem/1 var(--text); }
 .door-form button:disabled { opacity: .5; }
 .door-form .icon { width: 20px; height: 20px; }
 
 .door-poster { max-width: 620px; margin-top: 26px; padding: 26px 22px; border-radius: 6px; background: #fff; color: #000; box-shadow: 0 14px 30px -14px rgb(60 40 10 / .6); }
 .door-poster:empty { display: none; }
-.door-name { margin: 0 0 10px; font: 400 26px/1.2 var(--poster); text-align: center; overflow-wrap: anywhere; }
+.door-name { margin: 0 0 10px; font: 400 1.625rem/1.2 var(--poster); text-align: center; overflow-wrap: anywhere; }
 .door-title { display: grid; gap: 4px; text-align: center; }
-.door-title h2 { margin: 0; padding-top: 4px; font: 400 30px/1.15 var(--poster); color: #a93a16; }
+.door-title h2 { margin: 0; padding-top: 4px; font: 400 1.875rem/1.15 var(--poster); color: #a93a16; }
 .door-poster table { width: 100%; margin-top: 18px; border-collapse: collapse; text-align: center; }
-.door-poster th { padding: 8px 4px; border-bottom: 3px solid #000; font-size: 16px; line-height: 1.3; }
+.door-poster th { padding: 8px 4px; border-bottom: 3px solid #000; font-size: 1rem; line-height: 1.3; }
 .door-poster th span { display: block; }
-.door-poster td { width: 50%; padding: 8px 4px; border-bottom: 1px solid #999; font: 400 30px/1.2 var(--poster); }
-.door-poster td small { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 10px; font: 600 14px/1.3 var(--text); }
+.door-poster td { width: 50%; padding: 8px 4px; border-bottom: 1px solid #999; font: 400 1.875rem/1.2 var(--poster); }
+.door-poster td small { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 10px; font: 600 0.875rem/1.3 var(--text); }
 .door-poster .door-leave { font-size: 46px; }
-.door-foot { display: flex; align-items: center; gap: 16px; margin-top: 18px; font-weight: 700; font-size: 18px; line-height: 1.35; }
+.door-foot { display: flex; align-items: center; gap: 16px; margin-top: 18px; font-weight: 700; font-size: 1.125rem; line-height: 1.35; }
 .door-foot > :last-child { flex: 1; display: grid; gap: 6px; }
 .door-foot p, .door-small p { margin: 0; }
 .door-code { flex: none; width: 120px; }
 .door-code .qr-svg { display: block; width: 100%; height: auto; }
-.door-small { display: grid; gap: 3px; margin-top: 14px; padding-top: 12px; border-top: 1px solid #999; font-size: 14px; line-height: 1.4; }
+.door-small { display: grid; gap: 3px; margin-top: 14px; padding-top: 12px; border-top: 1px solid #999; font-size: 0.875rem; line-height: 1.4; }
 @media (min-width: 900px) {
   .door-page .gap-sheet { display: grid; grid-template-columns: 1fr 1fr; gap: 0 48px; align-content: start; }
   .door-page .gap-sheet > * { grid-column: 1; }
@@ -38,5 +39,5 @@
   .door-poster th { font-size: 16pt; } .door-poster td { font-size: 30pt; } .door-poster .door-leave { font-size: 46pt; }
   .door-poster td small { font-size: 12pt; } .door-foot { font-size: 16pt; } .door-code { width: 38mm; } .door-small { font-size: 11pt; }
 }
-.door-name.long { font-size: 20px; }
+.door-name.long { font-size: 1.25rem; }
 @media print { .door-name.long { font-size: 18pt; } }

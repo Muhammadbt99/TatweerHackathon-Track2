@@ -6,4 +6,4 @@
 .trip-line li.train { background: var(--night); color: var(--cream); }
 .trip-line li.train .trip-time { color: var(--glow, #ffcf86); }
 .trip-line li.leave { color: var(--terra); }
-.trip-note { margin: 0 0 12px; color: var(--earth); font-size: 14px; }
+.trip-note { margin: 0 0 12px; color: var(--earth); font-size: 0.875rem; }

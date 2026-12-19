@@ -31,12 +31,12 @@
 /* above the words in the sky, so they show as it rolls up, not drawn over the blind */
 .blind { position: absolute; z-index: 2; inset: 0; overflow: hidden; border-radius: inherit; pointer-events: none; }
 .blind::before { content: ''; position: absolute; inset: 0; background: repeating-linear-gradient(90deg, #f3e1bb 0 14px, #eedab0 14px 15px); border-bottom: 9px solid #c8923a; box-shadow: 0 6px 14px rgb(5 10 30 / .35); transform: translateY(calc(-100% + 62px)); animation: roll 1.5s .25s var(--ease) backwards; }
-.blind span { position: absolute; inset-inline: 0; top: 0; height: 56px; display: grid; place-items: center; color: var(--terra); font: 400 31px/1 var(--poster); padding-top: 5px; }
+.blind span { position: absolute; inset-inline: 0; top: 0; height: 56px; display: grid; place-items: center; color: var(--terra); font: 400 1.9375rem/1 var(--poster); padding-top: 5px; }
 @keyframes roll { from { transform: translateY(0); } }
 
 /* words in the sky */
 .skyline { position: absolute; inset-inline: 0; top: 78px; z-index: 1; text-align: center; padding: 0 20px; pointer-events: none; text-shadow: 0 1px 2px rgb(8 14 40 / .5), 0 2px 22px rgb(8 14 40 / .55); }
-.sky-small { font-size: 19px; font-weight: 600; }
+.sky-small { font-size: 1.1875rem; font-weight: 600; }
 .sky-big { font: 400 clamp(42px, 13cqw, 60px)/1.02 var(--poster); }
 .skyline .in { animation: fade .5s var(--ease); }
 
