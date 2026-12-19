@@ -37,6 +37,11 @@ export function leadDemo() {
   if (!isDemo) return;
   post.keepTime(now);
   post.tick();
+  // The stage can skip ahead to the visit (js/stage.js). Only forward, and only from the page around this one.
+  addEventListener('message', ({ data, source }) => {
+    if (window === parent || source !== parent || data?.type !== 'skip') return;
+    if (Number.isInteger(data.minute) && data.minute > minute && data.minute <= toMinutes(demoTrip.depart)) setMinute(data.minute);
+  });
 }
 
 // The slider at the bottom of "Now". Nothing at all when this is not the demo.

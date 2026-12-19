@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import { knownTrain, takeBack, askOf, askRide, askRows, dropOldAsk, EXAMPLE_ASKS } from "../js/ride-asks.js";
+import { knownTrain, takeBack, askOf, askRide, askRows, dropOldAsk, readRide, rideText, withRide, EXAMPLE_ASKS } from "../js/ride-asks.js";
 import { usePretendClock } from "../js/clock.js";
 import { RULES } from "../js/rules.js";
 import { readPrice, worth } from "../js/worth.js";
@@ -128,4 +128,19 @@ test("a price can be typed the way people type it", () => {
 	for (const [text, price] of [["25", 25], ["٢٥", 25], ["٢٥٫٥", 25.5], ["12,5", 12.5], ["12.50", 12.5], ["25 Dh", 25], ["25 درهم", 25], ["1,000", 1000], ["۲۵", 25]]) assert.equal(readPrice(text), price, text);
 	assert.equal(readPrice(""), null);
 	for (const text of ["0", "-5", "0.4", "1001", "999999999", "abc", "1e3"]) assert.ok(Number.isNaN(readPrice(text)), text);
+});
+
+test("the demo's ask travels in a link, and is counted into the example as the server would count it", () => {
+	const ask = askOf(trip);
+	assert.equal(rideText(ask), "2026-12-19.liwa.930.4");
+	assert.deepEqual(readRide(rideText(ask)), ask);
+	for (const bad of [null, "", "x", "2026-12-19.liwa.930.0", "2026-12-19.liwa.930.13", "2026-12-19.liwa.1440.4", "2026-19-39.liwa.930.4", "2026-12-19.<b>.930.4", "2026-12-19.liwa.930.4.5"]) {
+		assert.equal(readRide(bad), null, String(bad));
+	}
+	const first = rides => rides.find(r => r.train === 930);
+	assert.deepEqual([first(withRide(EXAMPLE_ASKS, ask)).people, first(withRide(EXAMPLE_ASKS, ask)).cars], [15, 5]);
+	assert.equal(first(EXAMPLE_ASKS).people, 11, "the example itself never changes");
+	assert.equal(first(withRide(EXAMPLE_ASKS, { ...ask, people: 5 })).cars, 6, "a group of 5 needs 2 cars");
+	assert.deepEqual(withRide(EXAMPLE_ASKS, { ...ask, train: 560 }).at(-1), { ...ask, train: 560, cars: 1 });
+	assert.equal(withRide(EXAMPLE_ASKS, null), EXAMPLE_ASKS);
 });

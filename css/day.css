@@ -158,4 +158,5 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere; font: inherit; }
 .ride-ask p { margin: 0 0 12px; }
 .ride-ask .ride-ask-said { margin: 10px 0 0; font-weight: 700; }
 .ride-ask .ride-ask-said:empty { margin: 0; }
+.ride-ask-see { display: inline-flex; align-items: center; min-height: 44px; font-weight: 700; }
 .ride-ask .ride-ask-note { margin: 12px 0 0; font-size: 14px; }

@@ -130,8 +130,12 @@ A new station is a data edit, not new code. Liwa and Madinat Zayed work today; t
 
 - **A partner:** La Familia Farm in Liwa agreed in writing. It shows in the app as **Coming soon**.
 - **Rides wanted:** visitors say they need a ride off their train, and drivers see how many people and cars, train by train. It books nothing.
+- **See what drivers see:** after you ask for a ride, one tap opens the drivers' page with your group counted in.
 - **[Try every side](https://track2.technebula.org/try.html):** one page that opens the app as a visitor, cafe, driver or owner.
+- **A guide on the [stage](https://track2.technebula.org/stage.html?demo=1):** it says what to tap next, then shows the cafe's board counting the visitors in, on a phone too.
+- **They came, both sides:** on the stage, skip to the visit, tap **They came** on the board, and the visitor's phone says so too.
 - **[A poster for the door](https://track2.technebula.org/door.html):** a cafe prints when to leave for each train home, in English and Arabic, so visitors without the app get back in time too.
+- **Is it working?:** the cafe's board scores its own finished days against the two goals we set for the [pilot](docs/pilot.md).
 - **Take it home:** an order on WhatsApp can ask the shop to have it ready for the train home, with the time.
 - **Train reminders:** one tap puts this week's trains in an owner's own phone calendar, with a reminder 30 minutes before each one.
 - **[Live numbers](https://track2.technebula.org/numbers.html):** the app's real counts for anyone to see, zeros included.

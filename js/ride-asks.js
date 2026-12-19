@@ -4,12 +4,14 @@
 // change its mind; it is never shown. It books nothing. visits.py checks the same shape.
 // In the demo (?demo=1) nothing is sent, and the counts are made up and say so.
 import { el } from './dom.js';
-import { t, pick, dateText, peopleText } from './words.js';
+import { t, pick, dateText, language, peopleText } from './words.js';
 import { isDemo, load, save } from './store.js';
 import { clockText, dubaiDate, dubaiMinutes } from './time.js';
 import { newId } from './visits.js';
 import { now } from './clock.js';
 import { timetable } from './planner.js';
+import { carsFor } from './rides.js';
+import { RULES } from './rules.js';
 
 const DAY = 1440;
 const GONE = 30; // minutes after a train gets in, when its row leaves the list
@@ -23,6 +25,31 @@ export const EXAMPLE_ASKS = [
 
 // What a trip asks for. Only these four things leave the phone, beside the secret number in the address.
 export const askOf = trip => ({ date: trip.date, station: trip.station, train: trip.arrive % DAY, people: trip.people });
+// The demo keeps nothing and sends nothing, so its ask travels in the link to the drivers' page: ride=2026-12-19.liwa.930.4
+export const rideText = ({ date, station, train, people }) => [date, station, train, people].join('.');
+export function readRide(text) {
+  const found = /^(\d{4}-\d{2}-\d{2})\.([a-z0-9-]{1,40})\.(\d{1,4})\.(\d{1,2})$/.exec(text ?? '');
+  if (!found) return null;
+  const ask = { date: found[1], station: found[2], train: Number(found[3]), people: Number(found[4]) };
+  return ask.train < DAY && ask.people >= 1 && ask.people <= 12 && !Number.isNaN(Date.parse(ask.date)) ? ask : null;
+}
+const sameTrain = (a, b) => !!a && !!b && ['date', 'station', 'train'].every(k => a[k] === b[k]);
+
+// The example's rows with this phone's group counted in, as our server would count it.
+export function withRide(rides, ask) {
+  if (!ask) return rides;
+  const cars = carsFor(ask.people, RULES.taxiSeats); // one group never shares
+  if (!rides.some(r => sameTrain(r, ask))) return [...rides, { ...ask, cars }];
+  return rides.map(r => (sameTrain(r, ask) ? { ...r, people: r.people + ask.people, cars: r.cars + cars } : r));
+}
+
+// The ask this phone has out: in the demo from the link, otherwise the one it sent.
+function ownRide() {
+  if (isDemo) return readRide(new URLSearchParams(location.search).get('ride'));
+  const asked = load('rideAsk');
+  return asked?.sent && !asked.gone ? asked : null;
+}
+
 const same = (a, b) => !!a && !!b && ['date', 'station', 'train', 'people'].every(k => a[k] === b[k]);
 
 // 'ok', 'refused' (the server said no) or 'offline' (we cannot know whether it arrived)
@@ -77,7 +104,7 @@ export async function dropOldAsk(trip) {
 }
 
 export async function getAsks() {
-  if (isDemo) return { rides: EXAMPLE_ASKS, example: true };
+  if (isDemo) return { rides: withRide(EXAMPLE_ASKS, ownRide()), example: true };
   const response = await fetch('api/rides', { cache: 'no-store', signal: AbortSignal.timeout(6000) });
   const answer = await response.json();
   if (!answer.ok) throw new Error('no rides');
@@ -106,9 +133,13 @@ export function askCard(trip) {
     draw(answer);
     button.focus({ preventScroll: true });
   } });
+  // a new tab, so the trip stays open here
+  const see = el('a', { class: 'link ride-ask-see', target: '_blank', rel: 'noopener',
+    href: `business.html?lang=${language()}${isDemo ? `&demo=1&ride=${rideText(askOf(trip))}` : ''}#rides` }, t('rideAsk.see'));
   const draw = answer => {
     const asked = load('rideAsk');
     on = !!asked?.sent && !asked.gone && same(asked, askOf(trip));
+    see.hidden = !on;
     button.className = on ? 'plain' : 'big';
     button.textContent = on ? t('rideAsk.undo') : t('rideAsk.button', { people: peopleText(trip.people) });
     said.textContent = answer === 'offline' ? t(asked?.gone ? 'rideAsk.later' : 'rideAsk.notSent')
@@ -118,7 +149,7 @@ export function askCard(trip) {
   return el('section', { class: 'ride-ask', 'aria-labelledby': 'ride-ask-title' },
     el('h3', { id: 'ride-ask-title' }, t('rideAsk.title')),
     el('p', {}, t('rideAsk.lede', { time: `\u2066${clockText(trip.arrive)}\u2069` })),
-    button, said,
+    button, said, see,
     el('p', { class: 'ride-ask-note' }, t('rideAsk.note')));
 }
 
@@ -126,15 +157,16 @@ export function askCard(trip) {
 export function askBoard(answer, data) {
   const name = id => pick(data.stations.find(s => s.id === id)?.name ?? { en: id, ar: id });
   const runs = r => answer?.example || knownTrain(data.trains, r);
-  const rows = askRows(answer?.rides, now(), runs);
+  const rows = askRows(answer?.rides, now(), runs), mine = ownRide();
   return el('section', { class: 'biz-wishes', id: 'rides', tabIndex: -1, 'aria-labelledby': 'rides-title' },
     el('h2', { id: 'rides-title' }, t('rideAsk.boardTitle')),
     answer?.example && el('p', { class: 'demo-tag' }, t('wish.example')),
     el('p', { class: 'quiet' }, t('rideAsk.boardWhy')),
     answer === null ? el('p', { class: 'quiet' }, t('wish.offline'))
       : rows.length === 0 ? el('p', { class: 'wish-none' }, t('rideAsk.none'))
-        : el('ol', { class: 'wish-list' }, rows.map(r => el('li', {},
+        : el('ol', { class: 'wish-list' }, rows.map(r => el('li', { class: sameTrain(r, mine) ? 'mine' : null },
           el('strong', {}, t('rideAsk.row', { time: `\u2066${clockText(r.train)}\u2069`, station: name(r.station) })),
           el('span', {}, `${dateText(r.date)} · ${t(r.cars === 1 ? 'rideAsk.car' : r.cars === 2 ? 'rideAsk.carsTwo' : r.cars <= 10 ? 'rideAsk.carsFew' : 'rideAsk.cars', { n: r.cars })}`),
+          sameTrain(r, mine) && el('span', { class: 'ride-mine' }, t('rideAsk.mine', { people: peopleText(mine.people) })),
           el('b', { class: 'wish-n' }, peopleText(r.people))))));
 }

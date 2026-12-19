@@ -76,6 +76,15 @@ for (const lang of LANGS) {
 			expect(scrollWidth).toBeLessThanOrEqual(innerWidth);
 		});
 
+		test("is it working: the example's made-up days against the pilot's two goals", async ({ page }) => {
+			await openBoard(page, lang);
+			const score = page.locator("#score");
+			await expect(score.getByRole("heading", { name: w("score.title") })).toBeVisible();
+			await expect(score.locator(".demo-tag")).toHaveText(w("wish.example"));
+			await expect(score.locator("strong")).toHaveText(["59%", "79%"]);
+			await expect(score.locator(".score-says")).toHaveText(w("score.good"));
+		});
+
 		test("axe: the board with the owner's summary, and the QR code", async ({ page, context }) => {
 			await openBoard(page, lang);
 			await tapFromAudience(context, lang);
@@ -87,3 +96,20 @@ for (const lang of LANGS) {
 		});
 	});
 }
+
+// The server's numbers are tested in tests/test_server.py: here, that the board asks for them and leaves today out.
+test("on our server the score comes from the board's own day totals", async ({ page }) => {
+	const today = new Date(Date.now()).toISOString().slice(0, 10); // the cafe day ends at 04:00 in the UAE, which is the UTC date
+	const day = (date, expected, arrived, onTime) => ({ date, place: "tal-moreeb", expected, people: expected, came: arrived, arrived, onTime, onTimeFirst: onTime, cancelled: 0 });
+	let counts = [day("2026-12-01", 4, 2, 1), day(today, 50, 0, 0)];
+	await page.route("**/api/boards/tal-moreeb", (route) => route.fulfill({ json: { ok: true, visits: [], say: null, now: Date.now() } }));
+	await page.route("**/api/boards/tal-moreeb/counts", (route) => route.fulfill({ json: { ok: true, counts } }));
+	await page.goto("/board.html?lang=en#place=tal-moreeb&key=test");
+	const score = page.locator("#score");
+	await expect(score.locator(".score-says")).toHaveText("Fewer than 10 taps so far: too few to judge.");
+	await expect(score.locator(".demo-tag")).toHaveCount(0);
+	counts = [day("2026-12-01", 20, 5, 5), day(today, 50, 0, 0)];
+	await page.reload();
+	await expect(score.locator("strong")).toHaveText(["25%", "100%"]);
+	await expect(score.locator(".score-says")).toHaveText("A goal was missed: change something, or stop.");
+});
