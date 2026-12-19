@@ -77,12 +77,12 @@ Everything is in one SQLite file, `private/visits.db` (`visits.py`). There are n
 
 The "too many writes" counter (40 a minute from one computer) lives only in memory and is never saved.
 
-### What it needs to go online
+### How it runs online
 
 The phone asks the board server at the address `api/...` **on the same site the app came from** (`js/post-server.js`). So:
 
 - A copy on a static host alone (GitHub Pages, Vercel) plans days, but has no board behind it to send "I'm coming" to.
-- To go live, the **whole app** must also be served by `serve.py` on one host, with HTTPS in front of it.
+- On the live site, `serve.py` serves the **whole app** on one host, with HTTPS in front of it.
 - `serve.py` only listens on the computer itself (`127.0.0.1`), so the host needs a web server in front of it (for example Caddy or nginx) that adds HTTPS and passes requests on. That needs no code change.
 - The host needs a disk that keeps `private/visits.db` between restarts (or another file, with `--db PATH`).
 - The board's `api/` only answers when the address typed was an IP address or `localhost`, so another website cannot point its own name at the server (DNS rebinding). On a real host, add its public name: `python serve.py --allow-host qadimoon.example` (repeat it for more names). Every answer also carries a Content-Security-Policy that only allows our own files, `X-Frame-Options: SAMEORIGIN`, `Referrer-Policy: no-referrer` and `nosniff`.
@@ -120,5 +120,5 @@ The page for businesses multiplies three numbers, and shows them all: the train 
 | **Nearly every plan includes Liwa Dates**, because only its two shops are marked as locally owned (from its own website). | Medium: other local shops should get the same boost. | We mark other shops as local as soon as an owner tells us. |
 | **Opening hours come from map listings**, not owners. | Medium | The plan says "Check it's open" for places with no known hours or that we could not confirm are open (`needsCheck` in `js/planner.js`). Owners who reply can correct their hours. |
 | **Drive times have no traffic.** | Medium on festival nights | We add 25% to every drive. This is our own choice, not a measured figure (`data/drive-times.json`). A hand check is planned (`evidence/drive-check.csv`). |
-| **New Arabic text can have mistakes.** | Low | A fluent Arabic speaker checked the app. Anything added later needs the same check. |
+| **New Arabic text can have mistakes.** | Low | A fluent Arabic speaker checked the app. The volunteer asks a fluent reader to check new text. |
 | **Keeping it going after the hackathon.** | Medium | The data keeper job is small and needs no coding. Anyone can follow [scalability.md](scalability.md). |

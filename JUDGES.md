@@ -4,6 +4,17 @@ Everything you need to check our work, on one page. The story is in the [README]
 
 **What it is:** a free phone app for day visitors who reach Liwa by train. It plans their day so they get back in time, and tells Liwa's cafes and drivers who is on the next train.
 
+**The rubric, and where each part is proved**
+
+| Criterion | What we built | Check it |
+| --- | --- | --- |
+| **Working MVP** (30) | A live app in English and Arabic: a tap on a visitor's phone shows on a cafe's board within seconds. | [The stage](https://track2.technebula.org/stage.html?demo=1) (example cafe) |
+| **Problem and fit** (20) | Trains reached Liwa on 30 November 2026, but a cafe there can't see who is coming, or on which train. | [The sources](docs/sources.md) |
+| **Evidence from real users** (20) | 3 people outside our team tried the app on video, and we changed it because of what they said. A volunteer also asked 50 people. | [What they said, and what we changed](evidence/testing.md) |
+| **Novelty** (15) | The train timetable and one tap tell a cafe who is coming before they arrive. | [How it compares](docs/what-exists.md) |
+| **Feasibility and impact** (15) | It costs AED 0 to run on a server we already own, and one volunteer can keep it going. | [Costs, risks and plans](docs/feasibility.md) |
+| **Partnership** (bonus) | La Familia Farm in Liwa agreed in writing to be listed in the app. | [All five emails](evidence/partnership-la-familia-farm.md) |
+
 | You want to | Go to |
 | --- | --- |
 | See it work | [1. The working MVP](#1-the-working-mvp) |
@@ -30,7 +41,7 @@ Nothing to install, and no account. It works on a phone or a computer, in Englis
 
 <img src="docs/readme/screens.png" width="100%" alt="Four real screens: plan the day, tap I'm coming, the cafe sees how many people are on which train, and a countdown to leave on time.">
 
-**Videos:** [people outside our team trying it](https://drive.google.com/drive/folders/1zVIekfqEyTkED-IAV1v7v1vdFw98WhuQ?usp=sharing) · [pitch video, 69 seconds](docs/pitch/qadimoon-video-en.mp4) · [بالعربية](docs/pitch/qadimoon-video-ar.mp4)
+**Videos:** [people outside our team trying it](https://drive.google.com/drive/folders/1zVIekfqEyTkED-IAV1v7v1vdFw98WhuQ?usp=sharing) · [pitch video, 69 seconds](docs/pitch/qadimoon-video-en.mp4) · [بالعربية](docs/pitch/qadimoon-video-ar.mp4) · [the video and slides as text](docs/pitch-text.md)
 
 ## 2. How it works
 

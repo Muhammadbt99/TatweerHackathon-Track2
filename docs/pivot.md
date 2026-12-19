@@ -2,6 +2,8 @@
 
 **For the organisers.** Written 13 Dec 2026. We submitted Check-in 2 on 10 Dec as "Liwa by Train" ([checkin-2.md](checkin-2.md), kept as we sent it). Since then the project has a new name and a new centre. This page explains what changed, what stayed, and why.
 
+**Updated 19 Dec 2026:** after a tester found "train windows" confusing, the gap map left the app. Its results are in [evidence/gaps.md](../evidence/gaps.md), and businesses now see visitors by train, day and hour.
+
 ## In one paragraph
 
 Check-in 2 described a visitor day planner, and named **"local cafes, farms, shops and drivers"** as who in Al Dhafra gains. We have now built the part that delivers that gain. The same planner and train data feed **a heads-up for Liwa's cafes** (who is coming, on which train, around what time) and **a map of the hours where a local stall would sell**. Owners also answer back: Open, Busy or Closed today, which visitors' plans use straight away. The new name, Qadimoon (قادمون, "they are coming"), says what the owner sees. The tagline: **"The train tells Liwa who is coming."**
