@@ -232,3 +232,14 @@
 .menu-sheet .step { width: 44px; height: 44px; }
 .menu-sheet .basket { position: static; } /* the order comes after the dishes, never over them */
 .menu-tag { width: fit-content; margin: 0 0 14px; padding: 3px 12px; border-radius: 12px; background: var(--brass); color: #1b1a2e; font-weight: 700; font-size: 0.875rem; }
+
+/* a shop that delivers (js/online-shops.js): its logo by its name, and its prices always open */
+.online-head { display: flex; align-items: center; gap: 12px; }
+.online-head img { width: 52px; height: 52px; border-radius: 14px; }
+.online-head h3 { margin: 0; font: 400 1.625rem/1.1 var(--poster); color: var(--night); }
+.online-shop .food-cover, .online-shop .menu img { background: #fff; }
+.online-shop .menu { margin-top: 14px; }
+.online-shop .menu li { grid-template-columns: 56px minmax(0, 1fr); }
+.online-delivery { display: flex; align-items: center; gap: 8px; margin: 14px 0 0; font-weight: 700; color: var(--palm); }
+.online-delivery .icon { flex: none; width: 20px; height: 20px; }
+.online-note { margin: 8px 0 0; font-size: 0.8125rem; color: var(--earth); }
