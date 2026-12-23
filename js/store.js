@@ -34,9 +34,14 @@ export const SHAPES = {
     && Array.isArray(x.order) && x.order.every(isText)).slice(0, 12) : null),
   // "we need a ride" (js/ride-asks.js): the one ask this phone sent, so it can change it or take it back
   rideAsk: v => (isObject(v) && /^[0-9a-f]{32}$/.test(v.id) && isText(v.date) && isText(v.station) && isNumber(v.train) && isNumber(v.people) ? v : null),
+  // the Liwa passport (js/passport.js): { page: the day it was stamped }. A broken stamp is dropped, the rest kept.
+  passport: v => (isObject(v) ? Object.fromEntries(Object.entries(v).filter(([, d]) => isDate(d))) : null),
   answered: v => (isText(v) ? v : null), // the trip date we last said "Did this plan help?" for
   reported: v => (Array.isArray(v) && v.every(isText) ? v : null), // the businesses this phone reported: one report each
   viewed: v => (isObject(v) && isText(v.date) && Array.isArray(v.seen) && v.seen.every(isText) ? v : null), // counted once a day
+  // gatherings (js/together.js): the ones this phone hosts, with their keys, and the answers it sent
+  hosted: v => (Array.isArray(v) ? v.filter(x => isObject(x) && /^[0-9a-f]{16}$/.test(x.id) && /^[0-9a-f]{32}$/.test(x.key) && isText(x.title) && isDate(x.date)).slice(0, 30) : null),
+  going: v => (Array.isArray(v) ? v.filter(x => isObject(x) && /^[0-9a-f]{16}$/.test(x.id) && /^[0-9a-f]{32}$/.test(x.guest) && isText(x.title) && isDate(x.date) && isObject(x.answer)).slice(0, 30) : null),
   lang: v => (isLang(v) ? v : null),
   boardLang: v => (isLang(v) ? v : null),
   joinLang: v => (isLang(v) ? v : null),
@@ -57,7 +62,7 @@ export function save(key, value) {
 }
 
 // "End my trip": everything this app keeps in this browser goes, except the language you chose, a business's edit key and the list of past trips.
-const KEEP = ['lang', 'boardLang', 'joinLang', 'listing', 'trips', 'rideAsk']; // a business's edit key and past trips are not part of this trip; a ride still to be taken back needs its number (js/ride-asks.js clears it)
+const KEEP = ['lang', 'boardLang', 'joinLang', 'listing', 'trips', 'rideAsk', 'hosted', 'going', 'passport']; // a business's edit key and past trips are not part of this trip; a ride still to be taken back needs its number (js/ride-asks.js clears it)
 export function forget() {
   if (isDemo) { for (const key of [...memory.keys()]) if (!KEEP.includes(key)) memory.delete(key); return; }
   try {

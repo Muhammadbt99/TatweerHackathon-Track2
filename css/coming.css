@@ -8,6 +8,8 @@
 .told.lost { margin: 0; }
 .told > p:not(.flag) { display: flex; align-items: center; gap: 10px; color: var(--palm); font-weight: 700; line-height: 1.25; padding-top: 4px; }
 .told p .icon { width: 34px; height: 34px; padding: 7px; border-radius: 50%; background: var(--palm); color: #fff6e4; stroke-width: 3.4; animation: pop .45s var(--ease); }
+.told.ready > p:not(.flag) { padding: 10px 14px 10px 10px; border-radius: 18px; background: var(--brass); color: #1b1a2e; animation: pop .5s var(--ease); }
+.told.ready small { color: #3a2b10; }
 .told small { display: block; font-size: 1rem; font-weight: 400; color: var(--earth); }
 .told.lost { border-top: 2px dotted #d3b87f; padding-top: 10px; }
 .now-buttons .news { grid-column: 1 / -1; background: var(--on); color: var(--field); border-color: var(--on); font-weight: 700; }

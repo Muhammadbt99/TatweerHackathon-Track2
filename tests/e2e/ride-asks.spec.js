@@ -50,7 +50,7 @@ for (const lang of LANGS) {
 		await page.locator("#sheet .ride-ask button").click();
 		const [board] = await Promise.all([context.waitForEvent("page"), page.locator("#sheet .ride-ask-see").click()]);
 		await expect(board.locator("#rides .mine")).toContainText("09:20");
-		for (const ride of ["2026-12-19.nowhere.930.4", "2026-12-19.liwa.1000.4", "2027-12-19.liwa.930.4", "%3Cb%3E"]) {
+		for (const ride of ["2026-12-26.nowhere.930.4", "2026-12-26.liwa.1000.4", "2027-12-26.liwa.930.4", "%3Cb%3E"]) {
 			await board.goto(`/business.html?demo=1&lang=${lang}&ride=${ride}#rides`);
 			await expect(board.locator("#rides li")).toHaveCount(3);
 			await expect(board.locator(".ride-mine")).toHaveCount(0);

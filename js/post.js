@@ -8,10 +8,11 @@
 //
 // Anything that goes wrong is an Error whose `why` is: nobody, offline, key, came or refused.
 import { isDemo } from './store.js';
-import { demoPost } from './post-demo.js';
+import { demoPost, roomPost } from './post-demo.js';
 import { serverPost } from './post-server.js';
 
 // The stage gives its phone and its board the same room, so two demos never mix.
-const room = new URLSearchParams(location.search).get('room') ?? '';
+const params = new URLSearchParams(location.search), room = params.get('room') ?? '';
 
-export const post = isDemo ? demoPost(new BroadcastChannel(`liwa-demo-${room}`)) : serverPost();
+// `live`: the link in the stage's QR code, opened on somebody else's phone.
+export const post = isDemo && params.has('live') ? roomPost(room) : isDemo ? demoPost(new BroadcastChannel(`liwa-demo-${room}`)) : serverPost();

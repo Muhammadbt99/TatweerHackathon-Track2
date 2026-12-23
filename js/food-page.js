@@ -13,6 +13,7 @@ import { whereToEat, km } from './eat.js';
 import { eatList } from './eat-view.js';
 import { basket, reportListing, listings, counted as count, photoUrl, listingLink, directionsLink, phoneLink, chatLink } from './listing.js';
 import { examplesFor } from './example-food.js';
+import { exampleUntil, leftSection } from './left.js';
 import { wishCard } from './wishes.js';
 import { infoOnlyFor, infoOnlySection } from './info-only.js';
 import { ONLINE_SHOPS, onlineSection } from './online-shops.js';
@@ -182,11 +183,39 @@ const watcher = 'IntersectionObserver' in globalThis ? new IntersectionObserver(
   for (const e of entries) if (e.isIntersecting && !seen.has(e.target.dataset.id)) { seen.add(e.target.dataset.id); counted(e.target.dataset.id, 'view'); }
 }, { threshold: 0.5 }) : null;
 
+// Food left today, above the list. Drawn again only when something changed, so a link in it keeps its focus.
+const exampleEnds = isDemo ? { date: dubaiDate(now()), until: exampleUntil(now()) } : null;
+let leftDrawn = null;
+function drawLeft() {
+  const here = (local ?? []).filter(p => p.station === station);
+  const nodes = leftSection([...here, ...examplesFor(station, language(), here.length, exampleEnds)], counted);
+  const looks = nodes.map(n => n.outerHTML).join('');
+  if (looks === leftDrawn) return;
+  leftDrawn = looks;
+  $('left')?.replaceChildren(...nodes);
+}
+
+// Gone at its time, even on a page left open; and coming back to the page asks what is left now.
+function keepLeft() {
+  setInterval(drawLeft, 20000);
+  if (isDemo) return;
+  document.addEventListener('visibilitychange', async () => {
+    if (document.hidden) return;
+    drawLeft();
+    const fresh = await listings().catch(() => null);
+    if (!fresh || !local) return;
+    const left = new Map(fresh.map(p => [p.id, p.left]));
+    for (const p of local) p.left = left.get(p.id) ?? null;
+    drawLeft();
+  });
+}
+
 function draw() {
   $('stations').replaceChildren(...STATIONS.map(id => el('button', { type: 'button', class: 'chip', 'aria-pressed': String(id === station),
     onclick: () => { station = id; save('foodStation', id); draw(); } }, stationName(id))));
   $('stations').setAttribute('aria-label', t('food.near'));
   const here = (local ?? []).filter(p => p.station === station);
+  drawLeft();
   watcher?.disconnect();
   $('list').replaceChildren(...here.map(card));
   for (const li of $('list').children) watcher?.observe(li);
@@ -252,6 +281,7 @@ async function start() {
   if (!data) { $('status').textContent = t('tripPage.offline'); return; }
   local = isDemo ? [] : await listings().catch(() => null); // the demo talks to no server
   drawWords();
+  keepLeft();
   addEventListener('hashchange', open);
   // the demo changes language with a message, not a reload (demo/demo.js)
   if (isDemo) addEventListener('message', e => { if (e.data?.type === 'lang' && ['en', 'ar'].includes(e.data.lang)) { setLanguage(e.data.lang); drawWords(); } });

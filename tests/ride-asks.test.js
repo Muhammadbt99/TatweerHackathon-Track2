@@ -131,10 +131,10 @@ test("a price can be typed the way people type it", () => {
 });
 
 test("the demo's ask travels in a link, and is counted into the example as the server would count it", () => {
-	const ask = askOf(trip);
-	assert.equal(rideText(ask), "2026-12-19.liwa.930.4");
+	const ask = askOf({ ...trip, date: "2026-12-26" });
+	assert.equal(rideText(ask), "2026-12-26.liwa.930.4");
 	assert.deepEqual(readRide(rideText(ask)), ask);
-	for (const bad of [null, "", "x", "2026-12-19.liwa.930.0", "2026-12-19.liwa.930.13", "2026-12-19.liwa.1440.4", "2026-19-39.liwa.930.4", "2026-12-19.<b>.930.4", "2026-12-19.liwa.930.4.5"]) {
+	for (const bad of [null, "", "x", "2026-12-26.liwa.930.0", "2026-12-26.liwa.930.13", "2026-12-26.liwa.1440.4", "2026-19-39.liwa.930.4", "2026-12-26.<b>.930.4", "2026-12-26.liwa.930.4.5"]) {
 		assert.equal(readRide(bad), null, String(bad));
 	}
 	const first = rides => rides.find(r => r.train === 930);

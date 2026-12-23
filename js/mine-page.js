@@ -15,6 +15,7 @@ import { km, mapLink } from './eat.js';
 import { qrSvg, qrMatrix } from './qr.js';
 import { KINDS, MOST, setToday, addListing, changeListing, ownListing, removeListing, addPhoto, shrinkPhoto, photoUrl,
   listingLink, scanLink, checkListing, placeFromLink } from './listing.js';
+import { leftBox } from './left.js';
 
 const $ = id => document.getElementById(id);
 const STATIONS = ['liwa', 'madinat-zayed'];
@@ -295,6 +296,7 @@ function drawOwn() {
       el('button', { type: 'button', class: 'own-btn', onclick: () => { editing = true; form = fromListing(l); draw(); } }, icon('dots'), t('own.edit'))),
     !own.shown && el('p', { class: 'quiet own-approved' }, t('whenApproved')),
     todayBox(),
+    leftBox({ mine, own, say }),
     trainsBox(),
     el('h3', {}, t('own.counts'), el('small', {}, ` · ${t('own.days14')}`)),
     own.shown ? el('ul', { class: 'own-tiles' }, tiles) : el('p', { class: 'quiet own-later' }, t('own.countsLater')),

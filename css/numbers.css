@@ -5,3 +5,31 @@
 .num dd { margin: 0; padding-top: 4px; font: 400 44px/1 var(--poster); color: var(--terra); }
 .num dd.wait { font: 600 1rem/1.4 var(--text); color: var(--earth); }
 .nums-note { margin-top: 20px; max-width: 46em; font-size: 0.9375rem; color: var(--earth); }
+
+/* the proof, above the counts: one card you can run yourself, then three to read */
+.proof { margin-top: 18px; padding: 18px; border-radius: 22px; background: #fff8ea; box-shadow: 0 10px 24px -14px rgb(60 40 10 / .5); }
+.proof h2, .nums-title { font: 400 1.625rem/1.15 var(--poster); padding-top: 4px; color: var(--night); text-wrap: balance; }
+.proof h3 { margin-top: 14px; font-size: 1rem; }
+.proof p { margin-top: 6px; max-width: 46em; }
+.proof .days { margin-top: 8px; }
+.proof .big { max-width: 420px; min-height: 56px; margin-top: 16px; }
+.proof .big[aria-disabled=true] { background: var(--earth); cursor: default; }
+.proof progress { display: block; width: 100%; height: 14px; margin-top: 16px; accent-color: var(--palm); }
+.proof .replay-said { margin-top: 14px; font-weight: 600; }
+.proof .replay-said:empty { display: none; }
+.replay-said strong { display: block; padding-top: 4px; font: 400 44px/1 var(--poster); color: var(--terra); }
+.replay-bar { height: 18px; margin-top: 10px; border-radius: 9px; background: #e6d0a2; overflow: hidden; }
+.replay-bar span { display: block; height: 100%; background: var(--palm); transition: inline-size .3s var(--ease); }
+.proofs { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 0 14px; }
+.proof-list { display: grid; gap: 6px; margin-top: 6px; }
+.proof-list li { position: relative; padding-inline-start: 18px; }
+.proof-list li::before { content: ''; position: absolute; inset-inline-start: 2px; top: .6em; width: 7px; height: 7px; border-radius: 50%; background: var(--terra); }
+.proof-links { display: flex; flex-wrap: wrap; gap: 0 20px; }
+.proof-links .link { display: inline-flex; align-items: center; font-weight: 600; }
+.proof-new { margin-top: 6px; }
+.proof-new li + li { border-top: 2px dotted #c4a566; }
+.proof-new a { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 48px; padding: 10px 0; font-weight: 600; text-decoration: none; }
+.proof-new a:hover span { text-decoration: underline; text-underline-offset: 4px; }
+.nums-title { margin-top: 32px; }
+.nums-lede { margin-top: 4px; max-width: 46em; }
+@media (prefers-reduced-motion: reduce) { .replay-bar span { transition: none; } }

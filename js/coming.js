@@ -12,12 +12,14 @@ import { isDayOf } from './live.js';
 import { time } from './screen-day.js';
 import { timeFlaps } from './flaps.js';
 import { makeSound } from './sound.js';
+import { followOwners } from './owner-news.js';
 
 // A quiet "sent" sound, only after a real press of Send (the press is the tap browsers ask for before
 // any sound). The app has no settings screen, so it follows a stored choice that starts on.
 const sound = makeSound({ name: 'app', start: true, storage: isDemo ? null : storage(), framed: globalThis.top !== globalThis });
 
 const ASK_AGAIN = 30000; // how long we believe the last answer about which boards are there
+const NOBODY_AGAIN = 300000; // and an answer that no board is there, or no answer
 
 let boards = [], asked = -Infinity; // the places whose board can receive a visit right now
 
@@ -60,13 +62,13 @@ export function followVisits(app) {
   following = true;
   // The transport speaks in visit ids; the app keeps sent visits by place id.
   const known = Object.entries(app.sent).flatMap(([, sent]) =>
-    sent?.id ? [{ id: sent.id, came: sent.came === true }] : []);
-  post.follow(({ id, came }) => {
+    sent?.id ? [{ id: sent.id, came: sent.came === true, ready: sent.ready === true }] : []);
+  post.follow(({ id, came, ready = false }) => {
     const found = sentEntry(app.sent, id);
     if (!found) return;
     const [place, sent] = found;
-    if (sent.came === came) return;
-    app.setSent(place, { ...sent, came });
+    if (sent.came === came && !!sent.ready === ready) return;
+    app.setSent(place, { ...sent, came, ready });
     dispatchEvent(new CustomEvent('liwa:visit', { detail: { id: place, came } }));
     app.redraw();
   }, known);
@@ -94,14 +96,15 @@ export async function finishCancels(app) {
 }
 const $open = id => document.querySelector(`#sheet[open] .coming-sheet[data-place="${id}"]`);
 
-// Ask our server which boards are there. We only ask if an owner in your plan has agreed, so for
-// now nothing is ever asked. No server, or no signal: no button.
-async function findBoards(app) {
-  const anyone = app.order.some(id => app.data.places.find(p => p.id === id)?.ownerAgreed === true);
-  if (isDemo || !anyone || Date.now() - asked < ASK_AGAIN) return;
+// Ask our server which boards are there. An owner who said yes since this version of the app was made is
+// only known there, so the answer also marks their place as agreed. No server, or no signal: no button.
+export async function findBoards(app) {
+  if (isDemo || Date.now() - asked < (boards.length ? ASK_AGAIN : NOBODY_AGAIN)) return;
   asked = Date.now();
   const before = boards.join();
   boards = await post.boards();
+  for (const place of app.data.places) if (boards.includes(place.id)) place.ownerAgreed = true;
+  followOwners(app);
   if (boards.join() !== before && app.screen === 'day') app.redraw();
 }
 
@@ -121,8 +124,9 @@ export function comingRow(app, place) {
   }
   if (state === 'same') {
     const { people, expected } = sentTo(app, place.id);
-    return el('div', { class: 'told' },
-      el('p', {}, icon('check'), el('span', {}, t('onBoard'), el('small', {}, app.sent[place.id].cancel ? t('cancelLater') : t('pair', { a: groupText(people), b: time(expected) })))),
+    const { ready } = app.sent[place.id]; // the cafe has answered this train
+    return el('div', { class: `told${ready ? ' ready' : ''}` },
+      el('p', {}, icon('check'), el('span', {}, t(ready ? 'cafeReady' : 'onBoard'), el('small', {}, app.sent[place.id].cancel ? t('cancelLater') : t('pair', { a: groupText(people), b: time(expected) })))),
       el('button', { class: 'plain', type: 'button', 'data-coming': place.id, onclick: open }, t('cancel')));
   }
   if (state === 'moved') {
@@ -169,7 +173,7 @@ export function boardNews(app) {
 // ---------- the sheet ----------
 
 // What will land on the cafe's board, drawn like a piece of that board.
-function card(visit, stamped, came = false) {
+function card(visit, stamped, came = false, ready = false) {
   const flaps = timeFlaps();
   flaps.set(visit.expected);
   return el('div', { class: `card${stamped ? ' stamped' : ''}` },
@@ -177,7 +181,7 @@ function card(visit, stamped, came = false) {
     el('p', { class: 'card-when' }, el('span', {}, t('hereAround')), el('span', { class: 'sr' }, time(visit.expected)), flaps.node),
     el('dl', {}, [['people', groupText(visit.people)], ['trainIn', time(visit.trainIn)], ['trainBack', time(visit.trainHome)]]
       .map(([word, value]) => el('div', {}, el('dt', {}, t(`card.${word}`)), el('dd', {}, value)))),
-    stamped && el('p', { class: 'stamp' }, icon('check'), t(came ? 'hereNow' : 'onBoard')));
+    stamped && el('p', { class: 'stamp' }, icon('check'), t(came ? 'hereNow' : ready ? 'cafeReady' : 'onBoard')));
 }
 
 export function comingSheet(app, place) {
@@ -221,7 +225,7 @@ export function comingSheet(app, place) {
     const visit = planned(app, id), seen = app.sent[id];
     app.setSent(id, { ...seen, id: visit.id, visit: seen?.visit ?? null }); // keep the number first, so trying again can never make two
     if (!await attempt('notSent', e.currentTarget, () => post.send(visit))) return;
-    app.setSent(id, { ...app.sent[id], id: visit.id, visit, cancel: false });
+    app.setSent(id, { ...app.sent[id], id: visit.id, visit, cancel: false, ready: false });
     sound.play('success');
     app.redraw();
     draw(true);
@@ -255,7 +259,7 @@ export function comingSheet(app, place) {
     } else if (state === 'came') {
       body.replaceChildren(card(sent, true, true), status, small(t('alreadyCame')));
     } else if (state === 'same') {
-      body.replaceChildren(card(sent, true), status, small(t('notBooking')), button('cancelVisit', 'link wide', cancel));
+      body.replaceChildren(card(sent, true, false, app.sent[id].ready), status, small(t('notBooking')), button('cancelVisit', 'link wide', cancel));
       if (justSent) { status.replaceChildren(el('p', { class: 'sr' }, t('onBoard'))); box.querySelector('.sheet-close').focus(); }
     } else box.close();
   }

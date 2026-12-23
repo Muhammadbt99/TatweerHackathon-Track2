@@ -1,5 +1,6 @@
 """Run the app on this computer:  python serve.py   then open http://localhost:8000
-Make a cafe's board:             python serve.py --new-board <place-id>
+An owner said yes:               python serve.py --owner-yes <place-id>   (and --owner-no to take it back)
+A new link for a cafe's board:   python serve.py --new-board <place-id>
 The totals, for evidence/:       python serve.py --counts > evidence/visits-days.csv
 Let phones on this Wi-Fi in:     python serve.py --host 0.0.0.0   (for audience mode in a live demo)
 Behind a public web address:     python serve.py --allow-host qadimoon.example   (the name people type)
@@ -27,9 +28,10 @@ from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import unquote, urlsplit
 
-from visits import WISH_DAYS, WRITES_A_MINUTE, Book, Patience, Problem, counts_csv
+from visits import WISH_DAYS, WRITES_A_MINUTE, Book, Patience, Problem, Rooms, counts_csv
 from listings import PHOTO_MOST, Listings
 from guide import Guide
+from gatherings import Gatherings, gatherings_api
 
 HERE = Path(__file__).resolve().parent
 BIGGEST = 1000  # bytes. A visit is about 170.
@@ -100,6 +102,20 @@ def guide_of(book):
     return book.guide
 
 
+def gatherings_of(book):
+    """Everybody else who expects people: gatherings.py, in the same file as the visits."""
+    if getattr(book, "gatherings", None) is None:
+        book.gatherings = Gatherings(book.open, book.clock)
+    return book.gatherings
+
+
+def rooms_of(book):
+    """The live demos open right now. In memory only: a restart closes them."""
+    if getattr(book, "rooms", None) is None:
+        book.rooms = Rooms(book.clock)
+    return book.rooms
+
+
 def api(book, method, path, headers, read, read_photo=None):
     key = headers.get("X-Board-Key", "")
     if (method, path) == ("GET", "boards"):
@@ -108,6 +124,8 @@ def api(book, method, path, headers, read, read_photo=None):
         return {"says": book.says(), "now": int(book.clock() * 1000)}
     if path == "listings" or path.startswith("listings/"):
         return listings_api(listings_of(book), method, path, headers, read, read_photo)
+    if path == "gatherings" or path.startswith("gatherings/"):
+        return gatherings_api(gatherings_of(book), method, path, key, read)
     if (method, path) == ("GET", "ask"):  # can this server answer questions?
         return {"available": guide_of(book).available()}
     if (method, path) == ("POST", "ask"):  # a question and up to two earlier ones: nothing is kept
@@ -133,6 +151,23 @@ def api(book, method, path, headers, read, read_photo=None):
             book.unask_ride(found[1])
             return {}
 
+    if found := re.fullmatch(r"rooms/([a-z0-9]{8,40})/step", path):  # the big screen sends the train off, or answers it
+        if method == "POST":
+            rooms_of(book).step(found[1], key, read())
+            return {}
+    if found := re.fullmatch(r"rooms/([a-z0-9]{8,40})(?:/([0-9a-f]{32}))?", path):  # a live demo: stage.html and the phones around it
+        name, id = found.groups()
+        if method in ("GET", "POST") and not id:  # POST opens it, GET asks again
+            return {"visits": rooms_of(book).look(name, begin=method == "POST", key=key)}
+        if method == "GET":  # a phone: has the train left, and is the cafe ready?
+            return rooms_of(book).follow(name, id)
+        if method == "PUT" and id:
+            rooms_of(book).send(name, {**read(), "id": id})
+            return {}
+        if method == "DELETE" and id:
+            rooms_of(book).cancel(name, id)
+            return {}
+
     if found := re.fullmatch(r"visits/([0-9a-f]{32})", path):
         if method == "GET":
             return book.status(found[1])
@@ -143,15 +178,18 @@ def api(book, method, path, headers, read, read_photo=None):
             book.cancel(found[1])
             return {}
 
-    if found := re.fullmatch(r"boards/([a-z0-9-]{1,60})(/came|/counts|/audience|/status)?", path):
+    if found := re.fullmatch(r"boards/([a-z0-9-]{1,60})(/came|/counts|/audience|/status|/ready)?", path):
         place, what = found.groups()
         if (method, what) == ("GET", None):
-            return {"visits": book.look(place, key), "say": book.own_say(place), "now": int(book.clock() * 1000)}
+            return {"visits": book.look(place, key), "say": book.own_say(place), "ready": book.ready_trains(place), "now": int(book.clock() * 1000)}
         if (method, what) == ("GET", "/counts"):
             return {"counts": book.counts(place, key)}
         if (method, what) == ("POST", "/came"):
             body = read()
             book.mark(place, key, body.get("key"), body.get("came"))
+            return {}
+        if (method, what) == ("POST", "/ready"):  # "We're ready", for everyone off one train
+            book.set_ready(place, key, read())
             return {}
         if (method, what) == ("POST", "/audience"):
             return {"audience": book.audience(place, key, read().get("open"))}
@@ -169,7 +207,7 @@ def listings_api(listings, method, path, headers, read, read_photo):
             return {"listings": listings.shown()}
         if method == "POST":
             return listings.add(read(LISTING_MOST))
-    if found := re.fullmatch(r"listings/([0-9a-f]{16})(/photos|/seen|/today|/report)?", path):
+    if found := re.fullmatch(r"listings/([0-9a-f]{16})(/photos|/seen|/today|/left|/report)?", path):
         id, what = found.groups()
         if (method, what) == ("GET", None):
             return listings.own(id, key)
@@ -183,6 +221,11 @@ def listings_api(listings, method, path, headers, read, read_photo):
             return {"photo": listings.add_photo(id, key, read_photo())}
         if (method, what) == ("PUT", "/today"):
             listings.set_today(id, key, read())
+            return {}
+        if (method, what) == ("PUT", "/left"):  # food left before closing
+            return {"left": listings.set_left(id, key, read())}
+        if (method, what) == ("DELETE", "/left"):
+            listings.clear_left(id, key)
             return {}
         if (method, what) == ("POST", "/report"):
             listings.report(id)
@@ -377,27 +420,34 @@ def make_server(port, folder=HERE, book=None, host="127.0.0.1", allow_hosts=(), 
     return server
 
 
-def new_board(place, port, book):
+def new_board(place, address, book, said_yes=False):
     try:
-        key = book.new_board(place)
+        key = book.owner_yes(place) if said_yes else book.new_board(place)
     except Problem:
         sys.exit(f"We have no place called {place}. The names are the ids in data/places.json.")
     print(f"The board for {place}. Anyone with this link can see and mark its visitors, so only give it to the owner:\n")
-    print(f"  http://localhost:{port}/board.html#place={place}&key={key}\n")
+    print(f"  {address}/board.html#place={place}&key={key}\n")
     print("Any older link for this place has stopped working.")
-    if book.places()[place].get("ownerAgreed") is not True:
-        print("\nVisitors cannot send anything to it yet: in data/places.json, its ownerAgreed is false.\n"
-              "Only change that to true when the owner has really said yes.")
+    if place in book.receiving():
+        print("\nVisitors can tap \"I'm coming\" for it now.")
+    else:
+        print("\nVisitors cannot send anything to it yet. When the owner has really said yes, run this again\n"
+              "with --owner-yes instead of --new-board.")
 
 
 def main():
     options = argparse.ArgumentParser(description="Run Liwa by Train on this computer.")
     options.add_argument("port", nargs="?", type=int, default=8000)
     options.add_argument("--new-board", metavar="PLACE", help="print a new secret link for this place's Visitor Board")
+    options.add_argument("--owner-yes", metavar="PLACE", help="the owner has really said yes: let visitors send to this place, and print its board's link")
+    options.add_argument("--owner-no", metavar="PLACE", help="the owner changed their mind: stop visitors sending, and stop the board's link")
     options.add_argument("--counts", action="store_true", help="print every place's daily totals as CSV, for evidence/visits-days.csv")
     options.add_argument("--listings", action="store_true", help="list the businesses waiting to be looked at")
     options.add_argument("--show", metavar="ID", help="show a business's listing to visitors")
     options.add_argument("--hide", metavar="ID", help="hide a business's listing from visitors")
+    options.add_argument("--gatherings", action="store_true", help="list the gatherings, the ones that asked to be public first")
+    options.add_argument("--show-gathering", metavar="ID", help="show a gathering to everybody, after looking at it")
+    options.add_argument("--remove-gathering", metavar="ID", help="delete a gathering and its guests")
     options.add_argument("--feedback", action="store_true", help="print every visitor's \"Did this plan help?\" answer as CSV")
     options.add_argument("--host", default="127.0.0.1", help="who can reach it: 0.0.0.0 lets phones on the same Wi-Fi in")
     options.add_argument("--allow-host", action="append", default=[], metavar="NAME",
@@ -406,8 +456,16 @@ def main():
     options.add_argument("--db", type=Path, default=HERE / "private" / "visits.db", help="where the visits file is kept")
     chosen = options.parse_args()
     book = Book(chosen.db, HERE / "data" / "places.json")
-    if chosen.new_board:
-        new_board(chosen.new_board, chosen.port, book)
+    if chosen.owner_yes or chosen.new_board:
+        address = f"https://{chosen.allow_host[0]}" if chosen.allow_host else f"http://localhost:{chosen.port}"
+        new_board(chosen.owner_yes or chosen.new_board, address, book, said_yes=bool(chosen.owner_yes))
+        return
+    if chosen.owner_no:
+        try:
+            book.owner_no(chosen.owner_no)
+        except Problem:
+            sys.exit(f"We have no place called {chosen.owner_no}. The names are the ids in data/places.json.")
+        print("Visitors can no longer send to it, and its board's link has stopped working.")
         return
     if chosen.counts:
         sys.stdout.write(counts_csv(book.all_counts()))  # scripts/csv.js reads Windows line endings too
@@ -421,6 +479,21 @@ def main():
     if chosen.show or chosen.hide:
         listings_of(book).set_shown(chosen.show or chosen.hide, bool(chosen.show))
         print("Shown to visitors." if chosen.show else "Hidden from visitors.")
+        return
+    if chosen.gatherings:
+        for g in gatherings_of(book).waiting():
+            print(f"{g['id']}  {g['date']}  {g['title']} ({g['kind']}) at {g['place']}  {g['coming']} coming  "
+                  f"{'SHOWN NOW' if g['shown'] else 'ASKS TO BE PUBLIC' if g['open'] else 'link only'}  {g['note']}")
+        return
+    if chosen.show_gathering or chosen.remove_gathering:
+        try:
+            if chosen.show_gathering:
+                gatherings_of(book).set_shown(chosen.show_gathering)
+            else:
+                gatherings_of(book).take_down(chosen.remove_gathering)
+        except Problem:
+            sys.exit("There is no such gathering, or its host did not ask for it to be public.")
+        print("Everybody can see it." if chosen.show_gathering else "Deleted.")
         return
     if chosen.feedback:
         out = csv.writer(sys.stdout)

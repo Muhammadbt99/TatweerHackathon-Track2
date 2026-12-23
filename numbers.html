@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Live numbers</title>
-<meta name="description" content="The real counts from Qadimoon, zeros included: taps, requests and listings. No names.">
+<meta name="description" content="What Qadimoon can show and how to check it: a test of every train you can run yourself, who tried the app, and the real counts, zeros included.">
 <meta name="theme-color" content="#13214a">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
@@ -22,6 +22,7 @@
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
   <defs>
     <symbol id="i-train" viewBox="0 0 24 24"><path d="M6 3.5h12a2 2 0 0 1 2 2V14a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4V5.5a2 2 0 0 1 2-2ZM4 11h16M12 3.5V11M8 14.6h.01M16 14.6h.01M8 18l-2.5 3M16 18l2.5 3"/></symbol>
+    <symbol id="i-go" viewBox="0 0 24 24"><path d="M4 12h15M13 6l6 6-6 6"/></symbol>
   </defs>
 </svg>
 
@@ -33,7 +34,22 @@
 
 <main id="main" class="gap-sheet" tabindex="-1">
   <h1 id="title"></h1>
-  <p class="gap-lede" id="lede"></p>
+  <p class="gap-lede" id="proof-lede"></p>
+
+  <section class="proof" aria-labelledby="replay-title">
+    <h2 id="replay-title"></h2>
+    <p id="replay-rule"></p>
+    <h3 id="replay-slower"></h3>
+    <div class="days" id="replay-chips" role="group" aria-labelledby="replay-slower"></div>
+    <button class="big" id="replay-run" type="button"></button>
+    <progress id="replay-wait" max="1" value="0" aria-labelledby="replay-title" hidden></progress>
+    <p class="replay-said" id="replay-said" role="status"></p>
+    <div class="replay-bar" id="replay-bar" aria-hidden="true" hidden><span></span></div>
+  </section>
+  <div class="proofs" id="proofs"></div>
+
+  <h2 class="nums-title" id="counts-title"></h2>
+  <p class="nums-lede" id="lede"></p>
   <p class="gap-status" id="status" role="status"></p>
   <dl class="nums" id="nums"></dl>
   <p class="nums-note" id="note"></p>

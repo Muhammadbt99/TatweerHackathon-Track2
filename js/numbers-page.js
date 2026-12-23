@@ -1,6 +1,8 @@
-// The real counts, for anyone (numbers.html): zeros are shown as zeros. The server adds them up (visits.py
-// numbers()); there are no names and no single cafe's numbers in them. Nothing here comes from the demo.
-import { el } from './dom.js';
+// What we can show, for anyone (numbers.html): a replay of every train the visitor runs on their own device, who
+// tried the app, which businesses are in it, and what is new. Then the real counts, zeros shown as
+// zeros: the server adds them up (visits.py numbers()), with no names and no single cafe's numbers in them, and
+// nothing from the demo.
+import { el, icon } from './dom.js';
 import { drawBack } from './back.js';
 import { t, setLanguage, language, dateText } from './words.js';
 import { keepLang, load, started } from './store.js';
@@ -8,6 +10,8 @@ import { now } from './clock.js';
 import { clockText, dubaiDate, dubaiMinutes } from './time.js';
 import { buildScene, setHour } from './scene.js';
 import { INFO_ONLY } from './info-only.js';
+import { loadData } from './data.js';
+import { SLOWER, countOnTime, planPairs } from './replay.js';
 
 const $ = id => document.getElementById(id);
 let answer; // undefined while loading, null if it could not load
@@ -20,6 +24,80 @@ export const rowsOf = (a, agreed) => [
   ['rides', a.ridePeople], ['wishes', a.wishes, { days: a.days }], ['helped', a.helped, { all: a.answers }],
 ];
 
+// ---------- "Will it get you back for your train?" ----------
+
+const BREATH = 12; // milliseconds of work before the page gets a turn
+let slower = 25;   // the chip that is pressed
+let step = 'ready'; // ready | working | done | failed
+let data, planned = [];
+
+async function run() {
+  if (step === 'working') return;
+  step = 'working';
+  planned = [];
+  drawReplay();
+  try {
+    data ??= await loadData();
+    let since = performance.now();
+    for (const pair of planPairs(data)) {
+      planned.push(pair);
+      if (performance.now() - since < BREATH) continue;
+      $('replay-wait').value = planned.length / pair.all;
+      await new Promise(done => setTimeout(done));
+      since = performance.now();
+    }
+    step = 'done';
+  } catch { step = 'failed'; }
+  drawReplay();
+}
+
+function drawReplay() {
+  for (const chip of $('replay-chips').children) {
+    const n = Number(chip.value);
+    chip.textContent = n ? t('proof.longer', { n }) : t('proof.asPlanned');
+    chip.setAttribute('aria-pressed', String(n === slower));
+  }
+  $('replay-run').textContent = t(step === 'done' ? 'proof.again' : 'proof.run');
+  $('replay-run').setAttribute('aria-disabled', String(step === 'working'));
+  $('replay-wait').hidden = step !== 'working';
+  if (step === 'working') $('replay-wait').value = 0;
+  $('replay-bar').hidden = step !== 'done';
+  if (step !== 'done') { $('replay-said').textContent = step === 'ready' ? '' : t(`proof.${step}`); return; }
+  const { pairs, onTime } = countOnTime(planned, data.drives, slower);
+  const share = pairs ? onTime / pairs : 0;
+  // rounded down, so 100% always means every one
+  $('replay-said').replaceChildren(el('strong', {}, `${Math.floor(share * 100)}%`), ' ', el('span', {}, t('proof.result', { onTime, pairs })));
+  $('replay-bar').firstElementChild.style.inlineSize = `${share * 100}%`;
+}
+
+// ---------- people, businesses, what is new ----------
+
+const EVIDENCE = 'https://github.com/Muhammadbt99/TatweerHackathon-Track2/blob/main/evidence/';
+const evidence = (file, words) => el('a', { class: 'link', href: `${EVIDENCE}${file}`, target: '_blank', rel: 'noopener' }, t(words));
+// where each new thing can be seen in the app
+export const NEW = [
+  ['honey', lang => `food.html?lang=${lang}`],
+  ['audience', lang => `stage.html?demo=1&lang=${lang}`],
+  ['ready', lang => `stage.html?demo=1&view=cafe&lang=${lang}`],
+  ['owner', lang => `board.html?demo=1&lang=${lang}`],
+];
+
+function drawProofs() {
+  const card = (key, ...inside) => el('section', { class: 'proof', id: `proof-${key}` }, el('h2', {}, t(`proof.${key}.title`)), ...inside);
+  const business = (key, ...links) => [el('h3', {}, t(`proof.businesses.${key}`)), el('p', {}, t(`proof.businesses.${key}Is`)), el('p', { class: 'proof-links' }, links)];
+  const lang = language();
+  $('proofs').replaceChildren(
+    card('people',
+      el('p', {}, t('proof.people.who')),
+      el('h3', {}, t('proof.people.changed')),
+      el('ul', { class: 'proof-list' }, ['list', 'windows', 'booking'].map(key => el('li', {}, t(`proof.people.${key}`)))),
+      el('p', { class: 'proof-links' }, evidence('testing.md', 'proof.people.read'))),
+    card('businesses',
+      ...business('farm', el('a', { class: 'link', href: `food.html?station=liwa&lang=${lang}` }, t('proof.businesses.farmSee')), evidence('partnership-la-familia-farm.md', 'proof.businesses.farmRead')),
+      ...business('honey', el('a', { class: 'link', href: `food.html?lang=${lang}` }, t('proof.businesses.honeySee')))),
+    card('fresh', el('ul', { class: 'proof-new' }, NEW.map(([key, page]) => el('li', {}, el('a', { href: page(lang) }, el('span', {}, t(`proof.fresh.${key}`)), icon('go')))))));
+}
+
 function draw() {
   const html = document.documentElement;
   html.lang = language();
@@ -30,6 +108,13 @@ function draw() {
   const other = language() === 'en' ? 'ar' : 'en';
   Object.assign($('lang'), { textContent: other === 'ar' ? 'عربي' : 'EN', lang: other, title: t('otherLanguage') });
   $('title').textContent = t('numbers.title');
+  $('proof-lede').textContent = t('proof.lede');
+  $('replay-title').textContent = t('proof.title');
+  $('replay-rule').textContent = t('proof.rule');
+  $('replay-slower').textContent = t('proof.slower');
+  drawReplay();
+  drawProofs();
+  $('counts-title').textContent = t('proof.counts');
   $('lede').textContent = t('numbers.lede');
   $('note').textContent = t('numbers.note');
   const today = dubaiDate(read);
@@ -46,6 +131,8 @@ if (globalThis.document) {
   buildScene($('view'));
   setHour($('view'), 16.5);
   read = now();
+  $('replay-chips').append(...SLOWER.map(n => el('button', { type: 'button', value: String(n), onclick: () => { slower = n; drawReplay(); } })));
+  $('replay-run').addEventListener('click', run);
   draw();
   started();
   fetch('api/numbers', { cache: 'no-store', signal: AbortSignal.timeout(6000) }).then(r => r.json()).then(a => (a.ok ? a : null)).catch(() => null)

@@ -62,7 +62,9 @@ test.describe("the business page", () => {
 	});
 
 	test("a hot or rainy day comes out lower than a mild one", async ({ page }) => {
-		const day = (i) => new Date(Date.now() + (i - 1) * 864e5).toISOString().slice(0, 10);
+		const monday = Date.parse("2026-12-14T12:00:00+04:00"); // four ordinary working days, so only the weather differs
+		await page.clock.setFixedTime(monday);
+		const day = (i) => new Date(monday + (i - 1) * 864e5).toISOString().slice(0, 10);
 		const days = Array.from({ length: 17 }, (_, i) => [day(i), 22, 0]);
 		days[2] = [day(2), 37, 0]; // tomorrow: hot
 		days[3] = [day(3), 22, 12]; // the day after: heavy rain
@@ -71,10 +73,9 @@ test.describe("the business page", () => {
 		await expect(page.locator("#status")).toHaveText("");
 		const count = async (i) => Number((await page.locator(".biz-tile strong").nth(i).innerText()).replace(/\D/g, ""));
 		const [today, hot, rain, after] = [await count(0), await count(1), await count(2), await count(3)];
-		const weekday = (i) => ![0, 6].includes(new Date(`${day(i + 1)}T12:00:00Z`).getUTCDay());
-		if (weekday(0) && weekday(1)) expect(hot).toBeLessThan(today);
-		if (weekday(0) && weekday(2)) expect(rain).toBeLessThan(today);
-		if (weekday(3) && weekday(0)) expect(after, "some of the rained-off come the next day").toBeGreaterThanOrEqual(today);
+		expect(hot).toBeLessThan(today);
+		expect(rain).toBeLessThan(today);
+		expect(after, "some of the rained-off come the next day").toBeGreaterThanOrEqual(today);
 	});
 
 	test("today's chart marks the half hour we are in, and another day's chart does not", async ({ page }) => {
@@ -120,7 +121,7 @@ test("in the demo, what visitors couldn't find is made up and says so, and nothi
 	expect(asked).toEqual([]);
 });
 
-test("in the demo, the business page shows the demo's day, Saturday 19 December, like the phone", async ({ page }) => {
+test("in the demo, the business page shows the demo's day, Saturday 26 December, like the phone", async ({ page }) => {
 	await page.goto("/business.html?lang=en&demo=1");
-	await expect(page.locator("body")).toContainText(/Sat(urday)?,? 19 Dec/);
+	await expect(page.locator("body")).toContainText(/Sat(urday)?,? 26 Dec/);
 });

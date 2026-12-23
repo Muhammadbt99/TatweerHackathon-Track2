@@ -26,6 +26,8 @@ ABOUT_MOST = 140
 ITEM_MOST = 40
 MENU_MOST = 20
 PRICE_MOST = 10000          # dirhams
+LEFT_MOST = 60              # letters: what food is left today
+PORTIONS_MOST = 99
 PHOTO_MOST = 300_000        # bytes, after the phone has made it small
 PHOTOS_EACH = 40            # photos one listing may keep
 LISTINGS_A_DAY = 30         # new listings, from everyone, in one day
@@ -45,6 +47,7 @@ CREATE TABLE IF NOT EXISTS listing_counts (
 
 ARABIC_DIGITS = {**{0x660 + i: str(i) for i in range(10)}, **{0x6F0 + i: str(i) for i in range(10)}}
 PHOTO_NAME = re.compile(r"[0-9a-f]{24}\.jpg")
+TIME = re.compile(r"(?:[01][0-9]|2[0-3]):[0-5][0-9]")
 
 
 def short_text(text, most, needed=False):
@@ -116,6 +119,21 @@ def listing_body(body):
             "station": body["station"], "cover": body.get("cover"), "menu": items, "phone": phone or None, "whatsapp": whatsapp or None}
 
 
+def left_body(body):
+    """Food left before closing, checked: {"what", "n", "price", "until"}, with price 0 for free and until "HH:MM".
+    None if anything is wrong, missing or extra. js/left.js checks the same before sending."""
+    if type(body) is not dict or set(body) != {"what", "n", "price", "until"}:
+        return None
+    what, n, price, until = short_text(body["what"], LEFT_MOST, needed=True), body["n"], body["price"], body["until"]
+    if what is None or type(n) is not int or not 1 <= n <= PORTIONS_MOST:
+        return None
+    if type(price) not in (int, float) or not 0 <= price <= PRICE_MOST:
+        return None
+    if type(until) is not str or not TIME.fullmatch(until):
+        return None
+    return {"what": what, "n": n, "price": round(price, 2), "until": until}
+
+
 def is_jpeg(data):
     return type(data) is bytes and 100 < len(data) <= PHOTO_MOST and data[:3] == b"\xff\xd8\xff" and data[-2:] == b"\xff\xd9"
 
@@ -129,12 +147,16 @@ class Listings:
         with closing(self.open()) as db, db:
             db.executescript(TABLES)
             have = {r[1] for r in db.execute("PRAGMA table_info(listings)")}
-            for column, kind in (("today", "TEXT"), ("reports", "INTEGER NOT NULL DEFAULT 0")):  # added later
+            for column, kind in (("today", "TEXT"), ("reports", "INTEGER NOT NULL DEFAULT 0"), ("food_left", "TEXT")):  # added later
                 if column not in have:
                     db.execute(f"ALTER TABLE listings ADD COLUMN {column} {kind}")
 
     def today(self):
         return datetime.fromtimestamp(self.clock(), UAE).date().isoformat()
+
+    def minute(self):
+        """The time in the UAE as "HH:MM", which sorts the same as the time itself."""
+        return datetime.fromtimestamp(self.clock(), UAE).strftime("%H:%M")
 
     def row(self, db, id, key=None):
         found = db.execute("SELECT * FROM listings WHERE id = ?", (id,)).fetchone()
@@ -147,7 +169,7 @@ class Listings:
     def public(self, row):
         return {"id": row["id"], "name": row["name"], "kind": row["kind"], "about": row["about"], "lat": row["lat"],
                 "lon": row["lon"], "station": row["station"], "cover": row["cover"], "menu": self.json.loads(row["menu"]),
-                "phone": row["phone"], "whatsapp": row["whatsapp"], "today": self.today_of(row),
+                "phone": row["phone"], "whatsapp": row["whatsapp"], "today": self.today_of(row), "left": self.left_of(row),
                 "checkFirst": bool(row["shown"]) and row["reports"] >= REPORTS_ASK}
 
     def today_of(self, row):
@@ -171,6 +193,28 @@ class Listings:
                 raise Problem(400)
             db.execute("UPDATE listings SET today = ? WHERE id = ?",
                        (json.dumps({"date": self.today(), "status": status, "soldOut": sorted(set(sold))}), id))
+
+    def left_of(self, row):
+        """The food left today, until the time the owner gave; None after it, and on any other day."""
+        said = json.loads(row["food_left"]) if row["food_left"] else None
+        return said if said and said["date"] == self.today() and self.minute() < said["until"] else None
+
+    def set_left(self, id, key, body):
+        """Food left before closing. Like today's status it shows at once, but only while the listing itself is shown."""
+        left = left_body(body)
+        if left is None or left["until"] <= self.minute():  # a time that has passed would show nothing
+            raise Problem(400)
+        left = {"date": self.today(), **left}
+        with closing(self.open()) as db, db:
+            self.row(db, id, key)
+            db.execute("UPDATE listings SET food_left = ? WHERE id = ?", (json.dumps(left), id))
+        return left
+
+    def clear_left(self, id, key):
+        """All gone, or the owner takes it down."""
+        with closing(self.open()) as db, db:
+            self.row(db, id, key)
+            db.execute("UPDATE listings SET food_left = NULL WHERE id = ?", (id,))
 
     def sold_after(self, row, menu):
         """Sold-out items are kept as places in the menu, so after an edit each one is found again by its name."""

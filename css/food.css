@@ -243,3 +243,32 @@
 .online-delivery { display: flex; align-items: center; gap: 8px; margin: 14px 0 0; font-weight: 700; color: var(--palm); }
 .online-delivery .icon { flex: none; width: 20px; height: 20px; }
 .online-note { margin: 8px 0 0; font-size: 0.8125rem; color: var(--earth); }
+
+/* food left today (js/left.js): at the top of the visitors' list, and the owner's box */
+#left:not(:empty) { margin-top: 24px; }
+.left-list { display: grid; gap: 12px; margin: 10px 0 24px; }
+.left-card { padding: 14px 16px 16px; border: 2px solid var(--palm); border-radius: 22px; background: #fff8e8; overflow-wrap: anywhere; }
+.left-card h3 { font: 400 1.5rem/1.15 var(--poster); color: var(--night); }
+.left-from { margin-top: 2px; font-weight: 600; color: var(--earth); }
+.left-card .demo-tag { margin: 8px 0 0; }
+.left-facts { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; margin-top: 10px; font-weight: 600; }
+.left-price { padding: 3px 12px; border-radius: 12px; background: #d8eadf; color: var(--palm); font-weight: 700; }
+.left-until { display: inline-flex; align-items: center; gap: 6px; }
+.left-until .icon { width: 20px; height: 20px; color: var(--terra); }
+.left-go { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+.left-go .food-btn { flex: 1 1 8rem; justify-content: center; }
+.own-left { overflow-wrap: anywhere; }
+.own-left h3:focus { outline: none; } /* focus is moved here for screen readers, after the tapped button goes */
+.own-left .quiet { margin-top: 4px; }
+.left-form { display: grid; gap: 14px; margin-top: 12px; }
+.left-two { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 7.5rem), 1fr)); gap: 14px; }
+.left-form input:not([type="checkbox"]) { width: 100%; min-width: 0; }
+.left-form input:disabled { background: #efe0bf; }
+.left-form [aria-invalid="true"] { border-color: var(--terra); }
+.left-form .own-btn, .own-left > .own-btn { justify-content: center; width: 100%; min-height: 50px; line-height: 1.2; }
+.left-what { margin-top: 8px; font: 400 1.375rem/1.2 var(--poster); color: var(--night); }
+.left-line { margin-top: 2px; font-weight: 600; color: var(--earth); }
+.left-steps { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 12px 0; }
+.left-steps .step { flex: none; width: 48px; height: 48px; }
+.left-n { text-align: center; font-size: 1.125rem; }
+@media (min-width: 700px) { .left-list { grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); } }

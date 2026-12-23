@@ -16,7 +16,7 @@ import { dayScreen, daySky } from './screen-day.js';
 import { nowScreen, nowSky } from './screen-now.js';
 import { demoTrip, leadDemo, startDemo } from './demo.js';
 import { withExample } from './example.js';
-import { finishCancels, forgetOldVisits, followVisits } from './coming.js';
+import { findBoards, finishCancels, forgetOldVisits, followVisits } from './coming.js';
 import { followOwners } from './owner-news.js';
 import { startDay } from './live.js';
 import { fillPaper } from './print.js';
@@ -244,6 +244,7 @@ async function start() {
   followVisits(app);
   finishCancels(app); // cancelled with no signal last time
   followOwners(app); // owners' Open, Busy or Closed today, before any plan is suggested
+  findBoards(app); // who can be told "I'm coming": asked early, so the button is there when the plan is
   if (app.form.date < dubaiDate(now()) && !app.day) app.form.date = dubaiDate(now()); // an old trip
   if (!app.day) Object.assign(app.form, snapTrains(app.form, app.data.trains)); // only trains that run that day
   if (app.day && !location.hash) { // you closed the app during your day: straight back to "Now"

@@ -110,6 +110,18 @@ We read these times in Etihad Rail's feed (`er-feed`) for every day to 3 January
 | `lif-liwawalk` | [Liwa International Festival: Liwa Walk](https://liwainternationalfestival.ae/en/event/liwa-walk) (official) | Liwa Walk, the "Food Truck Zone", is at Tal Moreeb. Its hours and dates on 13 Dec 2026 were still last season's placeholder (13 Dec 2024 to 4 Jan 2025), so we use no hours from it. |
 | `dfl-liwa-guide` | [Dubai Fast Living: Liwa festival guide](https://dubaifastliving.com/liwa-festival-guide/) | Third-party 2026-27 guide: Liwa Walk "open 9am to 2am", "more than 150 food trucks". The only source for those hours, so Liwa Walk stays `check` (read 13 Dec 2026). |
 
+## The Liwa passport
+
+The facts in `data/passport.json` (`passport.html`), each read on the page named here on 23 December 2026. The two forts use `aletihad-forts`, the train `er-capacity` and the falconry tent `gn-liwa2027`, all listed above.
+
+| Id | Source | What it supports |
+| --- | --- | --- |
+| `visitad-moreeb` | [Visit Abu Dhabi: Tel Moreeb](https://visitabudhabi.ae/en/things-to-do/nature-and-wildlife/natural-wonders/tel-moreeb) (official) | Soft sand and a 50-degree slope; many visitors stop before the top. |
+| `unesco-falconry` | [UNESCO: Falconry, a living human heritage](https://ich.unesco.org/en/RL/falconry-a-living-human-heritage-01708) (official) | More than 4,000 years old, and at first a way to get food. |
+| `gn-rutab` | [Gulf News: the summer rutab season](https://gulfnews.com/lifestyle/from-khalas-to-naghal-your-guide-to-the-uaes-rutab-season-this-summer-1.500599697) | Rutab is ripe, soft and juicy, in summer; it dries into the dates sold all year. |
+| `admo-dates` | [Abu Dhabi Media Office: a guide to date varieties](https://www.mediaoffice.abudhabi/en/environment/abu-dhabi-agriculture-and-food-safety-authority-issues-scientific-and-practical-guide-on-date-varieties-in-the-emirate/) (official) | The names: rutab when ripe, tamr when dry. |
+| `visitad-craft` | [Visit Abu Dhabi: craft and design](https://visitabudhabi.ae/en/things-to-do/culture/emirati-culture/craft-and-design) (official) | Khoos: palm fronds dried and plaited into baskets, mats and food covers. |
+
 ## Daylight
 
 | Id | Source | Date | What it supports |

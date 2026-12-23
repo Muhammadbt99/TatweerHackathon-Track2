@@ -29,9 +29,16 @@ const WHY = { key: 'join.closed', gone: 'join.gone', busy: 'join.busy', nobody: 
 let data = null, place = null;
 let people = 2, busy = false, why = null;
 let sent = null;  // { id, visit } once it is on the board
+let news = null;   // on a phone at a live demo: { step, people }, how far the big screen is (js/hall.js)
 let trying = null; // the secret number of a send that failed, so trying again never makes two
 
 const key = () => `join.${place.id}`;
+
+// A phone at a live demo may drop this page while it is in a pocket, and the demo keeps nothing. So its one tap
+// stays in this tab: without it, a second tap would count twice and the first could not be taken back.
+const live = isDemo && params.has('live'), KEPT = `qadimoon.join.${params.get('room')}`;
+const kept = () => { try { return live ? JSON.parse(sessionStorage.getItem(KEPT)) : load(key()); } catch { return null; } };
+const keep = value => { save(key(), value); if (live) try { sessionStorage.setItem(KEPT, JSON.stringify(value)); } catch { /* private mode */ } };
 
 function draw(focus = null) {
   document.documentElement.lang = language();
@@ -47,7 +54,8 @@ function draw(focus = null) {
 
   if (!place || !data) return show(el('p', { class: 'join-problem' }, t(place ? 'loadError' : 'join.badLink')));
   const station = pick(data.stations.find(s => s.id === place.nearestStation)?.name);
-  if (sent) return show(card(sent.visit, station, true), el('button', { class: 'link wide', type: 'button', onclick: cancel }, t('cancelVisit')), note());
+  document.body.classList.toggle('ready', !!sent && news?.step === 'ready');
+  if (sent) return show(card(sent.visit, station, true), news && el('p', { class: 'join-news', role: 'status' }, newsText()), el('button', { class: 'link wide', type: 'button', onclick: cancel }, t('cancelVisit')), note());
   const plan = nextTrain(place, data, cafeNow(now()), people);
   if (!plan) return show(el('p', { class: 'join-problem' }, t('join.noTrain', { station })));
   const visit = makeVisit({ id: 'x', place: place.id, trip: plan.trip, begin: plan.begin, demo: true });
@@ -73,7 +81,34 @@ function card(visit, station, stamped = false) {
     el('p', { class: 'join-train' }, t('join.train', { time: time(visit.trainIn), station })),
     el('p', { class: 'join-when' }, el('span', {}, t('join.here')), el('span', { class: 'sr' }, time(visit.expected)), flaps.node),
     el('p', { class: 'join-group' }, group(visit.people)),
-    stamped && el('p', { class: 'stamp' }, icon('check'), t('onBoard')));
+    stamped && el('p', { class: 'stamp' }, icon('check'), stampText()));
+}
+
+const stampText = () => t(live && news?.step === 'ready' ? 'cafeReady' : live && news?.step !== 'left' ? 'join.onTrain' : 'onBoard');
+const newsText = () => (news.step === 'boarding' ? t('join.soFar', { people: group(news.people) }) : t(`join.${news.step}`));
+
+// How far is the big screen? Asked every few seconds while this phone is looking.
+async function follow() {
+  if (sent && !busy && !document.hidden) {
+    const { id } = sent, was = JSON.stringify(news), step = news?.step;
+    try {
+      const answer = await post.journey(id);
+      if (sent?.id === id && !busy) {
+        news = { step: answer.step, people: answer.people };
+        if (news.step === 'ready' && step !== 'ready') navigator.vibrate?.([120, 80, 200]);
+        if (JSON.stringify(news) !== was) update(step !== news.step);
+      }
+    } catch (error) {
+      if (error.why === 'gone' && sent?.id === id && !busy) { sent = news = null; keep(null); draw(); } // the demo started again
+    }
+  }
+  setTimeout(follow, 2000 + Math.random() * 1000); // not a whole hall in the same moment
+}
+
+// Only the line of news, unless something really happened: the stamp must not bounce every time somebody gets on.
+function update(all) {
+  const line = $('body').querySelector('.join-news');
+  if (all || !line) draw(); else line.textContent = newsText();
 }
 
 async function send() {
@@ -87,8 +122,9 @@ async function send() {
     await post.send(visit, link.get('door'));
     sent = { id: visit.id, visit };
     trying = null;
-    save(key(), sent);
-    $('say').textContent = t('onBoard');
+    news = null;
+    keep(sent);
+    $('say').textContent = stampText();
   } catch (error) { why = error.why; }
   busy = false;
   draw(sent ? null : 'send');
@@ -101,7 +137,8 @@ async function cancel() {
   try {
     await post.cancel(sent.visit);
     sent = null;
-    save(key(), null);
+    news = null;
+    keep(null);
     $('say').textContent = t('cancelled');
   } catch (error) { why = error.why; }
   busy = false;
@@ -131,10 +168,11 @@ async function start() {
   place = isDemo ? exampleCafe : loaded?.places.find(p => p.id === link.get('place')) ?? null;
   if (place && !isDemo && !link.get('door')) place = null; // without the code from the QR code, the board would say no
   if (place) {
-    const saved = load(key());
+    const saved = kept();
     if (saved?.visit?.date === cafeNow(now()).date) sent = saved;
   }
   draw();
+  if (live) follow();
   started();
   setInterval(() => { if (!busy && !sent && !document.activeElement?.closest('#body')) draw(); }, 30000); // the next train moves on
 }

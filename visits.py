@@ -13,6 +13,7 @@ import json
 import re
 import secrets
 import sqlite3
+import threading
 import unicodedata
 import time
 from collections import defaultdict, deque
@@ -28,6 +29,9 @@ WRITES_A_MINUTE = 40    # from one computer
 ON_TIME = 20            # minutes either side of the expected time that count as "on time". js/visits.js checks the same.
 MOST_ON_STAGE = 60      # demo visits from an audience, for one place on one day. They never use up MOST_A_DAY.
 STAGE_MINUTES = 30      # how long an audience QR code keeps working after the owner shows it
+ROOMS_MOST = 40         # live demos (stage.html) that can be open to phones at the same time
+ROOM_MOST = 300         # phones in one live demo: a full hall
+ROOM_KEPT = 90          # seconds a demo's room stays open after its big screen last asked
 STATUSES = ("open", "busy", "closed")  # what an owner can say about today. js/visits.js checks the same.
 NOTE_MOST = 80          # characters in the owner's short line for visitors
 WORDS_MOST = 200        # characters in a visitor's "Did this plan help?" words
@@ -51,6 +55,8 @@ CREATE TABLE IF NOT EXISTS days (
 CREATE TABLE IF NOT EXISTS boards (place TEXT PRIMARY KEY, key TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS says (
   place TEXT PRIMARY KEY, date TEXT NOT NULL, status TEXT NOT NULL, note TEXT NOT NULL, at INTEGER NOT NULL);
+CREATE TABLE IF NOT EXISTS ready (
+  place TEXT NOT NULL, date TEXT NOT NULL, train INTEGER NOT NULL, PRIMARY KEY (place, date, train));
 CREATE TABLE IF NOT EXISTS feedback (
   date TEXT NOT NULL, station TEXT NOT NULL, helped INTEGER NOT NULL, words TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS wishes (
@@ -69,7 +75,8 @@ ADDED = {
              "onTime INTEGER",            # ...of those, within ON_TIME minutes of the time on the board
              "onTimeFirst INTEGER",       # ...of those, within ON_TIME minutes of the first time sent
              "cancelled INTEGER"],        # taps the visitor cancelled. evidence/test-plan.md counts them as taps that did not come.
-    "boards": ["door TEXT", "doorUntil REAL"],  # the audience QR code's short code, and when it stops working
+    "boards": ["agreed TEXT",  # the date the owner said yes (serve.py --owner-yes), so a yes needs no new version of the app
+               "door TEXT", "doorUntil REAL"],  # the audience QR code's short code, and when it stops working
 }
 
 # One day's totals from the visits themselves. `expected`, `arrived`, `onTime` and `cancelled` count taps (visits);
@@ -249,6 +256,22 @@ class Book:
                           ON CONFLICT (place) DO UPDATE SET key = excluded.key, door = NULL, doorUntil = NULL""", (place, scramble(key)))
         return key
 
+    def owner_yes(self, place):
+        """The owner has really said yes: visitors can send to this place from now on. Gives the new key for its board."""
+        key = self.new_board(place)
+        with closing(self.open()) as db, db:
+            db.execute("UPDATE boards SET agreed = ? WHERE place = ?", (cafe_today(self.clock()).isoformat(), place))
+        return key
+
+    def owner_no(self, place):
+        """The owner changed their mind: nothing more can be sent, and the board's link stops working."""
+        if place not in self.places():
+            raise Problem(404)
+        with closing(self.open()) as db, db:
+            db.execute("DELETE FROM boards WHERE place = ?", (place,))
+            db.execute("DELETE FROM says WHERE place = ?", (place,))
+            db.execute("DELETE FROM ready WHERE place = ?", (place,))
+
     def check_key(self, db, place, key):
         row = db.execute("SELECT key FROM boards WHERE place = ?", (place,)).fetchone()
         if not row or not hmac.compare_digest(row["key"], scramble(key)):
@@ -256,8 +279,8 @@ class Book:
 
     def boards(self, db):
         """The places that can receive a visit: the owner agreed, and their board has been made."""
-        made = {row["place"] for row in db.execute("SELECT place FROM boards")}
-        return sorted(id for id, p in self.places().items() if p.get("ownerAgreed") is True and id in made)
+        made = {row["place"]: row["agreed"] for row in db.execute("SELECT place, agreed FROM boards")}
+        return sorted(id for id, p in self.places().items() if id in made and (p.get("ownerAgreed") is True or made[id]))
 
     def receiving(self):
         with closing(self.open()) as db:
@@ -324,6 +347,32 @@ class Book:
         with closing(self.open()) as db:
             return self.said_today(db, place).get(place)
 
+    # ---------- "We're ready": one answer for everybody on a train ----------
+
+    def set_ready(self, place, key, body):
+        """The cafe tells everyone coming off one of today's trains that it is ready for them (or takes it back):
+        {"train": minutes, "ready": true | false}. Only for a train that somebody has said they are coming on."""
+        if type(body) is not dict or set(body) != {"train", "ready"} or type(body["train"]) is not int or type(body["ready"]) is not bool:
+            raise Problem(400)
+        today, train = cafe_today(self.clock()).isoformat(), body["train"]
+        with closing(self.open()) as db, db:
+            db.execute("BEGIN IMMEDIATE")
+            self.check_key(db, place, key)
+            db.execute("DELETE FROM ready WHERE date < ?", (today,))
+            if not body["ready"]:
+                db.execute("DELETE FROM ready WHERE place = ? AND date = ? AND train = ?", (place, today, train))
+                return
+            if not db.execute("SELECT 1 FROM visits WHERE place = ? AND date = ? AND trainIn = ? AND NOT cancelled",
+                              (place, today, train)).fetchone():
+                raise Problem(404)
+            db.execute("INSERT OR IGNORE INTO ready (place, date, train) VALUES (?, ?, ?)", (place, today, train))
+
+    def ready_trains(self, place):
+        """Today's trains this board has answered. Only after check_key."""
+        today = cafe_today(self.clock()).isoformat()
+        with closing(self.open()) as db:
+            return [row["train"] for row in db.execute("SELECT train FROM ready WHERE place = ? AND date = ? ORDER BY train", (place, today))]
+
     # ---------- for visitors ----------
 
     def send(self, visit, door=None):
@@ -367,12 +416,14 @@ class Book:
             db.execute("UPDATE visits SET cancelled = 1 WHERE id = ?", (id,))
 
     def status(self, id):
-        """The phone asks whether the cafe has marked it as here. Its secret number is enough."""
+        """The phone asks whether the cafe has marked it as here, and whether the cafe is ready for its train.
+        Its secret number is enough."""
         with closing(self.open()) as db:
-            row = db.execute("SELECT came FROM visits WHERE id = ? AND NOT cancelled", (id,)).fetchone()
+            row = db.execute("""SELECT came, EXISTS (SELECT 1 FROM ready r WHERE r.place = v.place AND r.date = v.date AND r.train = v.trainIn) AS ready
+                                FROM visits v WHERE id = ? AND NOT cancelled""", (id,)).fetchone()
             if not row:
                 raise Problem(404)
-            return {"came": bool(row["came"])}
+            return {"came": bool(row["came"]), "ready": bool(row["ready"])}
 
     # ---------- for the cafe, with its key ----------
 
@@ -535,6 +586,77 @@ class Book:
 
 
 # If somebody ever got hold of the file, they would still not have the keys.
+class Rooms:
+    """A live demo in front of people: they scan the code on stage.html, and their taps reach that one screen.
+    It is all made up (the example cafe), kept in memory only while the screen is open, and never counted.
+    The screen that opens a room gives it a key of its own, so only that screen can send the train off, answer
+    the phones or empty the room."""
+
+    STEPS = ("boarding", "left", "ready")  # what the phones are told: on the train, on the cafe's board, the cafe is ready
+
+    def __init__(self, clock):
+        self.clock, self.rooms, self.lock = clock, {}, threading.Lock()
+
+    def tidy(self):
+        now = self.clock()
+        for name in [n for n, r in self.rooms.items() if now - r["asked"] > ROOM_KEPT]:
+            del self.rooms[name]
+
+    def look(self, name, begin=False, key=""):
+        """The big screen asks who has tapped. Asking keeps the room open."""
+        with self.lock:
+            self.tidy()
+            if name not in self.rooms:
+                if not begin:
+                    raise Problem(404)
+                if len(self.rooms) >= ROOMS_MOST:
+                    raise Problem(429)
+                self.rooms[name] = {"visits": {}, "step": "boarding", "key": scramble(key)}
+            self.rooms[name]["asked"] = self.clock()
+            return list(self.rooms[name]["visits"].values())
+
+    def send(self, name, visit):
+        if not is_visit(visit) or not visit["demo"]:
+            raise Problem(400)
+        with self.lock:
+            self.tidy()
+            room = self.rooms.get(name)
+            if not room:
+                raise Problem(404)
+            if visit["id"] not in room["visits"] and len(room["visits"]) >= ROOM_MOST:
+                raise Problem(429)
+            room["visits"][visit["id"]] = visit
+
+    def step(self, name, key, body):
+        """The big screen moves everybody on: {"step": "boarding" | "left" | "ready"}. Back to boarding empties the room."""
+        if type(body) is not dict or set(body) != {"step"} or body["step"] not in self.STEPS:
+            raise Problem(400)
+        with self.lock:
+            self.tidy()
+            room = self.rooms.get(name)
+            if not room:
+                raise Problem(404)
+            if not hmac.compare_digest(room["key"], scramble(key)):
+                raise Problem(403)
+            room["step"] = body["step"]
+            if body["step"] == "boarding":
+                room["visits"] = {}
+
+    def follow(self, name, id):
+        """A phone asks how far the demo is, and how many people are on the train with it."""
+        with self.lock:
+            self.tidy()
+            room = self.rooms.get(name)
+            if not room or id not in room["visits"]:
+                raise Problem(404)
+            return {"step": room["step"], "people": sum(v["people"] for v in room["visits"].values())}
+
+    def cancel(self, name, id):
+        with self.lock:
+            if name in self.rooms:
+                self.rooms[name]["visits"].pop(id, None)
+
+
 def scramble(key):
     return hashlib.sha256(str(key).encode()).hexdigest()
 

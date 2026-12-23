@@ -1,0 +1,119 @@
+{
+ "checked": "2026-12-23",
+ "pages": [
+  {
+   "id": "train", "place": "liwa", "answer": 1,
+   "title": { "en": "The train to Liwa", "ar": "القطار إلى ليوا" },
+   "stamp": { "en": "TRAIN", "ar": "القطار" },
+   "fact": { "en": "One Etihad Rail passenger train can carry up to 400 people.", "ar": "يتسع قطار ركاب واحد من قطارات الاتحاد لما يصل إلى 400 شخص." },
+   "question": { "en": "How many people can one train carry?", "ar": "كم شخصًا يتسع له قطار واحد؟" },
+   "choices": [
+    { "en": "Up to 40", "ar": "حتى 40" },
+    { "en": "Up to 400", "ar": "حتى 400" },
+    { "en": "Up to 4,000", "ar": "حتى 4,000" }
+   ],
+   "look": { "en": "On the train: how many windows are on one side of your carriage?", "ar": "في القطار: كم نافذة في جانب واحد من عربتك؟" },
+   "sources": [
+    { "title": "Etihad Rail: the full passenger network", "url": "https://corporate.etihadrail.ae/en/newsroom/press/ahead-of-the-launch-of-the-first-phase-of-passenger-train-services-in-2026-etihad-rail-reveals-details-of-the-uaes-full-passenger-railway-network", "checked": "2026-12-23" }
+   ]
+  },
+  {
+   "id": "moreeb", "place": "tal-moreeb", "answer": 0,
+   "title": { "en": "Tal Moreeb dune", "ar": "تل مرعب" },
+   "stamp": { "en": "TAL MOREEB", "ar": "تل مرعب" },
+   "fact": { "en": "Tal Moreeb is a very big sand dune. The sand is soft and the side is steep, so many visitors stop before they reach the top.", "ar": "تل مرعب كثيب رملي كبير جدًا. رمله ناعم وجانبه شديد الانحدار، لذلك يتوقف كثير من الزوار قبل الوصول إلى القمة." },
+   "question": { "en": "Why do many visitors stop before the top?", "ar": "لماذا يتوقف كثير من الزوار قبل القمة؟" },
+   "choices": [
+    { "en": "The sand is soft and the side is steep", "ar": "الرمل ناعم والجانب شديد الانحدار" },
+    { "en": "There is a wall in the way", "ar": "يوجد جدار في الطريق" },
+    { "en": "Trees cover the path", "ar": "الأشجار تغطي الطريق" }
+   ],
+   "look": { "en": "At the dune: look at the sand near your feet. Can you see lines in it?", "ar": "عند التل: انظر إلى الرمل قرب قدميك. هل ترى فيه خطوطًا؟" },
+   "sources": [
+    { "title": "Visit Abu Dhabi: Tel Moreeb", "url": "https://visitabudhabi.ae/en/things-to-do/nature-and-wildlife/natural-wonders/tel-moreeb", "checked": "2026-12-23" }
+   ]
+  },
+  {
+   "id": "falcon", "place": "liwa-village", "answer": 2,
+   "title": { "en": "Falcons at the Liwa Festival", "ar": "الصقور في مهرجان ليوا" },
+   "stamp": { "en": "FALCONS", "ar": "الصقور" },
+   "fact": { "en": "The Liwa Festival has a falconry tent. People have trained falcons for more than 4,000 years. At first, falcons helped them get food.", "ar": "في مهرجان ليوا خيمة للصقارة. يدرّب الناس الصقور منذ أكثر من 4,000 عام. في البداية، كانت الصقور تساعدهم في الحصول على الطعام." },
+   "question": { "en": "What did falcons first help people do?", "ar": "بماذا ساعدت الصقور الناس في البداية؟" },
+   "choices": [
+    { "en": "Carry letters", "ar": "حمل الرسائل" },
+    { "en": "Find their way at night", "ar": "معرفة الطريق ليلًا" },
+    { "en": "Get food", "ar": "الحصول على الطعام" }
+   ],
+   "look": { "en": "If you see a falcon: what shape is its beak?", "ar": "إذا رأيت صقرًا: ما شكل منقاره؟" },
+   "sources": [
+    { "title": "UNESCO: Falconry, a living human heritage", "url": "https://ich.unesco.org/en/RL/falconry-a-living-human-heritage-01708", "checked": "2026-12-23" },
+    { "title": "Gulf News: Liwa Festival 2027", "url": "https://gulfnews.com/uae/abu-dhabi/liwa-festival-2027-dates-nitro-circus-and-top-attractions-in-abu-dhabi-1.500715332", "checked": "2026-12-23" }
+   ]
+  },
+  {
+   "id": "dhafeer", "place": "dhafeer-fort", "answer": 1,
+   "title": { "en": "Dhafeer Fort", "ar": "قلعة الظفير" },
+   "stamp": { "en": "DHAFEER", "ar": "الظفير" },
+   "fact": { "en": "Dhafeer Fort had a stone watchtower with a low wall around it. If there was an attack, animals could be kept inside the wall. The fort was rebuilt with mudbrick in 1996.", "ar": "كان في قلعة الظفير برج مراقبة من الحجر يحيط به سور منخفض. عند وقوع هجوم، كان يمكن إدخال الحيوانات داخل السور. وأُعيد بناء القلعة بالطوب الطيني عام 1996." },
+   "question": { "en": "What could be kept inside the wall in an attack?", "ar": "ماذا كان يمكن إدخاله داخل السور عند وقوع هجوم؟" },
+   "choices": [
+    { "en": "Boats", "ar": "القوارب" },
+    { "en": "Animals", "ar": "الحيوانات" },
+    { "en": "Trains", "ar": "القطارات" }
+   ],
+   "look": { "en": "At the fort: look closely at a wall, but don’t climb it. Is it smooth or rough?", "ar": "عند القلعة: انظر إلى الجدار من قرب، ولا تتسلقه. هل هو أملس أم خشن؟" },
+   "sources": [
+    { "title": "Aletihad: the forts of Liwa", "url": "https://en.aletihad.ae/news/culture/4579511/guarding-the-tribes-of-liwa-oasis--a-look-at-the-forts-that", "checked": "2026-12-23" }
+   ]
+  },
+  {
+   "id": "mezairaa", "place": "mezairaa-fort", "answer": 0,
+   "title": { "en": "Mezaira’a Fort", "ar": "قلعة مزيرعة" },
+   "stamp": { "en": "MEZAIRA’A", "ar": "مزيرعة" },
+   "fact": { "en": "People lived in Mezaira’a all year, near palm groves. Nothing was left of the old fort, so this one was built in the 1980s because the place matters in history.", "ar": "عاش الناس في مزيرعة طوال العام قرب بساتين النخيل. لم يبقَ شيء من القلعة القديمة، فبُنيت هذه القلعة في الثمانينيات لأن للمكان أهمية تاريخية." },
+   "question": { "en": "What was left of the old fort?", "ar": "ماذا بقي من القلعة القديمة؟" },
+   "choices": [
+    { "en": "Nothing", "ar": "لا شيء" },
+    { "en": "Two towers", "ar": "برجان" },
+    { "en": "The front door", "ar": "الباب الأمامي" }
+   ],
+   "look": { "en": "At the fort: how many palm trees can you count from where you stand?", "ar": "عند القلعة: كم نخلة يمكنك أن تعدّ من مكانك؟" },
+   "sources": [
+    { "title": "Aletihad: the forts of Liwa", "url": "https://en.aletihad.ae/news/culture/4579511/guarding-the-tribes-of-liwa-oasis--a-look-at-the-forts-that", "checked": "2026-12-23" }
+   ]
+  },
+  {
+   "id": "dates", "place": "liwa-dates-store", "answer": 2,
+   "title": { "en": "Dates", "ar": "التمور" },
+   "stamp": { "en": "DATES", "ar": "التمور" },
+   "fact": { "en": "A ripe date that is still soft and juicy is called rutab. You find it in summer. When it dries, it is called tamr, and you can buy it all year.", "ar": "التمرة الناضجة التي ما زالت طرية وكثيرة العصارة تُسمى رُطَبًا، وتجدها في الصيف. وعندما تجف تُسمى تمرًا، ويمكنك شراؤه طوال العام." },
+   "question": { "en": "Which one is soft and juicy?", "ar": "أيّها طري وكثير العصارة؟" },
+   "choices": [
+    { "en": "Tamr", "ar": "التمر" },
+    { "en": "The date stone", "ar": "نواة التمر" },
+    { "en": "Rutab", "ar": "الرُّطَب" }
+   ],
+   "look": { "en": "At a date shop: look at two kinds of date. Which one is darker?", "ar": "في متجر التمور: انظر إلى نوعين من التمر. أيهما أغمق لونًا؟" },
+   "sources": [
+    { "title": "Gulf News: the summer rutab season", "url": "https://gulfnews.com/lifestyle/from-khalas-to-naghal-your-guide-to-the-uaes-rutab-season-this-summer-1.500599697", "checked": "2026-12-23" },
+    { "title": "Abu Dhabi Media Office: a guide to date varieties", "url": "https://www.mediaoffice.abudhabi/en/environment/abu-dhabi-agriculture-and-food-safety-authority-issues-scientific-and-practical-guide-on-date-varieties-in-the-emirate/", "checked": "2026-12-23" }
+   ]
+  },
+  {
+   "id": "craft", "place": "liwa-village", "answer": 1,
+   "title": { "en": "The craft market", "ar": "سوق الحِرف" },
+   "stamp": { "en": "CRAFTS", "ar": "الحِرف" },
+   "fact": { "en": "Khoos is an Emirati craft. People dry the long leaves of the palm tree, then weave them into baskets, mats and food covers.", "ar": "الخوص حرفة إماراتية. يجفف الناس أوراق النخل الطويلة، ثم ينسجون منها السلال والحُصر وأغطية الطعام." },
+   "question": { "en": "What are khoos baskets made from?", "ar": "مِمَّ تُصنع سلال الخوص؟" },
+   "choices": [
+    { "en": "Camel hair", "ar": "وبر الجمال" },
+    { "en": "Palm leaves", "ar": "أوراق النخل" },
+    { "en": "Silver thread", "ar": "خيوط الفضة" }
+   ],
+   "look": { "en": "If you see a woven basket: can you follow one strip with your eyes, over and under?", "ar": "إذا رأيت سلة منسوجة: هل يمكنك أن تتبع شريطًا واحدًا بعينيك، من فوق ومن تحت؟" },
+   "sources": [
+    { "title": "Visit Abu Dhabi: craft and design", "url": "https://visitabudhabi.ae/en/things-to-do/culture/emirati-culture/craft-and-design", "checked": "2026-12-23" }
+   ]
+  }
+ ]
+}

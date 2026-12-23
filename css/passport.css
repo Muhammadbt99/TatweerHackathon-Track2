@@ -1,0 +1,93 @@
+/* The Liwa passport (passport.html): a row of stamps, one open page, the finished page, and a sheet for a class */
+.pass-page .gap-sheet { max-width: 860px; }
+.pass-count { margin-top: 20px; font-weight: 700; }
+.pass-row { display: grid; grid-template-columns: repeat(4, minmax(48px, 76px)); gap: 8px; margin: 8px 0 0; padding: 0; list-style: none; }
+.slot { display: grid; place-items: center; width: 100%; max-width: 76px; aspect-ratio: 1; min-width: 48px; border: 2px dashed #8a6a3c; border-radius: 14px; color: var(--earth); font: 400 1.5rem/1 var(--poster); }
+.slot.done { border: 2px solid #d3b87f; background: #fff8ea; }
+.slot[aria-current] { border: 3px solid var(--night); background: #fff8ea; color: var(--night); }
+.slot .stamp { width: 84%; }
+
+/* the open page: like two pages of a small book on a wide screen */
+.pass-open { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; margin-top: 16px; padding: 20px 18px; border-radius: 10px; background: #fff8ea; box-shadow: 0 12px 28px -16px rgb(60 40 10 / .6); outline-offset: 4px; }
+.pass-open:empty { display: none; }
+.pass-open h2 { padding-top: 4px; font: 400 1.875rem/1.15 var(--poster); color: var(--terra); }
+.pass-fact { margin-top: 8px; font-size: 1.1875rem; line-height: 1.55; }
+.pass-source { margin-top: 10px; font-size: 0.875rem; line-height: 1.5; color: var(--earth); overflow-wrap: anywhere; }
+.pass-source a { display: inline-block; padding: 12px 0; color: var(--night); text-underline-offset: 3px; }
+.pass-look { margin-top: 8px; padding-top: 12px; border-top: 2px dotted #d3b87f; }
+.pass-ask h3 { font-size: 1.1875rem; line-height: 1.35; }
+.choices { display: grid; gap: 10px; margin-top: 12px; }
+.choice { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 2px 12px; width: 100%; min-height: 54px; padding: 10px 16px; border: 2px solid var(--night); border-radius: 14px; background: #fff; text-align: start; font-weight: 600; }
+.choice.tried { border-style: dashed; border-color: #8a6a3c; background: var(--paper); color: var(--earth); }
+.choice small { font-size: 0.875rem; }
+@media (hover: hover) { .choice:not(.tried):hover { background: var(--paper); } }
+.pass-say { min-height: 1.45em; margin-top: 14px; font-size: 1.125rem; font-weight: 700; color: var(--terra); }
+.pass-answer { margin-top: 8px; font-size: 1.125rem; font-weight: 700; color: var(--palm); }
+.pass-stamp { width: min(200px, 60vw); margin: 14px auto 0; transform: rotate(-7deg); }
+.pass-day { margin-top: 8px; text-align: center; color: var(--earth); }
+.pass-go, .pass-print { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 52px; margin-top: 16px; padding: 6px 24px; border-radius: 26px; background: var(--night); color: var(--cream); font-weight: 700; font-size: 1.0625rem; line-height: 1.25; }
+.pass-go { width: 100%; background: var(--terra); color: #fff6e4; }
+.pass-print:disabled { opacity: .5; }
+
+/* the ink */
+.stamp { display: block; width: 100%; height: auto; fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; }
+.ink-terra { color: var(--terra); } .ink-earth { color: var(--earth); } .ink-night { color: var(--night); } .ink-palm { color: var(--palm); }
+.edge { stroke-width: 4; stroke-dasharray: 61 1.6 34 .9 83 2.2; stroke-linecap: butt; } /* small gaps, as where ink misses the paper */
+.edge.dots { stroke-width: 6; stroke-dasharray: 0 9.3; stroke-linecap: round; }
+.edge-in { stroke-width: 1.4; }
+.art { stroke-width: 2.8; }
+.stamp text { fill: currentColor; stroke: none; }
+.stamp-name { font: 400 13px var(--poster); }
+.stamp-date { font: 600 9.5px var(--text); }
+.fresh .stamp { animation: press .4s cubic-bezier(.3, 1.3, .5, 1); }
+@keyframes press { from { transform: scale(1.7); opacity: 0; } 60% { opacity: 1; } }
+
+/* all stamped: a page to keep */
+.pass-award { margin-top: 32px; scroll-margin-top: 16px; }
+.award-card { padding: 28px 18px; border: 3px solid var(--brass); outline: 1px solid var(--brass); outline-offset: -10px; border-radius: 10px; background: #fffaf0; text-align: center; }
+.award-card h2 { padding-top: 6px; font: 400 clamp(2rem, 8vw, 2.75rem)/1.1 var(--poster); color: var(--terra); }
+.award-card h2 + p { max-width: 32em; margin: 8px auto 0; }
+.award-stamps { display: flex; flex-wrap: wrap; justify-content: center; gap: 18px 14px; margin: 22px 0 0; padding: 0; list-style: none; }
+.award-stamps li { width: 116px; font-size: 0.875rem; line-height: 1.3; }
+.award-stamps .stamp { margin-bottom: 8px; }
+.award-stamps li:nth-child(odd) .stamp { transform: rotate(-6deg); }
+.award-stamps li:nth-child(even) .stamp { transform: rotate(5deg); }
+.award-day { margin-top: 20px; font: 400 1.375rem/1.2 var(--poster); }
+.award-note { margin-top: 6px; font-size: 0.875rem; color: var(--earth); }
+
+.pass-class { margin-top: 34px; padding-top: 20px; border-top: 2px dotted #c4a566; }
+.pass-class h2 { font: 400 1.625rem/1.15 var(--poster); }
+.pass-notes { margin-top: 28px; font-size: 0.9375rem; color: var(--earth); }
+.pass-notes p + p { margin-top: 6px; }
+.pass-notes .link { font-weight: 700; color: var(--ink); }
+.class-sheet { display: none; }
+
+@media (min-width: 760px) {
+  .pass-row { grid-template-columns: repeat(7, 76px); }
+  .pass-open { grid-template-columns: 1fr 1fr; gap: 0 36px; padding: 28px; }
+  .pass-ask { padding-inline-start: 36px; border-inline-start: 1px solid #d3b87f; }
+}
+
+@media print {
+  @page { size: A4; margin: 12mm; }
+  html, body.pass-page { background: #fff; }
+  .pass-page > :not(main) { display: none !important; }
+  .pass-page .gap-sheet { display: block; max-width: none; min-height: 0; margin: 0; padding: 0; background: none; color: #000; font-size: 11pt; }
+  .pass-page main > * { display: none !important; }
+  .pass-page[data-print=class] main > .class-sheet, .pass-page[data-print=award] main > .pass-award { display: block !important; }
+  .pass-award { margin: 0; }
+  .pass-award > button { display: none !important; }
+  .award-card { padding: 16mm 8mm; break-inside: avoid; }
+  .award-stamps li { width: 42mm; font-size: 11pt; }
+  .stamp, .award-card { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .class-sheet { font-size: 10.5pt; line-height: 1.35; }
+  .class-sheet h2 { font: 400 20pt/1.15 var(--poster); }
+  .class-sheet ol { margin-top: 3mm; padding: 0; list-style: none; }
+  .class-sheet ol > li { padding: 2.2mm 0; border-top: .3mm solid #000; break-inside: avoid; }
+  .class-sheet h3 { font: 400 13pt/1.2 var(--poster); }
+  .class-sheet .sheet-ask { margin-top: 1mm; font-weight: 700; }
+  .class-sheet ol ul { display: flex; flex-wrap: wrap; gap: 1mm 8mm; margin-top: 1mm; }
+  .class-sheet ol ul li { display: flex; align-items: center; gap: 2mm; }
+  .class-sheet ol ul li::before { content: ''; flex: none; width: 3.6mm; height: 3.6mm; border: .4mm solid #000; border-radius: .6mm; }
+  .class-sheet .sheet-foot { padding-top: 2mm; border-top: .3mm solid #000; font-size: 9pt; }
+}

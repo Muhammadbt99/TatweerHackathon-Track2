@@ -18,14 +18,14 @@ const GONE = 30; // minutes after a train gets in, when its row leaves the list
 
 // made-up counts for the demo's Saturday: shown only with ?demo=1, under a label that says so
 export const EXAMPLE_ASKS = [
-  { station: 'liwa', date: '2026-12-19', train: 930, people: 11, cars: 4 },
-  { station: 'liwa', date: '2026-12-19', train: 1005, people: 6, cars: 2 },
-  { station: 'liwa', date: '2026-12-19', train: 1120, people: 3, cars: 1 },
+  { station: 'liwa', date: '2026-12-26', train: 930, people: 11, cars: 4 },
+  { station: 'liwa', date: '2026-12-26', train: 1005, people: 6, cars: 2 },
+  { station: 'liwa', date: '2026-12-26', train: 1120, people: 3, cars: 1 },
 ];
 
 // What a trip asks for. Only these four things leave the phone, beside the secret number in the address.
 export const askOf = trip => ({ date: trip.date, station: trip.station, train: trip.arrive % DAY, people: trip.people });
-// The demo keeps nothing and sends nothing, so its ask travels in the link to the drivers' page: ride=2026-12-19.liwa.930.4
+// The demo keeps nothing and sends nothing, so its ask travels in the link to the drivers' page: ride=2026-12-26.liwa.930.4
 export const rideText = ({ date, station, train, people }) => [date, station, train, people].join('.');
 export function readRide(text) {
   const found = /^(\d{4}-\d{2}-\d{2})\.([a-z0-9-]{1,40})\.(\d{1,4})\.(\d{1,2})$/.exec(text ?? '');

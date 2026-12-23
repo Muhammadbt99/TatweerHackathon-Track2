@@ -1,0 +1,86 @@
+/* "Fill the train" (js/hall.js): one big picture for a projector. A desert evening, a train whose windows light up
+   as people get on, then the cafe's counter with a cup for each of them. */
+.hall { position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; border: 0; padding: 0; overflow: clip; color: var(--cream); --focus: var(--brass);
+  background: linear-gradient(#0b1430 0, #1c2f68 34%, #7a3c55 58%, #d9703a 72%, #f0ab58 80%); }
+.hall[open] { display: grid; grid-template-rows: minmax(0, 1fr) auto; }
+.hall::backdrop { background: #0b1430; }
+
+.hall-top { position: relative; z-index: 2; display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: start; gap: 4vw; padding: 4svh 4vw 0; }
+.hall-ticket { width: min(48svh, 33vw); padding: 2.2svh; border-radius: 2.4svh; background: var(--cream); color: var(--ink); text-align: center; box-shadow: 0 2svh 5svh rgb(5 8 24 / .5); }
+.hall-ticket .qr-svg { display: block; width: 100%; height: auto; }
+.hall-ticket p { margin-top: 1svh; font: 400 clamp(1.125rem, 3.4svh, 2.5rem)/1.1 var(--poster); padding-top: .12em; text-wrap: balance; }
+
+.hall-main { display: grid; justify-items: start; gap: 1.4svh; text-shadow: 0 2px 14px rgb(8 14 40 / .55); }
+.hall-main h2 { font: 400 clamp(1.75rem, min(9svh, 5.4vw), 7rem)/1.02 var(--poster); padding-top: .12em; text-wrap: balance; }
+.hall-count { display: flex; align-items: center; gap: 2svh; }
+.hall-count strong { font: 400 clamp(1.375rem, min(6svh, 3.6vw), 4.5rem)/1.05 var(--poster); padding-top: .12em; color: #ffe2a1; text-wrap: balance; }
+.hall-number { display: inline-flex; flex: none; gap: .8svh; text-shadow: none; }
+.hall .flap { --h: clamp(72px, 21svh, 260px); width: calc(var(--h) * .68); color: #ffe9c2; }
+.hall .flap[hidden] { display: none; }
+.hall-small { min-height: 1.4em; font-size: clamp(1.0625rem, 3svh, 2.125rem); font-weight: 600; }
+.hall-do { min-height: 60px; }
+
+.hall-button { display: inline-flex; align-items: center; justify-content: center; gap: 12px; min-height: 48px; padding: 2px 22px 0; border-radius: 40px; font-weight: 600; color: var(--cream); }
+.hall-button .icon { width: 1.3em; height: 1.3em; margin-top: -.12em; stroke-width: 2.6; }
+.hall-button.main { min-height: clamp(56px, 9svh, 96px); padding: .12em 1.3em 0; border-radius: 60px; background: var(--brass); color: #1b1a2e; font: 400 clamp(1.5rem, 4.6svh, 3.25rem)/1 var(--poster); box-shadow: 0 1svh 3svh rgb(5 8 24 / .4); --focus: var(--cream); }
+.hall-button.main:disabled { opacity: .45; cursor: default; box-shadow: none; }
+.hall-button.quiet { background: rgb(8 14 36 / .5); box-shadow: inset 0 0 0 2px rgb(251 240 218 / .6); }
+.hall-foot { position: relative; z-index: 2; display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px 12px; padding: 1.4svh 4vw; background: #1a1230; }
+.hall-foot p { flex: 1 1 14rem; font-size: clamp(0.9375rem, 2svh, 1.25rem); }
+
+/* the desert, the rails and the train */
+.hall-view { position: absolute; inset-inline: 0; bottom: 0; height: 46svh; }
+.hall-view > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.hall-view .far { fill: #b4533a; }
+.hall-view .near { fill: #7d3536; }
+.hall-view .shade { fill: #1d0f2c; opacity: .28; }
+.hall-view .tree, .hall-view .dates { fill: #1f1230; }
+.hall-rail { position: absolute; inset-inline: 0; bottom: 10svh; height: 1.5svh; background: linear-gradient(#e8bd7a 0 28%, #3a1b2b 28%); }
+.hall-rail::after { content: ''; position: absolute; inset: 100% 0 auto; height: 40svh; background: linear-gradient(#4a2233, #1a1230); }
+.hall-train { position: absolute; inset-inline: 2vw; bottom: 11.4svh; height: 15svh; display: flex; gap: .5vw; filter: drop-shadow(0 1svh 1svh rgb(10 5 20 / .45)); }
+.leaving .hall-train { will-change: transform; }
+.coach { position: relative; flex: 1; display: grid; grid-template-columns: repeat(6, 1fr); align-content: center; gap: 1svh .55vw; padding: 1svh .9vw 2.6svh; border-radius: 1.6svh 1.6svh .8svh .8svh;
+  background: linear-gradient(#fdf5e4 0 12%, #20367a 12% 78%, #c8923a 78% 83%, #142350 83%); }
+.coach::after { content: ''; position: absolute; inset-inline: 12%; bottom: -1.2svh; height: 2svh; background: radial-gradient(circle at 1svh 50%, #0b0f20 .95svh, transparent 1svh) 0 0 / 3svh 100% no-repeat, radial-gradient(circle at 1svh 50%, #0b0f20 .95svh, transparent 1svh) 100% 0 / 3svh 100% no-repeat; }
+.coach.nose { flex: .62; border-start-end-radius: 9svh 11svh; }
+.coach.nose::before { content: ''; position: absolute; inset-inline-end: 16%; top: 22%; width: 40%; height: 30%; background: #0b1430; border-start-end-radius: 5svh; }
+.coach i { height: 3.6svh; border-radius: .7svh; background: #0b1430; transition: background .25s; }
+.coach i.lit { background: radial-gradient(circle at 50% 46%, #53230f 0 .85svh, transparent .9svh), radial-gradient(ellipse 1.5svh 1.5svh at 50% 104%, #53230f 98%, transparent), #ffd277; box-shadow: 0 0 1.6svh rgb(255 205 110 / .75); animation: hall-in .45s var(--ease); }
+@keyframes hall-in { from { transform: scale(.3); background-color: #fff; } }
+
+/* after the train: the cafe's counter, one cup each */
+.hall-counter { position: absolute; inset-inline: 0; bottom: 0; height: 31svh; display: none; align-items: end; padding: 0 4vw 12.5svh; background: linear-gradient(transparent 58%, #6d3f22 58% 61.5%, #45240f 61.5%); }
+.hall:not([data-step=boarding]) .hall-counter { display: flex; }
+.hall:not([data-step=boarding]) .hall-train { visibility: hidden; }
+.hall-cups { display: flex; flex-wrap: wrap-reverse; justify-content: center; gap: .4svh .7vw; width: 100%; }
+.cup { width: clamp(20px, var(--cup), 13svh); height: auto; overflow: visible; animation: hall-cup .5s cubic-bezier(.3, 1.5, .5, 1) backwards; animation-delay: calc(min(var(--i) * 45ms, 1.6s)); }
+@keyframes hall-cup { from { transform: translateY(-9svh); opacity: 0; } }
+.china { fill: #fffaf0; }
+.gilt { fill: none; stroke: #c8923a; stroke-width: 3; }
+.coffee { fill: #e2d5bb; transition: fill .6s; transition-delay: calc(min(var(--i) * 30ms, 1.2s)); }
+.cup .steam { fill: none; stroke: #fff6e2; stroke-width: 2.4; stroke-linecap: round; opacity: 0; transition: opacity 1s 1s; }
+.hall[data-step=ready] .coffee { fill: #6b3410; }
+.hall[data-step=ready] .cup .steam { opacity: .8; }
+.hall[data-step=ready] { background: linear-gradient(#3b2a12 0, #8a5a1c 30%, #e5b04c 66%, #ffe2a1 82%); }
+.hall[data-step=ready] .hall-main { animation: hall-in .5s var(--ease); }
+
+/* a phone or a small window: the code gets smaller, and everything stands in one column */
+@media (max-width: 899px) {
+  .hall-top { grid-template-columns: minmax(0, 1fr); justify-items: center; gap: 1.4svh; padding: 2svh 16px 0; }
+  .hall-ticket { width: min(26svh, 60vw); padding: 10px; }
+  .hall-ticket p { font-size: 1.0625rem; }
+  .hall-main { justify-items: center; text-align: center; gap: 1svh; }
+  .hall-main h2 { font-size: clamp(1.5rem, 4.6svh, 2.5rem); }
+  .hall .flap { --h: clamp(48px, 10svh, 96px); }
+  .hall-button.main { min-height: 52px; font-size: 1.5rem; }
+  .hall-view { height: 34svh; }
+  .hall-foot { justify-content: center; padding: 8px 12px; }
+  .hall-foot p { flex-basis: 100%; text-align: center; font-size: 0.875rem; }
+  .hall-rail { bottom: 15svh; }
+  .hall-train { bottom: 16.4svh; height: 8svh; }
+  .coach { padding: .6svh 1vw 1.4svh; gap: .5svh .5vw; }
+  .coach i { height: 1.9svh; }
+  .coach:nth-child(-n+3) { display: none; }
+  .hall-counter { padding-bottom: 17svh; }
+}
+@media (prefers-reduced-motion: reduce) { .coach i.lit, .cup, .hall[data-step=ready] .hall-main { animation: none; } }

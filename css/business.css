@@ -71,7 +71,7 @@
 @media print {
   @page { size: A4; margin: 14mm; }
   body.biz-page { background: #fff; }
-  .biz-page > :not(main), .biz-page main > :not(#paper), .biz-view { display: none !important; }
+  .biz-page:has(#paper) > :not(main), .biz-page:has(#paper) main > :not(#paper), .biz-view { display: none !important; }
   .biz-page main, .biz-page .gap-sheet { margin: 0; padding: 0; background: none; box-shadow: none; }
   .biz-print { display: block; color: #000; font-size: 12pt; }
   .biz-print h2 { margin: 0 0 8mm; font: 400 20pt/1.1 var(--poster); }

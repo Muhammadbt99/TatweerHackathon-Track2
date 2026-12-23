@@ -31,7 +31,7 @@ Written 13 Dec 2026, updated 19 Dec 2026. Facts about Liwa come from [sources.md
 1. Check the sources in [sources.md](sources.md) once a week, and the festival page for a shuttle in the season.
 2. Edit the JSON file in `data/` and the matching row in `docs/sources.md`, with the date checked.
 3. Run the tests and push. The site updates itself.
-4. When an owner says yes: log it in `evidence/contact-log.csv`, set `ownerAgreed`, make their board link (`python serve.py --new-board <place-id>`) and give it to them.
+4. When an owner says yes: log it in `evidence/contact-log.csv`, run `python serve.py --owner-yes <place-id>` on the server, and give them the board link it prints.
 
 A GitHub Action checks every Liwa train against Etihad Rail's own feed each morning and opens an issue if anything changes (`.github/workflows/check-trains.yml`), so the keeper doesn't have to watch the timetable by hand.
 
@@ -86,7 +86,7 @@ The phone asks the board server at the address `api/...` **on the same site the 
 - `serve.py` only listens on the computer itself (`127.0.0.1`), so the host needs a web server in front of it (for example Caddy or nginx) that adds HTTPS and passes requests on. That needs no code change.
 - The host needs a disk that keeps `private/visits.db` between restarts (or another file, with `--db PATH`).
 - The board's `api/` only answers when the address typed was an IP address or `localhost`, so another website cannot point its own name at the server (DNS rebinding). On a real host, add its public name: `python serve.py --allow-host qadimoon.example` (repeat it for more names). Every answer also carries a Content-Security-Policy that only allows our own files, `X-Frame-Options: SAMEORIGIN`, `Referrer-Policy: no-referrer` and `nosniff`.
-- `--new-board` prints a `localhost` link. On a real host, the team swaps in the host's address before giving the link to the owner.
+- `--owner-yes` and `--new-board` print the link with the site's own address when `--allow-host` is given, as on our server. Without it they print a `localhost` link.
 
 ### Hosting the board: cost, who runs it, upkeep
 

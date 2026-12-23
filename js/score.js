@@ -9,10 +9,10 @@ export const FEWEST = 10;       // with fewer taps than this, we do not judge
 
 // made-up days for the example board: shown only with ?demo=1, under a label that says so
 export const EXAMPLE_DAYS = [
-  { date: '2026-12-15', expected: 5, cancelled: 1, arrived: 3, onTime: 2 },
-  { date: '2026-12-16', expected: 6, cancelled: 0, arrived: 4, onTime: 3 },
-  { date: '2026-12-17', expected: 8, cancelled: 2, arrived: 5, onTime: 4 },
-  { date: '2026-12-18', expected: 9, cancelled: 1, arrived: 7, onTime: 6 },
+  { date: '2026-12-22', expected: 5, cancelled: 1, arrived: 3, onTime: 2 },
+  { date: '2026-12-23', expected: 6, cancelled: 0, arrived: 4, onTime: 3 },
+  { date: '2026-12-24', expected: 8, cancelled: 2, arrived: 5, onTime: 4 },
+  { date: '2026-12-25', expected: 9, cancelled: 1, arrived: 7, onTime: 6 },
 ];
 
 // rows: what post.counts() gives. today: the cafe's date, left out because its visitors may still come.

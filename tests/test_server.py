@@ -18,6 +18,7 @@ from unittest import mock
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 import guide
+import listings
 import serve
 import visits
 
@@ -252,10 +253,10 @@ class TheCafesBoard(Running):
 
     def test_the_phone_can_ask_whether_they_are_here(self):
         self.send()
-        self.assertEqual(self.api("GET", f"visits/{GOOD['id']}")[1], {"ok": True, "came": False})
+        self.assertEqual(self.api("GET", f"visits/{GOOD['id']}")[1], {"ok": True, "came": False, "ready": False})
         self.time = AFTER
         self.mark(self.board()[0]["key"], True)
-        self.assertEqual(self.api("GET", f"visits/{GOOD['id']}")[1], {"ok": True, "came": True})
+        self.assertEqual(self.api("GET", f"visits/{GOOD['id']}")[1], {"ok": True, "came": True, "ready": False})
         self.assertEqual(self.api("GET", f"visits/{ID2}")[0], 404)
 
     def test_once_they_came_the_phone_cannot_change_it(self):
@@ -274,6 +275,130 @@ class TheCafesBoard(Running):
         self.assertEqual(self.mark(number, True, place="other-cafe"), 404)
         for number, came in [(999, True), ("1", True), (1, "yes"), (None, None), (True, True), (-1, True), (2 ** 70, True)]:
             self.assertIn(self.mark(number, came), [400, 404], (number, came))
+
+
+class TheOwnerSaysYes(Running):
+    """serve.py --owner-yes: a cafe can start the day it agrees, with no new version of the app."""
+
+    def test_visitors_can_send_from_that_moment_and_stop_when_the_owner_changes_their_mind(self):
+        self.assertEqual(self.send(place="said-nothing"), 404)
+        key = self.book.owner_yes("said-nothing")
+        self.assertIn("said-nothing", self.api("GET", "boards")[1]["boards"])
+        self.assertEqual(self.send(place="said-nothing"), 200)
+        status, answer = self.api("GET", "boards/said-nothing", **{"X-Board-Key": key})
+        self.assertEqual((status, len(answer["visits"])), (200, 1))
+        self.book.owner_no("said-nothing")
+        self.assertNotIn("said-nothing", self.api("GET", "boards")[1]["boards"])
+        self.assertEqual(self.send(id=ID2, place="said-nothing"), 404)
+        self.assertEqual(self.api("GET", "boards/said-nothing", **{"X-Board-Key": key})[0], 403)
+
+    def test_a_new_link_keeps_the_yes_and_a_link_alone_is_not_a_yes(self):
+        self.book.owner_yes("said-nothing")
+        self.book.new_board("said-nothing")
+        self.assertIn("said-nothing", self.book.receiving())
+        self.assertNotIn("odd", self.book.receiving())
+        for place in ("nowhere", "../x"):
+            with self.assertRaises(visits.Problem):
+                self.book.owner_yes(place)
+
+    def test_the_command_prints_the_public_link(self):
+        out = io.StringIO()
+        with redirect_stdout(out):
+            serve.new_board("said-nothing", "https://track2.technebula.org", self.book, said_yes=True)
+        self.assertRegex(out.getvalue(), r"https://track2\.technebula\.org/board\.html#place=said-nothing&key=[\w-]{32}")
+        self.assertIn("for it now", out.getvalue())
+
+
+class PhonesAroundTheStage(Running):
+    """stage.html on a big screen: people scan its code, and their made-up taps reach that screen only."""
+    ROOM = "0123456789abcdef"
+
+    def tap(self, id=GOOD["id"], room=ROOM, **changes):
+        visit = {**GOOD, "demo": True, "place": "example", **changes}
+        del visit["id"]
+        return self.api("PUT", f"rooms/{room}/{id}", visit)[0]
+
+    def test_a_tap_reaches_the_screen_that_showed_the_code_and_no_other(self):
+        self.assertEqual(self.tap(), 404)  # nobody is showing this code
+        self.assertEqual(self.api("POST", f"rooms/{self.ROOM}"), (200, {"ok": True, "visits": []}))
+        self.api("POST", "rooms/fedcba9876543210")
+        self.assertEqual(self.tap(), 200)
+        self.assertEqual([v["people"] for v in self.api("GET", f"rooms/{self.ROOM}")[1]["visits"]], [GOOD["people"]])
+        self.assertEqual(self.api("GET", "rooms/fedcba9876543210")[1]["visits"], [])
+        self.assertEqual(self.api("DELETE", f"rooms/{self.ROOM}/{GOOD['id']}")[0], 200)
+        self.assertEqual(self.api("GET", f"rooms/{self.ROOM}")[1]["visits"], [])
+
+    def test_it_is_only_for_pretend_visits_and_is_never_counted(self):
+        self.api("POST", f"rooms/{self.ROOM}")
+        self.assertEqual(self.tap(demo=False), 400)
+        self.assertEqual(self.tap(people=0), 400)
+        self.assertEqual(self.tap(place="palm-cafe"), 200)
+        self.assertEqual(self.board(), [])
+        self.assertEqual(self.counts(), [])
+
+    def test_a_full_room_says_so_and_a_closed_screen_closes_the_room(self):
+        self.api("POST", f"rooms/{self.ROOM}")
+        for n in range(visits.ROOM_MOST):
+            self.assertEqual(self.tap(id=f"{n:032x}"), 200)
+        self.assertEqual(self.tap(id="f" * 32), 429)
+        self.time += visits.ROOM_KEPT + 1
+        self.assertEqual(self.api("GET", f"rooms/{self.ROOM}")[0], 404)
+        self.assertEqual(self.tap(), 404)
+
+    def test_the_screen_sends_the_train_off_and_every_phone_hears_the_answer(self):
+        self.api("POST", f"rooms/{self.ROOM}", **{"X-Board-Key": "screen"})
+        self.tap(people=4)
+        self.tap(ID2, people=3)
+        step = lambda to, key="screen": self.api("POST", f"rooms/{self.ROOM}/step", {"step": to}, **{"X-Board-Key": key})[0]
+        phone = lambda id=GOOD["id"]: self.api("GET", f"rooms/{self.ROOM}/{id}")
+        self.assertEqual(phone(), (200, {"ok": True, "step": "boarding", "people": 7}))
+        self.assertEqual(step("ready", "somebody else"), 403)
+        self.assertEqual(step("home"), 400)
+        self.assertEqual(step("left"), 200)
+        self.assertEqual(phone()[1]["step"], "left")
+        self.assertEqual(step("ready"), 200)
+        self.assertEqual(phone(ID2)[1]["step"], "ready")
+        self.assertEqual(phone("e" * 32)[0], 404)
+        self.assertEqual(step("boarding"), 200)  # "Start again": the train is empty
+        self.assertEqual(phone()[0], 404)
+
+
+class TheCafeIsReady(Running):
+    """One tap on the board answers everybody coming off one train."""
+
+    def ready(self, train=GOOD["trainIn"], ready=True, key=None):
+        return self.api("POST", "boards/palm-cafe/ready", {"train": train, "ready": ready}, **{"X-Board-Key": key or self.keys["palm-cafe"]})[0]
+
+    def trains(self):
+        return self.api("GET", "boards/palm-cafe", **{"X-Board-Key": self.keys["palm-cafe"]})[1]["ready"]
+
+    def phone(self, id=GOOD["id"]):
+        return self.api("GET", f"visits/{id}")[1]
+
+    def test_only_the_people_on_that_train_are_told(self):
+        self.send()
+        self.send(ID2, trainIn=GOOD["trainIn"] - 80)
+        self.assertEqual(self.phone(), {"ok": True, "came": False, "ready": False})
+        self.assertEqual(self.ready(), 200)
+        self.assertEqual(self.ready(), 200)  # pressed twice
+        self.assertTrue(self.phone()["ready"])
+        self.assertFalse(self.phone(ID2)["ready"])
+        self.assertEqual(self.trains(), [GOOD["trainIn"]])
+        self.assertEqual(self.ready(ready=False), 200)
+        self.assertFalse(self.phone()["ready"])
+
+    def test_it_needs_the_key_and_somebody_on_the_train(self):
+        self.assertEqual(self.ready(), 404)
+        self.send()
+        self.assertEqual(self.ready(key="wrong"), 403)
+        self.assertEqual(self.ready(train="930"), 400)
+        self.assertEqual(self.ready(ready=1), 400)
+
+    def test_tomorrow_starts_with_no_answers(self):
+        self.send()
+        self.ready()
+        self.time = AFTER + 24 * HOUR
+        self.assertEqual(self.trains(), [])
 
 
 class AfterTheDay(Running):
@@ -775,6 +900,57 @@ class LocalBusinesses(Running):
         self.assertEqual(self.api("PUT", f"listings/{id}/today", {"status": "open"}, **{"X-Listing-Key": "wrong"})[0], 403)
         self.time += 24 * HOUR
         self.assertEqual(self.api("GET", "listings")[1]["listings"][0]["today"], {"status": None, "soldOut": []})
+
+    def test_food_left_today_shows_until_its_time_and_the_owner_can_change_it(self):
+        id, key = self.add()
+        own, path = {"X-Listing-Key": key}, f"listings/{id}/left"
+        self.time = datetime(2026, 12, 19, 18, 0, tzinfo=listings.UAE).timestamp()
+        food = {"what": " Chicken\n machboos ", "n": 5, "price": 12.5, "until": "21:00"}
+        said = {"date": "2026-12-19", "what": "Chicken machboos", "n": 5, "price": 12.5, "until": "21:00"}
+        status, answer = self.api("PUT", path, food, **own)
+        self.assertEqual((status, answer["left"]), (200, said))
+        self.assertEqual(self.api("GET", "listings")[1]["listings"], [])  # nobody has looked at the listing yet
+        serve.listings_of(self.book).set_shown(id, True)
+        left = lambda: self.api("GET", "listings")[1]["listings"][0]["left"]
+        self.assertEqual(left(), said)
+        self.assertEqual(self.api("PUT", path, {**food, "n": 4, "price": 0}, **own)[0], 200)  # one gone, and now free
+        self.assertEqual((left()["n"], left()["price"]), (4, 0))
+        self.assertEqual(self.api("DELETE", path, **own)[0], 200)
+        self.assertIsNone(left())
+        self.api("PUT", path, food, **own)
+        self.time += 3 * HOUR - 1
+        self.assertEqual(left(), said)
+        self.time += 1  # 21:00
+        self.assertIsNone(left())
+        self.assertIsNone(self.api("GET", f"listings/{id}", **own)[1]["listing"]["left"])
+        self.time += 12 * HOUR  # 09:00 the next day: yesterday's food does not come back
+        self.assertIsNone(left())
+
+    def test_food_left_of_the_wrong_shape_or_from_someone_else_is_refused(self):
+        id, key = self.add()
+        own, path = {"X-Listing-Key": key}, f"listings/{id}/left"
+        self.time = datetime(2026, 12, 19, 18, 0, tzinfo=listings.UAE).timestamp()
+        food = {"what": "Machboos", "n": 5, "price": 10, "until": "21:00"}
+        bad = [{**food, **change} for change in (
+            {"what": ""}, {"what": "x" * 61}, {"what": 5}, {"n": 0}, {"n": 100}, {"n": 2.5}, {"n": True}, {"n": "5"},
+            {"price": -1}, {"price": 10001}, {"price": None}, {"price": True}, {"price": "10"}, {"price": float("nan")},
+            {"until": "18:00"}, {"until": "09:00"}, {"until": "24:00"}, {"until": "9pm"}, {"until": "21:00\n"}, {"until": None}, {"who": "Sara"})]
+        for body in [*bad, {"what": "Machboos"}, {}]:
+            with self.subTest(body=body):
+                self.assertEqual(self.api("PUT", path, body, **own)[0], 400)
+        for method, body in [("PUT", food), ("DELETE", None)]:
+            self.assertEqual(self.api(method, path, body, **{"X-Listing-Key": "wrong"})[0], 403)
+        self.assertEqual(self.api("PUT", path, {**food, "what": "x" * 60}, **own)[0], 200)
+
+    def test_a_listings_table_from_before_food_left_keeps_its_listings(self):
+        id, key = self.add()
+        with closing(self.book.open()) as db, db:
+            db.execute("ALTER TABLE listings DROP COLUMN food_left")
+        self.book.listings = None  # the server starts again on the old file
+        own = {"X-Listing-Key": key}
+        self.assertIsNone(self.api("GET", f"listings/{id}", **own)[1]["listing"]["left"])
+        self.time = datetime(2026, 12, 19, 18, 0, tzinfo=listings.UAE).timestamp()
+        self.assertEqual(self.api("PUT", f"listings/{id}/left", {"what": "Karak", "n": 1, "price": 0, "until": "23:59"}, **own)[0], 200)
 
     def test_sold_out_follows_its_item_through_a_menu_edit(self):
         id, key = self.add()

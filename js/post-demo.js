@@ -4,6 +4,24 @@ import { isVisit, ownerSay } from './visits.js';
 
 const PATIENCE = 1500; // how long a phone waits for a board to answer, in milliseconds
 
+// A phone that scanned the code on the stage (stage.html): its tap goes through our server's memory to that
+// one screen. Same calls as below, for js/join.js. The stage asks the server and passes the taps on to its board.
+export function roomPost(room, fetcher = (...a) => fetch(...a)) {
+  const ask = async (method, id, body) => {
+    const answer = await fetcher(`api/rooms/${room}/${id}`, { method, cache: 'no-store', signal: AbortSignal.timeout(8000),
+      headers: { 'Content-Type': 'application/json' }, body: body && JSON.stringify(body) }).catch(() => { throw problem('offline'); });
+    if (!answer.ok) throw problem({ 404: 'gone', 429: 'busy' }[answer.status] ?? 'refused');
+    return answer.json?.();
+  };
+  return {
+    // how far the demo is: { step: 'boarding' | 'left' | 'ready', people: on the train with you }
+    journey: id => ask('GET', id),
+    send: ({ id, ...visit }) => ask('PUT', id, visit),
+    cancel: ({ id }) => ask('DELETE', id),
+    boards: async () => [], follow() {}, keepTime() {}, tick() {},
+  };
+}
+
 const problem = why => Object.assign(new Error(why), { why });
 
 export function demoPost(channel, patience = PATIENCE) {
@@ -36,7 +54,15 @@ export function demoPost(channel, patience = PATIENCE) {
     if (entry?.came === came) return;
     if (entry) entry.came = came;
     else mine.set(id, { visit: null, came }); // the answer can arrive while a send is still in flight
-    follow?.({ id, came });
+    follow?.({ id, came, ready: entry?.ready ?? false });
+  };
+  // the cafe pressed "We're ready" beside a train: everyone on that train is told
+  hear.ready = ({ date, train, ready }) => {
+    for (const [id, entry] of mine) {
+      if (entry.visit?.date !== date || entry.visit.trainIn !== train || !!entry.ready === ready) continue;
+      entry.ready = ready;
+      follow?.({ id, came: entry.came, ready });
+    }
   };
 
   return {
@@ -61,8 +87,8 @@ export function demoPost(channel, patience = PATIENCE) {
 
     // --- on the board ---
     watch({ place, show, clock, said: heardSay }) {
-      const visits = new Map();
-      const update = () => show([...visits.values()]);
+      const visits = new Map(), ready = new Map(); // ready: the train's minute → its date
+      const update = () => show([...visits.values()], [...ready.keys()]);
       const answer = (id, change) => {
         const why = visits.get(id)?.came ? 'came' : undefined; // too late to change it: they are here
         if (!why) { change(); update(); }
@@ -72,13 +98,26 @@ export function demoPost(channel, patience = PATIENCE) {
         if (!isVisit(visit) || !visit.demo) return;
         answer(visit.id, () => visits.set(visit.id, { ...visit, key: visit.id, came: false, cameAt: null }));
       };
+      // a whole hall at once (js/hall.js): one drawing, not a hundred
+      hear.visits = ({ visits: all }) => {
+        for (const visit of all) if (isVisit(visit) && visit.demo && !visits.has(visit.id)) visits.set(visit.id, { ...visit, key: visit.id, came: false, cameAt: null });
+        update();
+      };
+      const setReady = ({ date, train, ready: on }) => { if (on) ready.set(train, date); else ready.delete(train); update(); };
+      hear.ready = setReady; // the stage pressed it for the cafe
+      this.ready = async (train, on) => {
+        const date = [...visits.values()].find(v => v.trainIn === train)?.date;
+        if (!date) throw problem('gone');
+        setReady({ date, train, ready: on });
+        say({ type: 'ready', date, train, ready: on });
+      };
       hear.cancel = ({ id }) => answer(id, () => visits.delete(id));
       hear.clock = ({ ms }) => clock?.(ms);
       // the owner says how today is; a phone that opens later asks for it. `at` is the board's (pretend) clock.
       let said = null;
       const tellAll = () => { if (said) say({ type: 'says', says: { [place]: said } }); };
       // the stage's "Start again": a fresh demo, with nobody on the board and nothing said
-      hear.reset = () => { visits.clear(); said = null; heardSay?.(null); update(); };
+      hear.reset = () => { visits.clear(); ready.clear(); said = null; heardSay?.(null); update(); };
       hear.asksays = tellAll;
       this.tell = async (status, note, at) => {
         const good = ownerSay({ status, note });
@@ -98,7 +137,7 @@ export function demoPost(channel, patience = PATIENCE) {
       };
       update();
       say({ type: 'hello' });
-      return () => { for (const type of ['visit', 'cancel', 'reset', 'clock', 'asksays']) delete hear[type]; };
+      return () => { for (const type of ['visit', 'visits', 'ready', 'cancel', 'reset', 'clock', 'asksays']) delete hear[type]; };
     },
   };
 }

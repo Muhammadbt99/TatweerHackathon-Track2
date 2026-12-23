@@ -25,7 +25,7 @@ async function ask(method, path, { body, key, door, patience = PATIENCE } = {}) 
 }
 
 export function serverPost() {
-  const mine = new Map(); // on a phone: id → whether the cafe has marked it here
+  const mine = new Map(); // on a phone: id → { came: the cafe has marked it here, ready: the cafe is ready for its train }
   let follow = null, timer = null, checking = false;
 
   // A small poll: the board has no way to push to a phone on another network.
@@ -36,9 +36,10 @@ export function serverPost() {
       for (const [id, was] of mine) {
         try {
           const answer = await ask('GET', `visits/${id}`);
-          if (typeof answer.came === 'boolean' && answer.came !== was) {
-            mine.set(id, answer.came);
-            follow?.({ id, came: answer.came });
+          const is = { came: answer.came === true, ready: answer.ready === true };
+          if (typeof answer.came === 'boolean' && (is.came !== was.came || is.ready !== was.ready)) {
+            mine.set(id, is);
+            follow?.({ id, ...is });
           }
         } catch { /* a lost connection is not a cancellation; try again next time */ }
       }
@@ -53,17 +54,17 @@ export function serverPost() {
     },
     // `door` is the code from an owner's audience QR code: only for demo taps from join.html
     async send({ id, ...visit }, door) {
-      try { await ask('PUT', `visits/${id}`, { body: visit, door }); mine.set(id, false); }
+      try { await ask('PUT', `visits/${id}`, { body: visit, door }); mine.set(id, { came: false, ready: false }); }
       catch (error) {
         // a 409 means the cafe already marked them here; tell the phone even if it missed the poll
-        if (error.why === 'came') { mine.set(id, true); follow?.({ id, came: true }); }
+        if (error.why === 'came') { mine.set(id, { came: true, ready: false }); follow?.({ id, came: true, ready: false }); }
         throw error;
       }
     },
     async cancel({ id }) { await ask('DELETE', `visits/${id}`); mine.delete(id); },
     follow(callback, known = []) {
       follow = callback;
-      for (const { id, came } of known) if (!mine.has(id)) mine.set(id, !!came);
+      for (const { id, came, ready } of known) if (!mine.has(id)) mine.set(id, { came: !!came, ready: !!ready });
       if (!timer) timer = setInterval(check, 3000);
     },
 
@@ -91,7 +92,7 @@ export function serverPost() {
         try {
           const answer = await ask('GET', path, { key });
           // if you pressed a button while we were asking, this answer is already out of date
-          if (!stopped && before === changes) { clock?.(answer.now); show(answer.visits); said?.(answer.say ?? null); }
+          if (!stopped && before === changes) { clock?.(answer.now); show(answer.visits, answer.ready ?? []); said?.(answer.say ?? null); }
         } catch (error) {
           if (!stopped) lost(error.why);
           if (error.why === 'key') wait = 30000;
@@ -99,6 +100,8 @@ export function serverPost() {
         if (!stopped) timer = setTimeout(look, wait);
       };
       this.mark = async (n, came) => { changes++; await ask('POST', `${path}/came`, { key, body: { key: n, came } }); changes++; await look(); };
+      // "We're ready", for everyone coming off one of today's trains
+      this.ready = async (train, ready) => { changes++; try { await ask('POST', `${path}/ready`, { key, body: { train, ready } }); } finally { changes++; } await look(); };
       // Open, Busy or Closed today, and a short line → { status, note, at }. Our server keeps its own time.
       this.tell = async (status, note) => {
         changes++;

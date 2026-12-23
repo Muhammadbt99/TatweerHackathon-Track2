@@ -19,6 +19,14 @@
 .join-card .stamp .icon { stroke-width: 3.4; margin-top: -3px; }
 @keyframes stamp { from { transform: scale(2.6) rotate(-14deg); opacity: 0; } }
 
+/* at a live demo: how far the big screen is; and gold all over once the cafe has answered */
+.join-news { font-weight: 600; text-align: center; text-wrap: balance; }
+.join-page { transition: background-color .6s; }
+.join-page.ready { color: #1b1a2e; --focus: #1b1a2e; background: radial-gradient(circle at 50% 20%, #ffe9b8, #e5b04c 60%, #c8923a); }
+.join-page.ready :is(.join-ask, .join-note) { color: #33230a; }
+.join-page.ready .join-news { font: 400 1.5rem/1.2 var(--poster); }
+.join-page.ready .stamp { color: #ffd277; }
+
 /* how many of you */
 .join-people legend { padding: 0; margin-bottom: 8px; font-weight: 600; }
 .chips { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; }

@@ -19,7 +19,7 @@ for (const lang of LANGS) {
 			await openBoard(page, lang);
 			const owner = page.locator("#owner");
 			await expect(owner.getByRole("heading", { name: w("owner.title") })).toBeVisible();
-			// the example's day: the festival timetable on Sat 19 Dec, at 15:26
+			// the example's day: the festival timetable on Sat 26 Dec, at 15:26
 			await expect(owner.locator(".trains li")).toHaveCount(4);
 			const next = owner.locator(".trains .next");
 			await expect(next).toContainText("15:30");

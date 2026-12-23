@@ -43,7 +43,7 @@ A free phone app that plans a visitor's day around their train, and tells Liwa's
 
 | Criterion | What we have | Proof |
 | --- | --- | --- |
-| **Working MVP** | ✅ Live, in English and Arabic, works offline<br>✅ 543 automatic tests, run on every push | [App](https://track2.technebula.org/) · [Demo](https://track2.technebula.org/demo/) · [Tests](https://github.com/Muhammadbt99/TatweerHackathon-Track2/actions/workflows/tests.yml) |
+| **Working MVP** | ✅ Live, in English and Arabic, works offline<br>✅ More than 500 automatic tests | [App](https://track2.technebula.org/) · [Demo](https://track2.technebula.org/demo/) · [Tests](https://github.com/Muhammadbt99/TatweerHackathon-Track2/actions/workflows/tests.yml) |
 | **Problem and fit** | ✅ Every fact has a source and a date | [Sources](docs/sources.md) |
 | **Evidence from users** | ✅ 3 testers on video, and what we changed | [Testing](evidence/testing.md) |
 | **Novelty** | ✅ The train itself is the signal, for cafes and for drivers | [Section 3](#3-the-solution) · [What already exists](docs/what-exists.md) |
@@ -73,6 +73,8 @@ So the visit isn't turned into business, and its value leaves on the train.
 - **Owners** of Liwa's cafes, farms and shops.
 - **Young locals** who want to sell, and need to know the busy hours.
 - **Day visitors by train,** often without a car.
+- **Anyone hosting people:** schools, farms, mosques, clubs and volunteers.
+- **Families and classes** who come to learn about Liwa.
 
 ## 3. The solution
 
@@ -81,6 +83,7 @@ So the visit isn't turned into business, and its value leaves on the train.
 | **Visitors** | Type two train times. Get a day of open places that ends **30 minutes before the train home**. |
 | **Cafes** | A visitor taps **I'm coming**. The cafe's board shows how many people, on which train, and when. |
 | **Drivers** | A visitor taps **We need a ride**. Drivers see how many people, and how many cars, for each train. |
+| **Anyone hosting** | A free arrivals screen for a school trip, an iftar or a clean-up: who is coming, on which train, and what they need. |
 | **Any business** | About how many train visitors to expect, each day and hour, two weeks ahead. Type your average sale to see what they could be worth. |
 
 **What's new:** map apps show places, the rail app sells tickets, delivery apps take orders. None of them uses the train to tell a cafe who is coming, or a driver who needs a ride. [How it compares](docs/what-exists.md).
@@ -99,7 +102,7 @@ So the visit isn't turned into business, and its value leaves on the train.
 
 ## 4. Testable claims
 
-We wrote down what success means, and what would prove us wrong, before any pilot. The [pilot](docs/pilot.md) will measure these (none is tested yet), and we will publish every result:
+We wrote down what success means, and what would prove us wrong, before any pilot. The [pilot](docs/pilot.md) will measure these, and we will publish every result:
 
 1. **Owners:** at least 40% of "I'm coming" taps become a real visit, and 70% of those arrive within 20 minutes of the time we gave.
 2. **Young locals:** at least 3 of 5 name the same quiet hours our data found, without being told.
@@ -130,6 +133,12 @@ A new station is a data edit, not new code. Liwa and Madinat Zayed work today; t
 The short version for judges is in [JUDGES.md](JUDGES.md#7-changes-since-milestone-3).
 
 - **A partner:** La Familia Farm in Liwa confirmed in writing that it is working with us. It shows in the app as **Coming soon**.
+- **[Fill the train](https://track2.technebula.org/stage.html?demo=1):** a whole audience scans one code, every tap lights a window of the train, and the cafe sees how many cups to put out. The cafe is an example, and these taps are never counted.
+- **We’re ready:** the cafe answers with one tap, and everyone coming off that train sees it on their phone. It is not a booking.
+- **[Host anything](https://track2.technebula.org/together.html):** it is not only for cafes now. A school, a farm, a mosque or a clean-up team makes a free arrivals screen, with no account. Guests say how many they are, which train they are on, what they need and what they will bring. Needs are shown only as totals, and everything is deleted a week after the day.
+- **[Food left today](https://track2.technebula.org/food.html?demo=1&station=liwa):** before closing, a business shows the food it has left, how much it costs and until when, so it gets eaten.
+- **[Liwa passport](https://track2.technebula.org/passport.html):** a fact, a question and a stamp for seven places, each with its source. For families, and on one printed page for a class.
+- **[Will it get you back?](https://track2.technebula.org/numbers.html):** press one button and your own device plans every pair of trains in our timetable, then runs them again with slower drives.
 - **Rides wanted:** visitors say they need a ride off their train, and drivers see how many people and cars, train by train. It books nothing.
 - **See what drivers see:** after you ask for a ride, one tap opens the drivers' page with your group counted in.
 - **Show your driver:** the day in big letters in the driver's language: where to go, and when to be back for the train.

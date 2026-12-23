@@ -1,0 +1,78 @@
+// Host anything: a host makes a gathering, a guest on another phone answers, and the host's screen counts them.
+import AxeBuilder from "@axe-core/playwright";
+import { expect, test } from "@playwright/test";
+import { LANGS, words } from "./helpers.js";
+
+const HOST = `g=${"e".repeat(16)}&key=${"e".repeat(32)}`;
+const fits = page => page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+const clean = async page => expect((await new AxeBuilder({ page }).include("main").analyze()).violations).toEqual([]);
+
+for (const lang of LANGS) {
+	const say = words(lang);
+	test(`${lang}: host, guest and host again, on two phones`, async ({ page, browser }) => {
+		await page.goto(`/together.html?lang=${lang}`);
+		await page.getByRole("link", { name: say("together.make") }).click();
+		await page.getByRole("button", { name: say("together.form.send") }).click();
+		await expect(page.locator("#news")).toHaveText(say("together.wrong.title")); // says what is missing, and where
+		await page.locator("form input[type=text]").nth(0).fill("Farm <b>morning</b>");
+		await page.locator("form input[type=text]").nth(1).fill("The gate");
+		await page.locator("form textarea").first().fill("20 chairs");
+		await clean(page);
+		expect(await fits(page)).toBeLessThanOrEqual(0);
+		await page.getByRole("button", { name: say("together.form.send") }).click();
+		await expect(page.locator(".to-total strong")).toHaveText("0");
+		await expect(page.locator("h1")).toHaveText("Farm <b>morning</b>");
+		const link = page.url().split("&key=")[0];
+
+		const phone = await browser.newPage();
+		await phone.goto(link);
+		await phone.getByRole("button", { name: new RegExp(say("together.ask.more")) }).first().click();
+		await phone.getByRole("button", { name: say("together.needs.lift") }).click();
+		await phone.getByRole("button", { name: new RegExp(`${say("together.ask.more")}.*chairs`) }).click();
+		await phone.getByRole("button", { name: say("together.ask.send") }).click();
+		await expect(phone.locator(".to-done")).toBeVisible();
+
+		await expect(page.locator(".to-total strong")).toHaveText("3"); // by itself, with no reload
+		await expect(page.locator(".to-totals").first()).toContainText(say("together.needs.lift"));
+		await page.locator(".to-group").click();
+		await expect(page.locator(".to-group")).toHaveAttribute("aria-pressed", "true");
+		await phone.reload();
+		await phone.getByRole("button", { name: say("together.ask.cancel") }).click();
+		await expect(page.locator(".to-total strong")).toHaveText("0");
+
+		await page.getByRole("button", { name: say("together.statuses.off") }).click();
+		await page.getByRole("button", { name: say("together.host.tell") }).click();
+		await expect(page.locator("#news")).toHaveText(say("together.host.told"));
+		await phone.reload();
+		await expect(phone.locator(".to-status")).toContainText(say("together.statuses.off"));
+		await expect(phone.locator(".to-ask")).toHaveCount(0);
+		await phone.goto(`${link}&key=${"0".repeat(32)}`); // a guest cannot open the host's screen
+		await phone.reload();
+		await expect(phone.locator("#page")).toContainText(say("together.problem.key"));
+		await phone.close();
+	});
+
+	test(`${lang}: the example works and sends nothing`, async ({ page }) => {
+		const sent = [];
+		page.on("request", r => { if (r.url().includes("/api/")) sent.push(r.url()); });
+		await page.goto(`/together.html?demo=1&lang=${lang}#${HOST}`);
+		await expect(page.locator("#example")).toBeVisible();
+		await expect(page.locator(".to-total strong")).toHaveText("40");
+		await clean(page);
+		expect(await fits(page)).toBeLessThanOrEqual(0);
+		await page.emulateMedia({ media: "print" }); // the poster: its name, when, where and the code
+		await expect(page.locator(".to-invite .qr-svg")).toBeVisible();
+		await expect(page.locator("h1")).toBeVisible();
+		await expect(page.locator(".to-live")).toBeHidden();
+		await page.emulateMedia({ media: "screen" });
+		await page.getByRole("button", { name: say("together.host.guest") }).click();
+		await expect(page.locator(".to-ask")).toBeVisible();
+		await clean(page);
+		expect(await fits(page)).toBeLessThanOrEqual(0);
+		await page.getByRole("button", { name: say("together.ask.send") }).click();
+		await expect(page.locator(".to-count")).toContainText("42");
+		await page.goBack();
+		await expect(page.locator(".to-total strong")).toHaveText("42");
+		expect(sent).toEqual([]);
+	});
+}

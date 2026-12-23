@@ -32,6 +32,9 @@ export const addListing = body => ask('POST', 'listings', { body });
 export const changeListing = (id, key, body) => ask('PUT', `listings/${id}`, { key, body });
 export const removeListing = (id, key) => ask('DELETE', `listings/${id}`, { key });
 export const setToday = (id, key, today) => ask('PUT', `listings/${id}/today`, { key, body: today });
+// food left before closing (js/left.js): { what, n, price, until }, price 0 for free. Answers it with its date.
+export const setLeft = (id, key, left) => ask('PUT', `listings/${id}/left`, { key, body: left }).then(a => a.left);
+export const clearLeft = (id, key) => ask('DELETE', `listings/${id}/left`, { key });
 export const reportListing = id => ask('POST', `listings/${id}/report`, { body: {} });
 export const addPhoto = (id, key, blob) => ask('POST', `listings/${id}/photos`, { key, photo: blob }).then(a => a.photo);
 // a visitor saw it, opened the menu, asked for directions or shared it: one more on the day's total, nothing about who

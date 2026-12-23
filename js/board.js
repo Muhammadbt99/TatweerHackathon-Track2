@@ -40,12 +40,14 @@ const $ = id => document.getElementById(id);
 const FRESH = 9000; // a new arrival glows for this long, in milliseconds
 const EMPTY_LINES = matchMedia('(min-width: 700px)').matches ? 4 : 1; // blank lines to show when few people are coming
 
+const MOST_LINES = isDemo ? 12 : Infinity; // a whole hall can tap in the example: the totals and the train row count them all
 const time = minutes => `\u2066${clockText(minutes)}\u2069`; // times read left to right, even inside Arabic
 const group = n => peopleText(n);
 
 let place = null;
 let data = null;          // our data files: the timetable and the drives, for the owner's summary
 let visits = null;        // null until we first hear from the post
+let readyFor = [];        // today's trains (their minute) that this cafe has answered with "We're ready"
 let trouble = null;       // null, 'lost' or 'badKey'
 let heardAt = 0;          // when we last heard something
 const lines = [];         // the lines on the board, top to bottom
@@ -145,7 +147,7 @@ const isStale = (v, minutes) => !v.came && minutes - v.expected > NOT_COMING;
 function draw() {
   const clock = cafeNow(now());
   const board = boardFor(visits ?? [], clock);
-  const shown = board.lines.filter(v => !isHidden(v, clock.minutes));
+  const shown = board.lines.filter(v => !isHidden(v, clock.minutes)).slice(0, MOST_LINES);
   const count = Math.max(EMPTY_LINES, shown.length);
   while (lines.length < count) { lines.push(makeLine()); $('lines').append(lines.at(-1).node); }
   while (lines.length > count) lines.pop().node.remove();
@@ -208,7 +210,7 @@ function drawOwner(board, clock) {
   const reach = data ? reachMinutes(place, data.drives) : null;
   const rows = trainsToday(visits ?? [], clock, { arrivals, reach });
   const known = visits !== null; // until we hear, we do not say 0
-  const key = JSON.stringify([rows, known && board, language()]);
+  const key = JSON.stringify([rows, known && board, readyFor, language()]);
   const stat = (word, big, small) => el('div', { class: 'stat' }, el('dt', {}, t(word)), el('dd', {}, el('strong', {}, big), el('span', {}, small)));
   put($('owner-sum'), key, [
     known && el('dl', { class: 'totals' },
@@ -226,12 +228,27 @@ function drawOwner(board, clock) {
         r.timetable && r.reachFrom !== null && t('owner.reachFrom', { time: time(r.reachFrom) }),
         r.around !== null && t('owner.most', { time: time(r.around) }),
         !r.timetable && t('owner.notTimetable'),
-      ].filter(Boolean).join(' · '))))),
+      ].filter(Boolean).join(' · ')),
+      r.people > r.came && post.ready && readyButton(r.train % 1440)))),
     arrivals.length > 0 && el('p', { class: 'owner-note' }, t('owner.notPeople')),
     known && board.demo > 0 && !isDemo && el('p', { class: 'owner-note' }, t('owner.demoTaps', { n: board.demo })),
     known && board.later.length > 0 && el('p', { class: 'owner-later' }, el('strong', {}, `${t('board.later')}: `),
       board.later.map(d => t('pair', { a: dateText(d.date), b: group(d.people) })).join(' · ')),
   ]);
+}
+
+// "We're ready" beside a train: one tap, and everyone coming off it sees it on their phone (js/coming.js).
+let answering = false;
+function readyButton(train) {
+  const on = readyFor.includes(train);
+  return el('button', { class: `ready${on ? ' on' : ''}`, type: 'button', 'aria-pressed': String(on), 'data-train': String(train),
+    'aria-label': `${t(on ? 'owner.readySaid' : 'owner.ready')}: ${t('owner.train', { time: time(train) })}`, onclick: async () => {
+      if (answering) return;
+      answering = true;
+      try { await post.ready(train, !on); say(t(on ? 'owner.readyOff' : 'owner.readySaid')); } catch { say(t('board.notSaved'), true); }
+      answering = false;
+      $('owner-sum').querySelector(`.ready[data-train="${train}"]`)?.focus({ preventScroll: true });
+    } }, icon(on ? 'check' : 'bell'), t(on ? 'owner.readySaid' : 'owner.ready'));
 }
 
 // ---------- Open, Busy or Closed today ----------
@@ -397,7 +414,7 @@ function drawTools() {
     tool(sound.audible() ? 'sound' : 'mute', 'board.sound', () => sound.toggle(), { class: 'tool-button sound', 'aria-pressed': String(sound.audible()), 'data-sound': '' }),
     // with a bad key these cannot work either
     post.counts && trouble !== 'badKey' && tool('download', 'board.counts', download),
-    place && trouble !== 'badKey' && (isDemo || post.audience) && tool('qr', 'audience.show', showQr, { class: 'tool-button qr' }),
+    place && trouble !== 'badKey' && (isDemo ? parent === window : post.audience) && tool('qr', 'audience.show', showQr, { class: 'tool-button qr' }),
     hasStale && tool('clear', 'board.clearOld', clearOld),
     // its name is the word you see, for voice control (the same as the app's)
     el('button', { class: 'lang', type: 'button', lang: other, title: t('otherLanguage'), onclick: () => {
@@ -422,7 +439,8 @@ function say(text, loud = false) {
   setTimeout(draw, 5000);
 }
 
-function hear(list) {
+function hear(list, ready = []) {
+  readyFor = ready;
   const before = visits && new Map(visits.map(v => [v.key, v]));
   const first = visits === null;
   visits = list;

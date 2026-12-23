@@ -70,9 +70,10 @@ for (const lang of LANGS) {
 			expect(await seriousProblems(page), "serious or critical accessibility problems").toBe("");
 		});
 
-		test("on the stage, the QR code's page can be tried in the handset, and the board climbs", async ({ page }) => {
+		test("on the stage with no server, the QR code's page can be tried in the handset, and the board climbs", async ({ page }) => {
+			await page.route("**/api/rooms/**", (route) => route.abort());
 			await page.goto(`/stage.html?demo=1&lang=${lang}`);
-			await page.getByRole("button", { name: w("audience.show") }).click();
+			await page.getByRole("button", { name: w("hall.open") }).click();
 			await expect(page.locator("#qr-box").getByRole("img")).toHaveAttribute("aria-label", /join\.html\?demo=1&room=/);
 			const wide = async () => {
 				const { scrollWidth, innerWidth } = await horizontalOverflow(page);

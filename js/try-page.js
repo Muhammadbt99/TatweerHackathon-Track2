@@ -1,9 +1,10 @@
-// Every side of Qadimoon in one place (try.html): one tap opens it as a visitor, a cafe, a driver or an owner.
-// Each link is the demo, so the people and the cafes are made up, and nothing typed there is sent.
+// Every side of Qadimoon in one place (try.html): one tap opens it as a visitor, a cafe, a driver, an owner, a host or a class.
+// Each link is the demo, so the people and the cafes are made up, and nothing typed there is sent. The passport is the real one: it sends nothing at all.
 import { el, icon } from './dom.js';
 import { drawBack } from './back.js';
 import { t, setLanguage, language } from './words.js';
 import { keepLang, load, started } from './store.js';
+import { EXAMPLE } from './together.js';
 import { buildScene, setHour } from './scene.js';
 
 const $ = id => document.getElementById(id);
@@ -13,6 +14,8 @@ export const SIDES = [
   { key: 'cafe', icon: 'cafe', page: lang => `stage.html?demo=1&lang=${lang}` },
   { key: 'driver', icon: 'car', page: lang => `business.html?demo=1&lang=${lang}#rides` },
   { key: 'owner', icon: 'shop', page: lang => `business.html?demo=1&lang=${lang}` },
+  { key: 'host', icon: 'board', page: lang => `together.html?demo=1&lang=${lang}#g=${EXAMPLE.id}&key=${EXAMPLE.key}` },
+  { key: 'learn', icon: 'check', page: lang => `passport.html?lang=${lang}` },
 ];
 
 function draw() {

@@ -10,13 +10,13 @@ import { post } from './post.js';
 import { time } from './screen-day.js';
 import { startDay, statusAt, markLeft } from './live.js';
 
-const DATE = '2026-12-19'; // a Saturday in the festival timetable
+const DATE = '2026-12-26'; // a Saturday in the festival timetable
 const LONG = new URLSearchParams(location.search).get('day') === 'long';
 export const demoTrip = isDemo && { station: 'liwa', date: DATE, arrive: LONG ? '09:20' : '15:30', depart: LONG ? '21:20' : '19:20', people: 4, backBefore: 30 };
 
 const SECONDS = 15; // plus a moment on each "Leave now", so about 20 seconds in all
 const HOLD = 8; // steps (1.6 seconds) to show "Leave now" before the pretend family leaves
-const midnight = Date.UTC(2026, 11, 19) - 4 * 3600000; // midnight in the UAE
+const midnight = Date.UTC(2026, 11, 26) - 4 * 3600000; // midnight in the UAE
 let minute = 0, since = 0, playing = 0;
 
 function setMinute(value) {

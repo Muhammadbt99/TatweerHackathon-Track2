@@ -35,6 +35,6 @@ test("today is not finished, and a day without arrival counts is left out", () =
 });
 
 test("the example's days are possible ones, before the demo's day", () => {
-	for (const d of EXAMPLE_DAYS) assert.ok(d.onTime <= d.arrived && d.arrived <= d.expected && d.date < "2026-12-19");
-	assert.equal(scoreDays(EXAMPLE_DAYS, "2026-12-19").result, "good");
+	for (const d of EXAMPLE_DAYS) assert.ok(d.onTime <= d.arrived && d.arrived <= d.expected && d.date < "2026-12-26");
+	assert.equal(scoreDays(EXAMPLE_DAYS, "2026-12-26").result, "good");
 });

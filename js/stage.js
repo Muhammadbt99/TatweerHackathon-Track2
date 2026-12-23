@@ -1,7 +1,8 @@
 // One screen for the judges: a visitor's phone on the left, the cafe's board on the right.
 // Both are the real pages in demo mode, talking to each other inside this browser.
-// "Audience QR" shows the link to join.html for this stage's room. A BroadcastChannel never leaves
-// this browser, so the QR code is for show; "Try it on the phone" puts join.html in the handset instead.
+// "Fill the train" shows a QR code to join.html for this stage's room. With our server there, phones that scan it
+// send their tap through it (api/rooms: in memory only, never counted) and it lands on this board (js/hall.js).
+// With no server the code is for show, and "Try it on the phone" puts join.html in the handset instead.
 import { el, icon } from './dom.js';
 import { drawBack } from './back.js';
 import { t, pick, peopleText, setLanguage, language } from './words.js';
@@ -10,12 +11,19 @@ import { trainArrived } from './visits.js';
 import { exampleCafe } from './example.js';
 import { qrSvg } from './qr.js';
 import { keepLang, started } from './store.js';
+import { makeHall } from './hall.js';
+import { makeSound } from './sound.js';
 
 const $ = id => document.getElementById(id);
+const DEMO_TRAIN = 930; // 15:30, the next train on the example's clock when it starts (js/demo.js)
 const PHONE = { width: 390, height: 844, edge: 12 };
 
-// Two stages open at once must not hear each other, so each one gets its own room.
-const room = Math.random().toString(36).slice(2);
+// Two stages open at once must not hear each other, so each one gets its own room, with a key that only this
+// screen has. A room that phones have joined is kept through a reload of this tab.
+const ROOM_KEPT = 'qadimoon.room';
+const secret = () => Array.from(crypto.getRandomValues(new Uint8Array(8)), n => n.toString(16).padStart(2, '0')).join('');
+const keptRoom = () => { try { const kept = JSON.parse(sessionStorage.getItem(ROOM_KEPT)); return kept?.length === 2 && kept.every(x => /^[0-9a-f]{16}$/.test(x)) ? kept : null; } catch { return null; } };
+const [room, roomKey] = keptRoom() ?? [secret(), secret()];
 const params = new URLSearchParams(location.search);
 const day = params.get('day');
 const page = (name, extra = '') => `${name}?demo=1&room=${room}&lang=${language()}${day ? `&day=${encodeURIComponent(day)}` : ''}${extra}`;
@@ -27,6 +35,8 @@ let times = 0;
 // When the phone sends something, a little train carries it across.
 channel.onmessage = ({ data }) => {
   if (data?.type === 'visit' || data?.type === 'cancel') { asked.set(data.visit?.id ?? data.id, data.visit ?? null); travel(); }
+  if (data?.type === 'ready') answered(data.ready);
+  if (data?.type === 'hello' && sent.size) { sent.clear(); } // the board was loaded again: send it everybody once more
   if (data?.type === 'got' && !data.why) heard(data.id);
   if (data?.type === 'clock') { const got = Date.now(); cafeTime = () => data.ms + Date.now() - got; drawGuide(); }
   if (data?.type === 'came' && landed && data.id === landed.id) { welcomed = data.came; drawGuide(); }
@@ -105,9 +115,92 @@ function watchPhone() {
 function showArrivals() {
   const view = $('cafe').contentWindow, page = view?.document;
   const totals = page?.querySelector('.totals'), first = page?.querySelector('#lines .line:not(.blank)');
-  if (!landed || !totals || !first || !view.innerHeight) return; // on a phone the board may not be on screen yet
+  if (!(landed || sent.size) || !totals || !first || !view.innerHeight) return; // on a phone the board may not be on screen yet
   const from = totals.getBoundingClientRect().top + view.scrollY - 12, to = first.getBoundingClientRect().bottom + view.scrollY + 16;
   view.scrollTo({ top: Math.max(from, to - view.innerHeight), behavior: still.matches ? 'instant' : 'smooth' });
+}
+
+// ---------- phones in the room: "Fill the train" (js/hall.js) ----------
+
+const sound = makeSound({ name: 'stage', start: true });
+let live = false;       // our server lets phones in
+let asking = false;     // the button was pressed and we wait for the server
+let sent = new Map();   // the visits we have passed on to the board: id → what we sent
+const toBoard = message => channel.postMessage(message);
+
+async function askRoom(method = 'GET', path = '', body) {
+  const answer = await fetch(`api/rooms/${room}${path}`, { method, cache: 'no-store', signal: AbortSignal.timeout(4000),
+    headers: { 'X-Board-Key': roomKey, ...(body && { 'Content-Type': 'application/json' }) }, body: body && JSON.stringify(body) }).catch(() => null);
+  if (answer?.status === 404 && live && method === 'GET') { // the server started again: open the room again, as far as we were
+    await askRoom('POST');
+    if (hall.step !== 'boarding') await askRoom('POST', '/step', { step: hall.step });
+    return null;
+  }
+  return answer?.ok ? answer.json().catch(() => null) : null;
+}
+
+// What the server has: before the train leaves it only fills the windows, afterwards it is on the board too.
+function seat(visits) {
+  if (!Array.isArray(visits)) return;
+  hall.seats(visits);
+  if (hall.step === 'boarding') return;
+  const fresh = visits.filter(v => sent.get(v.id) !== JSON.stringify(v));
+  if (fresh.length) toBoard({ type: 'visits', visits: fresh });
+  for (const id of sent.keys()) if (!visits.some(v => v.id === id)) toBoard({ type: 'cancel', id });
+  sent = new Map(visits.map(v => [v.id, JSON.stringify(v)]));
+}
+
+async function openRoom() {
+  if (live) return true;
+  const answer = await askRoom('POST');
+  if (!Array.isArray(answer?.visits)) return false; // no server or no signal: ask again the next time the button is pressed
+  live = true;
+  try { sessionStorage.setItem(ROOM_KEPT, JSON.stringify([room, roomKey])); } catch { /* private mode: a reload starts a new room */ }
+  const again = async () => { if (!hall.busy) seat((await askRoom())?.visits); setTimeout(again, 900); };
+  setTimeout(again, 900);
+  return true;
+}
+
+// The link leaves out our language: each phone opens it in its own.
+const joinHref = () => new URL(`join.html?demo=1&live=1&room=${room}${day ? `&day=${encodeURIComponent(day)}` : ''}`, location.href).href;
+
+async function openQr() {
+  if (asking) return;
+  asking = true;
+  const ready = await openRoom();
+  asking = false;
+  if (!ready) return showQr();
+  // everybody gets on the same train, so the stage goes back to before it arrives
+  if (hall.step === 'boarding') resetStage();
+  hall.open(joinHref(), DEMO_TRAIN);
+}
+
+const tellStep = step => askRoom('POST', '/step', { step });
+const hall = makeHall($('hall'), {
+  async go() {
+    if (hall.busy) return;
+    hall.busy = true;
+    seat((await askRoom())?.visits); // whoever tapped in the last second gets on too
+    await hall.go();
+    hall.busy = false;
+    tellStep('left');
+    seat((await askRoom())?.visits);
+  },
+  ready() {
+    toBoard({ type: 'ready', date: landedDate(), train: hall.trainIn(), ready: true });
+    answered(true);
+  },
+  async again() { await startAgain(); hall.open(joinHref(), DEMO_TRAIN); },
+  board() { $('hall').close(); showView('cafe'); requestAnimationFrame(showArrivals); },
+  close() { $('hall').close(); },
+}, sound);
+const landedDate = () => JSON.parse([...sent.values()][0] ?? '{}').date;
+
+// The cafe is ready (or took it back), from the hall's own button or from the board's.
+function answered(on) {
+  if (!live || hall.step === 'boarding') return;
+  hall.to(on ? 'ready' : 'left');
+  tellStep(hall.step);
 }
 
 function showQr() {
@@ -120,7 +213,7 @@ function showQr() {
       el('button', { class: 'qr-button main', type: 'button', onclick: tryOnPhone }, t('audience.tryPhone')),
       el('a', { class: 'qr-button', href, target: '_blank', rel: 'noopener' }, t('audience.openHere')),
       el('button', { class: 'qr-button', type: 'button', onclick: () => $('qr-box').close() }, t('close'))));
-  $('qr-box').showModal();
+  if (!$('qr-box').open) $('qr-box').showModal();
 }
 
 // The handset becomes an audience member's phone. "Start again" brings the visitor's app back.
@@ -130,7 +223,15 @@ function tryOnPhone() {
   showView('phone');
 }
 
-function startAgain() {
+async function startAgain() {
+  resetStage();
+  if (!live) return;
+  hall.to('boarding');
+  await tellStep('boarding'); // everybody gets off
+}
+
+function resetStage() {
+  sent.clear();
   channel.postMessage({ type: 'reset' });
   asked.clear();
   landed = undefined;
@@ -171,7 +272,8 @@ function words() {
   $('show-phone').textContent = t('stage.phone');
   $('show-cafe').textContent = t('stage.cafe');
   $('again').replaceChildren(icon('again'), t('stage.again'));
-  $('qr').replaceChildren(icon('qr'), t('audience.show'));
+  $('qr').replaceChildren(icon('qr'), t('hall.open'));
+  if (live) hall.words();
   if ($('qr-box').open) showQr();
   const other = language() === 'en' ? 'ar' : 'en';
   drawBack(document.querySelector('.track'), 'try.html', true);
@@ -207,7 +309,9 @@ $('phone').addEventListener('load', watchPhone);
 $('cafe').src = page('board.html');
 $('phone').src = page('index.html');
 $('again').addEventListener('click', startAgain);
-$('qr').addEventListener('click', showQr);
+$('qr').addEventListener('click', openQr);
+$('hall').addEventListener('close', () => $('qr').focus());
+if (keptRoom()) openRoom(); // this tab was loaded again: the phones that scanned are still here
 $('qr-box').addEventListener('close', () => $('qr').focus());
 $('show-phone').addEventListener('click', () => showView('phone'));
 $('show-cafe').addEventListener('click', () => showView('cafe'));

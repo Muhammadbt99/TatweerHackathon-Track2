@@ -1,4 +1,4 @@
-// Live numbers (real counts, zeros included) and the owner's train reminders, in both languages.
+// Live numbers (the proof, the replay, and real counts with zeros included) and the owner's train reminders, in both languages.
 import { readFileSync } from "node:fs";
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
@@ -15,6 +15,54 @@ for (const lang of LANGS) {
 		expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
 		const { violations } = await new AxeBuilder({ page }).include("main").analyze();
 		expect(violations).toEqual([]);
+	});
+
+	test(`${lang}: "Run it now" replays every train on this device, and the chips recount it`, async ({ page }) => {
+		await page.goto(`/numbers.html?lang=${lang}`);
+		const run = page.locator("#replay-run"), said = page.locator("#replay-said"), chips = page.locator("#replay-chips button");
+		await expect(run).toHaveText(say("proof.run"));
+		await expect(said).toBeEmpty(); // no number before it has been worked out
+		await expect(page.locator("#replay-bar")).toBeHidden();
+		await run.focus();
+		await page.keyboard.press("Enter");
+		await expect(run).toHaveText(say("proof.again"), { timeout: 60_000 });
+		await expect(run).toBeFocused();
+		const share = async () => parseInt(await said.locator("strong").textContent(), 10);
+		const shares = [];
+		for (const chip of await chips.all()) {
+			await chip.click();
+			await expect(chip).toHaveAttribute("aria-pressed", "true");
+			shares.push(await share());
+			expect((await chip.boundingBox()).height).toBeGreaterThanOrEqual(44);
+		}
+		expect(shares).toHaveLength(4);
+		expect(shares[0]).toBe(100); // the planner never suggests a day that is late as planned
+		expect(shares).toEqual([...shares].sort((a, b) => b - a));
+		await expect(page.locator("#replay-bar")).toBeVisible();
+		await page.locator("#lang").click(); // the answer stays, in the other language
+		expect(await share()).toBe(shares[3]);
+		expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+		const { violations } = await new AxeBuilder({ page }).include("main").analyze();
+		expect(violations).toEqual([]);
+	});
+
+	test(`${lang}: the people, the businesses and what is new, with links that open`, async ({ page, request }) => {
+		await page.goto(`/numbers.html?lang=${lang}`);
+		await expect(page.locator("#proof-people li")).toHaveCount(3);
+		await expect(page.locator("#proof-businesses h3")).toHaveText([say("proof.businesses.farm"), say("proof.businesses.honey")]);
+		await expect(page.locator("#proof-fresh a")).toHaveCount(4);
+		for (const link of await page.locator("#proofs a").all()) {
+			expect((await link.boundingBox()).height).toBeGreaterThanOrEqual(44);
+			const href = await link.getAttribute("href");
+			if (!href.startsWith("https:")) expect((await request.get(`/${href}`)).status(), href).toBe(200);
+		}
+	});
+
+	test(`${lang}: the page fits a 320 px phone`, async ({ page }) => {
+		await page.setViewportSize({ width: 320, height: 640 });
+		await page.goto(`/numbers.html?lang=${lang}`);
+		await expect(page.locator("#proof-fresh a")).toHaveCount(4);
+		expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
 	});
 
 	test(`${lang}: with no connection it says so and shows no numbers`, async ({ page }) => {

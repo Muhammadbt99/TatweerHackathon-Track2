@@ -37,13 +37,13 @@ function apply(app) {
 }
 
 let following = false;
-export function followOwners(app) {
+export function followOwners(app) { // again whenever a new board is found (js/coming.js): it only starts once
   if (following || !post.ownerNews) return;
-  following = true;
   apply(app);
   // On our server, only once an owner has agreed: before that there is no board to hear from, and
   // many hosts of this app have no server at all.
   if (!isDemo && !app.data.places.some(p => p.ownerAgreed === true)) return;
+  following = true;
   post.ownerNews(says => {
     const before = JSON.stringify([saysToday(), live]);
     if (says === null) live = false;

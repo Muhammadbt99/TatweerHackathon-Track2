@@ -131,6 +131,7 @@ test.describe("a trip already planned", () => {
 			sessionStorage.seeded = 1;
 			for (const [key, value] of Object.entries(items)) localStorage.setItem(`liwa.${key}`, JSON.stringify(value));
 		}, { lang: "en", form: trip, order: ["almaha-cafe"], screen: "home" });
+		await page.clock.setFixedTime(new Date("2026-12-19T10:00:00+04:00")); // a day the festival has events
 		await page.goto("/#home");
 		const card = page.locator(".trip-card");
 		await expect(card).toContainText("15:30");
