@@ -102,6 +102,9 @@
 /* what the app is not: it plans around a booked train, it sells nothing */
 .home-note { margin: 14px 4px 0; font-size: 0.875rem; line-height: 1.4; color: var(--earth); text-align: center; }
 
+.home-note.alone { margin-top: 2px; }
+.home-note.alone .link { display: inline-flex; align-items: center; min-height: 44px; }
+
 /* two more ways in, under the doors: host anything, and the passport */
 .home-more { display: grid; gap: 10px; margin-top: 14px; }
 .home-more .food-link { margin: 0; }

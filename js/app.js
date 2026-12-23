@@ -258,6 +258,5 @@ async function start() {
   started();
 }
 
-start();
-// Save the app on the phone, so it works in the desert with no signal.
-navigator.serviceWorker?.register('sw.js').catch(() => {});
+// Once the first screen is up, save the app on the phone, so it works in the desert with no signal.
+start().finally(() => navigator.serviceWorker?.register('sw.js').catch(() => {}));

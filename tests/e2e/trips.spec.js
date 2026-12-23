@@ -23,6 +23,7 @@ test("starting a day keeps it in past trips, which plans it again and shares a l
 	await expect(page.locator(".weather")).toContainText("Up to 31° in the day, 14° at night.");
 	await expect(page.locator(".weather li")).toHaveText([/Warm/, /warm layer/, /Windy/]);
 	const places = await page.locator(".ticket .stop.place").count();
+	await page.waitForTimeout(500); // sooner than this, it is the second half of a double tap
 	await page.getByRole("button", { name: "Start my day" }).click();
 	await expect(page.locator("body")).toHaveAttribute("data-screen", "now");
 	await expect(page.locator(".weather")).toBeVisible();

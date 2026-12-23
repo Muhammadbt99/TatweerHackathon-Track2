@@ -9,8 +9,6 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icons/icon-180.png">
-<link rel="preload" href="fonts/lalezar.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="fonts/alexandria.woff2" as="font" type="font/woff2" crossorigin>
 <!-- every module the app needs, asked for at once rather than one import at a time -->
 <link rel="modulepreload" href="js/app.js">
 <link rel="modulepreload" href="js/dom.js">
@@ -99,7 +97,7 @@
 <!-- The train window. The moving view inside it is drawn by js/scene.js -->
 <div class="window" id="window">
   <div class="view" id="view" aria-hidden="true"><div class="glass"></div></div>
-  <div class="skyline" id="skyline" aria-live="polite"></div>
+  <div class="skyline" id="skyline" aria-live="polite"><p class="sky-small"><span lang="ar">قادمون</span> <span data-ar="تعني «إنهم في الطريق»">means “they are coming”</span></p><p class="sky-big sky-tag" data-ar="القطار يخبر ليوا بمن هو قادم.">The train tells Liwa who is coming.</p></div>
   <div class="blind" aria-hidden="true"><span id="blind-name">Qadimoon</span></div>
 </div>
 
@@ -109,10 +107,25 @@
     <nav aria-label="Qadimoon" id="nav"></nav>
     <button class="lang" id="lang" type="button"></button>
   </header>
-  <main id="main" tabindex="-1"></main>
+  <main id="main" tabindex="-1"><div class="tray home"><ul class="doors"><li><a class="door visit" href="#train"><span class="door-node"><svg class="icon" aria-hidden="true"><use href="#i-train"/></svg></span><span class="door-words"><strong data-ar="أنا زائر بالقطار">I’m visiting by train</strong><small data-ar="خطّط لساعاتك في ليوا.">Plan your hours in Liwa.</small></span></a></li></ul></div></main>
 </div>
 </div>
-
+<script>
+// The words above show at once, while the app is still on its way over a slow signal. js/app.js draws over them, and a
+// tap on the door is kept: it opens My train as soon as the app is here. Anyone who will not land on Home sees none of it.
+(function () {
+  var html = document.documentElement, ask = new URLSearchParams(location.search), kept = function (k) { try { return JSON.parse(localStorage.getItem('liwa.' + k)); } catch (x) { return null; } };
+  var home = !location.hash || location.hash === '#home';
+  if (!home || ask.has('room') || (ask.get('demo') !== '1' && (kept('day') || kept('form')))) {
+    document.getElementById('main').textContent = document.getElementById('skyline').textContent = '';
+    return;
+  }
+  var lang = ask.get('lang') || kept('lang') || (/^ar/.test(navigator.language) ? 'ar' : 'en');
+  if (lang !== 'ar') return;
+  html.lang = 'ar'; html.dir = 'rtl';
+  document.querySelectorAll('[data-ar]').forEach(function (e) { e.textContent = e.getAttribute('data-ar'); });
+})();
+</script>
 
 <dialog class="sheet" id="sheet"></dialog>
 <div class="toast" id="toast" role="status"></div>
@@ -152,7 +165,12 @@
     oops();
   }, true);
   addEventListener('unhandledrejection', oops);
-  setTimeout(oops, 8000);
+  // a slow signal is not a failure: while files keep arriving, wait, up to a minute
+  var wait = function () {
+    var last = Math.max.apply(null, performance.getEntriesByType('resource').map(function (r) { return r.responseEnd; }).concat(0)), t = performance.now();
+    if (!done() && t < 60000 && t - last < 5000) setTimeout(wait, 1000); else oops();
+  };
+  setTimeout(wait, 8000);
 })();
 </script>
 <script type="module" src="js/app.js"></script>

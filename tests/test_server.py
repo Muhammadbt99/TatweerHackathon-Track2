@@ -1,6 +1,7 @@
 """Tests for serve.py and visits.py. Run them with:  python -m unittest discover tests"""
 import base64
 import hashlib
+import gzip
 import http.client
 import io
 import json
@@ -115,6 +116,41 @@ class OnlyWhatTheAppNeeds(Running):
 
     def test_the_private_folder_is_not_in_git(self):
         self.assertIn("private/", (ROOT / ".gitignore").read_text("utf-8").splitlines())
+
+
+class FilesTravelCompressed(Running):
+    def fetch(self, path, **headers):
+        line = http.client.HTTPConnection("127.0.0.1", self.server.server_port, timeout=5)
+        self.addCleanup(line.close)
+        line.request("GET", path, headers=headers)
+        answer = line.getresponse()
+        return answer, answer.read()
+
+    def test_a_browser_gets_the_same_file_much_smaller(self):
+        for path, name in [("/js/words.js", "js/words.js"), ("/", "index.html"), ("/demo/", "demo/index.html"), ("/data/places.json", "data/places.json")]:
+            real = (Path(serve.HERE) / name).read_bytes()
+            answer, body = self.fetch(path, **{"Accept-Encoding": "gzip, deflate, br"})
+            self.assertEqual((answer.status, answer.getheader("Content-Encoding"), answer.getheader("Vary")), (200, "gzip", "Accept-Encoding"))
+            self.assertEqual(int(answer.getheader("Content-Length")), len(body))
+            self.assertEqual(gzip.decompress(body), real)
+            self.assertLess(len(body), len(real) / 2)
+            self.assertIn("default-src 'self'", answer.getheader("Content-Security-Policy"))
+
+    def test_who_cannot_read_it_gets_the_plain_file(self):
+        real = (Path(serve.HERE) / "js/words.js").read_bytes()
+        for wanted in ["", "br", "gzip;q=0"]:
+            answer, body = self.fetch("/js/words.js", **{"Accept-Encoding": wanted})
+            self.assertIsNone(answer.getheader("Content-Encoding"))
+            self.assertEqual(body, real)
+
+    def test_a_photo_stays_as_it_is_and_nothing_new_is_served(self):
+        self.assertIsNone(self.fetch("/icons/icon-180.png", **{"Accept-Encoding": "gzip"})[0].getheader("Content-Encoding"))
+        self.assertEqual(self.fetch("/serve.py", **{"Accept-Encoding": "gzip"})[0].status, 404)
+
+    def test_an_unchanged_file_is_not_sent_again(self):
+        first, _ = self.fetch("/js/words.js", **{"Accept-Encoding": "gzip"})
+        again, body = self.fetch("/js/words.js", **{"Accept-Encoding": "gzip", "If-Modified-Since": first.getheader("Last-Modified")})
+        self.assertEqual((again.status, body), (304, b""))
 
 
 class WhatCountsAsAVisit(unittest.TestCase):

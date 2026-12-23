@@ -19,11 +19,13 @@ import hashlib
 import html
 import ipaddress
 import csv
+import gzip
+import io
 import json
 import re
 import sqlite3
 import sys
-from functools import partial
+from functools import lru_cache, partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import unquote, urlsplit
@@ -236,6 +238,15 @@ def listings_api(listings, method, path, headers, read, read_photo):
     raise Problem(404)
 
 
+# Text files travel compressed: about a quarter of the size, which is what a phone on a weak signal feels most.
+PACKED = {".html", ".css", ".js", ".json", ".svg", ".webmanifest"}
+
+
+@lru_cache(maxsize=256)
+def packed(file, changed):  # `changed`: the file's own time, so a new version is packed again
+    return gzip.compress(Path(file).read_bytes(), 6, mtime=0)
+
+
 class Server(ThreadingHTTPServer):
     request_queue_size = 100
     allowed_hosts = ()  # names from --allow-host, besides addresses and localhost
@@ -267,7 +278,28 @@ class Handler(SimpleHTTPRequestHandler):
             self.send_error(404)
             return None
         self.path = f"/{name or 'index.html'}"
-        return super().send_head()
+        file = Path(self.translate_path(self.path))
+        if file.is_dir():
+            file /= "index.html"
+        if file.suffix not in PACKED or not re.search(r"\bgzip\b(?!\s*;\s*q=0(\.0*)?\s*(,|$))", self.headers.get("Accept-Encoding", "")):
+            return super().send_head()
+        try:
+            about = file.stat()
+            changed = self.date_time_string(about.st_mtime)
+            if self.headers.get("If-Modified-Since") == changed:
+                return super().send_head()  # "you have the newest one"
+            data = packed(str(file), about.st_mtime_ns)
+        except OSError:
+            self.send_error(404)
+            return None
+        self.send_response(200)
+        self.send_header("Content-Type", self.guess_type(str(file)))
+        self.send_header("Content-Encoding", "gzip")
+        self.send_header("Vary", "Accept-Encoding")
+        self.send_header("Content-Length", str(len(data)))
+        self.send_header("Last-Modified", changed)
+        self.end_headers()
+        return io.BytesIO(data)
 
     def end_headers(self):
         for name, value in self.safety.items():

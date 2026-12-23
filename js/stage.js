@@ -112,8 +112,22 @@ function drawGuide() {
 function watchPhone() {
   restarting = false;
   const page = $('phone').contentDocument;
-  if (page?.body) new MutationObserver(drawGuide).observe(page.body, { subtree: true, childList: true, attributes: true, attributeFilter: ['data-screen', 'open'] });
+  if (page?.body) new MutationObserver(() => { drawGuide(); leadToComing(); }).observe(page.body, { subtree: true, childList: true, attributes: true, attributeFilter: ['data-screen', 'open'] });
   drawGuide();
+}
+
+// The plan is longer than the phone: bring "I'm coming" into view once, after a look at the plan.
+let led = false;
+function leadToComing() {
+  if (stepNow() !== 'coming') { if (stepNow() === 'plan') led = false; return; }
+  if (led) return;
+  led = true;
+  setTimeout(() => {
+    const view = $('phone').contentWindow, at = view?.document.querySelector('[data-coming]');
+    if (stepNow() !== 'coming' || !at) return;
+    const box = at.getBoundingClientRect();
+    view.scrollTo({ top: view.scrollY + box.top - view.innerHeight * .45, behavior: still.matches ? 'instant' : 'smooth' });
+  }, 900);
 }
 
 // The board starts with the owner's buttons; who is coming is below them. Scroll there, from today's totals

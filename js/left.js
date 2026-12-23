@@ -156,4 +156,4 @@ export function leftBox({ mine, own, say }) {
 }
 
 // For the made-up examples: a time one to two hours from now, on the hour, and never past midnight.
-export const exampleUntil = ms => clockText(Math.min(1439, (Math.floor(dubaiMinutes(ms, dubaiDate(ms)) / 60) + 2) * 60));
+export const exampleUntil = ms => { const h = Math.floor(dubaiMinutes(ms, dubaiDate(ms)) / 60); return clockText(h < 8 ? 1320 : Math.min(1439, (h + 2) * 60)); }; // at night: this evening

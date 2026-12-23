@@ -2,6 +2,7 @@
 import { el, icon } from './dom.js';
 import { language, t, pick, dateText, lengthText, leaveByText, nextDayText, peopleText } from './words.js';
 import { clockText, dubaiDate, dubaiMinutes } from './time.js';
+import { now } from './clock.js';
 import { RULES } from './rules.js';
 import { bestSubset, busierDay, comfyPlan, festivalFix, festivalNeeds, lastTrainNote, mustBeBack, needsCheck, tripWarnings, whyStop } from './planner.js';
 import { driveEstimate, taxiEstimate } from './rides.js';
@@ -133,7 +134,7 @@ export function dayScreen(app) {
     }
     const cost = taxiEstimate(trip, plan, app.data.rides, app.data.drives.km);
     return el('section', { class: 'stub' }, line, ...warnings,
-      onNow(app) && el('p', { class: 'day-on' }, icon('check'), t('dayOn')),
+      onNow(app) && el('p', { class: 'day-on' }, icon('check'), dubaiDate(now()) < trip.date ? t('dayReady', { date: dateText(trip.date), time: time(trip.arrive) }) : t('dayOn')),
       helps(),
       el('div', { class: 'stub-facts' },
         el('p', {}, plan.spare > 0 ? t('spare', { time: lengthText(plan.spare) }) : t('noSpare')),

@@ -68,12 +68,12 @@
   <p class="gap-status" id="status" role="status"></p>
   <section id="left"></section>
   <ul class="food-list" id="list"></ul>
+  <h2 class="food-more" id="moreTitle"></h2>
+  <ul class="eat food-more-list" id="more"></ul>
   <section id="online"></section>
   <section id="infoOnly"></section>
   <section class="food-examples" id="examples"></section>
   <div id="wishes"></div>
-  <h2 class="food-more" id="moreTitle"></h2>
-  <ul class="eat food-more-list" id="more"></ul>
   <footer class="gap-foot" id="foot"></footer>
 </main>
 
@@ -104,7 +104,12 @@
     oops();
   }, true);
   addEventListener('unhandledrejection', oops);
-  setTimeout(oops, 8000);
+  // a slow signal is not a failure: while files keep arriving, wait, up to a minute
+  var wait = function () {
+    var last = Math.max.apply(null, performance.getEntriesByType('resource').map(function (r) { return r.responseEnd; }).concat(0)), t = performance.now();
+    if (!done() && t < 60000 && t - last < 5000) setTimeout(wait, 1000); else oops();
+  };
+  setTimeout(wait, 8000);
 })();
 </script>
 <script type="module" src="js/food-page.js"></script>

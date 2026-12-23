@@ -1,6 +1,6 @@
 // Screen 1, "My train": which station, which day, and the two times on your ticket.
 import { el, svgEl, icon } from './dom.js';
-import { t, pick, dateText, language, lengthText, leaveByText } from './words.js';
+import { t, pick, dateText, language, lengthText, leaveByText, peopleText } from './words.js';
 import { tidyTime, toMinutes, addDays, dubaiDate, dubaiMinutes, departAfter, clockText } from './time.js';
 import { runsOn, snapTrains, festivalFix, festivalNeeds, suggestPlan } from './planner.js';
 import { taxiEstimate } from './rides.js';
@@ -108,9 +108,13 @@ export function trainScreen(app) {
 
   // --- people ---
   const count = el('output', {}, String(form.people));
+  // the word under the number: person, people; and in Arabic شخص, شخصان, أشخاص, شخصًا
+  const unit = () => (form.people === 1 ? t('person') : peopleText(form.people).replace(/\d+\s*/, ''));
+  const counted = el('span', {}, unit());
   const step = by => {
     form.people = Math.min(12, Math.max(1, form.people + by));
     count.textContent = form.people;
+    counted.textContent = unit();
     less.disabled = form.people === 1;
     changed();
   };
@@ -144,7 +148,7 @@ export function trainScreen(app) {
       : [el('p', { class: 'sum-big' }, t('hero', { station: app.stationName() }))]).filter(Boolean));
   }
   const bar = el('div', { class: 'stick' }, sum,
-    el('div', { class: 'stepper', role: 'group', 'aria-label': t('people') }, less, el('div', {}, count, el('span', {}, form.people === 1 ? t('person') : t('people'))), more),
+    el('div', { class: 'stepper', role: 'group', 'aria-label': t('people') }, less, el('div', {}, count, counted), more),
     el('button', { class: 'big', type: 'submit' }, t('planIt')));
   let shown = false;
   function place() {

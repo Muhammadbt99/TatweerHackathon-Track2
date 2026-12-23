@@ -73,7 +73,12 @@
     oops();
   }, true);
   addEventListener('unhandledrejection', oops);
-  setTimeout(oops, 8000);
+  // a slow signal is not a failure: while files keep arriving, wait, up to a minute
+  var wait = function () {
+    var last = Math.max.apply(null, performance.getEntriesByType('resource').map(function (r) { return r.responseEnd; }).concat(0)), t = performance.now();
+    if (!done() && t < 60000 && t - last < 5000) setTimeout(wait, 1000); else oops();
+  };
+  setTimeout(wait, 8000);
 })();
 </script>
 <script type="module" src="js/together-page.js"></script>

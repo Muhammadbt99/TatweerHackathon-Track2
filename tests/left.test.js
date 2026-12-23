@@ -42,6 +42,7 @@ test('the examples have food left only when the demo asks for it, and always at 
   assert.ok(examplesFor('liwa', 'en').every(p => p.left === null));
   assert.equal(exampleUntil(at('18:20')), '20:00');
   assert.equal(exampleUntil(at('23:20')), '23:59');
+  assert.equal(exampleUntil(at('01:13')), '22:00');
   const ends = { date: '2026-12-19', until: exampleUntil(at('18:20')) };
   for (const [station, count] of [['liwa', 2], ['madinat-zayed', 1]]) {
     const some = examplesFor(station, 'ar', 0, ends).filter(p => isLeft(p.left, at('18:20')));
