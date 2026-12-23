@@ -96,6 +96,11 @@ const newsText = () => (news.step === 'boarding' ? t('join.soFar', { people: gro
 
 // How far is the big screen? Asked every few seconds while this phone is looking.
 async function follow() {
+  await askHowFar();
+  setTimeout(follow, 2000 + Math.random() * 1000); // not a whole hall in the same moment
+}
+
+async function askHowFar() {
   if (sent && !busy && !document.hidden) {
     const { id } = sent, was = JSON.stringify(news), step = news?.step;
     try {
@@ -109,13 +114,12 @@ async function follow() {
     } catch (error) {
       if (sent?.id === id && !busy) {
         // Our server started again: get back on the same train, with the same secret number, so nobody counts twice.
-        if (error.why === 'gone') { lost ||= Date.now(); await post.send(sent.visit).catch(again => { error = again; }); }
+        if (error.why === 'gone') { lost ||= Date.now(); await post.send(sent.visit).then(() => post.journey(id)).catch(again => { error = again; }); }
         // the demo started again, or its screen has been gone for a while
         if (sent?.id === id && !busy && (error.why === 'again' || (error.why === 'gone' && Date.now() - lost > GIVE_UP))) { sent = news = null; lost = 0; keep(null); draw(); }
       }
     }
   }
-  setTimeout(follow, 2000 + Math.random() * 1000); // not a whole hall in the same moment
 }
 
 // Only the line of news, unless something really happened: the stamp must not bounce every time somebody gets on.
@@ -148,6 +152,7 @@ async function send() {
   } catch (error) { why = error.why; }
   busy = false;
   draw(sent ? null : 'send');
+  if (sent && live) askHowFar(); // at once: our server counts a phone when it asks
   if (sent) $('body').querySelector('.link')?.focus();
 }
 

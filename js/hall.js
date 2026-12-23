@@ -19,7 +19,7 @@ const LEAVING = 2600;            // milliseconds for the train to pull out
 const still = matchMedia('(prefers-reduced-motion: reduce)');
 const time = minutes => `\u2066${clockText(minutes)}\u2069`;
 
-// `does`: what the buttons do → { go, ready, again, board, close }. `sound`: js/sound.js
+// `does`: what the buttons do → { go, ready, again, fresh, board, close }. `sound`: js/sound.js
 export function makeHall(box, does, sound) {
   let step = 'boarding', lost = false, visits = [], train = null, href = '', leaving = 0;
   const digits = [flap(), flap(), flap()];
@@ -75,7 +75,7 @@ export function makeHall(box, does, sound) {
         step === 'left' && button([icon('check'), t('owner.ready')], () => does.ready(), 'main', { id: 'hall-ready' })));
     foot.replaceChildren(el('p', {}, t('hall.note')),
       ...(step === 'boarding' ? [] : [button(t('hall.board'), () => does.board(), 'quiet')]),
-      button(t('stage.again'), () => does.again(), 'quiet'), button(t('close'), () => does.close(), 'quiet'));
+      button(t('stage.again'), () => does.again(), 'quiet'), button(t('hall.fresh'), () => does.fresh(), 'quiet'), button(t('close'), () => does.close(), 'quiet'));
     tally();
   }
 

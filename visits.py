@@ -32,8 +32,9 @@ MOST_ON_STAGE = 60      # demo visits from an audience, for one place on one day
 STAGE_MINUTES = 30      # how long an audience QR code keeps working after the owner shows it
 ROOMS_MOST = 200        # live demos (stage.html) that can be open to phones at the same time
 ROOM_MOST = 600         # phones in one live demo: far more than a full hall
+ROOM_NEW = 3000         # taps in one live demo that have not asked how far it is yet
+ROOM_SILENT = 10        # seconds: in a full demo, a phone that has not asked for this long makes way
 ROOM_PEOPLE = 6         # people in one tap at a live demo. js/join.js has the same buttons.
-ROOM_TAPS_A_MINUTE = 200  # from one address and kind of browser: a whole hall can share one Wi-Fi
 ROOM_KEPT = 90          # seconds a demo's room stays open after its big screen last asked
 STATUSES = ("open", "busy", "closed")  # what an owner can say about today. js/visits.js checks the same.
 NOTE_MOST = 80          # characters in the owner's short line for visitors
@@ -635,13 +636,16 @@ class Rooms:
     It is all made up (the example cafe), kept in memory only while the screen is open, and never counted.
     The screen that opens a room gives it a key of its own. Only that screen can see the taps, send the train off,
     answer the phones or empty the room, and it is never told to wait. The code on the wall is public, so what a
-    phone may do is small: one tap for up to ROOM_PEOPLE, on the demo's own train, and only for itself."""
+    phone may do is small: one tap for up to ROOM_PEOPLE, on the demo's own train, and only for itself.
+
+    Nobody is counted by where they come from: a hall shares one Wi-Fi, and behind our proxy an address can be made
+    up. A real phone goes on asking how far the train is, and junk does not. So a tap is `new` until its phone has
+    asked once, and only then is it `on` the train, where the screen sees it. Junk only ever pushes out junk."""
 
     STEPS = ("boarding", "left", "ready")  # what the phones are told: on the train, on the cafe's board, the cafe is ready
 
     def __init__(self, clock):
         self.clock, self.rooms, self.lock = clock, {}, threading.Lock()
-        self.patience = Patience(most=ROOM_TAPS_A_MINUTE)
 
     def tidy(self):
         now = self.clock()
@@ -668,8 +672,8 @@ class Rooms:
             if name not in self.rooms:
                 # Never full for a real screen: a room nobody is in, that no screen keeps asking about, makes way first.
                 while len(self.rooms) >= ROOMS_MOST:
-                    del self.rooms[min(self.rooms, key=lambda n: (len(self.rooms[n]["visits"]), self.rooms[n]["looks"]))]
-                self.rooms[name] = {"visits": {}, "off": set(), "step": "boarding", "key": scramble(key), "trip": trip, "looks": 0}
+                    del self.rooms[min(self.rooms, key=lambda n: (len(self.rooms[n]["on"]), self.rooms[n]["looks"]))]
+                self.rooms[name] = {"new": {}, "on": {}, "heard": {}, "off": set(), "step": "boarding", "key": scramble(key), "trip": trip, "looks": 0}
                 self.rooms[name]["asked"] = self.clock()
             return self.seen(self.mine(name, key))
 
@@ -682,9 +686,9 @@ class Rooms:
         room["asked"] = self.clock()
         room["looks"] += 1
         # never a phone's own secret number: only a name for it that cannot be turned back
-        return {"visits": [{**v, "id": scramble(v["id"])[:32]} for v in room["visits"].values()], "step": room["step"]}
+        return {"visits": [{**v, "id": scramble(v["id"])[:32]} for v in room["on"].values()], "step": room["step"]}
 
-    def send(self, name, visit, who=""):
+    def send(self, name, visit):
         if not is_visit(visit) or not visit["demo"] or visit["people"] > ROOM_PEOPLE:
             raise Problem(400)
         with self.lock:
@@ -696,11 +700,25 @@ class Rooms:
                 raise Problem(400)
             if visit["id"] in room["off"]:
                 raise Problem(410)
-            if visit["id"] not in room["visits"] and len(room["visits"]) >= ROOM_MOST:
-                raise Problem(429)
-            if not self.patience.allows(scramble(who)):
-                raise Problem(429)
-            room["visits"][visit["id"]] = visit
+            if visit["id"] in room["on"]:
+                room["on"][visit["id"]] = visit
+                return
+            if visit["id"] not in room["new"] and len(room["new"]) >= ROOM_NEW:
+                del room["new"][next(iter(room["new"]))]  # the oldest
+            room["new"][visit["id"]] = visit
+
+    def get_on(self, room, id):
+        """The phone asked, so it is a real one. In a full demo the one that has been silent longest makes way: if it
+        was only in a pocket, it gets back on by itself."""
+        now = self.clock()
+        if id in room["new"]:
+            if len(room["on"]) >= ROOM_MOST:
+                silent = min(room["on"], key=room["heard"].get)
+                if now - room["heard"][silent] <= ROOM_SILENT:
+                    return
+                del room["on"][silent], room["heard"][silent]
+            room["on"][id] = room["new"].pop(id)
+        room["heard"][id] = now
 
     def step(self, name, key, body):
         """The big screen moves everybody on: {"step": "boarding" | "left" | "ready"}. Back to boarding empties the room."""
@@ -710,8 +728,8 @@ class Rooms:
             room = self.mine(name, key)
             room["step"] = body["step"]
             if body["step"] == "boarding":
-                room["off"] |= set(room["visits"])
-                room["visits"] = {}
+                room["off"] |= {*room["new"], *room["on"]}
+                room["new"], room["on"], room["heard"] = {}, {}, {}
 
     def follow(self, name, id):
         """A phone asks how far the demo is, and how many people are on the train with it. 410: the demo started
@@ -721,14 +739,16 @@ class Rooms:
             room = self.rooms.get(name)
             if room and id in room["off"]:
                 raise Problem(410)
-            if not room or id not in room["visits"]:
+            if not room or (id not in room["new"] and id not in room["on"]):
                 raise Problem(404)
-            return {"step": room["step"], "people": sum(v["people"] for v in room["visits"].values())}
+            self.get_on(room, id)
+            return {"step": room["step"], "people": sum(v["people"] for v in room["on"].values())}
 
     def cancel(self, name, id):
         with self.lock:
             if name in self.rooms:
-                self.rooms[name]["visits"].pop(id, None)
+                for part in ("new", "on", "heard"):
+                    self.rooms[name][part].pop(id, None)
 
 
 def scramble(key):

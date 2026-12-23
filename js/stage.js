@@ -245,6 +245,16 @@ const hall = makeHall($('hall'), {
     answered(true);
   },
   async again() { await startAgain(); hall.open(joinHref(), DEMO_TRAIN); },
+  // somebody plays with the code: a new one, with nobody on it
+  async fresh() {
+    resetStage();
+    emptying = false;
+    hall.to('boarding');
+    hall.seats([]);
+    newCode();
+    await askRoom('POST', '', TRIP);
+    hall.open(joinHref(), DEMO_TRAIN);
+  },
   board() { $('hall').close(); showView('cafe'); requestAnimationFrame(showArrivals); },
   close() { $('hall').close(); },
 }, sound);

@@ -77,6 +77,17 @@ for (const lang of ["en", "ar"]) {
 		await second.context().close();
 	});
 
+	test(`[${lang}] "New code" opens an empty train with another code`, async ({ page }) => {
+		await openHall(page, lang, w);
+		const hall = page.locator("#hall");
+		const code = () => hall.getByRole("img").first().getAttribute("aria-label");
+		const before = await code();
+		await hall.getByRole("button", { name: w("hall.fresh") }).click();
+		await expect.poll(code).not.toBe(before);
+		await expect(hall).toBeVisible();
+		await expect(hall.locator("#hall-go")).toBeVisible();
+	});
+
 	test(`[${lang}] the train fits every screen, and passes axe`, async ({ page }, testInfo) => {
 		await openHall(page, lang, w);
 		const hall = page.locator("#hall");

@@ -118,7 +118,7 @@ def rooms_of(book):
     return book.rooms
 
 
-def api(book, method, path, headers, read, read_photo=None, who=""):
+def api(book, method, path, headers, read, read_photo=None):
     key = headers.get("X-Board-Key", "")
     if (method, path) == ("GET", "boards"):
         return {"boards": book.receiving()}
@@ -164,7 +164,7 @@ def api(book, method, path, headers, read, read_photo=None, who=""):
         if method == "GET":  # a phone: has the train left, and is the cafe ready?
             return rooms_of(book).follow(name, id)
         if method == "PUT" and id:
-            rooms_of(book).send(name, {**read(), "id": id}, who)
+            rooms_of(book).send(name, {**read(), "id": id})
             return {}
         if method == "DELETE" and id:
             rooms_of(book).cancel(name, id)
@@ -341,7 +341,7 @@ class Handler(SimpleHTTPRequestHandler):
                 self.check_origin()
             if counted and not self.patience.has_room(who):
                 raise Problem(429)
-            answer = api(self.book, method, path, self.headers, self.read_json, self.read_photo, self.asker())
+            answer = api(self.book, method, path, self.headers, self.read_json, self.read_photo)
             status, answer = 200, {"ok": True, **answer}
             if counted:  # only what we took: junk must not use up what real visitors need
                 self.patience.count(who)
@@ -361,12 +361,6 @@ class Handler(SimpleHTTPRequestHandler):
         self.send_header("Cache-Control", "no-store")
         self.end_headers()
         self.wfile.write(body)
-
-    def asker(self):
-        """Who is asking, as far as a live demo shares its places fairly. Behind the proxy the address comes from
-        Cloudflare's header, and the kind of browser tells phones on one Wi-Fi apart a little. Both can be made up,
-        so nothing else trusts them, and they are never saved."""
-        return (self.headers.get("CF-Connecting-IP", "")[:60] or self.client_address[0]) + " " + self.headers.get("User-Agent", "")[:200]
 
     def check_origin(self):
         origin = self.headers.get("Origin")  # another website must not be able to send visits from your browser

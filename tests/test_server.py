@@ -356,6 +356,11 @@ class PhonesAroundTheStage(Running):
         del visit["id"]
         return self.api("PUT", f"rooms/{room}/{id}", visit)[0]
 
+    def get_on(self, id=GOOD["id"], room=ROOM, **changes):
+        """What a real phone does: it taps, and asks how far the train is."""
+        self.tap(id, room, **changes)
+        return self.api("GET", f"rooms/{room}/{id}")[0]
+
     def show(self, room=ROOM, key="screen", trip=None):
         return self.api("POST", f"rooms/{room}", trip or self.TRIP, **{"X-Board-Key": key})
 
@@ -372,7 +377,7 @@ class PhonesAroundTheStage(Running):
         self.assertEqual(self.tap(), 404)  # nobody is showing this code
         self.assertEqual(self.show(), (200, {"ok": True, "visits": [], "step": "boarding"}))
         self.show("fedcba9876543210")
-        self.assertEqual(self.tap(), 200)
+        self.assertEqual(self.get_on(), 200)
         self.assertEqual([v["people"] for v in self.on()[1]["visits"]], [4])
         self.assertEqual(self.on("fedcba9876543210")[1]["visits"], [])
         self.assertEqual(self.api("DELETE", f"rooms/{self.ROOM}/{GOOD['id']}")[0], 200)
@@ -380,7 +385,7 @@ class PhonesAroundTheStage(Running):
 
     def test_the_code_on_the_wall_does_not_show_the_taps_or_let_anyone_remove_them(self):
         self.show()
-        self.tap()
+        self.get_on()
         self.assertEqual(self.api("GET", f"rooms/{self.ROOM}")[0], 403)
         self.assertEqual(self.show(key="somebody else")[0], 403)
         shown = self.on()[1]["visits"][0]["id"]
@@ -400,20 +405,39 @@ class PhonesAroundTheStage(Running):
         for wrong in ({}, {**self.TRIP, "train": "930"}, {**self.TRIP, "more": 1}):
             self.assertEqual(self.api("POST", "rooms/aaaaaaaaaaaaaaaa", wrong, **self.KEY)[0], 400, wrong)
 
-    def test_a_full_room_says_so_and_a_closed_screen_closes_the_room(self):
+    def test_junk_taps_are_never_seen_and_never_push_out_a_real_phone(self):
         self.show()
-        with mock.patch.object(visits, "ROOM_MOST", 3):
-            for n in range(3):
-                self.assertEqual(self.tap(id=f"{n:032x}"), 200)
-            self.assertEqual(self.tap(id="f" * 32), 429)
+        self.get_on()
+        with mock.patch.object(visits, "ROOM_NEW", 5):
+            for n in range(20):
+                self.assertEqual(self.tap(f"{n:032x}", people=6), 200)
+            self.assertEqual(self.get_on("f" * 32), 200)  # the next real phone still gets on
+        self.assertEqual([v["people"] for v in self.on()[1]["visits"]], [4, 4])
+        self.assertEqual(self.phone()[1]["people"], 8)
+
+    def test_in_a_full_demo_a_silent_phone_makes_way_and_can_come_back(self):
+        self.show()
+        with mock.patch.object(visits, "ROOM_MOST", 2):
+            for id in ("a" * 32, "b" * 32, "c" * 32):
+                self.get_on(id)
+            self.assertEqual(len(self.on()[1]["visits"]), 2)  # both are still asking, so nobody is dropped
+            self.time += visits.ROOM_SILENT + 1
+            self.phone("b" * 32)
+            self.assertEqual(self.phone("c" * 32)[0], 200)
+            self.assertEqual(self.phone("a" * 32)[0], 404)
+            self.assertEqual(self.phone("b" * 32)[0], 200)
+            self.assertEqual(self.tap("a" * 32), 200)
+
+    def test_a_closed_screen_closes_the_room(self):
+        self.show()
         self.time += visits.ROOM_KEPT + 1
         self.assertEqual(self.on()[0], 404)
         self.assertEqual(self.tap(), 404)
 
     def test_the_screen_sends_the_train_off_and_every_phone_hears_the_answer(self):
         self.show()
-        self.tap(people=4)
-        self.tap(ID2, people=3)
+        self.get_on(people=4)
+        self.get_on(ID2, people=3)
         self.assertEqual(self.phone(), (200, {"ok": True, "step": "boarding", "people": 7}))
         self.assertEqual(self.step("ready", "somebody else"), 403)
         self.assertEqual(self.step("home"), 400)
@@ -436,18 +460,13 @@ class PhonesAroundTheStage(Running):
         answers = [self.api("POST", "wishes", {"station": "liwa", "what": "coffee"})[0] for _ in range(visits.WRITES_A_MINUTE)]
         self.assertEqual(answers[-1], 429)
         self.assertEqual(self.tap(), 200)
-        with mock.patch.object(serve.rooms_of(self.book).patience, "most", 3):
-            many = [self.api("PUT", f"rooms/{self.ROOM}/{n:032x}", {k: v for k, v in {**GOOD, "demo": True, "place": "example", "people": 4}.items() if k != "id"},
-                             **{"CF-Connecting-IP": "203.0.113.9"})[0] for n in range(6)]
-        self.assertEqual(many, [200, 200, 200, 429, 429, 429])
-        self.assertEqual(self.tap("d" * 32), 200)  # another address still gets on
         self.assertEqual(self.step("left"), 200)
         self.assertEqual(self.step("ready"), 200)
 
     def test_a_real_screen_always_gets_a_room(self):
         with mock.patch.object(visits, "ROOMS_MOST", 3):
             self.show()
-            self.tap()
+            self.get_on()
             self.show("bbbbbbbbbbbbbbbb")
             self.on("bbbbbbbbbbbbbbbb")  # a real screen keeps asking
             for n in range(6):
