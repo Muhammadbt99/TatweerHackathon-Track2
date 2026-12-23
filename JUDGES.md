@@ -10,7 +10,7 @@ Everything you need to check our work, on one page. The story is in the [README]
 | --- | --- | --- |
 | **Working MVP** (30) | A live app in English and Arabic: a tap on a visitor's phone shows on a cafe's board within seconds. | [The stage](https://track2.technebula.org/stage.html?demo=1) (example cafe) |
 | **Problem and fit** (20) | Trains reached Liwa on 30 November 2026, but a cafe there can't see who is coming, or on which train. | [The sources](docs/sources.md) |
-| **Evidence from real users** (20) | 3 people outside our team tried the app on video, and we changed it because of what they said. A volunteer also asked 50 people: 28 would use it. | [What they said, and what we changed](evidence/testing.md) |
+| **Evidence from real users** (20) | 3 people outside our team tried the app on video, and we changed it because of what they said. | [What they said, and what we changed](evidence/testing.md) |
 | **Novelty** (15) | The train timetable and one tap tell a cafe who is coming before they arrive. | [How it compares](docs/what-exists.md) |
 | **Feasibility and impact** (15) | It costs AED 0 to run on a server we already own, and one volunteer can keep it going. | [Costs, risks and plans](docs/feasibility.md) |
 | **Partnership** (bonus) | La Familia Farm in Liwa confirmed in writing that it is working with us on Qadimoon. | [Screenshots](#6-partnership-and-users) · [The emails](evidence/partnership-la-familia-farm.md) |
@@ -171,8 +171,6 @@ It first agreed on 18 December, with two conditions. The [listing](https://track
 [The emails, word for word](evidence/partnership-la-familia-farm.md).
 
 **Three people outside our team tried the app on video.** We changed it because of what they said. For example, one couldn't find how to add their own business, so the business page now opens with that button. [What they said and what we changed](evidence/testing.md).
-
-**We asked 50 people if they would use it:** 28 said yes, 16 maybe and 6 no. Everyone asked after the app was running went through it first, then answered. [The answers](evidence/survey.csv) · [How they were collected, and their dates](evidence/testing.md#since-these-sessions).
 
 ## 7. Changes since Milestone 3
 

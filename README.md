@@ -45,7 +45,7 @@ A free phone app that plans a visitor's day around their train, and tells Liwa's
 | --- | --- | --- |
 | **Working MVP** | ✅ Live, in English and Arabic, works offline<br>✅ 543 automatic tests, run on every push | [App](https://track2.technebula.org/) · [Demo](https://track2.technebula.org/demo/) · [Tests](https://github.com/Muhammadbt99/TatweerHackathon-Track2/actions/workflows/tests.yml) |
 | **Problem and fit** | ✅ Every fact has a source and a date | [Sources](docs/sources.md) |
-| **Evidence from users** | ✅ 3 testers on video, and what we changed<br>A survey of 50 people | [Testing](evidence/testing.md) · [Survey answers](evidence/survey.csv) |
+| **Evidence from users** | ✅ 3 testers on video, and what we changed | [Testing](evidence/testing.md) |
 | **Novelty** | ✅ The train itself is the signal, for cafes and for drivers | [Section 3](#3-the-solution) · [What already exists](docs/what-exists.md) |
 | **Feasibility** | ✅ AED 0 to run, one volunteer | [Feasibility](docs/feasibility.md) · [One-cafe pilot](docs/pilot.md) |
 | **Partnership** | ✅ A Liwa farm confirmed in writing that it is working with us | [The emails](evidence/partnership-la-familia-farm.md) |
@@ -122,7 +122,6 @@ A new station is a data edit, not new code. Liwa and Madinat Zayed work today; t
 
 - **3 people outside our team tested the app** on video calls: one on their own phone, two through our shared screen. One said "overall well built, quite easy to understand". What each one said, and what we changed: [evidence/testing.md](evidence/testing.md).
 - **La Familia Farm in Liwa confirmed in writing** on 19 December 2026 that it is working with us on Qadimoon. It shows as **Coming soon**, because its egg sales are paused and it takes no visitors.
-- **Survey:** a volunteer asked 50 people if they would use the app. **28 said yes, 16 maybe, 6 no.** Everyone asked after the app was running went through it first, then answered. The answers were voice-recorded and then transcribed and summarised with AI. [All 50 answers](evidence/survey.csv) · [How they were collected, and their dates](evidence/testing.md#since-these-sessions) · [The questions](evidence/survey.md).
 
 **Real and example:** the cafe in the demo and the sample menus are examples, and are labelled. [The full list](JUDGES.md#5-what-is-real). Visitor numbers are high estimates, because nobody publishes how many people get off at Liwa.
 
@@ -151,7 +150,6 @@ The short version for judges is in [JUDGES.md](JUDGES.md#7-changes-since-milesto
 - **Fair listings:** a report never hides a checked business. It comes back to us to check, and visitors are asked to call first.
 - **Clearer home page:** it now says the app doesn't sell tickets or book rides, because testers asked.
 - **Better demo:** smoother scenes, calmer sounds, and many small fixes across the app.
-- **Survey:** the form and all 50 answers are here. We corrected the result from 43 yes to 28 yes, 16 maybe, 6 no.
 - **Pitch and guides:** a video and slides in English and Arabic, a [handover guide](docs/handover.md), and a shorter README.
 - **Honest numbers:** the business page now says its visitor numbers are high estimates, and the app hides festival events when your trains leave no time for them.
 

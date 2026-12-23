@@ -15,9 +15,9 @@ credentials*
 # test videos live on Google Drive, not in the repo
 interviews/
 
-# the team's own notes, and the working copy of the survey (evidence/survey.csv is the public one)
+# the team's own notes and working files
 research/
-/survey-answers.csv
+/*-answers.csv
 
 # made by tools, on each computer
 __pycache__/

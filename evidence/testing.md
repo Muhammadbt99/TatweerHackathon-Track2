@@ -26,7 +26,6 @@ The Liwa data in the app is real (Etihad Rail's timetable, real places and their
 ## Since these sessions
 
 - **A local business is working with us:** La Familia Farm in Liwa agreed to be listed on 18 December 2026, and confirmed in writing on 19 December that it is working with us ([partnership-la-familia-farm.md](partnership-la-familia-farm.md)).
-- **A survey,** run partly in Al Dhafra by a volunteer: of 50 people, 28 said they would use the app, 16 said maybe and 6 said no. Everyone asked after the app was running went through it first, then answered. The answers were voice-recorded and then transcribed and summarised with AI. 15 of them are dated 5 to 9 December. The people asked then saw an early version of the app that we had on our own computers and had not yet pushed to GitHub, so the code history here starts later, on 10 December. All 50 answers: [survey.csv](survey.csv). The form: [survey.md](survey.md).
 
 ## What these sessions show
 
