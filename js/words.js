@@ -21,7 +21,7 @@ export const WORDS = {
     noTimes: 'We have no timetable for this day. Check your ticket.', moreTrains: 'More trains stop here. Type the times on your ticket.',
     planIt: 'Plan my day',
     badTime: 'Type it like 13:50',
-    needBoth: 'Type both times first',
+    needBoth: 'Pick both trains first',
 
     // My day
     leaveBy: 'For the {time} train, leave by',
@@ -414,14 +414,14 @@ export const WORDS = {
     noTimes: 'ليس لدينا جدول لهذا اليوم. راجع تذكرتك.', moreTrains: 'تتوقف هنا قطارات أخرى. اكتب الوقت من تذكرتك.',
     planIt: 'خطّط يومي',
     badTime: 'اكتبه هكذا 13:50',
-    needBoth: 'اكتب الوقتين أولًا',
+    needBoth: 'اختر القطارين أولًا',
 
     leaveBy: 'لتلحق بقطار {time}، غادر قبل',
     spare: 'وقت إضافي {time}', noSpare: 'لا وقت إضافي',
     taxis: 'التاكسي نحو {cost} درهم', taxisMany: '{cars} سيارات، نحو {cost} درهم', estimate: 'تقديرنا', taxiThere: 'التاكسي إلى هناك: نحو {cost} درهم',
     trainArrives: 'تصل', drive: 'نحو {n} دقيقة بالسيارة',
     until: 'حتى {time}', opensAt: 'تصل {time} قبل أن يفتح', checkOpen: 'تأكد أنه مفتوح', ownerAgreed: 'وافق المالك',
-    backAt: 'العودة إلى المحطة', before: 'قبل قطارك بـ {n} دقيقة', sooner: 'أبكر 10 دقائق', later10: 'أحدث 10 دقائق',
+    backAt: 'العودة إلى المحطة', before: 'قبل قطارك بـ {n} دقيقة', sooner: 'تقديم 10 دقائق', later10: 'تأخير 10 دقائق',
     trainHome: 'قطار العودة',
     edit: 'تغيير {place}', earlier: 'قدّمه', later: 'أخّره', swap: 'بدّل', remove: 'احذف',
     stillTime: 'ما زال لديك {time}', add: 'أضف مكانًا', addTitle: 'أضف مكانًا', swapTitle: 'بدلًا من {place}',
