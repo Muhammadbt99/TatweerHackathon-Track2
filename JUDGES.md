@@ -32,7 +32,7 @@ Nothing to install, and no account. It works on a phone or a computer, in Englis
 | Time | Open | What you will see |
 | --- | --- | --- |
 | 1 min | [Try every side](https://track2.technebula.org/try.html) | One tap each for the visitor, cafe, driver and owner |
-| 2 min | [The stage](https://track2.technebula.org/stage.html?demo=1) | A phone beside a cafe's board. On the phone tap **Plan my day**, **I'm coming**, then **Send**. The board counts them in. Then **Skip to 15:55** and **They came**: both sides update. |
+| 2 min | [The stage](https://track2.technebula.org/stage.html?demo=1) | A phone beside a cafe's board. On the phone tap **Plan my day**, **I'm coming**, then **Send**. The board counts them in. Then tap **Tell them we’re ready**, **Skip to 15:55** and **They came**: both sides update. |
 | 2 min | [The demo](https://track2.technebula.org/demo/) | The whole story, playing by itself |
 | 1 min | [The real app](https://track2.technebula.org/) | Tap **I'm visiting by train**, pick two trains, then **Plan my day** |
 
@@ -129,7 +129,7 @@ GitHub runs them on every push: [see the results](https://github.com/Muhammadbt9
 | The cafe's board scores itself: how many taps became visits, and how many came on time | Last panel of [the board](https://track2.technebula.org/board.html?demo=1) (example numbers) | [js/score.js](js/score.js) |
 | A door poster that tells any customer when to leave for their train | [Make a poster](https://track2.technebula.org/door.html) | [js/door-page.js](js/door-page.js) |
 
-**After 3 January** Etihad Rail's timetable has one train each way a day: 14:40 in, 19:35 home. The app already plans with it, and a cafe then needs one look at its board a day. [The plan from 4 January](docs/feasibility.md#6-after-the-festival-from-4-january).
+**After 3 January** Etihad Rail's timetable has one train each way a day. It reaches Liwa at 16:03, and the train home leaves at 19:35. Our high estimate falls from about 1,550 visitors on 26 December to about 220 to 260 on a January weekday. The app already plans with the new trains, and a cafe then needs one look at its board a day. [The plan from 4 January](docs/feasibility.md#6-after-the-festival-from-4-january).
 
 ## 5. What is real
 

@@ -4,7 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "node --test",
+    "test": "node --test \"tests/*.test.js\"",
     "test:server": "python -m unittest discover tests",
     "test:e2e": "playwright test",
     "gaps": "node scripts/gaps.js",

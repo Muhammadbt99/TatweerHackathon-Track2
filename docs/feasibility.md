@@ -113,7 +113,7 @@ The page for businesses multiplies three numbers, and shows them all: the train 
 | **False ride requests.** Anyone can tap the button. | Medium | A request must match a real train on that date, and each train has a limit of 40 groups. We can't prove a request is real, so the page shows counts, not promises. |
 | **Who may drive visitors.** Carrying paying passengers needs a licence. | Medium | Rides wanted only shows a count, on a page written for licensed taxi and ride drivers. It has no names, no prices, no payments and no way to accept a passenger, so it is not a ride-hailing service. The visitor still calls or books a licensed taxi. Before the pilot we will ask the driver's company if it is happy with this. |
 | **No festival shuttle is confirmed.** | Medium. If one starts, it helps visitors and changes our plans. | The shuttle is in `data/rides.json` as "planned". When it is confirmed, it is a data change. |
-| **The festival timetable ends on 3 January 2027.** | High after that date: from 4 January the feed lists one train each way a day, 14:40 to Liwa and 19:35 back (read 19 Dec, up to 15 January). | The live site reads the feed every day and already plans with the new trains. Where it has none, it says so, and a daily check opens an issue when times change. See [scalability.md](scalability.md). |
+| **The festival timetable ends on 3 January 2027.** | High after that date: from 4 January the feed lists one train each way a day, reaching Liwa at 16:03 and leaving at 19:35 (read 19 Dec, up to 15 January). | The live site reads the feed every day and already plans with the new trains. Where it has none, it says so, and a daily check opens an issue when times change. See [scalability.md](scalability.md). |
 | **Signing the first partner cafe.** | High: claim 1 starts only with a partner. | We message only public numbers, and log every answer in `evidence/contact-log.csv`. We write "Owner agreed" only when it is true. The [pilot](pilot.md) starts with one real cafe. |
 | **Hosting the board server.** | Low: it runs today at no cost. | If the team's server goes, the board moves to a free serverless host. The planner works without it. |
 | **The gap map is only as good as our data.** | Medium: a missing cafe makes a false "dead hour". | Claim 2 asks five locals before they see the map. Places they name are added with a source, then `npm run gaps` again. |
@@ -125,13 +125,13 @@ The page for businesses multiplies three numbers, and shows them all: the train 
 
 ## 6. After the festival: from 4 January
 
-Etihad Rail's feed lists one train each way a day: 14:40 to Liwa and 19:35 back (read 19 December, up to 15 January). Fewer trains means fewer visitors, and it also makes each train easier to plan around.
+Etihad Rail's feed lists one train each way a day: reaching Liwa at 16:03 and leaving at 19:35 (read 19 December, up to 15 January). Fewer trains means far fewer visitors. Our high estimate falls from about 1,550 on 26 December to about 220 to 260 on a January weekday, and up to 400 at a weekend, which is one full train.
 
 | What changes | What it means for Qadimoon |
 | --- | --- |
 | One arrival a day | A cafe or driver looks at the board once a day, before one known time. |
 | One train home | Missing it means a night in Liwa, so the countdown and "leave by" time matter more. |
-| About five hours between the two trains | Enough for two or three places. The planner already uses these trains. |
+| About three and a half hours between the two trains | The planner still fits three places: a fort, food and a date shop. It already uses these trains. |
 | Fewer visitors | Each one a small business knows about in advance counts for more than on a festival night. |
 
 **What we do:** run the [four-week pilot](pilot.md) with one cafe and one driver. If the numbers hold, add a second of each, then Madinat Zayed. The same app serves the next event with a timetable: the trains and places are data, not code ([scalability.md](scalability.md)).
