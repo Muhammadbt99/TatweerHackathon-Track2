@@ -8,7 +8,7 @@
 // A new train is added. A train the feed has stopped listing ends yesterday. Past days are left alone,
 // so the demo's Saturday and the gap map keep their trains. If the feed cannot be read, nothing changes.
 
-import { readFileSync, renameSync, writeFileSync } from "node:fs";
+import { readFileSync, writeFileSync } from "node:fs";
 import { isMain } from "./main.js";
 import { addDays, dubaiDate, weekdayAt } from "../js/time.js";
 import { STATIONS, fetchDay } from "./check-trains.js"; // the same feed, read with three tries a day
@@ -71,9 +71,6 @@ if (isMain(import.meta.url)) {
 	if (!days.some((d) => d.list.length)) throw new Error("the feed lists no Liwa trains at all: keeping ours");
 	stations.trains = refresh(stations.trains, days, today);
 	stations.checked = today;
-	// in one move: the server may be reading it right now
-	const next = new URL(`${file}.new`);
-	writeFileSync(next, JSON.stringify(stations, null, 1) + "\n");
-	renameSync(next, file);
+	writeFileSync(file, JSON.stringify(stations, null, 1) + "\n"); // in place: on the server only this file can be written
 	console.log(`Trains refreshed from the feed, ${today} to ${days.at(-1).date}: ${stations.trains.length} trains.`);
 }

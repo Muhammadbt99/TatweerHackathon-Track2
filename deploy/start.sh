@@ -5,7 +5,7 @@
 refresh() {
   cp data/stations.json /tmp/stations.json
   if timeout 60 node scripts/refresh-trains.js && node scripts/check-data.js; then echo "Fresh train times."
-  else cp /tmp/stations.json data/stations.json.new; mv data/stations.json.new data/stations.json; echo "Could not refresh the train times; keeping ours."; fi
+  else cp /tmp/stations.json data/stations.json; echo "Could not refresh the train times; keeping ours."; fi
 }
 # Ask about Liwa needs a Claude API key. It lives beside the visits, in /data/ai.env on the host, never in the image:
 #   ANTHROPIC_API_KEY=...
