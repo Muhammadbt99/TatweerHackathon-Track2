@@ -4,7 +4,7 @@
 // a link to share, and a QR code to print for the counter or the door.
 import { el, icon } from './dom.js';
 import { drawBack } from './back.js';
-import { t, pick, setLanguage, language } from './words.js';
+import { counted, t, pick, setLanguage, language } from './words.js';
 import { load, save, started, keepLang } from './store.js';
 import { loadData } from './data.js';
 import { now } from './clock.js';
@@ -270,7 +270,7 @@ function trainsBox() {
   };
   return el('section', { class: 'own-trains' }, el('h3', {}, t('ownTrains.title')),
     v.arrive.length ? el('p', { class: 'own-expect' },
-      el('strong', {}, t('ownTrains.about', { n: number(roughly(v.about)), station })),
+      el('strong', {}, t('ownTrains.about', { n: number(roughly(v.about)), visitors: counted('visitors', roughly(v.about), number(roughly(v.about))), station })),
       el('span', {}, t('ownTrains.range', { low: number(roughly(v.low, 'floor')), high: number(roughly(v.high, 'ceil')) }))) : null,
     coming.length ? el('ul', {}, coming.map(x => el('li', {},
       el('span', { class: 'own-train-time' }, icon('train'), t('ownTrains.arrives', { time: clockText(x.at) }),

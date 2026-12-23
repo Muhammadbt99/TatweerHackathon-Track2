@@ -1,6 +1,7 @@
 // Audience mode: join.html, in the example (?demo=1), where it talks to the board over the stage's
 // BroadcastChannel. Two taps: how many of you, then "I'm coming".
 import { expect, test } from "@playwright/test";
+import { peopleText } from "../../js/words.js";
 import { LANGS, horizontalOverflow, settle, watchProblems, words } from "./helpers.js";
 import { openBoard, seriousProblems } from "./board-helpers.js";
 
@@ -27,7 +28,7 @@ for (const lang of LANGS) {
 			await page.getByRole("button", { name: w("join.send") }).click();
 			await expect(page.locator(".stamp")).toHaveText(w("onBoard"));
 			await expect(board.locator(".line:not(.blank)")).toHaveCount(1);
-			await expect(board.locator("#owner .trains .next")).toContainText(w("fewPeople").replace("{n}", 5));
+			await expect(board.locator("#owner .trains .next")).toContainText(peopleText(5, lang));
 			// and cancelling takes it off again
 			await page.getByRole("button", { name: w("cancelVisit") }).click();
 			await expect(page.locator(".join-send")).toBeVisible();

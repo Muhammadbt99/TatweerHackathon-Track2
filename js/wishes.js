@@ -46,6 +46,9 @@ export function wishHours(hours) {
   return `${clockText(busy[0] * 60)}–${clockText(((busy.at(-1) + 1) % 24) * 60)}`;
 }
 
+// Arabic reads the other way, so there it says from … to …
+export const hoursText = (hours, code = language()) => (code === 'ar' ? hours.replace(/^(.+)–(.+)$/, 'من $1 إلى $2') : hours);
+
 // "3 times"; in Arabic مرة واحدة، مرتان، 3 مرات، 11 مرة (the number decides the form)
 export function timesText(n, code = language()) {
   if (code !== 'ar') return t(n === 1 ? 'wish.timesOne' : 'wish.times', { n }, code);
@@ -84,6 +87,6 @@ export function wishBoard(answer, stations) {
       : list.length === 0 ? el('p', { class: 'wish-none' }, t('wish.none'))
         : el('ol', { class: 'wish-list' }, list.slice(0, 10).map(w => el('li', {},
           el('strong', {}, t(`wish.what.${w.what}`)),
-          el('span', {}, [name(w.station), wishHours(w.hours) && t('wish.mostly', { hours: `⁦${wishHours(w.hours)}⁩` })].filter(Boolean).join(' · ')),
+          el('span', {}, [name(w.station), wishHours(w.hours) && t('wish.mostly', { hours: hoursText(wishHours(w.hours)) })].filter(Boolean).join(' · ')),
           el('b', { class: 'wish-n' }, timesText(w.n))))));
 }

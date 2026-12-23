@@ -267,7 +267,7 @@ export function dayScreen(app) {
         called && el('p', { class: 'why' }, t(called.why === 'dark' ? 'untilDark' : 'untilClose', { time: time(called.at) })),
         late !== null && el('p', { class: 'late' }, icon('clock'), t('lastTrainNote', { close: time(late), time: time(trip.depart) })),
         comingRow(app, place), // first: the tap that tells the place's own screen
-        i === tryAt && el('a', { class: 'tell', href: `stage.html?demo=1&lang=${language()}` }, icon('bell'), t('seeIt.day')),
+        i === tryAt && el('a', { class: 'tell see-it', href: `stage.html?demo=1&lang=${language()}` }, icon('bell'), t('seeIt.day')),
         tell,
       ].filter(Boolean),
       more: [

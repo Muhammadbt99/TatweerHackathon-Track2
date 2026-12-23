@@ -3,10 +3,11 @@
 import { expect, test } from "@playwright/test";
 import { LANGS, horizontalOverflow, watchProblems, words } from "./helpers.js";
 import { openBoard, seriousProblems, tapFromAudience } from "./board-helpers.js";
+import { peopleText } from "../../js/words.js";
 
 for (const lang of LANGS) {
 	const w = words(lang);
-	const group = (n) => w(n === 1 ? "onePerson" : n === 2 ? "twoPeople" : n >= 3 && n <= 10 ? "fewPeople" : "manyPeople").replace("{n}", n);
+	const group = (n) => peopleText(n, lang);
 
 	test.describe(`[${lang}] the owner's board`, () => {
 		test("the example says its cafe is made up, next to Live", async ({ page }) => {

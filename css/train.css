@@ -62,6 +62,8 @@
 .notice strong { color: var(--terra); }
 .notice small { display: block; font-size: 1rem; color: var(--earth); }
 .notice .plain { min-height: 44px; }
+/* on the navy page: paper behind it, so its words read */
+.notice.fest { background: #fbf0da; color: var(--ink); }
 .notice.choice { background: rgb(28 85 64 / .1); }
 .notice.choice > .icon, .notice.choice .plain { color: var(--palm); }
 .fest-slot:empty { display: none; }

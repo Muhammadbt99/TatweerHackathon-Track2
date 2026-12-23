@@ -18,6 +18,7 @@ test("after the train home has gone, Now asks once whether the plan helped, and 
 		await route.fulfill({ contentType: "application/json", body: '{"ok":true}' });
 	});
 	await page.goto("/#day");
+	await page.waitForTimeout(500); // sooner than this, it is the second half of a double tap
 	await page.getByRole("button", { name: "Start my day" }).click();
 	await expect(page.locator("body")).toHaveAttribute("data-screen", "now");
 	await expect(page.locator(".feedback")).toHaveCount(0); // not during the day
@@ -46,6 +47,7 @@ test("with no connection it says so, and lets you try again", async ({ page }) =
 	}, trip);
 	await page.route("**/api/feedback", (route) => route.abort());
 	await page.goto("/#day");
+	await page.waitForTimeout(500); // sooner than this, it is the second half of a double tap
 	await page.getByRole("button", { name: "Start my day" }).click();
 	await page.clock.setFixedTime(new Date("2026-12-19T15:30:00Z"));
 	await page.getByRole("button", { name: "Not really" }).click();

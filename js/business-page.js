@@ -4,7 +4,7 @@
 // holidays and school breaks from data/calendar.json. The numbers: js/visitors.js says where they come from.
 import { el, icon } from './dom.js';
 import { drawBack } from './back.js';
-import { t, pick, setLanguage, language, dateText } from './words.js';
+import { counted, t, pick, setLanguage, language, dateText } from './words.js';
 import { keepLang, load, save, started, isDemo } from './store.js';
 import { now, usePretendClock } from './clock.js';
 
@@ -70,6 +70,8 @@ function dayPlan(v) {
   return plan;
 }
 
+const visitors = v => counted('visitors', roughly(v.about), number(roughly(v.about)));
+
 function drawDay(d) {
   const v = d.visitors;
   const top = Math.max(1, ...v.hours.map(h => h.high));
@@ -80,7 +82,7 @@ function drawDay(d) {
   $('day').replaceChildren(
     el('h2', {}, dateText(d.date)),
     ...(v.arrive.length === 0 ? [el('p', { class: 'biz-big' }, t('biz.noTrains'))] : [
-      el('p', { class: 'biz-big' }, t(roughly(v.about) % 100 >= 3 && roughly(v.about) % 100 <= 10 ? 'biz.aboutFew' : 'biz.about', { n: number(roughly(v.about)) })),
+      el('p', { class: 'biz-big' }, t('biz.about', { visitors: visitors(v) })),
       el('p', { class: 'biz-range' }, t('biz.range', { low: number(roughly(v.low, 'floor')), high: number(roughly(v.high, 'ceil')) })),
       el('ol', { class: 'biz-plan', 'aria-label': t('biz.planTitle') }, dayPlan(v).map(s => el('li', { class: `biz-do ${s.key}` },
         t(`biz.do.${s.key}`, { time: hour(s.time ?? 0), from: hour(s.from ?? 0), to: hour(s.to ?? 0), n: number(s.n ?? 0) })))),
@@ -109,7 +111,7 @@ const busiest = v => dayPlan(v).find(s => s.key === 'staff');
 export function shareText(d, link) {
   const v = d.visitors, top = busiest(v);
   return [
-    `${dateText(d.date)}: ${t('biz.about', { n: number(roughly(v.about)) })} (${t('biz.range', { low: number(roughly(v.low, 'floor')), high: number(roughly(v.high, 'ceil')) })})`,
+    `${dateText(d.date)}: ${t('biz.about', { visitors: visitors(v) })} (${t('biz.range', { low: number(roughly(v.low, 'floor')), high: number(roughly(v.high, 'ceil')) })})`,
     top && t('biz.shareBusy', { from: hour(top.from), to: hour(top.to) }),
     t('biz.shareIn', { times: v.arrive.map(hour).join(' · ') }),
     t('biz.shareHome', { time: hour(v.home.at(-1)) }),
