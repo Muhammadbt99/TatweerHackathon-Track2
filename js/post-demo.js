@@ -10,10 +10,11 @@ export function roomPost(room, fetcher = (...a) => fetch(...a)) {
   const ask = async (method, id, body) => {
     const answer = await fetcher(`api/rooms/${room}/${id}`, { method, cache: 'no-store', signal: AbortSignal.timeout(8000),
       headers: { 'Content-Type': 'application/json' }, body: body && JSON.stringify(body) }).catch(() => { throw problem('offline'); });
-    if (!answer.ok) throw problem({ 404: 'gone', 429: 'busy' }[answer.status] ?? 'refused');
+    if (!answer.ok) throw problem({ 404: 'gone', 410: 'again', 429: 'busy' }[answer.status] ?? 'refused');
     return answer.json?.();
   };
   return {
+    // 'again': the demo started again. 'gone': our server did, so the phone gets back on (js/join.js).
     // how far the demo is: { step: 'boarding' | 'left' | 'ready', people: on the train with you }
     journey: id => ask('GET', id),
     send: ({ id, ...visit }) => ask('PUT', id, visit),

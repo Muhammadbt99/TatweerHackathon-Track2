@@ -21,7 +21,7 @@ const time = minutes => `\u2066${clockText(minutes)}\u2069`;
 
 // `does`: what the buttons do → { go, ready, again, board, close }. `sound`: js/sound.js
 export function makeHall(box, does, sound) {
-  let step = 'boarding', visits = [], train = null, href = '', leaving = 0;
+  let step = 'boarding', lost = false, visits = [], train = null, href = '', leaving = 0;
   const digits = [flap(), flap(), flap()];
   const number = el('span', { class: 'flaps hall-number', 'aria-hidden': 'true' }, digits.map(d => d.node));
   const windows = Array.from({ length: SEATS }, () => el('i'));
@@ -85,7 +85,7 @@ export function makeHall(box, does, sound) {
     setNumber(n);
     main.querySelector('.hall-count .sr').textContent = peopleText(n);
     main.querySelector('.hall-count strong').textContent = step === 'boarding' ? t('hall.on') : t('hall.off', { time: at === null ? '' : time(at) });
-    main.querySelector('.hall-small').textContent = step === 'boarding' ? (n ? '' : t('hall.first')) : step === 'left' ? t('hall.around', { time: time(middle()) }) : t('hall.look');
+    main.querySelector('.hall-small').textContent = lost ? t('hall.lost') : step === 'boarding' ? (n ? '' : t('hall.first')) : step === 'left' ? t('hall.around', { time: time(middle()) }) : t('hall.look');
     const go = box.querySelector('#hall-go');
     if (go) go.disabled = !n;
     windows.forEach((w, i) => w.classList.toggle('lit', i < n));
@@ -105,7 +105,10 @@ export function makeHall(box, does, sound) {
     },
     get isOpen() { return box.open; },
     get step() { return step; },
+    get on() { return visits; },
     people, trainIn,
+    // our server does not answer: say so, and take it back when it does
+    trouble(on) { if (on !== lost) { lost = on; tally(); } },
     // everybody who is on the train now
     seats(list) {
       const more = list.length > visits.length;

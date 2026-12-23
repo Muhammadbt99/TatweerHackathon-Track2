@@ -287,7 +287,7 @@ export const WORDS = {
       open: 'Fill the train', title: 'Get on the {time} train', scan: 'Scan to get on', on: 'on the train', first: 'Empty so far. Who’s first?', go: 'Send the train',
       knows: 'Now the cafe knows', off: 'coming off the {time}', around: 'Here around {time}. That’s how many cups to put out.',
       answered: 'The coffee is ready', look: 'One tap from the cafe. Look at your phone.', board: 'See the cafe’s screen',
-      note: 'An example cafe. These taps are never counted in our results.',
+      lost: 'No connection right now. This screen keeps trying.', note: 'An example cafe. These taps are never counted in our results.',
     },
     join: {
       onTrain: 'You’re on the train', soFar: 'On board now: {people}. Watch the big screen.', left: 'The train has left. The cafe knows you’re coming.', ready: 'The cafe answered everyone on your train.',
@@ -676,7 +676,7 @@ export const WORDS = {
       open: 'املؤوا القطار', title: 'اركبوا قطار {time}', scan: 'امسح الرمز للركوب', on: 'في القطار', first: 'القطار فارغ. من الأول؟', go: 'أطلق القطار',
       knows: 'الآن يعرف المقهى', off: 'من قطار {time}', around: 'يصلون نحو {time}. هذا عدد الفناجين المطلوبة.',
       answered: 'القهوة جاهزة', look: 'ضغطة واحدة من المقهى. انظر إلى هاتفك.', board: 'شاهد شاشة المقهى',
-      note: 'مقهى للتجربة. لا تُحتسب هذه الضغطات أبدًا في نتائجنا.',
+      lost: 'لا يوجد اتصال الآن. تواصل هذه الشاشة المحاولة.', note: 'مقهى للتجربة. لا تُحتسب هذه الضغطات أبدًا في نتائجنا.',
     },
     join: {
       onTrain: 'أنت في القطار', soFar: 'في القطار الآن: {people}. شاهد الشاشة الكبيرة.', left: 'انطلق القطار. المقهى يعرف أنك قادم.', ready: 'ردّ المقهى على كل من في قطارك.',

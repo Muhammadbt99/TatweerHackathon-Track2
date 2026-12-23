@@ -19,6 +19,8 @@ import { timeFlaps } from './flaps.js';
 import { post } from './post.js';
 
 const $ = id => document.getElementById(id);
+const TRIES = 8;        // at a live demo, when our server says "one moment"
+const GIVE_UP = 120000; // milliseconds a phone keeps trying to get back on after our server lost it
 const MOST = 6; // buttons for 1 to 6 people; a bigger group is not a demo
 const link = new URLSearchParams(location.hash.slice(1));
 const params = new URLSearchParams(location.search);
@@ -30,6 +32,7 @@ let data = null, place = null;
 let people = 2, busy = false, why = null;
 let sent = null;  // { id, visit } once it is on the board
 let news = null;   // on a phone at a live demo: { step, people }, how far the big screen is (js/hall.js)
+let lost = 0;       // since when our server does not know this phone
 let trying = null; // the secret number of a send that failed, so trying again never makes two
 
 const key = () => `join.${place.id}`;
@@ -56,7 +59,7 @@ function draw(focus = null) {
   const station = pick(data.stations.find(s => s.id === place.nearestStation)?.name);
   document.body.classList.toggle('ready', !!sent && news?.step === 'ready');
   if (sent) return show(card(sent.visit, station, true), news && el('p', { class: 'join-news', role: 'status' }, newsText()), el('button', { class: 'link wide', type: 'button', onclick: cancel }, t('cancelVisit')), note());
-  const plan = nextTrain(place, data, cafeNow(now()), people);
+  const plan = nextTrain(place, data, clock(), people);
   if (!plan) return show(el('p', { class: 'join-problem' }, t('join.noTrain', { station })));
   const visit = makeVisit({ id: 'x', place: place.id, trip: plan.trip, begin: plan.begin, demo: true });
   show(card(visit, station),
@@ -69,6 +72,10 @@ function draw(focus = null) {
   if (typeof focus === 'number') $('body').querySelector(`.chips button:nth-child(${focus})`)?.focus();
   if (focus === 'send') $('body').querySelector('.join-send')?.focus();
 }
+
+// At a live demo everybody gets on the same train, however long the page was open before they tapped.
+let opened = 0;
+const clock = () => cafeNow(live ? opened : now());
 
 const show = (...children) => $('body').replaceChildren(...children.filter(Boolean));
 const note = () => el('p', { class: 'join-note' }, t('join.note'));
@@ -94,12 +101,18 @@ async function follow() {
     try {
       const answer = await post.journey(id);
       if (sent?.id === id && !busy) {
+        lost = 0;
         news = { step: answer.step, people: answer.people };
         if (news.step === 'ready' && step !== 'ready') navigator.vibrate?.([120, 80, 200]);
         if (JSON.stringify(news) !== was) update(step !== news.step);
       }
     } catch (error) {
-      if (error.why === 'gone' && sent?.id === id && !busy) { sent = news = null; keep(null); draw(); } // the demo started again
+      if (sent?.id === id && !busy) {
+        // Our server started again: get back on the same train, with the same secret number, so nobody counts twice.
+        if (error.why === 'gone') { lost ||= Date.now(); await post.send(sent.visit).catch(again => { error = again; }); }
+        // the demo started again, or its screen has been gone for a while
+        if (sent?.id === id && !busy && (error.why === 'again' || (error.why === 'gone' && Date.now() - lost > GIVE_UP))) { sent = news = null; lost = 0; keep(null); draw(); }
+      }
     }
   }
   setTimeout(follow, 2000 + Math.random() * 1000); // not a whole hall in the same moment
@@ -112,19 +125,26 @@ function update(all) {
 }
 
 async function send() {
-  const plan = !busy && nextTrain(place, data, cafeNow(now()), people);
+  const plan = !busy && nextTrain(place, data, clock(), people);
   if (!plan) return;
   const visit = makeVisit({ id: trying ??= newId(), place: place.id, trip: plan.trip, begin: plan.begin, demo: true });
   busy = true;
   why = null;
   draw('send');
   try {
-    await post.send(visit, link.get('door'));
+    for (let tries = 1; ; tries++) {
+      try { await post.send(visit, link.get('door')); break; } catch (error) {
+        // a whole hall taps at once: wait a moment and try again, instead of asking them to
+        if (!live || error.why !== 'busy' || tries === TRIES) throw error;
+        await new Promise(done => setTimeout(done, 1000 + Math.random() * 2000));
+      }
+    }
     sent = { id: visit.id, visit };
     trying = null;
     news = null;
     keep(sent);
     $('say').textContent = stampText();
+    saveForLater();
   } catch (error) { why = error.why; }
   busy = false;
   draw(sent ? null : 'send');
@@ -163,6 +183,7 @@ async function start() {
     parent.postMessage({ type: 'lang', lang: language() }, '*');
     $('lang').focus();
   });
+  opened = now();
   const loaded = await loadData().catch(() => null);
   data = loaded && (isDemo ? withExample(loaded) : loaded);
   place = isDemo ? exampleCafe : loaded?.places.find(p => p.id === link.get('place')) ?? null;
@@ -177,5 +198,7 @@ async function start() {
   setInterval(() => { if (!busy && !sent && !document.activeElement?.closest('#body')) draw(); }, 30000); // the next train moves on
 }
 
+// The copy that works with no signal is big. In a full hall it waits until this phone has sent its tap.
+const saveForLater = () => navigator.serviceWorker?.register('sw.js').catch(() => {});
+
 start();
-navigator.serviceWorker?.register('sw.js').catch(() => {});

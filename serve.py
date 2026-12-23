@@ -118,7 +118,7 @@ def rooms_of(book):
     return book.rooms
 
 
-def api(book, method, path, headers, read, read_photo=None):
+def api(book, method, path, headers, read, read_photo=None, who=""):
     key = headers.get("X-Board-Key", "")
     if (method, path) == ("GET", "boards"):
         return {"boards": book.receiving()}
@@ -160,11 +160,11 @@ def api(book, method, path, headers, read, read_photo=None):
     if found := re.fullmatch(r"rooms/([a-z0-9]{8,40})(?:/([0-9a-f]{32}))?", path):  # a live demo: stage.html and the phones around it
         name, id = found.groups()
         if method in ("GET", "POST") and not id:  # POST opens it, GET asks again
-            return {"visits": rooms_of(book).look(name, begin=method == "POST", key=key)}
+            return rooms_of(book).open(name, key, read()) if method == "POST" else rooms_of(book).look(name, key)
         if method == "GET":  # a phone: has the train left, and is the cafe ready?
             return rooms_of(book).follow(name, id)
         if method == "PUT" and id:
-            rooms_of(book).send(name, {**read(), "id": id})
+            rooms_of(book).send(name, {**read(), "id": id}, who)
             return {}
         if method == "DELETE" and id:
             rooms_of(book).cancel(name, id)
@@ -334,9 +334,17 @@ class Handler(SimpleHTTPRequestHandler):
                 raise Problem(404)
             if not host_allowed(self.headers.get("Host", ""), self.server.server_address[1], self.server.allowed_hosts):
                 raise Problem(403)
+            path, who = path.removeprefix("/api/"), self.client_address[0]
+            # A live demo has its own limits (Rooms), so nobody can stop it by keeping the rest of the site busy.
+            counted = method != "GET" and not path.startswith("rooms/")
             if method != "GET":
-                self.check_writing()
-            status, answer = 200, {"ok": True, **api(self.book, method, path.removeprefix("/api/"), self.headers, self.read_json, self.read_photo)}
+                self.check_origin()
+            if counted and not self.patience.has_room(who):
+                raise Problem(429)
+            answer = api(self.book, method, path, self.headers, self.read_json, self.read_photo, self.asker())
+            status, answer = 200, {"ok": True, **answer}
+            if counted:  # only what we took: junk must not use up what real visitors need
+                self.patience.count(who)
         except Problem as problem:
             status, answer = problem.status, {"ok": False}
         except sqlite3.Error as error:
@@ -354,12 +362,16 @@ class Handler(SimpleHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(body)
 
-    def check_writing(self):
+    def asker(self):
+        """Who is asking, as far as a live demo shares its places fairly. Behind the proxy the address comes from
+        Cloudflare's header, and the kind of browser tells phones on one Wi-Fi apart a little. Both can be made up,
+        so nothing else trusts them, and they are never saved."""
+        return (self.headers.get("CF-Connecting-IP", "")[:60] or self.client_address[0]) + " " + self.headers.get("User-Agent", "")[:200]
+
+    def check_origin(self):
         origin = self.headers.get("Origin")  # another website must not be able to send visits from your browser
         if origin and urlsplit(origin).netloc != self.headers.get("Host"):
             raise Problem(403)
-        if not self.patience.allows(self.client_address[0]):
-            raise Problem(429)
 
     def send_preview(self, id, query):
         """A business's link, as shared or printed in a QR code: a page that apps like WhatsApp read for the

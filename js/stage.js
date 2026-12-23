@@ -15,7 +15,6 @@ import { makeHall } from './hall.js';
 import { makeSound } from './sound.js';
 
 const $ = id => document.getElementById(id);
-const DEMO_TRAIN = 930; // 15:30, the next train on the example's clock when it starts (js/demo.js)
 const PHONE = { width: 390, height: 844, edge: 12 };
 
 // Two stages open at once must not hear each other, so each one gets its own room, with a key that only this
@@ -23,9 +22,11 @@ const PHONE = { width: 390, height: 844, edge: 12 };
 const ROOM_KEPT = 'qadimoon.room';
 const secret = () => Array.from(crypto.getRandomValues(new Uint8Array(8)), n => n.toString(16).padStart(2, '0')).join('');
 const keptRoom = () => { try { const kept = JSON.parse(sessionStorage.getItem(ROOM_KEPT)); return kept?.length === 2 && kept.every(x => /^[0-9a-f]{16}$/.test(x)) ? kept : null; } catch { return null; } };
-const [room, roomKey] = keptRoom() ?? [secret(), secret()];
+const [room, firstKey] = keptRoom() ?? [secret(), secret()];
 const params = new URLSearchParams(location.search);
 const day = params.get('day');
+// the next train on the example's clock when it starts (js/demo.js). Phones can get on this one only.
+const DEMO_DATE = '2026-12-26', DEMO_TRAIN = day === 'long' ? 560 : 930;
 const page = (name, extra = '') => `${name}?demo=1&room=${room}&lang=${language()}${day ? `&day=${encodeURIComponent(day)}` : ''}${extra}`;
 
 const channel = new BroadcastChannel(`liwa-demo-${room}`);
@@ -145,23 +146,41 @@ function showArrivals() {
 const sound = makeSound({ name: 'stage', start: true });
 let live = false;       // our server lets phones in
 let asking = false;     // the button was pressed and we wait for the server
+let hallRoom = room, hallKey = firstKey; // the code on the wall
+let emptying = false;   // "Start again" was pressed and our server has not said yes yet
+let missed = 0;         // how many times in a row our server did not answer
+let mending = 0;        // our server started again: until then, the phones are still getting back on
 let sent = new Map();   // the visits we have passed on to the board: id → what we sent
+const TRIP = { place: exampleCafe.id, date: DEMO_DATE, train: DEMO_TRAIN };
 const toBoard = message => channel.postMessage(message);
 
 async function askRoom(method = 'GET', path = '', body) {
-  const answer = await fetch(`api/rooms/${room}${path}`, { method, cache: 'no-store', signal: AbortSignal.timeout(4000),
-    headers: { 'X-Board-Key': roomKey, ...(body && { 'Content-Type': 'application/json' }) }, body: body && JSON.stringify(body) }).catch(() => null);
-  if (answer?.status === 404 && live && method === 'GET') { // the server started again: open the room again, as far as we were
-    await askRoom('POST');
-    if (hall.step !== 'boarding') await askRoom('POST', '/step', { step: hall.step });
-    return null;
+  const [name, key] = [hallRoom, hallKey];
+  const answer = await fetch(`api/rooms/${name}${path}`, { method, cache: 'no-store', signal: AbortSignal.timeout(4000),
+    headers: { 'X-Board-Key': key, ...(body && { 'Content-Type': 'application/json' }) }, body: body && JSON.stringify(body) }).catch(() => null);
+  missed = answer?.ok ? 0 : missed + 1;
+  if (name !== hallRoom) return null; // an answer about a code that is no longer on the wall
+  if (answer?.status === 404 && live && path === '') { // the server started again: open the room again. keepUp tells it how far we were.
+    mending = Date.now() + 10000;
+    if (method === 'GET') await askRoom('POST', '', TRIP);
   }
+  if (answer?.status === 403) newCode(); // somebody else has this one
   return answer?.ok ? answer.json().catch(() => null) : null;
 }
 
+function newCode() {
+  [hallRoom, hallKey] = [secret(), secret()];
+  mending = 0;
+  if (!live) return;
+  keepRoom();
+  hall.words(joinHref());
+}
+const keepRoom = () => { try { sessionStorage.setItem(ROOM_KEPT, JSON.stringify([hallRoom, hallKey])); } catch { /* private mode: a reload starts a new room */ } };
+
 // What the server has: before the train leaves it only fills the windows, afterwards it is on the board too.
 function seat(visits) {
-  if (!Array.isArray(visits)) return;
+  if (!Array.isArray(visits) || emptying) return;
+  if (Date.now() < mending) visits = [...visits, ...hall.on.filter(was => !visits.some(v => v.id === was.id))];
   hall.seats(visits);
   if (hall.step === 'boarding') return;
   const fresh = visits.filter(v => sent.get(v.id) !== JSON.stringify(v));
@@ -172,17 +191,32 @@ function seat(visits) {
 
 async function openRoom() {
   if (live) return true;
-  const answer = await askRoom('POST');
+  const answer = await askRoom('POST', '', TRIP) ?? await askRoom('POST', '', TRIP);
   if (!Array.isArray(answer?.visits)) return false; // no server or no signal: ask again the next time the button is pressed
   live = true;
-  try { sessionStorage.setItem(ROOM_KEPT, JSON.stringify([room, roomKey])); } catch { /* private mode: a reload starts a new room */ }
-  const again = async () => { if (!hall.busy) seat((await askRoom())?.visits); setTimeout(again, 900); };
-  setTimeout(again, 900);
+  keepRoom();
+  setTimeout(keepUp, 900);
   return true;
 }
 
+// Every moment: who is on the train, and does our server agree with this screen? Whatever did not arrive is sent
+// again until it does, so one lost message can never leave the phones behind.
+async function keepUp() {
+  if (emptying) await empty();
+  else if (!hall.busy) {
+    const answer = await askRoom();
+    seat(answer?.visits);
+    if (answer && !emptying && !hall.busy && hall.step !== 'boarding' && answer.step !== hall.step) await tellStep(hall.step);
+  }
+  hall.trouble(missed > 2);
+  setTimeout(keepUp, 900);
+}
+
+// "Start again": everybody gets off. Until our server has said yes, nobody from before may come back.
+async function empty() { if (await tellStep('boarding')) emptying = false; }
+
 // The link leaves out our language: each phone opens it in its own.
-const joinHref = () => new URL(`join.html?demo=1&live=1&room=${room}${day ? `&day=${encodeURIComponent(day)}` : ''}`, location.href).href;
+const joinHref = () => new URL(`join.html?demo=1&live=1&room=${hallRoom}${day ? `&day=${encodeURIComponent(day)}` : ''}`, location.href).href;
 
 async function openQr() {
   if (asking) return;
@@ -246,8 +280,10 @@ function tryOnPhone() {
 async function startAgain() {
   resetStage();
   if (!live) return;
+  emptying = true;
+  mending = 0;
   hall.to('boarding');
-  await tellStep('boarding'); // everybody gets off
+  await empty();
 }
 
 function resetStage() {

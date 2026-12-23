@@ -45,6 +45,7 @@ class Running(unittest.TestCase):
             {"id": "palm-cafe", "ownerAgreed": True}, {"id": "other-cafe", "ownerAgreed": True},
             {"id": "no-board", "ownerAgreed": True}, {"id": "said-nothing", "ownerAgreed": False}, {"id": "odd", "ownerAgreed": "yes"},
         ]}), "utf-8")
+        (self.folder / "stations.json").write_bytes((ROOT / "data" / "stations.json").read_bytes())
         self.time = NOON
         self.book = visits.Book(self.folder / "private" / "visits.db", places, clock=lambda: self.time)
         self.keys = {p: self.book.new_board(p) for p in ["palm-cafe", "other-cafe", "said-nothing", "odd"]}
@@ -347,56 +348,138 @@ class TheOwnerSaysYes(Running):
 
 class PhonesAroundTheStage(Running):
     """stage.html on a big screen: people scan its code, and their made-up taps reach that screen only."""
-    ROOM = "0123456789abcdef"
+    ROOM, KEY = "0123456789abcdef", {"X-Board-Key": "screen"}
+    TRIP = {"place": "example", "date": GOOD["date"], "train": GOOD["trainIn"]}
 
     def tap(self, id=GOOD["id"], room=ROOM, **changes):
-        visit = {**GOOD, "demo": True, "place": "example", **changes}
+        visit = {**GOOD, "demo": True, "place": "example", "people": 4, **changes}
         del visit["id"]
         return self.api("PUT", f"rooms/{room}/{id}", visit)[0]
 
+    def show(self, room=ROOM, key="screen", trip=None):
+        return self.api("POST", f"rooms/{room}", trip or self.TRIP, **{"X-Board-Key": key})
+
+    def on(self, room=ROOM, key="screen"):
+        return self.api("GET", f"rooms/{room}", **{"X-Board-Key": key})
+
+    def step(self, to, key="screen"):
+        return self.api("POST", f"rooms/{self.ROOM}/step", {"step": to}, **{"X-Board-Key": key})[0]
+
+    def phone(self, id=GOOD["id"]):
+        return self.api("GET", f"rooms/{self.ROOM}/{id}")
+
     def test_a_tap_reaches_the_screen_that_showed_the_code_and_no_other(self):
         self.assertEqual(self.tap(), 404)  # nobody is showing this code
-        self.assertEqual(self.api("POST", f"rooms/{self.ROOM}"), (200, {"ok": True, "visits": []}))
-        self.api("POST", "rooms/fedcba9876543210")
+        self.assertEqual(self.show(), (200, {"ok": True, "visits": [], "step": "boarding"}))
+        self.show("fedcba9876543210")
         self.assertEqual(self.tap(), 200)
-        self.assertEqual([v["people"] for v in self.api("GET", f"rooms/{self.ROOM}")[1]["visits"]], [GOOD["people"]])
-        self.assertEqual(self.api("GET", "rooms/fedcba9876543210")[1]["visits"], [])
+        self.assertEqual([v["people"] for v in self.on()[1]["visits"]], [4])
+        self.assertEqual(self.on("fedcba9876543210")[1]["visits"], [])
         self.assertEqual(self.api("DELETE", f"rooms/{self.ROOM}/{GOOD['id']}")[0], 200)
-        self.assertEqual(self.api("GET", f"rooms/{self.ROOM}")[1]["visits"], [])
+        self.assertEqual(self.on()[1]["visits"], [])
 
-    def test_it_is_only_for_pretend_visits_and_is_never_counted(self):
-        self.api("POST", f"rooms/{self.ROOM}")
-        self.assertEqual(self.tap(demo=False), 400)
-        self.assertEqual(self.tap(people=0), 400)
-        self.assertEqual(self.tap(place="palm-cafe"), 200)
+    def test_the_code_on_the_wall_does_not_show_the_taps_or_let_anyone_remove_them(self):
+        self.show()
+        self.tap()
+        self.assertEqual(self.api("GET", f"rooms/{self.ROOM}")[0], 403)
+        self.assertEqual(self.show(key="somebody else")[0], 403)
+        shown = self.on()[1]["visits"][0]["id"]
+        self.assertRegex(shown, r"^[0-9a-f]{32}$")
+        self.assertNotEqual(shown, GOOD["id"])
+        self.api("DELETE", f"rooms/{self.ROOM}/{shown}")
+        self.assertEqual(len(self.on()[1]["visits"]), 1)
+
+    def test_it_is_only_for_pretend_visits_on_the_demos_own_train_and_is_never_counted(self):
+        self.show()
+        for wrong in ({"demo": False}, {"people": 0}, {"people": visits.ROOM_PEOPLE + 1}, {"place": "palm-cafe"},
+                      {"date": "2026-12-28"}, {"trainIn": GOOD["trainIn"] - 5}):
+            self.assertEqual(self.tap(**wrong), 400, wrong)
+        self.assertEqual(self.tap(), 200)
         self.assertEqual(self.board(), [])
         self.assertEqual(self.counts(), [])
+        for wrong in ({}, {**self.TRIP, "train": "930"}, {**self.TRIP, "more": 1}):
+            self.assertEqual(self.api("POST", "rooms/aaaaaaaaaaaaaaaa", wrong, **self.KEY)[0], 400, wrong)
 
     def test_a_full_room_says_so_and_a_closed_screen_closes_the_room(self):
-        self.api("POST", f"rooms/{self.ROOM}")
-        for n in range(visits.ROOM_MOST):
-            self.assertEqual(self.tap(id=f"{n:032x}"), 200)
-        self.assertEqual(self.tap(id="f" * 32), 429)
+        self.show()
+        with mock.patch.object(visits, "ROOM_MOST", 3):
+            for n in range(3):
+                self.assertEqual(self.tap(id=f"{n:032x}"), 200)
+            self.assertEqual(self.tap(id="f" * 32), 429)
         self.time += visits.ROOM_KEPT + 1
-        self.assertEqual(self.api("GET", f"rooms/{self.ROOM}")[0], 404)
+        self.assertEqual(self.on()[0], 404)
         self.assertEqual(self.tap(), 404)
 
     def test_the_screen_sends_the_train_off_and_every_phone_hears_the_answer(self):
-        self.api("POST", f"rooms/{self.ROOM}", **{"X-Board-Key": "screen"})
+        self.show()
         self.tap(people=4)
         self.tap(ID2, people=3)
-        step = lambda to, key="screen": self.api("POST", f"rooms/{self.ROOM}/step", {"step": to}, **{"X-Board-Key": key})[0]
-        phone = lambda id=GOOD["id"]: self.api("GET", f"rooms/{self.ROOM}/{id}")
-        self.assertEqual(phone(), (200, {"ok": True, "step": "boarding", "people": 7}))
-        self.assertEqual(step("ready", "somebody else"), 403)
-        self.assertEqual(step("home"), 400)
-        self.assertEqual(step("left"), 200)
-        self.assertEqual(phone()[1]["step"], "left")
-        self.assertEqual(step("ready"), 200)
-        self.assertEqual(phone(ID2)[1]["step"], "ready")
-        self.assertEqual(phone("e" * 32)[0], 404)
-        self.assertEqual(step("boarding"), 200)  # "Start again": the train is empty
-        self.assertEqual(phone()[0], 404)
+        self.assertEqual(self.phone(), (200, {"ok": True, "step": "boarding", "people": 7}))
+        self.assertEqual(self.step("ready", "somebody else"), 403)
+        self.assertEqual(self.step("home"), 400)
+        self.assertEqual(self.step("left"), 200)
+        self.assertEqual(self.phone()[1]["step"], "left")
+        self.assertEqual(self.on()[1]["step"], "left")
+        self.assertEqual(self.step("ready"), 200)
+        self.assertEqual(self.phone(ID2)[1]["step"], "ready")
+        self.assertEqual(self.phone("e" * 32)[0], 404)
+        self.assertEqual(self.step("boarding"), 200)  # "Start again": the train is empty
+        self.assertEqual(self.phone()[0], 410)
+        self.assertEqual(self.tap(), 410)  # a tap from before never comes back
+        self.assertEqual(self.tap("c" * 32), 200)
+
+    def test_nobody_can_stop_the_demo_by_keeping_the_site_or_the_room_busy(self):
+        self.show()
+        for _ in range(visits.WRITES_A_MINUTE + 5):  # junk is refused, and does not use up what real visitors need
+            self.assertEqual(self.api("POST", "nothing", {"x": 1})[0], 404)
+        self.assertEqual(self.send(), 200)
+        answers = [self.api("POST", "wishes", {"station": "liwa", "what": "coffee"})[0] for _ in range(visits.WRITES_A_MINUTE)]
+        self.assertEqual(answers[-1], 429)
+        self.assertEqual(self.tap(), 200)
+        with mock.patch.object(serve.rooms_of(self.book).patience, "most", 3):
+            many = [self.api("PUT", f"rooms/{self.ROOM}/{n:032x}", {k: v for k, v in {**GOOD, "demo": True, "place": "example", "people": 4}.items() if k != "id"},
+                             **{"CF-Connecting-IP": "203.0.113.9"})[0] for n in range(6)]
+        self.assertEqual(many, [200, 200, 200, 429, 429, 429])
+        self.assertEqual(self.tap("d" * 32), 200)  # another address still gets on
+        self.assertEqual(self.step("left"), 200)
+        self.assertEqual(self.step("ready"), 200)
+
+    def test_a_real_screen_always_gets_a_room(self):
+        with mock.patch.object(visits, "ROOMS_MOST", 3):
+            self.show()
+            self.tap()
+            self.show("bbbbbbbbbbbbbbbb")
+            self.on("bbbbbbbbbbbbbbbb")  # a real screen keeps asking
+            for n in range(6):
+                self.assertEqual(self.show(f"{n:016x}", key="stranger")[0], 200)
+            self.assertEqual(len(self.on()[1]["visits"]), 1)
+            self.assertEqual(self.on("bbbbbbbbbbbbbbbb")[0], 200)
+
+
+class ADamagedFile(unittest.TestCase):
+    """The visits file is spoiled: the site still opens, and the spoiled file is kept."""
+
+    def test_it_is_put_aside_and_a_new_one_starts(self):
+        for spoil in ("all", "middle"):
+            file, places = Path(tempfile.mkdtemp()) / "v.db", ROOT / "data" / "places.json"
+            book = visits.Book(file, places)
+            for n in range(150):
+                with mock.patch.object(visits, "WISHES_ALIKE", 999):
+                    book.wish({"station": "liwa", "what": "coffee"})
+            good = file.read_bytes()
+            bad = b"not a database at all" * 500 if spoil == "all" else good[:4096] + b"\xff" * (len(good) - 4096)
+            file.write_bytes(bad)
+            with mock.patch("builtins.print") as said:
+                again = visits.Book(file, places)
+            self.assertEqual(again.wishes(), [])
+            self.assertIn("damaged", said.call_args[0][0])
+            self.assertEqual([p.read_bytes() for p in file.parent.glob("v.db.damaged-*")], [bad])
+
+    def test_a_good_file_is_left_alone(self):
+        file, places = Path(tempfile.mkdtemp()) / "v.db", ROOT / "data" / "places.json"
+        visits.Book(file, places).wish({"station": "liwa", "what": "coffee"})
+        self.assertEqual(visits.Book(file, places).wishes()[0]["n"], 1)
+        self.assertEqual(list(file.parent.glob("*damaged*")), [])
 
 
 class TheCafeIsReady(Running):

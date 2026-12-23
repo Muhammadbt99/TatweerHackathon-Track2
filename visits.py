@@ -13,6 +13,7 @@ import json
 import re
 import secrets
 import sqlite3
+import sys
 import threading
 import unicodedata
 import time
@@ -29,18 +30,22 @@ WRITES_A_MINUTE = 40    # from one computer
 ON_TIME = 20            # minutes either side of the expected time that count as "on time". js/visits.js checks the same.
 MOST_ON_STAGE = 60      # demo visits from an audience, for one place on one day. They never use up MOST_A_DAY.
 STAGE_MINUTES = 30      # how long an audience QR code keeps working after the owner shows it
-ROOMS_MOST = 40         # live demos (stage.html) that can be open to phones at the same time
-ROOM_MOST = 300         # phones in one live demo: a full hall
+ROOMS_MOST = 200        # live demos (stage.html) that can be open to phones at the same time
+ROOM_MOST = 600         # phones in one live demo: far more than a full hall
+ROOM_PEOPLE = 6         # people in one tap at a live demo. js/join.js has the same buttons.
+ROOM_TAPS_A_MINUTE = 200  # from one address and kind of browser: a whole hall can share one Wi-Fi
 ROOM_KEPT = 90          # seconds a demo's room stays open after its big screen last asked
 STATUSES = ("open", "busy", "closed")  # what an owner can say about today. js/visits.js checks the same.
 NOTE_MOST = 80          # characters in the owner's short line for visitors
 WORDS_MOST = 200        # characters in a visitor's "Did this plan help?" words
 # "I couldn't find...": what a visitor looked for near a station and did not find. js/wishes.js has the same list.
 WISHES = ("coffee", "meal", "sweets", "dates", "drinks", "gifts", "toilet", "shade", "charging", "taxi")
-WISHES_A_DAY = 500      # for the whole site, so a flood cannot bury the real ones
+WISHES_A_DAY = 200      # for the whole site, so a flood cannot bury the real ones
+WISHES_ALIKE = 30       # for the same thing at the same station on one day
+ANSWERS_A_DAY = 100     # "Did this plan help?" answers for the whole site
 WISH_DAYS = 14          # how far back the public counts go
 CAFES_FOR_TOTALS = 3    # taps and visits are public only as a total of this many cafes: one cafe's numbers are its own
-ASKS_A_TRAIN = 100      # "we need a ride" groups for one train: a train has up to 400 seats
+ASKS_A_TRAIN = 40       # "we need a ride" groups for one train: a train has up to 400 seats
 CAR_SEATS = 4           # people in one taxi: js/rules.js taxiSeats
 
 # The first shape of the file. Newer columns are added by ADDED, so an old file and a new one end up the same.
@@ -218,7 +223,9 @@ class Book:
     def __init__(self, file, places_file, clock=time.time):
         self.file, self.places_file, self.clock = file, places_file, clock
         self.tidied = None  # the last day we tidied up
+        self.answers_today = [None, 0]  # "Did this plan help?": the day, and how many answers it has had
         file.parent.mkdir(parents=True, exist_ok=True)
+        self.put_aside_if_damaged()
         with closing(self.open()) as db, db:
             db.executescript(TABLES)
             for table, columns in ADDED.items():
@@ -227,6 +234,26 @@ class Book:
                     if column.split()[0] not in have:
                         db.execute(f"ALTER TABLE {table} ADD COLUMN {column}")
 
+    def put_aside_if_damaged(self):
+        """A damaged file must not take the whole site down: it is kept under another name, and we start a new one."""
+        if not self.file.exists():
+            return
+        try:
+            with closing(self.open()) as db:
+                damage = db.execute("PRAGMA quick_check(1)").fetchone()[0]
+        except sqlite3.OperationalError:
+            return  # busy, or a full disk: that is not damage
+        except sqlite3.DatabaseError as error:
+            damage = str(error)
+        if damage == "ok":
+            return
+        mark = datetime.fromtimestamp(self.clock(), timezone.utc).strftime("damaged-%Y%m%d-%H%M%S")
+        for end in ("", "-wal", "-shm", "-journal"):
+            part = self.file.with_name(self.file.name + end)
+            if part.exists():
+                part.rename(self.file.with_name(f"{self.file.name}.{mark}{end}"))
+        print(f"The visits file is damaged ({damage}). It is kept as {self.file.name}.{mark}, and a new one was started.", file=sys.stderr, flush=True)
+
     def open(self):
         db = sqlite3.connect(self.file, timeout=10)
         db.row_factory = sqlite3.Row
@@ -234,6 +261,9 @@ class Book:
 
     def places(self):
         return {p["id"]: p for p in json.loads(self.places_file.read_text("utf-8"))["places"]}
+
+    def stations(self):
+        return {s["id"] for s in json.loads(self.places_file.with_name("stations.json").read_text("utf-8"))["stations"]}
 
     def close_old_days(self, db):
         """Turn finished days into totals, and delete the visits themselves."""
@@ -470,20 +500,32 @@ class Book:
         answer = visitor_feedback(body)
         if answer is None:
             raise Problem(400)
+        if answer[1] not in self.stations():
+            raise Problem(400)
         with closing(self.open()) as db, db:
+            db.execute("BEGIN IMMEDIATE")
+            today = cafe_today(self.clock()).isoformat()
+            if self.answers_today[0] != today:
+                self.answers_today = [today, 0]
+            if self.answers_today[1] >= ANSWERS_A_DAY:
+                raise Problem(429)
             db.execute("INSERT INTO feedback (date, station, helped, words) VALUES (?, ?, ?, ?)", answer)
+            self.answers_today[1] += 1
 
     def wish(self, body):
         """Keeps one "I couldn't find...": {"station": "liwa", "what": "coffee"}, nothing else. The day and the hour
         come from our own clock (UAE time), so a visitor sends no time, and nothing about who they are."""
         if type(body) is not dict or set(body) != {"station", "what"} or body["what"] not in WISHES:
             raise Problem(400)
-        if type(body["station"]) is not str or not re.fullmatch(r"[a-z0-9-]{1,40}", body["station"]):
+        if type(body["station"]) is not str or body["station"] not in self.stations():
             raise Problem(400)
         local = datetime.fromtimestamp(self.clock(), timezone.utc) + timedelta(hours=4)
         with closing(self.open()) as db, db:
             db.execute("BEGIN IMMEDIATE")
             if db.execute("SELECT COUNT(*) FROM wishes WHERE date = ?", (local.date().isoformat(),)).fetchone()[0] >= WISHES_A_DAY:
+                raise Problem(429)
+            if db.execute("SELECT COUNT(*) FROM wishes WHERE date = ? AND station = ? AND what = ?",
+                          (local.date().isoformat(), body["station"], body["what"])).fetchone()[0] >= WISHES_ALIKE:
                 raise Problem(429)
             db.execute("INSERT INTO wishes (date, hour, station, what) VALUES (?, ?, ?, ?)",
                        (local.date().isoformat(), local.hour, body["station"], body["what"]))
@@ -493,9 +535,11 @@ class Book:
         [{"station", "what", "n", "hours": {"13": 2, ...}}], most asked first."""
         local = datetime.fromtimestamp(self.clock(), timezone.utc) + timedelta(hours=4)
         since = (local.date() - timedelta(days=WISH_DAYS - 1)).isoformat()
-        found = {}
+        found, stations = {}, self.stations()
         with closing(self.open()) as db:
             for row in db.execute("SELECT station, what, hour, COUNT(*) AS n FROM wishes WHERE date >= ? GROUP BY station, what, hour", (since,)):
+                if row["station"] not in stations:
+                    continue  # kept in the file, never shown: these words are on a public page
                 one = found.setdefault((row["station"], row["what"]), {"station": row["station"], "what": row["what"], "n": 0, "hours": {}})
                 one["n"] += row["n"]
                 one["hours"][str(row["hour"])] = row["n"]
@@ -589,41 +633,72 @@ class Book:
 class Rooms:
     """A live demo in front of people: they scan the code on stage.html, and their taps reach that one screen.
     It is all made up (the example cafe), kept in memory only while the screen is open, and never counted.
-    The screen that opens a room gives it a key of its own, so only that screen can send the train off, answer
-    the phones or empty the room."""
+    The screen that opens a room gives it a key of its own. Only that screen can see the taps, send the train off,
+    answer the phones or empty the room, and it is never told to wait. The code on the wall is public, so what a
+    phone may do is small: one tap for up to ROOM_PEOPLE, on the demo's own train, and only for itself."""
 
     STEPS = ("boarding", "left", "ready")  # what the phones are told: on the train, on the cafe's board, the cafe is ready
 
     def __init__(self, clock):
         self.clock, self.rooms, self.lock = clock, {}, threading.Lock()
+        self.patience = Patience(most=ROOM_TAPS_A_MINUTE)
 
     def tidy(self):
         now = self.clock()
         for name in [n for n, r in self.rooms.items() if now - r["asked"] > ROOM_KEPT]:
             del self.rooms[name]
 
-    def look(self, name, begin=False, key=""):
-        """The big screen asks who has tapped. Asking keeps the room open."""
+    def mine(self, name, key):
+        """The room, for the screen that opened it."""
+        self.tidy()
+        room = self.rooms.get(name)
+        if not room:
+            raise Problem(404)
+        if not hmac.compare_digest(room["key"], scramble(key)):
+            raise Problem(403)
+        return room
+
+    def open(self, name, key, trip):
+        """A big screen shows its code: {"place", "date", "train"} is the one train its phones can get on."""
+        whole = type(trip) is dict and set(trip) == {"place", "date", "train"}
+        if not whole or type(trip["place"]) is not str or type(trip["date"]) is not str or type(trip["train"]) is not int:
+            raise Problem(400)
         with self.lock:
             self.tidy()
             if name not in self.rooms:
-                if not begin:
-                    raise Problem(404)
-                if len(self.rooms) >= ROOMS_MOST:
-                    raise Problem(429)
-                self.rooms[name] = {"visits": {}, "step": "boarding", "key": scramble(key)}
-            self.rooms[name]["asked"] = self.clock()
-            return list(self.rooms[name]["visits"].values())
+                # Never full for a real screen: a room nobody is in, that no screen keeps asking about, makes way first.
+                while len(self.rooms) >= ROOMS_MOST:
+                    del self.rooms[min(self.rooms, key=lambda n: (len(self.rooms[n]["visits"]), self.rooms[n]["looks"]))]
+                self.rooms[name] = {"visits": {}, "off": set(), "step": "boarding", "key": scramble(key), "trip": trip, "looks": 0}
+                self.rooms[name]["asked"] = self.clock()
+            return self.seen(self.mine(name, key))
 
-    def send(self, name, visit):
-        if not is_visit(visit) or not visit["demo"]:
+    def look(self, name, key):
+        """The big screen asks who has tapped. Asking keeps the room open."""
+        with self.lock:
+            return self.seen(self.mine(name, key))
+
+    def seen(self, room):
+        room["asked"] = self.clock()
+        room["looks"] += 1
+        # never a phone's own secret number: only a name for it that cannot be turned back
+        return {"visits": [{**v, "id": scramble(v["id"])[:32]} for v in room["visits"].values()], "step": room["step"]}
+
+    def send(self, name, visit, who=""):
+        if not is_visit(visit) or not visit["demo"] or visit["people"] > ROOM_PEOPLE:
             raise Problem(400)
         with self.lock:
             self.tidy()
             room = self.rooms.get(name)
             if not room:
                 raise Problem(404)
+            if {"place": visit["place"], "date": visit["date"], "train": visit["trainIn"]} != room["trip"]:
+                raise Problem(400)
+            if visit["id"] in room["off"]:
+                raise Problem(410)
             if visit["id"] not in room["visits"] and len(room["visits"]) >= ROOM_MOST:
+                raise Problem(429)
+            if not self.patience.allows(scramble(who)):
                 raise Problem(429)
             room["visits"][visit["id"]] = visit
 
@@ -632,21 +707,20 @@ class Rooms:
         if type(body) is not dict or set(body) != {"step"} or body["step"] not in self.STEPS:
             raise Problem(400)
         with self.lock:
-            self.tidy()
-            room = self.rooms.get(name)
-            if not room:
-                raise Problem(404)
-            if not hmac.compare_digest(room["key"], scramble(key)):
-                raise Problem(403)
+            room = self.mine(name, key)
             room["step"] = body["step"]
             if body["step"] == "boarding":
+                room["off"] |= set(room["visits"])
                 room["visits"] = {}
 
     def follow(self, name, id):
-        """A phone asks how far the demo is, and how many people are on the train with it."""
+        """A phone asks how far the demo is, and how many people are on the train with it. 410: the demo started
+        again. 404: we don't know it, so our server started again, and the phone gets back on by itself."""
         with self.lock:
             self.tidy()
             room = self.rooms.get(name)
+            if room and id in room["off"]:
+                raise Problem(410)
             if not room or id not in room["visits"]:
                 raise Problem(404)
             return {"step": room["step"], "people": sum(v["people"] for v in room["visits"].values())}
@@ -667,14 +741,19 @@ class Patience:
     def __init__(self, most=WRITES_A_MINUTE, clock=time.monotonic):
         self.most, self.clock, self.seen = most, clock, defaultdict(deque)
 
-    def allows(self, who):
-        now = self.clock()
+    def has_room(self, who):
         if len(self.seen) > 1000:
             self.seen.clear()
-        times = self.seen[who]
+        times, now = self.seen[who], self.clock()
         while times and times[0] < now - 60:
             times.popleft()
-        if len(times) >= self.most:
+        return len(times) < self.most
+
+    def count(self, who):
+        self.seen[who].append(self.clock())
+
+    def allows(self, who):
+        if not self.has_room(who):
             return False
-        times.append(now)
+        self.count(who)
         return True
