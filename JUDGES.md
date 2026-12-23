@@ -10,7 +10,7 @@ Everything you need to check our work, on one page. The story is in the [README]
 | --- | --- | --- |
 | **Working MVP** (30) | A live app in English and Arabic: a tap on a visitor's phone shows on a cafe's board within seconds. | [The stage](https://track2.technebula.org/stage.html?demo=1) (example cafe) |
 | **Problem and fit** (20) | Trains reached Liwa on 30 November 2026, but a cafe there can't see who is coming, or on which train. | [The sources](docs/sources.md) |
-| **Evidence from real users** (20) | 3 people outside our team tried the app on video, and we changed it because of what they said. | [What they said, and what we changed](evidence/testing.md) |
+| **Evidence from real users** (20) | 3 people outside our team went through the app with us on video, and we changed it because of what they said. | [What they said, and what we changed](evidence/testing.md) |
 | **Novelty** (15) | The train timetable and one tap tell a cafe who is coming before they arrive. | [How it compares](docs/what-exists.md) |
 | **Feasibility and impact** (15) | It costs AED 0 to run on a server we already own, and one volunteer can keep it going. | [Costs, risks and plans](docs/feasibility.md) |
 | **Partnership** (bonus) | La Familia Farm in Liwa confirmed in writing that it is working with us on Qadimoon. | [Screenshots](#6-partnership-and-users) · [The emails](evidence/partnership-la-familia-farm.md) |
@@ -92,7 +92,7 @@ On Windows, type `python` instead of `python3`. Then open:
 
 ### Run the tests
 
-543 automatic tests. The first command needs Node 22, and neither needs an install.
+590 automatic tests. The first command needs Node 22, and neither needs an install.
 
 ```bash
 npm test
@@ -129,6 +129,8 @@ GitHub runs them on every push: [see the results](https://github.com/Muhammadbt9
 | The cafe's board scores itself: how many taps became visits, and how many came on time | Last panel of [the board](https://track2.technebula.org/board.html?demo=1) (example numbers) | [js/score.js](js/score.js) |
 | A door poster that tells any customer when to leave for their train | [Make a poster](https://track2.technebula.org/door.html) | [js/door-page.js](js/door-page.js) |
 
+**After 3 January** Etihad Rail's timetable has one train each way a day: 14:40 in, 19:35 home. The app already plans with it, and a cafe then needs one look at its board a day. [The plan from 4 January](docs/feasibility.md#6-after-the-festival-from-4-january).
+
 ## 5. What is real
 
 **In the app, example data always says so.** It shows in the demo, on the stage, and as sample menus on the food page.
@@ -143,7 +145,7 @@ GitHub runs them on every push: [see the results](https://github.com/Muhammadbt9
 | Sample menus and their photos on the food page | **Examples,** each business marked "Example: made up" |
 | Drive times | **Calculated** from road maps, plus 25% to be safe |
 | Number of visitors expected | **Our estimate,** from published ticket sales. It is a high one, because nobody publishes how many people get off at Liwa |
-| [Live numbers](https://track2.technebula.org/numbers.html) | **Real counts** from the app, zeros included |
+| [Live numbers](https://track2.technebula.org/numbers.html) | **Real counts** from the app. “I'm coming” taps show once three cafes use it, so nobody can work out one cafe's numbers |
 | Ask about Liwa (AI questions) | **Built, but switched off.** It needs a paid key, and we keep the app free to run |
 
 ## 6. Partnership and users
@@ -170,9 +172,22 @@ It first agreed on 18 December, with two conditions. The [listing](https://track
 
 [The emails, word for word](evidence/partnership-la-familia-farm.md).
 
-**Three people outside our team tried the app on video.** We changed it because of what they said. For example, one couldn't find how to add their own business, so the business page now opens with that button. [What they said and what we changed](evidence/testing.md).
+**Three people outside our team went through the app with us on video.** One used their own phone; with the other two, one of us shared the screen. We changed it because of what they said. For example, one couldn't find how to add their own business, so the business page now opens with that button. [What they said and what we changed](evidence/testing.md).
 
 ## 7. Changes since Milestone 3
+
+### New since 19 December
+
+| New | Why it matters | See it |
+| --- | --- | --- |
+| **We're ready** | The cafe answers a whole train with one tap, and every visitor on it sees that | [Open](https://track2.technebula.org/stage.html?demo=1) |
+| **Fill the train** | A whole audience scans one code and boards one train, and the example cafe sees how many cups to put out | [Open](https://track2.technebula.org/stage.html?demo=1) |
+| **Host anything** | A school, farm, mosque or volunteer team sees who is coming, on which train, and what they need | [Open](https://track2.technebula.org/together.html) |
+| **Food left today** | A business offers what it has left before it closes, so it gets eaten | [Open](https://track2.technebula.org/food.html?demo=1&station=liwa) |
+| **Liwa passport** | Families and classes learn about seven places, each fact with its source | [Open](https://track2.technebula.org/passport.html) |
+| **Al Dhafra Honey** | A shop in Al Sila' that asked to be listed. It sells and delivers from its own website. It is not a partner | [Open](https://track2.technebula.org/food.html) |
+
+### All changes
 
 Added after 15 December 2026. [The full list](README.md#changes-since-milestone-3-15-december).
 

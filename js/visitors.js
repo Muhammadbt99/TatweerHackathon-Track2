@@ -69,6 +69,12 @@ function playOnce({ arrive, home, seats, loads, homeLean, random }) {
   return { came, perTrain, inTown: HOURS.map((_, i) => (now += change[i])) };
 }
 
+// An estimate is shown as one: 1,159 becomes 1,150, and a range opens outwards to round numbers.
+export function roughly(n, way = 'round') {
+  const step = n >= 1000 ? 50 : n >= 100 ? 10 : n >= 20 ? 5 : 1;
+  return Math[way](n / step) * step;
+}
+
 // How full the trains are likely to be on a day, from its reasons (js/busy.js) and data/riders.json:
 //   a weekend or a public holiday: sold out (Etihad Rail's trains sell out then on its other lines);
 //   a workday: the weekday share worked out above;

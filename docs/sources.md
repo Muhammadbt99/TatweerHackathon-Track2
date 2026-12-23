@@ -110,6 +110,12 @@ We read these times in Etihad Rail's feed (`er-feed`) for every day to 3 January
 | `lif-liwawalk` | [Liwa International Festival: Liwa Walk](https://liwainternationalfestival.ae/en/event/liwa-walk) (official) | Liwa Walk, the "Food Truck Zone", is at Tal Moreeb. Its hours and dates on 13 Dec 2026 were still last season's placeholder (13 Dec 2024 to 4 Jan 2025), so we use no hours from it. |
 | `dfl-liwa-guide` | [Dubai Fast Living: Liwa festival guide](https://dubaifastliving.com/liwa-festival-guide/) | Third-party 2026-27 guide: Liwa Walk "open 9am to 2am", "more than 150 food trucks". The only source for those hours, so Liwa Walk stays `check` (read 13 Dec 2026). |
 
+## Shops that deliver
+
+| Shop | Source | What it supports |
+| --- | --- | --- |
+| Al Dhafra Honey, Al Sila' | The shop sent us its words, photos and prices and asked to be added, 20 December 2026 · [its website](https://aldhafrahoney.ae/) | Three sizes of Sidr honey with their prices, and free delivery from Dh 100. It is listed, not a partner. |
+
 ## The Liwa passport
 
 The facts in `data/passport.json` (`passport.html`), each read on the page named here on 23 December 2026. The two forts use `aletihad-forts`, the train `er-capacity` and the falconry tent `gn-liwa2027`, all listed above.

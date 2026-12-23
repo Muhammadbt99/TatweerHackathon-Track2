@@ -16,6 +16,7 @@ import { qrSvg, qrMatrix } from './qr.js';
 import { KINDS, MOST, setToday, addListing, changeListing, ownListing, removeListing, addPhoto, shrinkPhoto, photoUrl,
   listingLink, scanLink, checkListing, placeFromLink } from './listing.js';
 import { leftBox } from './left.js';
+import { roughly } from './visitors.js';
 
 const $ = id => document.getElementById(id);
 const STATIONS = ['liwa', 'madinat-zayed'];
@@ -269,8 +270,8 @@ function trainsBox() {
   };
   return el('section', { class: 'own-trains' }, el('h3', {}, t('ownTrains.title')),
     v.arrive.length ? el('p', { class: 'own-expect' },
-      el('strong', {}, t('ownTrains.about', { n: number(v.about), station })),
-      el('span', {}, t('ownTrains.range', { low: number(v.low), high: number(v.high) }))) : null,
+      el('strong', {}, t('ownTrains.about', { n: number(roughly(v.about)), station })),
+      el('span', {}, t('ownTrains.range', { low: number(roughly(v.low, 'floor')), high: number(roughly(v.high, 'ceil')) }))) : null,
     coming.length ? el('ul', {}, coming.map(x => el('li', {},
       el('span', { class: 'own-train-time' }, icon('train'), t('ownTrains.arrives', { time: clockText(x.at) }),
         el('small', {}, t('ownTrains.aboutTrain', { n: number(x.about) }))),

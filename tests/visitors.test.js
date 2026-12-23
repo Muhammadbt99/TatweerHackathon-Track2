@@ -97,3 +97,8 @@ test('a business page and business.html get the same estimate for a day (js/expe
   assert.equal(day.visitors.byTrain.length, day.visitors.arrive.length);
   assert.deepEqual(expectDay({ data, riders: read('riders'), calendar: read('calendar'), date: '2026-12-19' }).visitors, day.visitors, 'the same each time');
 });
+
+test("an estimate is shown in round numbers, and its range opens outwards", async () => {
+	const { roughly } = await import("../js/visitors.js");
+	assert.deepEqual([roughly(1159), roughly(1011, "floor"), roughly(1189, "ceil"), roughly(287), roughly(47), roughly(7)], [1150, 1000, 1200, 290, 45, 7]);
+});

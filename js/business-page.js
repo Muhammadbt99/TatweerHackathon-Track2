@@ -17,7 +17,7 @@ if (isDemo) {
 }
 import { loadData } from './data.js';
 import { addDays, clockText, dubaiDate, dubaiMinutes } from './time.js';
-import { STEP } from './visitors.js';
+import { STEP, roughly } from './visitors.js';
 import { liwaWeather } from './busy.js';
 import { expectDay } from './expect.js';
 import { buildScene, setHour } from './scene.js';
@@ -46,7 +46,7 @@ function drawDays(days) {
     type: 'button', class: 'biz-tile', 'aria-pressed': String(d.date === picked),
     onclick: () => { picked = d.date; draw(); },
   }, el('span', { class: 'biz-when' }, dateText(d.date)),
-  el('strong', {}, d.visitors.arrive.length ? `~${number(d.visitors.about)}` : '–'),
+  el('strong', {}, d.visitors.arrive.length ? `~${number(roughly(d.visitors.about))}` : '–'),
   weather[d.date] && el('span', { class: 'biz-weather' }, `${weather[d.date].max}°${weather[d.date].rain >= 1 ? ' ☂' : ''}`)))));
   if (at >= 0) $('days').children[at]?.querySelector('button').focus({ preventScroll: true });
 }
@@ -80,8 +80,8 @@ function drawDay(d) {
   $('day').replaceChildren(
     el('h2', {}, dateText(d.date)),
     ...(v.arrive.length === 0 ? [el('p', { class: 'biz-big' }, t('biz.noTrains'))] : [
-      el('p', { class: 'biz-big' }, t(v.about % 100 >= 3 && v.about % 100 <= 10 ? 'biz.aboutFew' : 'biz.about', { n: number(v.about) })),
-      el('p', { class: 'biz-range' }, t('biz.range', { low: number(v.low), high: number(v.high) })),
+      el('p', { class: 'biz-big' }, t(roughly(v.about) % 100 >= 3 && roughly(v.about) % 100 <= 10 ? 'biz.aboutFew' : 'biz.about', { n: number(roughly(v.about)) })),
+      el('p', { class: 'biz-range' }, t('biz.range', { low: number(roughly(v.low, 'floor')), high: number(roughly(v.high, 'ceil')) })),
       el('ol', { class: 'biz-plan', 'aria-label': t('biz.planTitle') }, dayPlan(v).map(s => el('li', { class: `biz-do ${s.key}` },
         t(`biz.do.${s.key}`, { time: hour(s.time ?? 0), from: hour(s.from ?? 0), to: hour(s.to ?? 0), n: number(s.n ?? 0) })))),
       el('ul', { class: 'busy-why' }, d.reasons.map(r => el('li', { class: r.up ? 'up' : 'down' }, icon(r.up ? 'up' : 'down'), why(r)))),
@@ -109,7 +109,7 @@ const busiest = v => dayPlan(v).find(s => s.key === 'staff');
 export function shareText(d, link) {
   const v = d.visitors, top = busiest(v);
   return [
-    `${dateText(d.date)}: ${t('biz.about', { n: number(v.about) })} (${t('biz.range', { low: number(v.low), high: number(v.high) })})`,
+    `${dateText(d.date)}: ${t('biz.about', { n: number(roughly(v.about)) })} (${t('biz.range', { low: number(roughly(v.low, 'floor')), high: number(roughly(v.high, 'ceil')) })})`,
     top && t('biz.shareBusy', { from: hour(top.from), to: hour(top.to) }),
     t('biz.shareIn', { times: v.arrive.map(hour).join(' · ') }),
     t('biz.shareHome', { time: hour(v.home.at(-1)) }),
@@ -135,7 +135,7 @@ function drawPaper(days) {
         const v = d.visitors, top = v.arrive.length ? busiest(v) : null;
         return el('tr', {},
           el('td', {}, dateText(d.date)),
-          el('td', {}, v.arrive.length ? `~${number(v.about)}` : '–'),
+          el('td', {}, v.arrive.length ? `~${number(roughly(v.about))}` : '–'),
           el('td', {}, top ? `${hour(top.from)}–${hour(top.to)}` : '–'),
           el('td', {}, v.arrive.map(hour).join(' · ') || '–'),
           el('td', {}, v.home.length ? hour(v.home.at(-1)) : '–'));
