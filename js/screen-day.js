@@ -1,6 +1,6 @@
 // Screen 2, "My day": the plan, drawn as a train line on a ticket.
 import { el, icon } from './dom.js';
-import { t, pick, dateText, lengthText, leaveByText, nextDayText, peopleText } from './words.js';
+import { language, t, pick, dateText, lengthText, leaveByText, nextDayText, peopleText } from './words.js';
 import { clockText, dubaiDate, dubaiMinutes } from './time.js';
 import { RULES } from './rules.js';
 import { bestSubset, busierDay, comfyPlan, festivalFix, festivalNeeds, lastTrainNote, mustBeBack, needsCheck, tripWarnings, whyStop } from './planner.js';
@@ -132,10 +132,8 @@ export function dayScreen(app) {
         !saidClosed && el('button', { class: 'plain', type: 'button', onclick: () => change(best?.order ?? []) }, icon('close'), t('dropIt', { place: names })));
     }
     const cost = taxiEstimate(trip, plan, app.data.rides, app.data.drives.km);
-    const fix = festivalFix(trip, app.data.trains, app.data.plan);
     return el('section', { class: 'stub' }, line, ...warnings,
       onNow(app) && el('p', { class: 'day-on' }, icon('check'), t('dayOn')),
-      fix && festivalNote(fix, useTrains, festivalNeeds(trip, app.data.plan)),
       helps(),
       el('div', { class: 'stub-facts' },
         el('p', {}, plan.spare > 0 ? t('spare', { time: lengthText(plan.spare) }) : t('noSpare')),
@@ -235,6 +233,10 @@ export function dayScreen(app) {
     return why && day.lastCall > stop.leave ? { why, at: day.lastCall } : null;
   }
 
+  // No place in this day has a live board: "I'm coming" can still be tried with the example cafe, on the first stop to eat at.
+  const tryAt = plan.ok && !isDemo && !plan.stops.some(s => canTell(app, byId.get(s.id)))
+    ? Math.max(0, plan.stops.findIndex(s => ['cafe', 'restaurant'].includes(byId.get(s.id).kind))) : -1;
+
   function placeRow(stop, i) {
     const place = byId.get(stop.id), at = app.order.indexOf(stop.id);
     const swapWith = j => { const order = [...app.order]; [order[at], order[j]] = [order[j], order[at]]; app.setOrder(order); app.redraw(); focusOpener(stop.id); };
@@ -264,6 +266,7 @@ export function dayScreen(app) {
         called && el('p', { class: 'why' }, t(called.why === 'dark' ? 'untilDark' : 'untilClose', { time: time(called.at) })),
         late !== null && el('p', { class: 'late' }, icon('clock'), t('lastTrainNote', { close: time(late), time: time(trip.depart) })),
         comingRow(app, place), // first: the tap that tells the place's own screen
+        i === tryAt && el('a', { class: 'tell', href: `stage.html?demo=1&lang=${language()}` }, icon('bell'), t('seeIt.day')),
         tell,
       ].filter(Boolean),
       more: [
@@ -321,6 +324,7 @@ export function dayScreen(app) {
     row('train', { at: trip.depart, node: 'train', body: el('h2', {}, t('trainHome')) }));
 
   const ready = plan.ok && plan.stops.length > 0;
+  const fix = ready && festivalFix(trip, app.data.trains, app.data.plan);
   const top = stub();
   top.append(...lostVisits(app));
   // On a wide screen, the places that would fit are listed beside the day, to add with one press
@@ -330,6 +334,7 @@ export function dayScreen(app) {
   return el('div', { class: 'day' },
     top,
     el('section', { class: 'ticket' }, stops),
+    fix && festivalNote(fix, useTrains, festivalNeeds(trip, app.data.plan)),
     addList,
     eventsOn(app, trip),
     weatherBox(trip.date),

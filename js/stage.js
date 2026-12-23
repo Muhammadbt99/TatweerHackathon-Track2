@@ -35,7 +35,7 @@ let times = 0;
 // When the phone sends something, a little train carries it across.
 channel.onmessage = ({ data }) => {
   if (data?.type === 'visit' || data?.type === 'cancel') { asked.set(data.visit?.id ?? data.id, data.visit ?? null); travel(); }
-  if (data?.type === 'ready') answered(data.ready);
+  if (data?.type === 'ready') { answered(data.ready); if (landed && data.train === landed.trainIn % 1440) { told = data.ready; drawGuide(); } }
   if (data?.type === 'hello' && sent.size) { sent.clear(); } // the board was loaded again: send it everybody once more
   if (data?.type === 'got' && !data.why) heard(data.id);
   if (data?.type === 'clock') { const got = Date.now(); cafeTime = () => data.ms + Date.now() - got; drawGuide(); }
@@ -53,6 +53,7 @@ function travel() {
 const asked = new Map(); // what the phone has sent: visit id → the visit, or null for a cancel
 let landed;              // the visit on the board; null once it was cancelled; undefined before any
 let welcomed = false;    // the cafe marked that visit as here
+let told = false;        // the cafe tapped "We're ready" for that visit's train
 let restarting = false;  // "Start again" was pressed and the phone is loading
 let cafeTime = null;     // the demo's pretend clock, as the phone tells it to the board
 
@@ -60,7 +61,7 @@ let cafeTime = null;     // the demo's pretend clock, as the phone tells it to t
 function heard(id) {
   if (!asked.has(id)) return;
   landed = asked.get(id);
-  welcomed = false;
+  welcomed = told = false;
   drawGuide();
   showArrivals();
 }
@@ -79,14 +80,15 @@ const clock = minutes => `\u2066${clockText(minutes)}\u2069`;
 const trainIn = () => !!cafeTime && trainArrived(landed, dubaiMinutes(cafeTime(), landed.date));
 
 // On the board: 'done' (they are expected), 'in' (their train is here) or 'came'. null: nobody is on it.
-const boardStep = () => (!landed ? null : welcomed ? 'came' : trainIn() ? 'in' : 'done');
+// 'told': the cafe said it is ready.
+const boardStep = () => (!landed ? null : welcomed ? 'came' : trainIn() ? 'in' : told ? 'told' : 'done');
 
 const BUTTONS = { plan: 'planIt', coming: 'imComing', send: 'send', none: 'stage.again' };
 function drawGuide() {
   const step = landed === undefined ? stepNow() : null;
   const board = boardStep(), onCafe = document.body.dataset.view === 'cafe';
-  const skips = board === 'done' && !!$('phone').contentDocument?.body?.dataset.screen; // the audience's page keeps no pretend clock to move on
-  const n = board === 'done' && !skips ? 0 : ['plan', 'coming', 'send', 'done', 'in'].indexOf(step ?? board) + 1;
+  const skips = (board === 'told' || board === 'done') && !!$('phone').contentDocument?.body?.dataset.screen; // the audience's page keeps no pretend clock to move on
+  const n = ['plan', 'coming', 'send', 'done', 'in'].indexOf(step ?? board) + 1;
   const text = landed ? t(`guide.${board}`, { people: peopleText(landed.people), time: clock(landed.trainIn), button: t('board.theyCame') })
     : landed === null ? t('guide.gone') : step ? t(`guide.${step}`, { button: t(BUTTONS[step]), place: pick(exampleCafe.name) }) : '';
   // written only when it changes, so a screen reader hears each step once
@@ -95,11 +97,15 @@ function drawGuide() {
   write('guide-text', text);
   write('guide-look', t(onCafe ? 'guide.back' : 'guide.look'));
   write('guide-skip', landed ? t('guide.skip', { time: clock(landed.expected) }) : '');
+  write('guide-ready', t('owner.ready'));
   $('guide').hidden = !text;
   $('guide').classList.toggle('done', !!landed);
   // a wide screen shows both sides, so it never needs this one (css/stage.css)
-  $('guide-look').hidden = !landed || (onCafe ? board !== 'came' : board === 'came');
-  $('guide-skip').hidden = !skips;
+  // a phone shows one side and one button at a time: see the board, answer the train, see the visitor's phone
+  const narrow = innerWidth < 900;
+  $('guide-look').hidden = !landed || (onCafe ? board !== 'came' : board === 'came' || board === 'told');
+  $('guide-ready').hidden = board !== 'done' || !skips || (narrow && !onCafe);
+  $('guide-skip').hidden = board !== 'told' || !skips;
 }
 
 // The phone draws its own screens: look again whenever one changes.
@@ -236,7 +242,7 @@ function resetStage() {
   asked.clear();
   landed = undefined;
   restarting = true;
-  welcomed = false;
+  welcomed = told = false;
   cafeTime = null;
   $('cafe').contentWindow.scrollTo(0, 0);
   $('phone').contentWindow.location.replace(page('index.html', `&again=${++times}`));
@@ -327,13 +333,22 @@ $('guide-look').addEventListener('click', () => {
   showView(next);
   $(`show-${next}`).focus();
 });
+// The cafe answers the whole train. On a phone, turn to the visitor's side: that is where it shows.
+$('guide-ready').addEventListener('click', () => {
+  if (!landed) return;
+  toBoard({ type: 'ready', date: landed.date, train: landed.trainIn % 1440, ready: true });
+  told = true;
+  if (innerWidth < 900) showView('phone'); else drawGuide();
+  $('guide-skip').focus();
+});
 // Their train gets in and they walk in: the phone leads the pretend clock, and the board follows it.
 $('guide-skip').addEventListener('click', () => {
   if (!landed) return;
   $('phone').contentWindow.postMessage({ type: 'skip', minute: landed.expected }, location.origin);
+  if (innerWidth < 900) showView('cafe'); // "They came" is tapped on the board
   showArrivals();
   $('cafe').contentDocument.querySelector('#lines .line:not(.blank) .mark')?.focus({ preventScroll: true }); // this button is about to go
 });
-setInterval(() => { if (boardStep() === 'done') drawGuide(); }, 1000); // the pretend clock also runs by itself
-addEventListener('resize', fit);
+setInterval(() => { if (['done', 'told'].includes(boardStep())) drawGuide(); }, 1000); // the pretend clock also runs by itself
+addEventListener('resize', () => { fit(); drawGuide(); });
 new ResizeObserver(fit).observe($('guide')); // its words take one line or two

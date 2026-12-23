@@ -64,8 +64,9 @@ export function homeScreen(app) {
       // The owner's door opens the page for every business: when visitors come, and about how many.
       el('li', {}, door('food', `food.html?${lang}${isDemo ? '&demo=1' : ''}`, 'restaurant', 'foodLink', 'foodLinkWhy')),
       el('li', {}, door('owner', `business.html?${lang}`, 'board', 'doorOwner', 'doorOwnerWhy'))),
-    el('div', { class: 'home-more' }, linkBar(`together.html?${lang}`, 'board', 'together.link'), linkBar(`passport.html?${lang}`, 'check', 'passport.link')),
+    el('div', { class: 'home-more' }, linkBar(`stage.html?demo=1&${lang}`, 'bell', 'seeIt.link'), linkBar(`together.html?${lang}`, 'board', 'together.link')),
     el('p', { class: 'home-note' }, t('homeNote'), ' ', el('a', { class: 'link', href: `try.html?${lang}` }, t('sides.link'))),
+    el('p', { class: 'home-note' }, el('a', { class: 'link', href: `passport.html?${lang}` }, t('passport.home'))),
     el('p', { class: 'home-note' }, el('a', { class: 'link', href: `business.html?${lang}#rides` }, t('rideAsk.jump'))),
     askLink(),
     history(app));
@@ -105,7 +106,7 @@ function history(app) {
   return section;
 }
 
-const linkBar = (href, name, words) => el('a', { class: 'food-link', href },
+export const linkBar = (href, name, words) => el('a', { class: 'food-link', href },
   el('span', { class: 'food-link-node' }, icon(name)),
   el('span', {}, el('strong', {}, t(words)), el('small', {}, t(`${words}Why`))),
   icon('go'));

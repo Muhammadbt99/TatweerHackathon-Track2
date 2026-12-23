@@ -36,7 +36,15 @@ for (const lang of LANGS) {
 			await expect(page.locator("#show-cafe")).toBeFocused();
 		}
 		await expect.poll(() => inFrame(cafe.locator("#lines .line:not(.blank)"))).toBe(true);
+		// the cafe answers the train, and the visitor's phone says so
+		const ready = page.locator("#guide-ready");
+		expect((await ready.boundingBox()).height).toBeGreaterThanOrEqual(44);
+		await ready.click();
+		await expect(text).toHaveText(t("guide.told", { time: "\u206615:30\u2069" }, lang));
+		await expect(phone.locator(".coming-sheet .stamp")).toHaveText(w("cafeReady"));
+		await expect(phone.locator(".coming-sheet .stamp")).toBeInViewport();
 		// their train gets in, they walk in, and the cafe says so in one tap
+		await expect(cafe.locator(".ready.on")).toHaveCount(1);
 		const time = cafe.locator("#lines .line:not(.blank) .sr").first();
 		await expect(time).toContainText("15:30");
 		const skip = page.locator("#guide-skip");

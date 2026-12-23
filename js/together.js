@@ -99,8 +99,9 @@ export const server = {
 
 // The example (?demo=1): the same answers from made-up people, kept in this page only. Nothing is sent.
 export const EXAMPLE = { id: 'e'.repeat(16), key: 'e'.repeat(32) };
+const FINAL = '2026-12-26'; // the same Saturday as the live example of the cafe, until it has passed
 // `date`: the day it is on (exampleDay)
-export const exampleDay = now => { const today = dubaiDate(now); return dubaiMinutes(now, today) < 960 ? today : addDays(today, 1); }; // late in the day, tomorrow
+export const exampleDay = now => { const today = dubaiDate(now); const next = dubaiMinutes(now, today) < 960 ? today : addDays(today, 1); return next > FINAL ? next : FINAL; }; // late in the day, tomorrow
 export function example(words, trains, now = Date.now()) {
   const all = new Map();
   let n = 0;

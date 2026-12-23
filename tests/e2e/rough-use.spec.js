@@ -26,6 +26,7 @@ test("a double tap on They came marks them once, and the stage keeps its languag
 	await phone.locator("[data-coming]").first().click();
 	await phone.locator(".coming-sheet > .big").click();
 	if (page.viewportSize().width < 900) await page.locator("#show-cafe").click();
+	await page.locator("#guide-ready").click();
 	await page.locator("#guide-skip").click();
 	const mark = cafe.locator("#lines .line:not(.blank) .mark").first();
 	await expect(mark).toContainText(w("board.theyCame"));

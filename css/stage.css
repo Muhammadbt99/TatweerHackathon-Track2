@@ -66,7 +66,6 @@ iframe { display: block; border: 0; background: #13214a; }
   .guide p { font-size: 0.9375rem; }
   .guide-button { max-width: 44%; padding: 4px 14px; font-size: 0.875rem; }
   #guide-look { display: block; }
-  .stage[data-view="phone"] #guide-skip { display: none; }
   .handset { grid-row: 3; grid-column: 1; justify-self: center; align-self: center; }
   .wall { grid-row: 3; grid-column: 1; justify-self: stretch; align-self: stretch; width: auto; height: auto; min-height: 0; margin: 8px; }
   .stage[data-view="phone"] .wall { display: none; }

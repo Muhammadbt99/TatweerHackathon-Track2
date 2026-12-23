@@ -79,7 +79,8 @@ export const WORDS = {
         honey: 'Al Dhafra Honey, Al Sila’', honeyIs: 'A shop listed in our app. It sells and delivers from its own website.', honeySee: 'See the shop in the app' },
       fresh: { title: 'New since 19 December', honey: 'Al Dhafra Honey is in the app, with its photos, prices and website.', audience: 'A whole audience can board one train: tap “Fill the train” on the live example, and people scan the code.', ready: 'A cafe answers a whole train with one tap, “Tell them we’re ready”, and every phone on that train sees it.', owner: 'When an owner says yes, one command gives them a working screen like this one.' },
     },
-    passport: { link: 'Liwa passport', linkWhy: 'For families and classes: a fact, a question and a stamp for each place.', title: 'Liwa passport', lede: 'Read about a place, answer one question and get its stamp. Can you get them all?', count: 'Stamps: {n} of {all}', places: 'The pages of your passport',
+    passport: {
+      home: 'With children? Try the Liwa passport', link: 'Liwa passport', linkWhy: 'For families and classes: a fact, a question and a stamp for each place.', title: 'Liwa passport', lede: 'Read about a place, answer one question and get its stamp. Can you get them all?', count: 'Stamps: {n} of {all}', places: 'The pages of your passport',
       stamped: 'stamped', notYet: 'no stamp yet', source: 'Where this comes from:', checked: '(checked {date})',
       again: 'Not that one. Look again: the answer is in the words about this place.', notThis: 'Look again', right: 'That’s right! Here is your stamp.', stampedOn: 'Stamped on {date}', next: 'Next page', seeFull: 'See your full passport',
       fullTitle: 'Your Liwa passport is full', fullText: 'You read about every place, answered every question and got every stamp.', printFull: 'Print or save it',
@@ -139,11 +140,12 @@ export const WORDS = {
       example: 'Example: a made-up cafe',
     },
     stage: { phone: 'A visitor’s phone', cafe: 'The cafe’s screen', again: 'Start again', title: 'Qadimoon · قادمون: a live example' },
+    seeIt: { link: 'Watch it work', linkWhy: 'Tap “I’m coming” on a phone and see it reach a cafe’s screen. An example cafe.', day: 'Try “I’m coming” with our example cafe' },
     // the stage's guide: one line at a time, and what the cafe sees once the visit lands
     guide: {
       step: 'Step {n} of 5', plan: 'On the phone, tap “{button}”.', coming: 'Scroll down to {place} and tap “{button}”.', send: 'Tap “{button}”. The cafe gets only what you see there.',
       none: '{place} isn’t in this day. Tap “{button}”.',
-      done: 'The cafe now expects {people} off the {time} train.', gone: 'Cancelled. The cafe doesn’t expect them any more.', look: 'See the cafe’s screen',
+      done: 'The cafe now expects {people} off the {time} train.', told: 'Everyone on the {time} train sees on their phone that the cafe is ready.', gone: 'Cancelled. The cafe doesn’t expect them any more.', look: 'See the cafe’s screen',
       skip: 'Skip to {time}', in: 'The {time} train is in. When they walk in, tap “{button}” on the board.',
       came: 'The cafe welcomed them, and their phone says so too. No names, no accounts.', back: 'See the visitor’s phone',
     },
@@ -191,7 +193,7 @@ export const WORDS = {
     notAllSaved: 'Not all saved for no signal yet. Open the app again when you have signal.',
     // --- Added: which train to buy, why each stop, the festival and the last train, a day with less driving ---
     hmShort: '{h} h {m}',
-    festNoFit: 'No time for the festival.', festNeeds: 'With the drive there and back it takes about {need}. You have {have}.',
+    festNoFit: 'No time for the festival.', festNeeds: 'With the drive, and any wait for it to open, it takes about {need}. You have {have}.',
     untilDark: 'You can stay until {time}, before it gets dark.', untilClose: 'You can stay until {time}, when it closes.',
     leaveDark: 'Leave {place} by {time}, before it gets dark.', leaveCloses: 'Leave {place} by {time}, when it closes.',
     dayOn: 'Your day has started. These are the times now.', backToNow: 'Back to Now',
@@ -471,7 +473,8 @@ export const WORDS = {
         honey: 'عسل الظفرة، السلع', honeyIs: 'متجر مدرج في تطبيقنا. يبيع ويوصّل من موقعه.', honeySee: 'شاهد المتجر في التطبيق' },
       fresh: { title: 'الجديد منذ 19 ديسمبر', honey: 'عسل الظفرة في التطبيق، بصوره وأسعاره وموقعه.', audience: 'يمكن لجمهور كامل أن يركب قطارًا واحدًا: اضغط «املؤوا القطار» في المثال المباشر، ثم يمسح الحضور الرمز.', ready: 'يردّ المقهى على قطار كامل بضغطة واحدة، «أخبروهم أننا جاهزون»، ويراها كل هاتف في ذلك القطار.', owner: 'عندما يوافق صاحب المكان، يمنحه أمر واحد شاشة تعمل مثل هذه.' },
     },
-    passport: { link: 'جواز ليوا', linkWhy: 'للعائلات والصفوف: معلومة وسؤال وختم لكل مكان.', title: 'جواز ليوا', lede: 'اقرأ عن مكان، وأجب عن سؤال واحد، واحصل على ختمه. هل يمكنك جمع كل الأختام؟', count: 'الأختام: {n} من {all}', places: 'صفحات جوازك',
+    passport: {
+      home: 'معك أطفال؟ جرّبوا جواز ليوا', link: 'جواز ليوا', linkWhy: 'للعائلات والصفوف: معلومة وسؤال وختم لكل مكان.', title: 'جواز ليوا', lede: 'اقرأ عن مكان، وأجب عن سؤال واحد، واحصل على ختمه. هل يمكنك جمع كل الأختام؟', count: 'الأختام: {n} من {all}', places: 'صفحات جوازك',
       stamped: 'مختومة', notYet: 'بلا ختم بعد', source: 'مصدر هذه المعلومة:', checked: '(راجعناه في {date})',
       again: 'ليست هذه. انظر مرة أخرى: الإجابة في النص أعلاه.', notThis: 'انظر مرة أخرى', right: 'إجابة صحيحة! هذا ختمك.', stampedOn: 'خُتمت في {date}', next: 'الصفحة التالية', seeFull: 'شاهد جوازك المكتمل',
       fullTitle: 'اكتمل جواز ليوا', fullText: 'قرأت عن كل الأماكن، وأجبت عن كل الأسئلة، وجمعت كل الأختام.', printFull: 'اطبعه أو احفظه',
@@ -529,11 +532,12 @@ export const WORDS = {
       example: 'مثال: مقهى خيالي',
     },
     stage: { phone: 'هاتف الزائر', cafe: 'شاشة المقهى', again: 'ابدأ من جديد', title: 'قادمون · Qadimoon: مثال مباشر' },
+    seeIt: { link: 'شاهده يعمل', linkWhy: 'اضغط «أنا قادم» على هاتف وشاهده يصل إلى شاشة مقهى. المقهى مثال.', day: 'جرّب «أنا قادم» مع مقهى المثال' },
     // دليل المسرح: سطر واحد في كل مرة، ثم ما يراه المقهى
     guide: {
       step: 'الخطوة {n} من 5', plan: 'على الهاتف، اضغط «{button}».', coming: 'انزل إلى {place} واضغط «{button}».', send: 'اضغط «{button}». لا يصل إلى المقهى إلا ما تراه هناك.',
       none: '{place} ليس في هذا اليوم. اضغط «{button}».',
-      done: 'المقهى ينتظر الآن {people} من قطار {time}.', gone: 'أُلغيت الزيارة. لم يعد المقهى ينتظرهم.', look: 'شاهد شاشة المقهى',
+      done: 'المقهى ينتظر الآن {people} من قطار {time}.', told: 'كل من على قطار {time} يرى على هاتفه أن المقهى جاهز.', gone: 'أُلغيت الزيارة. لم يعد المقهى ينتظرهم.', look: 'شاهد شاشة المقهى',
       skip: 'انتقل إلى {time}', in: 'وصل قطار {time}. عندما يدخلون، اضغط «{button}» على اللوحة.',
       came: 'رحّب بهم المقهى، وهاتفهم يقول ذلك أيضًا. بلا أسماء ولا حسابات.', back: 'شاهد هاتف الزائر',
     },
@@ -578,7 +582,7 @@ export const WORDS = {
     notAllSaved: 'لم يُحفظ كل شيء بعد للعمل دون إشارة. افتح التطبيق مرة أخرى عند توفر الإشارة.',
     // --- أُضيف: أي قطار تحجز، لماذا كل محطة، المهرجان وآخر قطار، يوم بقيادة أقل ---
     hmShort: '{h} س {m}',
-    festNoFit: 'لا وقت للمهرجان.', festNeeds: 'يحتاج مع الطريق ذهابًا وإيابًا إلى نحو {need}. لديك {have}.',
+    festNoFit: 'لا وقت للمهرجان.', festNeeds: 'يحتاج مع الطريق وأي انتظار حتى يفتح إلى نحو {need}. لديك {have}.',
     untilDark: 'يمكنك البقاء حتى {time}، قبل حلول الظلام.', untilClose: 'يمكنك البقاء حتى {time}، موعد الإغلاق.',
     leaveDark: 'غادر {place} قبل {time}، قبل حلول الظلام.', leaveCloses: 'غادر {place} قبل {time}، موعد الإغلاق.',
     dayOn: 'بدأ يومك. هذه هي المواعيد الآن.', backToNow: 'عُد إلى الآن',
