@@ -3,10 +3,10 @@
 //
 // Where the words come from (opened 24 Dec 2026). We are not a rescue service: no tyre pressures and no routes.
 //   Full tank, water, two cars, tell someone your return time, 999 and 998:
-//     https://www.liwacamping.com/blog/liwa-desert-safety-tips (a Liwa camp's guide)
-//   Water, 999 and 998: https://visitabudhabi.ae/en/things-to-do/adventure/desert/off-road-desert-driving
+//     www.liwacamping.com/blog/liwa-desert-safety-tips (a Liwa camp's guide)
+//   Water, 999 and 998: visitabudhabi.ae/en/things-to-do/adventure/desert/off-road-desert-driving
 //   Helmets, and an adult watching anyone under 18 who rides (Abu Dhabi Police):
-//     https://gulfnews.com/uae/abu-dhabi-police-issue-safety-guidelines-for-liwa-festival-visitors-1.500781447
+//     gulfnews.com/uae/abu-dhabi-police-issue-safety-guidelines-for-liwa-festival-visitors-1.500781447
 import { el } from './dom.js';
 import { DAY, addDays, clockText, dubaiDate, dubaiMinutes } from './time.js';
 import { dateText, language, pick } from './words.js';
