@@ -182,18 +182,17 @@ It first agreed on 18 December, with two conditions. The [listing](https://track
 | New | Why it matters | See it |
 | --- | --- | --- |
 | **Two doors** | Home asks one thing: are you coming, or are people coming to you? | [Open](https://track2.technebula.org/) |
-| **Any way you come** | Plan a day by car, bus, taxi, tour or train | [Open](https://track2.technebula.org/#train) |
+| **Any way you come** | Plan a day by car, bus, taxi, tour or train, and tell the cafe | [Open](https://track2.technebula.org/car.html?demo=1) |
 | **Open when you get there** | Where to eat shows what is open at the time you arrive, not only now | [Open](https://track2.technebula.org/food.html?station=liwa) |
 | **Before the sand** | A short safety list before you drive on the dunes | [Open](https://track2.technebula.org/?demo=1&by=car#day) |
 | **Rides from anywhere** | Ask for a ride between any two places, not only from the station. On this day, tap **Get a ride** | [Open](https://track2.technebula.org/?demo=1&by=bus#day) |
-| **Coming by car** | People who drive tell a cafe what time they'll get there, and it shows as "By road" on the same screen | [Open](https://track2.technebula.org/car.html?demo=1) |
+| **The words to say** | A place has a phone but no WhatsApp? Read your message out, in Arabic or English. In this day, tap **Tell them you’re coming** at Liwa Dates Shop | [Open](https://track2.technebula.org/?demo=1#day) |
+| **Good to know** | Owners tap what is true: no steps, family seating, prayer room, the languages they speak | [Open](https://track2.technebula.org/food.html?demo=1&station=liwa) |
 | **Cafe reviews** | A guest the cafe marked as here says how it was in two taps, with no name | [Open](https://track2.technebula.org/stage.html?demo=1) |
 | **We're ready** | The cafe answers a whole train with one tap, and every visitor on it sees that | [Open](https://track2.technebula.org/stage.html?demo=1) |
 | **Fill the train** | A whole audience scans one code and boards one train, and the example cafe sees how many cups to put out | [Open](https://track2.technebula.org/stage.html?demo=1) |
 | **Host anything** | A school, farm, mosque or volunteer team sees who is coming, on which train, and what they need | [Open](https://track2.technebula.org/together.html) |
 | **Food left today** | A business offers what it has left before it closes, so it gets eaten | [Open](https://track2.technebula.org/food.html?demo=1&station=liwa) |
-| **Liwa passport** | Families and classes learn about seven places, each fact with its source | [Open](https://track2.technebula.org/passport.html) |
-| **Al Dhafra Honey** | A shop in Al Sila' that asked to be listed. It sells and delivers from its own website. It is not a partner | [Open](https://track2.technebula.org/food.html) |
 
 ### All changes
 
@@ -201,6 +200,8 @@ Added after 15 December 2026.
 
 | New | Why it matters | See it |
 | --- | --- | --- |
+| **Liwa passport** | Families and classes learn about seven places, each fact with its source | [Open](https://track2.technebula.org/passport.html) |
+| **Al Dhafra Honey** | A shop in Al Sila' that asked to be listed. It sells and delivers from its own website. It is not a partner | [Open](https://track2.technebula.org/food.html) |
 | **La Familia Farm** | A Liwa farm is working with us, in writing | [Section 6](#6-partnership-and-users) |
 | **A cafe in the app:** Sables Cafe | A Liwa cafe agreed in writing to be listed | [Contact log](evidence/contact-log.csv) |
 | **Rides wanted** | Drivers see how many people and cars each train needs | [Open](https://track2.technebula.org/business.html?demo=1#rides) |
