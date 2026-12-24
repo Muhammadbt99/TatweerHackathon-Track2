@@ -135,15 +135,15 @@ class APlacesOwnLink(Running):
 
     def test_the_preview_names_the_place_and_the_rest_is_the_same_page(self):
         plain, named = self.page("/"), self.page("/?go=mezairaa-fort&fbclid=x")
-        self.assertIn('og:title" content="Going to Mezaira&#x27;a Fort by train?"', named)
+        self.assertIn('og:title" content="Going to Mezaira&#x27;a Fort?"', named)
         self.assertIn("icons/share.jpg", named)
         self.assertNotIn("day in Liwa", self.page("/?go=latte-cafe").split('og:type')[0].split('og:description')[1])  # that one is in Madinat Zayed
         self.assertEqual([a for a, b in zip(plain.splitlines(), named.splitlines()) if a != b and "og:" not in a], [])
 
     def test_an_arabic_link_has_an_arabic_preview(self):
         page = self.page("/?go=sables-cafe-liwa&lang=ar&igsh=x")
-        self.assertIn('og:title" content="هل تزور سابلز كافيه ليوا بالقطار؟"', page)
-        self.assertIn("Going to Sables Cafe Liwa by train?", self.page("/?go=sables-cafe-liwa&lang=en"))
+        self.assertIn('og:title" content="هل تزور سابلز كافيه ليوا؟"', page)
+        self.assertIn("Going to Sables Cafe Liwa?", self.page("/?go=sables-cafe-liwa&lang=en"))
 
     def test_an_unknown_place_gets_the_usual_page(self):
         for go in ["nowhere", "%3Cscript%3E", "", "../serve.py"]:

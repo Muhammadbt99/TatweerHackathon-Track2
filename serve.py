@@ -115,9 +115,9 @@ def place_names(file, changed):  # `changed`: the file's own time, so new places
 def for_place(page, names, arabic=False):
     """The app's first page with a place's name in its preview, for the link a cafe posts: ./?go=almaha-cafe"""
     name = html.escape(names["ar" if arabic else "en"], quote=True)
-    title = f"هل تزور {name} بالقطار؟" if arabic else f"Going to {name} by train?"
-    line = (f"اختر قطاريك وشاهد يومك، مع وقت لزيارة {name} ولقطار العودة." if arabic
-            else f"Pick your trains and see your day, with time for {name} and the train home.")
+    title = f"هل تزور {name}؟" if arabic else f"Going to {name}?"
+    line = (f"خطّط يومك بالقطار أو السيارة أو الحافلة، مع وقت لزيارة {name}." if arabic
+            else f"Plan your day by car, bus or train, with time for {name}.")
     page = re.sub(r'(<meta property="og:title" content=")[^"]*', lambda m: m[1] + title, page, count=1)
     return re.sub(r'(<meta property="og:description" content=")[^"]*', lambda m: m[1] + line, page, count=1)
 

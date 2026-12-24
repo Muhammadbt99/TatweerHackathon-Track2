@@ -132,7 +132,7 @@ To add a station, we add its places and times. Liwa and Madinat Zayed work today
 ### Changes since Milestone 3 (15 December)
 
 - **Sables Cafe in Liwa** agreed to be listed, and has its own card in the app.
-- **[Coming by car](https://track2.technebula.org/car.html?demo=1):** people who drive can tell a cafe too.
+- **Not only the train:** plan a day by car, bus, taxi or tour. People who drive can [tell a cafe](https://track2.technebula.org/car.html?demo=1) too.
 - **We're ready:** the cafe answers with one tap, and its visitors see it.
 - **[Host anything](https://track2.technebula.org/together.html):** a free arrivals screen for a school, a farm or a clean-up.
 - **Less crowded:** a tester asked, so three screens are shorter. Another asked for cafe reviews, and we built them.

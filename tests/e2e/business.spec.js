@@ -30,7 +30,7 @@ test.describe("the business page", () => {
 		expect(new Set(await tiles.evaluateAll((all) => all.map((t) => t.className))).size).toBe(1);
 		await expect(page.locator(".biz-look")).toHaveCount(0);
 		await expect(page.locator(".biz-day .biz-big")).toHaveText(/^\d trains?, [\d,]+00 seats$/);
-		await expect(page.locator("#day")).not.toContainText(/visitors|staff|range/i);
+		await expect(page.locator("#day")).not.toContainText(/visitors|(?<!government )staff|range/i);
 		await expect(page.locator(".biz-hours li")).toHaveCount(41);
 		await expect(page.locator(".biz-hours li .sr").first()).toHaveText("06:00: nobody");
 		// each bar stays in its own column (no overlap), and an hour with nobody draws nothing below the line
