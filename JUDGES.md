@@ -118,7 +118,7 @@ GitHub runs them on every push: [see the results](https://github.com/Muhammadbt9
 
 ## 4. Novelty
 
-**The train is the signal.** Popular-times tools look at past visits. A train timetable says when people will arrive before they do, so a cafe or a driver can get ready. [How it compares with what exists](docs/what-exists.md).
+**Know before they arrive.** Popular-times tools look at past visits. Here, visitors say they are coming, so a cafe or a driver can get ready. [How it compares with what exists](docs/what-exists.md).
 
 | What is new here | See it | In the code |
 | --- | --- | --- |
@@ -192,11 +192,11 @@ It first agreed on 18 December, with two conditions. The [listing](https://track
 
 ### All changes
 
-Added after 15 December 2026. [The full list](README.md#changes-since-milestone-3-15-december).
+Added after 15 December 2026.
 
 | New | Why it matters | See it |
 | --- | --- | --- |
-| **A partner:** La Familia Farm | A Liwa farm is working with us, in writing | [Section 6](#6-partnership-and-users) |
+| **La Familia Farm** | A Liwa farm is working with us, in writing | [Section 6](#6-partnership-and-users) |
 | **A cafe in the app:** Sables Cafe | A Liwa cafe agreed in writing to be listed | [Contact log](evidence/contact-log.csv) |
 | **Rides wanted** | Drivers see how many people and cars each train needs | [Open](https://track2.technebula.org/business.html?demo=1#rides) |
 | **Try every side** | One tap each for the visitor, cafe, driver and owner | [Open](https://track2.technebula.org/try.html) |
