@@ -35,7 +35,7 @@ export function makeSound({ name, start = true, storage = kept(), audio = () => 
 			try { context = audio(); } catch { return null; } // a browser with no Web Audio: just no sound
 			out = room(context); // a gentle compressor and a little room around every sound
 		}
-		if (context.state === 'suspended') context.resume?.();
+		if (context.state !== 'running') context.resume?.()?.catch?.(() => {}); // 'suspended', or an iPhone's 'interrupted' after a call
 		return context;
 	}
 

@@ -59,7 +59,7 @@ let trouble = null;       // null, 'lost' or 'badKey'
 let heardAt = 0;          // when we last heard something
 const lines = [];         // the lines on the board, top to bottom
 const glowing = new Map();
-const turned = new Map(); // a train's readyKey → { way: 'up' or 'down', timer }, while its number has just changed
+const turned = new Map(); // a train's readyKey → { way: 'up' or 'down' }, while its number has just changed
 const hidden = new Map(); // key → expected|people, for old rows the cafe chose to hide
 // Groups the owner chose not to count, because they look made up: "key|expected|people". Kept on this device only.
 // If the visitor changes the time or the group, it is counted again.
@@ -81,7 +81,7 @@ function makeLine() {
   // an audience tap from a live demo: shown, never counted. One mark for a phone's card, one for a wide line.
   const tags = [el('span', { class: 'tag narrow' }), el('span', { class: 'tag wide' })];
   const button = el('button', { class: 'mark', type: 'button' });
-  const skip = window.top === window && el('button', { class: 'skip', type: 'button', onclick: () => { if (shown && Date.now() - changedAt >= 700) dontCount(shown); } }, icon('clear'));
+  const skip = window.top === window && el('button', { class: 'skip', type: 'button', onclick: () => { if (shown && performance.now() - changedAt >= 700) dontCount(shown); } }, icon('clear'));
   train.node.classList.add('word', 'train');
   when.node.classList.add('word', 'when');
   people.node.classList.add('people');
@@ -95,7 +95,7 @@ function makeLine() {
 
   button.addEventListener('click', async () => {
     // the line has just changed under your finger: that tap was meant for somebody else, or is the second half of a double tap
-    if (!shown || busy || Date.now() - changedAt < 700) return;
+    if (!shown || busy || performance.now() - changedAt < 700) return;
     // nobody can be here before their train gets in, however sure the cafe is
     if (!shown.came && !trainArrived(shown, cafeNow(now()).minutes)) {
       say(waitText(shown), true);
@@ -111,7 +111,7 @@ function makeLine() {
     node,
     show(visit, minutes) {
       const blank = !visit, other = visit?.key !== shown?.key;
-      if (other || !!visit?.came !== here) changedAt = Date.now();
+      if (other || !!visit?.came !== here) changedAt = performance.now(); // not the phone's clock, which can be put back
       here = !!visit?.came; // kept apart: the same visit may be changed in place
       shown = visit;
       node.classList.toggle('blank', blank);
@@ -453,6 +453,7 @@ function drawQr() {
 }
 
 function drawTrouble() {
+  if (performance.now() < loudUntil) return; // a message is still being read
   const key = `${trouble}${language()}`;
   const box = $('trouble');
   if (box.dataset.key === key) return;
@@ -513,8 +514,10 @@ function drawTools() {
 // ---------- news ----------
 
 // Read out quietly for people using a screen reader. Loud also shows it, for things you must know.
+let loudUntil = 0;
 function say(text, loud = false) {
   $('say').textContent = text;
+  loudUntil = loud ? performance.now() + 5000 : 0;
   if (!loud) return;
   $('trouble').dataset.key = '';
   $('trouble').hidden = false;
@@ -561,13 +564,21 @@ function hear(list, ready = [], thought = reviews) {
 
 // An arrow beside a train's number for a moment: more people, or fewer. It needs no reading.
 function point(train, way) {
-  clearTimeout(turned.get(train)?.timer);
-  turned.set(train, { way, timer: setTimeout(() => { turned.delete(train); draw(); }, FRESH) });
+  const mark = { way };
+  turned.set(train, mark);
+  onceSeen(() => { if (turned.get(train) === mark) { turned.delete(train); draw(); } });
 }
 
 function glow(key) {
-  clearTimeout(glowing.get(key));
-  glowing.set(key, setTimeout(() => { glowing.delete(key); draw(); }, FRESH));
+  const mark = {};
+  glowing.set(key, mark);
+  onceSeen(() => { if (glowing.get(key) === mark) { glowing.delete(key); draw(); } });
+}
+
+// The moment starts when somebody can see the page: news from while another app was open still shows on return.
+function onceSeen(done) {
+  if (document.hidden) document.addEventListener('visibilitychange', () => onceSeen(done), { once: true });
+  else setTimeout(done, FRESH);
 }
 
 // The whole sign lights up for a moment.
@@ -668,7 +679,9 @@ async function start() {
     // what this board said today, from our server after a reload (or nothing, after the stage's "Start again")
     said: news => {
       if (telling) return;
-      if (!said && news?.note && !$('say-note').value) setNote(news.note); // so another tap keeps the line
+      // so another tap keeps the line, also one saved on another phone; a line being typed here stays
+      const old = said?.note ?? '';
+      if (news && news.note !== old && $('say-note').value === old) setNote(news.note);
       said = news;
       showToday();
     },
@@ -686,10 +699,17 @@ async function start() {
   setInterval(loadDays, 60000);
   setInterval(() => setHour($('view'), (cafeNow(now()).minutes % 1440) / 60), 60000);
   keepAwake();
+  setInterval(keepAwake, 10000);
 }
 
-// Ask the tablet not to switch its screen off.
-const keepAwake = () => navigator.wakeLock?.request('screen').catch(() => {});
+// Ask the tablet not to switch its screen off. The system can take this back (a low battery), so keep asking.
+let awake = null, asking = false;
+async function keepAwake() {
+  if (document.hidden || asking || (awake && !awake.released)) return;
+  asking = true;
+  awake = await navigator.wakeLock?.request('screen').catch(() => null);
+  asking = false;
+}
 document.addEventListener('visibilitychange', () => { if (!document.hidden) { keepAwake(); if (place) draw(); } });
 addEventListener('hashchange', () => location.reload()); // a new link
 
