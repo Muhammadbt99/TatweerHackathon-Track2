@@ -184,8 +184,8 @@ It first agreed on 18 December, with two conditions. The [listing](https://track
 | **Two doors** | Home asks one thing: are you coming, or are people coming to you? | [Open](https://track2.technebula.org/) |
 | **Any way you come** | Plan a day by car, bus, taxi, tour or train | [Open](https://track2.technebula.org/#train) |
 | **Open when you get there** | Where to eat shows what is open at the time you arrive, not only now | [Open](https://track2.technebula.org/food.html?station=liwa) |
-| **Before the sand** | A short safety list before you drive on the dunes | [Open](https://track2.technebula.org/?demo=1) |
-| **Rides from anywhere** | Ask for a ride between any two places, not only from the station | [Open](https://track2.technebula.org/drivers.html?demo=1) |
+| **Before the sand** | A short safety list before you drive on the dunes | [Open](https://track2.technebula.org/?demo=1&by=car#day) |
+| **Rides from anywhere** | Ask for a ride between any two places, not only from the station. On this day, tap **Get a ride** | [Open](https://track2.technebula.org/?demo=1&by=bus#day) |
 | **Coming by car** | People who drive tell a cafe what time they'll get there, and it shows as "By road" on the same screen | [Open](https://track2.technebula.org/car.html?demo=1) |
 | **Cafe reviews** | A guest the cafe marked as here says how it was in two taps, with no name | [Open](https://track2.technebula.org/stage.html?demo=1) |
 | **We're ready** | The cafe answers a whole train with one tap, and every visitor on it sees that | [Open](https://track2.technebula.org/stage.html?demo=1) |
