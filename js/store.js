@@ -4,6 +4,11 @@ export const isDemo = new URLSearchParams(globalThis.location?.search).get('demo
 
 const memory = new Map();
 
+// Phones from before 2022 have no AbortSignal.timeout. Without it every question to our server would fail as "offline".
+if (globalThis.AbortSignal && !AbortSignal.timeout) {
+  AbortSignal.timeout = ms => { const stop = new AbortController(); setTimeout(() => stop.abort(), ms); return stop.signal; };
+}
+
 // What each saved value must look like. Storage can hold anything (an old version, a broken
 // browser, someone poking at it), so a value of the wrong shape is dropped here, at the door,
 // and the app starts fresh instead of showing a blank page.
@@ -43,6 +48,7 @@ export const SHAPES = {
   hosted: v => (Array.isArray(v) ? v.filter(x => isObject(x) && /^[0-9a-f]{16}$/.test(x.id) && /^[0-9a-f]{32}$/.test(x.key) && isText(x.title) && isDate(x.date)).slice(0, 30) : null),
   going: v => (Array.isArray(v) ? v.filter(x => isObject(x) && /^[0-9a-f]{16}$/.test(x.id) && /^[0-9a-f]{32}$/.test(x.guest) && isText(x.title) && isDate(x.date) && isObject(x.answer)).slice(0, 30) : null),
   lang: v => (isLang(v) ? v : null),
+  board: v => (isObject(v) && isText(v.place) && isText(v.key) ? { place: v.place, key: v.key } : null), // a cafe's own screen: its board's link
   boardLang: v => (isLang(v) ? v : null),
   joinLang: v => (isLang(v) ? v : null),
 };
@@ -61,8 +67,8 @@ export function save(key, value) {
   try { localStorage.setItem(`liwa.${key}`, text); } catch { /* private mode: the app still works */ }
 }
 
-// "End my trip": everything this app keeps in this browser goes, except the language you chose, a business's edit key and the list of past trips.
-const KEEP = ['lang', 'boardLang', 'joinLang', 'listing', 'trips', 'rideAsk', 'hosted', 'going', 'passport']; // a business's edit key and past trips are not part of this trip; a ride still to be taken back needs its number (js/ride-asks.js clears it)
+// "End my trip": everything this app keeps in this browser goes, except the language you chose, a cafe's board, a business's edit key and the list of past trips.
+const KEEP = ['lang', 'board', 'boardLang', 'joinLang', 'listing', 'trips', 'rideAsk', 'hosted', 'going', 'passport']; // a business's edit key and past trips are not part of this trip; a ride still to be taken back needs its number (js/ride-asks.js clears it)
 export function forget() {
   if (isDemo) { for (const key of [...memory.keys()]) if (!KEEP.includes(key)) memory.delete(key); return; }
   try {

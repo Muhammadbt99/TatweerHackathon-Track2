@@ -38,6 +38,7 @@ sound.onChange(on => {
 
 const $ = id => document.getElementById(id);
 const FRESH = 9000; // a new arrival glows for this long, in milliseconds
+const RETRY = 4000; // wait this long before asking for our data files again, in milliseconds
 const EMPTY_LINES = matchMedia('(min-width: 700px)').matches ? 4 : 1; // blank lines to show when few people are coming
 
 const MOST_LINES = isDemo ? 12 : Infinity; // a whole hall can tap in the example: the totals and the train row count them all
@@ -443,6 +444,7 @@ function hear(list, ready = []) {
   readyFor = ready;
   const before = visits && new Map(visits.map(v => [v.key, v]));
   const first = visits === null;
+  if (first && !isDemo) save('board', { place: place.id, key: link.get('key') }); // the link works: remember it on this phone
   visits = list;
   trouble = null;
   heardAt = now();
@@ -541,9 +543,23 @@ async function start() {
   buildScene($('view'));
   setHour($('view'), (cafeNow(now()).minutes % 1440) / 60);
 
-  const loaded = await loadData().catch(() => null);
-  data = loaded && (isDemo ? withExample(loaded) : loaded); // the made-up cafe borrows a real neighbour's drives
-  place = isDemo ? exampleCafe : loaded?.places.find(p => p.id === link.get('place')) ?? null;
+  // the address lost its ending (a closed tab, a bookmark): use the board this phone opened last
+  const kept = !isDemo && !link.get('key') && load('board');
+  if (kept) { link.set('place', kept.place); link.set('key', kept.key); }
+  const wait = ms => new Promise(done => setTimeout(done, ms));
+  let loaded = await loadData().catch(() => null);
+  if (!loaded) { // a weak signal is not a bad link: say so, and keep trying
+    trouble = 'lost';
+    drawWords();
+    started();
+    while (!loaded) { await wait(RETRY); loaded = await loadData().catch(() => null); }
+    trouble = null;
+  }
+  const find = () => loaded.places.find(p => p.id === link.get('place')) ?? null;
+  // a place added today may be missing from the list this phone saved earlier: the first look renews it, so look twice
+  if (!isDemo && link.get('key') && !find()) { await wait(RETRY); loaded = await loadData().catch(() => loaded); }
+  data = isDemo ? withExample(loaded) : loaded; // the made-up cafe borrows a real neighbour's drives
+  place = isDemo ? exampleCafe : find();
   if (!place) trouble = 'badKey';
   calendar = await fetch('data/calendar.json').then(r => r.json()).catch(() => null);
   if (calendar) liwaWeather(calendar).then(w => { weather = w; draw(); });
@@ -561,7 +577,11 @@ async function start() {
       said = news;
       showToday();
     },
-    lost: why => { trouble = why === 'key' ? 'badKey' : 'lost'; draw(); },
+    lost: why => {
+      trouble = why === 'key' ? 'badKey' : 'lost';
+      if (why === 'key' && load('board')?.key === link.get('key')) save('board', null); // this link was stopped
+      draw();
+    },
     // our server, or the demo's phone, says what time it really is
     clock: ms => { const got = Date.now(); usePretendClock(() => ms + Date.now() - got); draw(); },
   });
