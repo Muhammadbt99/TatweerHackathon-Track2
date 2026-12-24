@@ -69,6 +69,7 @@ export function homeScreen(app) {
     el('p', { class: 'home-note' }, t('homeNote'), ' ', el('a', { class: 'link', href: `try.html?${lang}` }, t('sides.link'))),
     el('p', { class: 'home-note alone' }, el('a', { class: 'link', href: `passport.html?${lang}` }, t('passport.home'))),
     el('p', { class: 'home-note alone' }, el('a', { class: 'link', href: `business.html?${lang}#rides` }, t('rideAsk.jump'))),
+    el('p', { class: 'home-note alone' }, el('a', { class: 'link', href: `local.html?${lang}` }, t('local.home'))),
     askLink(),
     history(app));
 }

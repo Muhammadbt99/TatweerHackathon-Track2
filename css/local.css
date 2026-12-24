@@ -1,0 +1,16 @@
+/* For people who live in Liwa (local.html). The form is css/door.css's. */
+.local-page section { margin-top: 26px; padding: 20px; border-radius: 22px; background: #fff8ea; }
+.local-page section:empty { display: none; }
+.local-page h2 { margin: 0; padding-top: 4px; font: 400 1.625rem/1.15 var(--poster); }
+.local-say { margin: 10px 0 0; font-weight: 700; font-size: 1.125rem; line-height: 1.4; color: var(--palm); }
+.local-say.none { color: inherit; }
+.local-say.night, .local-say.gone { color: var(--terra); }
+.local-line { display: grid; margin: 14px 0; padding: 0; list-style: none; }
+.local-line li { display: grid; grid-template-columns: 5.2rem minmax(0, 1fr); gap: 12px; align-items: baseline; padding: 10px 0; border-top: 1px dashed #c9a86a; }
+.local-line strong { font: 400 1.75rem/1 var(--poster); }
+.local-line .key { font-weight: 700; }
+.local-line .key strong { color: var(--terra); }
+@media (min-width: 900px) {
+  .local-page .gap-sheet { display: grid; grid-template-columns: 1fr 1fr; gap: 0 28px; align-content: start; }
+  .local-page .gap-sheet > :not(#city, #meet) { grid-column: 1 / -1; }
+}

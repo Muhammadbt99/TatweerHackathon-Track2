@@ -1,0 +1,38 @@
+// For people who live in Liwa: a day in Abu Dhabi and back, or the plain news that there isn't one.
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { test } from "node:test";
+import { cityDay, meetTrains } from "../js/local-page.js";
+import { toMinutes } from "../js/time.js";
+
+const { trains } = JSON.parse(readFileSync(new URL("../data/stations.json", import.meta.url), "utf8"));
+const extra = (from, to, departs, arrives) => ({ fromStation: from, toStation: to, departs, arrives, validFrom: "2027-01-04", validTo: "2027-01-20" });
+const january = [extra("liwa", "abu-dhabi", "19:35", "20:58"), extra("abu-dhabi", "liwa", "14:40", "16:03")];
+
+test("26 December: out at 09:40, home on the 17:20", () => {
+	const day = cityDay(trains, "2026-12-26", 15);
+	assert.equal(day.kind, "same");
+	assert.equal(day.out.leaves, toMinutes("09:40"), "never the 00:55, which belongs to the night before");
+	assert.equal(day.leave, toMinutes("08:55"));
+	assert.equal(day.home.leaves, toMinutes("17:20"));
+	assert.equal(day.back, toMinutes("16:50"));
+	assert.equal(day.hours, 380);
+});
+
+test("one train each way: we say you can't come back the same day", () => {
+	const day = cityDay(january, "2027-01-12", 15);
+	assert.equal(day.kind, "night");
+	assert.equal(day.homeDate, "2027-01-13");
+	assert.equal(day.home.leaves, toMinutes("14:40"));
+	assert.equal(cityDay(january, "2027-01-20", 15).home, null);
+});
+
+test("late today, and a day with no timetable", () => {
+	assert.equal(cityDay(trains, "2026-12-26", 15, toMinutes("08:56")).out.leaves, toMinutes("19:20"));
+	assert.equal(cityDay(trains, "2026-12-26", 15, toMinutes("22:00")).kind, "gone");
+	assert.equal(cityDay(january, "2027-03-01", 15).kind, "none");
+});
+
+test("meeting someone: be there as the train gets in", () => {
+	assert.deepEqual(meetTrains(trains, "2026-12-26", 20, toMinutes("16:00")).map((m) => m.leave), [toMinutes("16:25"), toMinutes("18:20")]);
+});
