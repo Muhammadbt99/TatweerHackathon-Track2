@@ -24,7 +24,8 @@ import listings
 import serve
 import visits
 
-LOG_MESSAGE = serve.Handler.log_message
+LOG_MESSAGE = serve.Handler.__dict__.get("real_log_message", serve.Handler.log_message)  # this file can be loaded twice in one run
+serve.Handler.real_log_message = LOG_MESSAGE
 serve.Handler.log_message = lambda *args: None  # keep the test results easy to read
 
 SAMPLES = json.loads((ROOT / "tests" / "fixtures" / "visits.json").read_text("utf-8"))
