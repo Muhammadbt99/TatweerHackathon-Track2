@@ -12,6 +12,7 @@ import { needsCheck } from './planner.js';
 import { dune, palm } from './scene.js';
 import { demoBar } from './demo.js';
 import { boardNews, reviewAt, toReview, visitCame } from './coming.js';
+import { ownerSays } from './owner-news.js';
 import { foodLink, askLink, essentialsLink } from './screen-home.js';
 import { alarmsSheet } from './sheets.js';
 import { fillPaper } from './print.js';
@@ -69,7 +70,8 @@ export function nowScreen(app) {
     for (const id of toReview(app)) if (!asked.has(id)) { asked.add(id); howWasIt.append(reviewAt(app, id)); } // each asks once, and its thank you stays
     printIt.hidden = !app.day.stops.length;
     // the rest only needs redrawing when something really changed
-    const key = JSON.stringify([bigWords(s), s.leg, s.riding, app.day, app.sent]);
+    const said = app.day.stops.filter(stop => stop.leave > minutesNow()).map(stop => ({ id: stop.id, ...ownerSays(app, stop.id) })).filter(x => ['busy', 'closed'].includes(x.status));
+    const key = JSON.stringify([bigWords(s), s.leg, s.riding, app.day, app.sent, said]);
     if (key === last) return;
     if (phase === 'leave' && last && navigator.userActivation?.hasBeenActive) { navigator.vibrate?.(200); sound.play('leave'); }
     last = key;
@@ -79,7 +81,8 @@ export function nowScreen(app) {
       el('p', {}, underneath(s)));
     rows.replaceChildren(...rowsFor(s));
     buttons.replaceChildren(...boardNews(app), ...buttonsFor(s).filter(Boolean));
-    shutBox.replaceChildren(...shutCard(s));
+    shutBox.replaceChildren(...said.map(x => el('div', { class: 'shut-card cafe-says' }, el('strong', {}, t(x.status === 'closed' ? 'ownerSays.isClosed' : 'ownerSays.isBusy', { place: app.placeName(x.id) })),
+      x.note && el('q', { dir: 'auto' }, x.note))), ...shutCard(s));
   }
 
   // At a locked door: one tap finds the next place that is open and still gets you to your train.

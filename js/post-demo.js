@@ -112,7 +112,11 @@ export function demoPost(channel, patience = PATIENCE) {
         setReady({ date, train, ready: on });
         say({ type: 'ready', date, train, ready: on });
       };
-      hear.cancel = ({ id }) => answer(id, () => visits.delete(id));
+      hear.cancel = ({ id }) => answer(id, () => {
+        const key = visits.has(id) && readyKey(visits.get(id));
+        visits.delete(id);
+        if (![...visits.values()].some(v => readyKey(v) === key)) ready.delete(key); // the next group waits for its own answer
+      });
       hear.clock = ({ ms }) => clock?.(ms);
       // the owner says how today is; a phone that opens later asks for it. `at` is the board's (pretend) clock.
       let said = null;

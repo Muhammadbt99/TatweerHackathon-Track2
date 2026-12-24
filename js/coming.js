@@ -26,7 +26,12 @@ let boards = [], asked = -Infinity; // the places whose board can receive a visi
 
 // ---------- what the board says, and what your plan says ----------
 
-const sentTo = (app, id) => app.sent[id]?.visit ?? null;
+// `maybe`: sent, but the answer got lost, so the cafe may have it. It counts once the cafe marked them, or once the
+// place is out of the day: then it can still be cancelled. Until then "I'm coming" sends the same number again.
+const sentTo = (app, id) => {
+  const s = app.sent[id];
+  return s?.visit ?? (s?.maybe && (s.came || !stopsNow(app).some(stop => stop.id === id)) ? s.maybe : null);
+};
 export const visitCame = (app, id) => app.sent[id]?.came === true;
 
 // Your visit as it would be sent right now, or null if the place is not in your day.
@@ -52,7 +57,10 @@ const isOver = (app, id) => {
 
 export function forgetOldVisits(app) {
   const today = cafeNow(now()).date;
-  for (const [id, { visit }] of Object.entries(app.sent)) if (visit && visit.date < today) app.setSent(id, null);
+  for (const [id, { visit, maybe, came }] of Object.entries(app.sent)) {
+    const kept = visit ?? maybe;
+    if (kept ? kept.date < today : came) app.setSent(id, null);
+  }
 }
 
 // The cafe can mark a visit as here while the phone is open. Follow that change, so the phone
@@ -80,7 +88,8 @@ let finishing = false;
 export async function finishCancels(app) {
   if (finishing) return;
   finishing = true;
-  for (const [id, { cancel, visit }] of Object.entries(app.sent)) {
+  for (const [id, { cancel, visit: sure, maybe }] of Object.entries(app.sent)) {
+    const visit = sure ?? maybe;
     if (!cancel || !visit) continue;
     try { await post.cancel(visit); } catch (error) {
       if (error.why === 'offline') break; // still no signal: the next time
@@ -235,9 +244,12 @@ export function comingSheet(app, place) {
   async function send(e) {
     if (e.isTrusted) sound.unlock(); // a script's click (the demo's) is not somebody pressing
     const visit = planned(app, id), seen = app.sent[id];
-    app.setSent(id, { ...seen, id: visit.id, visit: seen?.visit ?? null }); // keep the number first, so trying again can never make two
-    if (!await attempt('notSent', e.currentTarget, () => post.send(visit))) return;
-    app.setSent(id, { ...app.sent[id], id: visit.id, visit, cancel: false, ready: false });
+    app.setSent(id, { ...seen, id: visit.id, visit: seen?.visit ?? null, maybe: visit }); // keep the number first, so trying again can never make two
+    if (!await attempt('notSent', e.currentTarget, () => post.send(visit))) {
+      if (!['offline', 'came'].includes(lastWhy)) app.setSent(id, { ...app.sent[id], maybe: seen?.maybe }); // a clear no: it is not on their board
+      return;
+    }
+    app.setSent(id, { ...app.sent[id], id: visit.id, visit, maybe: undefined, cancel: false, ready: false });
     sound.play('success');
     app.redraw();
     draw(true);

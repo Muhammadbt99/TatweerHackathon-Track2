@@ -588,6 +588,17 @@ class TheCafeIsReady(Running):
         self.assertEqual(self.ready(train="930"), 400)
         self.assertEqual(self.ready(ready=1), 400)
 
+    def test_the_answer_goes_with_the_last_group_it_was_said_to(self):
+        self.send()
+        self.send(ID2)
+        self.ready()
+        self.api("DELETE", f"visits/{ID2}")
+        self.assertEqual(self.trains(), [GOOD["trainIn"]])  # somebody is still coming off it
+        self.api("DELETE", f"visits/{GOOD['id']}")
+        self.assertEqual(self.trains(), [])
+        self.send("c" * 32)
+        self.assertFalse(self.phone("c" * 32)["ready"])  # a new group waits for its own answer
+
     def test_tomorrow_starts_with_no_answers(self):
         self.send()
         self.ready()
@@ -727,6 +738,16 @@ class ClaimOne(Running):
         self.assertIsNone(self.board()[0]["cameAt"])
         self.mark(number, True)
         self.assertEqual(self.board()[0]["cameAt"], 990)
+
+    def test_a_visit_moved_to_another_day_is_a_new_promise(self):
+        def first():
+            with closing(sqlite3.connect(self.folder / "private" / "visits.db")) as db:
+                return db.execute("SELECT firstExpected FROM visits").fetchone()[0]
+        self.send(date="2026-12-20")
+        self.send(expected=GOOD["expected"] + 30, date="2026-12-20")
+        self.assertEqual(first(), GOOD["expected"])  # running late on the same day: the first time stays
+        self.send(expected=GOOD["expected"] + 30)
+        self.assertEqual(first(), GOOD["expected"] + 30)
 
     def test_after_midnight_it_is_still_the_same_evening(self):
         self.send(expected=1470, trainIn=1410, trainHome=55)  # 00:30, after the 23:30 train

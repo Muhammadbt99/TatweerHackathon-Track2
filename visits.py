@@ -459,17 +459,29 @@ class Book:
             db.execute("""INSERT INTO visits (id, place, date, people, expected, trainIn, trainHome, firstExpected, demo)
                           VALUES (:id, :place, :date, :people, :expected, :trainIn, :trainHome, :expected, :demo)
                           ON CONFLICT (id) DO UPDATE SET place = :place, date = :date, people = :people,
-                            expected = :expected, trainIn = :trainIn, trainHome = :trainHome, cancelled = 0""", visit)
+                            expected = :expected, trainIn = :trainIn, trainHome = :trainHome, cancelled = 0,
+                            firstExpected = CASE WHEN place = :place AND date = :date THEN firstExpected ELSE :expected END""", visit)
+            if old:
+                self.nobody_left(db, old)
+
+    def nobody_left(self, db, old):
+        """The last group for a "We're ready" has cancelled or moved: the answer goes too, so the next group waits for its own."""
+        key = old["trainIn"] + (DAY if by_car(old) else 0)
+        db.execute(f"""DELETE FROM ready WHERE place = ? AND date = ? AND train = ? AND NOT EXISTS
+                       (SELECT 1 FROM visits WHERE place = ? AND date = ? AND {READY_KEY} = ? AND NOT cancelled)""",
+                   (old["place"], old["date"], key) * 2)
 
     def cancel(self, id):
         """Off the board at once. The tap itself stays until the day's totals are made, because
         evidence/test-plan.md counts a cancelled tap as a tap that did not come."""
         with closing(self.open()) as db, db:
             db.execute("BEGIN IMMEDIATE")
-            row = db.execute("SELECT came FROM visits WHERE id = ?", (id,)).fetchone()
+            row = db.execute("SELECT * FROM visits WHERE id = ?", (id,)).fetchone()
             if row and row["came"]:
                 raise Problem(409)
             db.execute("UPDATE visits SET cancelled = 1 WHERE id = ?", (id,))
+            if row:
+                self.nobody_left(db, row)
 
     def status(self, id):
         """The phone asks whether the cafe has marked it as here, and whether the cafe is ready for its train.

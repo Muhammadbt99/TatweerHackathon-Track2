@@ -71,6 +71,15 @@ for (const lang of LANGS) {
 			await expect(stop.locator(".owner-says.open")).toContainText(said("isOpen"), { timeout: 3000 });
 			await expect(stop.locator(".owner-says.open")).toContainText(w("ownerSays.saidAt").trim());
 			await expect(board.locator("#say-now")).toContainText(w("ownerSays.open"));
+
+			// the day has started: Now says it too, before they set off for a full or shut cafe
+			await page.getByRole("button", { name: w("start") }).click();
+			await waitForScreen(page, lang, "now");
+			await expect(page.locator(".cafe-says")).toHaveCount(0);
+			await board.waitForTimeout(300);
+			await board.getByRole("button", { name: w("ownerSays.closed") }).click();
+			await expect(page.locator(".cafe-says")).toContainText(said("isClosed"), { timeout: 4000 });
+			expect(await horizontalOverflow(page)).toBeLessThanOrEqual(0);
 		});
 
 		test("Closed before the visitor plans: it is never suggested", async ({ page, context }) => {

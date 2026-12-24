@@ -49,3 +49,40 @@ for (const lang of ["en", "ar"]) for (const [when, date] of DAYS) {
 		} finally { server.kill(); rmSync(folder, { recursive: true, force: true }); }
 	});
 }
+
+test("the tap arrives but the answer is lost: out of the day, the phone still offers to cancel it", async ({ browser }, testInfo) => {
+	test.skip(testInfo.project.name !== "phone-390", "one phone size is enough for the journey");
+	const folder = mkdtempSync(join(tmpdir(), "qadimoon-lost-")), db = join(folder, "visits.db");
+	const port = String(8500 + testInfo.workerIndex), site = `http://127.0.0.1:${port}`;
+	const server = spawn(python, ["serve.py", port, "--db", db], { stdio: "ignore" });
+	try {
+		await expect.poll(() => fetch(site).then((r) => r.status, () => 0)).toBe(200);
+		const link = execFileSync(python, ["serve.py", port, "--db", db, "--owner-yes", CAFE], { encoding: "utf8" }).match(/board\.html#\S+/)[0];
+		const visitor = await browser.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: "block" }), cafe = await browser.newContext({ serviceWorkers: "block" });
+		const phone = await visitor.newPage(), board = await cafe.newPage();
+		await board.goto(`${site}/board.html?lang=en${link.slice(link.indexOf("#"))}`);
+		await phone.addInitScript(([date]) => {
+			if (!localStorage.getItem("liwa.form")) localStorage.setItem("liwa.form", JSON.stringify({ station: "liwa", date, arrive: "15:30", depart: "21:20", people: 4, backBefore: 30 }));
+		}, [DAYS[0][1]]);
+		await phone.goto(`${site}/?lang=en#train`);
+		await phone.getByRole("button", { name: t("planIt", {}, "en") }).click();
+		const order = (ids) => phone.evaluate(async ([ids]) => { const { app } = await import("./js/app.js"); app.setOrder(ids); app.redraw(); }, [ids]);
+		await order([CAFE]);
+		await phone.route("**/api/visits/*", async (route) => {
+			if (route.request().method() !== "PUT") return route.continue();
+			await route.fetch(); // it lands
+			await route.abort(); // the answer does not
+		});
+		await phone.locator(`[data-coming="${CAFE}"]`).click();
+		await phone.getByRole("button", { name: t("send", {}, "en"), exact: true }).click();
+		await expect(phone.locator(".coming-sheet .failed")).toBeVisible();
+		await expect(board.locator("#owner")).toContainText(peopleText(4, "en"), { timeout: 6000 });
+		await phone.locator("#sheet .sheet-close").click();
+		await order([]);
+		await phone.locator(".told.lost button").click();
+		await phone.locator(".coming-sheet .big").click();
+		await expect(phone.locator(".told.lost")).toHaveCount(0);
+		await expect(board.locator("#owner")).not.toContainText(peopleText(4, "en"), { timeout: 6000 });
+		await visitor.close(); await cafe.close();
+	} finally { server.kill(); rmSync(folder, { recursive: true, force: true }); }
+});
