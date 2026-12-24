@@ -225,7 +225,7 @@ for (const lang of ["en", "ar"]) {
 
 test("opened at night, it starts at a time when the place is open", async ({ page }) => {
 	await page.route("**/api/boards", (r) => r.fulfill({ json: { ok: true, boards: [] } }));
-	for (const [now, at] of [["2026-12-26T01:50:00+04:00", "480"], ["2026-12-26T21:50:00+04:00", "540"]]) { // 08:00 today, 09:00 on Sunday
+	for (const [now, at] of [["2026-12-26T01:50:00+04:00", "960"], ["2026-12-26T21:50:00+04:00", "1380"]]) { // Sables Cafe, which said yes, comes first: 16:00, or 23:00 tonight
 		await page.clock.setFixedTime(new Date(now));
 		await page.goto("/car.html?lang=en");
 		await expect(page.locator('[data-key="at"]')).toHaveValue(at);
@@ -245,5 +245,22 @@ for (const lang of ["en", "ar"]) {
 		await expect(page.locator(".car-say p")).toContainText(lang === "en" ? "Do you have room for all of us?" : "هل لديكم مكان يتسع لنا جميعًا؟");
 		await page.locator('[data-key="people"]').selectOption("4");
 		await expect(page.locator(".car-say p")).toContainText(lang === "en" ? "Is that OK?" : "هل يناسبكم ذلك؟");
+	});
+}
+
+for (const lang of ["en", "ar"]) {
+	test(`${lang}: Sables Cafe has no phone, so the words are copied and its Instagram opens`, async ({ page, context }) => {
+		await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+		await context.route("**/*instagram.com/**", (r) => r.fulfill({ body: "ok" }));
+		await page.route("**/api/boards", (r) => r.fulfill({ json: { ok: true, boards: [] } }));
+		await page.clock.setFixedTime(new Date("2026-12-26T10:00:00+04:00"));
+		await page.goto(`/car.html?lang=${lang}`);
+		const words = await page.locator(".car-say p").textContent();
+		expect(words).toContain(lang === "en" ? "Sables Cafe Liwa" : "سابلز كافيه ليوا");
+		const [opened] = await Promise.all([context.waitForEvent("page"), page.locator("#body a.big").click()]);
+		await opened.waitForLoadState();
+		expect(opened.url()).toBe("https://www.instagram.com/sables.cafe/");
+		await page.bringToFront();
+		expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(words);
 	});
 }

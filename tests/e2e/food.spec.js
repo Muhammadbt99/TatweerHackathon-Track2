@@ -255,7 +255,7 @@ for (const lang of ["en", "ar"]) {
 		if (process.env.SHOT) { await card.scrollIntoViewIfNeeded(); await page.waitForTimeout(700); await card.screenshot({ path: `${process.env.SHOT}/plan-${lang}.png` }); }
 		await card.locator(".joined-plan").click();
 		await expect(page.locator("html")).toHaveAttribute("lang", lang);
-		await expect(page.locator("#main")).toContainText(lang === "ar" ? "سابلز كافيه ليوا" : "Sables Cafe Liwa");
+		await expect(page.locator(".ask-way .goal")).toContainText(lang === "ar" ? "سابلز كافيه ليوا" : "Sables Cafe Liwa");
 	});
 }
 

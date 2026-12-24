@@ -23,7 +23,12 @@ export const waysRow = (choose, now = null, ways = WAYS) => el('div', { class: '
 
 // Before the form, for a new visitor: how are you coming? Most people drive, so nothing is picked for them.
 export const waySky = () => el('p', { class: 'sky-big in' }, t('ways.title'));
-export const wayScreen = app => el('div', { class: 'tray ask-way' }, finjan(), 
+// Came from a cafe's own link: say which cafe, before asking anything.
+const goingTo = app => {
+  const place = app.goal && app.data.places.find(p => p.id === app.goal.id);
+  return place && el('div', { class: 'goal' }, icon('pin'), el('p', {}, el('strong', {}, t('goal.going', { place: pick(place.name) }))));
+};
+export const wayScreen = app => el('div', { class: 'tray ask-way' }, finjan(), goingTo(app),
   waysRow(way => { app.setWay(way); location.replace('#train'); }, null, ['car', 'train', 'bus', 'taxi', 'tour'])); // replace: Back goes to Home
 
 export function trainScreen(app) {

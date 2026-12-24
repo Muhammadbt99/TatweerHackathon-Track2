@@ -14,7 +14,7 @@ import { cafeNow, makeCarVisit, newId, todaysSays, withOwnerSays } from './visit
 import { reviewCard } from './reviews.js';
 import { timeFlaps } from './flaps.js';
 import { post } from './post.js';
-import { callLink, visitMessage, whatsappLink } from './messages.js';
+import { callLink, canWrite, instagramButton, visitMessage, whatsappLink } from './messages.js';
 
 const $ = id => document.getElementById(id);
 const STEP = 15, FIRST = 6 * 60, LAST = 27 * 60 + 45, // the cafe's day ends at 04:00
@@ -129,8 +129,9 @@ function toSay(place, open) {
       el('div', { class: 'car-tongues' }, ['ar', 'en'].map(l => el('button', { type: 'button', lang: l, 'data-key': `say-${l}`, 'aria-pressed': String(l === lang), onclick: () => { speak = l; draw(`say-${l}`); } }, l === 'ar' ? 'العربية' : 'English'))),
       el('p', { lang, dir: lang === 'ar' ? 'rtl' : 'ltr' }, words)),
     open && (place.whatsapp ? el('a', { class: 'big', target: '_blank', rel: 'noopener', href: whatsappLink(place.whatsapp, words) }, t('openWhatsApp'))
+      : !place.phone ? instagramButton(place, () => words)
       : el('a', { class: 'big', href: callLink(place.phone) }, t('callInstead', { phone: `\u2066${phoneShown(place.phone)}\u2069` }))),
-    open && el('p', { class: 'join-note' }, t(place.whatsapp ? 'tellIntro' : 'tellCall')),
+    open && el('p', { class: 'join-note' }, t(place.whatsapp ? 'tellIntro' : place.phone ? 'tellCall' : 'tellInstagram')),
     el('a', { class: 'link wide', href: `./?by=car&lang=${language()}#train` }, t('car.plan')),
     el('a', { class: 'link wide', href: `car.html?demo=1&lang=${language()}` }, t('car.example')),
   ];
@@ -206,7 +207,8 @@ async function start() {
   if (kept?.visit?.date >= clock.date) sent = kept; else if (kept) save('car', null);
   screens = base.map(p => p.id);
   // where no screen is on, a phone call still tells them
-  const phoned = isDemo ? [] : (data?.places ?? []).filter(p => p.phone && p.status !== 'closed' && !screens.includes(p.id));
+  const phoned = isDemo ? [] : (data?.places ?? []).filter(p => canWrite(p) && p.status !== 'closed' && !screens.includes(p.id))
+    .sort((a, b) => Number(!!b.ownerAgreed) - Number(!!a.ownerAgreed)); // a place that said yes comes first
   cafes = [...base, ...phoned];
   const wants = new URLSearchParams(location.hash.slice(1)), asked = wants.get('place'), many = Number(wants.get('people'));
   form = { place: cafes.find(p => p.id === asked)?.id ?? cafes[0]?.id, date: clock.date, at: Math.ceil((clock.minutes + 60) / STEP) * STEP, people: BIGGER.includes(many) ? many : 2 };

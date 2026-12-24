@@ -177,7 +177,16 @@ It first agreed on 18 December, with two conditions. The [listing](https://track
 
 ## 7. Changes since Milestone 3
 
-### New since 19 December
+### Three changes people asked for
+
+| Someone told us | Before | Now |
+| --- | --- | --- |
+| A tester: too crowded, and it repeats itself | Long home, food and cafe screens | Three shorter screens, the same day. [What they said](evidence/testing.md) |
+| A tester couldn't find how to add their business | The button was hard to find | [The business page](https://track2.technebula.org/business.html) opens with it |
+| Savage Club UAE: fuel and fresh meat are hard to find out about near Liwa | Nothing in the app | [Shops and fuel](https://track2.technebula.org/food.html?station=liwa#stock), and [the words to ask for a big group](https://track2.technebula.org/car.html#people=20) |
+
+<details>
+<summary><b>Everything new since 19 December</b></summary>
 
 | New | Why it matters | See it |
 | --- | --- | --- |
@@ -194,17 +203,16 @@ It first agreed on 18 December, with two conditions. The [listing](https://track
 | **Host anything** | A school, farm, mosque or volunteer team sees who is coming, on which train, and what they need | [Open](https://track2.technebula.org/together.html) |
 | **Food left today** | A business offers what it has left before it closes, so it gets eaten | [Open](https://track2.technebula.org/food.html?demo=1&station=liwa) |
 
-### All changes
+</details>
 
-Added after 15 December 2026.
+<details>
+<summary><b>Everything else since 15 December</b></summary>
 
 | New | Why it matters | See it |
 | --- | --- | --- |
 | **Liwa passport** | Families and classes learn about seven places, each fact with its source | [Open](https://track2.technebula.org/passport.html) |
 | **Al Dhafra Honey** | A shop in Al Sila' that asked to be listed. It sells and delivers from its own website. It is not a partner | [Open](https://track2.technebula.org/food.html) |
 | **La Familia Farm** | A Liwa farm is working with us, in writing | [Section 6](#6-partnership-and-users) |
-| **A cafe in the app:** Sables Cafe | A Liwa cafe agreed in writing to be listed | [Contact log](evidence/contact-log.csv) |
-| **Camping? Stock up** | A camping club told us it's hard to find out about fuel and fresh meat near Liwa. Now there's a list of shops and fuel | [Open](https://track2.technebula.org/food.html?station=liwa#stock) · [What they said](docs/problem.md) |
 | **Rides wanted** | Drivers see how many people and cars each train needs | [Open](https://track2.technebula.org/business.html?demo=1#rides) |
 | **Try every side** | One tap each for the visitor, cafe, driver and owner | [Open](https://track2.technebula.org/try.html) |
 | **A guided stage, up to They came** | You see a visit from the first tap to the cafe's welcome | [Open](https://track2.technebula.org/stage.html?demo=1) |
@@ -213,6 +221,8 @@ Added after 15 December 2026.
 | **Photo menus** | Visitors see the dishes and prices, then order on WhatsApp | [Open](https://track2.technebula.org/food.html) |
 | **Live numbers** | The app's real counts, zeros included | [Open](https://track2.technebula.org/numbers.html) |
 | **Easier to use** | A Back button on every page, larger text, and better long days | [Open](https://track2.technebula.org/) |
+
+</details>
 
 ## The rest
 

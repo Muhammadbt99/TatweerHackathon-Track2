@@ -19,6 +19,10 @@ export function visitMessage(place, trip, at, lang) {
   return needsCheck(place) ? `${text} ${t('tellOpen', {}, lang)}` : text;
 }
 
+// Only on Instagram: it can't be handed a message, so the words are copied on the way out.
+export const canWrite = place => Boolean(place.whatsapp || place.phone || place.instagram);
+export const instagramButton = (place, words) => el('a', { class: 'big', target: '_blank', rel: 'noopener', href: `https://www.instagram.com/${place.instagram}/`,
+  onclick: () => { navigator.clipboard?.writeText(words()).catch(() => {}); } }, t('openInstagram'));
 export const whatsappLink = (phone, text) => `https://wa.me/${digits(phone)}?text=${encodeURIComponent(text)}`;
 
 export function planText(app, plan) {

@@ -5,7 +5,7 @@ import { RULES, TOWNS } from './rules.js';
 import { tryPlace, comfyPlan, runsOn } from './planner.js';
 import { taxiEstimate } from './rides.js';
 import { span, time } from './screen-day.js';
-import { callLink, visitMessage, whatsappLink } from './messages.js';
+import { callLink, instagramButton, visitMessage, whatsappLink } from './messages.js';
 import { now } from './clock.js';
 import { toMinutes } from './time.js';
 import { alarmFile, alarmFileName, giveCalendar, googleLink, onIphone } from './ics.js';
@@ -55,6 +55,7 @@ export function tellSheet(app, place, at) {
   const text = el('p', { class: 'message' });
   const chat = Boolean(place.whatsapp);
   const send = chat ? el('a', { class: 'big', target: '_blank', rel: 'noopener' }, t('openWhatsApp'))
+    : !place.phone ? instagramButton(place, () => text.textContent)
     : el('a', { class: 'big', href: callLink(place.phone) }, icon('phone'), el('span', { dir: 'auto' }, t('callInstead', { phone: `\u2066${phoneShown(place.phone)}\u2069` })));
   const use = lang => {
     const message = visitMessage(place, app.trip(), at, lang);
@@ -66,8 +67,8 @@ export function tellSheet(app, place, at) {
   };
   const choices = ['ar', 'en'].map(lang => el('button', { type: 'button', lang, onclick: () => use(lang) }, lang === 'ar' ? 'العربية' : 'English'));
   use(language());
-  const how = el('p', { class: 'quiet' }, t(chat ? 'tellIntro' : 'tellCall'));
-  app.sheet(pick(place.name), el('div', { class: 'chips two' }, choices), ...(chat ? [text, send, how] : [how, text, send]));
+  const how = el('p', { class: 'quiet' }, t(chat ? 'tellIntro' : place.phone ? 'tellCall' : 'tellInstagram'));
+  app.sheet(pick(place.name), el('div', { class: 'chips two' }, choices), ...(chat || !place.phone ? [text, send, how] : [how, text, send]));
 }
 
 function priceText(app, ride) {

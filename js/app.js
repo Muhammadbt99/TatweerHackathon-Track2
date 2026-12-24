@@ -267,7 +267,7 @@ function openGoal() {
   if (!place || place.status === 'closed' || app.day) return; // a day already under way is not touched
   app.setGoal({ id, key: null });
   if (place.nearestStation && place.nearestStation !== app.form.station) { app.form.station = place.nearestStation; app.saveForm(); }
-  if (!location.hash || location.hash === '#home') history.replaceState(history.state, '', '#train');
+  if (!location.hash || location.hash === '#home') history.replaceState(history.state, '', '#way'); // not everybody comes by train
 }
 
 async function start() {
