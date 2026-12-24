@@ -79,7 +79,8 @@ for (const lang of LANGS) {
 			await board.waitForTimeout(300);
 			await board.getByRole("button", { name: w("ownerSays.closed") }).click();
 			await expect(page.locator(".cafe-says")).toContainText(said("isClosed"), { timeout: 4000 });
-			expect(await horizontalOverflow(page)).toBeLessThanOrEqual(0);
+			const wide = await horizontalOverflow(page);
+			expect(wide.scrollWidth).toBeLessThanOrEqual(wide.innerWidth);
 		});
 
 		test("Closed before the visitor plans: it is never suggested", async ({ page, context }) => {
