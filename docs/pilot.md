@@ -14,7 +14,7 @@ Cost: AED 0. The app and the board run on a server we already own.
 
 ## Week by week
 
-1. **Before the start:** the owner says yes in writing. We log it, make the board link, and send one test visit together. We ask the owner what a normal day looks like, and write that down.
+1. **Before the start:** the owner says yes in writing. We log it, make the board link, and send one test together with the code on their own board. That test is marked and never counted. We ask the owner what a normal day looks like, and write that down.
 2. **Week 1:** one cafe, one driver. Fix whatever confuses them.
 3. **Weeks 2 and 3:** change nothing. Just count.
 4. **Week 4:** ask both whether they want to keep it, and publish the counts.

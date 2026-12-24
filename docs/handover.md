@@ -37,7 +37,8 @@ After any data edit, run `npm test` and `node scripts/check-data.js`, then push.
 
 1. Write it in [evidence/contact-log.csv](../evidence/contact-log.csv): date, name, how they replied.
 2. On the server, run `python serve.py --owner-yes <place-id>` with the same `--db` and `--allow-host` as the site. Visitors can tap **I'm coming** for it from then on; the app does not need a new version.
-3. It prints the board's secret link. Give it to the owner in person. `--new-board` makes a new link if one is lost, and `--owner-no` switches the place off.
+3. It prints the board's secret link. Give it to the owner in person. `--new-board` makes a new link if one is lost, and `--owner-no` switches the place off. Running `--owner-yes` or `--new-board` again stops the old link.
+4. Test it with the owner, using the code button on their own board. Those taps are marked as a test and never counted. A tap in the normal app counts as a real visitor, so the team never does that.
 
 A business that agreed but can't take visitors yet goes in `js/info-only.js`. The app shows it as **Coming soon**, with no directions.
 
