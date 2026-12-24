@@ -25,6 +25,8 @@ import io
 import json
 import re
 import secrets
+import signal
+import socket
 import sqlite3
 import sys
 import threading
@@ -48,6 +50,9 @@ ADDRESS_WRITES_A_MINUTE = 300  # of one kind
 FROM_ONE_ADDRESS = 70  # new things of one kind (taps for one cafe, listings, answers) in NEW_SECONDS. Less than any cap for everybody.
 NEW_SECONDS = 6 * 3600
 QUESTIONS_FROM_ONE_ADDRESS = 200
+READ_MOST = 120  # seconds to send us one whole request, photo and all, however busily it drips in
+LINES_MOST = 500  # lines still waiting to say what they want. Past that, the one silent longest makes way...
+LINE_YOUNG = 5  # ...if it has had this many seconds: a real phone needs far less
 SAME_AGAIN = 20  # times a minute one phone may change the same tap
 LISTING_MOST = 12000  # bytes: a business with a 20-line menu
 ASK_MOST = 8000  # bytes: a question and two earlier questions with their answers
@@ -56,7 +61,7 @@ ASK_MOST = 8000  # bytes: a question and two earlier questions with their answer
 # values (a stop's place in the slide-in, for example). The only inline scripts are our own small ones
 # (each page's "Something didn't load" fallback, and any one-line handler); each is allowed by its exact hash,
 # worked out when the server starts, so changing one can never quietly let other code run.
-def safety_headers(folder, files):
+def safety_headers(folder, files, https=False):
     handlers = {html.unescape(m) for name in sorted(files) if name.endswith(".html")
                 for m in re.findall(r'\son[a-z]+="([^"]*)"', (folder / name).read_text("utf-8"))}
     # and the small inline <script> blocks that show "Something didn't load" when a page cannot start
@@ -72,6 +77,9 @@ def safety_headers(folder, files):
         "X-Frame-Options": "SAMEORIGIN",  # stage.html shows the phone and the board in frames from this same server
         "Referrer-Policy": "no-referrer",
         "X-Content-Type-Options": "nosniff",
+        # the owner's page may ask where the business is; nothing here ever listens or watches
+        "Permissions-Policy": "geolocation=(self), camera=(), microphone=(), payment=(), usb=()",
+        **({"Strict-Transport-Security": "max-age=2592000"} if https else {}),  # our public address is always https
     }
 
 
@@ -327,10 +335,74 @@ def packed(file, changed):  # `changed`: the file's own time, so a new version i
     return gzip.compress(Path(file).read_bytes(), 6, mtime=0)
 
 
+class Patient(io.RawIOBase):
+    """Reads one request from a line, and gives up when all of it has taken READ_MOST seconds."""
+
+    def __init__(self, line, quiet):
+        self.line, self.quiet, self.ends = line, quiet, time.monotonic() + READ_MOST
+
+    def readable(self):
+        return True
+
+    def readinto(self, into):
+        left = self.ends - time.monotonic()
+        if left <= 0:
+            raise TimeoutError
+        self.line.settimeout(min(self.quiet, left))
+        try:
+            return self.line.recv_into(into)
+        finally:
+            self.line.settimeout(self.quiet)
+
+
 class Server(ThreadingHTTPServer):
-    request_queue_size = 100
+    request_queue_size = 1024  # a hall opening the app at once: past this, phones wait a second and try again
     allowed_hosts = ()  # names from --allow-host, besides addresses and localhost
     allow_reuse_address = sys.platform != "win32"  # or Windows lets two servers share one port, and you never know which one answers
+
+    def __init__(self, *args, **kwargs):
+        self.lines, self.waiting, self.lock = set(), {}, threading.Lock()  # every open line; those we have not heard out yet
+        super().__init__(*args, **kwargs)
+
+    def process_request(self, line, address):
+        now, late = time.monotonic(), None
+        with self.lock:
+            if len(self.waiting) >= LINES_MOST:
+                first = next(iter(self.waiting))
+                if now - self.waiting[first] > LINE_YOUNG:
+                    late = first
+                    del self.waiting[first]
+            self.lines.add(line)
+            self.waiting[line] = now
+        if late:
+            try:
+                late.shutdown(socket.SHUT_RDWR)  # its own thread sees the end and tidies up
+            except OSError:
+                pass
+        super().process_request(line, address)
+
+    def heard(self, line):
+        with self.lock:
+            self.waiting.pop(line, None)
+
+    def shutdown_request(self, line):
+        with self.lock:
+            self.waiting.pop(line, None)
+            self.lines.discard(line)
+        super().shutdown_request(line)
+
+    def handle_error(self, line, address):
+        """Python's own message shows the visitor's address and what they sent: ours says only what kind of problem."""
+        error = sys.exception() if hasattr(sys, "exception") else sys.exc_info()[1]
+        if not isinstance(error, (ConnectionError, TimeoutError)):  # a phone that hung up is not a problem
+            print("Something went wrong:", type(error).__name__, file=sys.stderr)
+
+    def finish(self, seconds=5):
+        """A restart: nobody new, and those already here get their answer."""
+        self.server_close()
+        ends = time.monotonic() + seconds
+        while self.lines and time.monotonic() < ends:
+            time.sleep(0.05)
 
 
 class Handler(SimpleHTTPRequestHandler):
@@ -341,13 +413,26 @@ class Handler(SimpleHTTPRequestHandler):
     def __init__(self, *args, files, book, patience, counting, limits, safety, behind_proxy=False, **kwargs):
         self.files, self.book, self.patience, self.counting, self.safety = files, book, patience, counting, safety
         self.limits, self.behind_proxy = limits, behind_proxy
+        self.unread = 0  # bytes of a message we have not read yet
         super().__init__(*args, **kwargs)
+
+    def setup(self):
+        super().setup()
+        self.rfile = io.BufferedReader(Patient(self.connection, self.timeout))
+
+    def send_response(self, *args):
+        self.server.heard(self.connection)
+        super().send_response(*args)
 
     # ---------- files ----------
 
     # Both GET and HEAD come through here. Only an exact name on the list gets a file.
     def send_head(self):
-        address = urlsplit(self.path)
+        try:
+            address = urlsplit(self.path)
+        except ValueError:  # an address that is not one, like http://[
+            self.send_error(400)
+            return None
         name = unquote(address.path).removeprefix("/")
         if name and f"{name}/" in self.files:  # a folder on the list, asked for without its last slash: /demo
             self.send_response(301)
@@ -418,10 +503,14 @@ class Handler(SimpleHTTPRequestHandler):
             urlsplit(self.path)
         except ValueError:  # an address that is not one, like http://[
             return self.send_error(400)
-        if found := re.fullmatch(r"/l/([0-9a-f]{16})", urlsplit(self.path).path):
-            return self.send_preview(found[1], urlsplit(self.path).query)
-        if found := re.fullmatch(r"/api/photos/([0-9a-f]{24}\.jpg)", urlsplit(self.path).path):
-            return self.send_photo(found[1])
+        try:
+            if found := re.fullmatch(r"/l/([0-9a-f]{16})", urlsplit(self.path).path):
+                return self.send_preview(found[1], urlsplit(self.path).query)
+            if found := re.fullmatch(r"/api/photos/([0-9a-f]{24}\.jpg)", urlsplit(self.path).path):
+                return self.send_photo(found[1])
+        except sqlite3.Error as error:  # both read the file before they say anything
+            print("The visits file has a problem:", error, file=sys.stderr)
+            return self.send_error(503)
         if found := re.fullmatch(r"/api/calendar/([0-9a-f]{32})\.ics", urlsplit(self.path).path):
             return self.send_calendar(found[1])
         if self.path.startswith("/api/"):
@@ -458,6 +547,8 @@ class Handler(SimpleHTTPRequestHandler):
             raise Problem(429)
 
     def answer_api(self, method):
+        length = self.headers.get("Content-Length", "")
+        self.unread = int(length) if re.fullmatch(r"\d{1,9}", length, re.ASCII) else 0
         try:
             path = urlsplit(self.path).path
             if not path.startswith("/api/"):
@@ -494,12 +585,19 @@ class Handler(SimpleHTTPRequestHandler):
                     limit.count(key)
         except Problem as problem:
             status, answer = problem.status, {"ok": False}
+        except TimeoutError:  # they stopped in the middle
+            status, answer, self.unread = 408, {"ok": False}, 0
         except sqlite3.Error as error:
             print("The visits file has a problem:", error, file=sys.stderr)
             status, answer = 503, {"ok": False}
         except Exception as error:  # anything we did not expect: a plain "no", and the server keeps going
             print("Something went wrong:", type(error).__name__, file=sys.stderr)
             status, answer = 500, {"ok": False}
+        if self.unread:  # hear them out a little, or the line breaks before they can hear our "no"
+            try:
+                self.rfile.read(min(self.unread, 64 * 1024))
+            except OSError:
+                pass
         body = json.dumps(answer).encode()
         self.close_connection = True
         self.send_response(status)
@@ -570,10 +668,12 @@ class Handler(SimpleHTTPRequestHandler):
         length = self.headers.get("Content-Length", "")
         if not re.fullmatch(r"\d{1,9}", length, re.ASCII):
             raise Problem(411)
+        self.unread = 0
         if int(length) > PHOTO_MOST:
             self.rfile.read(min(int(length), 2 * PHOTO_MOST))
             raise Problem(413)
         data = self.rfile.read(int(length))
+        self.server.heard(self.connection)  # all here: an answer that takes a while is not a silent line
         if self.headers.get_content_type() != "image/jpeg":
             raise Problem(415)
         return data
@@ -582,10 +682,12 @@ class Handler(SimpleHTTPRequestHandler):
         length = self.headers.get("Content-Length", "")
         if not re.fullmatch(r"\d{1,9}", length, re.ASCII):
             raise Problem(411)
+        self.unread = 0
         if int(length) > most:
             self.rfile.read(min(int(length), 50 * most))  # hear them out a little, so they can hear our "no"
             raise Problem(413)
         text = self.rfile.read(int(length))
+        self.server.heard(self.connection)  # all here: an answer that takes a while is not a silent line
         if self.headers.get_content_type() != "application/json":
             raise Problem(415)
         try:
@@ -601,8 +703,9 @@ class Handler(SimpleHTTPRequestHandler):
     def log_message(self, text, *args):
         if not getattr(self, "path", "").startswith("/api/"):  # the boards ask every two seconds: too much to read
             try:
-                print(text % args)  # like the usual message, but without the visitor's address
-            except OSError:
+                # like the usual message, but without the visitor's address, or anything that moves the cursor or changes colours
+                print(re.sub(r"[^ -~]", "?", text % args))
+            except (OSError, ValueError):
                 pass  # the window or file we print to has gone: the visitor still gets an answer
 
 
@@ -615,10 +718,15 @@ def make_server(port, folder=HERE, book=None, host="127.0.0.1", allow_hosts=(), 
     limits = SimpleNamespace(steady=Patience(ADDRESS_WRITES_A_MINUTE), same=Patience(SAME_AGAIN), new=Patience(FROM_ONE_ADDRESS, seconds=NEW_SECONDS),
                              reports=Patience(1, seconds=24 * 3600))
     handler = partial(Handler, directory=folder, files=files, book=book, patience=patience, counting=Patience(most=patience.most),
-                      limits=limits, safety=safety_headers(folder, files), behind_proxy=behind_proxy)
+                      limits=limits, safety=safety_headers(folder, files, https=behind_proxy), behind_proxy=behind_proxy)
     server = Server((host, port), handler)
     server.allowed_hosts = tuple(name.lower() for name in allow_hosts)
     return server
+
+
+def safe_cell(words):
+    """A visitor's words that start like a formula stay words when the file is opened in a spreadsheet."""
+    return f"'{words}" if words.startswith(("=", "+", "-", "@")) else words
 
 
 def new_board(place, address, book, said_yes=False):
@@ -712,14 +820,23 @@ def main():
     if chosen.feedback:
         out = csv.writer(sys.stdout)
         out.writerow(["date", "station", "helped", "words"])
-        out.writerows([row["date"], row["station"], "yes" if row["helped"] else "no", row["words"]] for row in book.all_feedback())
+        out.writerows([row["date"], row["station"], "yes" if row["helped"] else "no", safe_cell(row["words"])] for row in book.all_feedback())
         return
     server = make_server(chosen.port, book=book, host=chosen.host, allow_hosts=chosen.allow_host, behind_proxy=chosen.behind_proxy)
     if chosen.host != "127.0.0.1":
         print(f"Phones on this network can reach it, at this computer's address on port {chosen.port}. "
               "Anyone there can send visits too, so only do this for a demo.", flush=True)
     print(f"Open http://localhost:{chosen.port}   (Ctrl+C to stop)", flush=True)
+    try:  # as many open lines as this computer allows, not the 1024 a program usually starts with
+        import resource
+        most = resource.getrlimit(resource.RLIMIT_NOFILE)[1]
+        resource.setrlimit(resource.RLIMIT_NOFILE, (65536 if most == resource.RLIM_INFINITY else min(65536, most), most))
+    except (ImportError, ValueError, OSError):
+        pass
+    # Docker stops us with SIGTERM, and for the first process in a container Python would not even notice.
+    signal.signal(signal.SIGTERM, lambda *_: threading.Thread(target=server.shutdown).start())
     server.serve_forever()
+    server.finish()
 
 
 if __name__ == "__main__":

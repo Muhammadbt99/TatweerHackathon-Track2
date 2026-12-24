@@ -1177,6 +1177,139 @@ class OneCrowdedHall(Running):
         self.assertEqual([v["key"] for v in self.board()], [numbers[0], numbers[3]])
 
 
+class SlowAndBrokenLines(Running):
+    def line(self, *words):
+        line = socket.create_connection(("127.0.0.1", self.server.server_port), timeout=5)
+        self.addCleanup(line.close)
+        for word in words:
+            line.sendall(word)
+        return line
+
+    def closed(self, line, seconds):
+        line.settimeout(seconds)
+        try:
+            return line.recv(10) == b""
+        except TimeoutError:
+            return False
+        except ConnectionError:
+            return True
+
+    def test_a_request_that_drips_in_is_not_waited_for_for_ever(self):
+        with mock.patch.object(serve, "READ_MOST", 0.6, create=True):
+            line = self.line(b"GET / HTTP/1.0\r\n")
+            for _ in range(10):  # always saying something, never finishing
+                threading.Event().wait(0.1)
+                try:
+                    line.sendall(b"X-A: b\r\n")
+                except OSError:
+                    break
+            self.assertTrue(self.closed(line, 1))
+
+    def test_the_longest_silent_line_makes_way(self):
+        with mock.patch.object(serve, "LINES_MOST", 5, create=True), mock.patch.object(serve, "LINE_YOUNG", 0.2, create=True):
+            lines = [self.line(b"GET / HTTP/1.0\r\n") for _ in range(5)]
+            threading.Event().wait(0.4)
+            self.assertEqual(self.ask("GET", "/index.html")[0], 200)
+            self.assertTrue(self.closed(lines[0], 1))
+            self.assertFalse(self.closed(lines[4], 0.2))
+
+    def test_nothing_in_the_log_says_who_asked(self):
+        said = io.StringIO()
+        with redirect_stderr(said):
+            self.assertIn(b" 400 ", self.line(b"HEAD http://[ HTTP/1.0\r\n\r\n").recv(200))
+            line = self.line(b"GET / HT")
+            line.setsockopt(socket.SOL_SOCKET, socket.SO_LINGER, b"\x01\0\0\0\0\0\0\0")
+            line.close()  # hung up in the middle
+            with mock.patch.object(serve.Handler, "send_head", side_effect=KeyError("secret")):
+                self.closed(self.line(b"GET / HTTP/1.0\r\n\r\n"), 1)
+            threading.Event().wait(0.2)
+        self.assertNotIn("127.0.0.1", said.getvalue())
+        self.assertNotIn("secret", said.getvalue())
+        self.assertIn("KeyError", said.getvalue())
+
+    def test_nobody_can_write_colours_or_new_lines_in_the_log(self):
+        out = io.StringIO()
+        handler = serve.Handler.__new__(serve.Handler)
+        handler.path = "/x"
+        with redirect_stdout(out):
+            LOG_MESSAGE(handler, '"%s"', "GET /\x1b[31m\x9b\r HTTP/1.0")
+        self.assertRegex(out.getvalue(), r"\A[ -~]+\n\Z")
+
+    def test_a_busy_file_is_a_plain_no_for_previews_and_photos(self):
+        with redirect_stderr(io.StringIO()), mock.patch.object(self.book, "open", side_effect=sqlite3.OperationalError("locked")), \
+                mock.patch.object(serve, "listings_of", side_effect=sqlite3.OperationalError("locked")):
+            self.assertEqual(self.ask("GET", "/l/" + "a" * 16)[0], 503)
+            self.assertEqual(self.ask("GET", "/api/photos/" + "a" * 24 + ".jpg")[0], 503)
+
+    def test_an_early_no_is_heard_before_the_line_closes(self):
+        self.server.RequestHandlerClass.keywords["patience"].most = 0
+        line = self.line(b"PUT /api/visits/" + ID2.encode() + b" HTTP/1.0\r\nHost: 127.0.0.1:%d\r\nContent-Length: 200\r\n\r\n" % self.server.server_port)
+        threading.Event().wait(0.2)
+        line.sendall(b"x" * 100)
+        threading.Event().wait(0.2)
+        line.sendall(b"x" * 100)
+        self.assertIn(b" 429 ", line.recv(200))
+
+    @unittest.skipIf(sys.platform == "win32", "Windows has no such limit")
+    def test_more_open_lines_than_the_system_first_allows(self):
+        import subprocess
+        with tempfile.TemporaryDirectory() as spare:
+            with socket.create_server(("127.0.0.1", 0)) as free:
+                port = free.getsockname()[1]
+            run = subprocess.Popen(["sh", "-c", 'ulimit -Sn 40; exec "$@"', "sh", sys.executable, "-u", str(ROOT / "serve.py"), str(port), "--db", f"{spare}/v.db"],
+                                   stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
+            self.addCleanup(run.stdout.close)
+            self.addCleanup(run.wait)
+            self.addCleanup(run.kill)
+            run.stdout.readline()
+            for _ in range(60):
+                self.addCleanup(socket.create_connection(("127.0.0.1", port), timeout=5).close)
+            with socket.create_connection(("127.0.0.1", port), timeout=2) as line:
+                line.sendall(b"GET /index.html HTTP/1.0\r\n\r\n")
+                self.assertIn(b" 200 ", line.recv(200))
+
+    def test_a_restart_lets_the_last_answer_finish(self):
+        import signal, subprocess
+        with tempfile.TemporaryDirectory() as spare:
+            with socket.create_server(("127.0.0.1", 0)) as free:
+                port = free.getsockname()[1]
+            run = subprocess.Popen([sys.executable, "-u", str(ROOT / "serve.py"), str(port), "--db", f"{spare}/v.db"], stdout=subprocess.PIPE)
+            self.addCleanup(run.stdout.close)
+            self.addCleanup(run.kill)
+            run.stdout.readline()
+            line = socket.create_connection(("127.0.0.1", port), timeout=5)
+            self.addCleanup(line.close)
+            line.sendall(b"GET /api/boards HTTP/1.0\r\nHost: localhost:%d\r\n" % port)
+            threading.Event().wait(0.3)
+            run.send_signal(signal.SIGTERM)
+            threading.Event().wait(0.3)
+            line.sendall(b"\r\n")
+            self.assertIn(b" 200 ", line.recv(200))
+            self.assertEqual(run.wait(5), 0)
+
+
+class StrangeWords(Running):
+    def test_an_answer_needs_a_real_day(self):
+        for day in ["9999-99-99", "2026-02-30", "٢٠٢٦-12-19", "1999-01-01", "2031-01-01"]:
+            self.assertEqual(self.api("POST", "feedback", {"helped": True, "date": day, "station": "liwa"})[0], 400, day)
+
+    def test_words_never_become_a_formula_in_the_spreadsheet(self):
+        for words in ["=HYPERLINK(1)", "+1", "-1", "@a", "good"]:
+            self.api("POST", "feedback", {"helped": True, "date": "2026-12-19", "station": "liwa", "words": words})
+        out = io.StringIO()
+        with mock.patch.object(sys, "argv", ["serve.py", "--feedback", "--db", str(self.book.file)]), redirect_stdout(out):
+            serve.main()
+        self.assertEqual([row.split(",")[-1] for row in out.getvalue().split()[1:]], ["'=HYPERLINK(1)", "'+1", "'-1", "'@a", "good"])
+
+    def test_the_browser_is_told_what_the_site_never_uses(self):
+        line = http.client.HTTPConnection("127.0.0.1", self.server.server_port, timeout=5)
+        self.addCleanup(line.close)
+        line.request("GET", "/")
+        self.assertEqual(line.getresponse().getheader("Permissions-Policy"), "geolocation=(self), camera=(), microphone=(), payment=(), usb=()")
+        self.assertNotIn("Strict-Transport-Security", serve.safety_headers(ROOT, set()))
+        self.assertIn("Strict-Transport-Security", serve.safety_headers(ROOT, set(), https=True))
+
+
 if __name__ == "__main__":
     unittest.main()
 

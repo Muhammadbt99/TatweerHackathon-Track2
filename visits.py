@@ -238,7 +238,11 @@ def visitor_feedback(body):
     words = clean_note(LONG_NUMBER.sub("…", words), WORDS_MOST)
     if type(body["helped"]) is not bool or words is None:
         return None
-    if type(body["date"]) is not str or not re.fullmatch(r"\d{4}-\d{2}-\d{2}", body["date"]):
+    if type(body["date"]) is not str or not re.fullmatch(r"\d{4}-\d{2}-\d{2}", body["date"], re.ASCII):
+        return None
+    try:
+        date.fromisoformat(body["date"])
+    except ValueError:
         return None
     if type(body["station"]) is not str or not re.fullmatch(r"[a-z0-9-]{1,40}", body["station"]):
         return None
@@ -549,6 +553,8 @@ class Book:
         if answer is None:
             raise Problem(400)
         if answer[1] not in self.stations():
+            raise Problem(400)
+        if abs((date.fromisoformat(answer[0]) - cafe_today(self.clock())).days) > 366:
             raise Problem(400)
         with closing(self.open()) as db, db:
             db.execute("BEGIN IMMEDIATE")
