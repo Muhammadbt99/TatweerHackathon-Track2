@@ -24,7 +24,7 @@ import { makeSound } from './sound.js';
 // never inside the demo's frames. The same stored choice as "I'm coming"'s sound (js/coming.js).
 const sound = makeSound({ name: 'app', start: true, storage: isDemo ? null : storage(), framed: globalThis.top !== globalThis });
 sound.listen();
-import { driverLink, emergencyCard, missCard, phrasesLink } from './help.js';
+import { batteryLink, driverLink, emergencyCard, missCard, phrasesLink } from './help.js';
 
 let ticking = 0, wake = () => {};
 let late = null; // the last "running late": { before, after }, so one tap undoes it
@@ -44,7 +44,7 @@ export function nowScreen(app) {
   // "Did this plan help?", once you are on the train home or the day is over
   const ask = el('div', { class: 'now-ask' });
   const miss = missCard(app), drive = driverLink(app);
-  root.append(...[words, el('div', { class: 'board' }, count.node, spoken, rows), buttons, foodLink(`food.html?station=${app.form.station}&lang=${language()}`), essentialsLink(app), drive, phrasesLink(app), askLink(), app.trip() && eventsOn(app, app.trip()), app.trip() && weatherBox(app.trip().date), ask, miss, emergencyCard(app), keep, landscape()].filter(Boolean));
+  root.append(...[words, el('div', { class: 'board' }, count.node, spoken, rows), buttons, foodLink(`food.html?station=${app.form.station}&lang=${language()}`), essentialsLink(app), drive, batteryLink(app), phrasesLink(app), askLink(), app.trip() && eventsOn(app, app.trip()), app.trip() && weatherBox(app.trip().date), ask, miss, emergencyCard(app), keep, landscape()].filter(Boolean));
   const demo = demoBar(app, () => update());
   if (demo) root.append(demo);
 

@@ -51,6 +51,10 @@
     "en": "Careem, Uber or Yango",
     "ar": "كريم أو أوبر أو يانغو"
    },
+   "limit": {
+    "en": "Don’t count on it. Check the app before you travel.",
+    "ar": "لا تعتمد عليها. راجع التطبيق قبل السفر."
+   },
    "status": "reported",
    "phone": null,
    "url": null,
@@ -75,6 +79,10 @@
    "name": {
     "en": "Bus 652: Liwa town",
     "ar": "حافلة 652: مدينة ليوا"
+   },
+   "limit": {
+    "en": "Liwa town only. Doesn’t go to Tal Moreeb or the festival.",
+    "ar": "إلى مدينة ليوا فقط. لا تصل إلى تل مرعب أو المهرجان."
    },
    "status": "reported",
    "phone": null,
@@ -172,6 +180,10 @@
     "en": "Festival buses from Liwa Station",
     "ar": "حافلات المهرجان من محطة ليوا"
    },
+   "limit": {
+    "en": "Planned, not confirmed. Don’t count on it.",
+    "ar": "مخطط لها وغير مؤكدة. لا تعتمد عليها."
+   },
    "status": "planned",
    "phone": null,
    "url": "https://liwavillage.ae/en/visit-us/",
@@ -197,6 +209,10 @@
     "en": "Liwa Hotel cars",
     "ar": "سيارات فندق ليوا"
    },
+   "limit": {
+    "en": "For hotel guests. Others need to ask first.",
+    "ar": "لنزلاء الفندق. على غيرهم أن يسألوا أولًا."
+   },
    "status": "reported",
    "phone": "+97128948000",
    "url": "https://www.liwahotel.ae/contact.php",
@@ -221,6 +237,10 @@
    "name": {
     "en": "Car rental at Liwa (Thrifty app)",
     "ar": "تأجير سيارة في ليوا (تطبيق ثريفتي)"
+   },
+   "limit": {
+    "en": "60 km included. You need a driving licence.",
+    "ar": "يشمل 60 كم. تحتاج إلى رخصة قيادة."
    },
    "status": "confirmed",
    "phone": null,
@@ -251,6 +271,10 @@
    "name": {
     "en": "Bus X60 to Abu Dhabi (if you miss the train)",
     "ar": "حافلة X60 إلى أبوظبي (إذا فاتك القطار)"
+   },
+   "limit": {
+    "en": "From Liwa town, not the station. Last bus 20:30.",
+    "ar": "من مدينة ليوا وليس من المحطة. آخر حافلة 20:30."
    },
    "status": "confirmed",
    "phone": "80022739",

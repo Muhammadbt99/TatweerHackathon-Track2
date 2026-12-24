@@ -49,6 +49,7 @@ const PHRASES = [
   ['كيلو واحد، لو سمحت', 'One kilo, please'],
   ['هل أستطيع الدفع بالبطاقة؟', 'Can I pay by card?'],
   ['ممكن تغلّفه؟ سأركب القطار', 'Can you wrap it? I am taking the train'],
+  ['هل يوجد مدخل بلا درج؟', 'Is there a way in with no steps?'],
   ['أين أقرب مسجد؟', 'Where is the nearest mosque?'],
   ['ممكن تطلب لي تاكسي إلى محطة القطار؟', 'Can you call me a taxi to the train station?'],
   ['شكرًا جزيلًا', 'Thank you very much'],
@@ -97,6 +98,34 @@ export function driverSheet(app) {
       el('p', {}, both(lang => t(late ? 'driver.backNow' : 'driver.back', { station: name(app.data.stations, trip.station, lang), time: time(backBy) }, lang))),
       el('p', {}, both(lang => `${peopleText(trip.people, lang)}. ${t('driver.train', { time: time(trip.depart) }, lang)}`)))));
 }
+
+// "Low battery?": what gets you home, on one screen, to photograph with another phone or copy on paper. It stays
+// after the train has gone, with the next train and somewhere to stay. The other language is there for whoever helps you.
+export function batterySheet(app) {
+  app.redoSheet = () => batterySheet(app); // in the other language, if it changes while open
+  const { trip, stops, leaveBy } = app.day, mine = language(), theirs = mine === 'ar' ? 'en' : 'ar', at = dubaiMinutes(now(), trip.date);
+  const both = words => [el('strong', { lang: mine }, words(mine)), el('span', { lang: theirs, dir: theirs === 'ar' ? 'rtl' : 'ltr' }, words(theirs))];
+  const name = lang => pick(app.data.stations.find(s => s.id === trip.station)?.name, lang);
+  const row = (minutes, key) => el('li', {}, el('span', { class: 'at' }, time(minutes), nextDay(minutes)), el('div', {}, both(lang => t(`battery.${key}`, { station: name(lang) }, lang))));
+  const gone = at >= trip.depart, next = gone && nextTrain(app.data.trains, trip.station, trip.date, at);
+  const stay = gone && app.data.places.find(p => p.kind === 'hotel' && p.nearestStation === trip.station && p.phone);
+  const taxi = taxiOf(app.data.rides, trip.station);
+  const call = (number, words) => number && el('li', {}, el('a', { class: 'at', href: callLink(number), dir: 'ltr' }, number), el('div', {}, both(words)));
+  app.sheet(t('battery.title'), el('p', { class: 'quiet' }, t('battery.how')), el('div', { class: 'driver-card battery-card' }, el('ol', {},
+    !gone && stops.length > 0 && at < leaveBy && row(leaveBy, 'leave'),
+    !gone && row(trip.depart - Math.max(trip.backBefore ?? 0, RULES.backBefore), 'back'),
+    !gone && row(trip.depart, 'train'),
+    next && row(next.at, 'next'),
+    call(stay?.phone, lang => t('battery.stay', { place: pick(stay.name, lang).replace(/\s*\(.*\)$/, '') }, lang)),
+    call(taxi?.phone, lang => t('battery.taxi', {}, lang)),
+    call(app.data.railPhone, lang => t('battery.rail', {}, lang)),
+    call(EMERGENCY[0][1], lang => t('help.police', {}, lang)))));
+}
+
+export const batteryLink = app => el('button', { class: 'food-link battery-link', type: 'button', onclick: () => batterySheet(app) },
+  el('span', { class: 'food-link-node' }, icon('phone')),
+  el('span', {}, el('strong', {}, t('battery.title')), el('small', {}, t('battery.why'))),
+  icon('go'));
 
 export const driverLink = app => el('button', { class: 'food-link driver-link', type: 'button', onclick: () => driverSheet(app) },
   el('span', { class: 'food-link-node' }, icon('car')),

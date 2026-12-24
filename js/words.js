@@ -150,6 +150,10 @@ export const WORDS = {
       came: 'The cafe welcomed them, and their phone says so too. No names, no accounts.', back: 'See the visitor’s phone',
     },
     // the day, for a driver to read (js/help.js)
+    battery: { title: 'Low battery? Save this', why: 'What gets you home, on one screen.', how: 'Photograph it with another phone, or write it down.',
+      leave: 'Leave for {station} station', back: 'Be at {station} station', train: 'The train home leaves', next: 'Next train home from {station}',
+      stay: 'Stay the night: {place}', taxi: 'Taxi', rail: 'Etihad Rail help' },
+    steps: 'Steps, ramps and toilets: we don’t know. Ask before you go.', stepsAsk: 'Call and ask',
     driver: { title: 'Show your driver', why: 'Your day in Arabic, in big letters.', go: 'Please take us to:', back: 'Back at {station} station by {time}', backNow: 'Back to {station} station now, please', train: 'Our train leaves at {time}.' },
     // "Is it working?" on the cafe's board (js/score.js)
     score: {
@@ -548,6 +552,10 @@ export const WORDS = {
       came: 'رحّب بهم المقهى، ويظهر ذلك على هاتفهم أيضًا. بلا أسماء ولا حسابات.', back: 'شاهد هاتف الزائر',
     },
     // اليوم ليقرأه السائق
+    battery: { title: 'البطارية ضعيفة؟ احفظ هذا', why: 'ما تحتاجه للعودة، في شاشة واحدة.', how: 'صوّره بهاتف آخر، أو اكتبه على ورقة.',
+      leave: 'المغادرة إلى محطة {station}', back: 'الوصول إلى محطة {station}', train: 'يغادر قطار العودة', next: 'قطار العودة التالي من {station}',
+      stay: 'المبيت: {place}', taxi: 'سيارة أجرة', rail: 'خدمة عملاء قطارات الاتحاد' },
+    steps: 'الدرج والمنحدرات ودورات المياه: لا نعرف. اسأل قبل أن تذهب.', stepsAsk: 'اتصل واسأل',
     driver: { title: 'اعرضه على السائق', why: 'يومك بالإنجليزية وبخط كبير.', go: 'من فضلك خذنا إلى:', back: 'العودة إلى محطة {station} قبل {time}', backNow: 'العودة إلى محطة {station} الآن من فضلك', train: 'قطارنا يغادر الساعة {time}.' },
     // «هل ينجح؟» على لوحة المقهى
     score: {

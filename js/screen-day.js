@@ -277,6 +277,7 @@ export function dayScreen(app) {
           el('p', {}, pick(place.what)),
           place.history && el('p', { class: 'history' }, el('strong', {}, t('historyLabel')), ' ', pick(place.history)),
           !place.hours && place.hoursNote && el('p', {}, pick(place.hoursNote)),
+          el('p', { class: 'steps' }, t('steps'), place.phone && [' ', el('a', { class: 'link', href: callLink(place.phone) }, t('stepsAsk'))]),
           taxi && el('p', {}, t('taxiThere', { cost: span(taxi) })),
           el('div', { class: 'tools' },
             tool('up', 'earlier', () => swapWith(at - 1), at === 0),

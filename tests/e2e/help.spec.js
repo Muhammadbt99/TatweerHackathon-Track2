@@ -9,6 +9,7 @@ async function startDay(page, lang, plan, start) {
 	await chips.nth(0).getByRole("button", { name: "15:30", exact: true }).click();
 	await chips.nth(1).getByRole("button", { name: "21:20", exact: true }).click();
 	await page.getByRole("button", { name: plan }).click();
+	await page.waitForTimeout(500); // the app ignores the second half of a double tap
 	await page.getByRole("button", { name: start }).click();
 	await expect(page.locator("body")).toHaveAttribute("data-screen", "now");
 }

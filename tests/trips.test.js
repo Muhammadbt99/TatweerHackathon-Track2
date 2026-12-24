@@ -14,6 +14,13 @@ describe('a trip link', () => {
 		assert.deepEqual(readTripCode(code), kept);
 	});
 
+	it('keeps the extra minutes of someone who walks slowly, so everybody leaves at the same time', () => {
+		const kept = tripOf({ ...trip, backBefore: 40 }, ['tal-moreeb']);
+		assert.equal(kept.backBefore, 40);
+		assert.deepEqual(readTripCode(tripCode(kept)), kept);
+		for (const b of [10, 30, 500, '40', 40.5]) assert.equal(readTripCode(tripCode({ ...kept, backBefore: b })), null, String(b));
+	});
+
 	it('puts the trip after the #, which is never sent to a server', () => {
 		const link = tripLink(tripOf(trip, []), 'https://track2.technebula.org/#day');
 		assert.match(link, /^https:\/\/track2\.technebula\.org\/trip\.html#[A-Za-z0-9_-]+$/);

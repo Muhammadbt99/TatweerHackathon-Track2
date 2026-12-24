@@ -25,7 +25,7 @@ function draw() {
     $('weather').replaceChildren();
     return;
   }
-  const trip = { ...kept, people: 2, backBefore: RULES.backBefore };
+  const trip = { people: 2, backBefore: RULES.backBefore, ...kept };
   const plan = comfyPlan(trip, kept.order, data.plan);
   const name = id => pick(data.places.find(p => p.id === id)?.name) || id;
   const row = (time, what, cls = '') => el('li', { class: cls }, el('span', { class: 'trip-time' }, time), el('span', {}, what));
