@@ -47,7 +47,7 @@ test("a time typed without its colon does not eat the next tap", async ({ page }
 	await expect(page.locator("#time-depart")).toHaveValue("21:20");
 });
 
-test("“We’ve left” says so when it is too late for a place", async ({ page }) => {
+test("“We’ve left” an hour late: a shorter festival, not a lost one", async ({ page }) => {
 	await page.clock.install({ time: at("15:35") });
 	await page.goto("/?lang=en#train");
 	await times(page).nth(0).getByRole("button", { name: "15:30", exact: true }).click();
@@ -55,10 +55,12 @@ test("“We’ve left” says so when it is too late for a place", async ({ page
 	await page.getByRole("button", { name: "Plan my day" }).click();
 	await page.clock.runFor(600);
 	await page.getByRole("button", { name: "Start my day" }).click();
-	await page.clock.setSystemTime(at("16:59"));
+	await page.clock.setSystemTime(at("17:38"));
 	await page.reload();
 	await page.getByRole("button", { name: "We’ve left" }).click();
-	await expect(page.locator(".toast")).toContainText("Took out");
+	await expect(page.locator("#main .now")).toContainText("Liwa Village");
+	await expect(page.locator("#main .now")).toContainText("20:11"); // when to leave it for the train
+	await expect(page.locator(".toast")).not.toContainText("Took out");
 });
 
 test("“Plan from now” survives closing the app, and never keeps a train home that has gone", async ({ page }) => {
