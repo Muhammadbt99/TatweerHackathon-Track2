@@ -58,13 +58,14 @@ export function homeScreen(app) {
     finjan(),
     el('h1', { class: 'sr' }, `${t('appName')}: ${t('tagline')}`),
     tripCard(app),
+    el('div', { class: 'home-first' }, linkBar(`stage.html?demo=1&${lang}`, 'bell', 'seeIt.link')), // the special part, before the doors
     el('h2', { class: 'sr' }, t('doorsTitle')),
     el('ul', { class: 'doors' },
       el('li', {}, door('visit', '#train', 'train', 'doorVisit', 'doorVisitWhy', trainsToday(app))),
       // The owner's door opens the page for every business: when visitors come, and about how many.
       el('li', {}, door('food', `food.html?${lang}${isDemo ? '&demo=1' : ''}`, 'restaurant', 'foodLink', 'foodLinkWhy')),
       el('li', {}, door('owner', `business.html?${lang}`, 'board', 'doorOwner', 'doorOwnerWhy'))),
-    el('div', { class: 'home-more' }, linkBar(`stage.html?demo=1&${lang}`, 'bell', 'seeIt.link'), linkBar(`together.html?${lang}`, 'board', 'together.link')),
+    el('div', { class: 'home-more' }, linkBar(`together.html?${lang}`, 'board', 'together.link')),
     el('p', { class: 'home-note' }, t('homeNote'), ' ', el('a', { class: 'link', href: `try.html?${lang}` }, t('sides.link'))),
     el('p', { class: 'home-note alone' }, el('a', { class: 'link', href: `passport.html?${lang}` }, t('passport.home'))),
     el('p', { class: 'home-note alone' }, el('a', { class: 'link', href: `business.html?${lang}#rides` }, t('rideAsk.jump'))),

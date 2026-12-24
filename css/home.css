@@ -105,7 +105,10 @@
 .home-note.alone { margin-top: 2px; }
 .home-note.alone .link { display: inline-flex; align-items: center; min-height: 44px; }
 
-/* two more ways in, under the doors: host anything, and the passport */
+/* the special part, before the doors: one tap reaching a cafe's screen */
+.home-first .food-link { margin: 0; border: 2px solid var(--brass); }
+@media (max-width: 699px) { .home.tray > .home-first { margin-bottom: -8px; } }
+
+/* another way in, under the doors: host anything */
 .home-more { display: grid; gap: 10px; margin-top: 14px; }
 .home-more .food-link { margin: 0; }
-@media (min-width: 700px) { .home-more { grid-template-columns: 1fr 1fr; } }

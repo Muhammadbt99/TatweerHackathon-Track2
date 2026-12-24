@@ -140,7 +140,7 @@ export const WORDS = {
       example: 'Example: a made-up cafe',
     },
     stage: { phone: 'A visitor’s phone', cafe: 'The cafe’s screen', again: 'Start again', title: 'Qadimoon · قادمون: a live example' },
-    seeIt: { link: 'Watch it work', linkWhy: 'Tap “I’m coming” on a phone and see it reach a cafe’s screen. An example cafe.', day: 'Try “I’m coming” at an example cafe' },
+    seeIt: { link: 'Watch it work', linkWhy: 'See one tap reach an example cafe’s screen.', day: 'Try “I’m coming” at an example cafe' },
     // the stage's guide: one line at a time, and what the cafe sees once the visit lands
     guide: {
       step: 'Step {n} of 5', plan: 'On the phone, tap “{button}”.', coming: 'At {place}, tap “{button}”.', send: 'Tap “{button}”. The cafe gets only what you see there.',
@@ -533,7 +533,7 @@ export const WORDS = {
       example: 'مثال: مقهى خيالي',
     },
     stage: { phone: 'هاتف الزائر', cafe: 'شاشة المقهى', again: 'ابدأ من جديد', title: 'قادمون · Qadimoon: مثال مباشر' },
-    seeIt: { link: 'شاهده يعمل', linkWhy: 'اضغط «أنا قادم» على هاتف وشاهده يصل إلى شاشة مقهى. المقهى مثال.', day: 'جرّب «أنا قادم» مع مقهى المثال' },
+    seeIt: { link: 'شاهده يعمل', linkWhy: 'شاهد ضغطة واحدة تصل إلى شاشة مقهى المثال.', day: 'جرّب «أنا قادم» مع مقهى المثال' },
     // دليل المسرح: سطر واحد في كل مرة، ثم ما يراه المقهى
     guide: {
       step: 'الخطوة {n} من 5', plan: 'على الهاتف، اضغط «{button}».', coming: 'عند {place}، اضغط «{button}».', send: 'اضغط «{button}». لا يصل إلى المقهى إلا ما تراه هناك.',

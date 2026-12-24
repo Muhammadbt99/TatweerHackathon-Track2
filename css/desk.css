@@ -76,6 +76,11 @@
 
 	/* ---------- Home: the three doors in a row, how it works under them ---------- */
 	.home { gap: 26px; }
+	.home.tray > .home-first { margin-bottom: -16px; } /* one low line, so the three cards still fit a laptop screen */
+	.home-first .food-link { grid-template-columns: 34px minmax(0, 1fr) auto; min-height: 44px; padding-block: 3px; }
+	.home-first .food-link-node { width: 34px; height: 34px; }
+	.home-first .food-link-node .icon { width: 20px; height: 20px; }
+	.home-first .food-link > span:not(.food-link-node) { display: flex; align-items: baseline; gap: 14px; }
 	.doors { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
 	.doors li { display: flex; }
 	.door {
