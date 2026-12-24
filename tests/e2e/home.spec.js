@@ -4,7 +4,7 @@ import { expect, test } from "@playwright/test";
 import { LANGS, horizontalOverflow, openApp, waitForScreen, watchProblems, words } from "./helpers.js";
 
 // The two doors, by where they go: visitors and businesses.
-const DOORS = { visit: /#train$/, owner: /business\.html\?lang=(en|ar)$/ };
+const DOORS = { visit: /#way$/, owner: /business\.html\?lang=(en|ar)$/ };
 
 for (const lang of LANGS) {
 	const w = words(lang);

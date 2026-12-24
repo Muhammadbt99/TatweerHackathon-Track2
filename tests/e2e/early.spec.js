@@ -55,3 +55,20 @@ for (const lang of ["en", "ar"]) {
 		await expect(word).toHaveText(lang === "ar" ? "أشخاص" : "people");
 	});
 }
+
+for (const lang of ["en", "ar"]) {
+	test(`${lang}: a new visitor is asked how they are coming, once, and nothing is picked for them`, async ({ page }) => {
+		await page.goto(`/?lang=${lang}`);
+		await page.locator("a.door.visit").click();
+		await expect(page.locator(".ask-way [data-way]")).toHaveCount(5);
+		await expect(page.locator("#skyline")).toHaveText(t("ways.title", {}, lang));
+		await expect(page.locator(".ask-way [aria-pressed=true]")).toHaveCount(0);
+		await page.locator(".ask-way [data-way=car]").click();
+		await expect(page.locator(".ways [data-way=car]")).toHaveAttribute("aria-pressed", "true");
+		await expect(page.locator("#start-from")).toBeVisible();
+		await page.goBack();
+		await page.locator("a.door.visit").click();
+		await expect(page.locator("form.tray")).toBeVisible();
+		await expect(page.locator(".ask-way")).toHaveCount(0);
+	});
+}

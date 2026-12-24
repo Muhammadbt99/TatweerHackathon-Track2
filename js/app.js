@@ -11,7 +11,7 @@ import { snapTrains, runsOn, suggestPlan } from './planner.js';
 import { loadData } from './data.js';
 import { buildScene, setHour } from './scene.js';
 import { homeScreen, homeSky } from './screen-home.js';
-import { trainScreen, trainSky } from './screen-train.js';
+import { trainScreen, trainSky, wayScreen, waySky } from './screen-train.js';
 import { dayScreen, daySky } from './screen-day.js';
 import { nowScreen, nowSky } from './screen-now.js';
 import { demoTrip, leadDemo, startDemo } from './demo.js';
@@ -27,7 +27,7 @@ import { withGoal } from './goal.js';
 const $ = id => document.getElementById(id);
 
 // Each screen is two functions: one draws the page, one draws the words in the sky.
-const SCREENS = { home: [homeScreen, homeSky], train: [trainScreen, trainSky], day: [dayScreen, daySky], now: [nowScreen, nowSky] };
+const SCREENS = { home: [homeScreen, homeSky], way: [wayScreen, waySky], train: [trainScreen, trainSky], day: [dayScreen, daySky], now: [nowScreen, nowSky] };
 
 // Nothing picked yet, and today's last train in has come: a new plan starts from tomorrow, as Home already says.
 // By road: after nine in the evening.
@@ -179,6 +179,7 @@ function rest() {
 function canOpen(screen) {
   if (screen === 'day') return !!app.trip();
   if (screen === 'now') return !!app.day;
+  if (screen === 'way') return !app.trip() && !app.form.by; // "How are you coming?" is asked once
   return true;
 }
 
@@ -198,7 +199,7 @@ function drawBar() {
   $('nav').replaceChildren(home, el('ol', {}, Object.entries(names).map(([screen, word]) =>
     // a step you cannot open yet still answers a tap, with a word on why (a disabled button would say nothing)
     el('li', {}, el('button', {
-      type: 'button', 'aria-current': screen === app.screen ? 'step' : null, 'aria-disabled': canOpen(screen) ? null : 'true',
+      type: 'button', 'aria-current': screen === (app.screen === 'way' ? 'train' : app.screen) ? 'step' : null, 'aria-disabled': canOpen(screen) ? null : 'true',
       onclick: () => (!canOpen(screen) ? app.toast(t(LATER[screen])) : screen === 'day' ? app.planDay() : app.go(screen)),
     }, t(word))))));
   const other = language() === 'en' ? 'ar' : 'en';
@@ -208,7 +209,7 @@ function drawBar() {
 }
 
 function draw() {
-  document.body.dataset.screen = app.screen;
+  document.body.dataset.screen = app.screen === 'way' ? 'train' : app.screen; // the same look: it is the first half of that step
   if ($('example')) $('example').textContent = t('example');
   document.documentElement.lang = language();
   document.documentElement.dir = language() === 'ar' ? 'rtl' : 'ltr';
@@ -217,7 +218,7 @@ function draw() {
   $('app-brand').textContent = t('appName'); // the name in the desktop app's top bar
   drawBar();
   app.sky();
-  const title = { train: 'myTrain', day: 'myDay' }[app.screen]; // a heading for people using a screen reader
+  const title = { way: 'ways.title', train: 'myTrain', day: 'myDay' }[app.screen]; // a heading for people using a screen reader
   $('main').replaceChildren(...[title && el('h1', { class: 'sr' }, t(title)), SCREENS[app.screen][0](app)].filter(Boolean));
   if (app.screen === 'day') $('main').querySelector('.ticket')?.after(savedNote()); // "Ready offline", under the ticket
 }
@@ -231,6 +232,7 @@ function show() {
   // Nothing asked for: Home. "My day" or "Now" with no trip yet: My train, where a trip starts.
   else dropOldAsk(null); // a ride to take back that had no connection last time
   const screen = Object.hasOwn(SCREENS, wanted) ? (canOpen(wanted) ? wanted : 'train') : 'home';
+  if (wanted === 'way' && screen === 'train') history.replaceState(history.state, '', '#train');
   if (Object.hasOwn(LATER, wanted) && screen !== wanted) setTimeout(() => app.toast(t(LATER[wanted])), 0); // say why we are not there
   const moved = screen !== app.screen;
   app.screen = screen;

@@ -51,7 +51,7 @@ export function homeScreen(app) {
     tripCard(app),
     el('h2', { class: 'sr' }, t('doorsTitle')),
     el('ul', { class: 'doors' },
-      el('li', {}, door('visit', '#train', 'pin', 'doorVisit', 'doorVisitWhy')),
+      el('li', {}, door('visit', '#way', 'pin', 'doorVisit', 'doorVisitWhy')),
       el('li', {}, door('owner', `business.html?${lang}`, 'board', 'doorOwner', 'doorOwnerWhy'))),
     el('button', { class: 'live-here', type: 'button', onclick: () => liveHere(app) }, icon('home'), el('span', {}, t('liveHere.title')), icon('go')),
     el('p', { class: 'home-note' }, t('homeNote')),

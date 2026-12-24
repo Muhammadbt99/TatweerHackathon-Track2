@@ -103,6 +103,15 @@
 .ways .icon { width: 26px; height: 26px; color: var(--terra); }
 .ways button[aria-pressed=true] { background: var(--night); box-shadow: none; color: var(--cream); }
 .ways button[aria-pressed=true] .icon { color: var(--brass); }
+/* asked once, before the form: big, one under the other on a phone, side by side on a wide screen */
+.ask-way .ways { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+.ask-way .ways button { grid-template-columns: 34px minmax(0, 1fr); justify-items: start; align-items: center; gap: 16px; min-height: 68px; padding: 8px 22px; border-radius: 20px; font: 400 1.5rem/1.1 var(--poster); }
+.ask-way .ways button span { padding-top: 4px; }
+.ask-way .ways .icon { width: 34px; height: 34px; }
+@media (min-width: 900px) {
+  .ask-way .ways { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .ask-way .ways button { grid-template-columns: 1fr; justify-items: center; min-height: 150px; }
+}
 .where.by-road .label { font-size: 0.9375rem; font-weight: 400; }
 .one-cafe { display: flex; align-items: center; justify-content: center; min-height: 44px; font-weight: 600; }
 

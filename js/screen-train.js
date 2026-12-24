@@ -18,8 +18,13 @@ export function trainSky(app) {
 }
 
 // How they come: the first question on Home and on this screen. `now`: the one that is picked.
-export const waysRow = (choose, now = null) => el('div', { class: 'ways', role: 'group', 'aria-label': t('ways.title') }, WAYS.map(way =>
+export const waysRow = (choose, now = null, ways = WAYS) => el('div', { class: 'ways', role: 'group', 'aria-label': t('ways.title') }, ways.map(way =>
   el('button', { type: 'button', 'data-way': way, 'aria-pressed': now && String(way === now), onclick: () => choose(way) }, icon(way), el('span', {}, t(`ways.${way}`)))));
+
+// Before the form, for a new visitor: how are you coming? Most people drive, so nothing is picked for them.
+export const waySky = () => el('p', { class: 'sky-big in' }, t('ways.title'));
+export const wayScreen = app => el('div', { class: 'tray ask-way' }, finjan(), 
+  waysRow(way => { app.setWay(way); location.replace('#train'); }, null, ['car', 'train', 'bus', 'taxi', 'tour'])); // replace: Back goes to Home
 
 export function trainScreen(app) {
   const { form } = app, road = !!form.by, words = (key, vars) => tripWords(form, key, vars);
