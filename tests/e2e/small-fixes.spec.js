@@ -59,12 +59,6 @@ test("a wrong answer in the business form goes away once you type", async ({ pag
 	await expect(page.locator("#status")).toBeEmpty();
 });
 
-test("home has a way in for drivers", async ({ page }) => {
-	await openApp(page, "en", "home");
-	await page.locator(".home-fold summary").click();
-	await expect(page.getByRole("link", { name: "I drive a taxi" })).toHaveAttribute("href", /drivers\.html\?lang=en/);
-});
-
 test("the land fills a wide window right to its edge, with nothing cut off", async ({ page }) => {
 	await page.setViewportSize({ width: 1600, height: 900 });
 	await openApp(page, "en", "day").catch(() => {});

@@ -331,12 +331,11 @@ export const WORDS = {
 
     // ---- rebrand and home ----
     home: 'Home', back: 'Back', brandMeans: 'means “they are coming”',
-    tagline: 'Tell Liwa you’re coming.',
+    tagline: 'Know before you go. Know before they come.',
     doorsTitle: 'Who are you?',
-    doorVisit: 'Plan my day in Liwa', doorVisitWhy: 'By car, train, bus, taxi or tour.',
-    homeMore: 'More',
+    doorVisit: 'I’m coming to Liwa', doorVisitWhy: 'By car, train, bus, taxi or tour.',
     homeNote: 'Free. It doesn’t sell tickets or book rides.',
-    doorOwner: 'I run a place in Liwa', doorOwnerWhy: 'See when visitors come.',
+    liveHere: { title: 'I live here', train: 'The train to Abu Dhabi and back', today: 'On today' }, doorOwner: 'People are coming to me', doorOwnerWhy: 'A cafe, shop, taxi or event.',
     foodLink: 'Where to eat', foodLinkWhy: 'Menus, prices and maps',
     askLink: 'Ask about Liwa', askLinkWhy: 'Places, food and getting around',
     localOwned: 'Locally owned', localCount: 'Local businesses in your day: {n}',
@@ -721,12 +720,11 @@ export const WORDS = {
 
     // ---- إعادة التسمية والصفحة الرئيسية ----
     home: 'الرئيسية', back: 'رجوع', brandMeans: 'تعني «إنهم في الطريق»',
-    tagline: 'أخبر ليوا أنك قادم.',
+    tagline: 'اعرف قبل أن تذهب. اعرف قبل أن يصلوا.',
     doorsTitle: 'من أنت؟',
-    doorVisit: 'خطّط يومي في ليوا', doorVisitWhy: 'بالسيارة أو القطار أو الحافلة أو التاكسي أو مع جولة.',
-    homeMore: 'المزيد',
+    doorVisit: 'أنا قادم إلى ليوا', doorVisitWhy: 'بالسيارة أو القطار أو الحافلة أو التاكسي أو مع جولة.',
     homeNote: 'مجاني. لا يبيع التذاكر ولا يحجز سيارات الأجرة.',
-    doorOwner: 'لديّ مقهى أو محل في ليوا', doorOwnerWhy: 'اعرف متى يأتي الزوار.',
+    liveHere: { title: 'أنا من سكان ليوا', train: 'القطار إلى أبوظبي والعودة', today: 'اليوم' }, doorOwner: 'عندي ضيوف قادمون', doorOwnerWhy: 'مقهى أو متجر أو تاكسي أو مناسبة.',
     foodLink: 'أين تأكل', foodLinkWhy: 'قوائم وأسعار وخرائط',
     askLink: 'اسأل عن ليوا', askLinkWhy: 'الأماكن والطعام والتنقّل',
     localOwned: 'مشروع محلي', localCount: 'مشاريع محلية في يومك: {n}',

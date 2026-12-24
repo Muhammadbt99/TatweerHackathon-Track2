@@ -1,10 +1,10 @@
-/* Home: the name in the sky, three doors on the tray, and how it works as a little train line. */
+/* Home: the name in the sky and two doors on the tray. */
 [data-screen=home] main { flex: 1; display: flex; flex-direction: column; }
-.sky-tag { font-size: clamp(29px, 9.4cqw, 54px); text-wrap: balance; } /* 320 to 390 wide: clear of the window */
+.sky-tag { font-size: clamp(25px, 7.6cqw, 54px); text-wrap: balance; } /* a sentence a line, from 320 wide */
 
 .home { gap: 22px; }
 
-/* --- the three doors --- */
+/* --- the two doors --- */
 .doors { display: grid; gap: 12px; }
 .door {
   display: grid; grid-template-columns: 52px minmax(0, 1fr) 22px; gap: 14px; align-items: center;
@@ -16,16 +16,12 @@
 .door:active { transform: translateY(2px); box-shadow: inset 0 0 0 2px rgb(91 70 40 / .16), 0 1px 0 #dcc28c; }
 .door:hover { box-shadow: inset 0 0 0 3px var(--door), 0 3px 0 #dcc28c; }
 .door.owner { --door: var(--palm); }
-.door.gaps { --door: var(--night); }
-.door.food { --door: #8a4b12; }
 .door-node { display: grid; place-items: center; width: 52px; height: 52px; border-radius: 50%; background: var(--door); color: #fff6e4; }
 .door-node .icon { width: 27px; height: 27px; }
 .door-words { min-width: 0; }
 .door strong { display: block; font: 400 1.5625rem/1.05 var(--poster); padding-top: 4px; color: var(--door); overflow-wrap: anywhere; }
 .door small { display: block; padding-top: 3px; font-size: 1rem; line-height: 1.35; color: var(--earth); }
 .door > .icon { color: var(--door); width: 22px; height: 22px; stroke-width: 2.4; }
-
-/* --- how it works: three stations on one line --- */
 
 @media (max-width: 359px) {
   .door { grid-template-columns: 44px minmax(0, 1fr) 18px; gap: 10px; padding-inline: 10px; }
@@ -71,14 +67,6 @@
   .home .door small { max-width: 30ch; }
   .home .door small { font-size: 1rem; padding-top: 4px; }
   .home .door > .icon { display: none; }
-  /* three doors: the train across the top, food and businesses side by side under it */
-  .home .doors { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
-  .home .doors li:first-child { grid-column: 1 / -1; }
-  .home .door.food, .home .door.owner { padding: 12px 8px; gap: 6px; }
-  .home .door.food .door-node, .home .door.owner .door-node { width: 56px; height: 56px; }
-  .home .door.food .door-node .icon, .home .door.owner .door-node .icon { width: 30px; height: 30px; }
-  .home .door.food strong, .home .door.owner strong { font-size: clamp(1.1875rem, 5.4cqw, 1.5rem); }
-  .home .door.food small, .home .door.owner small { font-size: 0.875rem; }
 }
 
 /* Your past trips (js/screen-home.js): on this phone only */
@@ -104,19 +92,13 @@
 .home-links li:last-child:nth-child(odd) { grid-column: 1 / -1; }
 .home-links :is(a, button) { display: flex; width: 100%; text-align: start; align-items: center; gap: 10px; min-height: 52px; height: 100%; padding: 8px 12px; font-weight: 600; line-height: 1.3; color: var(--ink); text-decoration: none; }
 .home-links .icon { flex: none; width: 22px; height: 22px; color: var(--terra); }
-.home-note.alone { margin-top: 2px; }
-.home-note.alone .link { display: inline-flex; align-items: center; min-height: 44px; }
 
-/* the special part, before the doors: one tap reaching a cafe's screen */
-.home-first .food-link { margin: 0; border: 2px solid var(--brass); }
-@media (max-width: 699px) { .home.tray > .home-first { margin-bottom: -8px; } }
-
-/* the smaller doors, shut until wanted */
-.home-fold { margin-top: 14px; }
-.home-fold summary { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 52px; padding: 6px 16px; border-radius: 16px; background: #fff8ea; font-weight: 600; line-height: 1.3; cursor: pointer; list-style: none; }
-.home-fold summary::-webkit-details-marker { display: none; }
-.home-fold summary::after { content: ''; flex: none; width: 9px; height: 9px; margin-top: -4px; border: solid var(--terra); border-width: 0 2.5px 2.5px 0; transform: rotate(45deg); }
-.home-fold[open] summary::after { margin-top: 6px; transform: rotate(-135deg); }
-.home-fold .home-links { margin-top: 8px; }
+/* under the doors: the third way in, and two small links */
+.live-here { display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 8px 18px; border-radius: 18px; background: #fff8ea; box-shadow: inset 0 0 0 2px rgb(91 70 40 / .16); color: var(--ink); font-weight: 600; font-size: 1.0625rem; text-align: start; cursor: pointer; }
+.live-here span { flex: 1; }
+.live-here .icon { width: 24px; height: 24px; color: var(--terra); }
+.home-foot { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 22px; margin: -8px 0 0; }
+.home-foot :is(a, button) { display: inline-flex; align-items: center; gap: 6px; min-height: 48px; font-weight: 600; color: inherit; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
+.home-foot .icon { width: 18px; height: 18px; }
 
 :root[lang=ar] .sky-name { display: none; }

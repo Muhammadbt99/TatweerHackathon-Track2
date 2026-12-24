@@ -54,7 +54,7 @@ A free phone app that plans a visitor's day around their train, and tells Liwa's
 
 **Quickest:** [try every side](https://track2.technebula.org/try.html), one tap each for the visitor, cafe, driver and owner. Or step by step:
 
-1. **Visitor:** open the [app](https://track2.technebula.org/), tap **Plan my day in Liwa**, then **Train** (or Car, Bus, Taxi, Tour), pick your two times, then **Plan my day**.
+1. **Visitor:** open the [app](https://track2.technebula.org/), tap **I’m coming to Liwa**, then **Train** (or Car, Bus, Taxi, Tour), pick your two times, then **Plan my day**.
 2. **Cafe:** open the [stage](https://track2.technebula.org/stage.html?demo=1). On the phone tap **Plan my day**, **I'm coming**, then **Send**. The cafe's board counts them in.
 3. **Driver:** open [Rides wanted](https://track2.technebula.org/business.html?demo=1#rides) to see who needs a car off each train (example numbers).
 4. **Any business:** open [For businesses](https://track2.technebula.org/business.html) to see the next two weeks.
