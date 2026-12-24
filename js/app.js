@@ -15,7 +15,7 @@ import { trainScreen, trainSky } from './screen-train.js';
 import { dayScreen, daySky } from './screen-day.js';
 import { nowScreen, nowSky } from './screen-now.js';
 import { demoTrip, leadDemo, startDemo } from './demo.js';
-import { withExample } from './example.js';
+import { EXAMPLE_ID, withExample } from './example.js';
 import { finishRides } from './any-ride.js';
 import { cancelAhead, findBoards, finishCancels, finishSends, forgetOldVisits, followVisits } from './coming.js';
 import { followOwners } from './owner-news.js';
@@ -103,7 +103,10 @@ export const app = {
     const key = app.keyOf(trip);
     const fresh = key !== app.planFor; // a new plan: nobody has seen what was in it before
     if (fresh) {
-      app.setOrder(suggestPlan(trip, app.data.plan)?.order ?? []);
+      const order = suggestPlan(trip, app.data.plan)?.order ?? [];
+      // the example always has its made-up cafe, whichever way you come, so "I'm coming" can be tried
+      const example = isDemo && trip.station === 'liwa' && withGoal(trip, order, EXAMPLE_ID, app.data.plan);
+      app.setOrder(example ? example.order : order);
       app.planFor = key;
       save('planFor', key);
     }

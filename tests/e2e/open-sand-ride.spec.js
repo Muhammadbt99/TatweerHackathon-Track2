@@ -5,6 +5,14 @@ import { LANGS, words } from "./helpers.js";
 const at = (page, when) => page.clock.setFixedTime(new Date(`${when}+04:00`));
 const noSideways = (page) => page.evaluate(() => document.scrollingElement.scrollWidth - innerWidth);
 
+for (const by of ["train", "car", "bus", "taxi", "tour"])
+	for (const day of ["", "&day=long"])
+		test(`the example day by ${by}${day && ", a long one"} has the made-up cafe and one "I'm coming"`, async ({ page }) => {
+			await page.goto(`/?demo=1&by=${by}${day}&lang=en#day`);
+			await expect(page.locator("#main .ticket")).toContainText("Rimal Cafe");
+			await expect(page.locator("#main [data-coming]")).toHaveCount(1);
+		});
+
 for (const lang of LANGS) {
 	const say = words(lang);
 	test(`${lang}: the open places come first, the closed ones are folded, and another time changes both`, async ({ page }) => {
