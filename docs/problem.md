@@ -7,7 +7,7 @@
 | **Visitor** | You arrive, and it's hard to get around | Liwa Hotel arranged its own cars, The National reports, "because taxi services are limited in the area". [1] "There is no festival shuttle from Liwa Station to Tal Moreeb." [2] | [Ask for a ride](https://track2.technebula.org/?demo=1&by=bus#day) between any two places |
 | **Driver** | You come a long way without knowing who is waiting | Taxi drivers said they had come from Madinat Zayed, "around 65km away". [3] That they can't know who is waiting is our own point. | [Rides wanted](https://track2.technebula.org/drivers.html): how many people, where and when |
 | **Business** | Visitors pass by | "We used to be a region people drove through without stopping much," says Dr Salma Al Mansouri, from Liwa. [4] | [A day plan](https://track2.technebula.org/) with a local place in it |
-| **Cafe** | You can't tell how many to get ready for | This one is our guess. Our [four-week trial](pilot.md) will show if it's right. | [One tap](https://track2.technebula.org/stage.html?demo=1): how many, and what time |
+| **Cafe** | You can't tell how many to get ready for | Khalifa University spoke to more than 50 UAE hotels. One cause of waste: "over-estimation of number of diners". [5] That small cafes in Liwa have it too is our guess. Our [four-week trial](pilot.md) will show. | [One tap](https://track2.technebula.org/stage.html?demo=1): how many, and what time |
 
 ## Also in the app
 
@@ -15,7 +15,7 @@
 - **I'm driving, and I want a place to know I'm coming.** [Pick a real one](https://track2.technebula.org/car.html), and get the words to say and the number to call, in Arabic or English.
 - **Are there steps? A prayer room?** [Owners say so on their card](https://track2.technebula.org/food.html?demo=1&station=liwa).
 - **I'm driving to the dunes.** [A short list before the sand](https://track2.technebula.org/?demo=1&by=car#day), and a message to someone who will notice if you're not back.
-- **Is this camp or bike advert real?** Police say fake ones "demand advance payments". [5] The same list warns you before you pay.
+- **Is this camp or bike advert real?** Police say fake ones "demand advance payments". [6] The same list warns you before you pay.
 
 ## Sources
 
@@ -23,6 +23,7 @@
 2. [Khaleej Times](https://www.khaleejtimes.com/uae/transport/liwa-festival-tickets-train-taxi-fares-food-guide), 11 December 2026
 3. [Khaleej Times](https://www.khaleejtimes.com/uae/etihad-rail-liwa-station-travel-options-car-rental-taxis), 4 December 2026
 4. [Khaleej Times](https://www.khaleejtimes.com/uae/etihad-rail-liwa-zayed-city-stations-al-dhafra-residents-safe-festival-route-economic-boost), 23 July 2026
-5. [Khaleej Times](https://www.khaleejtimes.com/uae/abu-dhabi-police-fake-liwa-festival-deals-visitors), 21 December 2026
+5. [Khalifa University](https://www.ku.ac.ae/helping-uae-hotels-reduce-food-waste), 21 September 2018
+6. [Khaleej Times](https://www.khaleejtimes.com/uae/abu-dhabi-police-fake-liwa-festival-deals-visitors), 21 December 2026
 
 Every other fact in the app: [sources.md](sources.md).
