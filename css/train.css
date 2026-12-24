@@ -1,5 +1,5 @@
 /* Screen 1: the fold-down tray table under the window. */
-.tray { position: relative; margin-top: 34px; padding: 20px 20px calc(20px + env(safe-area-inset-bottom)); background: linear-gradient(#fdf5e4, #f4e3bf 420px); border-radius: 30px 30px 0 0; box-shadow: inset 0 3px 0 #fffaf0, 0 -10px 0 -2px #d6b878, 0 -22px 34px rgb(3 7 22 / .35); display: grid; gap: 14px; flex: 1; align-content: start; }
+.tray { position: relative; margin-top: 34px; padding: 20px 20px calc(20px + env(safe-area-inset-bottom)); background: linear-gradient(#fdf5e4, #f4e3bf 420px); border-radius: 30px 30px 0 0; box-shadow: inset 0 3px 0 #fffaf0, 0 -10px 0 -2px #d6b878, 0 -22px 34px rgb(3 7 22 / .35); display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; flex: 1; align-content: start; }
 [data-screen=train] main { flex: 1; display: flex; flex-direction: column; }
 
 .finjan { position: absolute; top: -84px; inset-inline-end: 34px; width: 64px; height: 84px; overflow: visible; }
@@ -22,7 +22,7 @@
 .day-shown small { font-size: 0.9375rem; font-weight: 400; color: var(--earth); }
 @media (forced-colors: active) { .day-pick select { color: CanvasText; } .day-shown, .day-pick::after { display: none; } }
 
-.times { display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: repeat(4, auto); gap: 0 10px; position: relative; }
+.times { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: repeat(4, auto); gap: 0 10px; position: relative; }
 .times::before { content: ''; position: absolute; inset-block: 4px; inset-inline-start: calc(50% - 1px); border-inline-start: 3px dotted #cdb078; }
 /* both columns share their rows, so the times line up even when one label is longer */
 .time { min-width: 0; text-align: center; display: grid; grid-row: 1 / 5; grid-template-rows: subgrid; align-items: end; }
@@ -32,7 +32,7 @@
 .time .note { min-height: 24px; font-size: 1rem; color: var(--earth); }
 .time .note.bad { color: var(--terra); font-weight: 600; }
 .time .label { font-weight: 400; padding-inline: 2px; }
-.chips { display: grid; align-self: start; padding-inline: 4px; grid-template-columns: 1fr 1fr; gap: 8px; }
+.chips { display: grid; align-self: start; padding-inline: 4px; grid-template-columns: repeat(auto-fit, minmax(max(3.5rem, 40%), 1fr)); gap: 8px; }
 .chips button { min-height: 48px; border-radius: 16px; background: rgb(91 70 40 / .1); font-weight: 600; font-size: 1.0625rem; }
 .chips button[aria-pressed=true] { background: var(--night); color: var(--cream); }
 
@@ -42,7 +42,7 @@
 .stepper output { display: block; font: 400 2rem/.9 var(--poster); padding-top: 4px; color: var(--ink); }
 .stepper button:disabled { opacity: .4; }
 
-.stick { display: flex; gap: 12px; align-items: center; position: sticky; bottom: 0; margin-inline: -20px; padding: 12px 20px calc(12px + env(safe-area-inset-bottom)); background: linear-gradient(rgb(244 227 191 / 0), #f4e3bf 26px); z-index: 2; }
+.stick { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; position: sticky; bottom: 0; margin-inline: -20px; padding: 12px 20px calc(12px + env(safe-area-inset-bottom)); background: linear-gradient(rgb(244 227 191 / 0), #f4e3bf 26px); z-index: 2; }
 .stick .big { width: auto; flex: 1; font-size: 1.5rem; padding-inline: 10px; }
 .small { font-size: 1rem; color: var(--earth); text-align: center; display: grid; gap: 2px; justify-items: center; }
 

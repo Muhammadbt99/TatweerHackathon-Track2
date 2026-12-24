@@ -3,6 +3,8 @@
 .join { display: grid; gap: 14px; width: 100%; max-width: 480px; margin: 0 auto; padding: 10px 16px calc(24px + env(safe-area-inset-bottom)); }
 .join-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .join-ask { display: flex; align-items: center; gap: 8px; font-weight: 600; color: #f0cf85; }
+.join-top .lang { flex: none; } /* its word never spills over the edge with large text */
+.join-ask { min-width: 0; }
 .join-ask .icon { stroke-width: 2.2; }
 .join h1 { font: 400 clamp(36px, 11vw, 54px)/1.05 var(--poster); text-align: center; padding-top: .1em; text-wrap: balance; overflow-wrap: anywhere; }
 .join-body { display: grid; gap: 16px; }
