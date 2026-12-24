@@ -15,7 +15,7 @@ import { buildScene, setHour } from './scene.js';
 import { startDemo } from './demo.js';
 import { exampleCafe, withExample } from './example.js';
 import { timetable } from './planner.js';
-import { arrival, boardFor, cafeNow, cleanNote, countsFile, reachMinutes, trainArrived, trainsToday, byCar, NOT_COMING, ON_TIME, NOTE_MOST, STATUSES } from './visits.js';
+import { arrival, boardFor, cafeNow, cleanNote, countsFile, reachMinutes, trainArrived, trainsToday, byCar, readyKey, NOT_COMING, ON_TIME, NOTE_MOST, STATUSES } from './visits.js';
 import { qrSvg } from './qr.js';
 import { flap, timeFlaps } from './flaps.js';
 import { post } from './post.js';
@@ -59,6 +59,7 @@ let trouble = null;       // null, 'lost' or 'badKey'
 let heardAt = 0;          // when we last heard something
 const lines = [];         // the lines on the board, top to bottom
 const glowing = new Map();
+const turned = new Map(); // a train's readyKey → { way: 'up' or 'down', timer }, while its number has just changed
 const hidden = new Map(); // key → expected|people, for old rows the cafe chose to hide
 // Groups the owner chose not to count, because they look made up: "key|expected|people". Kept on this device only.
 // If the visitor changes the time or the group, it is counted again.
@@ -140,7 +141,7 @@ function makeLine() {
       trainWord.textContent = t(car ? 'board.car' : 'board.train');
       words.textContent = sentence(visit);
       const word = t(visit.came ? 'board.undo' : 'board.theyCame');
-      if (button.textContent !== word) button.replaceChildren(icon(visit.came ? 'undo' : 'check'), word);
+      if (button.textContent !== word) button.replaceChildren(icon(visit.came ? 'undo' : 'people'), word);
       button.setAttribute('aria-label', `${word}: ${t('pair', { a: group(visit.people), b: time(visit.expected) })}`);
       if (skip) { skip.title = t('board.dontCount'); skip.setAttribute('aria-label', `${t('board.dontCount')}: ${t('pair', { a: group(visit.people), b: time(visit.expected) })}`); }
       const canMark = visit.came || trainArrived(visit, minutes);
@@ -181,7 +182,7 @@ function draw() {
     el('strong', {}, t(visits.length ? 'board.emptyNow' : 'board.empty')),
     el('span', {}, t('board.emptyMore')),
   ]);
-  $('sign').classList.toggle('old-news', !!trouble);
+  document.body.classList.toggle('old-news', !!trouble);
   drawOwner(board, clock);
   showToday();
   drawTrouble();
@@ -219,6 +220,7 @@ function drawBusy(clock) {
   ]);
 }
 
+const turn = r => turned.get(r.train % 1440 + (r.car ? 1440 : 0))?.way;
 function drawOwner(board, clock) {
   // a bad key: the buttons and the summary cannot work without one, so only the notice shows
   $('owner').hidden = !place || trouble === 'badKey';
@@ -230,7 +232,7 @@ function drawOwner(board, clock) {
   const rows = trainsToday(counted(), clock, { arrivals, reach });
   const known = visits !== null; // until we hear, we do not say 0
   const left = (visits ?? []).length - counted().length;
-  const key = JSON.stringify([rows, known && board, readyFor, language(), evening(clock), left, advice(), reviews]);
+  const key = JSON.stringify([rows, known && board, readyFor, language(), evening(clock), left, advice(), reviews, rows.map(turn)]);
   const stat = (word, big, small) => el('div', { class: 'stat' }, el('dt', {}, t(word)), el('dd', {}, el('strong', {}, big), el('span', {}, small)));
   // Only the trains an owner can still act on, and the ones that brought somebody.
   const useful = rows.filter(r => r.people > 0 || (!LOOK && r.state !== 'in'));
@@ -238,14 +240,14 @@ function drawOwner(board, clock) {
     data && !arrivals.length && el('p', { class: 'owner-note' }, t('owner.noTimetable')),
     useful.length > 0 && el('ol', { class: 'trains' }, useful.map(r => el('li', { class: r.state },
       el('p', { class: 'train-time' }, rowName(r)),
-      el('p', { class: `train-people${r.people ? '' : ' none'}` }, r.people ? group(r.people) : t('owner.noTaps')),
+      el('p', { class: `train-people${r.people ? '' : ' none'}` }, turn(r) && icon(turn(r)), r.people ? group(r.people) : t('owner.noTaps')),
       el('p', { class: 'train-more' }, [
         r.around !== null && !r.car && t('owner.about', { time: time(r.around) }),
         !r.timetable && !r.car && t('owner.notTimetable'),
       ].filter(Boolean).join(' · ')),
       r.people > r.came && post.ready && readyButton(r)))),
     known && board.expected > 0 && el('p', { class: 'owner-note' }, advice()),
-    known && left > 0 && el('p', { class: 'owner-note' }, t('owner.leftOut', { n: left }), ' ', el('button', { class: 'count-again', type: 'button', onclick: countAgain }, t('owner.countAgain'))),
+    known && left > 0 && el('p', { class: 'owner-note' }, el('button', { class: 'count-again', type: 'button', onclick: countAgain }, icon('undo'), t('owner.countAgain'), ` (${left})`)),
     known && board.demo > 0 && !isDemo && el('p', { class: 'owner-note' }, t('owner.demoTaps', { n: board.demo })),
     known && board.later.length > 0 && el('p', { class: 'owner-later' }, el('strong', {}, `${t('board.later')}: `),
       board.later.map(d => t('pair', { a: dateText(d.date), b: group(d.people) })).join(' · ')),
@@ -326,7 +328,7 @@ function readyButton(r) {
       try { await post.ready(train, !on); say(t(on ? 'owner.readyOff' : 'owner.readySaid')); } catch { say(t('board.notSaved'), true); }
       answering = false;
       $('owner-sum').querySelector(`.ready[data-train="${train}"]`)?.focus({ preventScroll: true });
-    } }, icon(on ? 'check' : 'bell'), t(on ? 'owner.readySaid' : 'owner.ready'));
+    } }, icon(on ? 'check' : 'cup'), t(on ? 'owner.readySaid' : 'owner.ready'));
 }
 
 // ---------- Open, Busy or Closed today ----------
@@ -544,12 +546,23 @@ function hear(list, ready = [], thought = reviews) {
     ];
     const gone = [...before.values()].filter(v => v.date >= today && !list.some(x => x.key === v.key));
     for (const [, v] of news) glow(v.key);
-    if (news.length) { sound.play('ding'); shine(); }
+    for (const v of gone) if (v.date === today) point(readyKey(v), 'down');
+    for (const [, v] of news) if (v.date === today) {
+      const was = before.get(v.key), more = was && was.date === today && readyKey(was) === readyKey(v) ? v.people - was.people : 1;
+      if (more) point(readyKey(v), more > 0 ? 'up' : 'down');
+    }
+    if (news.length) { sound.play('ding'); shine(); } else if (gone.length) sound.play('leave');
     const words = [...news, ...gone.map(v => ['sayGone', v])].map(([word, v]) => t(`board.${word}`, { line: told(v) }));
     if (words.length) say(words.join('. '));
   }
   draw();
   if (first) drawTools();
+}
+
+// An arrow beside a train's number for a moment: more people, or fewer. It needs no reading.
+function point(train, way) {
+  clearTimeout(turned.get(train)?.timer);
+  turned.set(train, { way, timer: setTimeout(() => { turned.delete(train); draw(); }, FRESH) });
 }
 
 function glow(key) {
