@@ -92,3 +92,9 @@ for (const lang of LANGS) {
 		});
 	});
 }
+
+test("a link cut short still leads somewhere", async ({ page }) => {
+	await page.goto("/join.html?lang=en");
+	await page.getByRole("link", { name: "Tell a place you’re coming" }).click();
+	await expect(page).toHaveURL(/car\.html/);
+});

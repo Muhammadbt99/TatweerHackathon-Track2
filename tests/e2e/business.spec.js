@@ -80,10 +80,15 @@ test.describe("the business page", () => {
 		await page.clock.setFixedTime(new Date("2026-12-14T13:40:00Z")); // 17:40 in the UAE
 		await noWeather(page);
 		await page.goto("/business.html?lang=en");
+		if (page.viewportSize().width < 900) { // one line on a phone until it is opened
+			await expect(page.locator(".biz-hours")).toBeHidden();
+			await page.locator(".biz-hourly summary").click();
+		}
 		await expect(page.locator(".biz-hours li.now")).toHaveCount(1);
 		await expect(page.locator(".biz-hours li.now .sr")).toHaveText(/^17:30: .*\(Now\)$/);
 		await expect(page.locator(".biz-hours .now-tag")).toHaveText("Now");
 		await page.locator(".biz-tile").nth(1).click();
+		await expect(page.locator(".biz-hours")).toBeVisible(); // it stays open for the next day
 		await expect(page.locator(".biz-hours li.now")).toHaveCount(0);
 	});
 

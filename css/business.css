@@ -121,3 +121,10 @@
 .biz-screen a { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; }
 .biz-screen .main { margin-top: 12px; padding: 0 16px; border-radius: 26px; background: var(--night); color: var(--cream); font-weight: 700; text-decoration: none; }
 .biz-screen .main .icon { width: 20px; height: 20px; }
+
+.biz-hourly { margin-top: 12px; }
+.biz-hourly summary { display: flex; align-items: center; min-height: 48px; cursor: pointer; font: 400 1.125rem/1.2 var(--poster); list-style: none; }
+.biz-hourly summary::-webkit-details-marker { display: none; }
+.biz-hourly summary::after { content: ""; width: 9px; height: 9px; margin-inline: auto 4px; border: solid currentColor; border-width: 0 2px 2px 0; transform: translateY(-3px) rotate(45deg); }
+.biz-hourly[open] summary::after { transform: translateY(3px) rotate(225deg); }
+.biz-day .biz-hourly .busy-why { margin-top: 2px; }

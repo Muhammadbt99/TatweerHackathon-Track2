@@ -57,7 +57,8 @@ function draw(focus = null) {
   $('lang').lang = other;
   $('lang').title = t('otherLanguage'); // its name is the word you see, for voice control
 
-  if (!place || !data) return show(el('p', { class: 'join-problem' }, t(place ? 'loadError' : 'join.badLink')));
+  if (!place || !data) return show(el('p', { class: 'join-problem' }, t(place ? 'loadError' : 'join.badLink')),
+    !place && parent === window && el('a', { class: 'link wide', href: `car.html?lang=${language()}` }, t('car.title')));
   const station = pick(data.stations.find(s => s.id === place.nearestStation)?.name);
   document.body.classList.toggle('ready', !!sent && news?.step === 'ready');
   if (sent) return show(card(sent.visit, station, true), news && el('p', { class: 'join-news', role: 'status' }, newsText()), el('button', { class: 'link wide', type: 'button', onclick: cancel }, t('cancelVisit')), note());

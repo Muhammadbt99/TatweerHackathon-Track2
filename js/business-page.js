@@ -50,6 +50,9 @@ const seats = v => t('biz.seats', { trains: counted('trains', v.arrive.length), 
 // The last day our timetable covers. After it we do not know, which is not the same as no trains.
 const lastKnown = () => data.trains.filter(x => x.toStation === 'liwa').reduce((last, x) => (x.validTo > last ? x.validTo : last), '');
 
+// The chart is one line on a phone until it is opened, and open on a wide screen, where there is room beside it.
+let hourly = matchMedia('(min-width: 900px)').matches;
+
 function drawDay(d) {
   const v = d.visitors;
   const top = Math.max(1, ...v.hours.map(h => h.about));
@@ -64,14 +67,14 @@ function drawDay(d) {
       el('p', { class: 'biz-seats' }, `${seats(v)}. ${t('biz.unknown')}`),
       el('ol', { class: 'biz-plan' }, el('li', { class: 'biz-do open' }, t('biz.trainsIn', { times: v.arrive.map(hour).join(' · ') })),
         el('li', { class: 'biz-do last' }, t('biz.shareHome', { time: hour(v.home.at(-1)) }))),
+      el('details', { class: 'biz-hourly', open: hourly }, el('summary', { onclick: event => { hourly = !event.currentTarget.parentNode.open; } }, t('biz.byHour')),
       el('ul', { class: 'busy-why' }, d.reasons.map(r => el('li', { class: r.up ? 'up' : 'down' }, icon(r.up ? 'up' : 'down'), why(r)))),
-      el('h3', {}, t('biz.byHour')),
       el('ol', { class: 'biz-hours', 'aria-label': t('biz.byHour') }, v.hours.map(h => el('li', {
         class: [h === v.busiest && 'peak', h === current && 'now'].filter(Boolean).join(' '),
       }, el('span', { class: 'sr' }, `${hour(h.at)}: ${t(`biz.level.${level(h, v)}`)}${h === current ? ` (${t('biz.nowTag')})` : ''}`),
       h === current && el('span', { class: 'now-tag', style: `--h:${h.about / top}`, 'aria-hidden': 'true' }, t('biz.nowTag')),
       el('span', { class: 'col', style: `--h:${h.about / top}; --t:${h.about / top}`, 'aria-hidden': 'true' }),
-      v.arrive.some(a => a > h.at - STEP && a <= h.at) && el('span', { class: 'came', 'aria-hidden': 'true' }, icon('train')), el('span', { class: 'hour' }, h.at % 180 === 0 ? hour(h.at) : '')))),
+      v.arrive.some(a => a > h.at - STEP && a <= h.at) && el('span', { class: 'came', 'aria-hidden': 'true' }, icon('train')), el('span', { class: 'hour' }, h.at % 180 === 0 ? hour(h.at) : ''))))),
       el('div', { class: 'biz-keep' },
         el('button', { type: 'button', class: 'biz-share', onclick: () => share(d) }, icon('share'), t('biz.share')),
         el('button', { type: 'button', class: 'biz-print-it', onclick: () => window.print() }, icon('print'), t('biz.print'))),
