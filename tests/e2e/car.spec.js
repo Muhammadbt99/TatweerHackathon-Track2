@@ -77,3 +77,61 @@ test("once they came: a review, and another cafe", async ({ page, context }) => 
 	await page.getByRole("button", { name: "Tell another cafe" }).click();
 	await expect(page.locator(".join-send")).toBeVisible();
 });
+
+test("a driver with no signal: it waits, sends itself once, and Don't send means it", async ({ page }) => {
+	let up = true;
+	const calls = [];
+	await page.route("**/api/**", (r) => {
+		const path = new URL(r.request().url()).pathname, method = r.request().method();
+		if (method !== "GET") calls.push([method, path.split("/").pop(), up]);
+		if (!up) return r.abort();
+		return r.fulfill({ json: path.endsWith("/boards") ? { ok: true, boards: ["almaha-cafe"] } : { ok: true, says: {}, came: false, ready: false } });
+	});
+	const online = () => page.evaluate(() => dispatchEvent(new Event("online")));
+	await page.goto("/car.html?lang=en");
+	await expect(page.locator(".join-send")).toBeVisible();
+	up = false;
+	await page.reload(); // opened again with no signal: the cafe is still there
+	const at = page.locator('[data-key="at"]');
+	await at.selectOption({ index: 1 });
+	await page.locator(".join-send").click();
+	await expect(page.locator("#body")).toContainText("Waiting for signal");
+	await page.getByRole("button", { name: "Don’t send" }).click();
+	await expect(page.locator("#body")).not.toContainText("Waiting for signal");
+	const dropped = calls[0][1];
+	up = true;
+	await online();
+	await expect.poll(() => calls.some(([m, id, ok]) => m === "DELETE" && id === dropped && ok)).toBe(true);
+	expect(calls.filter(([m, , ok]) => m === "PUT" && ok)).toHaveLength(0);
+	up = false;
+	await page.locator(".join-send").click();
+	await expect(page.locator("#body")).toContainText("Waiting for signal");
+	up = true;
+	await online();
+	await expect(page.locator(".stamp")).toHaveText("On their board");
+	await online();
+	expect(calls.filter(([m, , ok]) => m === "PUT" && ok)).toHaveLength(1);
+});
+
+test("a driver's tap that waited past its own time is not sent with a new one", async ({ page }) => {
+	let up = true;
+	const puts = [];
+	await page.route("**/api/**", (r) => {
+		if (!up) return r.abort();
+		if (r.request().method() === "PUT") puts.push(r.request().postDataJSON());
+		return r.fulfill({ json: new URL(r.request().url()).pathname.endsWith("/boards") ? { ok: true, boards: ["almaha-cafe"] } : { ok: true, says: {} } });
+	});
+	await page.clock.install({ time: new Date("2026-12-25T17:05:00+04:00") });
+	await page.goto("/car.html?lang=en");
+	await page.locator('[data-key="at"]').selectOption({ index: 0 }); // 17:15
+	up = false;
+	await page.locator(".join-send").click();
+	await expect(page.locator("#body")).toContainText("Waiting for signal");
+	await page.clock.fastForward("20:00");
+	up = true;
+	await page.evaluate(() => dispatchEvent(new Event("online")));
+	await expect(page.locator("#body")).not.toContainText("Waiting for signal");
+	await page.clock.fastForward("01:00");
+	expect(puts).toHaveLength(0);
+	await expect(page.locator(".join-send")).toHaveText("I’m coming");
+});
