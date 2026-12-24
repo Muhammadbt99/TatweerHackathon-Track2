@@ -18,7 +18,7 @@ async function reach(page, id, timeout = 40_000) {
 		{ timeout },
 	);
 }
-const IDS = ["home", "train", "day", "cost", "near", "coming", "board", "arrivals", "now", "help", "food", "business", "listing", "close"];
+const IDS = ["home", "train", "day", "cost", "coming", "board", "arrivals", "now", "help", "food", "business", "listing", "close"];
 const N = IDS.length;
 const at = (id) => IDS.indexOf(id);
 
@@ -74,7 +74,7 @@ test.describe("demo", () => {
 		await reach(page, "day");
 		await page.keyboard.press("Space");
 		await expect(page.locator("body")).toHaveClass(/paused/);
-		await expect(page.locator("#progress")).toHaveAttribute("aria-valuetext", "Scene 3 of 14");
+		await expect(page.locator("#progress")).toHaveAttribute("aria-valuetext", "Scene 3 of 13");
 		await page.keyboard.press("Space");
 		await reach(page, "cost");
 		await page.keyboard.press("Space");
@@ -105,7 +105,7 @@ test.describe("demo", () => {
 		// ...and here we pause it and step through with Next, so a slow computer cannot miss a scene
 		await page.getByRole("button", { name: "Pause" }).click();
 		const captions = new Set([await page.locator("#main").textContent()]);
-		for (const id of ["day", "cost", "near", "coming", "board"]) {
+		for (const id of ["day", "cost", "coming", "board"]) {
 			await page.getByRole("button", { name: "Next" }).click();
 			await reach(page, id);
 			captions.add(await page.locator("#main").textContent());

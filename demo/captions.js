@@ -33,11 +33,6 @@ export const CAPTIONS = {
     fallback: { en: 'What the day costs: the train there and back, taxis, and any tickets.', ar: 'كلفة اليوم: القطار ذهابًا وإيابًا وسيارات الأجرة وأي تذاكر.' },
     sub: { en: 'At the lowest published fares. Food and discounts are left out, and it says so.', ar: 'بأقل الأسعار المنشورة. الطعام والخصومات غير محسوبة، وهذا مكتوب فيه.' },
   },
-  near: {
-    kicker: { en: 'The visitor · Near the station', ar: 'الزائر · قرب المحطة' },
-    main: { en: 'Near the station: the nearest mosques, pharmacies, clinics and fuel.', ar: 'قرب المحطة: أقرب المساجد والصيدليات والعيادات ومحطات الوقود.' },
-    sub: { en: 'Each with how far it is, and a map link.', ar: 'لكل منها المسافة ورابط للخريطة.' },
-  },
   coming: {
     kicker: { en: 'The visitor · I’m coming', ar: 'الزائر · أنا قادم' },
     main: { en: '“I’m coming”, then Send, tells the cafe: {people}, here around {expected}.', ar: '«أنا قادم» ثم «أرسل» يخبران المقهى: {people}، يصلون نحو {expected}.' },

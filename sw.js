@@ -14,6 +14,7 @@ const FILES = [
   'demo/', 'demo/index.html', 'demo/demo.css', 'demo/demo.js', 'demo/runner.js', 'demo/scenes.js', 'demo/captions.js', 'demo/qr.svg', // the self-playing demo
   'fonts/lalezar.woff2', 'fonts/alexandria.woff2',
   'icons/icon.svg', 'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png',
+  'car.html', 'js/car.js', // telling a cafe you come by car
   'join.html', 'css/join.css', 'js/join.js', 'js/qr.js', // audience mode: the QR code and the page it opens
   'photos/machboos.jpg', 'photos/biryani.jpg', 'photos/lemon-mint.jpg', 'photos/karak.jpg', 'photos/luqaimat.jpg', 'photos/arabic-coffee.jpg', 'photos/fresh-dates.jpg', 'photos/date-pastries.jpg', 'photos/coffee-pot.jpg', 'photos/cheese-bread.jpg', 'photos/zaatar-bread.jpg', 'photos/samosa.jpg', // the dishes of the made-up example menus
   'photos/al-dhafra-honey-cover.jpg', 'photos/al-dhafra-honey-logo.jpg', 'photos/al-dhafra-honey-1kg.jpg', 'photos/al-dhafra-honey-500g.jpg', 'photos/al-dhafra-honey-300g.jpg', // the photos Al Dhafra Honey sent

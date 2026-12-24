@@ -273,6 +273,12 @@ class SendingAVisit(Running):
         finally:
             visits.MOST_A_DAY = usual
 
+    def test_somebody_who_drives_can_be_marked_a_little_before_their_time(self):
+        self.assertEqual(self.send(expected=960, trainIn=960, trainHome=960), 200)
+        visit = {**GOOD, "expected": 960, "trainIn": 960, "trainHome": 960}
+        now = lambda minute: datetime.fromisoformat(GOOD["date"]).replace(tzinfo=timezone(timedelta(hours=4))).timestamp() + minute * 60
+        self.assertEqual([visits.train_arrived(visit, now(m)) for m in (930, 940, 960)], [False, True, True])
+
     def test_one_train_cannot_fill_the_day(self):
         visits.MOST_A_TRAIN, usual = 2, visits.MOST_A_TRAIN
         try:

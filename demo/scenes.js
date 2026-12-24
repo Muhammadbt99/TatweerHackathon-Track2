@@ -54,13 +54,8 @@ export const SCENES = [
     },
   },
   {
-    // the nearest pharmacies, clinics, mosques and fuel, each with a map link
-    id: 'near', focus: 'phone', side: 'board', caption: 'near', hold: 7000,
-    steps: [{ show: '#main .essentials-link', look: true }, { wait: 600, look: true }, { press: 'openNear' }, { wait: 500 }],
-  },
-  {
     id: 'coming', focus: 'phone', side: 'board', caption: 'coming', hold: 7000,
-    steps: [{ press: 'closeNear', only: '#sheet[open] .essentials-note' }, { wait: 300 }, { show: '#main .invite', look: true }, { wait: 1200 }, { press: 'imComing' }, { wait: 700 }],
+    steps: [{ show: '#main .invite', look: true }, { wait: 1200 }, { press: 'imComing' }, { wait: 700 }],
     read: {
       people: { frame: 'phone', selector: '#sheet .card dd', kind: 'text' },
       expected: { frame: 'phone', selector: '#sheet .card .card-when .sr', kind: 'time' },

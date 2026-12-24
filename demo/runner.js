@@ -21,10 +21,6 @@ export const SAFE = {
   startDay: { selector: '#main .actions button.big', word: 'start' },
   // My day: open "Cost of the day" (only if it is closed)
   openCost: { selector: '#main details.cost:not([open]) > summary' },
-  // My day: "Near the station", which opens a sheet of pharmacies, clinics, mosques and fuel
-  openNear: { selector: '#main .essentials-link' },
-  // the sheet's close button (the scene presses it only while Near the station is open)
-  closeNear: { selector: '#sheet[open] .sheet-close' },
   // Now: open "If you miss the train" (only if it is closed)
   openMiss: { selector: '#main details.miss-card:not([open]) > summary' },
   // Now: "Food near the station", only the link that stays in demo mode (it goes to food.html?...&demo=1)

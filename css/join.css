@@ -48,3 +48,11 @@
   .join-card .colon { font-size: 40px; width: 14px; }
   .chips { gap: 4px; }
 }
+
+/* car.html: somebody who drives picks a day, a time and how many */
+.car-cafe { text-align: center; }
+.car-picks { display: grid; grid-template-columns: 1.2fr 1fr .8fr; gap: 8px; align-items: end; }
+.car-pick { display: grid; gap: 6px; min-width: 0; font-weight: 600; }
+.car-pick select { width: 100%; min-height: 52px; padding: 0 10px; border: 0; border-radius: 16px; background: var(--cream); color: var(--ink, #1b1a2e); font: inherit; font-size: 1.0625rem; }
+.join a.big { text-align: center; text-decoration: none; }
+@media (max-width: 359px) { .car-picks { grid-template-columns: 1fr 1fr; } }

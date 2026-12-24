@@ -125,3 +125,7 @@
 .home-fold summary::after { content: ''; flex: none; width: 9px; height: 9px; margin-top: -4px; border: solid var(--terra); border-width: 0 2.5px 2.5px 0; transform: rotate(45deg); }
 .home-fold[open] summary::after { margin-top: 6px; transform: rotate(-135deg); }
 .home-fold .home-links { margin-top: 8px; }
+
+/* under the train door: people who drive have a page of their own */
+.door-car { display: flex; align-items: center; justify-content: center; min-height: 44px; font-weight: 600; }
+.home .doors li:first-child { flex-direction: column; }

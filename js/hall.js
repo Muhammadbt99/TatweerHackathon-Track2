@@ -21,7 +21,7 @@ const time = minutes => `\u2066${clockText(minutes)}\u2069`;
 
 // `does`: what the buttons do → { go, ready, again, fresh, board, close }. `sound`: js/sound.js
 export function makeHall(box, does, sound) {
-  let step = 'boarding', lost = false, visits = [], train = null, href = '', leaving = 0;
+  let step = 'boarding', lost = false, visits = [], train = null, href = '', leaving = 0, stopped = false;
   const digits = [flap(), flap(), flap()];
   const number = el('span', { class: 'flaps hall-number', 'aria-hidden': 'true' }, digits.map(d => d.node));
   const windows = Array.from({ length: SEATS }, () => el('i'));
@@ -119,6 +119,7 @@ export function makeHall(box, does, sound) {
     // The train pulls out; then the cafe knows. Resolves when it has gone.
     async go() {
       if (leaving) return leaving;
+      stopped = false;
       sound.play('whoosh');
       box.classList.add('leaving');
       const way = document.documentElement.dir === 'rtl' ? -1 : 1;
@@ -127,10 +128,12 @@ export function makeHall(box, does, sound) {
       await leaving;
       leaving = 0;
       box.classList.remove('leaving');
+      if (stopped) return;
       if (step === 'boarding') this.to('left');
       sound.play('ding');
     },
     to(next) {
+      if (next === 'boarding') { stopped = true; visits = []; engine.getAnimations().forEach(a => a.cancel()); tally(); }
       if (next === step) return;
       step = next;
       if (next === 'boarding') { visits = []; engine.getAnimations().forEach(a => a.cancel()); }

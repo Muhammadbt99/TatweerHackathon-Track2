@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Coming by car?</title>
+<meta name="description" content="Driving to Liwa? Tell a cafe when you get there and how many you are. No name, no phone number.">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#13214a">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/lalezar.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/alexandria.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/now.css">
+<link rel="stylesheet" href="css/join.css">
+</head>
+<body class="join-page">
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <symbol id="i-car" viewBox="0 0 24 24"><path d="M5 16.5H3v-3.2l2.2-1 2.1-4.5a2.2 2.2 0 0 1 2-1.3h5.2c.8 0 1.5.4 1.9 1.1L19 12l2 1v3.5h-2M9 16.5h6M5.5 12.2H19"/><circle cx="7" cy="16.8" r="2"/><circle cx="17" cy="16.8" r="2"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M4.500 12.500l5 5L19.500 7"/></symbol>
+    <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 16.500V11a6 6 0 0 1 12 0v5.500l1.500 2h-15ZM10 21h4"/></symbol>
+  </defs>
+</svg>
+
+<!-- For people who drive: one cafe, one time, how many. The same tap as "I'm coming" from the train. -->
+<main class="join" id="main">
+  <div class="join-top">
+    <p class="join-ask" id="ask"></p>
+    <button class="lang" id="lang" type="button"></button>
+  </div>
+  <h1 id="place"></h1>
+  <div class="join-body" id="body"></div>
+</main>
+<p class="sr" id="say" role="status"></p>
+
+<noscript><div dir="ltr" style="position:relative;z-index:5;max-width:40rem;margin:1rem auto;padding:1.25rem;border-radius:14px;background:#fbf3df;color:#13214a;font:1.0625rem/1.55 system-ui,sans-serif">
+  <p style="margin:0">Driving to Liwa? Tell a cafe when you get there and how many you are. No name and no phone number. This page needs JavaScript.</p>
+</div></noscript>
+<!-- If the page cannot start (a file lost on a bad signal, or missing offline), say so instead of showing a blank page.
+     The words and styles are written here, not in js/words.js or css/, because those may be the files that failed.
+     This block is the same in every page; tests/fallback.test.js checks that. -->
+<div id="oops" role="alert" dir="ltr" hidden style="position:fixed;inset:0;z-index:2147483647;display:grid;place-content:center;gap:1rem;padding:1.5rem;background:#13214a;color:#fff;font:1.125rem/1.5 system-ui,sans-serif;text-align:center">
+  <p style="margin:0">Something didn’t load.<br><span lang="ar" dir="rtl">لم يكتمل تحميل الصفحة.</span></p>
+  <button type="button" onclick="location.reload()" style="min-height:48px;padding:.5rem 1.5rem;border:0;border-radius:999px;background:#fff;color:#13214a;font:inherit;font-weight:700;cursor:pointer">Try again · <span lang="ar" dir="rtl">حاول مرة أخرى</span></button>
+</div>
+<style>#oops[hidden], html[data-started] #oops { display: none !important; }</style>
+<script>
+// Until the page marks itself started (js/store.js started()): a script that fails to load gets one
+// reload, then this note. A crash, or a long wait with nothing drawn, also shows it. It never loops.
+(function () {
+  var done = function () { return document.documentElement.hasAttribute('data-started'); };
+  var oops = function () { if (!done()) document.getElementById('oops').hidden = false; };
+  addEventListener('error', function (e) {
+    if (done()) return;
+    if (e.target && e.target.tagName === 'SCRIPT') {
+      try { if (!sessionStorage.triedAgain) { sessionStorage.triedAgain = 1; location.reload(); return; } } catch (x) { /* no storage: no reload */ }
+    } else if (e.target !== window) return; // an image or a font: the page still works
+    oops();
+  }, true);
+  addEventListener('unhandledrejection', oops);
+  // a slow signal is not a failure: while files keep arriving, wait, up to a minute
+  var wait = function () {
+    var last = Math.max.apply(null, performance.getEntriesByType('resource').map(function (r) { return r.responseEnd; }).concat(0)), t = performance.now();
+    if (!done() && t < 60000 && t - last < 5000) setTimeout(wait, 1000); else oops();
+  };
+  setTimeout(wait, 8000);
+})();
+</script>
+<script type="module" src="js/car.js"></script>
+</body>
+</html>

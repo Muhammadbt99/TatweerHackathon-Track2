@@ -15,7 +15,7 @@ import { buildScene, setHour } from './scene.js';
 import { startDemo } from './demo.js';
 import { exampleCafe, withExample } from './example.js';
 import { timetable } from './planner.js';
-import { arrival, boardFor, cafeNow, cleanNote, countsFile, reachMinutes, trainArrived, trainsToday, NOT_COMING, NOTE_MOST, STATUSES } from './visits.js';
+import { arrival, boardFor, cafeNow, cleanNote, countsFile, reachMinutes, trainArrived, trainsToday, byCar, NOT_COMING, ON_TIME, NOTE_MOST, STATUSES } from './visits.js';
 import { qrSvg } from './qr.js';
 import { flap, timeFlaps } from './flaps.js';
 import { post } from './post.js';
@@ -97,12 +97,12 @@ function makeLine() {
     if (!shown || busy || Date.now() - changedAt < 700) return;
     // nobody can be here before their train gets in, however sure the cafe is
     if (!shown.came && !trainArrived(shown, cafeNow(now()).minutes)) {
-      say(t('board.waitTrain', { time: time(shown.trainIn) }), true);
+      say(waitText(shown), true);
       return;
     }
     busy = true;
     // the minute they came is kept for claim 1; our server uses its own clock, the demo uses this one
-    try { await post.mark(shown.key, !shown.came, Math.floor(cafeNow(now()).minutes)); say(''); } catch (error) { say(error.why === 'early' ? t('board.waitTrain', { time: time(shown.trainIn) }) : t('board.notSaved'), true); }
+    try { await post.mark(shown.key, !shown.came, Math.floor(cafeNow(now()).minutes)); say(''); } catch (error) { say(error.why === 'early' ? waitText(shown) : t('board.notSaved'), true); }
     busy = false;
   });
 
@@ -123,19 +123,21 @@ function makeLine() {
       const { state, n } = blank ? {} : arrival(visit, minutes);
       at.spin(blank ? null : visit.expected);
       people.spin(blank ? '' : String(visit.people), other ? 260 : 0, other && !blank ? 4 : 0);
-      train.spin(blank ? '' : time(visit.trainIn), other ? 420 : 0);
+      const car = !blank && byCar(visit);
+      train.node.hidden = car;
+      train.spin(blank || car ? '' : time(visit.trainIn), other ? 420 : 0);
       const wait = blank ? '' : state === 'in' && n > 1 && n < 60 ? t('board.mins', { n }) : t(`board.${state}`, { time: lengthText(n) });
       when.spin(wait, other ? 620 : 0);
       when.node.style.setProperty('--chars', Math.max(6, wait.length)); // long words get smaller letters, so none are cut off
       when.node.dataset.state = state ?? '';
-      home.textContent = blank ? '' : t('board.home', { time: time(visit.trainHome) });
+      home.textContent = blank || car ? '' : t('board.home', { time: time(visit.trainHome) });
       for (const tag of tags) {
         tag.hidden = !visit?.demo || isDemo; // in the example every line is pretend, so no need to say so
         tag.textContent = t('audience.tag');
       }
       if (blank) { words.textContent = ''; return; }
       peopleWord.textContent = t('board.people');
-      trainWord.textContent = t('board.train');
+      trainWord.textContent = t(car ? 'board.car' : 'board.train');
       words.textContent = sentence(visit);
       const word = t(visit.came ? 'board.undo' : 'board.theyCame');
       if (button.textContent !== word) button.replaceChildren(icon(visit.came ? 'undo' : 'check'), word);
@@ -144,12 +146,14 @@ function makeLine() {
       const canMark = visit.came || trainArrived(visit, minutes);
       button.classList.toggle('not-yet', !canMark);
       button.setAttribute('aria-disabled', String(!canMark));
-      button.title = canMark ? '' : t('board.waitTrain', { time: time(visit.trainIn) });
+      button.title = canMark ? '' : waitText(visit);
     },
   };
 }
 
-const sentence = v => t('board.line', { people: group(v.people), time: time(v.expected), train: time(v.trainIn) })
+const waitText = v => (byCar(v) ? t('board.waitCar', { time: time(v.expected - ON_TIME) }) : t('board.waitTrain', { time: time(v.trainIn) }));
+const rowName = r => t(r.car ? 'owner.car' : 'owner.train', { time: time(r.train) });
+const sentence = v => t(byCar(v) ? 'board.lineCar' : 'board.line', { people: group(v.people), time: time(v.expected), train: time(v.trainIn) })
   + (v.demo && !isDemo ? ` (${t('audience.tag')})` : '');
 const oldSig = v => `${v.expected}|${v.people}`;
 const isHidden = (v, minutes) => !v.came && minutes - v.expected > NOT_COMING && hidden.get(v.key) === oldSig(v);
@@ -233,11 +237,11 @@ function drawOwner(board, clock) {
   put($('owner-sum'), key, [
     data && !arrivals.length && el('p', { class: 'owner-note' }, t('owner.noTimetable')),
     useful.length > 0 && el('ol', { class: 'trains' }, useful.map(r => el('li', { class: r.state },
-      el('p', { class: 'train-time' }, t('owner.train', { time: time(r.train) })),
+      el('p', { class: 'train-time' }, rowName(r)),
       el('p', { class: `train-people${r.people ? '' : ' none'}` }, r.people ? group(r.people) : t('owner.noTaps')),
       el('p', { class: 'train-more' }, [
-        r.around !== null && t('owner.about', { time: time(r.around) }),
-        !r.timetable && t('owner.notTimetable'),
+        r.around !== null && !r.car && t('owner.about', { time: time(r.around) }),
+        !r.timetable && !r.car && t('owner.notTimetable'),
       ].filter(Boolean).join(' · ')),
       r.people > r.came && post.ready && readyButton(r.train % 1440)))),
     known && board.expected > 0 && el('p', { class: 'owner-note' }, advice()),
@@ -297,7 +301,7 @@ function dayMessage() {
     isDemo && t('board.example'),
     t('owner.msgTrains', { times: arrivals.map(time).join(' · ') }),
     people ? t('owner.msgPeople', { people: group(people) }) : t('owner.msgNobody'),
-    ...rows.filter(r => r.people).map(r => t('owner.row', { train: t('owner.train', { time: time(r.train) }), people: group(r.people), time: time(r.around) })),
+    ...rows.filter(r => r.people).map(r => t('owner.row', { train: rowName(r), people: group(r.people), time: time(r.around) })),
     people > 0 && advice(),
     people > 0 && t('owner.msgReady'),
   ].filter(Boolean).join('\n');

@@ -131,6 +131,8 @@ def train_arrived(visit, now):
     today, day = cafe_today(now), date.fromisoformat(visit["date"])
     if day != today:
         return day < today
+    if visit["trainIn"] == visit["trainHome"] and visit["expected"] % DAY == visit["trainIn"]:  # by car: no train to wait for
+        return cafe_minutes(now) >= visit["expected"] - ON_TIME
     # trainIn is a clock time, expected is cafe minutes; a 00:30 train on a 15:30 day is 1470.
     train = visit["trainIn"] + DAY * ((visit["expected"] - visit["trainIn"]) // DAY)
     return cafe_minutes(now) >= train
@@ -488,7 +490,7 @@ class Book:
             raise Problem(400)
         with closing(self.open()) as db, db:
             self.check_key(db, place, key)
-            row = db.execute("SELECT date, expected, trainIn, came FROM visits WHERE key = ? AND place = ? AND NOT cancelled",
+            row = db.execute("SELECT date, expected, trainIn, trainHome, came FROM visits WHERE key = ? AND place = ? AND NOT cancelled",
                              (number, place)).fetchone()
             if not row:
                 raise Problem(404)

@@ -69,7 +69,7 @@ describe('pressing buttons', () => {
   });
 
   test('the safe list only moves, plans, opens and closes, sends the demo visit and plays the pretend clock', () => {
-    assert.deepEqual(Object.keys(SAFE).sort(), ['addExample', 'closeNear', 'imComing', 'openCost', 'openExampleMenu', 'openFood', 'openMiss', 'openNear', 'openTrain', 'planDay', 'playDay', 'sendDemo', 'startDay']);
+    assert.deepEqual(Object.keys(SAFE).sort(), ['addExample', 'imComing', 'openCost', 'openExampleMenu', 'openFood', 'openMiss', 'openTrain', 'planDay', 'playDay', 'sendDemo', 'startDay']);
     for (const { selector } of Object.values(SAFE)) assert.doesNotMatch(selector, /share|print|download|ics|tell|call|wa\.me|api/i);
     // on the food page the demo only touches the made-up examples, and the link only if it keeps demo mode
     for (const name of ['openExampleMenu', 'addExample']) assert.match(SAFE[name].selector, /^#examples /);
@@ -79,7 +79,7 @@ describe('pressing buttons', () => {
 
 describe('the scenes', () => {
   test('fourteen scenes in the order of the story, about two minutes in all', () => {
-    assert.deepEqual(SCENES.map(s => s.id), ['home', 'train', 'day', 'cost', 'near', 'coming', 'board', 'arrivals', 'now', 'help', 'food', 'business', 'listing', 'close']);
+    assert.deepEqual(SCENES.map(s => s.id), ['home', 'train', 'day', 'cost', 'coming', 'board', 'arrivals', 'now', 'help', 'food', 'business', 'listing', 'close']);
     const seconds = SCENES.reduce((sum, s) => sum + s.hold, 0) / 1000;
     // the holds start once a scene's steps are done; the steps add about 10 s
     assert.ok(seconds >= 85 && seconds <= 105, `${seconds} s`);
@@ -177,7 +177,7 @@ describe('timing', () => {
     const ids = SCENES.map(s => s.id), n = ids.length;
     const heading = aim(n, ids.indexOf('arrivals'));
     for (let i = 0; i < 3; i++) heading.back();
-    assert.equal(ids[heading.target], 'near');
+    assert.equal(ids[heading.target], 'cost');
     heading.to(0);
     for (let i = 0; i < 20; i++) heading.next();
     assert.equal(heading.target, 20 % n); // round and round

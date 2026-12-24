@@ -61,7 +61,8 @@ export function homeScreen(app) {
     el('div', { class: 'home-first' }, linkBar(`stage.html?demo=1&${lang}`, 'bell', 'seeIt.link')), // the special part, before the doors
     el('h2', { class: 'sr' }, t('doorsTitle')),
     el('ul', { class: 'doors' },
-      el('li', {}, door('visit', '#train', 'train', 'doorVisit', 'doorVisitWhy', trainsToday(app))),
+      el('li', {}, door('visit', '#train', 'train', 'doorVisit', 'doorVisitWhy', trainsToday(app)),
+        el('a', { class: 'link door-car', href: `car.html?${lang}${isDemo ? '&demo=1' : ''}` }, t('car.home'))),
       // The owner's door opens the page for every business: when visitors come, and about how many.
       el('li', {}, door('food', `food.html?${lang}${isDemo ? '&demo=1' : ''}`, 'restaurant', 'foodLink', 'foodLinkWhy')),
       el('li', {}, door('owner', `business.html?${lang}`, 'board', 'doorOwner', 'doorOwnerWhy'))),

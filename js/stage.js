@@ -213,7 +213,7 @@ async function keepUp() {
 }
 
 // "Start again": everybody gets off. Until our server has said yes, nobody from before may come back.
-async function empty() { if (await tellStep('boarding')) emptying = false; }
+async function empty() { if (await askRoom('POST', '', TRIP) && await tellStep('boarding')) emptying = false; }
 
 // The link leaves out our language: each phone opens it in its own.
 const joinHref = () => new URL(`join.html?demo=1&live=1&room=${hallRoom}${day ? `&day=${encodeURIComponent(day)}` : ''}`, location.href).href;
@@ -237,6 +237,7 @@ const hall = makeHall($('hall'), {
     seat((await askRoom())?.visits); // whoever tapped in the last second gets on too
     await hall.go();
     hall.busy = false;
+    if (hall.step !== 'left') return; // "Start again" or "New code" while it was pulling out
     tellStep('left');
     seat((await askRoom())?.visits);
   },
@@ -398,6 +399,7 @@ $('guide-ready').addEventListener('click', () => {
   if (!landed) return;
   toBoard({ type: 'ready', date: landed.date, train: landed.trainIn % 1440, ready: true });
   told = true;
+  answered(true);
   if (innerWidth < 900) showView('phone'); else drawGuide();
   $('guide-skip').focus();
 });

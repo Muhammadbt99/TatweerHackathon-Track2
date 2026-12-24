@@ -160,3 +160,29 @@ test("a tap lost on the way is sent again and counted once, and the phone doesn'
 	expect(await phone.evaluate(async () => (await navigator.serviceWorker.getRegistrations()).length)).toBe(0);
 	await other.close();
 });
+
+test("Start again works while the train is pulling out, and after our server has lost the room", async ({ page, browser }, testInfo) => {
+	test.skip(testInfo.project.name !== "desktop-1280", "the big screen");
+	const w = (key, values = {}) => t(key, values, "en"), hall = page.locator("#hall"), again = hall.getByRole("button", { name: w("stage.again") });
+	const href = await openHall(page, "en", w);
+	await getOn(browser, href, "en", 4);
+	await expect(hall.locator(".hall-count [role=status]")).toHaveText(peopleText(4, "en"));
+	await hall.locator("#hall-go").click();
+	await page.waitForTimeout(900);
+	await again.click();
+	await page.waitForTimeout(4000);
+	await expect(hall).toHaveAttribute("data-step", "boarding"); // it does not leave empty a moment later
+
+	// the laptop slept: the room is gone until it is opened again
+	let open = false;
+	await page.route("**/api/rooms/**", async (route) => {
+		const path = new URL(route.request().url()).pathname;
+		if (route.request().method() === "POST" && !path.endsWith("/step")) open = true;
+		if (!open) return route.fulfill({ status: 404, json: { ok: false } });
+		await route.continue();
+	});
+	await again.click();
+	await expect.poll(() => open, { timeout: 8000 }).toBe(true);
+	await getOn(browser, href, "en", 2);
+	await expect(hall.locator(".hall-count [role=status]")).toHaveText(peopleText(2, "en"), { timeout: 8000 });
+});

@@ -41,6 +41,11 @@ export function makeVisit({ id, place, trip, begin, demo }) {
 const looks = (text, pattern) => typeof text === 'string' && pattern.test(text);
 const whole = (n, low, high) => Number.isInteger(n) && n >= low && n <= high;
 
+// Somebody who drives has no trains, so the time they get there stands in all three places. A train visit can never
+// look like this: its train home leaves later than its train in. The same message, so every board understands it.
+export const makeCarVisit = ({ id, place, date, at, people, demo }) => ({ id, place, date, people, expected: at, trainIn: at % DAY, trainHome: at % DAY, demo });
+export const byCar = v => v.trainIn === v.trainHome && v.expected % DAY === v.trainIn;
+
 // Is this really a visit, with nothing missing and nothing extra?
 export function isVisit(v) {
   return !!v && Object.keys(v).sort().join() === 'date,demo,expected,id,people,place,trainHome,trainIn'
@@ -95,6 +100,7 @@ export function boardSays(sent, planned) {
 // cafe minutes, so a train after midnight belongs to the same cafe night (00:30 on the 15:30
 // train's day is 1470, not 30).
 export function trainArrived(visit, minutes) {
+  if (byCar(visit)) return minutes >= visit.expected - ON_TIME; // no train to wait for, and the road can be quick
   const train = visit.trainIn + DAY * Math.floor((visit.expected - visit.trainIn) / DAY);
   return minutes >= train;
 }
@@ -155,17 +161,20 @@ function middle(visits) {
 //   arrivals: the timetable's arrival times today, in minutes. reach: reachMinutes(...) or null.
 export function trainsToday(visits, { date, minutes }, { arrivals = [], reach = null } = {}) {
   const today = visits.filter(v => v.date === date);
-  const trains = [...new Set([...arrivals, ...today.map(v => v.trainIn)].map(cafeMinute))].sort((a, b) => a - b);
-  const next = trains.find(train => train >= minutes);
-  return trains.map(train => {
-    const on = today.filter(v => cafeMinute(v.trainIn) === train);
+  const drive = today.filter(byCar), ride = today.filter(v => !byCar(v));
+  const trains = [...new Set([...arrivals, ...ride.map(v => v.trainIn)].map(cafeMinute))];
+  const cars = [...new Set(drive.map(v => v.expected))];
+  const next = Math.min(...trains.filter(train => train >= minutes));
+  return [...trains.map(train => ({ train, car: false })), ...cars.map(train => ({ train, car: true }))].sort((a, b) => a.train - b.train).map(({ train, car }) => {
+    const on = car ? drive.filter(v => v.expected === train) : ride.filter(v => cafeMinute(v.trainIn) === train);
     return {
-      train, // cafe minutes: 1470 is 00:30
-      reachFrom: reach === null ? null : train + reach,
+      train, // cafe minutes: 1470 is 00:30. For people who drive: the time they get here
+      car,
+      reachFrom: car ? train : reach === null ? null : train + reach,
       people: total(on), groups: on.length, came: total(on.filter(v => v.came)), demo: on.some(v => v.demo),
       around: middle(on),
       timetable: arrivals.some(a => cafeMinute(a) === train),
-      state: train === next ? 'next' : train < minutes ? 'in' : 'later',
+      state: !car && train === next ? 'next' : train < minutes ? 'in' : 'later',
     };
   });
 }

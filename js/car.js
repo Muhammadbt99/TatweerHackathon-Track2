@@ -1,0 +1,150 @@
+// "Coming by car?": somebody who drives has no train to miss, so they need no plan for the day. They only tell a
+// cafe when they get there and how many they are. It lands on the same board as a tap from the train.
+import { el, icon } from './dom.js';
+import { drawBack } from './back.js';
+import { t, pick, dateText, setLanguage, language, peopleText } from './words.js';
+import { isDemo, load, save, started } from './store.js';
+import { now } from './clock.js';
+import { addDays, clockText } from './time.js';
+import { loadData } from './data.js';
+import { startDemo } from './demo.js';
+import { exampleCafe } from './example.js';
+import { visitStart } from './planner.js';
+import { cafeNow, makeCarVisit, newId } from './visits.js';
+import { timeFlaps } from './flaps.js';
+import { post } from './post.js';
+
+const $ = id => document.getElementById(id);
+const STEP = 15, FIRST = 6 * 60, LAST = 23 * 60 + 45, DAYS = 7, MOST = 12; // MOST: the same as on My train
+const params = new URLSearchParams(location.search);
+const time = minutes => `⁦${clockText(minutes)}⁩`; // times read left to right, even inside Arabic
+
+let cafes = null;  // the places that can receive a visit now
+let form = null;   // { place, date, at, people }
+let sent = null;   // { id, visit, came, ready } once it is on their board
+let trying = null; // the secret number of a send that failed, so trying again never makes two
+let busy = false, why = null;
+
+// The quarter hours still to come on a day, from what the clock says now.
+function slots(date) {
+  const clock = cafeNow(now()), from = date === clock.date ? Math.max(FIRST, Math.ceil((clock.minutes + 1) / STEP) * STEP) : FIRST;
+  const out = [];
+  for (let at = from; at <= LAST; at += STEP) out.push(at);
+  return out;
+}
+const days = () => Array.from({ length: DAYS }, (_, i) => addDays(cafeNow(now()).date, i)).filter(d => slots(d).length);
+
+function tidy() { // a time that has passed while the page was open moves on
+  const all = days();
+  if (!all.includes(form.date)) form.date = all[0];
+  const free = slots(form.date);
+  if (!free.includes(form.at)) form.at = free.find(at => at >= form.at) ?? free[0];
+}
+
+const choose = (word, key, options, number = true) => {
+  const box = el('select', { onchange: () => { form[key] = number ? Number(box.value) : box.value; trying = null; why = null; draw(key); }, 'data-key': key },
+    options.map(([value, words]) => el('option', { value: String(value), selected: value === form[key] }, words)));
+  return el('label', { class: 'car-pick' }, el('span', {}, t(`car.${word}`)), box);
+};
+
+function card(visit) {
+  const flaps = timeFlaps();
+  flaps.set(visit.expected);
+  return el('div', { class: 'join-card stamped' },
+    el('p', { class: 'join-train' }, `${t('board.car')} · ${dateText(visit.date)}`),
+    el('p', { class: 'join-when' }, el('span', { class: 'sr' }, time(visit.expected)), flaps.node),
+    el('p', { class: 'join-group' }, peopleText(visit.people)),
+    el('p', { class: 'stamp' }, icon('check'), stampText()));
+}
+const stampText = () => t(sent.came ? 'hereNow' : sent.ready ? 'cafeReady' : 'onBoard');
+const nameOf = id => pick(cafes?.find(p => p.id === id)?.name ?? (id === exampleCafe.id ? exampleCafe.name : id));
+
+function draw(focus = null) {
+  const lang = language();
+  document.documentElement.lang = lang;
+  document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+  document.title = `${t('car.title')} · ${t('appName')}`;
+  drawBack($('lang').parentNode, './', true);
+  Object.assign($('lang'), { textContent: lang === 'en' ? 'عربي' : 'EN', lang: lang === 'en' ? 'ar' : 'en', title: t('otherLanguage') });
+  $('ask').replaceChildren(icon('car'), t('board.car'));
+  $('place').textContent = sent ? nameOf(sent.visit.place) : t('car.title');
+  document.body.classList.toggle('ready', !!sent?.ready && !sent.came);
+  const show = (...children) => $('body').replaceChildren(...children.filter(Boolean));
+  const problem = () => why && el('p', { class: 'join-problem', role: 'alert' }, t(why === 'came' ? 'alreadyCame' : why === 'nobody' ? 'noBoard' : why === 'busy' ? 'join.busy' : 'noReach'),
+    why === 'nobody' && ' ', why === 'nobody' && el('a', { href: `board.html${location.search}`, target: '_blank' }, t('openExample')));
+
+  if (sent) {
+    show(card(sent.visit), problem(), !sent.came && el('button', { class: 'link wide', type: 'button', disabled: busy, onclick: cancel }, t('cancelVisit')), el('p', { class: 'join-note' }, t('car.note')));
+  } else if (!cafes.length) {
+    show(el('p', { class: 'join-note' }, t('car.none')),
+      el('a', { class: 'big', href: `car.html?demo=1&lang=${lang}` }, t('car.example')),
+      el('a', { class: 'link wide', href: `food.html?lang=${lang}` }, t('car.eat')));
+  } else {
+    tidy();
+    const place = cafes.find(p => p.id === form.place), today = cafeNow(now()).date;
+    const open = visitStart(place, form.date, form.at, 0, 0) !== null;
+    show(el('p', { class: 'join-note' }, t('car.lede')),
+      cafes.length > 1 ? choose('cafe', 'place', cafes.map(p => [p.id, pick(p.name)]), false) : el('p', { class: 'join-train car-cafe' }, pick(place.name)),
+      el('div', { class: 'car-picks' },
+        choose('day', 'date', days().map(d => [d, d === today ? t('todayWord') : dateText(d, lang, false)]), false),
+        choose('at', 'at', slots(form.date).map(at => [at, time(at)])),
+        choose('people', 'people', Array.from({ length: MOST }, (_, i) => [i + 1, String(i + 1)]))),
+      !open && el('p', { class: 'join-problem' }, t('car.closed', { place: pick(place.name) })), problem(),
+      el('button', { class: 'big join-send', type: 'button', disabled: busy || !open, onclick: send }, icon('bell'), busy ? t('sending') : t('imComing')),
+      el('p', { class: 'join-note' }, t('car.note')));
+  }
+  if (focus) $('body').querySelector(focus === 'send' ? '.join-send' : focus === 'cancel' ? '.link' : `[data-key="${focus}"]`)?.focus();
+}
+
+async function send() {
+  if (busy) return;
+  const visit = makeCarVisit({ id: trying ??= newId(), ...form, demo: isDemo });
+  busy = true; why = null;
+  draw();
+  try {
+    await post.send(visit);
+    sent = { id: visit.id, visit, came: false, ready: false };
+    trying = null;
+    save('car', sent);
+    $('say').textContent = t('onBoard');
+  } catch (error) { why = error.why; }
+  busy = false;
+  draw(sent ? 'cancel' : 'send');
+}
+
+async function cancel() {
+  if (busy) return;
+  busy = true; why = null;
+  try {
+    await post.cancel(sent.visit);
+    sent = null;
+    save('car', null);
+    $('say').textContent = t('cancelled');
+  } catch (error) { why = error.why; }
+  busy = false;
+  draw(sent ? 'cancel' : 'send');
+}
+
+async function start() {
+  setLanguage(params.get('lang') ?? load('lang') ?? (navigator.language?.startsWith('ar') ? 'ar' : 'en'));
+  startDemo();
+  $('lang').addEventListener('click', () => { setLanguage(language() === 'en' ? 'ar' : 'en'); save('lang', language()); draw(); $('lang').focus(); });
+  const [data, boards] = await Promise.all([loadData().catch(() => null), isDemo ? [] : post.boards()]);
+  cafes = isDemo ? [exampleCafe] : (data?.places ?? []).filter(p => boards.includes(p.id));
+  const kept = load('car'), clock = cafeNow(now());
+  if (kept?.visit?.date >= clock.date) sent = kept;
+  const asked = new URLSearchParams(location.hash.slice(1)).get('place');
+  form = { place: cafes.find(p => p.id === asked)?.id ?? cafes[0]?.id, date: clock.date, at: Math.ceil((clock.minutes + 60) / STEP) * STEP, people: 2 };
+  draw();
+  post.follow?.(news => {
+    if (sent?.id !== news.id) return;
+    if ((news.ready && !sent.ready) || (news.came && !sent.came)) navigator.vibrate?.(200);
+    sent = { ...sent, came: !!news.came, ready: !!news.ready };
+    save('car', sent);
+    draw();
+    $('say').textContent = stampText();
+  }, sent ? [sent] : []);
+  started();
+}
+
+start();

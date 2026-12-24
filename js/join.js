@@ -141,6 +141,7 @@ async function send() {
     for (let tries = 1; ; tries++) {
       try { await post.send(visit, link.get('door')); break; } catch (error) {
         // a whole hall taps at once: wait a moment and try again, instead of asking them to
+        if (error.why === 'again') { visit.id = trying = newId(); continue; }
         if (!live || tries >= ({ busy: TRIES, gone: BACK, offline: LOST }[error.why] ?? 0)) throw error;
         await new Promise(done => setTimeout(done, 1000 + Math.random() * 2000));
       }
