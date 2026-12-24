@@ -1,6 +1,6 @@
 // "?demo=1" shows a whole day in 20 seconds, for judges. It uses a pretend clock and
 // keeps nothing, so it can never touch a real trip (js/store.js makes sure of that).
-// "?demo=1&day=long" shows a long day instead of a short one.
+// "?demo=1&day=long" shows a long day instead of a short one. "&at=16:05" opens the pretend day at that time.
 import { el, icon } from './dom.js';
 import { t } from './words.js';
 import { toMinutes } from './time.js';
@@ -27,7 +27,8 @@ function setMinute(value) {
 
 export function startDemo() {
   if (!isDemo) return;
-  setMinute(toMinutes(demoTrip.arrive) - 4);
+  const first = toMinutes(demoTrip.arrive) - 4, at = toMinutes(new URLSearchParams(location.search).get('at') ?? '');
+  setMinute(at > first && at < toMinutes(demoTrip.depart) ? at : first);
   usePretendClock(() => midnight + minute * 60000 + (Date.now() - since));
   document.body.classList.add('is-demo');
 }
