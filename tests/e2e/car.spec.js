@@ -34,6 +34,9 @@ test("with no cafe joined it says so, and points to food and the example", async
 	await expect(page.locator("#body")).toContainText("No cafe has joined yet.");
 	await page.getByRole("link", { name: "Try it with an example cafe" }).click();
 	await expect(page.locator(".join-send")).toBeVisible();
+	await expect(page.locator("#body")).not.toContainText("More than 12");
+	await page.locator('[data-key="people"]').selectOption("12");
+	await expect(page.locator("#body")).toContainText("More than 12 of you? Call the cafe first.");
 });
 
 test("closed today, said on the board, reaches a driver before they send", async ({ page, context }) => {

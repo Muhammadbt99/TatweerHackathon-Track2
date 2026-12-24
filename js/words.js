@@ -315,7 +315,7 @@ export const WORDS = {
     car: {
       home: 'Coming by car?', title: 'Coming by car?', lede: 'Tell the cafe before you set off, so they are ready for you.',
       cafe: 'Which cafe?', day: 'Day', at: 'You get there at', people: 'People', closed: '{place} is closed then. Pick another time.',
-      note: 'No name, no phone number. This is not a booking.', none: 'No cafe has joined yet.', eat: 'Places to eat near the station', example: 'Try it with an example cafe', another: 'Tell another cafe',
+      note: 'No name, no phone number. This is not a booking.', none: 'No cafe has joined yet.', eat: 'Places to eat near the station', example: 'Try it with an example cafe', another: 'Tell another cafe', more: 'More than 12 of you? Call the cafe first.',
     },
     join: {
       onTrain: 'You’re on the train', soFar: 'On board now: {people}. Watch the big screen.', left: 'The train has left. The cafe knows you’re coming.', ready: 'The cafe answered everyone on your train.',
@@ -732,7 +732,7 @@ export const WORDS = {
     car: {
       home: 'قادم بالسيارة؟', title: 'قادم بالسيارة؟', lede: 'أخبر المقهى قبل أن تنطلق، ليستعد لاستقبالك.',
       cafe: 'أي مقهى؟', day: 'اليوم', at: 'ستصل الساعة', people: 'العدد', closed: '{place}: المكان مغلق في هذا الوقت. اختر وقتًا آخر.',
-      note: 'بلا اسم وبلا رقم هاتف. هذا ليس حجزًا.', none: 'لم ينضم أي مقهى بعد.', eat: 'أماكن للأكل قرب المحطة', example: 'جرّبه مع مقهى خيالي', another: 'أخبر مقهى آخر',
+      note: 'بلا اسم وبلا رقم هاتف. هذا ليس حجزًا.', none: 'لم ينضم أي مقهى بعد.', eat: 'أماكن للأكل قرب المحطة', example: 'جرّبه مع مقهى خيالي', another: 'أخبر مقهى آخر', more: 'أكثر من 12 شخصًا؟ اتصلوا بالمقهى أولًا.',
     },
     join: {
       onTrain: 'أنت في القطار', soFar: 'في القطار الآن: {people}. شاهد الشاشة الكبيرة.', left: 'انطلق القطار. المقهى يعرف أنك قادم.', ready: 'ردّ المقهى على كل من في قطارك.',

@@ -99,6 +99,7 @@ function draw(focus = null) {
         choose('day', 'date', days().map(d => [d, d === today ? t('todayWord') : dateText(d, lang, false)]), false),
         choose('at', 'at', slots(form.date).map(at => [at, time(at)])),
         choose('people', 'people', Array.from({ length: MOST }, (_, i) => [i + 1, String(i + 1)]))),
+      form.people === MOST && el('p', { class: 'join-note' }, t('car.more'), place.phone && [' ', el('a', { href: callLink(place.phone), dir: 'ltr' }, place.phone)]),
       !open && el('p', { class: 'join-problem' }, t('car.closed', { place: pick(place.name) })), problem(),
       el('button', { class: 'big join-send', type: 'button', disabled: busy || !open, onclick: send }, icon('bell'), busy ? t('sending') : t('imComing')),
       el('p', { class: 'join-note' }, t('car.note')),
