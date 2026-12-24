@@ -86,7 +86,7 @@ function draw(focus = null) {
     show(card(sent.visit), problem(),
       ['busy', 'closed'].includes(news?.status) && el('p', { class: 'join-problem', role: 'status' },
         t(news.status === 'closed' ? 'ownerSays.isClosed' : 'ownerSays.isBusy', { place: nameOf(sent.visit.place) }), news.note && [' ', el('q', { dir: 'auto' }, news.note)]),
-      sent.came && !sent.reviewed && reviewCard(sent.id, nameOf(sent.visit.place), () => { sent = { ...sent, reviewed: true }; save('car', sent); }),
+      sent.came && !sent.reviewed && review(),
       sent.came && el('button', { class: 'link wide', type: 'button', onclick: () => { sent = null; save('car', null); draw('send'); } }, t('car.another')),
       !sent.came && el('button', { class: 'link wide', type: 'button', disabled: busy, onclick: cancel }, t('cancelVisit')), el('p', { class: 'join-note' }, t('car.note')));
   } else if (!cafes.length) {
@@ -110,6 +110,12 @@ function draw(focus = null) {
       el('p', { class: 'join-note' }, t('steps'), place.phone && [' ', el('a', { href: callLink(place.phone) }, t('stepsAsk'))]));
   }
   if (focus) $('body').querySelector(focus === 'send' ? '.join-send' : focus === 'cancel' ? '.link' : `[data-key="${focus}"]`)?.focus();
+}
+
+function review() {
+  const box = reviewCard(sent.id, nameOf(sent.visit.place), () => { sent = { ...sent, reviewed: true }; save('car', sent); });
+  box.querySelector('h3').setAttribute('aria-level', '2'); // here it comes straight after the page's own heading
+  return box;
 }
 
 async function send() {
