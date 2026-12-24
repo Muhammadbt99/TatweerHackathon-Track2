@@ -335,8 +335,8 @@ export const WORDS = {
     doorVisit: 'I’m coming to Liwa', doorVisitWhy: 'By car, train, bus, taxi or tour.',
     homeNote: 'Free. It doesn’t sell tickets or book rides.',
     liveHere: { title: 'I live here', train: 'The train to Abu Dhabi and back', today: 'On today' }, doorOwner: 'People are coming to me', doorOwnerWhy: 'A cafe, shop, taxi or event.',
-    foodLink: 'Where to eat', foodLinkWhy: 'Menus, prices and maps',
-    askLink: 'Ask about Liwa', askLinkWhy: 'Places, food and getting around',
+    foodLink: 'Where to eat',
+    askLink: 'Ask about Liwa',
     localOwned: 'Locally owned', localCount: 'Local businesses in your day: {n}',
     comingWhy: 'They see how many of you, and when. No names.',
     // ---- the same words for people who come by road: a car, taxi or tour leaves when they like; a bus doesn't wait ----
@@ -723,8 +723,8 @@ export const WORDS = {
     doorVisit: 'أنا قادم إلى ليوا', doorVisitWhy: 'بالسيارة أو القطار أو الحافلة أو التاكسي أو مع جولة.',
     homeNote: 'مجاني. لا يبيع التذاكر ولا يحجز سيارات الأجرة.',
     liveHere: { title: 'أنا من سكان ليوا', train: 'القطار إلى أبوظبي والعودة', today: 'اليوم' }, doorOwner: 'عندي ضيوف قادمون', doorOwnerWhy: 'مقهى أو متجر أو تاكسي أو مناسبة.',
-    foodLink: 'أين تأكل', foodLinkWhy: 'قوائم وأسعار وخرائط',
-    askLink: 'اسأل عن ليوا', askLinkWhy: 'الأماكن والطعام والتنقّل',
+    foodLink: 'أين تأكل',
+    askLink: 'اسأل عن ليوا',
     localOwned: 'مشروع محلي', localCount: 'مشاريع محلية في يومك: {n}',
     comingWhy: 'يرون عددكم ووقت وصولكم. بلا أسماء.',
     road: {

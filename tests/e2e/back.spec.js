@@ -2,7 +2,7 @@
 import { expect, test } from "@playwright/test";
 
 const ABOVE = { "food.html": /\/(\?.*)?(#home)?$/, "ask.html": /\/(\?.*)?(#home)?$/, "business.html": /\/(\?.*)?(#home)?$/, "trip.html": /\/(\?.*)?(#home)?$/, "try.html": /\/(\?.*)?(#home)?$/,
-	"mine.html": /business\.html/, "door.html": /business\.html/, "numbers.html": /try\.html/, "stage.html?demo=1": /try\.html/, "board.html?demo=1": /demo=1/, "join.html?demo=1": /demo=1/ };
+	"mine.html": /business\.html/, "door.html": /business\.html/, "numbers.html": /\/(\?.*)?(#home)?$/, "stage.html?demo=1": /\/(\?.*)?(#home)?$/, "board.html?demo=1": /demo=1/, "join.html?demo=1": /demo=1/ };
 
 test("from home to food and back, and the browser's history does not grow", async ({ page }) => {
 	await page.goto("/?lang=en#home");

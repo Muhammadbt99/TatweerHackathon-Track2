@@ -126,7 +126,7 @@ function draw() {
   html.lang = language();
   html.dir = language() === 'ar' ? 'rtl' : 'ltr';
   document.title = `${t('numbers.title')} · ${t('appName')}`;
-  drawBack($('brand').parentNode, 'try.html');
+  drawBack($('brand').parentNode, './');
   $('brand').querySelector('span').textContent = t('appName');
   const other = language() === 'en' ? 'ar' : 'en';
   Object.assign($('lang'), { textContent: other === 'ar' ? 'عربي' : 'EN', lang: other, title: t('otherLanguage') });
