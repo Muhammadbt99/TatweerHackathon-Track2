@@ -215,6 +215,14 @@ function draw() {
 function open() {
   const id = wanted(), p = [...(local ?? []), ...examplesFor(station, language())].find(x => x.id === id);
   // a shared link or QR code of a business visitors cannot see (yet): say so, instead of just showing the others
+  // a place that joined (js/joined.js): food.html#sables-cafe-liwa, the link we send its owner
+  const joined = !p && data.places.find(x => x.id === id && joinedFor(data.places, x.nearestStation).includes(x));
+  if (joined) {
+    if (joined.nearestStation !== station && STATIONS.includes(joined.nearestStation)) { station = joined.nearestStation; return draw(); }
+    $(id)?.scrollIntoView({ block: 'start' });
+    $(id)?.classList.add('picked');
+    return;
+  }
   if (!p) { if (/^[0-9a-f]{16}$/.test(id) && local !== null) $('status').textContent = t('notListed'); return; }
   if (p.station !== station) { station = p.station; return draw(); }
   if (new URLSearchParams(location.search).get('src') === 'qr' && !seen.has(`qr-${id}`)) { seen.add(`qr-${id}`); counted(id, 'scan'); }

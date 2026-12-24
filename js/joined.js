@@ -13,7 +13,7 @@ export function joinedSection(list) {
   if (!list.length) return [];
   return [
     el('h2', { class: 'food-more' }, t('joined.title')),
-    el('ul', { class: 'food-list' }, list.map(p => el('li', { class: 'food-card joined', 'data-joined': p.id },
+    el('ul', { class: 'food-list' }, list.map(p => el('li', { class: 'food-card joined', id: p.id, 'data-joined': p.id },
       p.picture ? el('img', { class: 'food-cover', src: p.picture, alt: '', loading: 'lazy' })
         : el('div', { class: 'food-cover none', 'aria-hidden': 'true' }, icon(p.kind)),
       el('div', { class: 'food-body' },
