@@ -9,6 +9,7 @@ import { now } from './clock.js';
 import { addDays, clockText, dubaiDate, dubaiMinutes } from './time.js';
 import { loadData } from './data.js';
 import { timetable } from './planner.js';
+import { exampleTrips, myRides, rideList, withMine } from './any-ride.js';
 import { EXAMPLE_ASKS, askFeed, carsText, driverRows } from './ride-asks.js';
 import { peopleText } from './words.js';
 import { buildScene, setHour } from './scene.js';
@@ -48,6 +49,9 @@ function drawList() {
     el('p', { class: 'quiet' }, t('drivers.not')),
     answer && day.rows.length > 0 && el('button', { type: 'button', class: 'driver-share', onclick: send }, icon('share'), t('drivers.share')),
   ].filter(Boolean));
+  // rides from anywhere else; no list at all when nobody asked
+  const trips = isDemo ? withMine(exampleTrips(first), myRides()) : answer?.trips;
+  $('rides').replaceChildren(...[data.pickups.length > 0 && rideList(trips, data.pickups)].filter(Boolean));
   const home = timetable(data.trains, 'liwa', day.date).home.filter(m => day.date !== first || m >= minutesNow());
   $('home').replaceChildren(...(home.length ? [el('h2', {}, t('drivers.homeTitle')), el('p', { class: 'driver-home' }, home.map(LTR).join(' · ')), el('p', { class: 'quiet' }, t('drivers.homeWhy'))] : []));
 }

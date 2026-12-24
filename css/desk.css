@@ -279,7 +279,8 @@
 	.day > .ticket { align-self: start; grid-row: 1 / span 5; }
 	.day > .events { grid-row: 4; margin: 0; border-radius: 18px; }
 	.day > .events h2 { font-size: 1.5rem; }
-	.day > .add-list { grid-column: 1 / -1; grid-row: 6; padding: 22px 24px 18px; }
+	.day > .sand { grid-column: 1; grid-row: 6; margin: 0; }
+	.day > .add-list { grid-column: 1 / -1; grid-row: 7; padding: 22px 24px 18px; }
 	.day > .add-list .picks { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }
 	.day > .add-list .picks li { border: 0; border-radius: 14px; background: #fffaf0; box-shadow: inset 0 0 0 2px rgb(91 70 40 / .12); }
 	.day > .add-list .picks li + li { border-top: 0; }

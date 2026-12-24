@@ -29,3 +29,4 @@
   .any-ride .any-date, .any-ride .any-at, .any-ride .any-people { grid-column: span 2; }
   .any-ride .any-return, .any-ride .any-back { grid-column: span 3; }
 }
+.any-more { margin-top: 6px; } /* by train: folded, below the ride from the station */

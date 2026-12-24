@@ -273,3 +273,10 @@
 .joined-hours { display: flex; gap: 6px; align-items: center; margin: 4px 0 10px; }
 .joined-hours .icon { width: 18px; height: 18px; flex: none; color: var(--terra); }
 .food-go .joined-plan { grid-column: 1 / -1; flex-direction: row; min-height: 50px; font-size: 1rem; border-radius: 25px; }
+
+/* open when you get there */
+.open-when { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin: 10px 0 4px; font-weight: 600; }
+.open-when select { flex: 1 1 11rem; max-width: 22rem; min-height: 48px; padding: 0 12px; border: 2px solid #b99b5c; border-radius: 14px; background: #fff8e8; color: var(--ink); font: inherit; }
+.eat-what .eat-open { font-weight: 700; }
+.eat-open:is(.open, .left) { color: #1f5a3c; }
+.eat-open.unknown { color: #8a3a12; }

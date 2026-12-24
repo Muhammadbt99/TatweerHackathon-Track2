@@ -16,6 +16,7 @@ import { dayScreen, daySky } from './screen-day.js';
 import { nowScreen, nowSky } from './screen-now.js';
 import { demoTrip, leadDemo, startDemo } from './demo.js';
 import { withExample } from './example.js';
+import { finishRides } from './any-ride.js';
 import { cancelAhead, findBoards, finishCancels, finishSends, forgetOldVisits, followVisits } from './coming.js';
 import { followOwners } from './owner-news.js';
 import { startDay } from './live.js';
@@ -312,6 +313,7 @@ async function start() {
   followVisits(app);
   finishCancels(app); // cancelled with no signal last time
   finishSends(app);
+  finishRides(); // a ride taken back with no signal last time
   followOwners(app); // owners' Open, Busy or Closed today, before any plan is suggested
   findBoards(app); // who can be told "I'm coming": asked early, so the button is there when the plan is
   if (WAYS.includes(way) && !app.day) app.setWay(way);

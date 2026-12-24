@@ -195,7 +195,7 @@ function drawWho() {
 }
 
 // Rides wanted and things not found: only when there is something to read, or when a link leads there.
-const drawAsks = () => $('asks').replaceChildren(...(asks?.answer?.rides?.length || asks?.answer?.trips?.length || location.hash === '#rides' ? [askBoard(asks, data)] : []));
+const drawAsks = () => $('asks').replaceChildren(...(asks?.answer?.rides?.length || location.hash === '#rides' ? [askBoard(asks, data)] : []));
 
 function drawWords() {
   const html = document.documentElement;

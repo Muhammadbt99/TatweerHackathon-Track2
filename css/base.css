@@ -121,6 +121,7 @@ main { outline: none; }
 .eat h3 { margin: 0; font: 400 1.25rem/1.15 var(--poster); }
 .eat-what p { margin: 2px 0 0; font-size: 0.9375rem; color: var(--earth); }
 .eat-go { display: flex; align-items: center; gap: 8px; }
+@media (max-width: 480px) { .eat li:has(.eat-call) .eat-go { flex-direction: column-reverse; } .eat li:has(.eat-call) .eat-call { width: 100%; } } /* so the words keep their room */
 .eat-map, .eat-call { display: grid; place-items: center; min-width: 48px; min-height: 44px; padding: 0 14px; border-radius: 22px;
   background: var(--night); color: var(--cream); font-weight: 700; text-decoration: none; }
 .eat-call { padding: 0; background: #efe0bf; color: var(--ink); }

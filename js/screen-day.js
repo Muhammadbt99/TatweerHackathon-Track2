@@ -11,6 +11,7 @@ import { isDayOf, lastCallWhy, startDay } from './live.js';
 import { callLink, sharePlan } from './messages.js';
 import { remember } from './trips.js';
 import { weatherBox } from './forecast.js';
+import { sandCard } from './before-sand.js';
 import { eatSheet, placeRows, placesSheet, ridesSheet, tellSheet } from './sheets.js';
 import { canTell, comingRow, lostVisits } from './coming.js';
 import { reviewLine } from './reviews.js';
@@ -337,6 +338,7 @@ export function dayScreen(app) {
     row('train', { at: trip.depart, node: trip.by ?? 'train', body: [el('h2', {}, tripWords(trip, 'trainHome')), gets !== null && el('p', { class: 'sub' }, t('inCity', { time: time(gets) }))].filter(Boolean) })]));
 
   const ready = plan.ok && plan.stops.length > 0;
+  const dunes = plan.stops.map(s => byId.get(s.id)).find(p => p.kind === 'dunes');
   const fix = ready && fixFor(app, trip);
   const top = stub();
   top.append(...lostVisits(app));
@@ -353,6 +355,7 @@ export function dayScreen(app) {
     addList,
     eventsOn(app, trip),
     weatherBox(trip.date),
+    (trip.by === 'car' || dunes) && sandCard({ place: dunes?.name }),
     el('div', { class: 'actions' },
       !['car', 'tour'].includes(trip.by) && el('button', { class: 'side', type: 'button', onclick: () => ridesSheet(app) }, icon('car'), t('book')),
       el('button', { class: 'side', type: 'button', onclick: () => eatSheet(app) }, icon('restaurant'), t('eat.button')),
