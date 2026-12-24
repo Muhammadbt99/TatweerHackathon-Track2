@@ -139,3 +139,24 @@ test("reloading the big screen keeps the phones that scanned", async ({ page, br
 	await expect(page.locator("#hall .hall-count [role=status]")).toHaveText(peopleText(4, "en"), { timeout: 5000 });
 	await phone.context().close();
 });
+
+test("a tap lost on the way is sent again and counted once, and the phone doesn't download the whole app", async ({ page, browser }, testInfo) => {
+	test.skip(testInfo.project.name !== "desktop-1280", "the big screen");
+	const w = (key) => t(key, {}, "en"), href = await openHall(page, "en", w);
+	const other = await browser.newContext({ viewport: PHONE, locale: "en-GB" }), phone = await other.newPage();
+	let puts = 0;
+	// the first tap reaches our server but its answer is lost; the second never arrives
+	await phone.route("**/api/rooms/**", async (route) => {
+		if (route.request().method() !== "PUT" || ++puts > 2) return route.continue();
+		if (puts === 1) await route.fetch();
+		return route.abort();
+	});
+	await phone.goto(href);
+	await phone.locator(".join-people").getByRole("button", { name: "3", exact: true }).click();
+	await phone.getByRole("button", { name: w("join.send") }).click();
+	await expect(phone.locator(".stamp")).toHaveText(w("join.onTrain"), { timeout: 12000 });
+	expect(puts).toBe(3);
+	await expect(page.locator("#hall .hall-count [role=status]")).toHaveText(peopleText(3, "en"), { timeout: 5000 });
+	expect(await phone.evaluate(async () => (await navigator.serviceWorker.getRegistrations()).length)).toBe(0);
+	await other.close();
+});

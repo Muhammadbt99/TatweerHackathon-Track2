@@ -20,6 +20,7 @@ import { post } from './post.js';
 
 const $ = id => document.getElementById(id);
 const TRIES = 8;        // at a live demo, when our server says "one moment"
+const LOST = 3;         // ... and when the hall's signal drops the tap. The visit keeps its id, so it can't count twice
 const BACK = 4;         // ... and when the big screen is only just back from behind the slides
 const GIVE_UP = 120000; // milliseconds a phone keeps trying to get back on after our server lost it
 const MOST = 6; // buttons for 1 to 6 people; a bigger group is not a demo
@@ -140,7 +141,7 @@ async function send() {
     for (let tries = 1; ; tries++) {
       try { await post.send(visit, link.get('door')); break; } catch (error) {
         // a whole hall taps at once: wait a moment and try again, instead of asking them to
-        if (!live || tries >= ({ busy: TRIES, gone: BACK }[error.why] ?? 0)) throw error;
+        if (!live || tries >= ({ busy: TRIES, gone: BACK, offline: LOST }[error.why] ?? 0)) throw error;
         await new Promise(done => setTimeout(done, 1000 + Math.random() * 2000));
       }
     }
@@ -149,7 +150,7 @@ async function send() {
     news = null;
     keep(sent);
     $('say').textContent = stampText();
-    saveForLater();
+    if (!live) saveForLater(); // 150 phones saving the whole app at once would fill the hall's Wi-Fi
   } catch (error) { why = error.why; }
   busy = false;
   draw(sent ? null : 'send');
@@ -204,7 +205,7 @@ async function start() {
   setInterval(() => { if (!busy && !sent && !document.activeElement?.closest('#body')) draw(); }, 30000); // the next train moves on
 }
 
-// The copy that works with no signal is big. In a full hall it waits until this phone has sent its tap.
+// The copy that works with no signal is big, so it waits until this phone has sent its tap.
 const saveForLater = () => navigator.serviceWorker?.register('sw.js').catch(() => {});
 
 start();
