@@ -175,6 +175,10 @@ test('it warns when we have no timetable for the day, and when the train home is
   ];
   const day = { station: 'liwa', date: '2026-12-20', arrive: 930, depart: 1160 };
   assert.deepEqual(p.tripWarnings(day, trains), []);
+  const friday = { ...day, date: '2026-12-25', arrive: 560, depart: 1280 };
+  assert.deepEqual(p.tripWarnings(friday, trains), ['fridayPrayer']);
+  assert.deepEqual(p.tripWarnings({ ...friday, arrive: 930 }, trains), []); // in after the prayer
+  assert.deepEqual(p.tripWarnings({ ...friday, date: '2026-12-26' }, trains), []);
   assert.deepEqual(p.tripWarnings({ ...day, date: '2027-01-04' }, trains), ['noTimetableDay']);
   assert.deepEqual(p.tripWarnings({ ...day, depart: 1440 + 580 }, trains), ['overnight']);
   assert.deepEqual(p.tripWarnings({ ...day, depart: 1440 + 55 }, trains), []); // the 00:55 is still the same night

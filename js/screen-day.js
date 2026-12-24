@@ -263,7 +263,8 @@ export function dayScreen(app) {
           needsCheck(place) && el('span', { class: 'flag' }, t('checkOpen')),
           place.ownerAgreed === true && el('span', { class: 'flag good' }, t('ownerAgreed'))),
         ownerLine(app, place),
-        reasons.length > 0 && el('p', { class: 'why' }, reasons.map(why).join(' · ')),
+        reasons.length > 0 && el('p', { class: 'why' }, reasons.map(r => (r.key === 'lunch' || r.key === 'dinner') && place.kind === 'cafe' ? t(r.key === 'lunch' ? 'askLunch' : 'askDinner') : why(r)).join(' · ')),
+        place.kind === 'dunes' && stop.leave - stop.begin >= 120 && el('p', { class: 'why' }, t('longOutdoors')),
         called && el('p', { class: 'why' }, t(called.why === 'dark' ? 'untilDark' : 'untilClose', { time: time(called.at) })),
         late !== null && el('p', { class: 'late' }, icon('clock'), t('lastTrainNote', { close: time(late), time: time(trip.depart) })),
         comingRow(app, place), // first: the tap that tells the place's own screen
@@ -294,7 +295,8 @@ export function dayScreen(app) {
       body: [
         el('h2', {}, t('backAt')),
         el('p', { class: 'sub' }, t('before', { n: before })),
-      ],
+        before === RULES.backBefore && el('button', { class: 'plain slow', type: 'button', onclick: () => move(10) }, icon('clock'), t('slowWalker')),
+      ].filter(Boolean),
       more: [
         opener('back', t('edit', { place: t('backAt') })),
         open === 'back' && el('div', { class: 'more tools' },

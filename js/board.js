@@ -9,7 +9,7 @@ import { backLink } from './back.js';
 import { t, pick, setLanguage, language, dateText, lengthText, peopleText } from './words.js';
 import { isDemo, load, save, started, storage } from './store.js';
 import { now, usePretendClock } from './clock.js';
-import { clockText, dubaiDate, dubaiMinutes } from './time.js';
+import { addDays, clockText, dubaiDate, dubaiMinutes } from './time.js';
 import { loadData } from './data.js';
 import { buildScene, setHour } from './scene.js';
 import { startDemo } from './demo.js';
@@ -211,7 +211,7 @@ function drawOwner(board, clock) {
   const reach = data ? reachMinutes(place, data.drives) : null;
   const rows = trainsToday(visits ?? [], clock, { arrivals, reach });
   const known = visits !== null; // until we hear, we do not say 0
-  const key = JSON.stringify([rows, known && board, readyFor, language()]);
+  const key = JSON.stringify([rows, known && board, readyFor, language(), evening(clock)]);
   const stat = (word, big, small) => el('div', { class: 'stat' }, el('dt', {}, t(word)), el('dd', {}, el('strong', {}, big), el('span', {}, small)));
   put($('owner-sum'), key, [
     known && el('dl', { class: 'totals' },
@@ -235,7 +235,37 @@ function drawOwner(board, clock) {
     known && board.demo > 0 && !isDemo && el('p', { class: 'owner-note' }, t('owner.demoTaps', { n: board.demo })),
     known && board.later.length > 0 && el('p', { class: 'owner-later' }, el('strong', {}, `${t('board.later')}: `),
       board.later.map(d => t('pair', { a: dateText(d.date), b: group(d.people) })).join(' · ')),
+    known && arrivals.length > 0 && el('button', { class: 'send-day', type: 'button', onclick: sendDay }, icon('share'), t(evening(clock) ? 'owner.sendTomorrow' : 'owner.sendToday')),
+    known && arrivals.length > 0 && el('p', { class: 'owner-note' }, t('owner.sendWhy')),
   ]);
+}
+
+// ---------- the day as a message, for an owner who does not watch a screen ----------
+
+// From 18:00 the message is about tomorrow, so there is a night to get ready.
+const evening = ({ minutes }) => minutes >= 18 * 60;
+
+// The trains and the taps of one day in plain words. Taps from an audience are left out: they are a demo.
+function dayMessage() {
+  const clock = cafeNow(now()), date = evening(clock) ? addDays(clock.date, 1) : clock.date;
+  const arrivals = timetable(data.trains, place.nearestStation, date).arrive;
+  const rows = trainsToday((visits ?? []).filter(v => isDemo || !v.demo), { date, minutes: 0 }, { arrivals });
+  const people = rows.reduce((sum, r) => sum + r.people, 0);
+  return [
+    `${pick(place.name)}: ${dateText(date)}`,
+    isDemo && t('board.example'),
+    t('owner.msgTrains', { times: arrivals.map(time).join(' · ') }),
+    people ? t('owner.msgPeople', { people: group(people) }) : t('owner.msgNobody'),
+    ...rows.filter(r => r.people).map(r => t('owner.row', { train: t('owner.train', { time: time(r.train) }), people: group(r.people), time: time(r.around) })),
+    people > 0 && t('owner.msgReady'),
+  ].filter(Boolean).join('\n');
+}
+
+// The phone's own share sheet, or WhatsApp. We send nothing ourselves, and the board's private link is not in it.
+async function sendDay() {
+  const text = dayMessage();
+  if (navigator.share) { try { await navigator.share({ text }); return; } catch (error) { if (error?.name === 'AbortError') return; } }
+  window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank', 'noopener');
 }
 
 // "We're ready" beside a train: one tap, and everyone coming off it sees it on their phone (js/coming.js).

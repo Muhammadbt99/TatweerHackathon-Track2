@@ -1,6 +1,7 @@
 // The poster for a door: both languages on one printed page, and the owner's own drive time.
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
+import { t } from "../../js/words.js";
 import { LANGS, words } from "./helpers.js";
 
 for (const lang of LANGS) {
@@ -12,6 +13,10 @@ for (const lang of LANGS) {
 		await expect(poster.locator("tbody tr").first()).toBeVisible();
 		await expect(poster.locator("h2")).toHaveCount(2); // English and Arabic
 		const before = await poster.locator(".door-leave").first().textContent();
+		await expect(poster.locator(".door-welcome p")).toHaveText([t("door.welcome", {}, "en"), t("door.welcome", {}, "ar")]);
+		await page.locator("#welcome").uncheck();
+		await expect(poster.locator(".door-welcome")).toHaveCount(0);
+		await page.locator("#welcome").check();
 		await page.locator("#name").fill("My Cafe & Farm");
 		await page.locator("#drive").selectOption("45");
 		await expect(poster.locator(".door-name")).toHaveText("My Cafe & Farm");

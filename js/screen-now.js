@@ -159,7 +159,7 @@ export function nowScreen(app) {
     const here = visitCame(app, s.from) || visitCame(app, s.to);
     const maybeLate = here ? null : lateNow;
     if (s.phase === 'before') return [lateNow, undo];
-    if (s.phase === 'plenty') return s.riding ? [maybeLate, undo].filter(Boolean) : [left('big'), maybeLate, undo].filter(Boolean); // no "we've left" before you get there
+    if (s.phase === 'plenty') return s.riding ? [maybeLate, undo].filter(Boolean) : [left('big'), call('second'), maybeLate, undo].filter(Boolean); // no "we've left" before you get there
     return [left('big'), call('second'), maybeLate, undo].filter(Boolean);
   }
 

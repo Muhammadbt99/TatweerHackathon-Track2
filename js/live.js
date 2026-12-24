@@ -38,6 +38,7 @@ export function lastCallWhy(day, data) {
 // dropped places, so everything in the order is either still a stop or was skipped.
 export const isDayOf = (day, trip, order) => !!day && !!trip
   && ['station', 'date', 'arrive', 'depart', 'people'].every(k => day.trip[k] === trip[k])
+  && Math.max(day.trip.backBefore ?? 0, RULES.backBefore) === Math.max(trip.backBefore ?? 0, RULES.backBefore)
   && [...day.stops.map(s => s.id), ...(day.skipped ?? [])].sort().join() === [...order].sort().join();
 
 // Leg 0 leaves the station, leg 1 leaves the first place, ... the last leg goes back to the train.

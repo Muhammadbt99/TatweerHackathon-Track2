@@ -422,11 +422,13 @@ export function snapTrains(form, trains) {
 
 // Things to say before the plan itself: no timetable for this day (the times are only the visitor's
 // own, maybe from a ticket we cannot see), or a train home the next morning, so a night to cover.
+const FRIDAY_PRAYER = 12 * 60 + 45; // every mosque in the UAE, since 2 January 2026
 export function tripWarnings(trip, trains) {
   const { arrive, home } = timetable(trains, trip.station, trip.date);
   return [
     !arrive.length && !home.length && 'noTimetableDay',
     trip.depart >= DAY + NIGHT && 'overnight',
+    weekdayAt(trip.date) === 'fri' && trip.arrive < FRIDAY_PRAYER && trip.depart > FRIDAY_PRAYER && 'fridayPrayer',
   ].filter(Boolean);
 }
 

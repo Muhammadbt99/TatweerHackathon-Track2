@@ -156,6 +156,7 @@ test('a started day is still this trip after running late, but not with other pl
   assert.ok(!isDayOf(d, trip(), ['farm']));
   assert.ok(!isDayOf(d, trip({ people: 9 }), order));
   assert.ok(!isDayOf(d, trip({ depart: 900 }), order));
+  assert.ok(!isDayOf(d, trip({ backBefore: 40 }), order), 'asked to be back sooner: the times on Now would be the old ones');
   assert.ok(!isDayOf(null, trip(), order));
 });
 

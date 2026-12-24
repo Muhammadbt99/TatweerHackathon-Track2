@@ -1,0 +1,21 @@
+// The day as a message: for an owner who does not watch the screen.
+import { expect, test } from "@playwright/test";
+import { t } from "../../js/words.js";
+import { LANGS } from "./helpers.js";
+
+for (const lang of LANGS) {
+	test(`${lang}: the board writes a day's trains and visitors as a message, without its private link`, async ({ page }) => {
+		await page.addInitScript(() => { navigator.share = async ({ text }) => { window.shared = text; }; });
+		await page.goto(`/board.html?demo=1&lang=${lang}`);
+		await page.locator(".send-day").click();
+		const text = await page.evaluate(() => window.shared);
+		expect(text).toContain(t("board.example", {}, lang));
+		expect(text).toContain(t("owner.msgTrains", { times: "" }, lang).trim());
+		expect(text).toContain(t("owner.msgNobody", {}, lang));
+		expect(text).not.toMatch(/key=|https?:/);
+		expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+		console.log(text);
+		await page.locator(".send-day").scrollIntoViewIfNeeded();
+		await page.screenshot({ path: `test-results/send-${lang}.png` });
+	});
+}

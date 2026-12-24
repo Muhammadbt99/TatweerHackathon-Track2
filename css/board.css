@@ -93,9 +93,10 @@ html[lang="ar"] .rail-title span[lang="en"] { display: none; }
 .train-more { grid-column: 1 / -1; font-size: 1rem; color: #e6d8b6; }
 .train-more:empty { display: none; }
 /* "We're ready", for everyone on that train */
-.ready { grid-column: 1 / -1; justify-self: start; display: inline-flex; align-items: center; gap: 8px; min-height: 44px; margin-top: 6px; padding: 2px 18px 0; border-radius: 22px; background: var(--brass); color: #1b1a2e; font-weight: 700; --focus: var(--cream); }
-.ready .icon { width: 20px; height: 20px; margin-top: -2px; }
+.ready, .send-day { grid-column: 1 / -1; justify-self: start; display: inline-flex; align-items: center; gap: 8px; min-height: 44px; margin-top: 6px; padding: 2px 18px 0; border-radius: 22px; background: var(--brass); color: #1b1a2e; font-weight: 700; --focus: var(--cream); }
+.ready .icon, .send-day .icon { width: 20px; height: 20px; margin-top: -2px; }
 .ready.on { background: #1c5540; color: #fff6e4; }
+.send-day { margin: 14px 18px 0; }
 .trains .in { opacity: .72; }
 .trains .next { background: rgb(229 176 76 / .12); box-shadow: inset 0 0 0 2px rgb(240 207 133 / .55); }
 .badge { padding: 3px 9px 1px; border-radius: 10px; background: #e5b04c; color: #1b1a2e; font: 600 0.875rem/1.3 var(--text); }
