@@ -21,7 +21,7 @@ A free phone app that plans a visitor's day around their train, and tells Liwa's
 <tr>
 <td align="center"><h2>4</h2>trains each way a day,<br>to 3 January</td>
 <td align="center"><h2>~286</h2>people on an average train,<br>before the Liwa line opened</td>
-<td align="center"><h2>3</h2>people tested it<br>on video</td>
+<td align="center"><h2>7</h2>people tested it,<br>3 on video calls</td>
 <td align="center"><h2>1</h2>Liwa farm works with us,<br><a href="evidence/partnership-la-familia-farm.md">in writing</a></td>
 <td align="center"><h2>AED 0</h2>to run, with<br>one volunteer</td>
 </tr>
@@ -72,7 +72,7 @@ So the visit isn't turned into business, and its value leaves on the train.
 
 - **Owners** of Liwa's cafes, farms and shops.
 - **Young locals** who want to sell, and need to know the busy hours.
-- **Day visitors by train,** often without a car.
+- **Day visitors,** by train, often without a car, or driving.
 - **Anyone hosting people:** schools, farms, mosques, clubs and volunteers.
 - **Families and classes** who come to learn about Liwa.
 
@@ -81,7 +81,7 @@ So the visit isn't turned into business, and its value leaves on the train.
 | For | What it does |
 | --- | --- |
 | **Visitors** | Type two train times. Get a day of open places that ends **30 minutes before the train home**. |
-| **Cafes** | A visitor taps **I'm coming**. The cafe's board shows how many people, on which train, and when. |
+| **Cafes** | A visitor taps **I'm coming**. The cafe's board shows how many people, on which train, and when. People who drive can tell a cafe too. |
 | **Drivers** | A visitor taps **We need a ride**. Drivers see how many people, and how many cars, for each train. |
 | **Anyone hosting** | A free arrivals screen for a school trip, an iftar or a clean-up: who is coming, on which train, and what they need. |
 | **Any business** | About how many train visitors to expect, each day and hour, two weeks ahead. Type your average sale to see what they could be worth. |
@@ -123,7 +123,7 @@ A new station is a data edit, not new code. Liwa and Madinat Zayed work today; t
 
 ## 7. Evidence
 
-- **3 people outside our team tested the app** on video calls: one on their own phone, two through our shared screen. One said "overall well built, quite easy to understand". What each one said, and what we changed: [evidence/testing.md](evidence/testing.md).
+- **7 people have tested the app,** 3 of them on video calls: one on their own phone, two through our shared screen. One said "overall well built, quite easy to understand". What each one said, and what we changed: [evidence/testing.md](evidence/testing.md).
 - **La Familia Farm in Liwa confirmed in writing** on 19 December 2026 that it is working with us on Qadimoon. It shows as **Coming soon**, because its egg sales are paused and it takes no visitors.
 
 **Real and example:** the cafe in the demo and the sample menus are examples, and are labelled. [The full list](JUDGES.md#5-what-is-real). Visitor numbers are high estimates, because nobody publishes how many people get off at Liwa.
@@ -134,6 +134,9 @@ The short version for judges is in [JUDGES.md](JUDGES.md#7-changes-since-milesto
 
 - **A partner:** La Familia Farm in Liwa confirmed in writing that it is working with us. It shows in the app as **Coming soon**.
 - **[Fill the train](https://track2.technebula.org/stage.html?demo=1):** a whole audience scans one code, every tap lights a window of the train, and the cafe sees how many cups to put out. The cafe is an example, and these taps are never counted.
+- **[Coming by car](https://track2.technebula.org/car.html?demo=1):** people who drive tell a cafe what time they'll get there. It shows as “By car” on the same screen.
+- **Cafe reviews:** a guest the cafe marked as here says how it was in two taps, with no name.
+- **Less crowded:** a tester asked, so Home, the cafe's screen and the food page are shorter.
 - **We’re ready:** the cafe answers with one tap, and everyone coming off that train sees it on their phone. It is not a booking.
 - **[Host anything](https://track2.technebula.org/together.html):** it is not only for cafes now. A school, a farm, a mosque or a clean-up team makes a free arrivals screen, with no account. Guests say how many they are, which train they are on, what they need and what they will bring. Needs are shown only as totals, and everything is deleted a week after the day.
 - **[Food left today](https://track2.technebula.org/food.html?demo=1&station=liwa):** before closing, a business shows the food it has left, how much it costs and until when, so it gets eaten.

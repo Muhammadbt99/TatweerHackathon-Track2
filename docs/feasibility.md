@@ -125,7 +125,7 @@ The page for businesses multiplies three numbers, and shows them all: the train 
 
 ## 6. After the festival: from 4 January
 
-Etihad Rail's feed lists one train each way a day: reaching Liwa at 16:03 and leaving at 19:35 (read 19 December, up to 15 January). Fewer trains means far fewer visitors. Our high estimate falls from about 1,550 on 26 December to about 220 to 260 on a January weekday, and up to 400 at a weekend, which is one full train.
+Etihad Rail's feed lists one train each way a day: reaching Liwa at 16:03 and leaving at 19:35 (read 19 December, up to 15 January). Fewer trains means far fewer visitors. Our high estimate falls from about 1,550 on 26 December to about 220 to 270 on a January weekday, and up to 400 at a weekend, which is one full train.
 
 | What changes | What it means for Qadimoon |
 | --- | --- |
