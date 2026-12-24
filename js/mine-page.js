@@ -339,6 +339,7 @@ function drawWords() {
   const other = language() === 'en' ? 'ar' : 'en';
   Object.assign($('lang'), { textContent: other === 'ar' ? 'عربي' : 'EN', lang: other, title: t('otherLanguage') });
   $('kicker').textContent = t('own.kicker');
+  if ($('for-screen')) $('for-screen').textContent = t('own.forScreen');
   $('foot').replaceChildren(el('a', { class: 'link', href: 'business.html' }, icon('clock'), t('own.back')),
     el('a', { class: 'link', href: 'food.html' }, icon('restaurant'), t('food.title')));
   if (data) draw();
@@ -357,6 +358,7 @@ async function start() {
   if (link) { save('listing', { id: link[1], key: link[2] }); history.replaceState(history.state, '', location.pathname + location.search); }
   mine = load('listing');
   form = blank();
+  if (!mine && new URLSearchParams(location.search).get('for') === 'screen') $('mine').before(el('p', { class: 'own-first', id: 'for-screen' }));
   drawWords();
   started();
   data = await loadData().catch(() => null);

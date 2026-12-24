@@ -114,3 +114,10 @@
 .own-link label { display: block; margin-top: 14px; font-weight: 600; }
 .own-link select { width: 100%; min-height: 52px; margin-top: 6px; padding: 0 14px; border: 2px solid #2c3d70; border-radius: 14px; background: #fff8ea; color: var(--ink); font: inherit; }
 .own-post { margin-top: 14px; padding: 14px 16px; border-radius: 14px; background: #f3ead7; white-space: pre-line; overflow-wrap: anywhere; unicode-bidi: plaintext; }
+
+/* the cafe's own screen: an example to look at, then how to get it */
+.biz-screen { margin: 12px 0 6px; padding: 16px 18px; border-radius: 22px; background: #fff8ea; box-shadow: 0 10px 24px -14px rgb(60 40 10 / .5); }
+.biz-screen h2 { font: 400 1.5rem/1.1 var(--poster); padding-top: 4px; }
+.biz-screen a { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; }
+.biz-screen .main { margin-top: 12px; padding: 0 16px; border-radius: 26px; background: var(--night); color: var(--cream); font-weight: 700; text-decoration: none; }
+.biz-screen .main .icon { width: 20px; height: 20px; }

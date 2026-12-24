@@ -46,6 +46,7 @@ const EMPTY_LINES = matchMedia('(min-width: 700px)').matches ? 2 : 1; // blank l
 // and the parts that ask the owner to do something come last.
 const LOOK = isDemo && new URLSearchParams(location.search).get('look') === 'owner';
 const STAGED = isDemo && parent !== window; // beside the visitor's phone (stage.html): no made-up results of past days there
+const FROM_APP = LOOK && new URLSearchParams(location.search).get('from') === 'app'; // opened from business.html, so there is no email of ours to reply to
 const LOOK_VISIT = { id: '0'.repeat(31) + '1', place: exampleCafe.id, date: '2026-12-26', people: 4, expected: 955, trainIn: 930, trainHome: 1160, demo: true };
 const MOST_LINES = isDemo ? 12 : Infinity; // a whole hall can tap in the example: the totals and the train row count them all
 const time = minutes => `\u2066${clockText(minutes)}\u2069`; // times read left to right, even inside Arabic
@@ -474,7 +475,8 @@ function drawWords() {
   $('place').textContent = name;
   // the example's cafe and visitors are made up: say so under its name
   Object.assign($('demo-tag'), { hidden: !isDemo, textContent: t(LOOK ? 'board.look' : 'board.example') });
-  Object.assign($('yes'), { hidden: !LOOK, textContent: LOOK ? t('board.lookYes') : '' }); // what an interested owner does next
+  Object.assign($('yes'), { hidden: !LOOK, textContent: LOOK && !FROM_APP ? t('board.lookYes') : '' }); // what an interested owner does next
+  if (LOOK && FROM_APP) $('yes').replaceChildren(el('a', { href: `mine.html?for=screen&lang=${language()}` }, t('biz.screenWant')));
   $('owner-title').textContent = t('owner.title');
   $('tell-word').textContent = t('ownerSays.title');
   $('more-word').textContent = t('owner.more');
