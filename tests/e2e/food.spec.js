@@ -18,10 +18,16 @@ test("an owner adds a business with a name, one tap for the place and a phone, t
 	await expect(page.locator(".own-where")).toContainText("km from Liwa station");
 	await page.getByLabel("Phone (optional)").fill("٠٥٠ ١٢٣ ٤٥٦٧"); // Arabic digits are fine
 	await expect(page.getByLabel("WhatsApp number")).toHaveCount(0); // same number: one box
+	await page.getByLabel("Same number on WhatsApp").uncheck(); // a shop phone that isn't on WhatsApp
+	await page.getByLabel("WhatsApp number").fill("050 765 4321");
+	const saved = page.waitForRequest((r) => r.url().endsWith("/api/listings") && r.method() === "POST");
 	await page.getByPlaceholder("Item").fill("Luqaimat");
 	await page.getByPlaceholder("Dh").fill("10");
 	await page.getByRole("button", { name: "Save" }).click();
+	expect((await saved).postData()).toContain("7654321");
 	await expect(page.locator(".own-status")).toContainText("Waiting for our check");
+	await page.locator(".own-today-box").getByRole("button", { name: "Open now" }).click();
+	await expect(page.locator("#status")).toHaveText("Saved. Visitors will see it once we have checked your listing.");
 	await expect(page.locator(".own-later")).toHaveText("Counts start once visitors can see it."); // no zeros before anyone can see it
 	await expect(page.locator("#lede")).toBeHidden();
 	await expect(page.locator("#paper .qr-svg")).toHaveCount(1); // ready to print

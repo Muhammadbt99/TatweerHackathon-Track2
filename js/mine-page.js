@@ -90,9 +90,10 @@ function drawForm() {
   } });
   const phone = text('phone', 30, 'tel'), whatsapp = text('whatsapp', 30, 'tel');
   // most owners chat on the same number: one box, unless they untick it
-  const same = form.whatsapp === '' || form.whatsapp === form.phone;
+  form.same ??= form.whatsapp === '' || form.whatsapp === form.phone;
+  const same = form.same;
   phone.addEventListener('input', () => { if (box.checked) form.whatsapp = form.phone; });
-  const box = el('input', { type: 'checkbox', checked: same, onchange: () => { form.whatsapp = box.checked ? form.phone : ''; drawForm(); } });
+  const box = el('input', { type: 'checkbox', checked: same, onchange: () => { form.same = box.checked; form.whatsapp = box.checked ? form.phone : ''; drawForm(); } });
   if (same) form.whatsapp = form.phone;
   const items = form.menu.map((item, i) => {
     const name = el('input', { type: 'text', value: item.name, maxLength: MOST.item, placeholder: t('own.item'), 'aria-label': `${t('own.item')} ${i + 1}`, oninput: () => { item.name = name.value; } });
@@ -237,7 +238,7 @@ async function picture() {
 function todayBox() {
   const today = { status: own.listing.today?.status ?? null, soldOut: [...(own.listing.today?.soldOut ?? [])] };
   const sendToday = async () => {
-    try { await setToday(mine.id, mine.key, today); own.listing.today = { ...today }; say(t('own.todaySaved')); } catch { say(t('own.wrong.offline'), true); }
+    try { await setToday(mine.id, mine.key, today); own.listing.today = { ...today }; say(t(own.shown ? 'own.todaySaved' : 'left.waiting')); } catch { say(t('own.wrong.offline'), true); }
   };
   const chips = el('div', { class: 'own-kinds', role: 'group', 'aria-label': t('own.todayTitle') }, ['open', 'busy', 'closed'].map(st => el('button', {
     type: 'button', class: 'chip', 'aria-pressed': String(today.status === st),
