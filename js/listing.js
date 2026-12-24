@@ -4,7 +4,7 @@ import { km } from './eat.js';
 import { callLink, whatsappLink } from './messages.js';
 import { readPrice } from './worth.js';
 
-export const KINDS = ['restaurant', 'cafe', 'stall', 'shop', 'farm', 'other'];
+export const KINDS = ['restaurant', 'cafe', 'stall', 'shop', 'farm', 'hotel', 'tour', 'other'];
 export const MOST = { name: 60, about: 140, item: 40, menu: 20, price: 10000 }; // listings.py checks the same
 export const PHOTO_MOST = 300_000; // bytes; listings.py PHOTO_MOST
 const PATIENCE = 8000;

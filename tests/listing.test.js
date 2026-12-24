@@ -1,6 +1,8 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { basket, uaeNumber, latinDigits, placeFromLink, checkListing, listingLink, scanLink, directionsLink } from '../js/listing.js';
+import { readFileSync } from 'node:fs';
+import { WORDS } from '../js/words.js';
+import { KINDS, basket, uaeNumber, latinDigits, placeFromLink, checkListing, listingLink, scanLink, directionsLink } from '../js/listing.js';
 
 const FORM = { name: ' Umm Saeed Kitchen ', kind: 'stall', about: '', lat: 23.14, lon: 53.79, station: 'liwa', phone: '050 123 4567',
   whatsapp: '', cover: null, menu: [{ name: 'Luqaimat', price: '١٠' }, { name: '  ', price: '' }] };
@@ -51,4 +53,14 @@ describe('business listings', () => {
     assert.equal(scanLink('0123456789abcdef', 'https://example.org/mine.html'), 'https://example.org/l/0123456789abcdef?src=qr');
     assert.equal(directionsLink({ lat: 23.14, lon: 53.79 }), 'https://www.google.com/maps/dir/?api=1&destination=23.14,53.79');
   });
+});
+
+it('the page and the server offer the same kinds of business, each with words in both languages', () => {
+  const py = readFileSync(new URL('../listings.py', import.meta.url), 'utf8');
+  assert.deepEqual(/^KINDS = \((.*?)\)/m.exec(py)[1].match(/\w+/g), KINDS);
+  for (const lang of ['en', 'ar']) for (const k of KINDS) assert.ok(WORDS[lang].food.kind[k], `${lang} ${k}`);
+});
+
+it('a hotel or a tour company can be added with no menu', () => {
+  for (const kind of ['hotel', 'tour']) assert.equal(checkListing({ ...FORM, kind, menu: [] }).body?.kind, kind);
 });

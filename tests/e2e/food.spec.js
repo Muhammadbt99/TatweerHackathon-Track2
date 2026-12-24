@@ -180,3 +180,24 @@ test("La Familia Farm shows as Coming soon, with its two conditions and no way t
 	await page.goto("/food.html?lang=ar&station=liwa");
 	await expect(page.locator("#infoOnly h2")).toHaveText("قريبًا");
 });
+
+test("a camp can add itself, and visitors see its prices, or no menu button when it lists none", async ({ page }) => {
+	await page.goto("/mine.html?lang=en");
+	await page.getByLabel("Business name").fill("Test Camp");
+	await page.getByRole("radio", { name: "Hotel or camp" }).click();
+	await page.getByRole("button", { name: /I am at my business now/ }).click();
+	await expect(page.locator(".own-where")).toContainText("km from Liwa station");
+	const saved = page.waitForResponse((r) => r.url().endsWith("/api/listings") && r.request().method() === "POST");
+	await page.getByRole("button", { name: "Save" }).click();
+	expect((await saved).status()).toBe(200);
+	const camp = { ...SHOP, id: "0123456789abcde0", name: "Test Camp", kind: "hotel", menu: [], today: null };
+	const tour = { ...SHOP, id: "0123456789abcde1", name: "Test Tours", kind: "tour", menu: [{ name: "Dune drive", nameAr: null, price: 200, photo: null }], today: null };
+	await page.route("**/api/listings", (route) => route.fulfill({ contentType: "application/json", body: JSON.stringify({ ok: true, listings: [camp, tour] }) }));
+	await page.goto("/food.html?lang=en");
+	const card = (name) => page.locator("#list .food-card", { hasText: name });
+	await expect(card("Test Camp").locator(".food-kind")).toContainText("Hotel or camp");
+	await expect(card("Test Camp").getByRole("button", { name: /Menu|Prices/ })).toHaveCount(0);
+	await card("Test Tours").getByRole("button", { name: "Prices" }).click();
+	await expect(card("Test Tours").locator(".menu-price")).toHaveText("Dh 200");
+	await expect(card("Test Tours").getByRole("button", { name: "Hide prices" })).toBeVisible();
+});

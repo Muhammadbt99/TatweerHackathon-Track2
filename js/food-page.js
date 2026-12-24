@@ -139,16 +139,17 @@ function card(p) {
   const s = data.stations.find(x => x.id === station);
   const far = s && !p.example ? distanceFrom(p, s) : null;
   const kept = orderOf(p.id);
+  const stay = p.kind === 'hotel' || p.kind === 'tour', open = stay ? 'food.prices' : 'food.menu', shut = stay ? 'food.hidePrices' : 'food.hideMenu'; // no food menu there
   const menu = p.example ? menuSheet(p, kept) : el('div', { class: 'food-menu', id: `menu-${p.id}`, hidden: !kept.open }, menuList(p));
   const toggle = p.example ? el('button', { class: 'food-btn main', type: 'button', 'aria-haspopup': 'dialog', onclick: () => { kept.open = true; menu.showModal(); } }, icon('restaurant'), el('span', {}, t('food.menu'))) : el('button', { class: 'food-btn', type: 'button', 'aria-expanded': String(kept.open), 'aria-controls': menu.id, onclick: () => {
     menu.hidden = !menu.hidden;
     kept.open = !menu.hidden;
     toggle.setAttribute('aria-expanded', String(!menu.hidden));
-    toggle.lastChild.textContent = t(menu.hidden ? 'food.menu' : 'food.hideMenu');
+    toggle.lastChild.textContent = t(menu.hidden ? open : shut);
     if (!menu.hidden) counted(p.id, 'menu');
-  } }, icon('restaurant'), el('span', {}, t(kept.open ? 'food.hideMenu' : 'food.menu')));
+  } }, icon('restaurant'), el('span', {}, t(kept.open ? shut : open)));
   const li = el('li', { class: `food-card${p.example ? ' example' : ''}`, id: p.id, 'data-id': p.id },
-    p.cover || p.picture ? el('img', { class: 'food-cover', src: p.picture ?? photoUrl(p.cover), alt: '', loading: 'lazy' }) : el('div', { class: 'food-cover none', 'aria-hidden': 'true' }, icon(p.kind === 'cafe' ? 'cafe' : p.kind === 'farm' ? 'farm' : p.kind === 'shop' ? 'shop' : p.kind === 'stall' ? 'stall' : 'restaurant')),
+    p.cover || p.picture ? el('img', { class: 'food-cover', src: p.picture ?? photoUrl(p.cover), alt: '', loading: 'lazy' }) : el('div', { class: 'food-cover none', 'aria-hidden': 'true' }, icon(p.kind === 'cafe' ? 'cafe' : p.kind === 'hotel' ? 'hotel' : p.kind === 'tour' ? 'car' : p.kind === 'farm' ? 'farm' : p.kind === 'shop' ? 'shop' : p.kind === 'stall' ? 'stall' : 'restaurant')),
     el('div', { class: 'food-body' },
       el('h2', { dir: 'auto' }, p.name),
       p.example && el('p', { class: 'demo-tag' }, t('sample.tag')),
@@ -157,13 +158,13 @@ function card(p) {
       p.checkFirst && el('p', { class: 'food-check' }, t('food.checkFirst')),
       p.about && el('p', { class: 'food-about', dir: 'auto' }, p.about),
       el('div', { class: 'food-go' },
-        toggle,
+        (p.menu.length > 0 || !stay) && toggle,
         ...(p.example ? [] : [
         el('a', { class: 'food-btn main', href: directionsLink(p), target: '_blank', rel: 'noopener', onclick: () => counted(p.id, 'directions') }, icon('go'), t('food.directions')),
         p.phone && el('a', { class: 'food-btn', href: phoneLink(p.phone), 'aria-label': `${t('food.call')}: ${p.name}` }, icon('phone'), el('span', {}, t('food.call'))),
         p.whatsapp && el('a', { class: 'food-btn', href: chatLink(p.whatsapp, t('food.hello', { name: p.name })), target: '_blank', rel: 'noopener' }, icon('chat'), el('span', {}, t('food.whatsapp'))),
         el('button', { class: 'food-btn', type: 'button', onclick: () => share(p) }, icon('share'), el('span', {}, t('food.share')))])),
-      menu,
+      (p.menu.length > 0 || !stay) && menu,
       !p.example && el('button', { type: 'button', class: 'link food-report', onclick: () => report(p) }, t('food.report'))));
   return li;
 }

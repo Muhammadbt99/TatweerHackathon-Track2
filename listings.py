@@ -17,7 +17,7 @@ from datetime import datetime, timedelta, timezone
 
 from visits import Problem, clean_note, scramble
 
-KINDS = ("restaurant", "cafe", "stall", "shop", "farm", "other")
+KINDS = ("restaurant", "cafe", "stall", "shop", "farm", "hotel", "tour", "other")
 COUNTED = ("view", "scan", "menu", "directions", "share", "order")
 STATUSES = ("open", "busy", "closed")
 REPORTS_ASK = 3             # visitors' reports that ask people to check first, until we look at the listing again
