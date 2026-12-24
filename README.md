@@ -45,7 +45,7 @@ A free phone app that plans a visitor's day around their train, and tells Liwa's
 | --- | --- | --- |
 | **Working MVP** | ✅ Live, in English and Arabic, works offline<br>✅ More than 600 automatic tests | [App](https://track2.technebula.org/) · [Demo](https://track2.technebula.org/demo/) · [Tests](https://github.com/Muhammadbt99/TatweerHackathon-Track2/actions/workflows/tests.yml) |
 | **Problem and fit** | ✅ Every fact has a source and a date | [Sources](docs/sources.md) |
-| **Evidence from users** | ✅ 3 testers on video, and what we changed | [Testing](evidence/testing.md) |
+| **Evidence from users** | ✅ 7 testers, 3 of them on video, and what we changed | [Testing](evidence/testing.md) |
 | **Novelty** | ✅ The train itself is the signal, for cafes and for drivers | [Section 3](#3-the-solution) · [What already exists](docs/what-exists.md) |
 | **Feasibility** | ✅ AED 0 to run, one volunteer | [Feasibility](docs/feasibility.md) · [One-cafe pilot](docs/pilot.md) |
 | **Partnership** | ✅ A Liwa farm confirmed in writing that it is working with us | [The emails](evidence/partnership-la-familia-farm.md) |
