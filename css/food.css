@@ -243,3 +243,7 @@
 .online-delivery { display: flex; align-items: center; gap: 8px; margin: 14px 0 0; font-weight: 700; color: var(--palm); }
 .online-delivery .icon { flex: none; width: 20px; height: 20px; }
 .online-note { margin: 8px 0 0; font-size: 0.8125rem; color: var(--earth); }
+
+/* Places that joined (js/joined.js): the owner's photo, and the hours they post */
+.joined-hours { display: flex; gap: 6px; align-items: center; margin: 4px 0 10px; }
+.joined-hours .icon { width: 18px; height: 18px; flex: none; color: var(--terra); }

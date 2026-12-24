@@ -12,6 +12,7 @@
 **Only 2 rows.** Our data shows 2 separate dead hours to eat, drink or buy. We do not split one gap into several rows to make three.
 
 - Row 1 also: shop near Dhafeer, Liwa, 22:00–00:00, 96 train windows on 24 days.
+- Row 1 also: shop near Mougab, Liwa, 22:00–00:00, 96 train windows on 24 days.
 - Row 2 also: food and drink, shop near Liwa desert, 10:30–23:30, 24 train windows on 12 days (hours unconfirmed).
 - Row 2 also: nothing at all near Liwa desert, 18:00–23:30, 10 train windows on 2 days (hours unconfirmed).
 
@@ -33,6 +34,7 @@ These places have no confirmed hours. If one is open during a gap, that row gets
 | 3 | **Liwa desert** (Liwa station): Tal Moreeb dune · Liwa Village (Liwa Festival) | Something to do | 18:00–23:30 | 10 | 09:20 → 21:20, 00:55; 15:30 → 21:20, 00:55; 16:45 → 21:20, 00:55; 18:40 → 00:55 | 2 days, 10 Dec – 3 Jan (2 Sun–Thu, 0 Fri–Sat) | Sure |
 
 - Row 1 also: something to do near Dhafeer, Liwa, 18:00–00:00, 281 train windows on 35 days.
+- Row 1 also: something to do near Mougab, Liwa, 18:00–00:00, 281 train windows on 35 days.
 
 ## How we worked it out
 
@@ -112,3 +114,5 @@ Our planner's suggested day for every train pair on one festival Friday or Satur
 | Dhafeer, Liwa | Something to do | 18:00–00:00 | 281 | 35 days, 30 Nov – 3 Jan (25 Sun–Thu, 10 Fri–Sat) | Sure. Might be smaller: Durrat Al Nukhba date farm (hours unconfirmed) |
 | Dhafeer, Liwa | Shop | 22:00–00:00 | 96 | 24 days, 10 Dec – 2 Jan (16 Sun–Thu, 8 Fri–Sat) | Sure |
 | Madinat Zayed | Something to do | 15:30–19:00 | 25 | 25 days, 10 Dec – 3 Jan (17 Sun–Thu, 8 Fri–Sat) | Sure |
+| Mougab, Liwa | Something to do | 18:00–00:00 | 281 | 35 days, 30 Nov – 3 Jan (25 Sun–Thu, 10 Fri–Sat) | Sure. Might be smaller: Durrat Al Nukhba date farm (hours unconfirmed) |
+| Mougab, Liwa | Shop | 22:00–00:00 | 96 | 24 days, 10 Dec – 2 Jan (16 Sun–Thu, 8 Fri–Sat) | Sure |

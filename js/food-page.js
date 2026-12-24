@@ -16,6 +16,7 @@ import { examplesFor } from './example-food.js';
 import { wishCard } from './wishes.js';
 import { infoOnlyFor, infoOnlySection } from './info-only.js';
 import { ONLINE_SHOPS, onlineSection } from './online-shops.js';
+import { joinedFor, joinedSection } from './joined.js';
 
 const $ = id => document.getElementById(id);
 const STATIONS = ['liwa', 'madinat-zayed']; // the Al Dhafra stops with food near them
@@ -190,6 +191,7 @@ function draw() {
   watcher?.disconnect();
   $('list').replaceChildren(...here.map(card));
   for (const li of $('list').children) watcher?.observe(li);
+  $('joined')?.replaceChildren(...joinedSection(joinedFor(data.places, station))); // owners who agreed, open to visitors
   $('online')?.replaceChildren(...onlineSection(ONLINE_SHOPS, price)); // they deliver, so near either station
   const info = infoOnlyFor(station); // owners who agreed, but whom visitors cannot go to now
   $('infoOnly')?.replaceChildren(...infoOnlySection(info));
