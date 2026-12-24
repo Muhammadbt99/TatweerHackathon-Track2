@@ -201,7 +201,7 @@ test('taps are grouped by train, with the time most of them are expected', () =>
 
 test('the time visitors could reach a place: out of the station, then the drive with our margin', () => {
   const data = withExample(real());
-  assert.equal(reachMinutes(exampleCafe, data.drives), 15 + Math.ceil(8 * 1.25)); // the example cafe stands near almaha-cafe
+  assert.equal(reachMinutes(exampleCafe, data.drives), 15 + Math.ceil(8 * 1.25)); // made up, like the cafe: the stage and the slides say 15:55
   assert.equal(reachMinutes({ id: 'nowhere', nearestStation: 'liwa' }, data.drives), null);
 });
 

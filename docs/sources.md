@@ -1,6 +1,6 @@
 # Where our facts come from
 
-Almost everything here was looked up on **10 December 2026** on public web pages. A few rows were added or re-checked on **13 December 2026**, and they say so. We contacted nobody for these facts. (On 18 December we emailed La Familia Farm about being listed: [the emails](../evidence/partnership-la-familia-farm.md).) A fluent Arabic speaker checked the app's Arabic.
+Almost everything here was looked up on **10 December 2026** on public web pages. A few rows were added or re-checked later, and they say so. We contacted nobody for these facts. (On 18 December we emailed La Familia Farm about being listed: [the emails](../evidence/partnership-la-familia-farm.md).) A fluent Arabic speaker checked the app's Arabic.
 
 ## Read this first
 
@@ -76,8 +76,10 @@ We read these times in Etihad Rail's feed (`er-feed`) for every day to 3 January
 | `adm-bus664` | [Bus 664 timetable](https://admobility.gov.ae/ckfinder/userfiles/files/BusService664.pdf) (official) | printed 18 Mar 2026 | Madinat Zayed town bus. Older than the station. |
 | `adm-x60` | [Bus X60 timetable](https://admobility.gov.ae/ckfinder/userfiles/files/BusServiceX60.pdf) (official) | printed 23 Sep 2026 | Last bus from Liwa town to Abu Dhabi 20:30. |
 | `adm-intercity` | [Abu Dhabi Mobility: intercity](https://admobility.gov.ae/en/inter-city-services) (official) | no date | Liwa fare Dh35. |
-| `osrm` | [OSRM public server](https://project-osrm.org/) | 10 Dec 2026 | Driving minutes and km. No traffic. |
+| `osrm` | [OSRM public server](https://project-osrm.org/) | 10 Dec 2026; Liwa Station's drives 24 Dec 2026 | Driving minutes and km. No traffic. How we did Liwa Station's drives is [below](#how-we-placed-liwa-station). |
 | `osm` | [OpenStreetMap](https://www.openstreetmap.org/) | 10 Dec 2026 | Roads, railway line, Dhafeer Fort, Abu Dhabi station. Where to eat (`data/eat.json`, made by `scripts/eat.js`): restaurants, cafes and fast food near Liwa and Madinat Zayed stations, named on the map. Near the station (`data/essentials.json`, made by `scripts/essentials.js`): toilets, mosques, cash machines and banks, pharmacies, clinics and hospitals, fuel. © OpenStreetMap contributors, ODbL. |
+| `gmaps-liwa-station` | [Google Maps: Etihad Rail Liwa Station](https://www.google.com/maps/search/?api=1&query=Etihad+Rail+Liwa+Station) | 24 Dec 2026 | Where the station is: 23.12018, 53.81859, listed as a train station. |
+| `sentinel2-liwa` | [Copernicus Sentinel-2 satellite pictures](https://browser.dataspace.copernicus.eu/?zoom=15&lat=23.1202&lng=53.8186) of 5 January and 21 December 2026 | 24 Dec 2026 | The same spot: empty sand in January, and a building, a car park and a new road in December, on the west side of the railway. Contains modified Copernicus Sentinel data 2026. |
 
 ## Places
 
@@ -134,17 +136,36 @@ The facts in `data/passport.json` (`passport.html`), each read on the page named
 | --- | --- | --- | --- |
 | `tad-sun-moreeb` | [timeanddate.com: sunrise and sunset at Tal Moreeb (22.98 N, 53.79 E), December 2026](https://www.timeanddate.com/sun/@22.9805,53.78659?month=12&year=2026) and [timeanddate.com: Tal Moreeb, January 2027](https://www.timeanddate.com/sun/@22.9805,53.78659?month=1&year=2027) | read 13 Dec 2026 | Sunset is 17:40 on 10 Dec, 17:44 on 20 Dec, 17:50 on 31 Dec and 17:52 on 3 Jan. So the app's "no dunes or forts after 17:40" (`js/rules.js`) is at or before sunset for the whole festival timetable. Sunrise is 06:54 to 07:05, but the first train only arrives at 09:20, so the morning limit never matters for a train visitor. After 3 January sunset gets later (18:11 on 31 Jan), so 17:40 would be too cautious, not unsafe. |
 
+## How we placed Liwa Station
+
+Until 24 December the app had the station about 750 m too far north-east, on the wrong side of the railway. We had placed it where its published street runs beside the line. Now two sources agree on the spot, and neither is a statement from Etihad Rail: Google Maps lists the station there (`gmaps-liwa-station`), and satellite pictures show a new building, car park and road in the same place (`sentinel2-liwa`).
+
+**The drives.** The road to the station is so new that OpenStreetMap does not have it yet. So we take OSRM's route from where that road meets Lane 2915, and add 1 km and 1.5 minutes for the road. We compared the result with Google Maps on the morning of 24 December:
+
+| Between Liwa Station and | Ours, there / back | Google Maps, there / back |
+| --- | --- | --- |
+| Liwa Dates Shop | 9 / 8 min | 8 / 8 min |
+| Zorba Snacks | 11 / 9 min | 8 / 9 min |
+| Almaha Cafe | 10 / 10 min | 9 / 12 min |
+| Dhafeer Fort | 11 / 10 min | 10 / 12 min |
+| Al Artaa | 23 / 22 min | 22 / 23 min |
+| Tal Moreeb | 43 / 41 min | 32 / 31 min |
+
+The app then adds 25% to ours, so for every drive in this table it allows at least as long as Google does.
+
+**The example cafe** in the demo is made up, and so is its drive: 8 minutes from the station.
+
 ## What we could NOT confirm
 
 - **Madinat Zayed train times.** All trains stop there, but we only found the stop time for one train each way. It does not mean there is only one train.
 
-1. **Exactly where Liwa Station is.** We placed it where its published street runs beside the railway. Probably right to about 1 km.
+1. **Liwa Station's position from Etihad Rail itself.** We found none published. Ours comes from Google Maps and satellite pictures, which agree ([how](#how-we-placed-liwa-station)).
 2. **Buses 652 and 664 at the stations.** One news guide says they stop 30 m away. The official timetables are older and do not name the stations.
 3. **Festival shuttle buses.** Planned only. On 10 December Etihad Rail's own list of shuttle stops showed only Abu Dhabi city stops. If one starts, we add it to the app.
 4. **How many taxis are really there**, and whether they wait for the 21:20 and 00:55 trains. The 50 is what drivers expected, not an official number.
-5. **Taxi price to Tal Moreeb.** A driver said about Dh50. Our 32 km route at the official rate gives about Dh64, or Dh68 booked. The app's range covers both.
+5. **Taxi price to Tal Moreeb.** A driver said about Dh50. Our 27.5 km route at the official rate gives about Dh55, or Dh59 booked. The app's range covers both.
 6. **Whether Abu Dhabi's taxi fares are exactly the same in Al Dhafra.** The official page does not say.
-7. **Drive time to Tal Moreeb.** OSRM says 47 minutes from the station. Visit Abu Dhabi says 20 to 30 from Liwa Hotel. We keep the longer one because it is safer. OSRM also gives different distances out (32 km) and back (27 km).
+7. **Drive time to Tal Moreeb.** We have 43 minutes from the station, and Google Maps said 32 on 24 December. Visit Abu Dhabi says 20 to 30 from Liwa Hotel. We keep the longest one because it is safer.
 8. **Train times after 15 January 2027.** The feed did not list them when we read it on 19 December.
 9. **Opening hours** for most cafes and shops come from map listings, not from the owners.
 10. **The forts.** Khannour and Attab were reported closed for works in 2024, so we left them out. We could not confirm that Mezaira'a or Dhafeer is open now.

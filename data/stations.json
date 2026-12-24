@@ -17,15 +17,16 @@
     "en": "Liwa",
     "ar": "ليوا"
    },
-   "lat": 23.1265,
-   "lon": 53.8212,
+   "lat": 23.1202,
+   "lon": 53.8186,
    "status": "open",
    "opens": "2026-11-30",
-   "note": "Map position is our estimate (the published street, Seeh Al Hadh, where it runs beside the railway). Probably right to about 1 km.",
+   "note": "Map position from Google Maps, and the same spot in a Sentinel-2 satellite picture: a new building, car park and road on the west side of the railway (read 24 Dec 2026). Not published by Etihad Rail.",
    "sourceIds": [
     "er-inauguration",
     "emirates247-guide",
-    "osm"
+    "gmaps-liwa-station",
+    "sentinel2-liwa"
    ]
   },
   {

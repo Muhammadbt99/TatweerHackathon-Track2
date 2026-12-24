@@ -18,7 +18,7 @@ function fare(price, km, at) {
 }
 
 // A price range. The top is the official fare with the booking fee. The bottom is a quarter less,
-// because drivers quoted about Dh50 for a trip where the official fare comes to Dh68.
+// because drivers quoted about Dh50 for a trip where the official fare comes to Dh59.
 const range = total => ({ low: Math.max(5, Math.floor(total * 0.75 / 5) * 5), high: Math.ceil(total / 5) * 5 });
 
 // One booked taxi for every drive, times the number of cars.

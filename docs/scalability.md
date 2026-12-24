@@ -36,7 +36,7 @@ A station appears in the station list as soon as it is `coming`, or once it has 
 1. **Station.** In `data/stations.json`, set its `status` to `open` and add `lat` and `lon` from a source.
 2. **Trains.** Add each train with `validFrom`, `validTo` and its sources. Use `official` only for times read on Etihad Rail's own pages.
 3. **Places.** Add a few places near it, each with hours, a source and `lastChecked`. Leave `localOwned` as `null` and `ownerAgreed` as `false` until an owner tells us.
-4. **Drive times.** Add minutes and km between the station and every place, and between the places. We used the public OSRM server ([sources.md](sources.md): `osrm`). Today this is done by hand. With n places that is about n² pairs, so we would write a small script before adding many stations.
+4. **Drive times.** Add minutes and km between the station and every place, and between the places. We used the public OSRM server ([sources.md](sources.md): `osrm`). If the station's own road is too new for the map, compare with another map ([how we did Liwa](sources.md#how-we-placed-liwa-station)). Today this is done by hand. With n places that is about n² pairs, so we would write a small script before adding many stations.
 5. **Rides.** Add the station id to each ride that serves it, only if a source says so.
 6. **Check.** Run `node scripts/check-data.js` and `npm test`. Push. GitHub runs the tests again on every push (`.github/workflows/tests.yml`).
 

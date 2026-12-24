@@ -64,29 +64,29 @@ Our planner's suggested day for every train pair on one festival Friday or Satur
 
 | Date | Station | Trains | Suggested day | Waiting |
 | --- | --- | --- | --- | --- |
-| 11 Dec (Fri–Sat) | Liwa | 09:20 → 19:20 | Liwa Dates Shop 09:44–10:29 → Mezaira'a Fort 10:36–11:21 → Almaha Cafe 11:25–12:35 → Tal Moreeb dune 13:27–15:22 | 0 min |
-| 11 Dec (Fri–Sat) | Liwa | 09:20 → 21:20 | Liwa Dates Shop 09:44–10:49 → Almaha Cafe 10:56–12:31 → Tal Moreeb dune 13:23–15:58 → Liwa Village (Liwa Festival) 16:00–18:30 | 165 min; a busier day drives 97 min more |
-| 11 Dec (Fri–Sat) | Liwa | 09:20 → 00:55 | Liwa Dates Shop 09:44–10:44 → Almaha Cafe 10:51–12:26 → Tal Moreeb dune 13:18–15:58 → Liwa Village (Liwa Festival) 16:00–19:45 | 85 min; a busier day drives 97 min more |
-| 11 Dec (Fri–Sat) | Liwa | 15:30 → 19:20 | Almaha Cafe 15:55–16:40 → Dhafeer Fort 16:43–17:13 → Liwa Dates Shop 17:22–17:52 | 0 min |
-| 11 Dec (Fri–Sat) | Liwa | 15:30 → 21:20 | Liwa Dates Shop 15:54–16:24 → Liwa Village (Liwa Festival) 17:18–19:48 | 0 min |
-| 11 Dec (Fri–Sat) | Liwa | 15:30 → 00:55 | Liwa Dates Shop 15:54–16:34 → Mezaira'a Fort 16:41–17:21 → Almaha Cafe 17:25–18:25 → Liwa Village (Liwa Festival) 19:17–22:32 | 0 min |
-| 11 Dec (Fri–Sat) | Liwa | 16:45 → 19:20 | Zorba Snacks 17:12–17:42 → Liwa Dates Shop 17:45–18:15 | 0 min |
-| 11 Dec (Fri–Sat) | Liwa | 16:45 → 21:20 | Liwa Dates Shop 17:09–17:54 → Zorba Snacks 17:59–18:44 | 0 min |
-| 11 Dec (Fri–Sat) | Liwa | 16:45 → 00:55 | Liwa Dates Shop 17:09–17:39 → Almaha Cafe 17:46–18:31 → Liwa Village (Liwa Festival) 19:23–21:53 | 0 min |
-| 11 Dec (Fri–Sat) | Liwa | 18:40 → 21:20 | Zorba Snacks 19:07–19:37 → Liwa Dates Shop 19:40–20:10 | 0 min |
-| 11 Dec (Fri–Sat) | Liwa | 18:40 → 00:55 | Liwa Dates Shop 19:04–19:34 → Liwa Village (Liwa Festival) 20:28–22:58 | 0 min |
+| 11 Dec (Fri–Sat) | Liwa | 09:20 → 19:20 | Liwa Dates Shop 09:47–10:32 → Mezaira'a Fort 10:39–11:24 → Almaha Cafe 11:28–12:38 → Tal Moreeb dune 13:30–15:25 | 0 min |
+| 11 Dec (Fri–Sat) | Liwa | 09:20 → 21:20 | Liwa Dates Shop 09:47–10:47 → Almaha Cafe 10:54–12:29 → Tal Moreeb dune 13:21–15:58 → Liwa Village (Liwa Festival) 16:00–18:30 | 162 min; a busier day drives 94 min more |
+| 11 Dec (Fri–Sat) | Liwa | 09:20 → 00:55 | Liwa Dates Shop 09:47–10:47 → Almaha Cafe 10:54–12:29 → Tal Moreeb dune 13:21–15:58 → Liwa Village (Liwa Festival) 16:00–19:45 | 82 min; a busier day drives 94 min more |
+| 11 Dec (Fri–Sat) | Liwa | 15:30 → 19:20 | Almaha Cafe 15:58–16:43 → Dhafeer Fort 16:46–17:16 → Liwa Dates Shop 17:25–17:55 | 0 min |
+| 11 Dec (Fri–Sat) | Liwa | 15:30 → 21:20 | Liwa Dates Shop 15:57–16:27 → Liwa Village (Liwa Festival) 17:21–19:51 | 0 min |
+| 11 Dec (Fri–Sat) | Liwa | 15:30 → 00:55 | Liwa Dates Shop 15:57–16:32 → Mezaira'a Fort 16:39–17:14 → Almaha Cafe 17:18–18:13 → Liwa Village (Liwa Festival) 19:05–22:05 | 0 min |
+| 11 Dec (Fri–Sat) | Liwa | 16:45 → 19:20 | Zorba Snacks 17:14–17:44 → Liwa Dates Shop 17:47–18:17 | 0 min |
+| 11 Dec (Fri–Sat) | Liwa | 16:45 → 21:20 | Liwa Dates Shop 17:12–17:57 → Zorba Snacks 18:02–18:47 | 0 min |
+| 11 Dec (Fri–Sat) | Liwa | 16:45 → 00:55 | Zorba Snacks 17:14–17:44 → Liwa Dates Shop 17:47–18:17 → Liwa Village (Liwa Festival) 19:11–21:41 | 0 min |
+| 11 Dec (Fri–Sat) | Liwa | 18:40 → 21:20 | Zorba Snacks 19:09–19:39 → Liwa Dates Shop 19:42–20:12 | 0 min |
+| 11 Dec (Fri–Sat) | Liwa | 18:40 → 00:55 | Liwa Dates Shop 19:07–19:37 → Liwa Village (Liwa Festival) 20:31–23:01 | 0 min |
 | 11 Dec (Fri–Sat) | Madinat Zayed | 15:02 → 19:46 | Liwa Dates shop, Madinat Zayed 15:29–16:14 → Latte Cafe, City Mall 16:22–17:32 | 0 min |
-| 13 Dec (Sun–Thu) | Liwa | 09:20 → 19:20 | Liwa Dates Shop 09:44–10:29 → Mezaira'a Fort 10:36–11:21 → Almaha Cafe 11:25–12:35 → Tal Moreeb dune 13:27–15:22 | 0 min |
-| 13 Dec (Sun–Thu) | Liwa | 09:20 → 21:20 | Liwa Dates Shop 09:44–10:49 → Almaha Cafe 10:56–12:31 → Tal Moreeb dune 13:23–15:58 → Liwa Village (Liwa Festival) 16:00–18:30 | 165 min; a busier day drives 97 min more |
-| 13 Dec (Sun–Thu) | Liwa | 09:20 → 00:55 | Liwa Dates Shop 09:44–10:44 → Almaha Cafe 10:51–12:26 → Tal Moreeb dune 13:18–15:58 → Liwa Village (Liwa Festival) 16:00–19:45 | 85 min; a busier day drives 97 min more |
-| 13 Dec (Sun–Thu) | Liwa | 15:30 → 19:20 | Almaha Cafe 15:55–16:40 → Dhafeer Fort 16:43–17:13 → Liwa Dates Shop 17:22–17:52 | 0 min |
-| 13 Dec (Sun–Thu) | Liwa | 15:30 → 21:20 | Liwa Dates Shop 15:54–16:24 → Liwa Village (Liwa Festival) 17:18–19:48 | 0 min |
-| 13 Dec (Sun–Thu) | Liwa | 15:30 → 00:55 | Liwa Dates Shop 15:54–16:34 → Mezaira'a Fort 16:41–17:21 → Almaha Cafe 17:25–18:25 → Liwa Village (Liwa Festival) 19:17–22:32 | 0 min |
-| 13 Dec (Sun–Thu) | Liwa | 16:45 → 19:20 | Zorba Snacks 17:12–17:42 → Liwa Dates Shop 17:45–18:15 | 0 min |
-| 13 Dec (Sun–Thu) | Liwa | 16:45 → 21:20 | Liwa Dates Shop 17:09–17:54 → Zorba Snacks 17:59–18:44 | 0 min |
-| 13 Dec (Sun–Thu) | Liwa | 16:45 → 00:55 | Liwa Dates Shop 17:09–17:39 → Almaha Cafe 17:46–18:31 → Liwa Village (Liwa Festival) 19:23–21:53 | 0 min |
-| 13 Dec (Sun–Thu) | Liwa | 18:40 → 21:20 | Zorba Snacks 19:07–19:37 → Liwa Dates Shop 19:40–20:10 | 0 min |
-| 13 Dec (Sun–Thu) | Liwa | 18:40 → 00:55 | Liwa Dates Shop 19:04–19:34 → Liwa Village (Liwa Festival) 20:28–22:58 | 0 min |
+| 13 Dec (Sun–Thu) | Liwa | 09:20 → 19:20 | Liwa Dates Shop 09:47–10:32 → Mezaira'a Fort 10:39–11:24 → Almaha Cafe 11:28–12:38 → Tal Moreeb dune 13:30–15:25 | 0 min |
+| 13 Dec (Sun–Thu) | Liwa | 09:20 → 21:20 | Liwa Dates Shop 09:47–10:47 → Almaha Cafe 10:54–12:29 → Tal Moreeb dune 13:21–15:58 → Liwa Village (Liwa Festival) 16:00–18:30 | 162 min; a busier day drives 94 min more |
+| 13 Dec (Sun–Thu) | Liwa | 09:20 → 00:55 | Liwa Dates Shop 09:47–10:47 → Almaha Cafe 10:54–12:29 → Tal Moreeb dune 13:21–15:58 → Liwa Village (Liwa Festival) 16:00–19:45 | 82 min; a busier day drives 94 min more |
+| 13 Dec (Sun–Thu) | Liwa | 15:30 → 19:20 | Almaha Cafe 15:58–16:43 → Dhafeer Fort 16:46–17:16 → Liwa Dates Shop 17:25–17:55 | 0 min |
+| 13 Dec (Sun–Thu) | Liwa | 15:30 → 21:20 | Liwa Dates Shop 15:57–16:27 → Liwa Village (Liwa Festival) 17:21–19:51 | 0 min |
+| 13 Dec (Sun–Thu) | Liwa | 15:30 → 00:55 | Liwa Dates Shop 15:57–16:32 → Mezaira'a Fort 16:39–17:14 → Almaha Cafe 17:18–18:13 → Liwa Village (Liwa Festival) 19:05–22:05 | 0 min |
+| 13 Dec (Sun–Thu) | Liwa | 16:45 → 19:20 | Zorba Snacks 17:14–17:44 → Liwa Dates Shop 17:47–18:17 | 0 min |
+| 13 Dec (Sun–Thu) | Liwa | 16:45 → 21:20 | Liwa Dates Shop 17:12–17:57 → Zorba Snacks 18:02–18:47 | 0 min |
+| 13 Dec (Sun–Thu) | Liwa | 16:45 → 00:55 | Zorba Snacks 17:14–17:44 → Liwa Dates Shop 17:47–18:17 → Liwa Village (Liwa Festival) 19:11–21:41 | 0 min |
+| 13 Dec (Sun–Thu) | Liwa | 18:40 → 21:20 | Zorba Snacks 19:09–19:39 → Liwa Dates Shop 19:42–20:12 | 0 min |
+| 13 Dec (Sun–Thu) | Liwa | 18:40 → 00:55 | Liwa Dates Shop 19:07–19:37 → Liwa Village (Liwa Festival) 20:31–23:01 | 0 min |
 | 13 Dec (Sun–Thu) | Madinat Zayed | 15:02 → 19:46 | Liwa Dates shop, Madinat Zayed 15:29–16:14 → Latte Cafe, City Mall 16:22–17:32 | 0 min |
 
 ## What we don't know
