@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { shape } from '../js/data.js';
-import { suggestPlan, comfyPlan, homeRuns, runsOn, driveMinutes, snapTrains, timetable } from '../js/planner.js';
+import { suggestPlan, comfyPlan, homeRuns, runsOn, driveMinutes, snapTrains, timetable, isFood } from '../js/planner.js';
 import { taxiEstimate, taxiOf } from '../js/rides.js';
 import { startDay, statusAt, runLate } from '../js/live.js';
 import { tidyTime, toMinutes, departAfter } from '../js/time.js';
@@ -58,8 +58,8 @@ for (const [a, b] of trips) {
 
 test('a long day has a meal, unhurried stops and is not mostly driving', () => {
   const t = trip('09:20', '19:20'), plan = suggestPlan(t, data.plan), comfy = comfyPlan(t, plan.order, data.plan);
-  const cafe = comfy.stops.find(s => byId.get(s.id).kind === 'cafe');
-  assert.ok(cafe.begin < 870 && cafe.leave > 720, 'lunch');
+  const food = comfy.stops.filter(s => isFood(byId.get(s.id))); // a cafe, or a hotel with a restaurant
+  assert.ok(food.some(s => s.begin < 870 && s.leave > 720), 'lunch');
   const there = comfy.stops.reduce((sum, s) => sum + s.leave - s.begin, 0);
   assert.ok(there > comfy.driving * 1.5, `${there} min there, ${comfy.driving} min driving`);
   assert.ok(comfy.stops.every(s => s.leave - s.begin >= byId.get(s.id).minutes));
