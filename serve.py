@@ -278,8 +278,8 @@ class Handler(SimpleHTTPRequestHandler):
     version_string = staticmethod(lambda: "Qadimoon")  # never tell the world which Python we run
     timeout = 60  # nobody can hold a line open and say nothing for longer. Browsers open spare lines early, so a slow phone needs some time
 
-    def __init__(self, *args, files, book, patience, safety, **kwargs):
-        self.files, self.book, self.patience, self.safety = files, book, patience, safety
+    def __init__(self, *args, files, book, patience, counting, safety, **kwargs):
+        self.files, self.book, self.patience, self.counting, self.safety = files, book, patience, counting, safety
         super().__init__(*args, **kwargs)
 
     # ---------- files ----------
@@ -353,6 +353,10 @@ class Handler(SimpleHTTPRequestHandler):
     # ---------- the Visitor Board ----------
 
     def do_GET(self):
+        try:
+            urlsplit(self.path)
+        except ValueError:  # an address that is not one, like http://[
+            return self.send_error(400)
         if found := re.fullmatch(r"/l/([0-9a-f]{16})", urlsplit(self.path).path):
             return self.send_preview(found[1], urlsplit(self.path).query)
         if found := re.fullmatch(r"/api/photos/([0-9a-f]{24}\.jpg)", urlsplit(self.path).path):
@@ -383,12 +387,14 @@ class Handler(SimpleHTTPRequestHandler):
             counted = method != "GET" and not path.startswith("rooms/")
             if method != "GET":
                 self.check_origin()
-            if counted and not self.patience.has_room(who):
+            # Counting who saw a listing has its own limit: a hall scrolling the food page must not use up what an "I'm coming" needs.
+            patience = self.counting if re.fullmatch(r"listings/[^/]+/seen", path) else self.patience
+            if counted and not patience.has_room(who):
                 raise Problem(429)
             answer = api(self.book, method, path, self.headers, self.read_json, self.read_photo)
             status, answer = 200, {"ok": True, **answer}
             if counted:  # only what we took: junk must not use up what real visitors need
-                self.patience.count(who)
+                patience.count(who)
         except Problem as problem:
             status, answer = problem.status, {"ok": False}
         except sqlite3.Error as error:
@@ -483,7 +489,7 @@ class Handler(SimpleHTTPRequestHandler):
     # ---------- what we print ----------
 
     def log_message(self, text, *args):
-        if not self.path.startswith("/api/"):  # the boards ask every two seconds: too much to read
+        if not getattr(self, "path", "").startswith("/api/"):  # the boards ask every two seconds: too much to read
             try:
                 print(text % args)  # like the usual message, but without the visitor's address
             except OSError:
@@ -496,7 +502,7 @@ def make_server(port, folder=HERE, book=None, host="127.0.0.1", allow_hosts=(), 
     # Behind Traefik on Swarm every request comes from one address, and any header saying who is really asking
     # could be made up. So there the limit is for the whole site: far more, with the per-day caps still in place.
     patience = Patience(most=SITE_WRITES_A_MINUTE if behind_proxy else WRITES_A_MINUTE)
-    handler = partial(Handler, directory=folder, files=files, book=book, patience=patience, safety=safety_headers(folder, files))
+    handler = partial(Handler, directory=folder, files=files, book=book, patience=patience, counting=Patience(most=patience.most), safety=safety_headers(folder, files))
     server = Server((host, port), handler)
     server.allowed_hosts = tuple(name.lower() for name in allow_hosts)
     return server

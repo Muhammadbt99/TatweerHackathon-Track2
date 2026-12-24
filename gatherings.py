@@ -89,6 +89,7 @@ def details(body):
 class Gatherings:
     def __init__(self, open_db, clock=time.time):
         self.open, self.clock = open_db, clock
+        self.tidied = None  # the last day we tidied up
         with closing(self.open()) as db, db:
             db.executescript(TABLES)
 
@@ -99,6 +100,14 @@ class Gatherings:
         old = (self.today() - timedelta(days=KEPT_AFTER)).isoformat()
         db.execute("DELETE FROM guests WHERE gathering IN (SELECT id FROM gatherings WHERE date < ?)", (old,))
         db.execute("DELETE FROM gatherings WHERE date < ?", (old,))
+
+    def tidy_once(self):
+        """The first look of a new day deletes what is a week old, so it goes even if nobody makes a new one."""
+        today = self.today()
+        if self.tidied != today:
+            with closing(self.open()) as db, db:
+                self.tidy(db)
+            self.tidied = today
 
     def row(self, db, id, key=None):
         found = db.execute("SELECT * FROM gatherings WHERE id = ?", (id,)).fetchone()
@@ -167,10 +176,12 @@ class Gatherings:
         return {**body, "id": row["id"], "status": row["status"], "say": row["say"], "coming": sum(g["people"] for g in groups), "brought": brought}
 
     def look(self, id):
+        self.tidy_once()
         with closing(self.open()) as db:
             return self.public(db, self.row(db, id))
 
     def shown(self):
+        self.tidy_once()
         with closing(self.open()) as db:
             rows = db.execute("SELECT * FROM gatherings WHERE shown = 1 AND open = 1 AND date >= ? ORDER BY date LIMIT 100", (self.today().isoformat(),))
             return sorted((self.public(db, row) for row in rows.fetchall()), key=lambda g: (g["date"], g["begin"]))

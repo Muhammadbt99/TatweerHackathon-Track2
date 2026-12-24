@@ -436,10 +436,11 @@ class Book:
             if old and bool(old["demo"]) != visit["demo"]:
                 raise Problem(400)  # a demo tap never turns into a real one, or back
             most = MOST_ON_STAGE if visit["demo"] else MOST_A_DAY  # cancelled taps count too, so cancelling cannot make room
-            if not old and db.execute("SELECT COUNT(*) FROM visits WHERE place = ? AND date = ? AND demo = ?",
+            moved = not old or (old["place"], old["date"]) != (visit["place"], visit["date"])  # new to this board on this day
+            if moved and db.execute("SELECT COUNT(*) FROM visits WHERE place = ? AND date = ? AND demo = ?",
                                       (visit["place"], visit["date"], visit["demo"])).fetchone()[0] >= most:
                 raise Problem(429)
-            if not visit["demo"] and (not old or old["trainIn"] != visit["trainIn"]) and db.execute(
+            if not visit["demo"] and (moved or old["trainIn"] != visit["trainIn"]) and db.execute(
                     "SELECT COUNT(*) FROM visits WHERE place = ? AND date = ? AND trainIn = ? AND demo = 0",
                     (visit["place"], visit["date"], visit["trainIn"])).fetchone()[0] >= MOST_A_TRAIN:
                 raise Problem(429)

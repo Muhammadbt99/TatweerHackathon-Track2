@@ -147,7 +147,7 @@ class Listings:
         with closing(self.open()) as db, db:
             db.executescript(TABLES)
             have = {r[1] for r in db.execute("PRAGMA table_info(listings)")}
-            for column, kind in (("today", "TEXT"), ("reports", "INTEGER NOT NULL DEFAULT 0"), ("food_left", "TEXT")):  # added later
+            for column, kind in (("today", "TEXT"), ("reports", "INTEGER NOT NULL DEFAULT 0"), ("food_left", "TEXT"), ("made", "REAL")):  # added later
                 if column not in have:
                     db.execute(f"ALTER TABLE listings ADD COLUMN {column} {kind}")
 
@@ -253,11 +253,11 @@ class Listings:
         with closing(self.open()) as db, db:
             db.execute("BEGIN IMMEDIATE")
             since = self.clock() - 24 * 3600
-            if db.execute("SELECT COUNT(*) FROM listings WHERE changed > ?", (since,)).fetchone()[0] >= LISTINGS_A_DAY:
+            if db.execute("SELECT COUNT(*) FROM listings WHERE made > ?", (since,)).fetchone()[0] >= LISTINGS_A_DAY:
                 raise Problem(429)
-            db.execute("""INSERT INTO listings (id, key, shown, changed, name, kind, about, lat, lon, station, cover, menu, phone, whatsapp)
-                          VALUES (?, ?, 0, ?, ?, ?, ?, ?, ?, ?, NULL, ?, ?, ?)""",
-                       (id, scramble(key), self.clock(), listing["name"], listing["kind"], listing["about"], listing["lat"],
+            db.execute("""INSERT INTO listings (id, key, shown, made, changed, name, kind, about, lat, lon, station, cover, menu, phone, whatsapp)
+                          VALUES (?, ?, 0, ?, ?, ?, ?, ?, ?, ?, ?, NULL, ?, ?, ?)""",
+                       (id, scramble(key), self.clock(), self.clock(), listing["name"], listing["kind"], listing["about"], listing["lat"],
                         listing["lon"], listing["station"], self.json.dumps(listing["menu"]), listing["phone"], listing["whatsapp"]))
         return {"id": id, "key": key}
 

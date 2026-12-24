@@ -98,8 +98,7 @@ class Gathering(test_server.Running):
     def test_a_week_after_the_day_everything_is_gone(self):
         self.come()
         self.time = NOON + 15 * 24 * HOUR
-        self.api("POST", "gatherings", {**EVENT, "date": "2027-01-10"})
-        self.assertEqual(self.api("GET", f"gatherings/{self.id}")[0], 404)
+        self.assertEqual(self.api("GET", f"gatherings/{self.id}")[0], 404)  # nobody had to make a new one
 
     def test_only_so_many_new_ones_in_a_day(self):
         with test_server.mock.patch.object(gatherings, "NEW_A_DAY", 2):

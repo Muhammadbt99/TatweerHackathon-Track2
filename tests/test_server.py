@@ -6,6 +6,7 @@ import http.client
 import io
 import json
 import re
+import socket
 import sqlite3
 import sys
 import tempfile
@@ -278,6 +279,13 @@ class SendingAVisit(Running):
             self.assertEqual([self.send(f"{i:032x}") for i in range(3)], [200, 200, 429])
             self.assertEqual(self.send(f"{0:032x}", people=5), 200)  # a change is not a new one
             self.assertEqual(self.send(f"{9:032x}", trainIn=561), 200)  # another train is still open
+            self.assertEqual(self.send(f"{8:032x}", trainIn=562), 200)
+            with closing(self.server.RequestHandlerClass.keywords["book"].open()) as db, db:
+                db.execute("UPDATE visits SET date = '2026-12-13' WHERE id = ?", (f"{8:032x}",))
+            self.assertEqual(self.send(f"{8:032x}", trainIn=562), 200)
+            with closing(self.server.RequestHandlerClass.keywords["book"].open()) as db, db:
+                db.execute("UPDATE visits SET date = '2026-12-13', trainIn = ? WHERE id = ?", (GOOD["trainIn"], f"{8:032x}"))
+            self.assertEqual(self.send(f"{8:032x}"), 429)  # moved here from another day: the limit still holds
         finally:
             visits.MOST_A_TRAIN = usual
 
@@ -1248,6 +1256,11 @@ class WhenTheLogIsGone(Running):
         self.assertEqual(status, 200)
         self.assertIn(b"<html", page)
 
+    def test_an_address_that_is_not_one_gets_a_plain_no(self):
+        with socket.create_connection(("127.0.0.1", self.server.server_port), timeout=5) as line:
+            line.sendall(b"GET http://[ HTTP/1.0\r\n\r\n")
+            self.assertIn(b" 400 ", line.recv(200))
+
 
 class BehindAProxy(unittest.TestCase):
     """Behind Traefik on Swarm every request comes from one address: the write limit becomes the whole site's."""
@@ -1257,6 +1270,7 @@ class BehindAProxy(unittest.TestCase):
             server = serve.make_server(0, behind_proxy=proxy, book=visits.Book(Path(tempfile.mkdtemp()) / "v.db", Path(serve.__file__).parent / "data" / "places.json"))
             self.addCleanup(server.server_close)
             self.assertEqual(server.RequestHandlerClass.keywords["patience"].most, most)
+            self.assertIsNot(server.RequestHandlerClass.keywords["counting"], server.RequestHandlerClass.keywords["patience"])
 
 
 class StandInClaude:
