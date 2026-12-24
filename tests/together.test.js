@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { KINDS, NEEDS, STATUSES, EXAMPLE, byArrival, calendarOf, example, exampleDay, readHash, readWants, trainsFor, wrongField } from '../js/together.js';
+import { KINDS, NEEDS, STATUSES, EXAMPLE, byArrival, calendarOf, example, exampleDay, homeAfter, readHash, readWants, trainsFor, wrongField } from '../js/together.js';
 import { WORDS } from '../js/words.js';
 
 const good = { title: 'Farm morning', kind: 'farm', place: 'The gate', date: '2026-12-26', begin: 600, station: 'liwa', seats: 0, note: '', wants: [], open: false };
@@ -44,6 +44,14 @@ test('links: guests get the number, only the host has the key', () => {
 test('trains that get in before it begins are offered; if none do, all are', () => {
   assert.deepEqual(trainsFor([560, 930, 1120], 1000), [560, 930]);
   assert.deepEqual(trainsFor([930], 600), [930]);
+});
+
+test('the last train home for something that starts at a given time', () => {
+  const table = { arrive: [560, 930], home: [580, 1160, 1280, 1495] };
+  assert.deepEqual(homeAfter(table, 600), { known: true, last: 1495, be: 1465 });
+  assert.deepEqual(homeAfter({ ...table, home: [1175] }, 1080), { known: true, last: 1175, be: 1145 });
+  assert.equal(homeAfter({ ...table, home: [1175] }, 1150).last, null, 'at the station by 19:05 is before it starts');
+  assert.deepEqual(homeAfter({ arrive: [], home: [] }, 600), { known: false });
 });
 
 test('the calendar file has the right time in the UAE and cannot be broken by a title', () => {

@@ -3,7 +3,7 @@
 // sent to our server, so the host's key stays out of its logs.
 import { el, icon } from './dom.js';
 import { drawBack } from './back.js';
-import { t, setLanguage, language, peopleText, dateText, pick } from './words.js';
+import { t, setLanguage, language, peopleText, dateText, nextDayText, pick } from './words.js';
 import { isDemo, keepLang, load, save, started } from './store.js';
 import { loadData } from './data.js';
 import { timetable } from './planner.js';
@@ -11,7 +11,7 @@ import { addDays, clockText, dubaiDate, toMinutes } from './time.js';
 import { giveCalendar } from './ics.js';
 import { qrSvg } from './qr.js';
 import { buildScene, setHour } from './scene.js';
-import { EXAMPLE, KINDS, MOST, NEEDS, STATUSES, byArrival, calendarOf, example, exampleDay, isOver, newGuest, readHash, readWants, server, trainsFor, wrongField } from './together.js';
+import { EXAMPLE, KINDS, MOST, NEEDS, STATUSES, byArrival, calendarOf, example, exampleDay, homeAfter, isOver, newGuest, readHash, readWants, server, trainsFor, wrongField } from './together.js';
 
 const $ = id => document.getElementById(id);
 const w = (key, vars) => t(`together.${key}`, vars);
@@ -60,6 +60,16 @@ const card = (g, href) => el('li', {}, el('a', { class: 'to-card', href },
   el('b', {}, w('coming', { people: peopleText(g.coming) }), g.status !== 'on' && ` · ${w(`statuses.${g.status}`)}`)));
 const small = (title, date, href) => el('li', {}, el('a', { class: 'to-small', href }, el('strong', {}, title), el('span', {}, dateText(date)), icon('go')));
 
+// The last train home, under the time it starts: an evening that ends after it would leave guests stranded.
+function homeLine(station, date, begin) {
+  const place = data?.stations.find(s => s.id === station);
+  if (!place || begin === null || !/^\d{4}-\d\d-\d\d$/.test(date)) return null;
+  const { known, last, be } = homeAfter(timetable(data.trains, station, date), begin), next = last !== null && known && nextDayText(last);
+  if (!known) return el('p', { class: 'to-home none' }, icon('train'), el('span', {}, w('home.unknown')));
+  if (last === null) return el('p', { class: 'to-home bad' }, icon('train'), el('span', {}, w('home.never')));
+  return el('p', { class: 'to-home' }, icon('train'), el('span', {}, el('strong', {}, w('home.last', { time: clockText(last) }), next && ` (${next})`), '. ', w('home.be', { station: pick(place.name), time: clockText(be) })));
+}
+
 // ---------- 1. what's on ----------
 async function hub(mine) {
   const today = dubaiDate(Date.now()), hosted = kept('hosted').filter(g => g.date >= addDays(today, -7)), going = kept('going').filter(g => g.date >= today);
@@ -93,6 +103,8 @@ function form() {
   const note = el('textarea', { rows: 2, maxLength: MOST.note, dir: 'auto' });
   const wants = el('textarea', { rows: 3, placeholder: w('form.wantsHint'), dir: 'auto' });
   const open = el('input', { type: 'checkbox' });
+  const home = el('div', { role: 'status' }), showHome = () => home.replaceChildren(...[homeLine(station.value, day.value, toMinutes(begin.value || 'x'))].filter(Boolean));
+  for (const input of [day, begin, station]) input.addEventListener('input', showHome);
   const send = el('button', { class: 'big', type: 'submit' }, w('form.send'));
   const fields = { title, place, date: day, begin, seats, note, wants, link: note };
   const submit = async e => {
@@ -111,10 +123,11 @@ function form() {
   $('page').replaceChildren(el('h1', {}, w('make')), el('form', { class: 'to-form', noValidate: true, onsubmit: submit },
     field('title', title),
     el('div', { class: 'to-field' }, el('span', {}, w('form.kind')), chips(KINDS.map(k => [k, w(`kinds.${k}`)]), kind, w('form.kind'), k => { kind = k; })),
-    field('place', place), el('div', { class: 'to-two' }, field('date', day), field('begin', begin)), field('station', station),
+    field('place', place), el('div', { class: 'to-two' }, field('date', day), field('begin', begin)), field('station', station), home,
     field('seats', seats), field('wants', wants), field('note', note),
     el('label', { class: 'to-check' }, open, el('span', {}, el('strong', {}, w('form.open')), el('small', {}, w('form.openWhy')))),
     send, el('p', { class: 'gap-note' }, w('form.private'))));
+  showHome();
 }
 
 // ---------- 3. the guest ----------
@@ -127,6 +140,7 @@ async function guest(id, mine) {
     el('p', { class: 'to-when' }, whenText(g)), el('p', { class: 'to-where', dir: 'auto' }, icon('pin'), g.place),
     (g.status !== 'on' || g.say) && el('p', { class: `to-status ${g.status}` }, el('strong', {}, w(`statuses.${g.status}`)), g.say && el('span', { dir: 'auto' }, g.say)),
     g.note && el('p', { class: 'to-note', dir: 'auto' }, g.note),
+    !over && homeLine(g.station, g.date, g.begin),
     el('p', { class: 'to-count' }, w('coming', { people: peopleText(g.coming) }), g.seats > 0 && el('small', {}, w('of', { n: g.seats })))].filter(Boolean);
   const after = () => el('div', { class: 'to-buttons' },
     plain(w('calendar'), () => giveCalendar(calendarOf(g, isDemo ? '' : linkTo(id), language()), 'qadimoon.ics'), 'bell'),
@@ -210,7 +224,7 @@ async function host(id, key, mine) {
   };
   const invite = linkTo(id);
   $('page').replaceChildren(
-    el('p', { class: 'to-kind' }, w('host.title')), el('h1', { dir: 'auto' }, g.title), el('p', { class: 'to-when' }, whenText(g)), el('p', { class: 'to-where', dir: 'auto' }, icon('pin'), g.place), lost,
+    el('p', { class: 'to-kind' }, w('host.title')), el('h1', { dir: 'auto' }, g.title), el('p', { class: 'to-when' }, whenText(g)), el('p', { class: 'to-where', dir: 'auto' }, icon('pin'), g.place), homeLine(g.station, g.date, g.begin) ?? '', lost,
     el('div', { class: 'to-host' }, live, el('div', { class: 'to-side' },
       el('section', { class: 'to-invite' }, el('h2', {}, w('host.invite')), qrSvg(invite, w('host.scan')), el('p', {}, w('host.scan')),
         el('div', { class: 'to-buttons' }, plain(w('host.copy'), () => copy(invite), 'share'), plain(w('host.print'), () => window.print(), 'print'), plain(w('host.guest'), () => { location.hash = `g=${id}`; }, 'go')),

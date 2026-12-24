@@ -1,5 +1,6 @@
 // Host anything (together.html): the rules, the example, and the way to our server. No page here, so the tests can use it.
 // gatherings.py checks the same things again.
+import { RULES } from './rules.js';
 import { DAY, addDays, dubaiDate, dubaiMinutes } from './time.js';
 import { dubaiMoment, escapeText, fold } from './ics.js';
 
@@ -134,6 +135,15 @@ export function example(words, trains, now = Date.now()) {
     came: async (id, _key, which, came) => { for (const x of get(id).guests.values()) if (x.n === which) x.came = came; },
     remove: async id => { all.delete(id); },
   };
+}
+
+// How guests by train get home from something that starts at `begin`. table: timetable() for that day.
+// { known: false }: no trains are listed for the day. { last: null }: none that a guest could still catch after it starts.
+// Else the last train home, and when to be at the station for it.
+export function homeAfter(table, begin) {
+  if (!table.arrive.length && !table.home.length) return { known: false };
+  const last = table.home.filter(m => m - RULES.backBefore > begin).at(-1) ?? null;
+  return { known: true, last, be: last === null ? null : last - RULES.backBefore };
 }
 
 // Trains worth offering a guest: the ones that get in that day before it begins, or, if none do, all of them.

@@ -76,3 +76,31 @@ for (const lang of LANGS) {
 		expect(sent).toEqual([]);
 	});
 }
+
+for (const lang of LANGS) {
+	const say = words(lang);
+	test(`${lang}: a host sees the last train home while choosing the time, and so does the guest`, async ({ page }) => {
+		await page.clock.setFixedTime(new Date("2026-12-24T10:00:00Z"));
+		await page.goto(`/together.html?lang=${lang}#new`);
+		const home = page.locator(".to-home");
+		await page.locator("input[type=date]").fill("2026-12-26");
+		await page.locator("input[type=time]").fill("18:00");
+		await expect(home).toContainText("00:55");
+		await expect(home).toContainText("00:25");
+		await clean(page);
+		await page.locator("select").selectOption("");
+		await expect(home).toHaveCount(0); // not near a station: nothing to say
+		await page.locator("select").selectOption("liwa");
+		if (process.env.SHOT) await page.screenshot({ path: `${process.env.SHOT}/host-${lang}.png`, fullPage: true });
+		await page.locator("form input[type=text]").nth(0).fill("Iftar");
+		await page.locator("form input[type=text]").nth(1).fill("The hall");
+		await page.getByRole("button", { name: say("together.form.send") }).click();
+		await expect(home).toContainText("00:55");
+		const link = page.url().split("&key=")[0];
+		await page.goto("about:blank");
+		await page.goto(link);
+		await expect(page.locator(".to-ask")).toBeVisible();
+		await expect(home).toContainText("00:55");
+		expect(await fits(page)).toBeLessThanOrEqual(0);
+	});
+}

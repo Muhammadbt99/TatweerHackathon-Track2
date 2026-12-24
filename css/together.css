@@ -22,6 +22,10 @@
 .to-when { font-size: 1.1875rem; font-weight: 600; }
 .to-where { display: flex; align-items: center; gap: 6px; overflow-wrap: anywhere; }
 .to-note { padding: 12px 16px; border-radius: 14px; background: var(--paper); overflow-wrap: anywhere; }
+.to-home { display: flex; align-items: flex-start; gap: 8px; padding: 10px 14px; border-radius: 14px; background: rgb(28 85 64 / .12); line-height: 1.4; }
+.to-home .icon { flex: none; width: 21px; height: 21px; margin-top: 1px; }
+.to-home.none { background: none; padding-inline: 0; color: var(--earth); }
+.to-home.bad { background: var(--terra); color: #fff; font-weight: 600; }
 .to-status { display: grid; gap: 2px; padding: 12px 16px; border-radius: 14px; background: var(--palm); color: #fff; overflow-wrap: anywhere; }
 .to-status.off, .to-status.full { background: var(--terra); }
 .to-status.moved { background: var(--night); }
