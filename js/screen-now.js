@@ -3,11 +3,12 @@ import { el, svgEl, icon } from './dom.js';
 import { t, dateText, lengthText, nextDayText, language } from './words.js';
 import { dubaiMinutes } from './time.js';
 import { now } from './clock.js';
-import { statusAt, markLeft, runLate, nextTrain, lastCallWhy } from './live.js';
+import { statusAt, itsShut, markLeft, runLate, shutPlace, nextTrain, lastCallWhy } from './live.js';
 import { taxiOf } from './rides.js';
 import { callLink } from './messages.js';
 import { time, nextDay, eventsOn } from './screen-day.js';
 import { board } from './flaps.js';
+import { needsCheck } from './planner.js';
 import { dune, palm } from './scene.js';
 import { demoBar } from './demo.js';
 import { boardNews, visitCame } from './coming.js';
@@ -29,13 +30,15 @@ import { batteryLink, driverLink, emergencyCard, missCard, phrasesLink } from '.
 let ticking = 0, wake = () => {};
 let late = null; // the last "running late": { before, after }, so one tap undoes it
 
+let shutNow = null; // the last "it's shut": { before, order, goal, after, got }, so one tap undoes it
+
 export const nowSky = () => null;
 
 export function nowScreen(app) {
   const root = el('div', { class: 'now' });
   const words = el('div', { class: 'now-words', role: 'status' });
   const count = board(), spoken = el('span', { class: 'sr', role: 'timer' });
-  const rows = el('ol', { class: 'rows' }), buttons = el('div', { class: 'now-buttons' });
+  const rows = el('ol', { class: 'rows' }), buttons = el('div', { class: 'now-buttons' }), shutBox = el('div', { class: 'now-shut', role: 'status' });
   // Ways to keep the plan when the app is closed or the phone is flat. Not part of the redraw below.
   const alarms = el('button', { class: 'plain', type: 'button', onclick: () => alarmsSheet(app) }, icon('clock'), t('alarms'));
   const printIt = el('button', { class: 'plain', type: 'button', onclick: () => { fillPaper(app); window.print(); } }, icon('print'), t('printPlan'));
@@ -44,7 +47,7 @@ export function nowScreen(app) {
   // "Did this plan help?", once you are on the train home or the day is over
   const ask = el('div', { class: 'now-ask' });
   const miss = missCard(app), drive = driverLink(app);
-  root.append(...[words, el('div', { class: 'board' }, count.node, spoken, rows), buttons, foodLink(`food.html?station=${app.form.station}&lang=${language()}`), essentialsLink(app), drive, batteryLink(app), phrasesLink(app), askLink(), app.trip() && eventsOn(app, app.trip()), app.trip() && weatherBox(app.trip().date), ask, miss, emergencyCard(app), keep, landscape()].filter(Boolean));
+  root.append(...[words, el('div', { class: 'board' }, count.node, spoken, rows), buttons, shutBox, foodLink(`food.html?station=${app.form.station}&lang=${language()}`), essentialsLink(app), drive, batteryLink(app), phrasesLink(app), askLink(), app.trip() && eventsOn(app, app.trip()), app.trip() && weatherBox(app.trip().date), ask, miss, emergencyCard(app), keep, landscape()].filter(Boolean));
   const demo = demoBar(app, () => update());
   if (demo) root.append(demo);
 
@@ -74,6 +77,38 @@ export function nowScreen(app) {
       el('p', {}, underneath(s)));
     rows.replaceChildren(...rowsFor(s));
     buttons.replaceChildren(...boardNews(app), ...buttonsFor(s).filter(Boolean));
+    shutBox.replaceChildren(...shutCard(s));
+  }
+
+  // At a locked door: one tap finds the next place that is open and still gets you to your train.
+  function shutCard(s) {
+    const shut = shutNow?.after === app.day && shutNow;
+    const out = [];
+    if (shut && s.phase !== 'gone') {
+      const { got, before, order, goal } = shut, place = app.data.places.find(p => p.id === got.instead);
+      const undo = () => { shutNow = null; app.setOrder(order); app.setGoal(goal); app.setDay(before); update(); focusShut(); };
+      out.push(el('div', { class: 'shut-card' },
+        el('strong', {}, place ? t('shut.go', { place: app.placeName(place.id) }) : t(app.day.stops.length > app.day.left - 1 ? 'shut.on' : 'shut.train')),
+        el('span', {}, [place && t('drive', { n: got.drive }), t('shut.leave', { time: time(app.day.leaveBy) })].filter(Boolean).join(' · ')),
+        got.dropped.length > 0 && el('span', {}, t('tookOut', { place: got.dropped.map(id => app.placeName(id)).join(' + ') })),
+        el('div', {},
+          place?.phone && el('a', { class: 'plain', href: callLink(place.phone) }, icon('phone'), t(needsCheck(place) ? 'checkOpen' : 'call')),
+          el('button', { class: 'plain', type: 'button', onclick: undo }, t('shut.undo')))));
+    }
+    const at = shutPlace(app.day, minutesNow());
+    if (at && !visitCame(app, at)) out.push(el('button', { class: 'plain shut-ask', type: 'button', onclick: findOther }, icon('swap'), t('shut.ask', { place: app.placeName(at) })));
+    return out;
+  }
+  const focusShut = () => shutBox.querySelector('button')?.focus();
+  function findOther() {
+    const before = app.day, { order, goal } = app, got = itsShut(before, minutesNow(), app.data.plan);
+    if (!got) return;
+    app.setOrder(order.flatMap(id => (id !== got.shut ? [id] : got.instead ? [got.instead] : [])));
+    if (goal?.id === got.shut) app.setGoal(null); // or the next plan would put it back
+    app.setDay(got.day);
+    shutNow = { before, order, goal, after: got.day, got };
+    update();
+    focusShut();
   }
 
   function bigWords(s) {

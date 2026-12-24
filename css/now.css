@@ -49,6 +49,12 @@ body[data-screen=now] { background: var(--field); transition: background-color .
 .second { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 54px; padding: 4px 10px; border-radius: 27px; border: 2.5px solid currentColor; font-weight: 600; text-decoration: none; text-align: center; line-height: 1.15; }
 .second:only-child, .second:last-child:nth-child(even):not(.big ~ .second ~ .second, .second:first-child + .second), .big:first-child ~ .second:last-child:nth-child(4) { grid-column: 1 / -1; }
 
+.now-shut { display: grid; gap: 8px; justify-items: center; }
+.now-shut:empty { display: none; }
+.shut-card { display: grid; gap: 4px; width: 100%; padding: 14px 16px 6px; border-radius: 18px; background: #fbf0d9; color: #1b1a2e; line-height: 1.4; }
+.shut-card strong { font-size: 1.1875rem; }
+.shut-card > div { display: flex; flex-wrap: wrap; gap: 0 20px; }
+
 /* keep the plan when the app is closed or the phone is flat, and say when it works with no signal */
 .now-keep { display: grid; gap: 4px; justify-items: center; padding-top: 8px; border-top: 2px dotted color-mix(in srgb, currentColor 35%, transparent); }
 .now-keep > div { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 20px; }

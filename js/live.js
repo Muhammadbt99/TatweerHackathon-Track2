@@ -8,7 +8,7 @@
 
 import { RULES } from './rules.js';
 import { DAY, addDays, toMinutes } from './time.js';
-import { bestSubset, comfyPlan, driveMinutes, isSight, latestLeave, mustBeBack, runsOn } from './planner.js';
+import { bestSubset, comfyPlan, driveMinutes, inTheDark, isSight, latestLeave, mustBeBack, needsCheck, runsOn } from './planner.js';
 
 const toPlace = p => ({ id: p.id, arrive: p.arrive, begin: p.begin, leave: p.leave });
 
@@ -123,6 +123,51 @@ export function runLate(day, now, data, extra = RULES.late) {
     Object.assign(next, withLastCall(next, data));
   }
   return { day: next, moved: true, dropped: next.skipped.slice(day.skipped.length) };
+}
+
+// The place you are at, or on your way to, when "It's shut" can be pressed; null on the way back or before the first one.
+export function shutPlace(day, now) {
+  const s = statusAt(day, now);
+  return ['plenty', 'ready', 'leave'].includes(s.phase) ? s.from : null;
+}
+
+const EAT = ['cafe', 'restaurant'];
+
+// "It's shut": that place goes, and the day is planned again from its door, at this minute.
+// First choice: a place that costs none of the later stops, of the same kind, with known hours, and near.
+// { day, instead: the place to go to now (null: nothing fits, go on with the day or to the train), drive, dropped }
+// `avoid`: ids never to offer. Null when there is no such place.
+export function itsShut(day, now, data, avoid = []) {
+  const id = shutPlace(day, now);
+  if (id === null) return null;
+  const { trip } = day, i = currentLeg(day, now) - 1, at = Math.max(Math.floor(now), trip.arrive), start = { id, at };
+  const done = day.stops.slice(0, i), rest = day.stops.slice(i + 1).map(s => s.id), byId = new Map(data.places.map(p => [p.id, p]));
+  const shut = [...(day.shut ?? []), id], used = new Set([...shut, ...avoid, ...day.stops.map(s => s.id), ...day.skipped]);
+  const food = p => EAT.includes(p.kind);
+  const later = bestSubset(trip, rest, data, start); // null: not even straight back in time
+  const plans = data.places
+    .filter(p => later && !used.has(p.id) && p.status !== 'closed' && p.kind !== 'festival')
+    .map(p => {
+      const drive = driveMinutes(data.drives, id, p.id);
+      if (drive === null) return null;
+      // as many of the later places as still fit after it, and it comes first
+      for (let keep = later.order; ; keep = keep.slice(0, -1)) {
+        const plan = comfyPlan(trip, [p.id, ...keep], data, start);
+        if (plan.ok && plan.stops[0].begin - plan.stops[0].arrive <= RULES.maxWait && !inTheDark(plan, byId, trip.date).includes(p.id)) return { p, plan, keep, drive };
+        if (!keep.length) return null;
+      }
+    }).filter(Boolean)
+    .sort((a, b) => b.keep.length - a.keep.length || (food(b.p) === food(byId.get(id))) - (food(a.p) === food(byId.get(id)))
+      || needsCheck(a.p) - needsCheck(b.p) || a.drive - b.drive);
+  const best = plans[0];
+  const from = { ...day, stops: day.stops.slice(0, i + 1), shut };
+  if (!best) { // on with the rest of the day, or straight to the train
+    const next = replanAfter({ ...from, stops: day.stops }, i + 1, at, data);
+    return { day: withLastCall({ ...next, stops: next.stops.filter(s => s.id !== id), left: i + 1 }, data), shut: id, instead: null, drive: null, dropped: next.skipped.slice(day.skipped.length) };
+  }
+  const dropped = rest.filter(x => !best.keep.includes(x));
+  return { shut: id, instead: best.p.id, drive: best.drive, dropped,
+    day: withLastCall({ ...from, stops: [...done, ...best.plan.stops.map(toPlace)], leaveBy: best.plan.leaveBy, back: best.plan.back, left: i + 1, skipped: [...day.skipped, ...dropped] }, data) };
 }
 
 // The next train home we know about after `now`, if our timetable covers that date.

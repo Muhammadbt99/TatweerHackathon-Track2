@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { isDayOf, lastCallWhy, startDay, statusAt, markLeft, runLate, nextTrain } from '../js/live.js';
+import { isDayOf, lastCallWhy, startDay, statusAt, markLeft, itsShut, runLate, nextTrain, shutPlace } from '../js/live.js';
 import { dubaiMinutes } from '../js/time.js';
 import { data, trip, everyDay } from './fixtures/data.js';
 
@@ -166,4 +166,34 @@ test('why you leave before the train needs you to: it closes, it gets dark, or n
   assert.equal(lastCallWhy({ ...d, lastCall: d.leaveBy - 20 }, kinds('cafe')), 'closes');
   assert.equal(lastCallWhy({ ...d, lastCall: d.leaveBy - 20 }, kinds('dunes')), 'dark');
   assert.equal(lastCallWhy({ ...d, stops: [] }, kinds('dunes')), null);
+});
+
+test("it's shut: another place from that door, the train time kept, and one shut place never comes back", async () => {
+  const { readFileSync } = await import('node:fs');
+  const read = name => JSON.parse(readFileSync(new URL(`../data/${name}.json`, import.meta.url), 'utf8'));
+  const { places } = read('places'), { trains } = read('stations'), real = { places, drives: read('drive-times') };
+  assert.ok(trains.length);
+  const byId = new Map(places.map(p => [p.id, p])), t0 = { station: 'liwa', date: '2026-12-26', arrive: 930, depart: 1280, people: 2 };
+  const start = startDay(t0, ['liwa-dates-store', 'almaha-cafe'].filter(id => byId.has(id)), real);
+  assert.equal(start.stops.length, 2);
+  assert.equal(shutPlace(start, 900), null, 'not before the train is in');
+  const cafe = start.stops[1], at = cafe.arrive + 2;
+  const got = itsShut(start, at, real);
+  assert.equal(got.shut, 'almaha-cafe');
+  assert.ok(['cafe', 'restaurant'].includes(byId.get(got.instead).kind), got.instead);
+  assert.ok(got.day.back <= t0.depart - 30, 'back in time for the train');
+  const s = statusAt(got.day, at);
+  assert.deepEqual([s.from, s.riding, s.phase], [got.instead, true, 'plenty']);
+  assert.ok(!got.day.stops.some(x => x.id === 'almaha-cafe'));
+  assert.ok(isDayOf(got.day, t0, ['liwa-dates-store', got.instead]));
+  const again = itsShut(got.day, at + got.drive + 1, real); // the second one is shut too
+  assert.ok(![got.instead, 'almaha-cafe', 'liwa-dates-store'].includes(again.instead));
+  assert.ok(again.day.back <= t0.depart - 30);
+  // the first place shut: the later one stays
+  const first = itsShut(start, start.stops[0].arrive + 1, real);
+  assert.ok(first.day.stops.some(x => x.id === 'almaha-cafe'));
+  assert.equal(statusAt(first.day, start.stops[0].arrive + 1).from, first.day.stops[0].id);
+  // no time for anything else: straight to the train
+  const none = itsShut(start, start.leaveBy - 5, real);
+  assert.deepEqual([none.instead, none.day.stops.length, statusAt(none.day, start.leaveBy - 5).phase], [null, 1, 'returning']);
 });
