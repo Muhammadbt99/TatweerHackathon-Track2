@@ -13,8 +13,9 @@ const group = (n, lang) => peopleText(n, lang);
 
 // "Hello! We are coming to ..." in English or Arabic, whichever the business prefers.
 // Where we are not sure of the hours, it asks about them too.
+export const BIG = 10; // a group this big asks if there is room
 export function visitMessage(place, trip, at, lang) {
-  const text = t('message', { place: pick(place.name, lang), date: dateText(trip.date, lang), people: group(trip.people, lang), time: clockText(at) }, lang);
+  const text = t(trip.people >= BIG ? 'messageBig' : 'message', { place: pick(place.name, lang), date: dateText(trip.date, lang), people: group(trip.people, lang), time: clockText(at) }, lang);
   return needsCheck(place) ? `${text} ${t('tellOpen', {}, lang)}` : text;
 }
 

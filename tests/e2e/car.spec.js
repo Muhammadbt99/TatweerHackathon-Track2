@@ -232,3 +232,18 @@ test("opened at night, it starts at a time when the place is open", async ({ pag
 		await expect(page.locator(".join-problem")).toHaveCount(0);
 	}
 });
+
+for (const lang of ["en", "ar"]) {
+	test(`${lang}: a big group asks a real place if there is room for everyone`, async ({ page }) => {
+		await page.route("**/api/boards", (r) => r.fulfill({ json: { ok: true, boards: [] } }));
+		await page.clock.setFixedTime(new Date("2026-12-26T10:00:00+04:00"));
+		await page.goto(`/food.html?station=liwa&lang=${lang}`);
+		await page.locator(".stock summary").click();
+		await page.locator(".stock-group").click();
+		await expect(page.locator('[data-key="people"]')).toHaveValue("20");
+		await expect(page.locator(".car-say p")).toContainText(lang === "en" ? "20 people, arriving around" : "عددنا: 20");
+		await expect(page.locator(".car-say p")).toContainText(lang === "en" ? "Do you have room for all of us?" : "هل لديكم مكان يتسع لنا جميعًا؟");
+		await page.locator('[data-key="people"]').selectOption("4");
+		await expect(page.locator(".car-say p")).toContainText(lang === "en" ? "Is that OK?" : "هل يناسبكم ذلك؟");
+	});
+}

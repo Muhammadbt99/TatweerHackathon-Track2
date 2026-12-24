@@ -15,8 +15,8 @@ export const SHOPS = [
   { station: 'madinat-zayed', name: { en: 'SPAR', ar: 'سبار' }, lat: 23.6494, lon: 53.7073 },
 ];
 export const STOCK_WORDS = {
-  en: { title: 'Camping? Stock up', shops: 'Shops', way: 'On the way, in Madinat Zayed', fuel: 'Fuel', meat: 'The map shows no butcher near Liwa. Try a big supermarket on your way in:' },
-  ar: { title: 'تخيّم؟ تزوّد بما تحتاج', shops: 'متاجر', way: 'في الطريق، في مدينة زايد', fuel: 'وقود', meat: 'لا تُظهر الخريطة ملحمة قرب ليوا. جرّب سوبرماركت كبيرًا في طريقك:' },
+  en: { title: 'Camping? Stock up', shops: 'Shops', way: 'On the way, in Madinat Zayed', fuel: 'Fuel', group: 'Big group? Ask a place first', meat: 'The map shows no butcher near Liwa. Try a big supermarket on your way in:' },
+  ar: { title: 'تخيّم؟ تزوّد بما تحتاج', shops: 'متاجر', way: 'في الطريق، في مدينة زايد', fuel: 'وقود', group: 'مجموعة كبيرة؟ اسأل المكان أولًا', meat: 'لا تُظهر الخريطة ملحمة قرب ليوا. جرّب سوبرماركت كبيرًا في طريقك:' },
 };
 export const stockWord = key => STOCK_WORDS[language()][key];
 
@@ -32,5 +32,6 @@ export function stockUp(station, essentials, { open = false } = {}) {
     el('summary', {}, icon('shop'), el('span', {}, stockWord('title'))),
     part('shops', near.map(p => row(p, p.km))),
     part('fuel', fuel.map(p => row(p, p.km))),
-    station.id === 'liwa' && part('way', SHOPS.filter(s => s.station === 'madinat-zayed').map(p => row(p))));
+    station.id === 'liwa' && part('way', SHOPS.filter(s => s.station === 'madinat-zayed').map(p => row(p))),
+    station.id === 'liwa' && el('a', { class: 'link stock-group', href: `car.html?lang=${language()}#people=20` }, stockWord('group')));
 }

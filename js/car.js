@@ -19,6 +19,7 @@ import { callLink, visitMessage, whatsappLink } from './messages.js';
 const $ = id => document.getElementById(id);
 const STEP = 15, FIRST = 6 * 60, LAST = 27 * 60 + 45, // the cafe's day ends at 04:00
    DAYS = 7, MOST = 12, // the same as on My train
+   BIGGER = [15, 20, 25, 30, 40, 50], // only where they phone: no board to fill
   STAY = 15; // at least this long before they close
 const params = new URLSearchParams(location.search);
 const time = minutes => `⁦${clockText(minutes)}⁩`; // times read left to right, even inside Arabic
@@ -100,14 +101,15 @@ function draw(focus = null) {
   } else {
     tidy();
     const place = cafes.find(p => p.id === form.place), today = cafeNow(now()).date;
-    const open = openAt(place, form.date, form.at);
     const byPhone = !screens.includes(place.id);
+    if (!byPhone) form.people = Math.min(form.people, MOST);
+    const open = openAt(place, form.date, form.at);
     show(!byPhone && el('p', { class: 'join-note' }, t('car.lede')),
       cafes.length > 1 ? choose('cafe', 'place', cafes.map(p => [p.id, screens.includes(p.id) || !p.town ? pick(p.name) : `${pick(p.name)}${t('comma')}${lang === 'ar' ? p.townAr : p.town}`]), false) : el('p', { class: 'join-train car-cafe' }, pick(place.name)),
       el('div', { class: 'car-picks' },
         choose('day', 'date', days().map(d => [d, d === today ? t('todayWord') : dateText(d, lang, false)]), false),
         choose('at', 'at', slots(form.date).map(at => [at, time(at)])),
-        choose('people', 'people', Array.from({ length: MOST }, (_, i) => [i + 1, String(i + 1)]))),
+        choose('people', 'people', [...Array.from({ length: MOST }, (_, i) => i + 1), ...(byPhone ? BIGGER : [])].map(n => [n, String(n)]))),
       !byPhone && form.people === MOST && el('p', { class: 'join-note' }, t('car.more'), place.phone && [' ', el('a', { href: callLink(place.phone), dir: 'ltr' }, place.phone)]),
       !open && el('p', { class: 'join-problem' }, t('car.closed', { place: pick(place.name) })), problem(),
       ...(byPhone ? toSay(place, open) : [
@@ -206,8 +208,8 @@ async function start() {
   // where no screen is on, a phone call still tells them
   const phoned = isDemo ? [] : (data?.places ?? []).filter(p => p.phone && p.status !== 'closed' && !screens.includes(p.id));
   cafes = [...base, ...phoned];
-  const asked = new URLSearchParams(location.hash.slice(1)).get('place');
-  form = { place: cafes.find(p => p.id === asked)?.id ?? cafes[0]?.id, date: clock.date, at: Math.ceil((clock.minutes + 60) / STEP) * STEP, people: 2 };
+  const wants = new URLSearchParams(location.hash.slice(1)), asked = wants.get('place'), many = Number(wants.get('people'));
+  form = { place: cafes.find(p => p.id === asked)?.id ?? cafes[0]?.id, date: clock.date, at: Math.ceil((clock.minutes + 60) / STEP) * STEP, people: BIGGER.includes(many) ? many : 2 };
   // open on a time when the place is open, tomorrow if it has shut for today
   const place = cafes.find(p => p.id === form.place);
   for (const date of place ? days() : []) {

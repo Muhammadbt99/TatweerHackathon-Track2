@@ -187,6 +187,7 @@ export const WORDS = {
 
     // Messages we write for you
     message: 'Hello! We are coming to {place} on {date}. {people}, arriving around {time}. Is that OK?',
+    messageBig: 'Hello! We are coming to {place} on {date}. {people}, arriving around {time}. Do you have room for all of us?',
     counts: { trains: { one: '1 train', two: '2 trains', few: '{n} trains', many: '{n} trains', exact: '{n} trains' }, visitors: { one: '1 visitor', two: '2 visitors', few: '{n} visitors', many: '{n} visitors', exact: '{n} visitors' }, people: { one: '1 person', two: '2 people', few: '{n} people', many: '{n} people', exact: '{n} people' } },
     noPeople: '0 people',
     shareTitle: 'Our day in {station}', shareArrive: '{time} train arrives', sharePlace: '{time} {place}',
@@ -576,6 +577,7 @@ export const WORDS = {
 
 
     message: 'السلام عليكم، سنأتي إلى {place} يوم {date}. عددنا: {people}، ونصل نحو الساعة {time}. هل يناسبكم ذلك؟',
+    messageBig: 'السلام عليكم، سنأتي إلى {place} يوم {date}. عددنا: {people}، ونصل نحو الساعة {time}. هل لديكم مكان يتسع لنا جميعًا؟',
     counts: { trains: { one: 'قطار واحد', two: 'قطاران', few: '{n} قطارات', many: '{n} قطارًا', exact: '{n} قطار' }, visitors: { one: 'زائر واحد', two: 'زائرين', few: '{n} زوار', many: '{n} زائرًا', exact: '{n} زائر' }, people: { one: 'شخص واحد', two: 'شخصان', few: '{n} أشخاص', many: '{n} شخصًا', exact: '{n} شخص' } },
     noPeople: '0 شخص',
     shareTitle: 'يومنا في {station}', shareArrive: '{time} يصل القطار', sharePlace: '{time} {place}',

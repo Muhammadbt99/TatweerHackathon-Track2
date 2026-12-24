@@ -296,3 +296,4 @@
 .stock h3 { margin: 16px 0 2px; font-size: 1rem; }
 .stock h4 { margin: 0; font-size: 1.0625rem; font-weight: 600; }
 .stock .eat li { grid-template-columns: minmax(0, 1fr) auto; }
+.stock-group { display: inline-flex; align-items: center; min-height: 48px; margin-top: 8px; font-weight: 600; }
