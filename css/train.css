@@ -17,9 +17,9 @@
 /* the day: the select's own text is hidden, and the chosen day is drawn on two lines over it (js/screen-train.js) */
 .day-pick { position: relative; min-width: 0; }
 .day-pick::after, .station-pick::after { content: ''; position: absolute; inset-inline-end: 7px; top: calc(50% - 7px); width: 8px; height: 8px; border: solid var(--ink); border-width: 0 2.5px 2.5px 0; transform: rotate(45deg); pointer-events: none; }
-.day-shown { position: absolute; inset-block: 0 3px; inset-inline: 0 24px; display: grid; align-content: center; pointer-events: none; font-weight: 600; line-height: 1.15; text-align: start; }
+.day-shown { position: absolute; inset-block: 0 3px; inset-inline: 0 24px; display: grid; align-content: center; pointer-events: none; font-size: min(1rem, 5vw); font-weight: 600; line-height: 1.15; text-align: start; }
 .day-shown > * { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.day-shown small { font-size: 0.9375rem; font-weight: 400; color: var(--earth); }
+.day-shown small { font-size: 0.9375em; font-weight: 400; color: var(--earth); }
 
 .times { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: repeat(4, auto); gap: 0 10px; position: relative; }
 .times::before { content: ''; position: absolute; inset-block: 4px; inset-inline-start: calc(50% - 1px); border-inline-start: 3px dotted #cdb078; }
