@@ -1,6 +1,15 @@
 # Gap check: do locals recognise the dead hours? (claim 2)
 
-**Frozen list:** the commit hash is written here before the first conversation. The top 3 are the first rows of the dead-hours table in [gaps.md](gaps.md) at that commit.
+**Frozen list: commit `1b065a9`, 24 December 2026.** The log below had no answers in it on that day.
+
+| Row | Area | Nothing open for | Hours |
+| --- | --- | --- | --- |
+| 1 | Mezaira'a, Liwa | Shop | 22:00–00:00 |
+| 2 | Liwa desert (Tal Moreeb, the festival) | Food and drink, shop | 10:30–16:00 |
+
+**What changed on the day we froze it.** We ran the list again that morning, after moving Liwa Station to its real position. The rows and hours stayed the same. Then we found a listing for a supermarket in Mezaira'a, Spar Liwa, open until midnight. So row 1, which used to say "Sure", now says "Hours unconfirmed". Row 2 already did, because of the food trucks.
+
+**If either place turns out to be open** before the first conversation, we run the list again and freeze it again here, with the new date and commit. After the first conversation, the list does not change, and we report what we learned next to the result.
 
 ## The claim and its failure line
 
@@ -21,7 +30,7 @@ Decision: **check the rows we have, and say so.** If the frozen table has 3 or m
 The gap map must never claim a gap that one phone call could disprove. Before freezing the list:
 
 1. Check every place under **"Hours to confirm"** in [gaps.md](gaps.md). Today that includes the **Liwa Walk food trucks at Tal Moreeb**. One unofficial guide says they are open 09:00 to 02:00, which would erase row 2. Ask the festival organisers or the festival app which trucks trade before 16:00 on a weekday.
-2. Ask one person in Mezaira'a whether any shop is open after 22:00 that is not in `data/places.json`, such as a grocery or a petrol station shop. Row 1 rests on our list of shops, which is short.
+2. Ask one person in Mezaira'a whether any shop is open after 22:00 that is not in `data/places.json`, such as a grocery or a petrol station shop. Row 1 rests on our list of shops, which is short. Start with **Spar Liwa**: one listing says it is open until midnight, which would erase row 1. The ADNOC station in Mezaira'a is listed as open 24 hours; ask if it has a shop.
 3. Put what you learn into `data/places.json`, with a source in `docs/sources.md`. Then run `npm run gaps`, commit, and only then write the frozen commit above.
 
 Checking places is fine. Asking a local about the gap map is not, until the protocol below.
