@@ -26,7 +26,7 @@ export const SAND_WORDS = {
     text: 'أنا ذاهب إلى {place}. من المفترض أن أعود قبل الساعة {back}. إذا لم تتمكن من الوصول إليّ بحلول الساعة {call}، فاتصل بالرقم 999.' },
 };
 export const WAIT = 60; // minutes after "back by" before they should call
-const STEP = 30, AHEAD = 24 * 60;
+const STEP = 30, AHEAD = 24 * 60, MORNING = 5 * 60; // the earliest to offer on a day still to come
 const word = (key, vars = {}, lang = language()) => String(SAND_WORDS[lang][key]).replace(/\{(\w+)\}/g, (_, k) => vars[k] ?? '');
 
 // Is there sand in this day? For whoever decides whether to show the card.
@@ -38,16 +38,19 @@ export function backSlots(minutes) {
   return Array.from({ length: AHEAD / STEP }, (_, i) => first + i * STEP);
 }
 
-// The message. A time after midnight says its date, so nobody waits for the wrong night.
-export function backMessage({ date, back, place = null, lang = language() }) {
-  const at = minutes => (minutes < DAY ? clockText(minutes) : word('on', { time: clockText(minutes), date: dateText(addDays(date, Math.floor(minutes / DAY)), lang) }, lang));
+// The message. A time after midnight, or on a day still to come (`later`), says its date, so nobody waits for the wrong night.
+export function backMessage({ date, back, place = null, later = false, lang = language() }) {
+  const at = minutes => (minutes < DAY && !later ? clockText(minutes) : word('on', { time: clockText(minutes), date: dateText(addDays(date, Math.floor(minutes / DAY)), lang) }, lang));
   return word('text', { place: place ? pick(place, lang) : word('sand', {}, lang), back: at(back), call: at(back + WAIT) }, lang);
 }
 
 // The card. `place`: { en, ar }, where they are going, or nothing for "the sand near Liwa".
-export function sandCard({ place = null } = {}) {
-  const today = () => dubaiDate(now()), slots = () => backSlots(dubaiMinutes(now(), today()));
-  let date = today(), back = slots()[5]; // about three hours from now
+// `day` and `home`: the plan's date and when it heads home (minutes), so the message never says a time before that.
+export function sandCard({ place = null, day = null, home = null } = {}) {
+  const today = () => dubaiDate(now()), base = () => (day > today() ? day : today());
+  const slots = () => backSlots(base() === today() ? dubaiMinutes(now(), today()) : MORNING);
+  const first = () => (day === base() && home !== null && slots().find(m => m >= home)) || slots()[5]; // no plan to go by: about three hours from now
+  let date = base(), back = first();
   const select = el('select', { onchange: () => { back = Number(select.value); after.replaceChildren(); } });
   const fill = () => select.replaceChildren(...slots().map(m => el('option', { value: String(m), selected: m === back },
     m < DAY ? clockText(m) : `${clockText(m)} · ${dateText(addDays(date, Math.floor(m / DAY)), language(), false)}`)));
@@ -61,11 +64,11 @@ export function sandCard({ place = null } = {}) {
     try { await navigator.clipboard.writeText(text); said.textContent = word('copied'); } catch { box.select(); }
   }
   async function tell() {
-    if (date !== today() || !slots().includes(back)) { // left open too long: that time is nearly here or gone, so choose again first
-      date = today(); back = slots()[0]; fill(); select.focus();
+    if (date !== base() || !slots().includes(back)) { // left open too long: that time is nearly here or gone, so choose again first
+      date = base(); back = first(); fill(); select.focus();
       return;
     }
-    const text = backMessage({ date, back, place });
+    const text = backMessage({ date, back, place, later: date !== today() });
     if (navigator.share) {
       try { await navigator.share({ text }); return; } catch (error) { if (error?.name === 'AbortError') return; }
     }

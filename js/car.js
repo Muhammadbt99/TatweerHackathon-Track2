@@ -208,6 +208,12 @@ async function start() {
   cafes = [...base, ...phoned];
   const asked = new URLSearchParams(location.hash.slice(1)).get('place');
   form = { place: cafes.find(p => p.id === asked)?.id ?? cafes[0]?.id, date: clock.date, at: Math.ceil((clock.minutes + 60) / STEP) * STEP, people: 2 };
+  // open on a time when the place is open, tomorrow if it has shut for today
+  const place = cafes.find(p => p.id === form.place);
+  for (const date of place ? days() : []) {
+    const at = slots(date).find(m => (date !== clock.date || m >= form.at) && openAt(place, date, m));
+    if (at !== undefined) { Object.assign(form, { date, at }); break; }
+  }
   draw();
   addEventListener('online', onceOnline);
   setInterval(onceOnline, 20000); // a phone often says it is online when it is not

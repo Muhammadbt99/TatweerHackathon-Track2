@@ -33,3 +33,7 @@ test("both languages have the same words", () => {
 	assert.deepEqual(Object.keys(SAND_WORDS.ar), Object.keys(SAND_WORDS.en));
 	assert.equal(SAND_WORDS.ar.tips.length, SAND_WORDS.en.tips.length);
 });
+
+test("a day still to come is named, so nobody calls on the wrong one", () => {
+	assert.match(backMessage({ date: DATE, back: 1170, later: true, lang: "en" }), /back by 19:30 on Sat,? 26 Dec\. .* by 20:30 on Sat,? 26 Dec, call 999/);
+});

@@ -91,3 +91,16 @@ for (const lang of LANGS) test(`${lang}: a place with only a phone gets the word
 	expect(await noSideways(page)).toBeLessThanOrEqual(0);
 	if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/call-${lang}.png` });
 });
+
+test("the message to a friend never gives a time before the plan heads home", async ({ page }) => {
+	const plan = (date) => ({ station: "liwa", by: "car", date, arrive: "12:00", depart: "20:00", people: 2, backBefore: 30 });
+	for (const [date, words] of [["2026-12-26", "back by 20:00."], ["2026-12-27", "back by 20:00 on Sun"]]) {
+		await page.addInitScript((form) => { localStorage.setItem("liwa.form", JSON.stringify(form)); Object.defineProperty(navigator, "share", { value: undefined }); }, plan(date));
+		await page.clock.setFixedTime(new Date("2026-12-26T01:50:00+04:00"));
+		await page.goto("/?lang=en#train");
+		await page.reload();
+		await page.locator("#main form.tray button.big").click();
+		await page.locator(".sand").getByRole("button", { name: "Tell someone" }).click();
+		await expect(page.locator(".sand textarea")).toHaveValue(new RegExp(words));
+	}
+});

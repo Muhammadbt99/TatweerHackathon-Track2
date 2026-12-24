@@ -222,3 +222,13 @@ for (const lang of ["en", "ar"]) {
 		expect(api.filter((u) => /visits|boards/.test(u))).toEqual([]);
 	});
 }
+
+test("opened at night, it starts at a time when the place is open", async ({ page }) => {
+	await page.route("**/api/boards", (r) => r.fulfill({ json: { ok: true, boards: [] } }));
+	for (const [now, at] of [["2026-12-26T01:50:00+04:00", "480"], ["2026-12-26T21:50:00+04:00", "540"]]) { // 08:00 today, 09:00 on Sunday
+		await page.clock.setFixedTime(new Date(now));
+		await page.goto("/car.html?lang=en");
+		await expect(page.locator('[data-key="at"]')).toHaveValue(at);
+		await expect(page.locator(".join-problem")).toHaveCount(0);
+	}
+});
