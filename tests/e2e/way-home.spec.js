@@ -72,3 +72,20 @@ test("a ride that isn't certain says so, and a place says what we don't know abo
 	await page.locator(".route [data-opener]").first().click();
 	await expect(page.locator(".route .steps")).toContainText("we don’t know. Ask before you go.");
 });
+
+test("after the day's last train in, a new plan starts from tomorrow; before it, or with a train picked, from today", async ({ page }) => {
+	const day = page.getByRole("combobox", { name: t("day") });
+	for (const [at, date] of [["2026-12-26T12:45:00Z", "2026-12-26"], ["2026-12-26T17:30:00Z", "2026-12-27"]]) {
+		await page.clock.setSystemTime(new Date(at));
+		await page.goto("/?lang=en");
+		await page.reload();
+		await page.getByRole("button", { name: "My train" }).click();
+		await expect(day).toHaveValue(date);
+		await page.evaluate(() => localStorage.clear());
+	}
+	// somebody already in Liwa this evening keeps today
+	await page.evaluate(() => localStorage.setItem("liwa.form", JSON.stringify({ station: "liwa", date: "2026-12-26", arrive: "15:30", depart: "21:20", people: 2, backBefore: 30 })));
+	await page.goto("/?lang=en#train");
+	await page.reload();
+	await expect(day).toHaveValue("2026-12-26");
+});

@@ -5,9 +5,9 @@ import './back.js'; // so a page opened from here knows the way back
 import { t, setLanguage, language, pick } from './words.js';
 import { forget, isDemo, load, save, started, keepLang } from './store.js';
 import { now } from './clock.js';
-import { toMinutes, departAfter, dubaiDate, dubaiMinutes } from './time.js';
+import { toMinutes, departAfter, dubaiDate, dubaiMinutes, addDays } from './time.js';
 import { RULES } from './rules.js';
-import { snapTrains, suggestPlan } from './planner.js';
+import { snapTrains, runsOn, suggestPlan } from './planner.js';
 import { loadData } from './data.js';
 import { buildScene, setHour } from './scene.js';
 import { homeScreen, homeSky } from './screen-home.js';
@@ -26,6 +26,10 @@ const $ = id => document.getElementById(id);
 
 // Each screen is two functions: one draws the page, one draws the words in the sky.
 const SCREENS = { home: [homeScreen, homeSky], train: [trainScreen, trainSky], day: [dayScreen, daySky], now: [nowScreen, nowSky] };
+
+// Nothing picked yet, and today's last train in has come: a new plan starts from tomorrow, as Home already says.
+const tooLateToday = ({ station, date, arrive, depart }) => !arrive && !depart && date === dubaiDate(now())
+  && !app.data.trains.some(x => x.toStation === station && runsOn(x, date) && toMinutes(x.arrives) > dubaiMinutes(now(), date));
 
 export const app = {
   data: null,
@@ -246,6 +250,7 @@ async function start() {
   followOwners(app); // owners' Open, Busy or Closed today, before any plan is suggested
   findBoards(app); // who can be told "I'm coming": asked early, so the button is there when the plan is
   if (app.form.date < dubaiDate(now()) && !app.day) app.form.date = dubaiDate(now()); // an old trip
+  if (!demoTrip && !app.day && tooLateToday(app.form)) app.form.date = addDays(app.form.date, 1);
   if (!app.day) Object.assign(app.form, snapTrains(app.form, app.data.trains)); // only trains that run that day
   if (app.day && !location.hash) { // you closed the app during your day: straight back to "Now"
     const minutes = dubaiMinutes(now(), app.day.trip.date);
