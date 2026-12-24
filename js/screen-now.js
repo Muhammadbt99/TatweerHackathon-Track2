@@ -177,7 +177,12 @@ export function nowScreen(app) {
     const press = (word, name, action, cls = 'second') => el('button', { class: cls, type: 'button', onclick: action }, name && icon(name), t(word));
     const call = cls => taxi?.phone && el('a', { class: cls, href: callLink(taxi.phone) }, icon('phone'), t('callRide'));
     const rail = cls => app.data.railPhone && el('a', { class: cls, href: callLink(app.data.railPhone) }, icon('phone'), t('callRail'));
-    const left = cls => press('weLeft', null, () => { app.setDay(markLeft(app.day, minutesNow(), app.data.plan)); update(); }, cls);
+    const left = cls => press('weLeft', null, () => {
+      const day = markLeft(app.day, minutesNow(), app.data.plan), out = day.skipped.slice(app.day.skipped.length);
+      app.setDay(day);
+      if (out.length) app.toast(t('tookOut', { place: out.map(id => app.placeName(id)).join(' + ') })); // left too late for these
+      update();
+    }, cls);
     const lateNow = press('runLate', null, () => {
       const got = runLate(app.day, minutesNow(), app.data.plan);
       late = got.moved ? { before: late?.after === app.day ? late.before : app.day, after: got.day } : late;

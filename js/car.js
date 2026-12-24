@@ -91,8 +91,8 @@ function draw(focus = null) {
       !sent.came && el('button', { class: 'link wide', type: 'button', disabled: busy, onclick: cancel }, t('cancelVisit')), el('p', { class: 'join-note' }, t('car.note')));
   } else if (!cafes.length) {
     show(el('p', { class: 'join-note', role: unheard ? 'alert' : null }, t(unheard ? 'noReach' : 'car.none')),
-      el('a', { class: 'big', href: `car.html?demo=1&lang=${lang}` }, t('car.example')),
-      el('a', { class: 'link wide', href: `food.html?lang=${lang}` }, t('car.eat')));
+      el('a', { class: 'big', href: `food.html?lang=${lang}` }, t('car.eat')),
+      el('a', { class: 'link wide', href: `car.html?demo=1&lang=${lang}` }, t('car.example')));
   } else {
     tidy();
     const place = cafes.find(p => p.id === form.place), today = cafeNow(now()).date;

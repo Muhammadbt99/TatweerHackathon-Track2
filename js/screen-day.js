@@ -60,6 +60,12 @@ function ownerLine(app, place) {
 // Only where our data says so, and never the made-up demo cafe. Unknown (null) is never "local".
 export const isLocal = place => place?.localOwned === true && !place.example;
 
+// festivalFix(), knowing what time it is when the trip is today.
+export function fixFor(app, trip) {
+  const minute = dubaiMinutes(now(), trip.date);
+  return festivalFix(trip, app.data.trains, app.data.plan, minute >= 0 && minute < 1440 ? minute : null);
+}
+
 // "No time for the festival with these trains", and the trains that would leave time for it.
 // `fix` comes from festivalFix(); `use` changes the trains.
 export function festivalNote(fix, use, needs = null) {
@@ -105,7 +111,7 @@ export const eventNames = (app, station, date) => [...new Set((app.data.events ?
 
 // Nothing when these trains leave no time for the festival: the events are all there.
 export function eventsOn(app, trip) {
-  if (festivalFix(trip, app.data.trains, app.data.plan)) return null;
+  if (fixFor(app, trip)) return null;
   const names = eventNames(app, trip.station, trip.date);
   return names.length ? el('section', { class: 'events' }, el('h2', {}, t('eventsTitle')), el('ul', {}, names.map(n => el('li', {}, n)))) : null;
 }
@@ -329,7 +335,7 @@ export function dayScreen(app) {
     row('train', { at: trip.depart, node: 'train', body: [el('h2', {}, t('trainHome')), gets !== null && el('p', { class: 'sub' }, t('inCity', { time: time(gets) }))].filter(Boolean) }));
 
   const ready = plan.ok && plan.stops.length > 0;
-  const fix = ready && festivalFix(trip, app.data.trains, app.data.plan);
+  const fix = ready && fixFor(app, trip);
   const top = stub();
   top.append(...lostVisits(app));
   // On a wide screen, the places that would fit are listed beside the day, to add with one press

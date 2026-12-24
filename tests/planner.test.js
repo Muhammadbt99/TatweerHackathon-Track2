@@ -457,3 +457,13 @@ test('a place open after the last train home says so', () => {
   const t = trip({ arrive: 1120, depart: 1495 });
   assert.equal(p.openAfterLastTrain(t, p.timePlan(t, ['fest'], d).stops[0], [], d), null, 'no timetable: we cannot say it is the last');
 });
+
+test('today, a train that has gone is no advice; somebody already here is told a later train home', () => {
+  const d = withFestival();
+  const here = trip({ arrive: 995, depart: 1160 }); // here since 16:35: no train came then
+  assert.deepEqual(p.festivalFix(here, timetable, d), { arrive: 930, depart: 1280 });
+  assert.deepEqual(p.festivalFix(here, timetable, d, 990), { depart: 1280 });
+  const gone = trip({ arrive: 1200, depart: 1495 });
+  d.places.at(-1).hours = everyDay([['16:00', '21:00']]);
+  assert.notEqual(p.festivalFix(gone, timetable, d, 1190)?.arrive, 930);
+});

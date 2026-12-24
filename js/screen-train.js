@@ -2,12 +2,12 @@
 import { el, svgEl, icon } from './dom.js';
 import { t, pick, dateText, language, lengthText, leaveByText, peopleText } from './words.js';
 import { tidyTime, toMinutes, addDays, dubaiDate, dubaiMinutes, departAfter, clockText } from './time.js';
-import { homeArrives, homeRuns, runsOn, snapTrains, festivalFix, festivalNeeds, suggestPlan } from './planner.js';
+import { homeArrives, homeRuns, runsOn, snapTrains, festivalNeeds, suggestPlan } from './planner.js';
 import { taxiEstimate } from './rides.js';
 import { now } from './clock.js';
 import { withGoal } from './goal.js';
 import { calendarSheet } from './calendar.js';
-import { time, span, festivalNote, eventNames } from './screen-day.js';
+import { time, span, festivalNote, fixFor, eventNames } from './screen-day.js';
 
 // The words in the sky: a question first, then your answer.
 export function trainSky(app) {
@@ -55,7 +55,11 @@ export function trainScreen(app) {
     input.addEventListener('focus', () => input.select());
     // four digits are enough to understand the time, so no need to press anything else
     input.addEventListener('input', () => { if (/^\d{4}$|^\d\d:\d\d$/.test(input.value)) accept(key, input.value, false); });
-    input.addEventListener('change', () => accept(key, input.value, true));
+    input.addEventListener('change', () => {
+      // taken already, while it was typed: drawing the trains again now would lose the tap that left this box
+      if (form[key] && tidyTime(input.value) === form[key]) input.value = form[key];
+      else accept(key, input.value, true);
+    });
     return el('div', { class: 'time' }, el('label', { class: 'label', htmlFor: input.id }, t(word)), input, note, chips);
   }
 
@@ -91,9 +95,16 @@ export function trainScreen(app) {
     if (!note.classList.contains('bad')) note.textContent = going && going.depart < minute ? t('goneOut')
       : [going?.depart >= 1440 && t('nextDay'), gets !== null && t('inCity', { time: time(gets) })].filter(Boolean).join(' · ');
     const inNote = boxes.arrive.note;
-    if (!inNote.classList.contains('bad')) inNote.textContent = arrive !== null && arrive < minute ? t('goneIn') : '';
+    const gone = arrive !== null && arrive < minute, isTrain = known.arrive.includes(form.arrive);
+    if (!inNote.classList.contains('bad')) inNote.textContent = gone && isTrain ? t('goneIn') : '';
+    // Today, and that train is in: a plan from it would start in the past. (Not for a day you have started.)
+    const day = app.day?.trip, started = day && going && day.date === going.date && day.arrive === going.arrive && day.depart === going.depart;
+    const here = gone && minute < 1380 && !started && (isTrain || minute - arrive > 10);
+    hereSlot.replaceChildren(...(here ? [el('div', { class: 'notice here' }, icon('clock'),
+      el('div', {}, el('p', {}, el('strong', {}, t('hereAsk', { station: app.stationName() }))),
+        el('button', { class: 'plain', type: 'button', onclick: () => accept('arrive', clockText(Math.ceil((dubaiMinutes(now(), form.date) + 1) / 5) * 5), true) }, t('hereGo'))))] : []));
     // Say straight away when these trains leave no time for the festival, and which ones would.
-    const trip = app.trip(), fix = trip && festivalFix(trip, app.data.trains, app.data.plan);
+    const trip = app.trip(), fix = trip && fixFor(app, trip);
     festival.replaceChildren(...(fix ? [festivalNote(fix, useTrains, festivalNeeds(trip, app.data.plan))] : []));
     drawGoal();
     drawSum();
@@ -104,7 +115,7 @@ export function trainScreen(app) {
     if (arrive != null) accept('arrive', clockText(arrive), true);
     accept('depart', clockText(depart), true);
   };
-  const festival = el('div', { class: 'fest-slot', 'aria-live': 'polite' });
+  const festival = el('div', { class: 'fest-slot', 'aria-live': 'polite' }), hereSlot = el('div', { class: 'fest-slot', 'aria-live': 'polite' });
 
   // --- the place whose link you opened ---
   const goal = el('div', { class: 'goal-slot', 'aria-live': 'polite' });
@@ -182,6 +193,7 @@ export function trainScreen(app) {
     goal,
     el('div', { class: 'where' }, station, dayPick),
     times,
+    hereSlot,
     festivalDay(app, form), // under the times: on a small phone every train time stays on the first screen
     advice && el('p', { class: 'small' }, advice),
     festival,

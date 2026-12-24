@@ -481,10 +481,17 @@ export const bestForFestival = choices => choices.filter(c => c.festival).sort(s
 // When the festival does not fit your trains, the trains that would make it fit.
 // null: it fits, or there is no festival. { depart }: the same train in, a later one home.
 // { arrive, depart }: other trains. {}: no trains that day leave time for it.
-export function festivalFix(trip, trains, data) {
+// `since`: today, the minute it is now. A train in that has gone is no advice; and somebody who is here already
+// (a time that is no train's) only needs a later train home.
+export function festivalFix(trip, trains, data, since = null) {
   const festival = festivalFor(trip, data);
   if (!festival || festivalFits(trip, data, festival)) return null;
-  const fits = trainPairs(trains, trip.station, trip.date).filter(p => festivalFits({ ...trip, ...p }, data, festival));
+  const pairs = trainPairs(trains, trip.station, trip.date);
+  if (since !== null && !pairs.some(p => p.arrive === trip.arrive)) {
+    pairs.unshift(...timetable(trains, trip.station, trip.date).home.filter(h => h - trip.arrive >= SHORTEST).map(h => ({ arrive: trip.arrive, depart: h })));
+  }
+  const fits = pairs.filter(p => (since === null || (p.depart > since && (p.arrive === trip.arrive || p.arrive > since)))
+    && festivalFits({ ...trip, ...p }, data, festival));
   const same = fits.find(p => p.arrive === trip.arrive && p.depart > trip.depart);
   if (same) return { depart: same.depart };
   const best = fits.sort(shortest)[0];
