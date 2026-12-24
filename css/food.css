@@ -29,7 +29,7 @@
 .info-only h3 { display: flex; align-items: center; gap: 8px; margin: 0; font: 400 1.625rem/1.1 var(--poster); color: var(--night); }
 .info-only h3 .icon { width: 26px; height: 26px; color: var(--terra); }
 .info-notes { display: grid; gap: 6px; margin: 12px 0 0; padding: 10px 14px; border-radius: 14px; background: #f4dcc0; color: #7a3412; font-weight: 600; list-style: none; }
-.food-more { margin: 8px 0 4px; font: 400 1.375rem/1.2 var(--poster); color: var(--night); }
+.food-more { margin: 24px 0 8px; font: 400 1.375rem/1.2 var(--poster); color: var(--night); }
 .eat-food { display: inline-flex; align-items: center; gap: 8px; }
 
 /* the app's own carriage behind the page, not a flat colour: striped navy on a phone, walnut on a wide screen (as css/window.css, css/desk.css) */

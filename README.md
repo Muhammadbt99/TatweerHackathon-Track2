@@ -2,8 +2,8 @@
 
 <h1 align="center">Qadimoon · قادمون</h1>
 
-<p align="center"><b>The train tells Liwa who is coming.</b><br>
-A free phone app that plans a visitor's day around their train, and tells Liwa's cafes who is on the way.</p>
+<p align="center"><b>Know before you go. Know before they come.</b><br>
+A free phone app for people coming to Liwa, and the people who welcome them.</p>
 
 <p align="center">
 <a href="https://track2.technebula.org/"><img src="https://img.shields.io/badge/Try_the_app-A93A16?style=for-the-badge" alt="Try the app"></a>
@@ -61,18 +61,17 @@ A free phone app that plans a visitor's day around their train, and tells Liwa's
 
 ## 1. The problem
 
-Passenger trains to Liwa began on 30 November 2026. But:
+People come to Liwa by car, bus, taxi and tour, and since 30 November 2026 by train. Nobody tells the other side:
 
-- **A cafe doesn't know** who is coming, when, or on which train.
-- **A visitor without a car doesn't know** what fits before the train home. Taxis come from about 65 km away.
-
-So a cafe can make too much or run out, and a visitor can miss places that were open.
+- **A cafe doesn't know** how many are coming, or when. It can make too much, or run out.
+- **A visitor doesn't know** what will be open when they get there, or what fits before they go home.
+- **A driver doesn't know** who needs a ride. Taxis come from about 65 km away.
 
 ## 2. Who it is for
 
 - **Owners** of Liwa's cafes, farms and shops.
 - **Young locals** who want to sell, and need to know the busy hours.
-- **Day visitors,** by train, often without a car, or driving.
+- **Day visitors,** by car, bus, taxi, tour or train.
 - **Anyone hosting people:** schools, farms, mosques, clubs and volunteers.
 - **Families and classes** who come to learn about Liwa.
 
@@ -80,9 +79,9 @@ So a cafe can make too much or run out, and a visitor can miss places that were 
 
 | For | What it does |
 | --- | --- |
-| **Visitors** | Type two train times. Get a day of open places that ends **30 minutes before the train home**. |
-| **Cafes** | A visitor taps **I'm coming**. The cafe's board shows how many people, on which train, and when. People who drive can tell a cafe too. |
-| **Drivers** | A visitor taps **We need a ride**. Drivers see how many people, and how many cars, for each train. |
+| **Visitors** | Pick how you come and your two times. Get a day of open places that gets you home on time. |
+| **Cafes** | A visitor taps **I'm coming**. The cafe's board shows how many people, and when, by train or by road. |
+| **Drivers** | A visitor asks for a ride, off a train or between any two places. Drivers see how many people need one, and when. |
 | **Anyone hosting** | A free arrivals screen for a school trip, an iftar or a clean-up: who is coming, on which train, and what they need. |
 | **Any business** | About how many train visitors to expect, each day and hour, two weeks ahead. Type your average sale to see what they could be worth. |
 
