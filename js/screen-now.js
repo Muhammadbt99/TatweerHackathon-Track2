@@ -13,7 +13,6 @@ import { dune, palm } from './scene.js';
 import { demoBar } from './demo.js';
 import { boardNews, visitCame } from './coming.js';
 import { foodLink, askLink, essentialsLink } from './screen-home.js';
-import { weatherBox } from './forecast.js';
 import { alarmsSheet } from './sheets.js';
 import { fillPaper } from './print.js';
 import { savedNote } from './offline.js';
@@ -47,7 +46,7 @@ export function nowScreen(app) {
   // "Did this plan help?", once you are on the train home or the day is over
   const ask = el('div', { class: 'now-ask' });
   const miss = missCard(app), drive = driverLink(app);
-  root.append(...[words, el('div', { class: 'board' }, count.node, spoken, rows), buttons, shutBox, foodLink(`food.html?station=${app.form.station}&lang=${language()}`), essentialsLink(app), drive, batteryLink(app), phrasesLink(app), askLink(), app.trip() && eventsOn(app, app.trip()), app.trip() && weatherBox(app.trip().date), ask, miss, emergencyCard(app), keep, landscape()].filter(Boolean));
+  root.append(...[words, el('div', { class: 'board' }, count.node, spoken, rows), buttons, shutBox, el('div', { class: 'now-links' }, foodLink(`food.html?station=${app.form.station}&lang=${language()}`), essentialsLink(app), drive, phrasesLink(app), batteryLink(app)), askLink(), app.trip() && eventsOn(app, app.trip()), ask, miss, emergencyCard(app), keep, landscape()].filter(Boolean));
   const demo = demoBar(app, () => update());
   if (demo) root.append(demo);
 

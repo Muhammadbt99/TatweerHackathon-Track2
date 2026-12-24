@@ -22,11 +22,13 @@ for (const lang of LANGS) {
 	});
 }
 
-test("My day says why there is no time for the festival", async ({ page }) => {
+test("My train says why there is no time for the festival; My day says it short", async ({ page }) => {
 	await openApp(page, "en");
+	await expect(page.locator(".notice.fest")).toContainText(/it takes about .+ You have 3 h 50 min/);
 	await chooseTrain(page, "en");
 	await waitForScreen(page, "en", "day");
-	await expect(page.locator(".notice.fest")).toContainText(/it takes about .+ You have 3 h 50 min/);
+	await expect(page.locator(".notice.fest")).toContainText("No time for the festival");
+	await expect(page.locator(".notice.fest")).not.toContainText("it takes about");
 });
 
 test("changing the language keeps a food order", async ({ page }) => {

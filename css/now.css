@@ -123,3 +123,12 @@ body:has(.demo) .now { padding-bottom: 150px; }
 .feedback-note { margin: 0; font-size: 0.875rem; color: var(--earth); }
 .feedback-said:empty { display: none; }
 .feedback-said, .feedback-thanks { margin: 0; font-weight: 600; }
+
+/* what you may need on the way: small tiles, a name each */
+.now-links { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 18px; }
+.now-links .food-link { grid-template-columns: 36px minmax(0, 1fr); gap: 10px; min-height: 60px; margin: 0; padding: 8px 12px; }
+.now-links .food-link > .icon, .now-links small { display: none; }
+.now-links .food-link-node { width: 36px; height: 36px; }
+.now-links .food-link-node .icon { width: 21px; height: 21px; }
+.now-links strong { font-size: 1.0625rem; }
+.now-links .food-link:last-child:nth-child(odd) { grid-column: 1 / -1; }

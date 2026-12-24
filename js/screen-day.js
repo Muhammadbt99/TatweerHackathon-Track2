@@ -4,13 +4,12 @@ import { language, t, pick, dateText, lengthText, leaveByText, nextDayText, peop
 import { clockText, dubaiDate, dubaiMinutes } from './time.js';
 import { now } from './clock.js';
 import { RULES } from './rules.js';
-import { bestSubset, busierDay, comfyPlan, festivalFix, festivalNeeds, lastTrainNote, mustBeBack, needsCheck, tripWarnings, whyStop, homeArrives } from './planner.js';
+import { bestSubset, busierDay, comfyPlan, festivalFix, lastTrainNote, mustBeBack, needsCheck, tripWarnings, whyStop, homeArrives } from './planner.js';
 import { driveEstimate, taxiEstimate } from './rides.js';
 import { dayCost } from './cost.js';
 import { isDayOf, lastCallWhy, startDay } from './live.js';
 import { callLink, sharePlan } from './messages.js';
 import { remember } from './trips.js';
-import { essentialsLink } from './screen-home.js';
 import { weatherBox } from './forecast.js';
 import { eatSheet, placeRows, placesSheet, ridesSheet, tellSheet } from './sheets.js';
 import { canTell, comingRow, lostVisits } from './coming.js';
@@ -174,13 +173,12 @@ export function dayScreen(app) {
     return [...closed, old].filter(Boolean);
   }
 
-  // Who in Liwa your day helps: the local businesses in it, and the places that can see you coming.
+  // Who in Liwa your day helps: the local businesses in it. A place that can see you coming has its own button below.
   function helps() {
     const places = plan.stops.map(s => byId.get(s.id));
-    const local = places.filter(isLocal).length, boards = places.filter(p => canTell(app, p)).length;
+    const local = places.filter(isLocal).length;
     return el('div', { class: 'helps' },
-      el('p', {}, icon('shop'), el('span', {}, t('localCount', { n: local }), local === 0 && el('small', {}, t('localNone')))),
-      boards > 0 && el('p', {}, icon('bell'), el('span', {}, t('boardCount', { n: boards }))));
+      el('p', {}, icon('shop'), el('span', {}, t('localCount', { n: local }), local === 0 && el('small', {}, t('localNone')))));
   }
 
   // New trains from the festival note: plan the day again for them.
@@ -340,11 +338,10 @@ export function dayScreen(app) {
     top,
     el('section', { class: 'ticket' }, stops),
     tryIt && el('a', { class: 'tell see-it', href: `stage.html?demo=1&lang=${language()}` }, icon('bell'), t('seeIt.day')),
-    fix && festivalNote(fix, useTrains, festivalNeeds(trip, app.data.plan)),
+    fix && festivalNote(fix, useTrains), // the reason is on My train, where the trains are picked
     addList,
     eventsOn(app, trip),
     weatherBox(trip.date),
-    essentialsLink(app),
     el('div', { class: 'actions' },
       el('button', { class: 'side', type: 'button', onclick: () => ridesSheet(app) }, icon('car'), t('book')),
       el('button', { class: 'side', type: 'button', onclick: () => eatSheet(app) }, icon('restaurant'), t('eat.button')),

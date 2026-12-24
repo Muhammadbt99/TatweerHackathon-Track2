@@ -26,7 +26,7 @@ test("starting a day keeps it in past trips, which plans it again and shares a l
 	await page.waitForTimeout(500); // sooner than this, it is the second half of a double tap
 	await page.getByRole("button", { name: "Start my day" }).click();
 	await expect(page.locator("body")).toHaveAttribute("data-screen", "now");
-	await expect(page.locator(".weather")).toBeVisible();
+	await expect(page.locator(".weather")).toHaveCount(0); // said once, on My day
 
 	const [kept] = await page.evaluate(() => JSON.parse(localStorage.getItem("liwa.trips")));
 	expect(kept).toMatchObject({ station: "liwa", date: "2026-12-19", arrive: 930, depart: 1280 });
