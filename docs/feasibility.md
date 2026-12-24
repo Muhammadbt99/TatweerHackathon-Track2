@@ -66,7 +66,7 @@ All facts live in the files in `data/`. These four hold the trains, places, ride
 
 ### What is stored, and for how long
 
-Everything is in one SQLite file, `private/visits.db` (`visits.py`). There are no names, phone numbers or locations anywhere in it.
+Everything is in one SQLite file, `private/visits.db` (`visits.py`). It holds no visitor's name, phone number or location. The same file keeps what businesses and hosts choose to publish about themselves, reviews with no name, and plan feedback.
 
 | Table | What one row holds | How long it is kept |
 | --- | --- | --- |

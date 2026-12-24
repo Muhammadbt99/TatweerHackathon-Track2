@@ -4,7 +4,7 @@ Written 13 Dec 2026, updated 19 Dec 2026. Facts about trains and stations come f
 
 ## The short version
 
-- **A new station or town is a data pack, not new code.** The planner has no place names in it. Only the station picked on first open (`js/app.js`) and the demo (`js/demo.js`) say "liwa".
+- **A new station or town is a data pack, not new code.** The planner has no place names in it. Some pages around it, such as the two-week forecast and the drivers' page, are set to Liwa.
 - **We already run two stations.** Liwa and Madinat Zayed both plan days today.
 - **Three more are waiting in the data.** Al Mirfa, Al Dhannah and Al Sila are in `data/stations.json` as "coming", and the app shows them as "coming soon". Sources say more stations open in "early January" ([sources.md](sources.md): `er-inauguration`, `national-dhafra`). We do not know the dates.
 - **After 3 January there are fewer trains.** On 19 December the feed listed one each way a day from 4 to 15 January. The live site added them by itself. Past the last listed day the app says it has no timetable and does not guess.
@@ -73,7 +73,7 @@ No other event's timetable is in the data yet, so this is the plan for the next 
 
 | What changes | What happens in the app | What we would do |
 | --- | --- | --- |
-| The festival timetable ends on 3 Jan 2027 | The live site already has the trains listed for 4 to 15 January. Later days show "We have no timetable for this day. Check your ticket." | Nothing: the live site reads the feed every day |
+| The festival timetable ends on 3 Jan 2027 | The live site already has trains listed to 20 January, and adds more as Etihad Rail lists them. Later days show "We have no timetable for this day. Check your ticket." | Nothing: the live site reads the feed every day |
 | Liwa Village closes on 2 Jan (`validTo` in `data/places.json`) | It is never planned after that date | Nothing. Dunes, forts, cafes and date shops stay. |
 | Sunset gets later (17:52 on 3 Jan, 18:11 on 31 Jan) | The app still ends dune and fort visits at 17:40 (`js/rules.js`), which is too cautious, not unsafe ([sources.md](sources.md): `tad-sun-moreeb`) | Add a sourced dusk time for each month to `daylightByMonth` in `js/rules.js`. This is a data edit, not new code. |
 | A festival shuttle starts | Nothing yet | Add it to `data/rides.json` as `confirmed` with its source |

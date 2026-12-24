@@ -4,14 +4,14 @@
 
 ## What is here
 
-| File | What it is | On 19 Dec 2026 |
+| File | What it is | Status |
 | --- | --- | --- |
 | [test-plan.md](test-plan.md) | Our three claims and how we test each one. Claim 3 (the planner test) was written on 10 Dec, before testing anybody, and changed once on 13 Dec (15 to 20 minutes), still before testing. Claims 1 and 2 were added on 13 Dec, before any testing of them. | Ready |
 | [observer-sheet.md](observer-sheet.md) | One sheet per tester, filled in on paper | Ready |
 | [results.csv](results.csv) | One row per tester (codes P01, P02..., no names) | The sheet for claim 3 |
 | [contact-log.csv](contact-log.csv) | Every business we message, including "no reply" | 18 Dec 2026: La Familia Farm said yes. 24 Dec 2026: Sables Cafe Liwa said yes, and 18 more businesses emailed. |
 | [partnership-la-familia-farm.md](partnership-la-familia-farm.md) | La Familia Farm's emails, word for word, with screenshots | 18 Dec 2026: agreed to be listed. 19 Dec 2026: confirmed it is working with us |
-| [testing.md](testing.md) | 3 people who tried the app on video calls, and what we changed | Done. They tried the app; this is not the claim 3 test |
+| [testing.md](testing.md) | Seven people tested the app: what they said, and what we changed | Done. They tried the app; this is not the claim 3 test |
 | [drive-check.csv](drive-check.csv) | Our drive times checked by hand on Google Maps | The sheet for drive times |
 | [business-message.md](business-message.md) | The message we send to businesses | Ready |
 | `gaps.md`, `gaps.json` | The gap map's dead hours, written by `npm run gaps`. Computed from our data, not from people. Claim 2 freezes the top 3 from the committed `gaps.md`. | Made by the script |
@@ -68,7 +68,7 @@ The script uses the pass rule from [test-plan.md](test-plan.md) and nothing else
 - `reply`: what they said, or `no reply`.
 - `said_yes`: `yes` only if the owner clearly agreed to be in the app. Only then may anyone set `ownerAgreed: true` in `data/places.json`.
 - `locally_owned`: `yes` only if they told us so. Only then may anyone set `localOwned: true`.
-- No personal names or private numbers. Name a business in public only if it agreed.
+- No personal names or private numbers. The contact log lists every business we messaged; only `yes` in `said_yes` means it agreed.
 
 **drive-check.csv.** One row per drive: the date and time you checked, the "depart at" time you set in Google Maps, and its minutes. Fill `our_osrm_minutes` from `data/drive-times.json`, and `our_minutes_with_25_percent` as that times 1.25, rounded up.
 

@@ -29,7 +29,7 @@ The Liwa data in the app is real (Etihad Rail's timetable, real places and their
 
 | What they said | What we did |
 | --- | --- |
-| "Make it less crowded, stop repeating details", such as the weather. | The weather is now only on My day. The cafe's board lists each train once and folds the rest away. Home's five smaller links are behind one tap, and the food page folds away its made-up examples. |
+| "Make it less crowded, stop repeating details", such as the weather. | Visitors now see the weather only with their day plan. The cafe's board lists each train once and folds the rest away. Home's five smaller links are behind one tap, and the food page folds away its made-up examples. |
 | Add cafe reviews. | When a cafe marks a group as here, their phone asks how it was. They answer with taps: no account, no name, no typing. A cafe's reviews show in groups of three, so nobody can tell whose is whose. |
 
 - **A local business is working with us:** La Familia Farm in Liwa agreed to be listed on 18 December 2026, and confirmed in writing on 19 December that it is working with us ([partnership-la-familia-farm.md](partnership-la-familia-farm.md)).

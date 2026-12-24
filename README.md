@@ -48,7 +48,7 @@ A free phone app that plans a visitor's day around their train, and tells Liwa's
 | **Evidence from users** | ✅ 7 testers, 3 of them on video, and what we changed | [Testing](evidence/testing.md) |
 | **Novelty** | ✅ The train itself is the signal, for cafes and for drivers | [Section 3](#3-the-solution) · [What already exists](docs/what-exists.md) |
 | **Feasibility** | ✅ AED 0 to run, one volunteer | [Feasibility](docs/feasibility.md) · [One-cafe pilot](docs/pilot.md) |
-| **Partnership** | ✅ A Liwa farm confirmed in writing that it is working with us | [The emails](evidence/partnership-la-familia-farm.md) |
+| **Partnership** | ✅ A Liwa farm confirmed in writing that it is working with us<br>✅ Sables Cafe in Liwa agreed in writing to be listed | [The emails](evidence/partnership-la-familia-farm.md) |
 
 ### A 2-minute tour
 

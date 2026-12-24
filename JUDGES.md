@@ -8,12 +8,12 @@ Everything you need to check our work, on one page. The story is in the [README]
 
 | Criterion | What we built | Check it |
 | --- | --- | --- |
-| **Working MVP** (30) | A live app in English and Arabic: a tap on a visitor's phone shows on a cafe's board within seconds. | [The stage](https://track2.technebula.org/stage.html?demo=1) (example cafe) |
-| **Problem and fit** (20) | Trains reached Liwa on 30 November 2026, but a cafe there can't see who is coming, or on which train. | [The sources](docs/sources.md) |
-| **Evidence from real users** (20) | 7 people have tested the app, 3 of them on video calls with us, and we changed it because of what they said. | [What they said, and what we changed](evidence/testing.md) |
-| **Novelty** (15) | The train timetable and one tap tell a cafe who is coming before they arrive. | [How it compares](docs/what-exists.md) |
+| **Problem and fit** (15) | Trains reached Liwa on 30 November 2026, but a cafe there can't see who is coming, or on which train. | [The sources](docs/sources.md) |
+| **Working product** (25) | A live app in English and Arabic: a tap on a visitor's phone shows on a cafe's board within seconds. | [The stage](https://track2.technebula.org/stage.html?demo=1) (example cafe) |
+| **Evidence and progress since 19 December** (20) | 7 people have tested the app, 3 of them on video calls with us, and we changed it because of what they said. Sables Cafe in Liwa has joined the app since then. | [What they said, and what we changed](evidence/testing.md) |
 | **Feasibility and impact** (15) | It costs AED 0 to run on a server we already own, and one volunteer can keep it going. | [Costs, risks and plans](docs/feasibility.md) |
-| **Partnership** (bonus) | La Familia Farm in Liwa confirmed in writing that it is working with us on Qadimoon. | [Screenshots](#6-partnership-and-users) · [The emails](evidence/partnership-la-familia-farm.md) |
+| **Novelty** | The train timetable and one tap tell a cafe who is coming before they arrive. | [How it compares](docs/what-exists.md) |
+| **Partnership** | La Familia Farm in Liwa confirmed in writing that it is working with us on Qadimoon. Sables Cafe in Liwa agreed in writing to be listed. | [Screenshots](#6-partnership-and-users) · [The emails](evidence/partnership-la-familia-farm.md) |
 
 | You want to | Go to |
 | --- | --- |
@@ -70,7 +70,7 @@ flowchart TB
 
 1. **The plan is made on the phone.** The planner takes two train times and finds open places that fit, ending 30 minutes before the train home. No server is needed for this part.
 2. **The visitor chooses to tell someone.** "I'm coming" sends the cafe, the date, how many people, the two trains and the time they should arrive. It sends no name, phone number or location.
-3. **The cafe sees it within seconds.** Its board asks the server for news every two seconds.
+3. **The cafe sees it within seconds.** Its board asks the server for news every second and a half.
 4. **Visits don't stay.** Once a cafe's day ends at 4 am, its visits are cleared and only the totals are kept. Reviews and plan feedback stay too, with no name.
 
 ## 3. Technical notes
@@ -182,7 +182,7 @@ It first agreed on 18 December, with two conditions. The [listing](https://track
 | New | Why it matters | See it |
 | --- | --- | --- |
 | **Coming by car** | People who drive tell a cafe what time they'll get there, and it shows as "By car" on the same screen | [Open](https://track2.technebula.org/car.html?demo=1) |
-| **Cafe reviews** | A guest the cafe marked as here says how it was in two taps, with no name | [Open](https://track2.technebula.org/numbers.html) |
+| **Cafe reviews** | A guest the cafe marked as here says how it was in two taps, with no name | [Open](https://track2.technebula.org/stage.html?demo=1) |
 | **We're ready** | The cafe answers a whole train with one tap, and every visitor on it sees that | [Open](https://track2.technebula.org/stage.html?demo=1) |
 | **Fill the train** | A whole audience scans one code and boards one train, and the example cafe sees how many cups to put out | [Open](https://track2.technebula.org/stage.html?demo=1) |
 | **Host anything** | A school, farm, mosque or volunteer team sees who is coming, on which train, and what they need | [Open](https://track2.technebula.org/together.html) |
