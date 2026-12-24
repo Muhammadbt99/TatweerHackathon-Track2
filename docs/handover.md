@@ -31,7 +31,7 @@ Or without Docker: `python serve.py`. Put HTTPS in front (Caddy or nginx), and k
 4. Open a cafe board on a phone with mobile data, to check it works.
 5. Copy `/data` somewhere safe.
 
-After any data edit, run `npm test` and `node scripts/check-data.js`, then push.
+After any data edit, run `npm run gaps`, `npm test` and `node scripts/check-data.js`, then push.
 
 ## When a business says yes
 
