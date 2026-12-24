@@ -24,6 +24,7 @@ import listings
 import serve
 import visits
 
+LOG_MESSAGE = serve.Handler.log_message
 serve.Handler.log_message = lambda *args: None  # keep the test results easy to read
 
 SAMPLES = json.loads((ROOT / "tests" / "fixtures" / "visits.json").read_text("utf-8"))
@@ -889,8 +890,8 @@ class AudienceMode(Running):
             visits.MOST_A_DAY, visits.MOST_ON_STAGE = usual
 
     def test_one_crowd_on_one_wifi_still_has_the_usual_limit(self):
-        self.server.RequestHandlerClass.keywords["patience"].most = 3
-        door = self.audience()["door"]  # showing the code is a write too
+        self.server.RequestHandlerClass.keywords["patience"].most = 2
+        door = self.audience()["door"]  # the board has its own room: the crowd's taps never use it up
         self.assertEqual([self.send(f"{i:032x}", demo=True, door=door) for i in range(3)], [200, 200, 429])
 
 
@@ -1051,6 +1052,72 @@ class OwnersSayHowTodayIs(Running):
         with closing(sqlite3.connect(self.book.file)) as db:
             columns = [row[1] for row in db.execute("PRAGMA table_info(says)")]
         self.assertEqual(columns, ["place", "date", "status", "note", "at"])
+
+
+class OneCrowdedHall(Running):
+    """Everybody at demo day shares one Wi-Fi address, and one of them may be playing with it."""
+
+    def id(self, n):
+        return f"{n:032x}"
+
+    def test_sixty_people_can_choose_the_same_cafe_and_train_and_need_a_ride(self):
+        self.assertEqual({self.send(self.id(n)) for n in range(60)}, {200})
+        ride = {"date": "2026-12-19", "station": "liwa", "train": 930, "people": 2}
+        self.assertEqual({self.api("PUT", f"rides/{self.id(n)}", ride)[0] for n in range(60)}, {200})
+
+    def test_one_address_cannot_fill_a_train_or_a_day(self):
+        got = [self.send(self.id(n)) for n in range(100)]
+        self.assertEqual((got.count(200), got[-1]), (serve.FROM_ONE_ADDRESS, 429))
+        self.assertLess(serve.FROM_ONE_ADDRESS, visits.MOST_A_TRAIN)
+        self.assertEqual(self.send(self.id(0), people=5), 200)  # "running late" still works
+        self.assertEqual(self.send(self.id(200), place="other-cafe"), 200)
+
+    def test_behind_a_proxy_the_address_is_the_one_the_proxy_saw(self):
+        self.server.RequestHandlerClass.keywords["behind_proxy"] = True
+        visit = {k: v for k, v in GOOD.items() if k != "id"}
+        def fill(start, **headers):
+            return [self.api("PUT", f"visits/{self.id(start + n)}", visit, **headers)[0] for n in range(75)].count(200)
+        with mock.patch.object(visits, "MOST_A_TRAIN", 1000):
+            self.assertEqual(fill(0, **{"X-Real-Ip": "20.1.1.1"}), serve.FROM_ONE_ADDRESS)
+            self.assertEqual(self.api("PUT", f"visits/{self.id(900)}", visit, **{"X-Real-Ip": "8.8.8.8"})[0], 200)
+            self.assertEqual(fill(100, **{"X-Real-Ip": "10.0.0.2"}), 75)  # the proxy's own network says nothing about who
+
+    def test_one_phone_cannot_use_up_everybodys_taps(self):
+        self.server.RequestHandlerClass.keywords["patience"].most = 30
+        self.assertEqual(self.send(), 200)
+        again = [self.send(people=1 + n % 3) for n in range(40)]
+        self.assertIn(429, again)
+        for n in range(40):
+            self.api("DELETE", f"visits/{self.id(500 + n)}")  # nothing there to cancel
+        self.assertEqual(self.send(ID2), 200)
+        said = self.api("POST", "boards/palm-cafe/status", {"status": "busy"}, **{"X-Board-Key": self.keys["palm-cafe"]})
+        self.assertEqual(said[0], 200)  # and the cafe can always speak
+
+    def test_a_flood_of_calendar_files_does_not_stop_the_next_phone(self):
+        text = "BEGIN:VCALENDAR\r\nEND:VCALENDAR\r\n"
+        with mock.patch.object(serve, "CALENDARS", serve.Calendars()):
+            for _ in range(serve.Calendars.MOST):
+                serve.CALENDARS.hold({"text": text})
+            status, answer = self.api("POST", "calendar", {"text": text})
+            self.assertEqual(status, 200)
+            self.assertEqual(self.ask("GET", f"/api/calendar/{answer['id']}.ics")[0], 200)
+            self.assertEqual(len(serve.CALENDARS.files), serve.Calendars.MOST)
+
+    def test_sixty_people_can_try_adding_a_business_or_a_gathering(self):
+        self.assertEqual({self.api("POST", "listings", SHOP)[0] for _ in range(60)}, {200})
+        event = {"title": "Farm morning", "kind": "farm", "place": "The gate", "date": "2026-12-26", "begin": 600, "station": "liwa",
+                 "seats": 0, "note": "", "wants": [], "open": False}
+        self.assertEqual({self.api("POST", "gatherings", event)[0] for _ in range(60)}, {200})
+        self.assertEqual([self.api("POST", "listings", SHOP)[0] for _ in range(20)][-1], 429)  # and somebody elsewhere still can
+        self.assertLess(serve.FROM_ONE_ADDRESS, listings.LISTINGS_A_DAY)
+
+    def test_one_person_cannot_put_a_warning_on_a_business(self):
+        id = self.api("POST", "listings", SHOP)[1]["id"]
+        serve.listings_of(self.book).set_shown(id, True)
+        self.assertEqual([self.api("POST", f"listings/{id}/report", {})[0] for _ in range(5)], [200] * 5)
+        self.assertIs(self.api("GET", "listings")[1]["listings"][0]["checkFirst"], False)
+        self.assertEqual([w["reports"] for w in serve.listings_of(self.book).waiting()], [1])  # we still hear of it
+
 
 
 if __name__ == "__main__":
@@ -1281,6 +1348,7 @@ class LocalBusinesses(Running):
         listings.set_shown(id, True)
         self.assertEqual(listings.waiting(), [])
         for n in range(1, 4):
+            self.server.RequestHandlerClass.keywords["limits"].reports.seen.clear()  # somebody else each time
             self.assertEqual(self.api("POST", f"listings/{id}/report", {})[0], 200)
             [seen] = self.api("GET", "listings")[1]["listings"]  # still there
             self.assertIs(seen["checkFirst"], n >= 3)

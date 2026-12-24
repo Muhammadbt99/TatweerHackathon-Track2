@@ -15,7 +15,7 @@ import time
 from contextlib import closing
 from datetime import datetime, timedelta, timezone
 
-from visits import Problem, clean_note, scramble
+from visits import Problem, anybody, clean_note, scramble
 
 KINDS = ("restaurant", "cafe", "stall", "shop", "farm", "hotel", "tour", "other")
 COUNTED = ("view", "scan", "menu", "directions", "share", "order")
@@ -30,7 +30,8 @@ LEFT_MOST = 60              # letters: what food is left today
 PORTIONS_MOST = 99
 PHOTO_MOST = 300_000        # bytes, after the phone has made it small
 PHOTOS_EACH = 40            # photos one listing may keep
-LISTINGS_A_DAY = 30         # new listings, from everyone, in one day
+PHOTOS_FROM_ONE_ADDRESS = 400  # in serve.py NEW_SECONDS
+LISTINGS_A_DAY = 150        # new listings, from everyone, in one day
 # Al Dhafra, roughly: a listing must be somewhere a visitor by train could reach
 SOUTH, NORTH, WEST, EAST = 22.5, 24.5, 51.5, 55.0
 UAE = timezone(timedelta(hours=4))
@@ -244,7 +245,7 @@ class Listings:
             if not db.execute("SELECT 1 FROM listing_photos WHERE name = ? AND listing = ?", (name, id)).fetchone():
                 raise Problem(400)  # only this listing's own photos
 
-    def add(self, body):
+    def add(self, body, fresh=anybody):
         """A new listing, waiting to be looked at. Answers its id and the owner's secret key."""
         listing = listing_body(body)
         if listing is None or listing["cover"] or any(i["photo"] for i in listing["menu"]):
@@ -255,6 +256,7 @@ class Listings:
             since = self.clock() - 24 * 3600
             if db.execute("SELECT COUNT(*) FROM listings WHERE made > ?", (since,)).fetchone()[0] >= LISTINGS_A_DAY:
                 raise Problem(429)
+            fresh("listings")
             db.execute("""INSERT INTO listings (id, key, shown, made, changed, name, kind, about, lat, lon, station, cover, menu, phone, whatsapp)
                           VALUES (?, ?, 0, ?, ?, ?, ?, ?, ?, ?, ?, NULL, ?, ?, ?)""",
                        (id, scramble(key), self.clock(), self.clock(), listing["name"], listing["kind"], listing["about"], listing["lat"],
@@ -281,7 +283,7 @@ class Listings:
                     db.execute("DELETE FROM listing_photos WHERE name = ?", (name,))
                     (self.photos / name).unlink(missing_ok=True)
 
-    def add_photo(self, id, key, data):
+    def add_photo(self, id, key, data, fresh=anybody):
         """A JPEG the owner's phone has made small. Answers its name."""
         if not is_jpeg(data):
             raise Problem(400)
@@ -290,6 +292,7 @@ class Listings:
             self.row(db, id, key)
             if db.execute("SELECT COUNT(*) FROM listing_photos WHERE listing = ?", (id,)).fetchone()[0] >= PHOTOS_EACH:
                 raise Problem(429)
+            fresh("photos", PHOTOS_FROM_ONE_ADDRESS)
             name = f"{secrets.token_hex(12)}.jpg"
             (self.photos / name).write_bytes(data)
             db.execute("INSERT INTO listing_photos (name, listing) VALUES (?, ?)", (name, id))

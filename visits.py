@@ -17,7 +17,7 @@ import sys
 import threading
 import unicodedata
 import time
-from collections import Counter, defaultdict, deque
+from collections import Counter, deque
 from contextlib import closing
 from datetime import date, datetime, timedelta, timezone
 
@@ -28,7 +28,7 @@ FURTHEST = 31           # days ahead
 MOST_A_DAY = 200        # visits for one place on one day
 WRITES_A_MINUTE = 40    # from one computer
 ON_TIME = 20            # minutes either side of the expected time that count as "on time". js/visits.js checks the same.
-MOST_A_TRAIN = 40       # of those, off one train: filling one train with made-up groups leaves the others open
+MOST_A_TRAIN = 80       # of those, off one train: more than one address may send (serve.py FROM_ONE_ADDRESS), so nobody fills it alone
 MOST_ON_STAGE = 60      # demo visits from an audience, for one place on one day. They never use up MOST_A_DAY.
 STAGE_MINUTES = 30      # how long an audience QR code keeps working after the owner shows it
 ROOMS_MOST = 200        # live demos (stage.html) that can be open to phones at the same time
@@ -52,7 +52,7 @@ REVIEW_ABOUT = ("food", "welcome", "speed", "price", "finding", "children")
 REVIEWS_FROM = 3        # a place's reviews show in complete groups of this many, so nobody can tell whose is whose
 REVIEW_DAYS = 90        # how far back they go
 CAFES_FOR_TOTALS = 3    # taps and visits are public only as a total of this many cafes: one cafe's numbers are its own
-ASKS_A_TRAIN = 40       # "we need a ride" groups for one train: a train has up to 400 seats
+ASKS_A_TRAIN = 80       # "we need a ride" groups for one train: a train has up to 400 seats
 CAR_SEATS = 4           # people in one taxi: js/rules.js taxiSeats
 
 # The first shape of the file. Newer columns are added by ADDED, so an old file and a new one end up the same.
@@ -113,6 +113,10 @@ class Problem(Exception):
     def __init__(self, status):
         super().__init__(status)
         self.status = status
+
+
+def anybody(kind, most=None):
+    """Takes something new from whoever sends it. serve.py gives its own, which counts by address."""
 
 
 def cafe_today(now):
@@ -427,9 +431,10 @@ class Book:
 
     # ---------- for visitors ----------
 
-    def send(self, visit, door=None):
+    def send(self, visit, door=None, fresh=anybody):
         """Adds a visit, or replaces the one with the same secret number.
-        A demo visit (demo: true) is an audience tap: only for today, and only with the code from the owner's QR code."""
+        A demo visit (demo: true) is an audience tap: only for today, and only with the code from the owner's QR code.
+        `fresh` is asked about every tap that is new to this board, and may refuse it."""
         if not is_visit(visit):
             raise Problem(400)
         today = cafe_today(self.clock())
@@ -457,6 +462,8 @@ class Book:
                     f"SELECT COUNT(*) FROM visits WHERE place = ? AND date = ? AND {READY_KEY} = ? AND demo = 0",
                     (visit["place"], visit["date"], visit["trainIn"] + (DAY if by_car(visit) else 0))).fetchone()[0] >= MOST_A_TRAIN:
                 raise Problem(429)
+            if moved and not visit["demo"]:
+                fresh(f"visits/{visit['place']}")
             db.execute("""INSERT INTO visits (id, place, date, people, expected, trainIn, trainHome, firstExpected, demo)
                           VALUES (:id, :place, :date, :people, :expected, :trainIn, :trainHome, :expected, :demo)
                           ON CONFLICT (id) DO UPDATE SET place = :place, date = :date, people = :people,
@@ -534,7 +541,7 @@ class Book:
             self.check_key(db, place, key)
             return self.totals(db, place)
 
-    def feedback(self, body):
+    def feedback(self, body, fresh=anybody):
         """Keeps one visitor's answer to "Did this plan help?"."""
         answer = visitor_feedback(body)
         if answer is None:
@@ -548,6 +555,7 @@ class Book:
                 self.answers_today = [today, 0]
             if self.answers_today[1] >= ANSWERS_A_DAY:
                 raise Problem(429)
+            fresh("feedback")
             db.execute("INSERT INTO feedback (date, station, helped, words) VALUES (?, ?, ?, ?)", answer)
             self.answers_today[1] += 1
 
@@ -635,7 +643,7 @@ class Book:
         return any(t["toStation"] == ask["station"] and t["arrives"] == at
                    and t.get("validFrom", "") <= ask["date"] <= t.get("validTo", "9999") and day in t.get("weekdays", [day]) for t in trains)
 
-    def ask_ride(self, id, body):
+    def ask_ride(self, id, body, fresh=anybody):
         """"We need a ride off this train": {"date", "station", "train" (minutes), "people"}, nothing else. The phone's
         secret number lets it change its mind: asking again replaces the first ask, so a group is never counted twice."""
         if type(body) is not dict or set(body) != {"date", "station", "train", "people"}:
@@ -661,6 +669,8 @@ class Book:
                                 (body["date"], body["station"], body["train"], id)).fetchone()[0]
             if others >= ASKS_A_TRAIN:
                 raise Problem(429)
+            if not db.execute("SELECT 1 FROM rideAsks WHERE id = ?", (id,)).fetchone():
+                fresh("rides")
             db.execute("""INSERT INTO rideAsks (id, date, station, train, people) VALUES (:id, :date, :station, :train, :people)
                           ON CONFLICT (id) DO UPDATE SET date = :date, station = :station, train = :train, people = :people""",
                        {**body, "id": id})
@@ -839,24 +849,35 @@ def scramble(key):
 
 
 class Patience:
-    """Lets one computer write only so many times a minute. It lives in memory and is never saved."""
+    """Lets one computer write only so many times a minute (or in `seconds`). It lives in memory and is never saved."""
 
-    def __init__(self, most=WRITES_A_MINUTE, clock=time.monotonic):
-        self.most, self.clock, self.seen = most, clock, defaultdict(deque)
+    KEPT = 5000  # how many we remember at once
 
-    def has_room(self, who):
-        if len(self.seen) > 1000:
-            self.seen.clear()
-        times, now = self.seen[who], self.clock()
-        while times and times[0] < now - 60:
+    def __init__(self, most=WRITES_A_MINUTE, clock=time.monotonic, seconds=60):
+        self.most, self.clock, self.seconds = most, clock, seconds
+        self.seen, self.lock = {}, threading.Lock()  # the one who wrote last is at the end
+
+    def times(self, who):
+        times, old = self.seen.get(who, ()), self.clock() - self.seconds
+        while times and times[0] < old:
             times.popleft()
-        return len(times) < self.most
+        return times
+
+    def has_room(self, who, most=None):
+        with self.lock:
+            return len(self.times(who)) < (self.most if most is None else most)
 
     def count(self, who):
-        self.seen[who].append(self.clock())
+        with self.lock:
+            times = self.times(who) or deque()
+            self.seen.pop(who, None)
+            while len(self.seen) >= self.KEPT:
+                del self.seen[next(iter(self.seen))]  # silent the longest
+            self.seen[who] = times
+            times.append(self.clock())
 
-    def allows(self, who):
-        if not self.has_room(who):
+    def allows(self, who, most=None):
+        if not self.has_room(who, most):
             return False
         self.count(who)
         return True

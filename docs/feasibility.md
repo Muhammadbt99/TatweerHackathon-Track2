@@ -76,7 +76,7 @@ Everything is in one SQLite file, `private/visits.db` (`visits.py`). It holds no
 | `rideAsks` | One "We need a ride": a secret id, date, station, train and number of people. Drivers see only the totals for each train (`GET api/rides`). | Until the visitor takes it back or ends their trip. After its day it is no longer shown, and it is deleted the next time anyone asks for a ride. |
 | `boards` | A place, its board key **scrambled** with SHA-256, and the audience QR code with the time it stops | Until the team makes a new key. A QR code works for 30 minutes. |
 
-The "too many writes" counter (40 a minute from one computer) lives only in memory and is never saved.
+The "too many writes" counters (by address, for up to a day) live only in memory and are never saved or printed.
 
 ### How it runs online
 
