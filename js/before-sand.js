@@ -7,6 +7,8 @@
 //   Water, 999 and 998: visitabudhabi.ae/en/things-to-do/adventure/desert/off-road-desert-driving
 //   Helmets, and an adult watching anyone under 18 who rides (Abu Dhabi Police):
 //     gulfnews.com/uae/abu-dhabi-police-issue-safety-guidelines-for-liwa-festival-visitors-1.500781447
+//   Fake adverts for camps and bikes that ask for money first (Abu Dhabi Police, 21 Dec 2026):
+//     www.khaleejtimes.com/uae/abu-dhabi-police-fake-liwa-festival-deals-visitors
 import { el } from './dom.js';
 import { DAY, addDays, clockText, dubaiDate, dubaiMinutes } from './time.js';
 import { dateText, language, pick } from './words.js';
@@ -14,12 +16,12 @@ import { now } from './clock.js';
 import { callLink, whatsappLink } from './messages.js';
 
 export const SAND_WORDS = {
-  en: { title: 'Before the sand', tips: ['Fill the tank', 'Take water', 'Go with a second car', 'Children on bikes: helmet on, adult watching'],
+  en: { title: 'Before the sand', tips: ['Fill the tank', 'Take water', 'Go with a second car', 'Children on bikes: helmet on, adult watching', 'Renting a camp or bike? Don’t send money to someone you don’t know'],
     police: 'Police', ambulance: 'Ambulance', back: 'I’ll be back by', tell: 'Tell someone', note: 'You choose who. We don’t see it or check you’re back.',
     copied: 'Copied. Send it to someone.', copyIt: 'Copy this and send it to someone.', whatsapp: 'Open WhatsApp', message: 'Your message',
     sand: 'the sand near Liwa', on: '{time} on {date}',
     text: 'I’m going to {place}. I should be back by {back}. If you can’t reach me by {call}, call 999.' },
-  ar: { title: 'قبل الرمال', tips: ['املأ الخزان بالوقود', 'خذ معك ماء', 'اذهب مع سيارة ثانية', 'الأطفال على الدراجات: خوذة وشخص بالغ يراقبهم'],
+  ar: { title: 'قبل الرمال', tips: ['املأ الخزان بالوقود', 'خذ معك ماء', 'اذهب مع سيارة ثانية', 'الأطفال على الدراجات: خوذة وشخص بالغ يراقبهم', 'تستأجر مخيمًا أو دراجة؟ لا ترسل المال إلى شخص لا تعرفه'],
     police: 'الشرطة', ambulance: 'الإسعاف', back: 'سأعود قبل', tell: 'أخبر شخصًا', note: 'أنت تختار من تخبره. لا نرى الرسالة ولا نتأكد من عودتك.',
     copied: 'نُسخت الرسالة. أرسلها إلى شخص تعرفه.', copyIt: 'انسخ الرسالة وأرسلها إلى شخص تعرفه.', whatsapp: 'افتح واتساب', message: 'رسالتك',
     sand: 'الرمال قرب ليوا', on: '{time} يوم {date}',

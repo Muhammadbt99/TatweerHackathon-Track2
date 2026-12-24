@@ -14,7 +14,8 @@
 - **Is it open when I get there?** [See the places open at that time](https://track2.technebula.org/food.html?station=liwa).
 - **I'm driving, and I want a place to know I'm coming.** [Pick a real one](https://track2.technebula.org/car.html), and get the words to say and the number to call, in Arabic or English.
 - **Are there steps? A prayer room?** [Owners say so on their card](https://track2.technebula.org/food.html?demo=1&station=liwa).
-- **I'm driving to the dunes.** [Four checks before the sand](https://track2.technebula.org/?demo=1&by=car#day), and a message to someone who will notice if you're not back.
+- **I'm driving to the dunes.** [A short list before the sand](https://track2.technebula.org/?demo=1&by=car#day), and a message to someone who will notice if you're not back.
+- **Is this camp or bike advert real?** Police say fake ones "demand advance payments". [5] The same list warns you before you pay.
 
 ## Sources
 
@@ -22,5 +23,6 @@
 2. [Khaleej Times](https://www.khaleejtimes.com/uae/transport/liwa-festival-tickets-train-taxi-fares-food-guide), 11 December 2026
 3. [Khaleej Times](https://www.khaleejtimes.com/uae/etihad-rail-liwa-station-travel-options-car-rental-taxis), 4 December 2026
 4. [Khaleej Times](https://www.khaleejtimes.com/uae/etihad-rail-liwa-zayed-city-stations-al-dhafra-residents-safe-festival-route-economic-boost), 23 July 2026
+5. [Khaleej Times](https://www.khaleejtimes.com/uae/abu-dhabi-police-fake-liwa-festival-deals-visitors), 21 December 2026
 
 Every other fact in the app: [sources.md](sources.md).
