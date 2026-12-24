@@ -93,14 +93,16 @@ def public_files(folder):
 
 @lru_cache(maxsize=2)
 def place_names(file, changed):  # `changed`: the file's own time, so new places are read again
-    return {p["id"]: p["name"]["en"] for p in json.loads(Path(file).read_text("utf-8"))["places"]}
+    return {p["id"]: p["name"] for p in json.loads(Path(file).read_text("utf-8"))["places"]}
 
 
-def for_place(page, name):
+def for_place(page, names, arabic=False):
     """The app's first page with a place's name in its preview, for the link a cafe posts: ./?go=almaha-cafe"""
-    name = html.escape(name, quote=True)
-    page = re.sub(r'(<meta property="og:title" content=")[^"]*', lambda m: f"{m[1]}Going to {name} by train?", page, count=1)
-    line = f"Pick your trains and see your day, with time for {name} and the train home."
+    name = html.escape(names["ar" if arabic else "en"], quote=True)
+    title = f"هل تزور {name} بالقطار؟" if arabic else f"Going to {name} by train?"
+    line = (f"اختر قطاريك وشاهد يومك، مع وقت لزيارة {name} ولقطار العودة." if arabic
+            else f"Pick your trains and see your day, with time for {name} and the train home.")
+    page = re.sub(r'(<meta property="og:title" content=")[^"]*', lambda m: m[1] + title, page, count=1)
     return re.sub(r'(<meta property="og:description" content=")[^"]*', lambda m: m[1] + line, page, count=1)
 
 
@@ -340,7 +342,7 @@ class Handler(SimpleHTTPRequestHandler):
         if name and name not in self.files:
             self.send_error(404)
             return None
-        if name in ("", "index.html") and (go := parse_qs(address.query).get("go")) and (page := self.place_page(go[0])):
+        if name in ("", "index.html") and (go := (asked := parse_qs(address.query)).get("go")) and (page := self.place_page(go[0], asked.get("lang") == ["ar"])):
             return page
         self.path = f"/{name or 'index.html'}"
         file = Path(self.translate_path(self.path))
@@ -366,14 +368,14 @@ class Handler(SimpleHTTPRequestHandler):
         self.end_headers()
         return io.BytesIO(data)
 
-    def place_page(self, id):
+    def place_page(self, id, arabic=False):
         """The first page for a place's own link, or None: then it is served as always."""
         try:
             places = Path(self.translate_path("/data/places.json"))
             name = place_names(str(places), places.stat().st_mtime_ns).get(id)
             if name is None:
                 return None
-            data = for_place(Path(self.translate_path("/index.html")).read_text("utf-8"), name).encode()
+            data = for_place(Path(self.translate_path("/index.html")).read_text("utf-8"), name, arabic).encode()
         except (OSError, ValueError, KeyError):
             return None
         small = re.search(TAKES_GZIP, self.headers.get("Accept-Encoding", ""))

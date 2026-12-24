@@ -137,6 +137,11 @@ class APlacesOwnLink(Running):
         self.assertNotIn("day in Liwa", self.page("/?go=latte-cafe").split('og:type')[0].split('og:description')[1])  # that one is in Madinat Zayed
         self.assertEqual([a for a, b in zip(plain.splitlines(), named.splitlines()) if a != b and "og:" not in a], [])
 
+    def test_an_arabic_link_has_an_arabic_preview(self):
+        page = self.page("/?go=sables-cafe-liwa&lang=ar&igsh=x")
+        self.assertIn('og:title" content="هل تزور سابلز كافيه ليوا بالقطار؟"', page)
+        self.assertIn("Going to Sables Cafe Liwa by train?", self.page("/?go=sables-cafe-liwa&lang=en"))
+
     def test_an_unknown_place_gets_the_usual_page(self):
         for go in ["nowhere", "%3Cscript%3E", "", "../serve.py"]:
             self.assertEqual(self.page(f"/?go={go}"), self.page("/"))
