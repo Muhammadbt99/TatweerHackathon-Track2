@@ -153,7 +153,9 @@ Until 24 December the app had the station about 750 m too far north-east, on the
 | Almaha Cafe | 10 / 10 min | 9 / 12 min |
 | Dhafeer Fort | 11 / 10 min | 10 / 12 min |
 | Al Artaa | 23 / 22 min | 22 / 23 min |
-| Tal Moreeb | 43 / 41 min | 32 / 31 min |
+| Tal Moreeb | 32 / 31 min | 32 / 31 min |
+
+For the road out to the dune, OSRM alone said 43 and 41 minutes. That is far slower than Google, so every drive to the dune has 11 minutes less, and every drive back 10 less.
 
 The app then adds 25% to ours, so for every drive in this table it allows at least as long as Google does.
 
@@ -169,7 +171,7 @@ The app then adds 25% to ours, so for every drive in this table it allows at lea
 4. **How many taxis are really there**, and whether they wait for the 21:20 and 00:55 trains. The 50 is what drivers expected, not an official number.
 5. **Taxi price to Tal Moreeb.** A driver said about Dh50. Our 27.5 km route at the official rate gives about Dh55, or Dh59 booked. The app's range covers both.
 6. **Whether Abu Dhabi's taxi fares are exactly the same in Al Dhafra.** The official page does not say.
-7. **Drive time to Tal Moreeb.** We have 43 minutes from the station, and Google Maps said 32 on 24 December. Visit Abu Dhabi says 20 to 30 from Liwa Hotel. We keep the longest one because it is safer.
+7. **Drive time to Tal Moreeb.** Google Maps said 32 minutes from the station on 24 December, and Visit Abu Dhabi says 20 to 30 from Liwa Hotel. We use 32 and allow 40. Festival nights can be slower.
 8. **Train times after 15 January 2027.** The feed did not list them when we read it on 19 December.
 9. **Opening hours** for most cafes and shops come from map listings, not from the owners.
 10. **The forts.** Khannour and Attab were reported closed for works in 2024, so we left them out. We could not confirm that Mezaira'a or Dhafeer is open now.
