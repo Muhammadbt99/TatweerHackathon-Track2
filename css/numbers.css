@@ -11,6 +11,11 @@
 .proof h2, .nums-title { font: 400 1.625rem/1.15 var(--poster); padding-top: 4px; color: var(--night); text-wrap: balance; }
 .proof h3 { margin-top: 14px; font-size: 1rem; }
 .proof p { margin-top: 6px; max-width: 46em; }
+.morning-row { margin-top: 12px; padding: 12px 14px; border-radius: 16px; background: rgb(91 70 40 / .1); }
+.morning-row.whatIf { background: rgb(28 85 64 / .14); }
+.morning-row h3 { margin: 0; }
+.morning-row strong { display: block; font: 400 2.25rem/1.1 var(--poster); padding-top: 6px; color: var(--night); }
+.morning-row.whatIf strong { color: var(--palm); }
 .proof .days { margin-top: 8px; }
 .proof .big { max-width: 420px; min-height: 56px; margin-top: 16px; }
 .proof .big[aria-disabled=true] { background: var(--earth); cursor: default; }

@@ -5,13 +5,14 @@
 import { el, icon } from './dom.js';
 import { drawBack } from './back.js';
 import { EXAMPLE } from './together.js';
-import { t, setLanguage, language, dateText } from './words.js';
+import { t, setLanguage, language, dateText, lengthText, pick } from './words.js';
 import { keepLang, load, started } from './store.js';
 import { now } from './clock.js';
 import { clockText, dubaiDate, dubaiMinutes } from './time.js';
 import { buildScene, setHour } from './scene.js';
 import { INFO_ONLY } from './info-only.js';
 import { loadData } from './data.js';
+import { morningTrain } from './morning.js';
 import { SLOWER, countOnTime, planPairs } from './replay.js';
 
 const $ = id => document.getElementById(id);
@@ -89,6 +90,9 @@ export const NEW = [
 ];
 
 function drawProofs() {
+  const morning = data && morningTrain(data.trains, data.plan, dubaiDate(now()));
+  const stay = (key, day, vars) => el('div', { class: `morning-row ${key}` }, el('h3', {}, t(`proof.morning.${key}`, vars)), el('strong', {}, lengthText(day.stay)),
+    el('p', {}, t('proof.morning.trains', { arrive: clockText(day.arrive), home: clockText(day.home) })));
   const card = (key, ...inside) => el('section', { class: 'proof', id: `proof-${key}` }, el('h2', {}, t(`proof.${key}.title`)), ...inside);
   const business = (key, ...links) => [el('h3', {}, t(`proof.businesses.${key}`)), el('p', {}, t(`proof.businesses.${key}Is`)), el('p', { class: 'proof-links' }, links)];
   const lang = language();
@@ -101,6 +105,11 @@ function drawProofs() {
     card('businesses',
       ...business('farm', el('a', { class: 'link', href: `food.html?station=liwa&lang=${lang}` }, t('proof.businesses.farmSee')), evidence('partnership-la-familia-farm.md', 'proof.businesses.farmRead')),
       ...business('honey', el('a', { class: 'link', href: `food.html?lang=${lang}` }, t('proof.businesses.honeySee')))),
+    ...(morning ? [card('morning',
+      stay('now', morning.now, { date: dateText(morning.date) }),
+      stay('whatIf', morning.whatIf, { time: clockText(morning.whatIf.arrive) }),
+      ...(morning.gained.length ? [el('p', {}, t('proof.morning.gained', { places: morning.gained.map(p => pick(p.name)).join(language() === 'ar' ? '، ' : ', ') }))] : []),
+      el('p', { class: 'days' }, t('proof.morning.note')))] : []),
     card('fresh', el('ul', { class: 'proof-new' }, NEW.map(([key, page]) => el('li', {}, el('a', { href: page(lang) }, el('span', {}, t(`proof.fresh.${key}`)), icon('go')))))));
 }
 
@@ -143,6 +152,7 @@ if (globalThis.document) {
   started();
   const jump = () => { if (location.hash === '#proof-fresh') document.getElementById('proof-fresh')?.scrollIntoView(); }; // the card is drawn here, so the browser could not find it
   jump();
+  loadData().then(d => { data ??= d; const y = scrollY; drawProofs(); if (y) scrollTo(0, y); jump(); }).catch(() => {}); // the timetable, for the morning train
   fetch('api/numbers', { cache: 'no-store', signal: AbortSignal.timeout(6000) }).then(r => r.json()).then(a => (a.ok ? a : null)).catch(() => null)
     .then(a => { answer = a; read = now(); const y = scrollY; draw(); scrollTo(0, y); });
 }
