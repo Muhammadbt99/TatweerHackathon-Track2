@@ -15,6 +15,8 @@
 .food-body h2 { margin: 0; font: 400 1.625rem/1.1 var(--poster); color: var(--night); }
 .food-kind { margin: 4px 0 0; color: var(--earth); font-weight: 600; }
 .food-about { margin: 8px 0 0; }
+.food-facts { display: flex; gap: 6px; margin: 8px 0 0; font-size: 0.9375rem; font-weight: 600; color: var(--palm); }
+.food-facts .icon { flex: none; width: 20px; height: 20px; }
 .food-check { margin: 8px 0 0; font-size: 0.9375rem; font-weight: 600; color: var(--terra); }
 .food-go { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
 .food-btn, .own-btn { display: inline-flex; align-items: center; gap: 8px; min-height: 46px; padding: 6px 16px; border: 2px solid var(--night); border-radius: 23px; background: transparent; color: var(--night); font: 700 0.9375rem/1 var(--text); text-decoration: none; }

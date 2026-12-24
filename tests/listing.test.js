@@ -64,3 +64,13 @@ it('the page and the server offer the same kinds of business, each with words in
 it('a hotel or a tour company can be added with no menu', () => {
   for (const kind of ['hotel', 'tour']) assert.equal(checkListing({ ...FORM, kind, menu: [] }).body?.kind, kind);
 });
+
+it('good to know: the same list as the server, only what was ticked, and words for each in both languages', async () => {
+  const { FACTS } = await import('../js/listing.js'), { t } = await import('../js/words.js');
+  const server = (await import('node:fs')).readFileSync(new URL('../listings.py', import.meta.url), 'utf8').match(/^FACTS = \((.+)\)$/m)[1];
+  assert.deepEqual(FACTS, [...server.matchAll(/"([^"]+)"/g)].map(m => m[1]));
+  const form = { name: 'Shop', about: '', kind: 'shop', lat: 23.1, lon: 53.7, station: 'liwa', menu: [], phone: '', whatsapp: '' };
+  assert.deepEqual(checkListing(form).body.facts, []);
+  assert.deepEqual(checkListing({ ...form, facts: ['lang-ar', 'no-steps', 'made-up'] }).body.facts, ['no-steps', 'lang-ar']);
+  for (const lang of ['en', 'ar']) for (const f of FACTS) assert.notEqual(t(`food.facts.${f}`, {}, lang), `food.facts.${f}`);
+});

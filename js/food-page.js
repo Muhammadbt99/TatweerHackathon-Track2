@@ -160,6 +160,7 @@ function card(p) {
         p.today?.status && el('span', { class: `food-today ${p.today.status}` }, t(`food.status.${p.today.status}`))),
       p.checkFirst && el('p', { class: 'food-check' }, t('food.checkFirst')),
       p.about && el('p', { class: 'food-about', dir: 'auto' }, p.about),
+      p.facts?.length > 0 && el('p', { class: 'food-facts' }, icon('check'), el('span', {}, p.facts.map(f => t(`food.facts.${f}`)).join(' · '))),
       el('div', { class: 'food-go' },
         (p.menu.length > 0 || !stay) && toggle,
         ...(p.example ? [] : [

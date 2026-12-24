@@ -14,7 +14,7 @@ import { forecast } from './forecast.js';
 import { km, mapLink } from './eat.js';
 import { qrSvg, qrMatrix } from './qr.js';
 import { KINDS, MOST, setToday, addListing, changeListing, ownListing, removeListing, addPhoto, shrinkPhoto, photoUrl,
-  listingLink, scanLink, checkListing, placeFromLink } from './listing.js';
+  listingLink, scanLink, checkListing, placeFromLink, FACTS } from './listing.js';
 import { leftBox } from './left.js';
 
 const $ = id => document.getElementById(id);
@@ -26,13 +26,13 @@ const editLink = () => new URL(`mine.html#key=${mine.id}.${mine.key}`, location.
 
 function blank() {
   return { name: '', kind: 'restaurant', about: '', lat: null, lon: null, station: 'liwa', phone: '', whatsapp: '',
-    cover: null, coverFile: null, menu: [{ name: '', price: '', photo: null, file: null }] };
+    cover: null, coverFile: null, facts: [], menu: [{ name: '', price: '', photo: null, file: null }] };
 }
 
 function fromListing(l) {
   // +971501234567 back to 050 123 4567, as owners write it
   const local = n => (n ? n.replace(/^\+971(5\d)(\d{3})(\d{4})$/, '0$1 $2 $3').replace(/^\+971(\d)(\d{3})(\d{4})$/, '0$1 $2 $3') : '');
-  return { ...l, about: l.about ?? '', phone: local(l.phone), whatsapp: local(l.whatsapp), coverFile: null,
+  return { ...l, about: l.about ?? '', phone: local(l.phone), whatsapp: local(l.whatsapp), coverFile: null, facts: [...(l.facts ?? [])],
     menu: l.menu.map(i => ({ name: i.name, nameAr: i.nameAr ?? '', price: i.price ?? '', photo: i.photo, file: null })) };
 }
 
@@ -119,6 +119,11 @@ function drawForm() {
     el('fieldset', {}, el('legend', {}, t('own.menuTitle')),
       el('ol', { class: 'own-menu' }, items),
       form.menu.length < MOST.menu && el('button', { type: 'button', class: 'own-btn', onclick: () => { form.menu.push({ name: '', price: '', photo: null, file: null }); drawForm(); } }, icon('plus'), t('own.itemAdd'))),
+    el('fieldset', { class: 'own-facts' }, el('legend', {}, t('own.facts')), el('p', { class: 'quiet' }, t('own.factsWhy')),
+      el('div', { class: 'own-kinds' }, FACTS.map(f => el('button', { type: 'button', class: 'chip', 'aria-pressed': String(form.facts.includes(f)), onclick: e => {
+        form.facts = form.facts.includes(f) ? form.facts.filter(x => x !== f) : [...form.facts, f];
+        e.currentTarget.setAttribute('aria-pressed', String(form.facts.includes(f)));
+      } }, t(`food.facts.${f}`))))),
     field(t('own.about'), text('about', MOST.about)),
     el('button', { type: 'submit', class: 'big own-save', id: 'save' }, t('own.save')),
     mine && el('button', { type: 'button', class: 'link', onclick: () => { editing = false; draw(); } }, t('own.cancel'))));

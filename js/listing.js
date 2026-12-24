@@ -85,6 +85,10 @@ const menuPrice = typed => {
 };
 
 // What an owner typed, made ready to send, or the first thing that is wrong.
+// What a visitor may need to know first. The owner ticks what is true; what is not ticked is never shown as a "no".
+// listings.py FACTS has the same list.
+export const FACTS = ['no-steps', 'family-seating', 'toilet', 'prayer-room', 'takes-cards', 'lang-ar', 'lang-en', 'lang-hi', 'lang-ur'];
+
 export function checkListing(form) {
   const name = form.name.trim(), about = form.about.trim();
   if (!name) return { wrong: 'name' };
@@ -103,7 +107,7 @@ export function checkListing(form) {
   if (menu.length > MOST.menu) return { wrong: 'menu' };
   for (const field of ['phone', 'whatsapp']) if (form[field].trim() && !uaeNumber(form[field])) return { wrong: field };
   return { body: { name, kind: form.kind, about, lat: form.lat, lon: form.lon, station: form.station, cover: form.cover ?? null,
-    menu, phone: form.phone.trim(), whatsapp: form.whatsapp.trim() } };
+    menu, phone: form.phone.trim(), whatsapp: form.whatsapp.trim(), facts: FACTS.filter(f => form.facts?.includes(f)) } };
 }
 
 // Arabic-Indic and Persian digits (٠٥٠, ۰۵۰), and the Arabic decimal and comma, as 0-9 . ,
