@@ -289,7 +289,7 @@ export function dayScreen(app) {
 
   function backRow() {
     const before = Math.max(trip.backBefore ?? 0, RULES.backBefore);
-    const move = by => { app.form.backBefore = before + by; app.saveForm(); app.redraw(); };
+    const move = by => { app.form.backBefore = before + by; app.saveForm(); app.redraw(); focusOpener('back'); };
     return row('back', {
       at: trip.depart - before, node: 'clock',
       body: [

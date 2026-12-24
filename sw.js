@@ -1,8 +1,10 @@
 // Makes the app work with no signal. We ask the network first, so people always get the
 // newest version, and fall back to the copy saved on the phone if the network is slow or gone.
-const CACHE = 'qadimoon-3';
+const CACHE = 'qadimoon-4';
 const OLD = /^(liwa-by-train|qadimoon)-/; // our caches, under the old name and the new one
 const PATIENCE = 3000; // how long to wait for a slow network, in milliseconds
+const REST = 30000; // after one file was that slow, the others come straight from the phone for this long
+let slowUntil = 0;
 
 const FILES = [
   './', 'index.html', 'board.html', 'stage.html', 'manifest.webmanifest',
@@ -66,21 +68,26 @@ self.addEventListener('fetch', event => {
   const { origin, pathname } = new URL(request.url);
   if (request.method !== 'GET' || origin !== location.origin) return;
   if (pathname.startsWith(new URL('api/', location).pathname)) return; // the Visitor Board: never save it, old news is worse than none
-  event.respondWith(answer(request));
+  event.respondWith(answer(event));
 });
 
-async function answer(request) {
-  const cache = await caches.open(CACHE);
-  const saved = await cache.match(request, { ignoreSearch: true });
+async function answer(event) {
+  const { request } = event, cache = await caches.open(CACHE);
+  // one copy of each file, whatever comes after the ? in its address: ?lang=ar is the same page, never an old one of its own
+  const { origin, pathname } = new URL(request.url), key = origin + pathname;
+  const saved = await cache.match(key);
   // no-cache: always ask the server whether there is a newer copy, never the browser's 10-minute copy
   const fresh = fetch(request, { cache: 'no-cache' }).then(response => {
-    if (response.ok) cache.put(request, response.clone());
+    if (response.ok) cache.put(key, response.clone());
     return response;
   });
+  event.waitUntil(fresh.catch(() => {})); // a slow new copy is still saved for next time
   if (!saved) {
     // nothing saved: the network is our only hope. For a page, fall back to the app itself.
     return fresh.catch(async () => (request.mode === 'navigate' && await cache.match('index.html')) || Response.error());
   }
-  const slow = new Promise(done => setTimeout(() => done(saved), PATIENCE));
-  return Promise.race([fresh.then(r => (r.ok ? r : saved)).catch(() => saved), slow]);
+  if (Date.now() < slowUntil) return saved; // the page is made of many files: wait once, not once for each
+  let timer;
+  const slow = new Promise(done => { timer = setTimeout(() => { slowUntil = Date.now() + REST; done(saved); }, PATIENCE); });
+  return Promise.race([fresh.then(r => (r.ok ? r : saved)).catch(() => saved).finally(() => clearTimeout(timer)), slow]);
 }

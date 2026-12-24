@@ -213,7 +213,7 @@ function keepLeft() {
 
 function draw() {
   $('stations').replaceChildren(...STATIONS.map(id => el('button', { type: 'button', class: 'chip', 'aria-pressed': String(id === station),
-    onclick: () => { station = id; save('foodStation', id); draw(); } }, stationName(id))));
+    onclick: () => { station = id; save('foodStation', id); draw(); $('stations').querySelector('[aria-pressed="true"]')?.focus(); } }, stationName(id))));
   $('stations').setAttribute('aria-label', t('food.near'));
   const here = (local ?? []).filter(p => p.station === station);
   drawLeft();

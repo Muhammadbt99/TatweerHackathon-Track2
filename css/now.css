@@ -15,7 +15,7 @@ body[data-screen=now] { background: var(--field); transition: background-color .
 .now > * { position: relative; z-index: 1; }
 
 .now-words { text-align: center; }
-.now-words h1 { font: 400 clamp(52px, 16cqw, 76px)/1 var(--poster); padding-top: 6px; }
+.now-words h1 { font: 400 clamp(52px, 16vw, 76px)/1 var(--poster); padding-top: 6px; }
 .now-words p { font-size: 1.25rem; font-weight: 600; line-height: 1.35; text-wrap: balance; }
 [data-phase=leave] .now-words h1 { animation: beat 1s ease-in-out infinite alternate; }
 @keyframes beat { to { transform: scale(1.05); } }
@@ -27,7 +27,7 @@ body[data-screen=now] { background: var(--field); transition: background-color .
 .pair { display: grid; grid-template-columns: auto auto; gap: 6px; }
 .unit { grid-column: 1 / -1; text-align: center; font-size: 1rem; color: #d9c8a2; }
 .colon { font: 400 64px/1 var(--poster); padding-top: 26px; width: 20px; text-align: center; color: #e5b04c; }
-.flap { --h: clamp(96px, 29cqw, 124px); position: relative; display: block; width: clamp(62px, 18.5cqw, 82px); height: var(--h); font: 400 calc(var(--h) * .86)/1 var(--poster); transform-style: preserve-3d; }
+.flap { --h: clamp(96px, 29vw, 124px); position: relative; display: block; width: clamp(62px, 18.5vw, 82px); height: var(--h); font: 400 calc(var(--h) * .86)/1 var(--poster); transform-style: preserve-3d; }
 .half { position: absolute; inset-inline: 0; height: 50%; overflow: hidden; background: #1d2740; backface-visibility: hidden; }
 .half > span { position: absolute; inset-inline: 0; height: var(--h); display: grid; place-items: center; padding-top: calc(var(--h) * .12); }
 .half.top { top: 0; border-radius: 12px 12px 0 0; background: linear-gradient(#141c30, #222e4c); border-bottom: 1.5px solid #0b1120; transform-origin: bottom; }
@@ -78,7 +78,7 @@ body[data-screen=now] { background: var(--field); transition: background-color .
 @media (max-width: 359px) {
   .now { padding-inline: 12px; }
   .board { padding-inline: 10px; }
-  .flap { --h: 30cqw; width: 16.5cqw; }
+  .flap { --h: 30vw; width: 16.5vw; }
   .colon { width: 14px; font-size: 54px; }
   .rows li { grid-template-columns: 66px 1fr; }
 }

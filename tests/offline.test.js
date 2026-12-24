@@ -101,7 +101,7 @@ test('the words: a warning when not saved, and silence when saved or when we can
 
 // --- the rebrand: Liwa by Train became Qadimoon, so the old caches must go ---
 test('sw.js keeps only its own new cache, and leaves other apps\' caches alone', async () => {
-  const listeners = {}, names = ['liwa-by-train-2', 'liwa-by-train-3', 'qadimoon-1', 'qadimoon-2', 'qadimoon-3', 'someone-else-1'];
+  const listeners = {}, names = ['liwa-by-train-2', 'liwa-by-train-3', 'qadimoon-1', 'qadimoon-3', 'qadimoon-4', 'someone-else-1'];
   let claimed = false;
   vm.runInNewContext(source, {
     self: { addEventListener: (type, fn) => { listeners[type] = fn; }, clients: { claim: async () => { claimed = true; } } },
@@ -111,7 +111,40 @@ test('sw.js keeps only its own new cache, and leaves other apps\' caches alone',
   let done;
   listeners.activate({ waitUntil: p => { done = p; } });
   await done;
-  assert.deepEqual(names, ['qadimoon-3', 'someone-else-1']);
-  assert.match(source, /const CACHE = 'qadimoon-3'/);
+  assert.deepEqual(names, ['qadimoon-4', 'someone-else-1']);
+  assert.match(source, /const CACHE = 'qadimoon-4'/);
   assert.ok(claimed);
+});
+
+// Asks sw.js for a file the way a page does. `network` answers a request, or never does.
+function asker(network) {
+  const listeners = {}, stored = new Map(), timers = [];
+  const cache = { match: async key => stored.get(typeof key === 'string' ? key : key.url), put: async (key, value) => { stored.set(key, value); } };
+  vm.runInNewContext(source, {
+    self: { addEventListener: (type, fn) => { listeners[type] = fn; }, skipWaiting() {} }, caches: { open: async () => cache },
+    Request: class { constructor(url) { this.url = url; } }, Response: { error: () => 'failed' },
+    URL, Promise, Date, location: { origin: 'http://localhost', href: 'http://localhost/sw.js', toString: () => 'http://localhost/sw.js' },
+    fetch: network, setTimeout: fn => timers.push(fn), clearTimeout() {},
+  });
+  const ask = path => { let answer; listeners.fetch({ request: { method: 'GET', mode: 'navigate', url: `http://localhost/${path}` }, respondWith: p => { answer = p; }, waitUntil() {} }); return answer; };
+  return { ask, stored, timers };
+}
+const settle = () => new Promise(done => setImmediate(done));
+
+test('one copy of each page is kept, whatever comes after the ? in its address', async () => {
+  const w = asker(async () => { const r = { ok: true, clone: () => r }; return r; });
+  await w.ask('food.html?lang=ar'); await w.ask('food.html?lang=en');
+  assert.deepEqual([...w.stored.keys()], ['http://localhost/food.html']);
+});
+
+test('after one file was too slow, the next ones come straight from the phone', async () => {
+  const w = asker(() => new Promise(() => {})); // a signal that carries nothing
+  for (const f of ['a.js', 'b.js']) w.stored.set(`http://localhost/${f}`, f);
+  const first = w.ask('a.js');
+  await settle();
+  assert.equal(w.timers.length, 1);
+  w.timers[0](); // three seconds go by
+  assert.equal(await first, 'a.js');
+  assert.equal(await w.ask('b.js'), 'b.js');
+  assert.equal(w.timers.length, 1); // it did not wait again
 });

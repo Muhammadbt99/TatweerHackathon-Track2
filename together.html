@@ -65,14 +65,14 @@
 </div>
 <style>#oops[hidden], html[data-started] #oops { display: none !important; }</style>
 <script>
-// Until the page marks itself started (js/store.js started()): a script that fails to load gets one
-// reload, then this note. A crash, or a long wait with nothing drawn, also shows it. It never loops.
+// Until the page marks itself started (js/store.js started()): a script that fails to load, or a crash, gets one
+// reload, then this note. A long wait with nothing drawn, also shows it. It never loops.
 (function () {
   var done = function () { return document.documentElement.hasAttribute('data-started'); };
   var oops = function () { if (!done()) document.getElementById('oops').hidden = false; };
   addEventListener('error', function (e) {
     if (done()) return;
-    if (e.target && e.target.tagName === 'SCRIPT') {
+    if (e.target === window || (e.target && e.target.tagName === 'SCRIPT')) { // also a new file that met an old one
       try { if (!sessionStorage.triedAgain) { sessionStorage.triedAgain = 1; location.reload(); return; } } catch (x) { /* no storage: no reload */ }
     } else if (e.target !== window) return; // an image or a font: the page still works
     oops();

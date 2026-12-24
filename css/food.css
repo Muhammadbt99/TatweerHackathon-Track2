@@ -134,7 +134,7 @@
 .menu-name small { display: block; color: var(--terra); font-weight: 700; font-size: 0.8125rem; }
 .menu li.sold .menu-name, .menu li.sold .menu-price { color: var(--earth); }
 .stepper { display: inline-flex; align-items: center; gap: 2px; }
-.step { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: #efe0bf; color: var(--night); }
+.step { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: #efe0bf; color: var(--night); }
 .step .icon { width: 18px; height: 18px; }
 .step-n { min-width: 20px; text-align: center; font-weight: 700; }
 .basket { position: sticky; bottom: 10px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-top: 14px; padding: 10px 10px 10px 16px; border-radius: 26px; background: #fff; box-shadow: 0 6px 20px -8px rgb(0 0 0 / .35); }
