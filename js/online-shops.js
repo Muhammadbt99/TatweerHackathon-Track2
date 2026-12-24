@@ -47,6 +47,5 @@ export function onlineCard(p, price) {
           el('span', { class: 'menu-name' }, pick(item.name), el('span', { class: 'menu-price' }, price(item.price)))))),
         el('p', { class: 'online-delivery' }, icon('check'), el('span', {}, pick(p.delivery))),
         el('div', { class: 'food-go' },
-          el('a', { class: 'food-btn main', href: p.website, target: '_blank', rel: 'noopener' }, icon('shop'), t('online.order'))),
-        el('p', { class: 'online-note' }, t('online.note'))));
+          el('a', { class: 'food-btn main', href: p.website, target: '_blank', rel: 'noopener' }, icon('shop'), t('online.order')))));
 }

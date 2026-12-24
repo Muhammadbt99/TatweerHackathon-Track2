@@ -87,3 +87,25 @@ test("by road we say there is no time for the festival only when an hour there d
 	assert.equal(festivalFix({ ...bus, depart: 1160 }, data.trains, data.plan), null);
 	assert.deepEqual(festivalFix({ ...bus, depart: 1020 }, data.trains, data.plan), {});
 });
+
+test("15:30 to 19:20 by bus: the festival by taxi, somebody's own place, and minutes to spare for the taxi back", () => {
+	const plan = suggestPlan({ by: "bus", start: "town-liwa", station: "liwa", date: "2026-12-26", people: 2, backBefore: 10, arrive: 930, depart: 1160 }, data.plan);
+	const festival = plan.stops.find((s) => s.id === "liwa-village");
+	assert.ok(festival && festival.leave - festival.begin >= RULES.shortFestival);
+	assert.ok(plan.stops.some((s) => isLocalStop(places.get(s.id))));
+	assert.ok(plan.driveBack > 0 && plan.back + RULES.taxiWait <= 1160 - RULES.busEarly);
+});
+
+test("off a bus, a shorter festival always leaves time for the taxi, and never costs the local place", () => {
+	let short = 0;
+	for (const date of DAYS.slice(0, 2)) for (let arrive = 600; arrive <= 1140; arrive += 45) for (let depart = arrive + 180; depart <= arrive + 420; depart += 40) {
+		const plan = suggestPlan({ by: "bus", start: "town-liwa", station: "liwa", date, people: 2, backBefore: 10, arrive, depart }, data.plan);
+		const festival = plan?.stops.find((s) => s.id === "liwa-village"), name = `${date} ${arrive}-${depart}`;
+		if (!festival || festival.leave - festival.begin >= places.get("liwa-village").minutes) continue;
+		short++;
+		assert.ok(festival.leave - festival.begin >= RULES.shortFestival, `${name}: an hour at the festival`);
+		assert.ok(plan.back + RULES.taxiWait <= depart - RULES.busEarly, `${name}: the taxi back`);
+		assert.ok(plan.stops.some((s) => isLocalStop(places.get(s.id))), `${name}: a local place`);
+	}
+	assert.ok(short > 5, "the rule is used");
+});

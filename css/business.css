@@ -31,8 +31,6 @@
 .biz-hours .hour { position: absolute; top: 100%; inset-inline-start: 0; padding-top: 4px; font-size: 0.75rem; color: var(--earth); white-space: nowrap; }
 @media (min-width: 900px) { .biz-days { grid-template-columns: repeat(7, minmax(0, 1fr)); } }
 .biz-tile { position: relative; }
-.biz-weather { font-size: 0.8125rem; font-weight: 600; color: var(--earth); }
-.biz-tile[aria-pressed=true] .biz-weather { color: var(--cream); }
 
 /* the Liwa sky and dunes behind the page, as on the cafe's board */
 .biz-page { background: #13214a; }

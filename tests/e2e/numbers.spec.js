@@ -96,6 +96,22 @@ for (const lang of LANGS) {
 	});
 }
 
+test("a tap is not lost when the counts arrive while the finger is down", async ({ page }) => {
+	let arrive;
+	const held = new Promise((resolve) => { arrive = resolve; });
+	await page.route("**/api/numbers", async (route) => { await held; await route.continue(); });
+	await page.goto("/numbers.html?lang=en");
+	await expect(page.locator("#proof-morning, #proof-businesses").first()).toBeVisible();
+	const link = page.locator('#proof-fresh a[href*="#own"]');
+	await link.scrollIntoViewIfNeeded();
+	await link.hover();
+	await page.mouse.down();
+	arrive();
+	await expect(page.locator("#nums .num").first()).toBeAttached();
+	await page.mouse.up();
+	await expect(page).toHaveURL(/business\.html.*#own/);
+});
+
 test("what is new is one tap from Try every side, and each line opens on the thing itself", async ({ page }) => {
 	await page.goto("/try.html?lang=en");
 	await page.locator("#fresh").click();

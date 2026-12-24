@@ -32,6 +32,14 @@ for (const lang of LANGS) {
 		await expect(page.locator("#main .sand")).toHaveCount(0);
 	});
 
+	test(`${lang}: by bus, 15:30 to 19:20, the festival is in the day, by taxi, and there is time to spare`, async ({ page }) => {
+		await page.goto(`/?demo=1&by=bus&lang=${lang}#day`);
+		await expect(page.locator("#main .ticket")).toContainText(lang === "en" ? "Liwa Village" : "قرية ليوا");
+		await expect(page.locator("#main .ticket")).toContainText(lang === "en" ? "min by taxi" : "بالتاكسي");
+		await expect(page.locator("#main .stub-facts p")).toHaveCount(2); // minutes to spare, and what the taxis cost
+		await expect(page.locator("#main .notice.fest")).toHaveCount(0);
+	});
+
 	test(`${lang}: by bus, "Get a ride" asks for one from the bus station, and the demo sends nothing`, async ({ page }) => {
 		const sent = [];
 		page.on("request", (r) => { if (r.method() !== "GET") sent.push(r.url()); });
