@@ -74,7 +74,7 @@ async function load(name, my, again = false) {
   const to = new URL(address(name), location.href).href;
   if (again || frame(name).src !== to) frame(name).src = to; // already there or on its way: not again
   const mine = name === 'biz' ? `lang=${lang}` : `room=${room}`; // not the page that was there before
-  await until(() => href(name).includes(mine) && isReady[name](), 10000, my);
+  await until(() => href(name).includes(mine) && isReady[name](), 10000, my, true);
   noScrollBars(doc(name));
 }
 
@@ -109,7 +109,7 @@ async function step(s, my, fast) {
   if (s.press) {
     const rule = SAFE[s.press];
     // after: wait for this too, so the button is not pressed while the screen is still being drawn
-    await until(() => doc(name)?.querySelector(rule?.selector ?? 'none') && (!s.after || doc(name).querySelector(s.after)), 4000, my);
+    await until(() => doc(name)?.querySelector(rule?.selector ?? 'none') && (!s.after || doc(name).querySelector(s.after)), 4000, my, true); // real: the app does not draw faster because the demo plays faster
     if (s.only && !doc(name)?.querySelector(s.only)) { log(`demo: "${s.press}" is not needed now, skipped`); return; }
     if (my === run && press(doc(name), s.press, { href: href(name), word, log }) && !fast) sound.play('tap');
     // took: what shows the press worked. If it does not come, the button was redrawn under us: press it again
