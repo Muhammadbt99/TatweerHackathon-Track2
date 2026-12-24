@@ -24,12 +24,18 @@ export const ONLINE_SHOPS = [
   },
 ];
 
-// `price` writes dirhams in the page's language (food-page.js)
-export function onlineSection(list, price) {
-  if (!list.length) return [];
+// `price` writes dirhams in the page's language (food-page.js). `more` are other local businesses' cards
+// (js/joined.js), shown in the same list.
+export function onlineSection(list, price, more = []) {
+  if (!list.length && !more.length) return [];
   return [
     el('h2', { class: 'food-more' }, t('online.title')),
-    el('ul', { class: 'food-list' }, list.map(p => el('li', { class: 'food-card online-shop', 'data-online': p.id },
+    el('ul', { class: 'food-list' }, ...list.map(p => onlineCard(p, price)), ...more),
+  ];
+}
+
+export function onlineCard(p, price) {
+  return el('li', { class: 'food-card online-shop', 'data-online': p.id },
       el('img', { class: 'food-cover', src: p.cover, alt: '', loading: 'lazy' }),
       el('div', { class: 'food-body' },
         el('div', { class: 'online-head' },
@@ -42,6 +48,5 @@ export function onlineSection(list, price) {
         el('p', { class: 'online-delivery' }, icon('check'), el('span', {}, pick(p.delivery))),
         el('div', { class: 'food-go' },
           el('a', { class: 'food-btn main', href: p.website, target: '_blank', rel: 'noopener' }, icon('shop'), t('online.order'))),
-        el('p', { class: 'online-note' }, t('online.note')))))),
-  ];
+        el('p', { class: 'online-note' }, t('online.note'))));
 }
