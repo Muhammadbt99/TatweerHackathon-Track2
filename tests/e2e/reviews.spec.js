@@ -1,6 +1,7 @@
 // Cafe reviews: the cafe marks a guest as here, the guest's phone asks how it was, and the review is taps only.
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
+import { t } from "../../js/words.js";
 import { words } from "./helpers.js";
 
 for (const lang of ["en", "ar"]) {
@@ -23,8 +24,8 @@ for (const lang of ["en", "ar"]) {
 		await expect(mark).toContainText(w("board.undo"));
 		if (!wide) await page.locator("#show-phone").click();
 
-		const card = phone.locator(".review").first();
-		await expect(card.locator("h3")).toHaveText(w("review.ask").replace("{place}", lang === "ar" ? "مقهى رمال" : "Rimal Cafe"));
+		const card = phone.locator(".coming-sheet .review"); // the sheet is still open: it asks there
+		await expect(card.locator("h3")).toHaveText(t("review.ask", { place: lang === "ar" ? "مقهى رمال" : "Rimal Cafe" }, lang));
 		await expect(card.locator(".review-more")).toBeHidden();
 		await card.getByRole("button", { name: w("review.good"), exact: true }).click();
 		await expect(card.locator(".review-what")).toHaveText(w("review.askGood"));
@@ -32,9 +33,9 @@ for (const lang of ["en", "ar"]) {
 		await expect(card.getByRole("button", { name: w("review.what.food") })).toHaveAttribute("aria-pressed", "true");
 		await card.scrollIntoViewIfNeeded();
 		await page.screenshot({ path: info.outputPath(`review-${lang}.png`) });
-		expect((await new AxeBuilder({ page }).include(["#phone", ".review"]).analyze()).violations).toEqual([]);
+		expect((await new AxeBuilder({ page }).include(["#phone", ".coming-sheet .review"]).analyze()).violations).toEqual([]);
 		await card.getByRole("button", { name: w("review.send") }).click();
-		await expect(phone.locator(".review-thanks").first()).toHaveText(w("review.thanks"));
+		await expect(phone.locator(".review-thanks")).toHaveText(w("review.thanks"));
 		await expect(phone.locator(".review-choices")).toHaveCount(0);
 	});
 }

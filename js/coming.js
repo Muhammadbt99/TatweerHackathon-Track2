@@ -146,9 +146,9 @@ export function comingRow(app, place) {
 }
 
 // "How was it?", once for each visit the cafe has marked as here
-function reviewFor(app, id) {
+function reviewFor(app, id, after = () => {}) {
   const entry = app.sent[id];
-  return entry && !entry.reviewed && reviewCard(entry.id, app.placeName(id), () => app.setSent(id, { ...app.sent[id], reviewed: true }));
+  return entry && !entry.reviewed && reviewCard(entry.id, app.placeName(id), () => { app.setSent(id, { ...app.sent[id], reviewed: true }); after(); });
 }
 
 // The same on the Now screen: every place that marked you as here and has no review yet.
@@ -269,7 +269,7 @@ export function comingSheet(app, place) {
     } else if (state === 'gone') {
       body.replaceChildren(el('p', { class: 'intro' }, t('stillExpects', { place: pick(place.name) })), card(sent), status, button('cancelVisit', 'big', cancel));
     } else if (state === 'came') {
-      body.replaceChildren(card(sent, true, true), status, small(t('alreadyCame')));
+      body.replaceChildren(card(sent, true, true), status, reviewFor(app, id, () => app.redraw()) || small(t('alreadyCame')));
     } else if (state === 'same') {
       body.replaceChildren(card(sent, true, false, app.sent[id].ready), status, small(t('notBooking')), button('cancelVisit', 'link wide', cancel));
       if (justSent) { status.replaceChildren(el('p', { class: 'sr' }, t('onBoard'))); box.querySelector('.sheet-close').focus(); }
