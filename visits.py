@@ -35,6 +35,8 @@ ROOMS_MOST = 200        # live demos (stage.html) that can be open to phones at 
 ROOM_WATCHED = 20  # looks: a real screen gets there in about 20 seconds
 ROOM_MOST = 600         # phones in one live demo: far more than a full hall
 ROOM_NEW = 3000         # taps in one live demo that have not asked how far it is yet
+ROOMS_NEW = 20000       # ...and in all of them together
+ROOM_OFF = 5000         # phones a demo remembers from before it began again: more than ROOM_NEW and ROOM_MOST together
 ROOM_SILENT = 10        # seconds: in a full demo, a phone that has not asked for this long makes way
 ROOM_PEOPLE = 6         # people in one tap at a live demo. js/join.js has the same buttons.
 ROOM_KEPT = 90          # seconds a demo's room stays open after its big screen last asked
@@ -702,6 +704,22 @@ class Book:
                 "ridePeople": sum(r["people"] for r in self.ride_asks()), "wishes": sum(w["n"] for w in self.wishes()), "days": WISH_DAYS,
                 "answers": answers, "helped": helped}
 
+    def visits_of(self, place):
+        """A board's groups in the order they came in, for whoever runs the server: made-up ones stand together."""
+        with closing(self.open()) as db:
+            return [dict(row) for row in db.execute("""SELECT key, date, people, expected, trainIn, came, cancelled FROM visits
+                                                       WHERE place = ? ORDER BY key""", (place,))]
+
+    def remove_visits(self, place, first, last):
+        """Takes made-up groups off a board, by their numbers. They are not counted as taps. Nobody the cafe marked as here goes."""
+        with closing(self.open()) as db, db:
+            db.execute("BEGIN IMMEDIATE")
+            gone = db.execute("SELECT * FROM visits WHERE place = ? AND key BETWEEN ? AND ? AND NOT came", (place, first, last)).fetchall()
+            db.executemany("DELETE FROM visits WHERE key = ?", [(row["key"],) for row in gone])
+            for row in gone:
+                self.nobody_left(db, row)
+            return len(gone)
+
     def all_feedback(self):
         """Every answer, for whoever runs the server (python serve.py --feedback)."""
         with closing(self.open()) as db:
@@ -756,7 +774,7 @@ class Rooms:
     def open(self, name, key, trip):
         """A big screen shows its code: {"place", "date", "train"} is the one train its phones can get on."""
         whole = type(trip) is dict and set(trip) == {"place", "date", "train"}
-        if not whole or type(trip["place"]) is not str or type(trip["date"]) is not str or type(trip["train"]) is not int:
+        if not whole or type(trip["place"]) is not str or type(trip["date"]) is not str or type(trip["train"]) is not int or len(trip["place"]) > 60:
             raise Problem(400)
         with self.lock:
             self.tidy()
@@ -766,7 +784,7 @@ class Rooms:
                     # A screen that has been up for a while (it asks about once a second) goes last, even while nobody is on:
                     # the code on a wall must not be pushed out by new rooms with a made-up phone in each.
                     del self.rooms[min(self.rooms, key=lambda n: (self.rooms[n]["looks"] >= ROOM_WATCHED, len(self.rooms[n]["on"]), self.rooms[n]["looks"]))]
-                self.rooms[name] = {"new": {}, "on": {}, "heard": {}, "off": set(), "step": "boarding", "key": scramble(key), "trip": trip, "looks": 0}
+                self.rooms[name] = {"new": {}, "on": {}, "heard": {}, "off": {}, "step": "boarding", "key": scramble(key), "trip": trip, "looks": 0}
                 self.rooms[name]["asked"] = self.clock()
             return self.seen(self.mine(name, key))
 
@@ -799,6 +817,9 @@ class Rooms:
             if visit["id"] not in room["new"] and len(room["new"]) >= ROOM_NEW:
                 del room["new"][next(iter(room["new"]))]  # the oldest
             room["new"][visit["id"]] = visit
+            if sum(len(r["new"]) for r in self.rooms.values()) > ROOMS_NEW:
+                fullest = max(self.rooms.values(), key=lambda r: len(r["new"]))["new"]
+                del fullest[next(iter(fullest))]
 
     def get_on(self, room, id):
         """The phone asked, so it is a real one. In a full demo the one that has been silent longest makes way: if it
@@ -821,7 +842,9 @@ class Rooms:
             room = self.mine(name, key)
             room["step"] = body["step"]
             if body["step"] == "boarding":
-                room["off"] |= {*room["new"], *room["on"]}
+                room["off"].update(dict.fromkeys([*room["new"], *room["on"]]))
+                for id in list(room["off"])[:-ROOM_OFF]:
+                    del room["off"][id]  # the oldest
                 room["new"], room["on"], room["heard"] = {}, {}, {}
 
     def follow(self, name, id):

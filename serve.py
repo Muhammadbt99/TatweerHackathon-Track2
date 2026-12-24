@@ -1,6 +1,7 @@
 """Run the app on this computer:  python serve.py   then open http://localhost:8000
 An owner said yes:               python serve.py --owner-yes <place-id>   (and --owner-no to take it back)
 A new link for a cafe's board:   python serve.py --new-board <place-id>
+Made-up groups on a board:       python serve.py --visits <place-id>   (then --remove-visits <place-id> 12-40)
 The totals, for evidence/:       python serve.py --counts > evidence/visits-days.csv
 Let phones on this Wi-Fi in:     python serve.py --host 0.0.0.0   (for audience mode in a live demo)
 Behind a public web address:     python serve.py --allow-host qadimoon.example   (the name people type)
@@ -115,32 +116,35 @@ def for_place(page, names, arabic=False):
 
 # ---------- the Visitor Board: what each address does ----------
 
+MAKING = threading.RLock()  # the first phones after a restart arrive together: they must all get the same one
+
+
+def one_of(book, name, make):
+    if getattr(book, name, None) is None:
+        with MAKING:
+            if getattr(book, name, None) is None:
+                setattr(book, name, make())
+    return getattr(book, name)
+
+
 def listings_of(book):
     """Local businesses live in the same file as the visits, their photos in a folder beside it."""
-    if getattr(book, "listings", None) is None:
-        book.listings = Listings(book.open, book.file.parent / "photos", book.clock)
-    return book.listings
+    return one_of(book, "listings", lambda: Listings(book.open, book.file.parent / "photos", book.clock))
 
 
 def guide_of(book):
     """Ask about Liwa: answers from our data files and the shown listings."""
-    if getattr(book, "guide", None) is None:
-        book.guide = Guide(HERE / "data", listings_of(book), book.clock)
-    return book.guide
+    return one_of(book, "guide", lambda: Guide(HERE / "data", listings_of(book), book.clock))
 
 
 def gatherings_of(book):
     """Everybody else who expects people: gatherings.py, in the same file as the visits."""
-    if getattr(book, "gatherings", None) is None:
-        book.gatherings = Gatherings(book.open, book.clock)
-    return book.gatherings
+    return one_of(book, "gatherings", lambda: Gatherings(book.open, book.clock))
 
 
 def rooms_of(book):
     """The live demos open right now. In memory only: a restart closes them."""
-    if getattr(book, "rooms", None) is None:
-        book.rooms = Rooms(book.clock)
-    return book.rooms
+    return one_of(book, "rooms", lambda: Rooms(book.clock))
 
 
 class Calendars:
@@ -645,6 +649,8 @@ def main():
     options.add_argument("--gatherings", action="store_true", help="list the gatherings, the ones that asked to be public first")
     options.add_argument("--show-gathering", metavar="ID", help="show a gathering to everybody, after looking at it")
     options.add_argument("--remove-gathering", metavar="ID", help="delete a gathering and its guests")
+    options.add_argument("--visits", metavar="PLACE", help="list the groups on a place's board by number, to find made-up ones")
+    options.add_argument("--remove-visits", nargs=2, metavar=("PLACE", "FIRST-LAST"), help="take the groups with these numbers off a place's board, uncounted")
     options.add_argument("--feedback", action="store_true", help="print every visitor's \"Did this plan help?\" answer as CSV")
     options.add_argument("--host", default="127.0.0.1", help="who can reach it: 0.0.0.0 lets phones on the same Wi-Fi in")
     options.add_argument("--allow-host", action="append", default=[], metavar="NAME",
@@ -666,6 +672,17 @@ def main():
         return
     if chosen.counts:
         sys.stdout.write(counts_csv(book.all_counts()))  # scripts/csv.js reads Windows line endings too
+        return
+    if chosen.visits:
+        for v in book.visits_of(chosen.visits):
+            print(f"{v['key']}  {v['date']}  {v['people']} people  expected {v['expected'] // 60 % 24:02}:{v['expected'] % 60:02}"
+                  f"{'  CAME' if v['came'] else ''}{'  CANCELLED' if v['cancelled'] else ''}")
+        return
+    if chosen.remove_visits:
+        place, numbers = chosen.remove_visits
+        if not re.fullmatch(r"[0-9]{1,15}-[0-9]{1,15}", numbers):
+            sys.exit("Which numbers? For example 12-40, as --visits lists them.")
+        print(f"{book.remove_visits(place, *map(int, numbers.split('-')))} taken off.")
         return
     if chosen.listings:
         for listing in listings_of(book).waiting():

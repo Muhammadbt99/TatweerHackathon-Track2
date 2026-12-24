@@ -11,6 +11,7 @@ opened, directions tapped or share adds one to that listing's total for the day,
 import json
 import re
 import secrets
+import shutil
 import time
 from contextlib import closing
 from datetime import datetime, timedelta, timezone
@@ -31,6 +32,7 @@ PORTIONS_MOST = 99
 PHOTO_MOST = 300_000        # bytes, after the phone has made it small
 PHOTOS_EACH = 40            # photos one listing may keep
 PHOTOS_FROM_ONE_ADDRESS = 400  # in serve.py NEW_SECONDS
+DISK_KEPT_FREE = 500_000_000  # bytes: photos stop before the disk is full, so the visits can always be written
 LISTINGS_A_DAY = 150        # new listings, from everyone, in one day
 # Al Dhafra, roughly: a listing must be somewhere a visitor by train could reach
 SOUTH, NORTH, WEST, EAST = 22.5, 24.5, 51.5, 55.0
@@ -292,6 +294,8 @@ class Listings:
             self.row(db, id, key)
             if db.execute("SELECT COUNT(*) FROM listing_photos WHERE listing = ?", (id,)).fetchone()[0] >= PHOTOS_EACH:
                 raise Problem(429)
+            if shutil.disk_usage(self.photos).free < DISK_KEPT_FREE:
+                raise Problem(507)
             fresh("photos", PHOTOS_FROM_ONE_ADDRESS)
             name = f"{secrets.token_hex(12)}.jpg"
             (self.photos / name).write_bytes(data)

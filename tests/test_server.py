@@ -1118,6 +1118,63 @@ class OneCrowdedHall(Running):
         self.assertIs(self.api("GET", "listings")[1]["listings"][0]["checkFirst"], False)
         self.assertEqual([w["reports"] for w in serve.listings_of(self.book).waiting()], [1])  # we still hear of it
 
+    def test_photos_never_fill_the_disk(self):
+        made = self.api("POST", "listings", SHOP)[1]
+        with mock.patch.object(listings.shutil, "disk_usage", return_value=mock.Mock(free=listings.DISK_KEPT_FREE - 1)):
+            status, _ = self.ask("POST", f"/api/listings/{made['id']}/photos", JPEG, {"Content-Type": "image/jpeg", "X-Listing-Key": made["key"]})
+        self.assertEqual(status, 507)
+        self.assertEqual(list((self.book.file.parent / "photos").iterdir()), [])
+
+    def test_a_demo_started_again_and_again_does_not_grow(self):
+        rooms = visits.Rooms(lambda: self.time)
+        trip = {"place": GOOD["place"], "date": GOOD["date"], "train": GOOD["trainIn"]}
+        with mock.patch.object(visits, "ROOM_OFF", 10, create=True):
+            rooms.open("a" * 8, "k", trip)
+            for n in range(50):
+                rooms.send("a" * 8, {**GOOD, "id": self.id(n), "demo": True})
+                rooms.step("a" * 8, "k", {"step": "boarding"})
+        self.assertEqual(len(rooms.rooms["a" * 8]["off"]), 10)
+        with self.assertRaises(visits.Problem) as late:
+            rooms.follow("a" * 8, self.id(49))  # the last ones still hear that it began again
+        self.assertEqual(late.exception.status, 410)
+
+    def test_made_up_taps_in_many_demos_stay_few(self):
+        rooms = visits.Rooms(lambda: self.time)
+        trip = {"place": GOOD["place"], "date": GOOD["date"], "train": GOOD["trainIn"]}
+        with mock.patch.object(visits, "ROOMS_NEW", 20, create=True):
+            for name in ("aaaaaaaa", "bbbbbbbb"):
+                rooms.open(name, "k", trip)
+            rooms.send("bbbbbbbb", {**GOOD, "id": ID2, "demo": True})
+            for n in range(100):
+                rooms.send("aaaaaaaa", {**GOOD, "id": self.id(n), "demo": True})
+        self.assertEqual(sum(len(r["new"]) for r in rooms.rooms.values()), 20)
+        self.assertIn(ID2, rooms.rooms["bbbbbbbb"]["new"])  # another screen's phone keeps its place
+
+    def test_the_first_phones_after_a_restart_share_one_of_everything(self):
+        def slow(clock, real=visits.Rooms):
+            threading.Event().wait(0.05)
+            return real(clock)
+        got = []
+        with mock.patch.object(serve, "Rooms", slow):
+            first = [threading.Thread(target=lambda: got.append(serve.rooms_of(self.book))) for _ in range(8)]
+            for t in first: t.start()
+            for t in first: t.join()
+        self.assertEqual(len({id(r) for r in got}), 1)
+
+    def test_made_up_groups_can_be_taken_off_a_board(self):
+        for n in range(4):
+            self.send(self.id(n))
+        numbers = [v["key"] for v in self.board()]
+        out = io.StringIO()
+        def run(*args):
+            with mock.patch.object(sys, "argv", ["serve.py", *args, "--db", str(self.book.file)]), \
+                    mock.patch.object(serve, "Book", lambda *a: self.book), redirect_stdout(out):
+                serve.main()
+        run("--visits", "palm-cafe")
+        self.assertIn("2026-12-19", out.getvalue())
+        self.assertNotIn(self.id(1), out.getvalue())
+        run("--remove-visits", "palm-cafe", f"{numbers[1]}-{numbers[2]}")
+        self.assertEqual([v["key"] for v in self.board()], [numbers[0], numbers[3]])
 
 
 if __name__ == "__main__":
