@@ -2,7 +2,7 @@
 
 **For the organisers.** Written 13 Dec 2026. We submitted Check-in 2 on 10 Dec as "Liwa by Train" ([checkin-2.md](checkin-2.md), kept as we sent it). Since then the project has a new name and a new centre. This page explains what changed, what stayed, and why.
 
-**Updated 19 Dec 2026:** after a tester found "train windows" confusing, the gap map left the app. Its results are in [evidence/gaps.md](../evidence/gaps.md), and businesses now see visitors by train, day and hour.
+**Updated 19 Dec 2026:** after a tester found "train windows" confusing, the gap map left the app on 14 December. Its results are in [evidence/gaps.md](../evidence/gaps.md), and businesses now see visitors by train, day and hour.
 
 ## In one paragraph
 

@@ -106,7 +106,7 @@ function drawProofs() {
     card('people',
       el('p', {}, t('proof.people.who')),
       el('h3', {}, t('proof.people.changed')),
-      el('ul', { class: 'proof-list' }, ['list', 'windows', 'booking'].map(key => el('li', {}, t(`proof.people.${key}`)))),
+      el('ul', { class: 'proof-list' }, ['crowded', 'booking', 'list'].map(key => el('li', {}, t(`proof.people.${key}`)))),
       el('p', { class: 'proof-links' }, evidence('testing.md', 'proof.people.read'))),
     card('businesses',
       ...business('farm', el('a', { class: 'link', href: `food.html?station=liwa&lang=${lang}` }, t('proof.businesses.farmSee')), evidence('partnership-la-familia-farm.md', 'proof.businesses.farmRead')),
