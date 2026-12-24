@@ -433,8 +433,8 @@
    },
    "hours": null,
    "hoursNote": {
-    "en": "Inside may be locked. It may host cafes and pop-up shops during the festival; days not published.",
-    "ar": "قد تكون مغلقة من الداخل. قد تستضيف مقاهي ومتاجر خلال المهرجان؛ الأيام غير منشورة."
+    "en": "Inside may be locked: its hours are not published.",
+    "ar": "قد تكون مغلقة من الداخل: ساعات العمل غير منشورة."
    },
    "phone": null,
    "whatsapp": null,
@@ -473,8 +473,8 @@
    },
    "hours": null,
    "hoursNote": {
-    "en": "Reported open and free, but not confirmed for December 2026. Go in daylight.",
-    "ar": "يُقال إنها مفتوحة ومجانية، ولم نتأكد لشهر ديسمبر 2026. اذهب نهارًا."
+    "en": "Reported open and free. Hours are not published, so go in daylight.",
+    "ar": "يُقال إنها مفتوحة ومجانية. ساعات العمل غير منشورة، فاذهب نهارًا."
    },
    "phone": null,
    "whatsapp": null,
@@ -778,6 +778,7 @@
   },
   {
    "id": "liwa-walk",
+   "validTo": "2027-01-03",
    "name": {
     "en": "Liwa Walk food trucks",
     "ar": "ليوا ووك (عربات الطعام)"

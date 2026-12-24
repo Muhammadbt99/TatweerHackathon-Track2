@@ -277,7 +277,7 @@ function trainsBox() {
       el('span', { class: 'own-train-time' }, icon('train'), t('ownTrains.arrives', { time: clockText(x.at) }),
         el('small', {}, t('ownTrains.aboutTrain', { n: number(x.about) }))),
       own.shown && el('button', { type: 'button', class: 'own-btn', onclick: () => post(x.at) }, icon('share'), t('ownTrains.post')))))
-      : el('p', { class: 'quiet' }, t('ownTrains.none', { station })),
+      : el('p', { class: 'quiet' }, v.arrive.length ? t('ownTrains.none', { station }) : t('biz.noTimesDay')),
     el('a', { class: 'link', href: `business.html?lang=${language()}` }, t('ownTrains.more')));
 }
 

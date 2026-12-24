@@ -31,4 +31,23 @@ for (const lang of LANGS) {
 		await expect(page.locator(".now-buttons a[href^='tel:']").first()).toBeVisible();
 		await page.screenshot({ path: `test-results/now-${lang}.png` });
 	});
+
+	test(`${lang}: after the festival the food street is gone from "Add a place", and Ramadan says so`, async ({ page }) => {
+		for (const [date, ramadan] of [["2027-01-08", false], ["2027-02-09", true]]) {
+			await page.clock.setFixedTime(new Date(`${date}T06:00:00+04:00`));
+			await page.goto(`/?lang=${lang}`);
+			await page.evaluate((day) => localStorage.setItem("liwa.form", JSON.stringify({ station: "liwa", date: day, arrive: "16:03", depart: "19:35", people: 2, backBefore: 30 })), date);
+			await page.goto(`/?lang=${lang}&d=${date}#train`);
+			await waitForScreen(page, lang, "train");
+			await page.locator("#main form.tray button.big").click();
+			await waitForScreen(page, lang, "day");
+			await expect(page.locator(".stub .late", { hasText: t("ramadan", {}, lang) })).toHaveCount(ramadan ? 1 : 0);
+			if (process.env.SHOT) await page.screenshot({ path: `${process.env.SHOT}/ram-${lang}-${date}.png`, fullPage: true });
+			await page.getByRole("button", { name: t("add", {}, lang) }).first().click();
+			const sheet = page.locator("dialog[open]");
+			await expect(sheet).toContainText(lang === "ar" ? "المها" : "Almaha");
+			await expect(sheet).not.toContainText(lang === "ar" ? "ليوا ووك" : "Liwa Walk");
+			await expect(sheet).not.toContainText(lang === "ar" ? "قرية ليوا" : "Liwa Village");
+		}
+	});
 }

@@ -28,7 +28,7 @@ export function placeRows(app, change, { replace = null, picked = () => {}, fitt
     return t('tooShort', { n: r.short });
   };
   let rows = app.data.places
-    .filter(p => p.status !== 'closed' && !app.order.includes(p.id))
+    .filter(p => p.status !== 'closed' && runsOn(p, trip.date) && !app.order.includes(p.id))
     .map(p => ({ p, got: tryPlace(trip, app.order, p.id, app.data.plan, replace) }))
     .sort((a, b) => b.got.fits - a.got.fits || (a.got.reason?.short ?? 9999) - (b.got.reason?.short ?? 9999));
   if (fitting) rows = rows.filter(r => r.got.fits).slice(0, fitting);

@@ -180,6 +180,8 @@ test('it warns when we have no timetable for the day, and when the train home is
   assert.deepEqual(p.tripWarnings({ ...friday, arrive: 930 }, trains), []); // in after the prayer
   assert.deepEqual(p.tripWarnings({ ...friday, date: '2026-12-26' }, trains), []);
   assert.deepEqual(p.tripWarnings({ ...day, date: '2027-01-04' }, trains), ['noTimetableDay']);
+  const later = trains.map(x => ({ ...x, validTo: '2027-03-31' })); // Ramadan is expected from 8 February to 9 March 2027
+  assert.deepEqual(['2027-02-07', '2027-02-08', '2027-03-09', '2027-03-10'].map(date => p.tripWarnings({ ...day, date }, later).includes('ramadan')), [false, true, true, false]);
   assert.deepEqual(p.tripWarnings({ ...day, depart: 1440 + 580 }, trains), ['overnight']);
   assert.deepEqual(p.tripWarnings({ ...day, depart: 1440 + 55 }, trains), []); // the 00:55 is still the same night
 });
@@ -193,4 +195,10 @@ test('on festival Mondays the morning train is 07:35 to 08:55, and on other days
   assert.equal(p.runsOn({ weekdays: ['mon'] }, SUN), false);
   assert.equal(p.runsOn({ weekdays: ['mon'], validTo: '2026-12-10' }, MON), false, 'the dates still count');
   assert.equal(p.runsOn({}, MON), true, 'no weekdays means every day');
+});
+
+test('after the festival its food street is no longer offered', () => {
+  const walk = JSON.parse(readFileSync(new URL('../data/places.json', import.meta.url))).places.find(x => x.id === 'liwa-walk');
+  assert.equal(p.runsOn(walk, '2027-01-03'), true);
+  assert.equal(p.runsOn(walk, '2027-01-04'), false);
 });

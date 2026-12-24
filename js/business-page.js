@@ -173,7 +173,7 @@ function trainCalendar(days) {
 // Every place in the app has its own link (js/goal.js). The owner posts it where their customers already look.
 let mine = '';
 function linkCard() {
-  const places = data.places.filter(p => p.status !== 'closed' && !isSight(p) && p.kind !== 'festival');
+  const places = data.places.filter(p => p.status !== 'closed' && !isSight(p) && p.kind !== 'festival' && !(p.validTo < dubaiDate(now())));
   const out = el('div', { class: 'own-out', 'aria-live': 'polite' });
   const show = () => {
     const place = places.find(p => p.id === mine);
