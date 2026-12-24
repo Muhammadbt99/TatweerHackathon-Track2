@@ -24,7 +24,8 @@ const minutesNow = () => (isDemo ? 0 : dubaiMinutes(now(), today())); // the exa
 // One day's trains as text, for a drivers' WhatsApp group.
 function message(date, rows, state) {
   return [`${t('drivers.title')}: ${dateText(date)}`, isDemo && t('wish.example'),
-    ...rows.map(r => `${LTR(r.train)}: ${r.people ? `${peopleText(r.people)}, ${carsText(r.cars)}` : t('rideAsk.nobody')}`),
+    ...(rows.some(r => r.people) ? rows.map(r => `${LTR(r.train)}: ${r.people ? `${peopleText(r.people)}, ${carsText(r.cars)}` : t('rideAsk.nobody')}`)
+      : [`${rows.map(r => LTR(r.train)).join(' · ')}: ${t('rideAsk.nobody')}`]),
     state.at && !isDemo && t('rideAsk.checked', { time: LTR(dubaiMinutes(state.at, dubaiDate(state.at))) }), t('drivers.not'),
     new URL(`drivers.html?lang=${language()}`, location.href).href].filter(Boolean).join('\n');
 }
@@ -36,14 +37,16 @@ function drawList() {
   const day = [first, addDays(first, 1)].map(date => ({ date, rows: driverRows(answer?.rides, data.trains, date, date === first ? minutesNow() : 0) })).find(d => d.rows.length) ?? { date: first, rows: [] };
   share = answer ? () => message(day.date, day.rows, feed) : null;
   const leave = r => { const m = r.train - drive; return m < 0 ? null : day.date === first && m < minutesNow() ? t('drivers.late') : t('drivers.leave', { time: LTR(m) }); };
+  const none = answer && day.rows.length > 0 && !day.rows.some(r => r.people); // said once, not on every train
   $('trains').replaceChildren(...[
     el('h2', {}, dateText(day.date)),
     isDemo && el('p', { class: 'demo-tag' }, t('wish.example')),
     answer && !isDemo && el('p', { class: `ride-checked${stale ? ' stale' : ''}` }, t(stale ? 'rideAsk.stale' : 'rideAsk.checked', { time: LTR(dubaiMinutes(at, dubaiDate(at))) })),
     !answer && el('p', { class: 'ride-checked stale' }, t('drivers.offline')),
-    day.rows.length ? el('ol', { class: 'driver-trains' }, day.rows.map(r => el('li', { class: r.people ? 'asked' : '' },
+    none && el('p', { class: 'driver-none' }, t('rideAsk.nobody')),
+    day.rows.length ? el('ol', { class: `driver-trains${none || !answer ? ' slim' : ''}` }, day.rows.map(r => el('li', { class: r.people ? 'asked' : '' },
       el('strong', { dir: 'ltr' }, clockText(r.train)),
-      el('span', { class: 'driver-who' }, answer ? (r.people ? peopleText(r.people) : t('rideAsk.nobody')) : ''),
+      answer && !none && el('span', { class: 'driver-who' }, r.people ? peopleText(r.people) : t('rideAsk.nobody')),
       r.people > 0 && el('span', { class: 'driver-cars' }, carsText(r.cars)),
       el('span', { class: 'driver-leave' }, leave(r))))) : el('p', {}, t('rideAsk.noTrains')),
     el('p', { class: 'quiet' }, t('drivers.not')),

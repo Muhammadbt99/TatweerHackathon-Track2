@@ -27,3 +27,16 @@ test("a lost signal keeps the last numbers and says when they are from", async (
 	await page.evaluate(() => document.dispatchEvent(new Event("visibilitychange")));
 	await expect(page.locator(".ride-checked.stale")).toContainText("These numbers are from");
 });
+
+for (const lang of LANGS) {
+	test(`${lang}: on a day nobody has asked, it says so once, and the list to pass on does too`, async ({ page }) => {
+		await page.clock.setFixedTime(new Date("2026-12-26T08:00:00+04:00"));
+		await page.addInitScript(() => { navigator.share = async ({ text }) => { window.shared = text; }; });
+		await page.route("**/api/rides**", (r) => r.fulfill({ json: { ok: true, rides: [], trips: [] } }));
+		await page.goto(`/drivers.html?lang=${lang}`);
+		await expect(page.locator(".driver-trains li")).toHaveCount(4);
+		await expect(page.locator("#trains").getByText(t("rideAsk.nobody", {}, lang))).toHaveCount(1);
+		await page.locator(".driver-share").click();
+		expect((await page.evaluate(() => window.shared)).split(t("rideAsk.nobody", {}, lang)).length).toBe(2);
+	});
+}
