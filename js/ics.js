@@ -3,7 +3,7 @@
 //
 // Times go in as UTC ("Z"), worked out from minutes since midnight of the trip date in the UAE,
 // so the 00:55 train lands on the right night whatever time zone the phone is set to.
-import { t } from './words.js';
+import { t, counted } from './words.js';
 import { clockText, dubaiMinutes } from './time.js';
 import { RULES } from './rules.js';
 
@@ -94,7 +94,7 @@ export function trainsFile({ trains, station, place, made, lang }) {
   const lines = [
     'BEGIN:VCALENDAR', 'VERSION:2.0', `PRODID:-//Qadimoon//${lang.toUpperCase()}`, 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH',
     ...trains.flatMap(({ date, at, about }) => {
-      const facts = { time: clockText(at), n: about };
+      const facts = { time: clockText(at), visitors: counted('visitors', about, about, lang) };
       return [
         'BEGIN:VEVENT', `UID:in-${date}-${station}-${at}@qadimoon`, `DTSTAMP:${stamp(made)}`,
         `DTSTART:${stamp(dubaiMoment(date, at))}`, `DTEND:${stamp(dubaiMoment(date, at + 30))}`, 'TRANSP:TRANSPARENT',

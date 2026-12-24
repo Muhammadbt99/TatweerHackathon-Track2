@@ -134,4 +134,7 @@ test('train reminders: one event a train, 30 minutes of warning, in UTC, and the
     assert.match(value(text, 'SUMMARY')[0], /15:30.*236/);
     assert.ok(text.split('\r\n').every(l => new TextEncoder().encode(l).length <= 75));
   }
+  const arabic = about => value(trainsFile({ trains: [{ date: '2026-12-19', at: 930, about }], station: 'liwa', place: 'ليوا', made, lang: 'ar' }), 'SUMMARY')[0];
+  assert.match(arabic(4), /4 زوار/);
+  assert.match(arabic(45), /45 زائرًا/);
 });
