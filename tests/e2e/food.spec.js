@@ -212,8 +212,8 @@ test("after opening a cafe's own link, the other station can still be picked", a
 	await expect(page.locator(".food-card.joined")).toHaveCount(0);
 });
 
-const eveningTrip = async (page, link) => {
-	await page.addInitScript(() => localStorage.setItem("liwa.form", JSON.stringify({ station: "liwa", date: "2026-12-27", arrive: "16:45", depart: "21:20", people: 2, backBefore: 30 })));
+const eveningTrip = async (page, link, arrive = "16:45") => {
+	await page.addInitScript((arrive) => localStorage.setItem("liwa.form", JSON.stringify({ station: "liwa", date: "2026-12-27", arrive, depart: "21:20", people: 2, backBefore: 30 })), arrive);
 	await page.clock.setFixedTime(new Date("2026-12-25T10:00:00+04:00"));
 	await page.goto(link);
 	await page.locator("#main form.tray button.big").click();
@@ -227,7 +227,7 @@ test("a day at the cafe that joined has a taxi price", async ({ page }) => {
 });
 
 test("the cafe whose owner agreed comes first among the places to add", async ({ page }) => {
-	await eveningTrip(page, "/?lang=en#train");
+	await eveningTrip(page, "/?lang=en#train", "15:30"); // time for one more
 	await page.getByRole("button", { name: "Add a place", exact: true }).first().click();
 	await expect(page.locator("#sheet .picks li").first()).toContainText("Sables Cafe Liwa");
 	if (process.env.SHOT) await page.screenshot({ path: `${process.env.SHOT}/sables-add.png` });
