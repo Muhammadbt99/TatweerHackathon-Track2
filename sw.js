@@ -21,6 +21,7 @@ const FILES = [
   'js/replay.js', // every train in and train home, planned and then driven more slowly (numbers.html)
   'js/left.js', // food left today: what owners put up and what visitors see
   'passport.html', 'js/passport-page.js', 'js/passport.js', 'css/passport.css', 'data/passport.json', // the Liwa passport: facts, questions and stamps
+  'why.html', 'js/why-page.js', 'js/guess.js', 'css/why.css', // why Liwa needs this: the cafe game
   'local.html', 'js/local-page.js', 'css/local.css', // for people who live in Liwa
   'js/goal.js', // the link of one place
   'js/owner-news.js', // what owners said about today (Open, Busy or Closed), on the phone
