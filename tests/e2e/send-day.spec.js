@@ -29,8 +29,5 @@ for (const lang of LANGS) {
 		expect(text).toContain(t("owner.msgNobody", {}, lang));
 		expect(text).not.toMatch(/key=|https?:/);
 		expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
-		console.log(text);
-		await page.locator(".send-day").scrollIntoViewIfNeeded();
-		await page.screenshot({ path: `test-results/send-${lang}.png` });
 	});
 }
