@@ -71,6 +71,11 @@ function homeLine(station, date, begin) {
 }
 
 // ---------- 1. what's on ----------
+// What the Liwa Festival has today: names only, because no times are published (data/places.json, events).
+function festivalCard(today) {
+  const names = isDemo ? [] : [...new Set((data?.events ?? []).filter(e => today >= e.from && today <= e.to).map(e => pick(e.name)))];
+  return names.length ? el('li', { class: 'to-none to-fest' }, el('strong', {}, w('festival')), el('span', {}, names.join(' · '))) : null;
+}
 async function hub(mine) {
   const today = dubaiDate(Date.now()), hosted = kept('hosted').filter(g => g.date >= addDays(today, -7)), going = kept('going').filter(g => g.date >= today);
   const list = el('ul', { class: 'to-cards' });
@@ -85,8 +90,9 @@ async function hub(mine) {
   try {
     const all = await them.list();
     if (mine !== visit) return;
-    list.replaceChildren(...(all.length ? all.map(g => card(g, `#g=${g.id}`)) : [el('li', { class: 'to-none' }, w('none'))]));
-  } catch (error) { if (mine === visit) { list.replaceChildren(el('li', { class: 'to-none' }, w(`problem.${error.why ?? 'offline'}`))); } }
+    const fest = festivalCard(today), cards = [fest, ...all.map(g => card(g, `#g=${g.id}`))].filter(Boolean);
+    list.replaceChildren(...(cards.length ? cards : [el('li', { class: 'to-none' }, w('none'))]));
+  } catch (error) { if (mine === visit) { list.replaceChildren(...[festivalCard(today), el('li', { class: 'to-none' }, w(`problem.${error.why ?? 'offline'}`))].filter(Boolean)); } }
 }
 
 // ---------- 2. the form ----------

@@ -104,3 +104,17 @@ for (const lang of LANGS) {
 		expect(await fits(page)).toBeLessThanOrEqual(0);
 	});
 }
+
+test("What’s on names the festival’s events today, and only while it is on", async ({ page }) => {
+	await page.route("**/api/gatherings", (route) => route.fulfill({ json: { ok: true, gatherings: [] } }));
+	await page.clock.setFixedTime(new Date("2026-12-26T16:30:00+04:00"));
+	await page.goto("/together.html?lang=en");
+	await expect(page.locator(".to-fest")).toContainText("At the Liwa Festival today");
+	await expect(page.locator(".to-fest")).toContainText("Liwa Drift");
+	await expect(page.locator(".to-fest")).not.toContainText("Fitness tour"); // that is on the 29th
+	await expect(page.locator(".to-cards")).not.toContainText("Nothing public yet");
+	await page.clock.setFixedTime(new Date("2027-01-04T16:30:00+04:00"));
+	await page.reload();
+	await expect(page.locator(".to-cards")).toContainText("Nothing public yet");
+	await expect(page.locator(".to-fest")).toHaveCount(0);
+});

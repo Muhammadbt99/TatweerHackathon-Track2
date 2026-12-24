@@ -290,7 +290,7 @@ export const WORDS = {
     together: {
       link: 'Host anything', linkWhy: 'A school trip, a farm morning, an iftar: see who’s coming.',
       title: 'Host anything', lede: 'Not only cafes expect people. Make a free arrivals screen for a school trip, a farm morning, an iftar, a match or a clean-up. Guests tell you how many they are, which train they’re on, what they need and what they’ll bring.',
-      make: 'Host something', list: 'What’s on', none: 'Nothing public yet. Yours could be the first.', yours: 'You’re hosting', going: 'You’re going to',
+      make: 'Host something', list: 'What’s on', none: 'Nothing public yet. Yours could be the first.', festival: 'At the Liwa Festival today', yours: 'You’re hosting', going: 'You’re going to',
       seeExample: 'See an example', example: 'Example: made up', exampleWhy: 'A made-up gathering with made-up guests. Nothing you do here is sent.',
       sample: { title: 'Dune clean-up', place: 'The car park below the dunes', note: 'One hour of tidying, then coffee together.', bags: 'Rubbish bags', gloves: 'Pairs of gloves' },
       kinds: { learn: 'School or workshop', help: 'Volunteering', food: 'Shared meal', farm: 'Farm visit', faith: 'Iftar or mosque', sport: 'Sport', culture: 'Culture and crafts', family: 'Wedding or family', other: 'Something else' },
@@ -709,7 +709,7 @@ export const WORDS = {
     together: {
       link: 'استضف مناسبتك', linkWhy: 'رحلة مدرسية أو صباح في المزرعة أو إفطار رمضاني: اعرف من القادم.',
       title: 'استضف مناسبتك', lede: 'ليست المقاهي وحدها من ينتظر الناس. أنشئ شاشة وصول مجانية لرحلة مدرسية أو صباح في المزرعة أو إفطار رمضاني أو مباراة أو حملة تنظيف. يخبرك الضيوف كم عددهم، وفي أي قطار، وماذا يحتاجون، وماذا سيحضرون.',
-      make: 'استضف مناسبة', list: 'المناسبات القادمة', none: 'لا شيء معلنًا بعد. قد تكون مناسبتك الأولى.', yours: 'أنت تستضيف', going: 'أنت ذاهب إلى',
+      make: 'استضف مناسبة', list: 'المناسبات القادمة', none: 'لا شيء معلنًا بعد. قد تكون مناسبتك الأولى.', festival: 'اليوم في مهرجان ليوا', yours: 'أنت تستضيف', going: 'أنت ذاهب إلى',
       seeExample: 'شاهد مثالًا', example: 'مثال: خيالي', exampleWhy: 'مناسبة خيالية وضيوف خياليون. لا يُرسل شيء مما تفعله هنا.',
       sample: { title: 'تنظيف الكثبان', place: 'الموقف أسفل الكثبان', note: 'ساعة من التنظيف، ثم قهوة معًا.', bags: 'أكياس قمامة', gloves: 'أزواج قفازات' },
       kinds: { learn: 'مدرسة أو ورشة', help: 'تطوّع', food: 'وجبة مشتركة', farm: 'زيارة مزرعة', faith: 'إفطار رمضاني أو فعالية في المسجد', sport: 'رياضة', culture: 'ثقافة وحرف', family: 'عرس أو عائلة', other: 'شيء آخر' },
