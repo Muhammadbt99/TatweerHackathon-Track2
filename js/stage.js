@@ -131,14 +131,14 @@ function leadToComing() {
   }, 900);
 }
 
-// The board starts with the owner's buttons; who is coming is below them. Scroll there, from today's trains
-// if they and the first arrival fit together, or else so that the first arrival is the last thing in view.
-function showArrivals() {
+// The board starts with the owner's buttons; who is coming is below them. Scroll to their train ("15:30 train, 4 people")
+// and keep it in view. Once that train is in, the first arrival matters more: "They came" is beside it.
+function showArrivals(here = boardStep() === 'in') {
   const view = $('cafe').contentWindow, page = view?.document;
   const totals = page?.querySelector('#owner-sum .trains'), first = page?.querySelector('#lines .line:not(.blank)');
   if (!(landed || sent.size) || !totals || !first || !view.innerHeight) return; // on a phone the board may not be on screen yet
   const from = totals.getBoundingClientRect().top + view.scrollY - 12, to = first.getBoundingClientRect().bottom + view.scrollY + 16;
-  view.scrollTo({ top: Math.max(from, to - view.innerHeight), behavior: still.matches ? 'instant' : 'smooth' });
+  view.scrollTo({ top: here ? Math.max(from, to - view.innerHeight) : from, behavior: still.matches ? 'instant' : 'smooth' });
 }
 
 // ---------- phones in the room: "Fill the train" (js/hall.js) ----------
@@ -256,7 +256,7 @@ const hall = makeHall($('hall'), {
     await askRoom('POST', '', TRIP);
     hall.open(joinHref(), DEMO_TRAIN);
   },
-  board() { $('hall').close(); showView('cafe'); requestAnimationFrame(showArrivals); },
+  board() { $('hall').close(); showView('cafe'); requestAnimationFrame(() => showArrivals()); },
   close() { $('hall').close(); },
 }, sound);
 const landedDate = () => JSON.parse([...sent.values()][0] ?? '{}').date;
@@ -317,7 +317,7 @@ function showView(next) {
   $('show-phone').setAttribute('aria-pressed', String(next === 'phone'));
   $('show-cafe').setAttribute('aria-pressed', String(next === 'cafe'));
   drawGuide();
-  if (next === 'cafe') requestAnimationFrame(showArrivals);
+  if (next === 'cafe') requestAnimationFrame(() => showArrivals());
 }
 
 // The phone is drawn at its real size, then made smaller or bigger to fit this screen.
@@ -408,7 +408,7 @@ $('guide-skip').addEventListener('click', () => {
   if (!landed) return;
   $('phone').contentWindow.postMessage({ type: 'skip', minute: landed.expected }, location.origin);
   if (innerWidth < 900) showView('cafe'); // "They came" is tapped on the board
-  showArrivals();
+  showArrivals(true);
   $('cafe').contentDocument.querySelector('#lines .line:not(.blank) .mark')?.focus({ preventScroll: true }); // this button is about to go
 });
 setInterval(() => { if (['done', 'told'].includes(boardStep())) drawGuide(); }, 1000); // the pretend clock also runs by itself

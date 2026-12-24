@@ -66,8 +66,8 @@ function drawDay(d) {
   $('day').replaceChildren(
     el('h2', {}, dateText(d.date)),
     ...(v.arrive.length === 0 ? [el('p', { class: 'biz-big' }, t(d.date > lastKnown() ? 'biz.noTimesDay' : 'biz.noTrains'))] : [
-      el('p', { class: 'biz-big' }, seats(v)),
-      el('p', {}, t('biz.unknown')),
+      el('p', { class: 'biz-big' }, t('biz.busiest', { time: `\u2066${hour(v.busiest.at)}\u2069` })),
+      el('p', { class: 'biz-seats' }, `${seats(v)}. ${t('biz.unknown')}`),
       el('ol', { class: 'biz-plan' }, el('li', { class: 'biz-do open' }, t('biz.trainsIn', { times: v.arrive.map(hour).join(' · ') })),
         el('li', { class: 'biz-do last' }, t('biz.shareHome', { time: hour(v.home.at(-1)) }))),
       el('ul', { class: 'busy-why' }, d.reasons.map(r => el('li', { class: r.up ? 'up' : 'down' }, icon(r.up ? 'up' : 'down'), why(r)))),
@@ -211,6 +211,10 @@ function drawWords() {
   $('list').href = `mine.html?lang=${language()}`;
   $('list').querySelector('strong').textContent = t('biz.listLink');
   $('list').querySelector('small').textContent = t('biz.listWhy');
+  // what the app is for, for a cafe: the example first, then how to get it
+  $('screen').replaceChildren(el('h2', { id: 'screen-title' }, t('biz.screen')), el('p', {}, t('biz.screenWhy')),
+    el('a', { class: 'main', href: `board.html?demo=1&look=owner&from=app&lang=${language()}` }, icon('cafe'), t('biz.screenSee')),
+      el('a', { class: 'link', href: `mine.html?for=screen&lang=${language()}` }, t('biz.screenWant')));
   // an estimate, and from what: a tester trusted the numbers because they come from seats and train times
   $('foot').replaceChildren(el('p', { class: 'biz-how' }, t('biz.how')));
   draw();

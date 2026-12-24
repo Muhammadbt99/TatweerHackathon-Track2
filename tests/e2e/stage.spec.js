@@ -11,6 +11,18 @@ const inFrame = (locator) => locator.evaluate((e) => { const b = e.getBoundingCl
 // no forecast needed here, and a request cut off by "Start again" is not a problem
 test.beforeEach(({ page }) => page.route("https://api.open-meteo.com/**", (route) => route.fulfill({ json: {} })));
 
+for (const [width, height] of [[1280, 720], [1280, 800], [1366, 768], [1920, 1080]])
+	test(`at ${width}x${height} "15:30 train, 4 people" is in view after Send`, async ({ page }) => {
+		await page.setViewportSize({ width, height });
+		await page.goto("/stage.html?demo=1&lang=en");
+		const phone = page.frameLocator("#phone"), row = page.frameLocator("#cafe").locator("#owner-sum .trains li").first();
+		await phone.getByRole("button", { name: t("planIt", {}, "en") }).click();
+		await phone.locator("[data-coming]").first().click();
+		await phone.locator(".coming-sheet > .big").click();
+		await expect(row).toContainText("4 people");
+		await expect.poll(() => inFrame(row)).toBe(true);
+	});
+
 for (const lang of LANGS) {
 	test(`${lang}: the guide leads from the plan to the cafe's board, and starts again`, async ({ page }) => {
 		const w = words(lang), problems = watchProblems(page), wide = page.viewportSize().width >= 900;
@@ -35,7 +47,8 @@ for (const lang of LANGS) {
 			await look.click();
 			await expect(page.locator("#show-cafe")).toBeFocused();
 		}
-		await expect.poll(() => inFrame(cafe.locator("#lines .line:not(.blank)"))).toBe(true);
+		await expect.poll(() => inFrame(cafe.locator("#owner-sum .trains li").first())).toBe(true);
+		await expect(cafe.locator("#score")).toBeHidden(); // no made-up results of past days beside a real-looking board
 		// the cafe answers the train, and the visitor's phone says so
 		const ready = page.locator("#guide-ready");
 		expect((await ready.boundingBox()).height).toBeGreaterThanOrEqual(44);

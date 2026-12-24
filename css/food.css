@@ -279,3 +279,4 @@
 .eat-what .eat-open { font-weight: 700; }
 .eat-open:is(.open, .left) { color: #1f5a3c; }
 .eat-open.unknown { color: #8a3a12; }
+.own-first { margin: 12px 0; font-weight: 700; }

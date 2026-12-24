@@ -19,6 +19,16 @@ test.describe("the business page", () => {
 		await expect(page.locator("#asks > *, #wishes > *")).toHaveCount(0);
 		expect(await page.evaluate(() => document.scrollingElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
 	});
+	for (const lang of ["en", "ar"]) test(`${lang}: a cafe finds its own screen here: an example first, then the way to get one`, async ({ page }) => {
+		await noWeather(page);
+		await page.goto(`/business.html?lang=${lang}`);
+		await page.locator("#screen .main").click();
+		await expect(page.locator(".line:not(.blank)")).toHaveCount(1); // the made-up family
+		await expect(page.locator("#yes")).not.toContainText(/email|بريد/); // nobody here had an email from us
+		await page.locator("#yes a").click();
+		await expect(page).toHaveURL(/mine\.html\?for=screen/);
+		await expect(page.locator("#for-screen")).not.toBeEmpty();
+	});
 	test("a business can go straight from here to adding itself to the app, in either language", async ({ page }) => {
 		await noWeather(page);
 		await page.goto("/business.html?lang=en");
@@ -42,7 +52,8 @@ test.describe("the business page", () => {
 		await expect(tiles).toHaveCount(14);
 		expect(new Set(await tiles.evaluateAll((all) => all.map((t) => t.className))).size).toBe(1);
 		await expect(page.locator(".biz-look")).toHaveCount(0);
-		await expect(page.locator(".biz-day .biz-big")).toHaveText(/^\d trains?, [\d,]+00 seats$/);
+		await expect(page.locator(".biz-day .biz-big")).toHaveText(/^Likely busiest around .?\d\d:\d\d.?$/);
+		await expect(page.locator(".biz-seats")).toHaveText(/^\d trains?, [\d,]+00 seats\. Nobody publishes/);
 		await expect(page.locator("#day")).not.toContainText(/visitors|(?<!government )staff|range/i);
 		await expect(page.locator(".biz-hours li")).toHaveCount(41);
 		await expect(page.locator(".biz-hours li .sr").first()).toHaveText("06:00: nobody");
