@@ -4,6 +4,7 @@ import { el } from './dom.js';
 import { clockText } from './time.js';
 import { tripLink, tripOf } from './trips.js';
 import { goesBack } from './rules.js';
+import { needsCheck } from './planner.js';
 
 const digits = phone => phone.replace(/\D/g, '');
 export const callLink = phone => `tel:${phone.replace(/[^\d+]/g, '')}`;
@@ -11,8 +12,10 @@ export const callLink = phone => `tel:${phone.replace(/[^\d+]/g, '')}`;
 const group = (n, lang) => peopleText(n, lang);
 
 // "Hello! We are coming to ..." in English or Arabic, whichever the business prefers.
+// Where we are not sure of the hours, it asks about them too.
 export function visitMessage(place, trip, at, lang) {
-  return t('message', { place: pick(place.name, lang), date: dateText(trip.date, lang), people: group(trip.people, lang), time: clockText(at) }, lang);
+  const text = t('message', { place: pick(place.name, lang), date: dateText(trip.date, lang), people: group(trip.people, lang), time: clockText(at) }, lang);
+  return needsCheck(place) ? `${text} ${t('tellOpen', {}, lang)}` : text;
 }
 
 export const whatsappLink = (phone, text) => `https://wa.me/${digits(phone)}?text=${encodeURIComponent(text)}`;

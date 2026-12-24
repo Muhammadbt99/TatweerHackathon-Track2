@@ -13,6 +13,13 @@ test('the message says who, when and how many, in both languages', () => {
   assert.ok(!/[{}]/.test(en + ar));
 });
 
+test('where we are not sure of the hours, the message asks', () => {
+  for (const [lang, ask] of [['en', 'Will you be open then?'], ['ar', 'هل ستكونون مفتوحين وقتها؟']]) {
+    assert.ok(visitMessage({ ...cafe, status: 'check' }, trip(), 665, lang).endsWith(ask));
+    assert.ok(!visitMessage({ ...cafe, status: 'open', hours: {} }, trip(), 665, lang).includes(ask));
+  }
+});
+
 test('phone numbers become working links', () => {
   assert.equal(callLink('+971 50 135 1118'), 'tel:+971501351118');
   assert.equal(whatsappLink('+971 50 135 1118', 'Hi & bye'), 'https://wa.me/971501351118?text=Hi%20%26%20bye');

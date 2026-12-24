@@ -1,6 +1,6 @@
 // What is open when you get there (food.html), "Before the sand" on My day, and a ride between any two places.
 import { expect, test } from "@playwright/test";
-import { LANGS, words } from "./helpers.js";
+import { chooseTrain, LANGS, openApp, words } from "./helpers.js";
 
 const at = (page, when) => page.clock.setFixedTime(new Date(`${when}+04:00`));
 const noSideways = (page) => page.evaluate(() => document.scrollingElement.scrollWidth - innerWidth);
@@ -64,4 +64,20 @@ test("drivers see rides from anywhere only when somebody asked", async ({ page }
 	await page.reload();
 	await expect(page.locator("#rides li")).toHaveCount(1);
 	await expect(page.locator("#rides li")).toContainText("5 people");
+});
+
+for (const lang of LANGS) test(`${lang}: a place with only a phone gets the words to say, and they change with the language`, async ({ page }) => {
+	const say = words(lang);
+	await at(page, "2026-12-26T10:00:00");
+	await openApp(page, lang);
+	await chooseTrain(page, lang); // 15:30 to 19:20: Liwa Dates Shop is in the day
+	await page.getByRole("button", { name: say("tell") }).first().click();
+	const sheet = page.locator("dialog[open]");
+	await expect(sheet.locator(".message")).toContainText(/\d\d:\d\d/);
+	await expect(sheet).toContainText(say("tellCall"));
+	await expect(sheet.locator("a.big")).toHaveAttribute("href", "tel:+97128820300");
+	await sheet.getByRole("button", { name: lang === "en" ? "العربية" : "English" }).click();
+	await expect(sheet.locator(".message")).toContainText(lang === "en" ? "السلام عليكم" : "Hello!");
+	expect(await noSideways(page)).toBeLessThanOrEqual(0);
+	if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/call-${lang}.png` });
 });

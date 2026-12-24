@@ -49,22 +49,25 @@ export function placesSheet(app, change, replace = null) {
   const box = app.sheet(title, el('ul', { class: 'picks' }, placeRows(app, change, { replace, picked: () => box.close() })));
 }
 
-// "Tell them you're coming": see the message, choose the language, then send it yourself.
+// "Tell them you're coming": see the message, choose the language, then send it yourself. No WhatsApp: the words to say on the phone.
 export function tellSheet(app, place, at) {
   app.redoSheet = () => tellSheet(app, place, at); // in the other language, if it changes while open
   const text = el('p', { class: 'message' });
-  const send = el('a', { class: 'big', target: '_blank', rel: 'noopener' }, t('openWhatsApp'));
+  const chat = Boolean(place.whatsapp);
+  const send = chat ? el('a', { class: 'big', target: '_blank', rel: 'noopener' }, t('openWhatsApp'))
+    : el('a', { class: 'big', href: callLink(place.phone) }, icon('phone'), el('span', { dir: 'auto' }, t('callInstead', { phone: `\u2066${phoneShown(place.phone)}\u2069` })));
   const use = lang => {
     const message = visitMessage(place, app.trip(), at, lang);
     text.textContent = message;
     text.lang = lang;
     text.dir = lang === 'ar' ? 'rtl' : 'ltr';
-    send.href = whatsappLink(place.whatsapp, message);
+    if (chat) send.href = whatsappLink(place.whatsapp, message);
     choices.forEach((b, i) => b.setAttribute('aria-pressed', String(['ar', 'en'][i] === lang)));
   };
   const choices = ['ar', 'en'].map(lang => el('button', { type: 'button', lang, onclick: () => use(lang) }, lang === 'ar' ? 'العربية' : 'English'));
   use(language());
-  app.sheet(pick(place.name), el('div', { class: 'chips two' }, choices), text, send, el('p', { class: 'quiet' }, t('tellIntro')));
+  const how = el('p', { class: 'quiet' }, t(chat ? 'tellIntro' : 'tellCall'));
+  app.sheet(pick(place.name), el('div', { class: 'chips two' }, choices), ...(chat ? [text, send, how] : [how, text, send]));
 }
 
 function priceText(app, ride) {

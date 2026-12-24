@@ -260,9 +260,8 @@ export function dayScreen(app) {
     const called = plan.ok && i === plan.stops.length - 1 ? startDayCall(stop) : null;
     const reasons = plan.ok ? whyStop(trip, plan, i, app.data.plan)
       .filter(r => (late === null || r.key !== 'openUntil') && r.key !== 'local') : [];
-    const tell = place.whatsapp
-      ? el('button', { class: 'tell', type: 'button', onclick: () => tellSheet(app, place, stop.begin) }, icon('chat'), t('tell'))
-      : place.phone ? el('a', { class: 'tell', href: callLink(place.phone) }, icon('phone'), t('call')) : null;
+    const tell = (place.whatsapp || place.phone) && !canTell(app, place) // its own screen is better than a call
+      && el('button', { class: 'tell', type: 'button', onclick: () => tellSheet(app, place, stop.begin) }, icon(place.whatsapp ? 'chat' : 'phone'), t('tell'));
     return row('place', {
       at: stop.begin, node: place.kind,
       body: [
