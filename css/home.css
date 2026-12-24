@@ -46,8 +46,8 @@
 }
 .home.tray > .trip-card { color: var(--cream); } /* above the desk's paper colour for the tray */
 
-/* the chips and the big faded picture are for the phone's big cards only */
-.door-tags, .door-art { display: none; }
+/* the big faded picture is for the phone's big cards only */
+.door-art { display: none; }
 
 /* On a phone the two doors share the tray between them: two big cards, everything centred,
    a big icon, the words, then today's facts as chips. No arrow: the whole card is the button. */
@@ -70,9 +70,6 @@
   .home .door strong { font-size: clamp(1.625rem, 7.6cqw, 2rem); }
   .home .door small { max-width: 30ch; }
   .home .door small { font-size: 1rem; padding-top: 4px; }
-  .home .door-tags { display: flex; order: 2; flex-wrap: wrap; justify-content: center; gap: 4px; }
-  .home .door-tags span { padding: 2px 7px; border-radius: 999px; font-size: 0.8125rem; font-weight: 700; background: color-mix(in srgb, var(--door) 12%, #fffaf0); color: var(--door); direction: ltr; }
-  .home .door.visit .door-tags span:first-child { background: none; padding-inline: 2px; color: var(--earth); font-weight: 600; direction: inherit; }
   .home .door > .icon { display: none; }
   /* three doors: the train across the top, food and businesses side by side under it */
   .home .doors { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
@@ -114,10 +111,6 @@
 .home-first .food-link { margin: 0; border: 2px solid var(--brass); }
 @media (max-width: 699px) { .home.tray > .home-first { margin-bottom: -8px; } }
 
-/* another way in, under the doors: host anything */
-.home-more { display: grid; gap: 10px; margin-top: 14px; }
-.home-more .food-link { margin: 0; }
-
 /* the smaller doors, shut until wanted */
 .home-fold { margin-top: 14px; }
 .home-fold summary { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 52px; padding: 6px 16px; border-radius: 16px; background: #fff8ea; font-weight: 600; line-height: 1.3; cursor: pointer; list-style: none; }
@@ -126,7 +119,4 @@
 .home-fold[open] summary::after { margin-top: 6px; transform: rotate(-135deg); }
 .home-fold .home-links { margin-top: 8px; }
 
-/* under the train door: people who drive have a page of their own */
-.door-car { display: flex; align-items: center; justify-content: center; min-height: 44px; font-weight: 600; }
-.home .doors li:first-child { flex-direction: column; }
 :root[lang=ar] .sky-name { display: none; }

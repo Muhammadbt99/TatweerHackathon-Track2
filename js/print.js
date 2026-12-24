@@ -1,9 +1,10 @@
 // The plan on one sheet of paper, for "Print" or "Save as PDF". Paper still works when the
 // phone is flat. css/print.css shows only this when printing.
 import { el } from './dom.js';
-import { t, pick, dateText, leaveByText, nextDayText } from './words.js';
+import { t, tripWords, pick, dateText, leaveByText, nextDayText } from './words.js';
 import { clockText } from './time.js';
 import { comfyPlan } from './planner.js';
+import { goesBack } from './rules.js';
 
 // What goes on the paper, or null if there is no plan to print. On "Now" it is the day you
 // started, with any changes since. Anywhere else it is the plan on "My day".
@@ -19,27 +20,27 @@ export function paperPlan(app) {
   if (!stops.length) return null;
   const { data } = app;
   const byId = new Map(data.places.map(p => [p.id, p]));
-  const rides = data.rides.filter(r => r.phone && r.stations.includes(trip.station));
+  const rides = ['car', 'tour'].includes(trip.by) ? [] : data.rides.filter(r => r.phone && r.stations.includes(trip.station));
   return {
     title: t('appName'),
     where: `${app.stationName(trip.station)} · ${dateText(trip.date)}`,
     lead: leaveByText(trip, clockText(trip.depart)),
     leaveBy,
-    gates: data.gatesClose ? t('gates', { time: clockText(trip.depart - data.gatesClose) }) : null,
+    gates: data.gatesClose && !trip.by ? t('gates', { time: clockText(trip.depart - data.gatesClose) }) : null,
     rows: [
-      { at: trip.arrive, text: t('arriveHere') },
+      { at: trip.arrive, text: tripWords(trip, 'arriveHere') },
       ...stops.map(s => ({
         at: s.begin, text: app.placeName(s.id), note: t('until', { time: clockText(s.leave) }),
         phone: byId.get(s.id)?.phone ?? byId.get(s.id)?.whatsapp ?? null,
       })),
-      { at: leaveBy, text: t('leaveForTrain'), key: true },
-      { at: trip.depart, text: t('trainHome') },
-    ],
+      { at: leaveBy, text: tripWords(trip, 'leaveForTrain'), key: true },
+      goesBack(trip) && { at: trip.depart, text: tripWords(trip, 'trainHome') },
+    ].filter(Boolean),
     phones: [
       ...rides.map(r => ({ name: r.limit ? `${pick(r.name)}. ${pick(r.limit)}` : pick(r.name), phone: r.phone, flag: null })),
-      data.railPhone && { name: t('callRail'), phone: data.railPhone, flag: null },
+      data.railPhone && !trip.by && { name: t('callRail'), phone: data.railPhone, flag: null },
     ].filter(Boolean),
-    foot: [t('paperTicket')],
+    foot: trip.by ? [] : [t('paperTicket')],
   };
 }
 

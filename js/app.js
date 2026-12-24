@@ -6,7 +6,7 @@ import { t, setLanguage, language, pick } from './words.js';
 import { forget, isDemo, load, save, started, keepLang } from './store.js';
 import { now } from './clock.js';
 import { toMinutes, departAfter, dubaiDate, dubaiMinutes, addDays } from './time.js';
-import { RULES } from './rules.js';
+import { RULES, TOWNS, WAYS } from './rules.js';
 import { snapTrains, runsOn, suggestPlan } from './planner.js';
 import { loadData } from './data.js';
 import { buildScene, setHour } from './scene.js';
@@ -29,8 +29,9 @@ const $ = id => document.getElementById(id);
 const SCREENS = { home: [homeScreen, homeSky], train: [trainScreen, trainSky], day: [dayScreen, daySky], now: [nowScreen, nowSky] };
 
 // Nothing picked yet, and today's last train in has come: a new plan starts from tomorrow, as Home already says.
-const tooLateToday = ({ station, date, arrive, depart }) => !arrive && !depart && date === dubaiDate(now())
-  && lastIn(station, date) !== null && lastIn(station, date) <= dubaiMinutes(now(), date); // a day with no timetable stays today
+// By road: after nine in the evening.
+const tooLateToday = ({ by, station, date, arrive, depart }) => !arrive && !depart && date === dubaiDate(now())
+  && (by ? dubaiMinutes(now(), date) >= 1260 : lastIn(station, date) !== null && lastIn(station, date) <= dubaiMinutes(now(), date)); // a day with no timetable stays today
 const lastIn = (station, date) => app.data.trains.filter(x => x.toStation === station && runsOn(x, date))
   .reduce((last, x) => Math.max(last ?? 0, toMinutes(x.arrives)), null);
 
@@ -64,41 +65,58 @@ export const app = {
 
   // The form as numbers the planner understands, or null if the times are not filled in yet.
   trip() {
-    const { station, date, people, backBefore } = app.form;
+    const { station, date, people, backBefore, by } = app.form;
     const arrive = toMinutes(app.form.arrive), depart = toMinutes(app.form.depart);
     if (arrive === null || depart === null) return null;
-    return { station, date, people, backBefore, arrive, depart: departAfter(arrive, depart) };
+    const trip = { station, date, people, backBefore, arrive, depart: departAfter(arrive, depart) };
+    if (!by) return trip; // by train
+    return { ...trip, by, start: app.start(), backBefore: by === 'bus' ? app.form.busBefore ?? RULES.busEarly : 0 };
   },
+  // By road: the place the day starts from. The town, unless they picked somewhere else near it.
+  start() {
+    const { start, station } = app.form, place = app.data.places.find(p => p.id === start);
+    return (TOWNS[start]?.station ?? place?.nearestStation) === station ? start : Object.keys(TOWNS).find(id => TOWNS[id].station === station);
+  },
+  startName(id) { return TOWNS[id] ? t(`towns.${id}`) : app.placeName(id); },
+  // Train, car, bus, taxi or tour. The times stay; for a train they move to one that runs.
+  setWay(way) {
+    app.form.by = way === 'train' ? '' : way;
+    if (tooLateToday(app.form)) app.form.date = addDays(app.form.date, 1);
+    app.fitTimes();
+    app.saveForm();
+  },
+  // A train time must be one that runs that day. By road any time will do.
+  fitTimes() { if (!app.form.by) Object.assign(app.form, snapTrains(app.form, app.data.trains)); },
 
   // Suggest a fresh plan, but keep your own changes if the trip is still the same.
   planDay() {
     app.keepPlan();
     app.go('day');
   },
+  // which trip an order was made for
+  keyOf: trip => JSON.stringify([trip.station, trip.date, trip.arrive, trip.depart, ...(trip.by ? [trip.by, trip.start] : [])]),
   keepPlan() {
     const trip = app.trip();
     if (!trip) { dropOldAsk(null); return; }
     dropOldAsk(trip).then(gone => { if (gone) app.toast(t('rideAsk.dropped')); });
-    const key = JSON.stringify([trip.station, trip.date, trip.arrive, trip.depart]);
-    if (key !== app.planFor) {
-      const before = app.planFor && app.order?.length ? JSON.stringify(app.order) : null;
+    const key = app.keyOf(trip);
+    const fresh = key !== app.planFor; // a new plan: nobody has seen what was in it before
+    if (fresh) {
       app.setOrder(suggestPlan(trip, app.data.plan)?.order ?? []);
-      // the old plan was made for other trains: say so, so a changed plan is no surprise
-      if (before && before !== JSON.stringify(app.order)) setTimeout(() => app.toast(t('redone')), 0);
       app.planFor = key;
       save('planFor', key);
     }
-    app.fitGoal(trip, key);
+    app.fitGoal(trip, key, fresh);
   },
   // You came by a cafe's own link: put it in the day once for these trains. Take it out, and it stays out.
-  fitGoal(trip, key) {
+  fitGoal(trip, key, fresh) {
     const { goal } = app, place = goal && app.data.places.find(p => p.id === goal.id);
     if (!place || goal.key === key || (place.nearestStation && place.nearestStation !== trip.station)) return;
     const fitted = withGoal(trip, app.order, goal.id, app.data.plan);
     if (fitted) {
       app.setGoal({ id: goal.id, key }); // not when there was no time: with less spare time asked for, it may fit
       app.setOrder(fitted.order);
-      if (fitted.dropped.length) setTimeout(() => app.toast(t('goal.tookOut', { place: app.placeName(goal.id), others: fitted.dropped.map(app.placeName).join(' + ') })), 0);
+      if (!fresh && fitted.dropped.length) setTimeout(() => app.toast(t('goal.tookOut', { place: app.placeName(goal.id), others: fitted.dropped.map(app.placeName).join(' + ') })), 0);
     } else setTimeout(() => app.toast(t('goal.noTime', { place: app.placeName(goal.id) })), 0);
   },
   setGoal(goal) { app.goal = goal; save('goal', goal); },
@@ -247,6 +265,8 @@ function openGoal() {
 }
 
 async function start() {
+  if (!WAYS.includes(app.form.by) || app.form.by === 'train') app.form.by = '';
+  const way = new URLSearchParams(location.search).get('by'); // car.html sends people here as drivers
   const was = load('form'); // the trip as you left it
   const wantedLang = new URLSearchParams(location.search).get('lang');
   setLanguage(wantedLang ?? load('lang') ?? (navigator.language?.startsWith('ar') ? 'ar' : 'en'));
@@ -294,12 +314,13 @@ async function start() {
   finishSends(app);
   followOwners(app); // owners' Open, Busy or Closed today, before any plan is suggested
   findBoards(app); // who can be told "I'm coming": asked early, so the button is there when the plan is
+  if (WAYS.includes(way) && !app.day) app.setWay(way);
   openGoal();
   if (app.day && !location.hash && dubaiMinutes(now(), app.day.trip.date) > app.day.trip.depart + 240) app.setDay(null); // long over: before the dates below look at it
   if (app.form.date < dubaiDate(now()) && !app.day) app.form.date = dubaiDate(now()); // an old trip
   if (!demoTrip && !app.day && tooLateToday(app.form)) app.form.date = addDays(app.form.date, 1);
   // only trains that run that day; but the same trip opened again keeps its times ("Plan from now", or typed)
-  if (!app.day && (app.form.date !== was?.date || app.form.station !== was?.station)) Object.assign(app.form, snapTrains(app.form, app.data.trains));
+  if (!app.day && (app.form.date !== was?.date || app.form.station !== was?.station)) app.fitTimes();
   if (app.day && !location.hash && dubaiMinutes(now(), app.day.trip.date) > app.day.trip.arrive - 60) location.replace('#now'); // you closed the app during your day: straight back to "Now"
   if (!location.hash) location.replace(`#${firstScreen()}`);
   if (app.form.arrive) app.sunTo(toMinutes(app.form.arrive));

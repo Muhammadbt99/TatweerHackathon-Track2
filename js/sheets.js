@@ -1,7 +1,7 @@
 // The short lists that slide up over a screen.
 import { el, icon } from './dom.js';
 import { t, pick, language, lengthText, phoneShown } from './words.js';
-import { RULES } from './rules.js';
+import { RULES, TOWNS } from './rules.js';
 import { tryPlace, comfyPlan, runsOn } from './planner.js';
 import { taxiEstimate } from './rides.js';
 import { span, time } from './screen-day.js';
@@ -84,8 +84,8 @@ export function ridesSheet(app) {
   app.redoSheet = () => ridesSheet(app); // in the other language, if it changes while open
   const rides = app.data.rides.filter(r => r.stations.includes(app.form.station) && runsOn(r, app.form.date));
   app.sheet(t('book'),
-    app.data.advice && el('p', { class: 'advice' }, pick(app.data.advice)),
-    app.trip() && canAsk(app.trip(), app.data.trains) && askCard(app.trip(), app.data.trains),
+    app.data.advice && !app.form.by && el('p', { class: 'advice' }, pick(app.data.advice)),
+    app.trip() && !app.form.by && canAsk(app.trip(), app.data.trains) && askCard(app.trip(), app.data.trains),
     el('ul', { class: 'rides' }, rides.map(r => el('li', {},
       el('div', { class: 'ride-what' },
         el('h3', { dir: 'auto' }, pick(r.name)),
@@ -98,15 +98,21 @@ export function ridesSheet(app) {
     driverDay(app) && driverLink(app));
 }
 
+// What "how far" is measured from: the station, or for people who come by road the place they start from.
+const from = (app, station) => {
+  const id = app.form.by && (TOWNS[app.start()]?.at ?? app.start());
+  return app.data.places.find(p => p.id === id && typeof p.lat === 'number') ?? station;
+};
+
 // Where to eat near the station: our own checked places and the map's, nearest first. Each one opens in the
 // phone's maps app; ours with a number can be called.
 export function eatSheet(app) {
   app.redoSheet = () => eatSheet(app); // in the other language, if it changes while open
   const station = app.data.stations.find(s => s.id === app.form.station);
-  const list = station ? whereToEat(app.data, station) : [];
+  const list = station ? whereToEat(app.data, station, from(app, station)) : [];
   app.sheet(t('eat.title'),
-    list.length === 0 ? el('p', { class: 'quiet' }, t('eat.none')) : eatList(list),
-    el('a', { class: 'link eat-food icon-link', href: `food.html?station=${station?.id ?? 'liwa'}` }, icon('restaurant'), t('food.title')));
+    list.length === 0 ? el('p', { class: 'quiet' }, t('eat.none')) : eatList(list, !!app.form.by),
+    el('a', { class: 'link eat-food icon-link', href: `food.html?station=${station?.id ?? 'liwa'}` }, icon('restaurant'), t('eat.menus')));
 }
 
 // Near the station: toilets, a mosque, cash, a pharmacy, a clinic and fuel, the nearest few of each, from the map.
@@ -114,7 +120,7 @@ export function eatSheet(app) {
 export function essentialsSheet(app) {
   app.redoSheet = () => essentialsSheet(app); // in the other language, if it changes while open
   const station = app.data.stations.find(s => s.id === app.form.station);
-  const groups = station ? nearStation(app.data.essentials, station) : [];
+  const groups = station ? nearStation(app.data.essentials, station, 3, from(app, station)) : [];
   app.sheet(t('essentials.title'),
     groups.length === 0 ? el('p', { class: 'quiet' }, t('essentials.none')) : el('div', { class: 'essentials' },
       ...groups.map(g => el('section', { class: `essential ${g.kind}` },
@@ -122,7 +128,7 @@ export function essentialsSheet(app) {
         el('ul', { class: 'eat' }, g.places.map(p => el('li', {},
           el('div', { class: 'eat-what' },
             el('h4', { dir: 'auto' }, p.name ? pick(p.name) : t(`essentials.one.${g.kind}`)),
-            el('p', {}, distanceText(p.km))),
+            el('p', {}, distanceText(p.km, !!app.form.by))),
           el('div', { class: 'eat-go' },
             el('a', { class: 'eat-map', href: mapLink(p), target: '_blank', rel: 'noopener' }, t('eat.map'))))))))),
     el('p', { class: 'quiet essentials-note' }, t('essentials.note')));

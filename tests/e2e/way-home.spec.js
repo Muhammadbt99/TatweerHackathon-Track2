@@ -50,7 +50,8 @@ test("a shared plan leaves at the same time as mine, when someone walks slowly",
 	await plan(page, "en", "09:20"); // a day with room for ten minutes more
 	const leave = page.locator(".route .leave, .route li", { hasText: t("leaveForTrain") }).first();
 	const before = (await leave.innerText()).match(/\d\d:\d\d/)[0];
-	await page.locator(".slow").click();
+	await page.locator('[data-opener="back"]').click();
+	await page.getByRole("button", { name: t("sooner") }).click();
 	await expect(leave).not.toContainText(before);
 	const mine = (await leave.innerText()).match(/\d\d:\d\d/)[0];
 	await page.getByRole("button", { name: t("share"), exact: true }).click();
@@ -74,18 +75,18 @@ test("a ride that isn't certain says so, and a place says what we don't know abo
 });
 
 test("after the day's last train in, a new plan starts from tomorrow; before it, or with a train picked, from today", async ({ page }) => {
-	const day = page.getByRole("combobox", { name: t("day") });
-	for (const [at, date] of [["2026-12-26T12:45:00Z", "2026-12-26"], ["2026-12-26T17:30:00Z", "2026-12-27"]]) {
+	const day = page.locator(".day-pick");
+	for (const [at, date] of [["2026-12-26T12:45:00Z", "26 Dec"], ["2026-12-26T17:30:00Z", "27 Dec"]]) {
 		await page.clock.setSystemTime(new Date(at));
 		await page.goto("/?lang=en");
 		await page.reload();
-		await page.getByRole("button", { name: "My train" }).click();
-		await expect(day).toHaveValue(date);
+		await page.getByRole("button", { name: "My trip" }).click();
+		await expect(day).toContainText(date);
 		await page.evaluate(() => localStorage.clear());
 	}
 	// somebody already in Liwa this evening keeps today
 	await page.evaluate(() => localStorage.setItem("liwa.form", JSON.stringify({ station: "liwa", date: "2026-12-26", arrive: "15:30", depart: "21:20", people: 2, backBefore: 30 })));
 	await page.goto("/?lang=en#train");
 	await page.reload();
-	await expect(day).toHaveValue("2026-12-26");
+	await expect(day).toContainText("26 Dec");
 });

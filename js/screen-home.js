@@ -2,9 +2,8 @@
 import { essentialsSheet } from './sheets.js';
 import { el, icon } from './dom.js';
 import { t, language, dateText } from './words.js';
-import { addDays, clockText, dubaiDate, dubaiMinutes } from './time.js';
+import { clockText, dubaiDate } from './time.js';
 import { now } from './clock.js';
-import { snapTrains, timetable } from './planner.js';
 import { isDemo } from './store.js';
 import { finjan } from './screen-train.js';
 import { askAvailable } from './ask.js';
@@ -21,22 +20,11 @@ export function homeSky() {
 }
 
 // One door: a big link with an icon, a name and one plain sentence.
-// `tags`: a few short facts shown as chips on a phone, where the door is a big card.
-const door = (kind, href, node, word, why, tags = []) => el('a', { class: `door ${kind}`, href },
+const door = (kind, href, node, word, why) => el('a', { class: `door ${kind}`, href },
   el('span', { class: 'door-node' }, icon(node)),
   el('span', { class: 'door-art', 'aria-hidden': 'true' }, icon(node)),
-  tags.length > 0 && el('span', { class: 'door-tags' }, tags.map(x => el('span', {}, x))),
   el('span', { class: 'door-words' }, el('strong', {}, t(word)), el('small', {}, t(why))),
   icon('go'));
-
-// Today's trains still to come into Liwa (or tomorrow's, late in the day), from the timetable: "08:55 · 15:30 · …"
-const trainsToday = app => {
-  if (!app.data) return [];
-  const today = dubaiDate(now()), trainsOn = date => timetable(app.data.trains, 'liwa', date).arrive;
-  const left = trainsOn(today).filter(m => m > dubaiMinutes(now(), today)); // a train that has gone helps nobody
-  const next = left.length ? left : trainsOn(addDays(today, 1));
-  return next.length ? [t(left.length ? 'doorTrainsToday' : 'doorTrainsTomorrow'), ...next.map(m => clockText(m))] : [];
-};
 
 // A trip already planned in this browser: back to it in one tap (it ends from the Now screen).
 function tripCard(app) {
@@ -63,14 +51,12 @@ export function homeScreen(app) {
     el('div', { class: 'home-first' }, linkBar(`stage.html?demo=1&${lang}`, 'bell', 'seeIt.link')), // the special part, before the doors
     el('h2', { class: 'sr' }, t('doorsTitle')),
     el('ul', { class: 'doors' },
-      el('li', {}, door('visit', '#train', 'train', 'doorVisit', 'doorVisitWhy', trainsToday(app)),
-        el('a', { class: 'link door-car', href: `car.html?${lang}${isDemo ? '&demo=1' : ''}` }, t('car.home'))),
+      el('li', {}, door('visit', '#train', 'pin', 'doorVisit', 'doorVisitWhy')),
       // The owner's door opens the page for every business: when visitors come, and about how many.
       el('li', {}, door('food', `food.html?${lang}${isDemo ? '&demo=1' : ''}`, 'restaurant', 'foodLink', 'foodLinkWhy')),
       el('li', {}, door('owner', `business.html?${lang}`, 'board', 'doorOwner', 'doorOwnerWhy'))),
-    el('div', { class: 'home-more' }, linkBar(`together.html?${lang}`, 'board', 'together.link')),
     el('p', { class: 'home-note' }, t('homeNote'), ' ', el('a', { class: 'link', href: `try.html?${lang}` }, t('sides.link'))),
-    el('details', { class: 'home-fold' }, el('summary', {}, t('homeMore')), el('ul', { class: 'home-links' }, installItem(app), [[`why.html?${lang}`, 'why.home', 'cafe'], [`numbers.html?${lang}`, 'numbers.title', 'check'], [`local.html?${lang}`, 'local.home', 'train'], [`drivers.html?${lang}`, 'rideAsk.jump', 'car'], [`passport.html?${lang}`, 'passport.home', 'pin']]
+    el('details', { class: 'home-fold' }, el('summary', {}, t('homeMore')), el('ul', { class: 'home-links' }, installItem(app), [[`together.html?${lang}`, 'together.link', 'board'], [`why.html?${lang}`, 'why.home', 'cafe'], [`numbers.html?${lang}`, 'numbers.title', 'check'], [`local.html?${lang}`, 'local.home', 'train'], [`drivers.html?${lang}`, 'rideAsk.jump', 'car'], [`passport.html?${lang}`, 'passport.home', 'pin']]
       .map(([href, words, name]) => el('li', {}, el('a', { href }, icon(name), el('span', {}, t(words))))))),
     askLink(),
     history(app));
@@ -82,13 +68,14 @@ function history(app) {
   if (!trips.length) return null;
   const again = kept => {
     const form = { ...app.form, station: kept.station, date: dubaiDate(now()), arrive: clockText(kept.arrive), depart: clockText(kept.depart % 1440) };
-    Object.assign(form, snapTrains(form, app.data.trains));
+    Object.assign(form, { by: kept.by ?? '', start: kept.start ?? '' });
     app.form = form;
+    app.fitTimes();
     app.saveForm();
     app.setOrder(kept.order);
     app.setGoal(null); // the same places as last time, and no others
     const trip = app.trip();
-    if (trip) { app.planFor = JSON.stringify([trip.station, trip.date, trip.arrive, trip.depart]); save('planFor', app.planFor); }
+    if (trip) { app.planFor = app.keyOf(trip); save('planFor', app.planFor); }
     app.go('train');
   };
   const share = async kept => {

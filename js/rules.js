@@ -1,6 +1,7 @@
 // The numbers we chose. They are our own choices, not official railway rules.
 // Change them here and the whole app follows.
 export const RULES = {
+  busEarly: 10,      // minutes to be back at the stop before a bus home
   leaveStation: 15,  // minutes to get off the train and out of the station
   backBefore: 30,    // minutes to be back before the train. A user may raise it, never lower it.
   backBeforeMax: 90,
@@ -23,6 +24,22 @@ export const RULES = {
   daylight: ['07:00', '17:40'],
   daylightByMonth: {},
 };
+
+// ---------- how people come ----------
+// A trip with `by` came by road; one without it came by train. Whoever drives, or is driven, leaves from the last
+// place when they like. A bus goes back from where they got off, and doesn't wait.
+export const WAYS = ['train', 'car', 'bus', 'taxi', 'tour'];
+export const byRoad = trip => !!trip.by;
+export const goesBack = trip => !trip.by || trip.by === 'bus';
+// The two towns, as a place to start from. Their drives are borrowed from a place in the middle of each.
+export const TOWNS = { 'town-liwa': { station: 'liwa', at: 'mezairaa-fort' }, 'town-madinat-zayed': { station: 'madinat-zayed', at: 'latte-cafe' } };
+// Where the day begins, as an id our drive times know.
+export const startOf = trip => TOWNS[trip.start]?.at ?? trip.start ?? trip.station;
+// Minutes to be back before the train or the bus. A car leaves when they say.
+export const leastEarly = trip => (byRoad(trip) ? RULES.busEarly : RULES.backBefore);
+export const backEarly = trip => (goesBack(trip) ? Math.max(trip.backBefore ?? 0, leastEarly(trip)) : 0);
+// Minutes before they can set off after getting in.
+export const offIn = trip => (byRoad(trip) ? 0 : RULES.leaveStation);
 
 // [dawn, dusk] on a date such as "2026-12-19".
 export const daylightOn = date => RULES.daylightByMonth[date.slice(5, 7)] ?? RULES.daylight;

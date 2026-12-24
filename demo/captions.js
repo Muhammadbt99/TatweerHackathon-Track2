@@ -75,24 +75,24 @@ export const CAPTIONS = {
     sub: { en: 'And the UAE’s emergency numbers, one tap each: 999 police, 998 ambulance, 997 fire.', ar: 'وأرقام الطوارئ في الإمارات، بنقرة واحدة: 999 الشرطة، 998 الإسعاف، 997 الدفاع المدني.' },
   },
   food: {
-    kicker: { en: 'The visitor · Food near the station', ar: 'الزائر · الطعام قرب المحطة' },
+    kicker: { en: 'The visitor · Where to eat', ar: 'الزائر · أين تأكل' },
     main: { en: 'Menus with prices. {name} is an example, and says so.', ar: 'قوائم بالأسعار. {name} مثال خيالي، ومكتوب عليه ذلك.' },
     fallback: { en: 'Menus with prices, from local businesses. These examples are made up, and say so.', ar: 'قوائم بالأسعار من أعمال محلية. هذه الأمثلة خيالية، ومكتوب عليها ذلك.' },
     sub: { en: 'Pick dishes and the order goes to the owner on WhatsApp. Pay at pickup.', ar: 'اختر الأطباق ويصل الطلب إلى صاحب العمل عبر واتساب. الدفع عند الاستلام.' },
   },
   business: {
     kicker: { en: 'Any Liwa business · For businesses', ar: 'أي عمل في ليوا · للأعمال' },
-    main: { en: '{about} today. Open by {open}.', ar: '{about} اليوم. افتح قبل {open}.' },
-    fallback: { en: 'When do visitors come, and how many? Two weeks ahead, for any shop or cafe.', ar: 'متى يأتي الزوار، وكم عددهم؟ أسبوعان مقدمًا، لأي متجر أو مقهى.' },
+    main: { en: '{about} today. The first gets in at {open}.', ar: '{about} اليوم. يصل الأول الساعة {open}.' },
+    fallback: { en: 'When do the trains come in? Two weeks ahead, for any shop or cafe.', ar: 'متى تصل القطارات؟ أسبوعان مقدمًا، لأي متجر أو مقهى.' },
     sub: {
-      en: 'From train times, 400 seats a train, ticket sales, holidays and weather. An estimate.',
-      ar: 'من مواعيد القطار و400 مقعد لكل قطار ومبيعات التذاكر والعطل والطقس، وهو تقدير.',
+      en: 'And the hours likely to be busy. An estimate, not a count.',
+      ar: 'والساعات التي يُتوقع فيها الازدحام، وهو تقدير وليس عددًا.',
     },
   },
   listing: {
     kicker: { en: 'Any Liwa business · Add your business', ar: 'أي عمل في ليوا · أضف نشاطك' },
     main: { en: 'Any shop or cafe can add itself, free.', ar: 'أي متجر أو مقهى يمكنه إضافة نفسه مجانًا.' },
-    sub: { en: 'A menu with prices, photos and WhatsApp. No account. Train visitors see it under Food near the station.', ar: 'قائمة بالأسعار وصور وواتساب. بلا حساب. يراها زوار القطار في «الطعام قرب المحطة».' },
+    sub: { en: 'A menu with prices, photos and WhatsApp. No account. Visitors see it under Where to eat.', ar: 'قائمة بالأسعار وصور وواتساب. بلا حساب. يراها الزوار في «أين تأكل».' },
   },
 
   close: {

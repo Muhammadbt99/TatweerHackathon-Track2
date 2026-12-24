@@ -1,4 +1,4 @@
-// For businesses (business.html): when train visitors are in Liwa, and about how many, for the next
+// For businesses (business.html): when the trains come in and which hours are likely busy, for the next
 // two weeks. Nothing to set up and nothing typed in: the trains come from the timetable (refreshed every
 // day from Etihad Rail's own feed when the site is published), the weather from Open-Meteo, the
 // holidays and school breaks from data/calendar.json. The numbers: js/visitors.js says where they come from.
@@ -17,13 +17,12 @@ if (isDemo) {
 }
 import { loadData } from './data.js';
 import { addDays, clockText, dubaiDate, dubaiMinutes } from './time.js';
-import { STEP, roughly } from './visitors.js';
+import { STEP } from './visitors.js';
 import { liwaWeather } from './busy.js';
 import { expectDay } from './expect.js';
 import { buildScene, setHour } from './scene.js';
 import { getWishes, wishBoard } from './wishes.js';
 import { askBoard, askFeed } from './ride-asks.js';
-import { worthCard } from './worth.js';
 import { goalLink } from './goal.js';
 import { isSight } from './planner.js';
 import { giveCalendar, trainsFile, TRAIN_ALARM } from './ics.js';
@@ -35,7 +34,6 @@ let wishes; // what visitors could not find: undefined while loading, null if it
 let calMade = false; // the weather can redraw the card just after the tap: "Done" has to stay
 const CAL_DAYS = 7; // a week of reminders: enough to plan, not a flood
 let asks; // rides wanted, for drivers: the same three states
-let value = null; // "What is it worth to you?": kept between draws, so typing is never interrupted
 
 const number = n => n.toLocaleString(language() === 'ar' ? 'ar-AE-u-nu-latn' : 'en-GB');
 const hour = at => clockText(at % 1440);
@@ -48,38 +46,20 @@ function drawDays(days) {
     type: 'button', class: 'biz-tile', 'aria-pressed': String(d.date === picked),
     onclick: () => { picked = d.date; draw(); },
   }, el('span', { class: 'biz-when' }, dateText(d.date)),
-  el('strong', {}, d.visitors.arrive.length ? `~${number(roughly(d.visitors.about))}` : '–'),
+  el('strong', {}, d.visitors.arrive.length ? counted('trains', d.visitors.arrive.length) : '–'),
   weather[d.date] && el('span', { class: 'biz-weather' }, `${weather[d.date].max}°${weather[d.date].rain >= 1 ? ' ☂' : ''}`)))));
   if (at >= 0) $('days').children[at]?.querySelector('button').focus({ preventScroll: true });
 }
 
-// What to do about it: when to open, when to have the most staff, a quieter stretch to restock, and the last
-// train home. All from the hour-by-hour estimate and the timetable: nothing new is assumed.
-function dayPlan(v) {
-  if (!v.arrive.length) return [];
-  const open = v.hours.filter(h => h.about > 0);
-  const stretch = (pick, around) => { // the run of hours that pass `pick`, around one hour
-    let from = v.hours.indexOf(around), to = from;
-    while (from > 0 && pick(v.hours[from - 1])) from--;
-    while (to < v.hours.length - 1 && pick(v.hours[to + 1])) to++;
-    return { from: v.hours[from].at, to: v.hours[to].at + STEP };
-  };
-  const plan = [{ key: 'open', time: v.arrive[0] }];
-  plan.push({ key: 'staff', ...stretch(h => h.about >= v.busiest.about * 0.7, v.busiest), n: v.busiest.about });
-  const calm = open.find(h => h.at < v.busiest.at && h.about <= v.busiest.about * 0.4);
-  if (calm) plan.push({ key: 'calm', ...stretch(h => h.about > 0 && h.about <= v.busiest.about * 0.4 && h.at < v.busiest.at, calm) });
-  plan.push({ key: 'last', time: v.home.at(-1) });
-  return plan;
-}
-
-const visitors = v => counted('visitors', roughly(v.about), number(roughly(v.about)));
+// What the timetable says about a day: the trains, and the seats on them. How many people get off at Liwa, nobody publishes.
+const seats = v => t('biz.seats', { trains: counted('trains', v.arrive.length), seats: number(v.upTo) });
 
 // The last day our timetable covers. After it we do not know, which is not the same as no trains.
 const lastKnown = () => data.trains.filter(x => x.toStation === 'liwa').reduce((last, x) => (x.validTo > last ? x.validTo : last), '');
 
 function drawDay(d) {
   const v = d.visitors;
-  const top = Math.max(1, ...v.hours.map(h => h.high));
+  const top = Math.max(1, ...v.hours.map(h => h.about));
   const why = r => (r.name ? pick(r.name) : t(`busy.${r.key}`, { max: r.max }));
   // the half hour we are in right now, when the chart is for today (minutes since this date's midnight)
   const at = dubaiMinutes(now(), d.date);
@@ -87,41 +67,36 @@ function drawDay(d) {
   $('day').replaceChildren(
     el('h2', {}, dateText(d.date)),
     ...(v.arrive.length === 0 ? [el('p', { class: 'biz-big' }, t(d.date > lastKnown() ? 'biz.noTimesDay' : 'biz.noTrains'))] : [
-      el('p', { class: 'biz-big' }, t('biz.about', { visitors: visitors(v) })),
-      el('p', { class: 'biz-range' }, t('biz.range', { low: number(roughly(v.low, 'floor')), high: number(roughly(v.high, 'ceil')) })),
-      el('ol', { class: 'biz-plan', 'aria-label': t('biz.planTitle') }, dayPlan(v).map(s => el('li', { class: `biz-do ${s.key}` },
-        t(`biz.do.${s.key}`, { time: hour(s.time ?? 0), from: hour(s.from ?? 0), to: hour(s.to ?? 0), n: number(s.n >= 100 ? Math.round(s.n / 50) * 50 : s.n ?? 0) })))),
+      el('p', { class: 'biz-big' }, seats(v)),
+      el('p', {}, t('biz.unknown')),
+      el('ol', { class: 'biz-plan' }, el('li', { class: 'biz-do open' }, t('biz.trainsIn', { times: v.arrive.map(hour).join(' · ') })),
+        el('li', { class: 'biz-do last' }, t('biz.shareHome', { time: hour(v.home.at(-1)) }))),
       el('ul', { class: 'busy-why' }, d.reasons.map(r => el('li', { class: r.up ? 'up' : 'down' }, icon(r.up ? 'up' : 'down'), why(r)))),
       el('h3', {}, t('biz.byHour')),
       el('ol', { class: 'biz-hours', 'aria-label': t('biz.byHour') }, v.hours.map(h => el('li', {
-        class: [h === v.busiest && 'peak', h === current && 'now'].filter(Boolean).join(' '), title: `${hour(h.at)}: ~${number(h.about)} (${number(h.low)}–${number(h.high)})`,
-      }, el('span', { class: 'sr' }, `${hour(h.at)}: ~${number(h.about)}${h === current ? ` (${t('biz.nowTag')})` : ''}`),
-      h === current && el('span', { class: 'now-tag', style: `--h:${h.high / top}`, 'aria-hidden': 'true' }, t('biz.nowTag')),
-      el('span', { class: 'spread', style: `--h:${h.high / top}`, 'aria-hidden': 'true' }),
+        class: [h === v.busiest && 'peak', h === current && 'now'].filter(Boolean).join(' '),
+      }, el('span', { class: 'sr' }, `${hour(h.at)}: ${t(`biz.level.${level(h, v)}`)}${h === current ? ` (${t('biz.nowTag')})` : ''}`),
+      h === current && el('span', { class: 'now-tag', style: `--h:${h.about / top}`, 'aria-hidden': 'true' }, t('biz.nowTag')),
       el('span', { class: 'col', style: `--h:${h.about / top}; --t:${h.about / top}`, 'aria-hidden': 'true' }),
       v.arrive.some(a => a > h.at - STEP && a <= h.at) && el('span', { class: 'came', 'aria-hidden': 'true' }, icon('train')), el('span', { class: 'hour' }, h.at % 180 === 0 ? hour(h.at) : '')))),
-      el('h3', {}, t('biz.arrivals')),
-      el('ol', { class: 'biz-arrivals' }, v.byTrain.map(x => el('li', {},
-        el('strong', {}, hour(x.at)), el('span', {}, t('biz.onTrain', { n: number(x.about) }))))),
       el('div', { class: 'biz-keep' },
         el('button', { type: 'button', class: 'biz-share', onclick: () => share(d) }, icon('share'), t('biz.share')),
         el('button', { type: 'button', class: 'biz-print-it', onclick: () => window.print() }, icon('print'), t('biz.print'))),
     ]));
 }
 
-// The busiest stretch of a day, from the plan ("Most staff 17:00–19:00").
-const busiest = v => dayPlan(v).find(s => s.key === 'staff');
+// An hour beside the day's busiest one: a shape, not a count.
+const level = (h, v) => (h.about === 0 ? 'none' : h.about >= v.busiest.about * 0.7 ? 'busy' : h.about <= v.busiest.about * 0.4 ? 'quiet' : 'some');
 
 // The day as plain words, to send on WhatsApp or anywhere the phone's share sheet goes. Nothing is sent by us.
 export function shareText(d, link) {
-  const v = d.visitors, top = busiest(v);
+  const v = d.visitors;
   return [
-    `${dateText(d.date)}: ${t('biz.about', { visitors: visitors(v) })} (${t('biz.range', { low: number(roughly(v.low, 'floor')), high: number(roughly(v.high, 'ceil')) })})`,
-    top && t('biz.shareBusy', { from: hour(top.from), to: hour(top.to) }),
-    t('biz.shareIn', { times: v.arrive.map(hour).join(' · ') }),
+    `${dateText(d.date)}: ${seats(v)}`,
+    t('biz.trainsIn', { times: v.arrive.map(hour).join(' · ') }),
     t('biz.shareHome', { time: hour(v.home.at(-1)) }),
     link,
-  ].filter(Boolean).join('\n');
+  ].join('\n');
 }
 
 async function share(d) {
@@ -132,18 +107,17 @@ async function share(d) {
   window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank', 'noopener');
 }
 
-// One A4 sheet of the two weeks for a counter wall: each day, about how many, the busiest hours, the trains.
+// One A4 sheet of the two weeks for a counter wall: each day, its seats and its trains.
 function drawPaper(days) {
   $('paper').replaceChildren(
     el('h2', {}, `${t('biz.title')} · ${t('appName')}`),
     el('table', {},
-      el('thead', {}, el('tr', {}, ...['paperDay', 'paperAbout', 'paperBusy', 'paperIn', 'paperHome'].map(k => el('th', {}, t(`biz.${k}`))))),
+      el('thead', {}, el('tr', {}, ...['paperDay', 'paperSeats', 'paperIn', 'paperHome'].map(k => el('th', {}, t(`biz.${k}`))))),
       el('tbody', {}, days.map(d => {
-        const v = d.visitors, top = v.arrive.length ? busiest(v) : null;
+        const v = d.visitors;
         return el('tr', {},
           el('td', {}, dateText(d.date)),
-          el('td', {}, v.arrive.length ? `~${number(roughly(v.about))}` : '–'),
-          el('td', {}, top ? `${hour(top.from)}–${hour(top.to)}` : '–'),
+          el('td', {}, v.arrive.length ? number(v.upTo) : '–'),
           el('td', {}, v.arrive.map(hour).join(' · ') || '–'),
           el('td', {}, v.home.length ? hour(v.home.at(-1)) : '–'));
       }))),
@@ -152,7 +126,7 @@ function drawPaper(days) {
 
 // The week's trains into the phone's own calendar, with an alarm before each. Made on the phone, nothing is sent.
 function trainCalendar(days) {
-  const trains = days.slice(0, CAL_DAYS).flatMap(d => d.visitors.byTrain.map(x => ({ date: d.date, at: x.at, about: x.about })))
+  const trains = days.slice(0, CAL_DAYS).flatMap(d => d.visitors.byTrain.map(x => ({ date: d.date, at: x.at })))
     .filter(x => x.at > dubaiMinutes(now(), x.date)); // not the ones that have already come in today
   if (!trains.length) return null;
   const said = el('p', { class: 'cal-said', role: 'status' }, calMade ? t('trainCal.made') : '');
@@ -208,8 +182,6 @@ function draw() {
   if (none) $('day').replaceChildren(el('p', { class: 'biz-big' }, t('biz.noTimes')));
   else drawDay(days.find(d => d.date === picked) ?? days[0]);
   drawPaper(days);
-  if (value?.lang !== language()) { value = worthCard(); $('worth').replaceChildren(value.node); }
-  value.set(days.reduce((sum, d) => sum + (d.visitors.arrive.length ? d.visitors.about : 0), 0));
   const cal = [language(), days[0].date, Object.keys(weather).length].join(); // only when it changes, so the focus stays on the button
   if ($('calendar').dataset.key !== cal) { $('calendar').dataset.key = cal; $('calendar').replaceChildren(...[trainCalendar(days)].filter(Boolean)); }
   if (asks !== undefined) $('asks').replaceChildren(askBoard(asks, data));

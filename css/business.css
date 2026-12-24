@@ -36,20 +36,9 @@
 .biz-tile:hover { transform: translateY(-2px); }
 @media (prefers-reduced-motion: reduce) { .biz-tile { transition: none; } }
 .biz-hours .col { background: #3c4f86; opacity: 1; }
-.biz-range { font: 400 1.375rem/1.2 var(--poster); padding-top: 4px; color: var(--night); }
 .biz-plan { display: grid; gap: 8px; margin: 14px 0 6px; padding: 0; list-style: none; }
-.biz-do { padding: 10px 14px 10px 40px; border-radius: 12px; background: #f3ead7; position: relative; font-weight: 600; color: var(--night); }
-.biz-do::before { position: absolute; inset-inline-start: 14px; top: 10px; font-weight: 800; }
-.biz-do.open::before { content: "1"; } .biz-do.staff::before { content: "2"; } .biz-do.calm::before { content: "3"; } .biz-do.last::before { content: "4"; }
-[dir=rtl] .biz-do { padding: 10px 40px 10px 14px; }
-.biz-arrivals { display: grid; gap: 6px; margin: 8px 0 10px; padding: 0; list-style: none; }
-.biz-arrivals li { display: grid; grid-template-columns: auto 1fr; gap: 2px 14px; align-items: baseline; padding: 10px 14px; border-radius: 12px; background: #f3ead7; }
-.biz-arrivals strong { font: 400 1.5rem/1 var(--poster); color: var(--night); grid-row: span 2; align-self: center; }
-.biz-arrivals small { display: flex; align-items: center; gap: 4px; color: var(--palm); font-weight: 600; }
-.biz-arrivals small svg { width: 14px; height: 14px; }
+.biz-do { padding: 10px 14px; border-radius: 12px; background: #f3ead7; position: relative; font-weight: 600; color: var(--night); }
 #foot:empty { display: none; }
-.biz-arrivals strong { grid-row: auto; }
-.biz-hours .spread { position: absolute; bottom: 0; inset-inline: 0; height: calc(var(--h) * 100%); border-radius: 4px 4px 0 0; background: rgb(60 79 134 / .14); }
 .biz-hours .col { position: relative; background: linear-gradient(to top, #2c3d70, color-mix(in srgb, #2c3d70, #e2a34a calc(var(--t) * 70%))); border-radius: 3px 3px 0 0; }
 .biz-hours .peak .col { background: var(--terra); }
 .biz-hours .came { position: absolute; bottom: -2px; left: 50%; transform: translate(-50%, 100%); color: var(--terra); }
@@ -107,15 +96,6 @@
 .wish-list .mine { box-shadow: inset 0 0 0 2px var(--terra); }
 .wish-list .ride-mine { font-weight: 700; opacity: 1; color: var(--terra); }
 
-/* what it is worth: the owner's own numbers (js/worth.js) */
-.worth { display: grid; justify-items: start; }
-.worth label { margin-top: 14px; font-weight: 700; }
-.worth #worth-sale { width: min(100%, 200px); min-height: 48px; margin-top: 6px; padding: 8px 14px; border: 2px solid var(--earth); border-radius: 12px; background: #fff; color: var(--ink); font: 600 1.125rem/1.2 inherit; font-family: inherit; }
-.worth #worth-share { width: 100%; min-height: 44px; margin: 10px 0; accent-color: var(--terra); }
-.worth output { font-weight: 600; }
-.worth-answer { display: grid; gap: 2px; width: 100%; margin: 16px 0 0; padding: 14px 16px; border-radius: 14px; background: #f3ead7; }
-.worth-answer strong { font: 400 2.125rem/1.1 var(--poster); color: var(--terra); padding-top: 4px; }
-.worth-note { margin: 10px 0 0; font-size: 0.875rem; color: var(--earth); }
 
 /* a week of trains in the owner's own calendar */
 .cal-said { margin: 10px 0 0; font-weight: 700; }

@@ -78,3 +78,16 @@ test("a cafe taken out of the day stays out, another station leaves it alone, an
 	await page.goto("/?go=almaha-cafe&lang=en");
 	await expect(page.locator(".goal")).toContainText(NAME.en);
 });
+
+test("a cafe's own link puts no other cafe before it, and counts it as a local business", async ({ page }) => {
+	await page.clock.setFixedTime(new Date("2026-12-26T06:00:00Z"));
+	await page.goto("/?go=sables-cafe-liwa&lang=en#train");
+	const chips = page.locator(".times .chips");
+	await chips.nth(0).getByRole("button", { name: "15:30", exact: true }).click();
+	await chips.nth(1).getByRole("button", { name: "19:20", exact: true }).click();
+	await page.getByRole("button", { name: "Plan my day" }).click();
+	await expect(page.locator(".ticket")).toContainText("Sables Cafe Liwa");
+	await expect(page.locator(".ticket")).not.toContainText("Almaha Cafe");
+	await expect(page.locator(".helps")).toContainText(/Local businesses in your day: [1-9]/);
+	await expect(page.locator(".toast")).not.toContainText("took out");
+});

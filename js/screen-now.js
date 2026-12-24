@@ -1,14 +1,15 @@
 // Screen 3, "Now": one glance on the day. It asks js/live.js what is happening, and shows it.
 import { el, svgEl, icon } from './dom.js';
-import { t, dateText, lengthText, nextDayText, language } from './words.js';
+import { t, tripWords, dateText, lengthText, nextDayText, language } from './words.js';
 import { dubaiMinutes } from './time.js';
 import { now } from './clock.js';
 import { statusAt, itsShut, markLeft, runLate, shutPlace, nextTrain, lastCallWhy } from './live.js';
 import { taxiOf } from './rides.js';
 import { callLink } from './messages.js';
-import { time, nextDay, eventsOn } from './screen-day.js';
+import { time, nextDay } from './screen-day.js';
 import { board } from './flaps.js';
 import { needsCheck } from './planner.js';
+import { goesBack } from './rules.js';
 import { dune, palm } from './scene.js';
 import { demoBar } from './demo.js';
 import { boardNews, reviewAt, toReview, visitCame } from './coming.js';
@@ -48,8 +49,9 @@ export function nowScreen(app) {
   const ask = el('div', { class: 'now-ask' });
   const howWasIt = el('div', { class: 'now-review' }); // a place that marked you as here asks how it was
   const asked = new Set();
-  const miss = missCard(app), drive = driverLink(app);
-  root.append(...[words, el('div', { class: 'board' }, count.node, spoken, rows), buttons, shutBox, howWasIt, el('div', { class: 'now-links' }, foodLink(`food.html?station=${app.form.station}&lang=${language()}`), essentialsLink(app), drive, phrasesLink(app), batteryLink(app)), askLink(), app.trip() && eventsOn(app, app.trip()), ask, miss, emergencyCard(app), keep, landscape()].filter(Boolean));
+  const { trip } = app.day, rail = !trip.by, word = (key, vars) => tripWords(trip, key, vars);
+  const miss = rail && missCard(app), drive = trip.by !== 'car' && driverLink(app); // whoever drives needs neither
+  root.append(...[words, el('div', { class: 'board' }, count.node, spoken, rows), buttons, shutBox, howWasIt, el('div', { class: 'now-links' }, [foodLink(`food.html?station=${app.form.station}&lang=${language()}`), essentialsLink(app), drive, phrasesLink(app), rail && batteryLink(app)].filter(Boolean)), askLink(), ask, miss, emergencyCard(), keep, landscape()].filter(Boolean));
   const demo = demoBar(app, () => update());
   if (demo) root.append(demo);
 
@@ -62,8 +64,9 @@ export function nowScreen(app) {
     showCount(s);
     // calendar alarms only help before it is time to leave for the train; paper needs places to print
     alarms.hidden = !app.day.stops.length || minutesNow() >= app.day.leaveBy;
-    keep.hidden = drive.hidden = phase === 'gone';
-    if (['miss', 'gone'].includes(phase)) miss.open = true; // the train is at risk or gone: what to do now
+    keep.hidden = phase === 'gone';
+    if (drive) drive.hidden = keep.hidden;
+    if (miss && ['miss', 'gone'].includes(phase)) miss.open = true; // the train is at risk or gone: what to do now
     const after = phase === 'returning' || phase === 'gone'; // heading back to the train, or the day is over
     if (after && !ask.firstChild && !isDemo) ask.append(feedbackCard(app.day.trip) ?? '');
     if (!after) ask.replaceChildren();
@@ -77,7 +80,7 @@ export function nowScreen(app) {
     last = key;
     document.body.dataset.phase = phase;
     words.replaceChildren(
-      el('h1', {}, t(`phase.${bigWords(s)}`)),
+      el('h1', {}, ['miss', 'gone'].includes(s.phase) ? word(`phase.${s.phase}`) : t(`phase.${bigWords(s)}`)),
       el('p', {}, underneath(s)));
     rows.replaceChildren(...rowsFor(s));
     buttons.replaceChildren(...boardNews(app), ...buttonsFor(s).filter(Boolean));
@@ -93,8 +96,8 @@ export function nowScreen(app) {
       const { got, before, order, goal } = shut, place = app.data.places.find(p => p.id === got.instead);
       const undo = () => { shutNow = null; app.setOrder(order); app.setGoal(goal); app.setDay(before); update(); focusShut(); };
       out.push(el('div', { class: 'shut-card' },
-        el('strong', {}, place ? t('shut.go', { place: app.placeName(place.id) }) : t(app.day.stops.length > app.day.left - 1 ? 'shut.on' : 'shut.train')),
-        el('span', {}, [place && t('drive', { n: got.drive }), t('shut.leave', { time: time(app.day.leaveBy) })].filter(Boolean).join(' · ')),
+        el('strong', {}, place ? t('shut.go', { place: app.placeName(place.id) }) : app.day.stops.length > app.day.left - 1 ? t('shut.on') : word('shut.train')),
+        el('span', {}, [place && t('drive', { n: got.drive }), word('shut.leave', { time: time(app.day.leaveBy) })].filter(Boolean).join(' · ')),
         got.dropped.length > 0 && el('span', {}, t('tookOut', { place: got.dropped.map(id => app.placeName(id)).join(' + ') })),
         el('div', {},
           place?.phone && el('a', { class: 'plain', href: callLink(place.phone) }, icon('phone'), t(needsCheck(place) ? 'checkOpen' : 'call')),
@@ -132,19 +135,19 @@ export function nowScreen(app) {
     if (spoken.textContent !== say) spoken.textContent = say;
   }
 
-  const gates = () => (app.data.gatesClose ? ` ${t('gates', { time: time(app.day.trip.depart - app.data.gatesClose) })}` : '');
+  const gates = () => (rail && app.data.gatesClose ? ` ${t('gates', { time: time(app.day.trip.depart - app.data.gatesClose) })}` : '');
 
   // The line under the big words.
   function underneath(s) {
     if (s.phase === 'before') return dateText(app.day.trip.date); // the time is on the board just below
     if (['miss', 'returning', 'stay'].includes(s.phase)) {
       const after = nextDayText(s.trainAt); // a train after midnight is the next day's
-      return t('trainAt', { time: time(s.trainAt) + (after && ` (${after})`) }) + '.' + gates();
+      return word('trainAt', { time: time(s.trainAt) + (after && ` (${after})`) }) + '.' + gates();
     }
-    if (s.phase === 'gone') return following() ? '' : t('noNextTrain');
+    if (s.phase === 'gone') return !rail || following() ? '' : t('noNextTrain');
     const why = s.to === null && s.target < app.day.leaveBy && lastCallWhy(app.day, app.data.plan);
     if (why) return t(why === 'dark' ? 'leaveDark' : 'leaveCloses', { place: app.placeName(s.from), time: time(s.target) });
-    return s.from ? t('leavePlace', { place: app.placeName(s.from), time: time(s.target) }) : t('leaveStation', { time: time(s.target) });
+    return s.from ? t('leavePlace', { place: app.placeName(s.from), time: time(s.target) }) : word('leaveStation', { time: time(s.target) });
   }
 
   function following() {
@@ -156,27 +159,27 @@ export function nowScreen(app) {
   function rowsFor(s) {
     const { day } = app;
     const row = (at, text, cls = '') => el('li', { class: cls }, el('span', { class: 'at' }, time(at)), el('span', {}, text, nextDay(at)));
-    const another = ['miss', 'gone'].includes(s.phase) && following();
+    const another = rail && ['miss', 'gone'].includes(s.phase) && following();
     const anotherRow = another && row(another.at, t('nextTrain'), s.phase === 'gone' ? 'key' : '');
     if (s.phase === 'gone') return [anotherRow].filter(Boolean);
-    if (s.phase === 'miss') return [row(day.trip.depart, t('trainHome'), 'key'), anotherRow].filter(Boolean);
+    if (s.phase === 'miss') return [row(day.trip.depart, word('trainHome'), 'key'), anotherRow].filter(Boolean);
     const next = day.stops[s.leg], before = s.phase === 'before';
     // The highlight follows the next real step: arrive, then each place, then the train.
     const nextKey = !before && s.leg < day.stops.length ? 'key' : '';
     const leaveKey = !before && s.leg >= day.stops.length ? 'key' : '';
     return [
-      before && row(day.trip.arrive, t('arriveHere'), 'key'),
+      before && row(day.trip.arrive, word('arriveHere'), 'key'),
       next && row(next.begin, app.placeName(next.id), nextKey),
-      !['returning', 'stay'].includes(s.phase) && day.stops.length > 0 && row(day.leaveBy, t('leaveForTrain'), leaveKey),
-      row(day.trip.depart, t('trainHome')),
+      !['returning', 'stay'].includes(s.phase) && day.stops.length > 0 && row(day.leaveBy, word('leaveForTrain'), leaveKey),
+      (goesBack(trip) || !day.stops.length) && row(day.trip.depart, word('trainHome')),
     ].filter(Boolean);
   }
 
   function buttonsFor(s) {
     const taxi = taxiOf(app.data.rides, app.day.trip.station);
     const press = (word, name, action, cls = 'second') => el('button', { class: cls, type: 'button', onclick: action }, name && icon(name), t(word));
-    const call = cls => taxi?.phone && el('a', { class: cls, href: callLink(taxi.phone) }, icon('phone'), t('callRide'));
-    const rail = cls => app.data.railPhone && el('a', { class: cls, href: callLink(app.data.railPhone) }, icon('phone'), t('callRail'));
+    const call = cls => taxi?.phone && !['car', 'tour'].includes(trip.by) && el('a', { class: cls, href: callLink(taxi.phone) }, icon('phone'), t('callRide'));
+    const callRail = cls => rail && app.data.railPhone && el('a', { class: cls, href: callLink(app.data.railPhone) }, icon('phone'), t('callRail'));
     const left = cls => press('weLeft', null, () => {
       const day = markLeft(app.day, minutesNow(), app.data.plan), out = day.skipped.slice(app.day.skipped.length);
       app.setDay(day);
@@ -187,19 +190,19 @@ export function nowScreen(app) {
       const got = runLate(app.day, minutesNow(), app.data.plan);
       late = got.moved ? { before: late?.after === app.day ? late.before : app.day, after: got.day } : late;
       app.setDay(got.day);
-      app.toast(!got.moved ? t('cannotMove', { time: time(got.day.leaveBy) })
+      app.toast(!got.moved ? word('cannotMove', { time: time(got.day.leaveBy) })
         : got.dropped.length ? t('tookOut', { place: got.dropped.map(id => app.placeName(id)).join(' + ') }) : t('moved'));
       update();
     });
     // pressed it by mistake, or caught up: the times from before
     const undo = late?.after === app.day && press('undoLate', null, () => { app.setDay(late.before); late = null; app.toast(t('undone')); update(); });
     const end = press('endDay', null, () => { app.setDay(null); app.go('train'); });
-    if (s.phase === 'gone') return [rail('big'), call('second'), end];
-    if (s.phase === 'miss') return [call('big'), s.leg <= app.day.stops.length && left('second'), rail('second')];
+    if (s.phase === 'gone') return [callRail('big'), call('second'), end];
+    if (s.phase === 'miss') return [call('big'), s.leg <= app.day.stops.length && left('second'), callRail('second')];
     // pressed "we've left" by mistake? "Not yet" brings the warnings back
     const notYet = press('notYet', null, () => { app.setDay({ ...app.day, left: app.day.stops.length }); update(); });
-    if (s.phase === 'returning') return app.day.stops.length ? [notYet, rail('second')] : [rail('second')];
-    if (s.phase === 'stay') return [rail('second'), end];
+    if (s.phase === 'returning') return app.day.stops.length ? [notYet, callRail('second')] : [callRail('second')];
+    if (s.phase === 'stay') return [callRail('second'), end];
     // once the cafe has marked them here, "running late" is no longer the right message
     const here = visitCame(app, s.from) || visitCame(app, s.to);
     const maybeLate = here ? null : lateNow;

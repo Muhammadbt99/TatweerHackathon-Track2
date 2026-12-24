@@ -84,7 +84,7 @@ test("a QR code's link opens that business's menu, and counts the scan; visitors
 
 test("Home and Now lead to the food near the station", async ({ page }) => {
 	await page.goto("/?lang=en");
-	await expect(page.getByRole("link", { name: /Food near the station/ })).toHaveAttribute("href", "food.html?lang=en");
+	await expect(page.getByRole("link", { name: /Where to eat/ })).toHaveAttribute("href", "food.html?lang=en");
 	await page.goto(`/food.html?lang=ar#${SHOP.id}`);
 });
 
@@ -223,7 +223,7 @@ const eveningTrip = async (page, link) => {
 test("a day at the cafe that joined has a taxi price", async ({ page }) => {
 	await eveningTrip(page, "/?go=sables-cafe-liwa&lang=en#train");
 	await expect(page.locator("#main .ticket")).toContainText("Sables Cafe Liwa");
-	await expect(page.locator("#main")).toContainText("Taxis about Dh");
+	await expect(page.locator("#main")).toContainText("Taxis: about");
 });
 
 test("the cafe whose owner agreed comes first among the places to add", async ({ page }) => {

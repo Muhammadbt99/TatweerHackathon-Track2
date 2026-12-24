@@ -133,3 +133,13 @@ test('the owner says Closed today: a phone already open hears it, and a phone th
   await assert.rejects(cafe.tell('shut', ''), { why: 'refused' });
   await assert.rejects(cafe.tell('open', 'x'.repeat(81)), { why: 'refused' });
 });
+
+test('the example opened by itself: a visit is kept, and a board opened later gets it', async () => {
+  const page = pages(), phone = demoPost(page(), 30, true), seen = [];
+  await phone.send(good);
+  demoPost(page(), 30).watch({ show: visits => seen.push(visits) });
+  await new Promise(done => setTimeout(done, 20));
+  assert.deepEqual(seen.at(-1).map(v => v.id), [good.id]);
+  await phone.cancel(good);
+  assert.deepEqual(seen.at(-1), []);
+});

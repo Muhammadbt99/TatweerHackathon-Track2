@@ -22,7 +22,7 @@ const isLang = v => v === 'en' || v === 'ar';
 export const SHAPES = {
   // the trip form: keep each field only if it has the right type (missing fields come from the defaults)
   form: v => (isObject(v) ? Object.fromEntries(Object.entries(v).filter(([k, x]) =>
-    (['people', 'backBefore'].includes(k) ? isNumber(x) : k === 'date' ? isDate(x) : isText(x)))) : null),
+    (['people', 'backBefore', 'busBefore'].includes(k) ? isNumber(x) : k === 'date' ? isDate(x) : isText(x)))) : null),
   order: v => (Array.isArray(v) && v.every(isText) ? v : null),
   planFor: v => (isText(v) ? v : null),
   screen: v => (isText(v) ? v : null),

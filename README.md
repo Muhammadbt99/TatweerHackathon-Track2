@@ -54,7 +54,7 @@ A free phone app that plans a visitor's day around their train, and tells Liwa's
 
 **Quickest:** [try every side](https://track2.technebula.org/try.html), one tap each for the visitor, cafe, driver and owner. Or step by step:
 
-1. **Visitor:** open the [app](https://track2.technebula.org/), tap **I'm visiting by train**, pick two train times, then **Plan my day**.
+1. **Visitor:** open the [app](https://track2.technebula.org/), tap **Plan my day in Liwa**, then **Train** (or Car, Bus, Taxi, Tour), pick your two times, then **Plan my day**.
 2. **Cafe:** open the [stage](https://track2.technebula.org/stage.html?demo=1). On the phone tap **Plan my day**, **I'm coming**, then **Send**. The cafe's board counts them in.
 3. **Driver:** open [Rides wanted](https://track2.technebula.org/business.html?demo=1#rides) to see who needs a car off each train (example numbers).
 4. **Any business:** open [For businesses](https://track2.technebula.org/business.html) to see the next two weeks.
@@ -94,7 +94,7 @@ So the visit isn't turned into business, and its value leaves on the train.
 **Also in the app**
 
 - **Local businesses list themselves, free,** with a menu and WhatsApp. We check each one before it shows.
-- **Food near the station,** with prices and directions.
+- **Where to eat,** with prices and directions.
 - **Help on the day:** emergency numbers, what to do if you miss the train, the nearest pharmacy.
 - **What visitors couldn't find,** counted, so locals know what to sell.
 - **Cost of the day, weather, and phrases to show a seller.**
@@ -136,7 +136,7 @@ The short version for judges is in [JUDGES.md](JUDGES.md#7-changes-since-milesto
 - **A partner:** La Familia Farm in Liwa confirmed in writing that it is working with us. It shows in the app as **Coming soon**.
 - **A cafe in the app:** Sables Cafe in Liwa agreed to be listed, with its own card.
 - **[Fill the train](https://track2.technebula.org/stage.html?demo=1):** a whole audience scans one code, every tap lights a window of the train, and the cafe sees how many cups to put out. The cafe is an example, and these taps are never counted.
-- **[Coming by car](https://track2.technebula.org/car.html?demo=1):** people who drive tell a cafe what time they'll get there. It shows as “By car” on the same screen.
+- **[Coming by car](https://track2.technebula.org/car.html?demo=1):** people who drive tell a cafe what time they'll get there. It shows as “By road” on the same screen.
 - **Cafe reviews:** a guest the cafe marked as here says how it was in two taps, with no name.
 - **Less crowded:** a tester asked, so Home, the cafe's screen and the food page are shorter.
 - **We’re ready:** the cafe answers with one tap, and everyone coming off that train sees it on their phone. It is not a booking.
@@ -155,7 +155,6 @@ The short version for judges is in [JUDGES.md](JUDGES.md#7-changes-since-milesto
 - **Take it home:** an order on WhatsApp can ask the shop to have it ready for the train home, with the time.
 - **Train reminders:** one tap puts this week's trains in an owner's own phone calendar, with a reminder 30 minutes before each one.
 - **[Live numbers](https://track2.technebula.org/numbers.html):** the app's real counts for anyone to see, zeros included.
-- **What is it worth?:** an owner types their own average sale and sees what train visitors could bring in two weeks.
 - **"Couldn't find something?":** visitors tap what was missing near the station, and businesses see the counts.
 - **Photo menus:** tap **Menu** on the [food page](https://track2.technebula.org/food.html) and the dishes open with a picture and a price each. The example businesses are labelled as made up.
 - **A Back button on every page:** it returns you to exactly where you were, so the app works well from a phone's home screen.

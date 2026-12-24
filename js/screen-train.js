@@ -1,29 +1,38 @@
-// Screen 1, "My train": which station, which day, and the two times on your ticket.
+// Screen 1, "My trip": how you come, where and which day, and the two times.
 import { el, svgEl, icon } from './dom.js';
-import { t, pick, dateText, language, lengthText, leaveByText, peopleText } from './words.js';
+import { t, tripWords, pick, dateText, language, lengthText, leaveByText, peopleText } from './words.js';
 import { tidyTime, toMinutes, addDays, dubaiDate, dubaiMinutes, departAfter, clockText } from './time.js';
-import { homeArrives, homeRuns, runsOn, snapTrains, festivalNeeds, suggestPlan } from './planner.js';
-import { taxiEstimate } from './rides.js';
+import { homeArrives, homeRuns, runsOn, festivalNeeds, suggestPlan } from './planner.js';
+import { TOWNS, WAYS } from './rules.js';
 import { now } from './clock.js';
 import { withGoal } from './goal.js';
+import { isDemo } from './store.js';
 import { calendarSheet } from './calendar.js';
-import { time, span, festivalNote, fixFor, eventNames } from './screen-day.js';
+import { time, festivalNote, fixFor } from './screen-day.js';
 
 // The words in the sky: a question first, then your answer.
 export function trainSky(app) {
   const trip = app.trip();
-  if (!trip) return el('p', { class: 'sky-big in' }, t('hero', { station: app.stationName() }));
+  if (!trip) return el('p', { class: 'sky-big in' }, tripWords(app.form, 'hero', { station: app.stationName() }));
   return [el('p', { class: 'sky-small' }, t('youHave')), el('p', { class: 'sky-big in' }, lengthText(trip.depart - trip.arrive))];
 }
 
+// How they come: the first question on Home and on this screen. `now`: the one that is picked.
+export const waysRow = (choose, now = null) => el('div', { class: 'ways', role: 'group', 'aria-label': t('ways.title') }, WAYS.map(way =>
+  el('button', { type: 'button', 'data-way': way, 'aria-pressed': now && String(way === now), onclick: () => choose(way) }, icon(way), el('span', {}, t(`ways.${way}`)))));
+
 export function trainScreen(app) {
-  const { form } = app;
+  const { form } = app, road = !!form.by, words = (key, vars) => tripWords(form, key, vars);
   const root = el('form', { class: 'tray', onsubmit: e => { e.preventDefault(); submit(); } });
   root.noValidate = true;
   const changed = () => { app.saveForm(); app.sky(); app.redrawBar(); };
 
   // --- station and day ---
-  const station = el('select', { class: 'poster', 'aria-label': t('station'), onchange: () => { form.station = station.value; Object.assign(form, snapTrains(form, app.data.trains)); changed(); app.redraw(); } },
+  // by road: where the day starts, a town or one of our places
+  const starts = road && [...Object.keys(TOWNS).map(id => ({ id, station: TOWNS[id].station })), ...app.data.places
+    .filter(p => p.status !== 'closed' && !p.example && app.data.stations.some(s => s.id === p.nearestStation)).map(p => ({ id: p.id, station: p.nearestStation }))];
+  const station = road ? el('select', { class: 'poster', id: 'start-from', onchange: () => { form.start = station.value; form.station = starts.find(s => s.id === station.value).station; changed(); app.redraw(); } },
+    starts.map(s => el('option', { value: s.id, selected: s.id === app.start() }, app.startName(s.id)))) : el('select', { class: 'poster', 'aria-label': t('station'), onchange: () => { form.station = station.value; app.fitTimes(); changed(); app.redraw(); } },
     app.data.stations.map(s => {
       const open = s.status === 'open';
       return el('option', { value: s.id, disabled: !open, selected: s.id === form.station }, pick(s.name) + (open ? '' : ` (${t('coming')})`));
@@ -33,15 +42,15 @@ export function trainScreen(app) {
   const weekday = new Intl.DateTimeFormat(language() === 'ar' ? 'ar-AE' : 'en-GB', { weekday: 'long', timeZone: 'UTC' }).format(Date.UTC(y, m - 1, d));
   // the chosen day on two lines ("Today" / "19 Dec"); a tap opens the calendar
   const dayPick = el('button', { type: 'button', class: 'day-pick', 'aria-haspopup': 'dialog',
-    onclick: () => calendarSheet(app, date => { form.date = date; Object.assign(form, snapTrains(form, app.data.trains)); changed(); app.redraw(); document.querySelector('.day-pick')?.focus(); }) },
+    onclick: () => calendarSheet(app, date => { form.date = date; app.fitTimes(); changed(); app.redraw(); document.querySelector('.day-pick')?.focus(); }) },
     el('span', { class: 'sr' }, `${t('day')}: `), el('span', { class: 'day-shown' }, el('small', {}, form.date === today ? t('todayWord') : weekday), el('span', {}, dateText(form.date, language(), false))));
 
   // --- the two times ---
-  const running = app.data.trains.filter(x => runsOn(x, form.date));
+  const running = road ? [] : app.data.trains.filter(x => runsOn(x, form.date));
   const known = {
     arrive: running.filter(x => x.toStation === form.station).map(x => x.arrives).sort(),
     // a train home at 00:55 runs on the next date, so check that date's timetable instead
-    depart: app.data.trains.filter(x => x.fromStation === form.station && runsOn(x, toMinutes(x.departs) < 240 ? addDays(form.date, 1) : form.date))
+    depart: road ? [] : app.data.trains.filter(x => x.fromStation === form.station && runsOn(x, toMinutes(x.departs) < 240 ? addDays(form.date, 1) : form.date))
       .map(x => x.departs).sort(),
   };
   const boxes = {};
@@ -50,7 +59,7 @@ export function trainScreen(app) {
     const input = el('input', { id: `time-${key}`, type: 'text', inputMode: 'numeric', autocomplete: 'off', maxLength: 5,
       placeholder: '--:--', value: form[key], 'aria-describedby': `note-${key}` });
     const note = el('p', { class: 'note', id: `note-${key}` });
-    const chips = el('div', { class: 'chips', role: 'group', 'aria-label': t(word) });
+    const chips = el('div', { class: 'chips', role: 'group', 'aria-label': words(word) });
     boxes[key] = { input, note, chips };
     input.addEventListener('focus', () => input.select());
     // four digits are enough to understand the time, so no need to press anything else
@@ -60,7 +69,7 @@ export function trainScreen(app) {
       if (form[key] && tidyTime(input.value) === form[key]) input.value = form[key];
       else accept(key, input.value, true);
     });
-    return el('div', { class: 'time' }, el('label', { class: 'label', htmlFor: input.id }, t(word)), input, note, chips);
+    return el('div', { class: 'time' }, el('label', { class: 'label', htmlFor: input.id }, words(word)), input, note, chips);
   }
 
   function accept(key, text, complain) {
@@ -79,20 +88,20 @@ export function trainScreen(app) {
   function refresh() {
     const arrive = toMinutes(form.arrive);
     for (const key of ['arrive', 'depart']) {
-      let times = known[key];
+      let times = road && form.by !== 'bus' ? usual(key, arrive) : known[key];
       // Hide trains home that leave before you could get off. Tonight's after-midnight one comes last.
-      if (key === 'depart' && arrive !== null) {
+      if (key === 'depart' && arrive !== null && !road) {
         times = times.map(x => ({ x, wait: departAfter(arrive, toMinutes(x)) - arrive }))
           .filter(o => o.wait >= 60 && o.wait < 1080 && homeRuns(app.data.trains, form, arrive, o.x)).sort((a, b) => a.wait - b.wait).map(o => o.x);
       }
       // no train in picked yet: the 00:55 is still the end of the day, not its start
-      else if (key === 'depart') times = [...times].sort((a, b) => (toMinutes(a) < 240) - (toMinutes(b) < 240) || toMinutes(a) - toMinutes(b));
+      else if (key === 'depart' && !road) times = [...times].sort((a, b) => (toMinutes(a) < 240) - (toMinutes(b) < 240) || toMinutes(a) - toMinutes(b));
       boxes[key].chips.replaceChildren(...times.map(x => el('button', {
         type: 'button', 'aria-pressed': String(form[key] === x), onclick: () => accept(key, x, true) }, x)));
     }
     const { note } = boxes.depart, going = app.trip(), minute = dubaiMinutes(now(), form.date);
     const gets = going ? homeArrives(going, app.data.trains) : null;
-    if (!note.classList.contains('bad')) note.textContent = going && going.depart < minute ? t('goneOut')
+    if (!note.classList.contains('bad')) note.textContent = going && going.depart < minute ? words('goneOut')
       : [going?.depart >= 1440 && t('nextDay'), gets !== null && t('inCity', { time: time(gets) })].filter(Boolean).join(' · ');
     const inNote = boxes.arrive.note;
     const gone = arrive !== null && arrive < minute, isTrain = known.arrive.includes(form.arrive);
@@ -110,10 +119,17 @@ export function trainScreen(app) {
         el('button', { class: 'plain', type: 'button', onclick: fromNow }, t('hereGo'))))] : []));
     // Say straight away when these trains leave no time for the festival, and which ones would.
     const trip = app.trip(), fix = trip && fixFor(app, trip);
-    festival.replaceChildren(...(fix ? [festivalNote(fix, useTrains, festivalNeeds(trip, app.data.plan))] : []));
+    festival.replaceChildren(...(fix ? [festivalNote(trip, fix, useTrains, festivalNeeds(trip, app.data.plan))] : []));
     drawGoal();
     drawSum();
     requestAnimationFrame(place); // the chips may now take more rows
+  }
+
+  // Round hours to tap, for a car, a taxi or a tour: none that has passed, and home at least an hour after they come.
+  function usual(key, arrive) {
+    const minute = dubaiMinutes(now(), form.date);
+    return key === 'arrive' ? ['09:00', '12:00', '15:00', '17:00'].filter(x => toMinutes(x) > minute)
+      : ['13:00', '17:00', '20:00', '22:00'].filter(x => toMinutes(x) >= Math.max(arrive ?? 0, minute) + 60);
   }
 
   function fromNow() {
@@ -159,13 +175,13 @@ export function trainScreen(app) {
     accept('depart', boxes.depart.input.value, true);
     if (app.trip()) { app.planDay(); return; }
     const empty = boxes[form.arrive ? 'depart' : 'arrive'];
-    if (!empty.note.textContent) app.toast(t(known.arrive.length + known.depart.length ? 'needBoth' : 'typeBoth'));
+    if (!empty.note.textContent) app.toast(t(road || known.arrive.length + known.depart.length ? 'needBoth' : 'typeBoth'));
     empty.input.focus();
   }
 
   // Say how much of the timetable we really know for this station and day.
   const trains = known.arrive.length + known.depart.length;
-  const advice = trains === 0 ? t('noTimes') : known.arrive.length < 2 && form.station !== 'liwa' ? t('moreTrains') : '';
+  const advice = road ? '' : trains === 0 ? t('noTimes') : known.arrive.length < 2 && form.station !== 'liwa' ? t('moreTrains') : '';
 
   // The bar with "Plan my day" floats at the bottom of the screen, but never over the train times:
   // while it would cover them, it waits in its own place lower down (.waits) until they scroll clear.
@@ -178,7 +194,7 @@ export function trainScreen(app) {
     sum.replaceChildren(...(trip
       ? [el('p', { class: 'sum-small' }, t('youHave')), el('p', { class: 'sum-big' }, lengthText(trip.depart - trip.arrive)),
         plan?.leaveBy != null && el('p', { class: 'sum-leave' }, leaveByText(trip, time(trip.depart)), ' ', el('strong', {}, time(plan.leaveBy)))]
-      : [el('p', { class: 'sum-big' }, t('hero', { station: app.stationName() }))]).filter(Boolean));
+      : []).filter(Boolean)); // the window already says it
   }
   const bar = el('div', { class: 'stick' }, sum,
     el('div', { class: 'stepper', role: 'group', 'aria-label': t('people') }, less, el('div', {}, count, counted), more),
@@ -202,22 +218,17 @@ export function trainScreen(app) {
   root.append(...[
     finjan(),
     goal,
-    el('div', { class: 'where' }, el('div', { class: 'station-pick' }, station), dayPick),
+    waysRow(way => { app.setWay(way); app.redraw(); document.querySelector(`.ways [data-way=${way}]`)?.focus({ preventScroll: true }); }, form.by || 'train'),
+    el('div', { class: `where${road ? ' by-road' : ''}` }, el('div', {}, road && el('label', { class: 'label', htmlFor: 'start-from' }, t('startFrom')), el('div', { class: 'station-pick' }, station)), dayPick),
     times,
     hereSlot,
-    festivalDay(app, form), // under the times: on a small phone every train time stays on the first screen
     advice && el('p', { class: 'small' }, advice),
     festival,
     bar,
+    road && el('a', { class: 'link one-cafe', href: `car.html?lang=${language()}${isDemo ? '&demo=1' : ''}` }, t('car.home')),
   ].filter(Boolean));
   refresh();
   return root;
-}
-
-// The festival's events on the chosen day, to help pick a day. Names only: no times are published.
-function festivalDay(app, form) {
-  const names = eventNames(app, form.station, form.date);
-  return names.length ? el('p', { class: 'events-day' }, icon('festival'), t('eventsThatDay', { names: names.join(' · ') })) : null;
 }
 
 // A little coffee cup standing on the tray. Home has one too.

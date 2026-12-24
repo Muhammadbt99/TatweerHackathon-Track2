@@ -3,7 +3,7 @@
 //
 // Times go in as UTC ("Z"), worked out from minutes since midnight of the trip date in the UAE,
 // so the 00:55 train lands on the right night whatever time zone the phone is set to.
-import { t, counted } from './words.js';
+import { t, tripWords } from './words.js';
 import { clockText, dubaiMinutes } from './time.js';
 import { RULES } from './rules.js';
 
@@ -41,14 +41,14 @@ export function fold(line) {
 // `from` is where you leave from, `gates` how many minutes before the train they close,
 // `made` the moment the file is made (milliseconds).
 export function alarmFile({ trip, leaveBy, from = '', gates = null, made, lang }) {
-  const words = (key, vars) => escapeText(t(key, vars, lang));
+  const words = (key, vars) => escapeText(tripWords(trip, key, vars, lang));
   const train = clockText(trip.depart), leave = clockText(leaveBy);
   const about = [
-    t('trainAt', { time: train }, lang) + '.',
-    gates ? t('gates', { time: clockText(trip.depart - gates) }, lang) : '',
+    tripWords(trip, 'trainAt', { time: train }, lang) + '.',
+    gates && !trip.by ? t('gates', { time: clockText(trip.depart - gates) }, lang) : '',
   ].filter(Boolean).join('\n');
   const alarm = (before, key, vars) => [
-    'BEGIN:VALARM', 'ACTION:DISPLAY', `TRIGGER:${before ? `-PT${before}M` : 'PT0M'}`, `DESCRIPTION:${words(key, vars)}`, 'END:VALARM',
+    'BEGIN:VALARM', 'ACTION:DISPLAY', `TRIGGER:${before ? `-PT${before}M` : 'PT0M'}`, `DESCRIPTION:${key === 'alarmReady' ? escapeText(t(key, vars, lang)) : words(key, vars)}`, 'END:VALARM',
   ];
   const lines = [
     'BEGIN:VCALENDAR', 'VERSION:2.0', `PRODID:-//Qadimoon//${lang.toUpperCase()}`, 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH',
@@ -74,11 +74,11 @@ export const alarmFileName = trip => `qadimoon-${trip.date}.ics`;
 // downloaded file has nowhere useful to go. Nothing is sent until you press Save there.
 export function googleLink({ trip, leaveBy, from = '', gates = null, lang }) {
   const train = clockText(trip.depart);
-  const details = [t('trainAt', { time: train }, lang) + '.', gates ? t('gates', { time: clockText(trip.depart - gates) }, lang) : '']
+  const details = [tripWords(trip, 'trainAt', { time: train }, lang) + '.', gates && !trip.by ? t('gates', { time: clockText(trip.depart - gates) }, lang) : '']
     .filter(Boolean).join('\n');
   const query = new URLSearchParams({
     action: 'TEMPLATE',
-    text: t('alarmEvent', { time: train }, lang),
+    text: tripWords(trip, 'alarmEvent', { time: train }, lang),
     dates: `${stamp(dubaiMoment(trip.date, leaveBy))}/${stamp(dubaiMoment(trip.date, trip.depart))}`,
     details,
   });
@@ -87,14 +87,14 @@ export function googleLink({ trip, leaveBy, from = '', gates = null, lang }) {
 }
 
 // For owners and drivers: one event for each train that gets in, with an alarm before it.
-// trains: [{ date, at (minutes), about (visitors) }]. Adding a newer file changes the same events.
+// trains: [{ date, at (minutes) }]. Adding a newer file changes the same events.
 export const TRAIN_ALARM = 30; // minutes before the train gets in
 export function trainsFile({ trains, station, place, made, lang }) {
   const words = (key, vars) => escapeText(t(key, vars, lang));
   const lines = [
     'BEGIN:VCALENDAR', 'VERSION:2.0', `PRODID:-//Qadimoon//${lang.toUpperCase()}`, 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH',
-    ...trains.flatMap(({ date, at, about }) => {
-      const facts = { time: clockText(at), visitors: counted('visitors', about, about, lang) };
+    ...trains.flatMap(({ date, at }) => {
+      const facts = { time: clockText(at) };
       return [
         'BEGIN:VEVENT', `UID:in-${date}-${station}-${at}@qadimoon`, `DTSTAMP:${stamp(made)}`,
         `DTSTART:${stamp(dubaiMoment(date, at))}`, `DTEND:${stamp(dubaiMoment(date, at + 30))}`, 'TRANSP:TRANSPARENT',

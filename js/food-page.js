@@ -78,8 +78,8 @@ function orderText(p, picked, takeHome) {
   const lines = picked.lines.map(l => (l.item.price === null || l.item.price === undefined
     ? t('food.orderLine', { n: l.n, item: itemName(l.item) })
     : t('food.orderLinePrice', { n: l.n, item: itemName(l.item), price: price(l.n * l.item.price) })));
-  const coming = form?.arrive ? t('food.orderTrain', { time: form.arrive, date: dateText(form.date) }) : null;
-  const home = form?.depart && takeHome ? t('food.orderHome', { train: form.depart, back: backBy(form) }) : null;
+  const coming = form?.arrive && !form.by ? t('food.orderTrain', { time: form.arrive, date: dateText(form.date) }) : null;
+  const home = form?.depart && !form.by && takeHome ? t('food.orderHome', { train: form.depart, back: backBy(form) }) : null;
   return [t('food.orderHello', { name: p.name }), '', ...lines, '',
     picked.total > 0 ? t('food.orderTotal', { total: price(picked.total) }) : null, coming, home, t('food.orderPay')].filter(l => l !== null).join('\n');
 }

@@ -6,7 +6,7 @@ import { taxiEstimate } from './rides.js';
 // → { people, train, taxi: { low, high } | null, entry, low, high } or null when we have no fare for the station
 export function dayCost(trip, plan, data) {
   const fare = data.fares?.fromAbuDhabi?.[trip.station]?.comfort;
-  if (!fare || !plan?.ok) return null;
+  if (!fare || !plan?.ok || trip.by) return null; // the fares are the train's
   const people = Math.max(1, trip.people ?? 1);
   const train = fare * 2 * people; // there and back
   const taxi = taxiEstimate(trip, plan, data.rides, data.drives.km);

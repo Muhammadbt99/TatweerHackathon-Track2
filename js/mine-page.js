@@ -4,7 +4,7 @@
 // a link to share, and a QR code to print for the counter or the door.
 import { el, icon } from './dom.js';
 import { drawBack } from './back.js';
-import { counted, t, pick, setLanguage, language } from './words.js';
+import { t, pick, setLanguage, language } from './words.js';
 import { load, save, started, keepLang } from './store.js';
 import { loadData } from './data.js';
 import { now } from './clock.js';
@@ -16,13 +16,12 @@ import { qrSvg, qrMatrix } from './qr.js';
 import { KINDS, MOST, setToday, addListing, changeListing, ownListing, removeListing, addPhoto, shrinkPhoto, photoUrl,
   listingLink, scanLink, checkListing, placeFromLink } from './listing.js';
 import { leftBox } from './left.js';
-import { roughly } from './visitors.js';
 
 const $ = id => document.getElementById(id);
 const STATIONS = ['liwa', 'madinat-zayed'];
 let data = null, mine = null, own = null, editing = false, form = null, riders = null, calendar = null, weather = {};
-
 const number = n => n.toLocaleString(language() === 'ar' ? 'ar-AE-u-nu-latn' : 'en-GB');
+
 const editLink = () => new URL(`mine.html#key=${mine.id}.${mine.key}`, location.href).href;
 
 function blank() {
@@ -253,8 +252,7 @@ function todayBox() {
     sold && el('h4', {}, t('food.soldOut')), sold);
 }
 
-// Today at the business's station: about how many visitors come by train (the same estimate as business.html),
-// and each train still to come with its own number and a ready post: "open for the 15:30 train", with the link.
+// Today at the business's station: each train still to come, with a ready post: "open for the 15:30 train", with the link.
 function trainsBox() {
   if (!data || !riders || !calendar) return null;
   const l = own.listing, station = pick(data.stations.find(s => s.id === l.station)?.name ?? l.station);
@@ -270,12 +268,8 @@ function trainsBox() {
     copy(text);
   };
   return el('section', { class: 'own-trains' }, el('h3', {}, t('ownTrains.title')),
-    v.arrive.length ? el('p', { class: 'own-expect' },
-      el('strong', {}, t('ownTrains.about', { n: number(roughly(v.about)), visitors: counted('visitors', roughly(v.about), number(roughly(v.about))), station })),
-      el('span', {}, t('ownTrains.range', { low: number(roughly(v.low, 'floor')), high: number(roughly(v.high, 'ceil')) }))) : null,
     coming.length ? el('ul', {}, coming.map(x => el('li', {},
-      el('span', { class: 'own-train-time' }, icon('train'), t('ownTrains.arrives', { time: clockText(x.at) }),
-        el('small', {}, t('ownTrains.aboutTrain', { n: number(x.about) }))),
+      el('span', { class: 'own-train-time' }, icon('train'), t('ownTrains.arrives', { time: clockText(x.at) })),
       own.shown && el('button', { type: 'button', class: 'own-btn', onclick: () => post(x.at) }, icon('share'), t('ownTrains.post')))))
       : el('p', { class: 'quiet' }, v.arrive.length ? t('ownTrains.none', { station }) : t('biz.noTimesDay')),
     el('a', { class: 'link', href: `business.html?lang=${language()}` }, t('ownTrains.more')));

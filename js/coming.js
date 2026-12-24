@@ -1,13 +1,13 @@
 // "I'm coming": tell a cafe when to expect you. Its screen is the Visitor Board.
 // You always see exactly what will be sent, and nothing is sent until you press Send.
 import { el, icon } from './dom.js';
-import { t, pick, dateText, peopleText } from './words.js';
+import { t, pick, dateText, language, peopleText } from './words.js';
 import { now } from './clock.js';
 import { dubaiMinutes } from './time.js';
 import { isDemo, load, save, storage } from './store.js';
 import { comfyPlan } from './planner.js';
-import { boardSays, cafeNow, canReceive, makeVisit, newId, sentEntry } from './visits.js';
-import { post } from './post.js';
+import { boardSays, byCar, cafeNow, canReceive, makeVisit, newId, sentEntry } from './visits.js';
+import { isAlone, post } from './post.js';
 import { isDayOf } from './live.js';
 import { time } from './screen-day.js';
 import { timeFlaps } from './flaps.js';
@@ -51,7 +51,8 @@ function stopsNow(app) {
 // Pressed Send with no signal, and nothing of theirs is on the board yet: it goes by itself (finishSends).
 const waits = (app, id) => app.sent[id]?.wait === true && !app.sent[id].visit && asPressed(app.sent[id].maybe, planned(app, id));
 // Still the trip they pressed Send for? A few minutes earlier or later is: then the phone offers to send the new time.
-const asPressed = (a, b) => !!a && !!b && ['date', 'people', 'trainIn', 'trainHome'].every(key => a[key] === b[key]);
+const asPressed = (a, b) => !!a && !!b && byCar(a) === byCar(b)
+  && (byCar(a) ? ['date', 'people'] : ['date', 'people', 'trainIn', 'trainHome']).every(key => a[key] === b[key]);
 const says = (app, id) => (visitCame(app, id) ? 'came' : waits(app, id) ? 'waiting' : boardSays(sentTo(app, id), planned(app, id)));
 const groupText = n => peopleText(n);
 const isOver = (app, id) => {
@@ -216,8 +217,6 @@ export function comingRow(app, place) {
       app.sent[place.id].wait && el('small', {}, `${t('waiting')}. ${t('waitingWhy')}`),
       el('button', { class: 'coming', type: 'button', 'data-coming': place.id, onclick: open }, icon('bell'), t('sendChange')));
   }
-  // Not in the example, and no owner has agreed: say where the details come from.
-  if (!isDemo && place.ownerAgreed !== true) return el('p', { class: 'not-joined' }, t('notJoined'));
   if (!canTell(app, place)) return null;
   // The main thing to do on this stop, so it gets a box of its own and one line on what it does.
   return el('div', { class: 'invite' },
@@ -271,7 +270,7 @@ function card(visit, stamped, came = false, ready = false) {
   return el('div', { class: `card${stamped ? ' stamped' : ''}` },
     el('p', { class: 'card-date' }, dateText(visit.date)),
     el('p', { class: 'card-when' }, el('span', {}, t('hereAround')), el('span', { class: 'sr' }, time(visit.expected)), flaps.node),
-    el('dl', {}, [['people', groupText(visit.people)], ['trainIn', time(visit.trainIn)], ['trainBack', time(visit.trainHome)]]
+    el('dl', {}, [['people', groupText(visit.people)], ...(byCar(visit) ? [] : [['trainIn', time(visit.trainIn)], ['trainBack', time(visit.trainHome)]])]
       .map(([word, value]) => el('div', {}, el('dt', {}, t(`card.${word}`)), el('dd', {}, value)))),
     stamped && el('p', { class: 'stamp' }, icon('check'), t(came ? 'hereNow' : ready ? 'cafeReady' : 'onBoard')));
 }
@@ -367,7 +366,8 @@ export function comingSheet(app, place) {
     } else if (state === 'came') {
       body.replaceChildren(card(sent, true, true), status, reviewFor(app, id, () => app.redraw()) || small(t('alreadyCame')));
     } else if (state === 'same') {
-      body.replaceChildren(card(sent, true, false, app.sent[id].ready), status, small(t('notBooking')), button('cancelVisit', 'link wide', cancel));
+      body.replaceChildren(card(sent, true, false, app.sent[id].ready), status,
+        isAlone ? el('a', { class: 'big', href: `board.html?demo=1&lang=${language()}`, target: '_blank' }, t('openExample')) : small(t('notBooking')), button('cancelVisit', 'link wide', cancel));
       if (justSent) { status.replaceChildren(el('p', { class: 'sr' }, t('onBoard'))); box.querySelector('.sheet-close').focus(); }
     } else box.close();
   }

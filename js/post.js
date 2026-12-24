@@ -14,5 +14,8 @@ import { serverPost } from './post-server.js';
 // The stage gives its phone and its board the same room, so two demos never mix.
 const params = new URLSearchParams(location.search), room = params.get('room') ?? '';
 
+// The example opened by itself (./?demo=1), not on the stage: "I'm coming" still works, with a link to the cafe's side.
+export const isAlone = isDemo && !room && globalThis.parent === globalThis.window;
+
 // `live`: the link in the stage's QR code, opened on somebody else's phone.
-export const post = isDemo && params.has('live') ? roomPost(room) : isDemo ? demoPost(new BroadcastChannel(`liwa-demo-${room}`)) : serverPost();
+export const post = isDemo && params.has('live') ? roomPost(room) : isDemo ? demoPost(new BroadcastChannel(`liwa-demo-${room}`), undefined, isAlone) : serverPost();

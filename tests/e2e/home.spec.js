@@ -22,22 +22,21 @@ for (const lang of LANGS) {
 			await expect(page.locator("#nav .home-mark")).toHaveAttribute("aria-current", "page");
 			await expect(page.getByRole("link", { name: w("doorVisit") })).toBeVisible();
 			await expect(page.getByRole("link", { name: w("doorOwner") })).toBeVisible();
-			await expect(page.getByRole("link", { name: w("doorGaps") })).toHaveCount(0);
 			// it says plainly that it books nothing (a tester asked whether it sells tickets or rides)
 			await expect(page.locator(".home-note").first()).toContainText(w("homeNote"));
 			await expect(page.locator(".home-note a").first()).toHaveText(w("sides.link"));
 			// no "How it works": the two doors are all there is
 			// no arrows on a phone: the whole card is the button
 			if ((page.viewportSize()?.width ?? 0) < 900) await expect(page.locator(".door > .icon").first()).toBeHidden();
-			// on a phone the visitors' door shows today's trains in, as times from the timetable
-			if ((page.viewportSize()?.width ?? 0) < 900) {
-				await expect(page.locator(".door.visit .door-tags span").nth(1)).toHaveText(/^\d{2}:\d{2}$/);
-				await expect(page.locator(".door.owner .door-tags")).toHaveCount(0);
-			}
 			await expect(page.locator("details.how")).toHaveCount(0);
 			// no note under the owners' door, and no link to the self-playing demo (it lives at /demo/ only)
 			await expect(page.locator(".door-note")).toHaveCount(0);
 			await expect(page.locator('a[href*="demo/"]')).toHaveCount(0);
+			// every way of coming is the same size, big enough to tap, on the screen behind the first door
+			await page.getByRole("link", { name: w("doorVisit") }).click();
+			const ways = await page.locator(".ways button").evaluateAll((all) => all.map((b) => [Math.round(b.offsetWidth), b.offsetHeight]));
+			expect(ways).toHaveLength(5);
+			for (const [wide, high] of ways) { expect(Math.abs(wide - ways[0][0])).toBeLessThanOrEqual(1); expect(high).toBeGreaterThanOrEqual(48); }
 			expect(problems).toEqual([]);
 		});
 

@@ -26,7 +26,6 @@ test("Now shows the emergency numbers, each one a call, and phrases in Arabic to
 	await expect(sos.getByRole("link", { name: "999 Police" })).toHaveAttribute("href", "tel:999");
 	await expect(sos.getByRole("link", { name: "998 Ambulance" })).toHaveAttribute("href", "tel:998");
 	await expect(sos.getByRole("link", { name: "997 Fire and civil defence" })).toHaveAttribute("href", "tel:997");
-	await expect(sos).toContainText("Etihad Rail help line, 24 hours: 8007245");
 	// if you miss the train: closed while the day goes to plan; the next train is tomorrow morning, and a hotel to call
 	const miss = page.locator(".miss-card");
 	await expect(miss).not.toHaveAttribute("open", "");
