@@ -112,6 +112,7 @@ for (const lang of LANGS) {
 			await chips.nth(1).getByRole("button", { name: "19:20", exact: true }).click();
 			await phone.getByRole("button", { name: w("planIt") }).click();
 			await expect(phone.locator(".ticket .stop.place h2").filter({ hasText: name })).toHaveCount(1);
+			await cafe.locator("#tell-word").click();
 			await cafe.getByRole("button", { name: w("ownerSays.closed") }).click();
 			await expect(phone.locator(".stub .owner-says.closed")).toContainText(said("isClosed"), { timeout: 3000 });
 			await expect(phone.locator(".ticket .stop.place h2").filter({ hasText: name })).toHaveCount(0);

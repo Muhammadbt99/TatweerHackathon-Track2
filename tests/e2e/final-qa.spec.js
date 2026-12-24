@@ -37,6 +37,7 @@ for (const lang of LANGS) {
 
 		test("the owner's line counts an emoji as one, refuses what does not fit, and says so", async ({ page }) => {
 			await openBoard(page, lang, `note-${lang}`);
+			await page.locator("#tell-word").click();
 			const box = page.locator("#say-note");
 			const left = page.locator("#say-left");
 			await box.fill("Fresh rutab");

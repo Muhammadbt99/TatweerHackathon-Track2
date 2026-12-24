@@ -113,7 +113,7 @@ export const linkBar = (href, name, words) => el('a', { class: 'food-link', href
   el('span', {}, el('strong', {}, t(words)), el('small', {}, t(`${words}Why`))),
   icon('go'));
 
-// Near the station (toilets, mosques, cash): a bar like the food one that opens a sheet. On My day and Now.
+// Near the station (toilets, mosques, cash): a bar like the food one that opens a sheet. On Now.
 export const essentialsLink = app => el('button', { class: 'food-link essentials-link', type: 'button', onclick: () => essentialsSheet(app) },
   el('span', { class: 'food-link-node' }, icon('pin')),
   el('span', {}, el('strong', {}, t('essentials.link')), el('small', {}, t('essentials.linkWhy'))),

@@ -1,4 +1,4 @@
-// Near the station: toilets, mosques, cash, pharmacies, clinics and fuel from the map, on My day and on Now.
+// Near the station: toilets, mosques, cash, pharmacies, clinics and fuel from the map, on Now.
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 
@@ -11,13 +11,16 @@ for (const [lang, w] of [
 	["en", { plan: "Plan my day", start: "Start my day", link: "Near the station", mosques: "Mosques", mosque: "Mosque", map: "Map", close: "Close" }],
 	["ar", { plan: "خطّط يومي", start: "ابدأ يومي", link: "قرب المحطة", mosques: "المساجد", mosque: "مسجد", map: "الخريطة", close: "إغلاق" }],
 ]) {
-	test(`[${lang}] My day and Now open what is near the station, nearest first, each with a map link`, async ({ page }) => {
+	test(`[${lang}] Now opens what is near the station, nearest first, each with a map link`, async ({ page }) => {
 		await page.goto(`/?lang=${lang}#train`);
 		const chips = page.locator(".times .chips");
 		await chips.nth(0).getByRole("button", { name: "15:30", exact: true }).click();
 		await chips.nth(1).getByRole("button", { name: "21:20", exact: true }).click();
 		await page.getByRole("button", { name: w.plan }).click();
 		await expect(page.locator("body")).toHaveAttribute("data-screen", "day");
+		await page.waitForTimeout(500); // sooner than this, it is the second half of a double tap
+		await page.getByRole("button", { name: w.start }).click();
+		await expect(page.locator("body")).toHaveAttribute("data-screen", "now");
 		await page.getByRole("button", { name: new RegExp(w.link) }).click();
 		const sheet = page.locator("dialog[open]");
 		await expect(sheet.getByRole("heading", { level: 2, name: w.link })).toBeVisible();
@@ -34,10 +37,5 @@ for (const [lang, w] of [
 		const n = km.map((x) => Number.parseFloat(x.replace(/[^\d.]/g, "")) || 0);
 		expect(n).toEqual([...n].sort((a, b) => a - b));
 		expect((await new AxeBuilder({ page }).include("dialog[open]").analyze()).violations).toEqual([]);
-		await sheet.getByRole("button", { name: w.close }).first().click();
-		await page.getByRole("button", { name: w.start }).click();
-		await expect(page.locator("body")).toHaveAttribute("data-screen", "now");
-		await page.getByRole("button", { name: new RegExp(w.link) }).click();
-		await expect(page.locator("dialog[open] .essential").first()).toBeVisible();
 	});
 }
