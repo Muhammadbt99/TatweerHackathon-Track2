@@ -20,6 +20,7 @@ import { post } from './post.js';
 
 const $ = id => document.getElementById(id);
 const TRIES = 8;        // at a live demo, when our server says "one moment"
+const BACK = 4;         // ... and when the big screen is only just back from behind the slides
 const GIVE_UP = 120000; // milliseconds a phone keeps trying to get back on after our server lost it
 const MOST = 6; // buttons for 1 to 6 people; a bigger group is not a demo
 const link = new URLSearchParams(location.hash.slice(1));
@@ -139,7 +140,7 @@ async function send() {
     for (let tries = 1; ; tries++) {
       try { await post.send(visit, link.get('door')); break; } catch (error) {
         // a whole hall taps at once: wait a moment and try again, instead of asking them to
-        if (!live || error.why !== 'busy' || tries === TRIES) throw error;
+        if (!live || tries >= ({ busy: TRIES, gone: BACK }[error.why] ?? 0)) throw error;
         await new Promise(done => setTimeout(done, 1000 + Math.random() * 2000));
       }
     }

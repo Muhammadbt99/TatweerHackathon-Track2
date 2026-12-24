@@ -111,6 +111,25 @@ for (const lang of ["en", "ar"]) {
 	});
 }
 
+test("a phone that taps just before the big screen is back gets on, and is not told the code has expired", async ({ page, browser }, testInfo) => {
+	test.skip(testInfo.project.name !== "desktop-1280", "the big screen");
+	const w = (key) => t(key, {}, "en"), href = await openHall(page, "en", w);
+	const other = await browser.newContext({ viewport: PHONE, locale: "en-GB" }), phone = await other.newPage();
+	let gone = 0;
+	await phone.route("**/api/rooms/**", (route) => (route.request().method() === "PUT" && gone++ < 1 ? route.fulfill({ status: 404, json: { ok: false } }) : route.continue()));
+	await phone.goto(href);
+	await phone.getByRole("button", { name: w("join.send") }).click();
+	await expect(phone.locator(".stamp")).toHaveText(w("join.onTrain"), { timeout: 8000 });
+	await expect(phone.locator(".join-problem")).toHaveCount(0);
+	// a code that is really over still says so
+	await phone.unroute("**/api/rooms/**");
+	const late = await other.newPage();
+	await late.goto(href.replace(/room=\w+/, `room=${"0".repeat(16)}`));
+	await late.getByRole("button", { name: w("join.send") }).click();
+	await expect(late.locator(".join-problem")).toBeVisible({ timeout: 15000 });
+	await other.close();
+});
+
 test("reloading the big screen keeps the phones that scanned", async ({ page, browser }, testInfo) => {
 	test.skip(testInfo.project.name !== "desktop-1280", "the big screen");
 	const w = (key) => t(key, {}, "en");
