@@ -119,6 +119,28 @@ class OnlyWhatTheAppNeeds(Running):
         self.assertIn("private/", (ROOT / ".gitignore").read_text("utf-8").splitlines())
 
 
+class APlacesOwnLink(Running):
+    def page(self, path):
+        line = http.client.HTTPConnection("127.0.0.1", self.server.server_port, timeout=5)
+        self.addCleanup(line.close)
+        line.request("GET", path, headers={"Accept-Encoding": "gzip"})
+        answer = line.getresponse()
+        body = answer.read()
+        self.assertEqual(answer.status, 200)
+        return (gzip.decompress(body) if answer.getheader("Content-Encoding") == "gzip" else body).decode()
+
+    def test_the_preview_names_the_place_and_the_rest_is_the_same_page(self):
+        plain, named = self.page("/"), self.page("/?go=mezairaa-fort&fbclid=x")
+        self.assertIn('og:title" content="Going to Mezaira&#x27;a Fort by train?"', named)
+        self.assertIn("icons/share.jpg", named)
+        self.assertNotIn("day in Liwa", self.page("/?go=latte-cafe").split('og:type')[0].split('og:description')[1])  # that one is in Madinat Zayed
+        self.assertEqual([a for a, b in zip(plain.splitlines(), named.splitlines()) if a != b and "og:" not in a], [])
+
+    def test_an_unknown_place_gets_the_usual_page(self):
+        for go in ["nowhere", "%3Cscript%3E", "", "../serve.py"]:
+            self.assertEqual(self.page(f"/?go={go}"), self.page("/"))
+
+
 class FilesTravelCompressed(Running):
     def fetch(self, path, **headers):
         line = http.client.HTTPConnection("127.0.0.1", self.server.server_port, timeout=5)

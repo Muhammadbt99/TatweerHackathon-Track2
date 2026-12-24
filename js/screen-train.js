@@ -2,7 +2,7 @@
 import { el, svgEl, icon } from './dom.js';
 import { t, pick, dateText, language, lengthText, leaveByText, peopleText } from './words.js';
 import { tidyTime, toMinutes, addDays, dubaiDate, dubaiMinutes, departAfter, clockText } from './time.js';
-import { runsOn, snapTrains, festivalFix, festivalNeeds, suggestPlan } from './planner.js';
+import { homeArrives, runsOn, snapTrains, festivalFix, festivalNeeds, suggestPlan } from './planner.js';
 import { taxiEstimate } from './rides.js';
 import { now } from './clock.js';
 import { withGoal } from './goal.js';
@@ -87,11 +87,15 @@ export function trainScreen(app) {
         times = times.map(x => ({ x, wait: departAfter(arrive, toMinutes(x)) - arrive }))
           .filter(o => o.wait >= 60 && o.wait < 1080).sort((a, b) => a.wait - b.wait).map(o => o.x);
       }
+      // no train in picked yet: the 00:55 is still the end of the day, not its start
+      else if (key === 'depart') times = [...times].sort((a, b) => (toMinutes(a) < 240) - (toMinutes(b) < 240) || toMinutes(a) - toMinutes(b));
       boxes[key].chips.replaceChildren(...times.map(x => el('button', {
         type: 'button', 'aria-pressed': String(form[key] === x), onclick: () => accept(key, x, true) }, x)));
     }
     const { note } = boxes.depart, going = app.trip(), minute = dubaiMinutes(now(), form.date);
-    if (!note.classList.contains('bad')) note.textContent = going && going.depart < minute ? t('goneOut') : going?.depart >= 1440 ? t('nextDay') : '';
+    const gets = going ? homeArrives(going, app.data.trains) : null;
+    if (!note.classList.contains('bad')) note.textContent = going && going.depart < minute ? t('goneOut')
+      : [going?.depart >= 1440 && t('nextDay'), gets !== null && t('inCity', { time: time(gets) })].filter(Boolean).join(' · ');
     const inNote = boxes.arrive.note;
     if (!inNote.classList.contains('bad')) inNote.textContent = arrive !== null && arrive < minute ? t('goneIn') : '';
     // Say straight away when these trains leave no time for the festival, and which ones would.

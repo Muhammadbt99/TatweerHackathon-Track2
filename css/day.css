@@ -73,6 +73,7 @@
 .plain, .tell { display: inline-flex; align-items: center; gap: 8px; min-height: 48px; font-weight: 600; text-align: start; text-decoration: underline; text-underline-offset: 4px; }
 .tell { color: var(--palm); }
 .tell.see-it { padding: 10px 14px; border-radius: 16px; background: var(--palm); color: #fff; text-decoration: none; line-height: 1.25; font-size: .95rem; }
+.day > .see-it { display: flex; justify-content: center; margin: 14px 0; }
 .tell .icon, .plain .icon { width: 21px; height: 21px; }
 .more { grid-column: 3 / -1; display: grid; gap: 8px; padding: 6px 4px 8px 10px; font-size: 1rem; color: var(--earth); animation: fade .3s var(--ease); }
 .tools { display: grid; grid-template-columns: 1fr 1fr; gap: 2px 10px; }

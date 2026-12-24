@@ -405,6 +405,13 @@ export function timetable(trains, station, date) {
   return { arrive: sorted(arrive), home: sorted(home) };
 }
 
+// When the train home gets to Abu Dhabi, as minutes, or null when we do not know that train.
+export function homeArrives(trip, trains) {
+  const date = trip.depart >= DAY ? addDays(trip.date, 1) : trip.date;
+  const x = trains.find(x => x.fromStation === trip.station && x.toStation === 'abu-dhabi' && runsOn(x, date) && toMinutes(x.departs) === trip.depart % DAY);
+  return x?.arrives ? toMinutes(x.arrives) : null;
+}
+
 // A train time kept from another day (an old trip moved to today, or a new date picked) may not run on
 // this date: 09:20 runs on Saturdays, not Mondays. Each time snaps to the nearest train that really runs
 // that day, the train home to one at least an hour after the train in. Empty stays empty (the visitor

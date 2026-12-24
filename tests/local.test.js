@@ -2,7 +2,8 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import { cityDay, meetTrains } from "../js/local-page.js";
+import { cityDay, forVisit, meetTrains } from "../js/local-page.js";
+import { homeArrives } from "../js/planner.js";
 import { toMinutes } from "../js/time.js";
 
 const { trains } = JSON.parse(readFileSync(new URL("../data/stations.json", import.meta.url), "utf8"));
@@ -35,4 +36,19 @@ test("late today, and a day with no timetable", () => {
 
 test("meeting someone: be there as the train gets in", () => {
 	assert.deepEqual(meetTrains(trains, "2026-12-26", 20, toMinutes("16:00")).map((m) => m.leave), [toMinutes("16:25"), toMinutes("18:20")]);
+});
+
+test("an appointment: minutes before it, and minutes until you must be back at the station", () => {
+	const day = cityDay(trains, "2026-12-29", 15);
+	assert.deepEqual(forVisit(day, toMinutes("12:30")), { early: 90, late: 260 });
+	assert.ok(forVisit(day, toMinutes("09:00")).early < 0);
+	assert.ok(forVisit(day, toMinutes("17:00")).late < 0);
+	assert.equal(forVisit(cityDay(january, "2027-01-12", 15), toMinutes("22:00")).late, null);
+});
+
+test("when the train home gets to Abu Dhabi, also after midnight", () => {
+	const trip = { station: "liwa", date: "2026-12-26", depart: toMinutes("21:20") };
+	assert.equal(homeArrives(trip, trains), toMinutes("22:40"));
+	assert.equal(homeArrives({ ...trip, depart: 24 * 60 + 55 }, trains), toMinutes("02:15"));
+	assert.equal(homeArrives({ ...trip, depart: toMinutes("20:00") }, trains), null);
 });

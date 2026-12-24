@@ -28,7 +28,7 @@ import sys
 from functools import lru_cache, partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
-from urllib.parse import unquote, urlsplit
+from urllib.parse import parse_qs, unquote, urlsplit
 
 from visits import WISH_DAYS, WRITES_A_MINUTE, Book, Patience, Problem, Rooms, counts_csv
 from listings import PHOTO_MOST, Listings
@@ -85,7 +85,20 @@ def host_allowed(host, port, names=()):
 
 def public_files(folder):
     listed = re.search(r"const FILES = \[(.*?)\];", (folder / "sw.js").read_text("utf-8"), re.S).group(1)
-    return (set(re.findall(r"'([^']+)'", listed)) - {"./"}) | {"sw.js"}
+    return (set(re.findall(r"'([^']+)'", listed)) - {"./"}) | {"sw.js", "icons/share.jpg"}  # the picture in a link's preview: no phone needs to keep it
+
+
+@lru_cache(maxsize=2)
+def place_names(file, changed):  # `changed`: the file's own time, so new places are read again
+    return {p["id"]: p["name"]["en"] for p in json.loads(Path(file).read_text("utf-8"))["places"]}
+
+
+def for_place(page, name):
+    """The app's first page with a place's name in its preview, for the link a cafe posts: ./?go=almaha-cafe"""
+    name = html.escape(name, quote=True)
+    page = re.sub(r'(<meta property="og:title" content=")[^"]*', lambda m: f"{m[1]}Going to {name} by train?", page, count=1)
+    line = f"Pick your trains and see your day, with time for {name} and the train home."
+    return re.sub(r'(<meta property="og:description" content=")[^"]*', lambda m: m[1] + line, page, count=1)
 
 
 # ---------- the Visitor Board: what each address does ----------
@@ -239,6 +252,7 @@ def listings_api(listings, method, path, headers, read, read_photo):
 
 
 # Text files travel compressed: about a quarter of the size, which is what a phone on a weak signal feels most.
+TAKES_GZIP = r"\bgzip\b(?!\s*;\s*q=0(\.0*)?\s*(,|$))"
 PACKED = {".html", ".css", ".js", ".json", ".svg", ".webmanifest"}
 
 
@@ -277,11 +291,13 @@ class Handler(SimpleHTTPRequestHandler):
         if name and name not in self.files:
             self.send_error(404)
             return None
+        if name in ("", "index.html") and (go := parse_qs(address.query).get("go")) and (page := self.place_page(go[0])):
+            return page
         self.path = f"/{name or 'index.html'}"
         file = Path(self.translate_path(self.path))
         if file.is_dir():
             file /= "index.html"
-        if file.suffix not in PACKED or not re.search(r"\bgzip\b(?!\s*;\s*q=0(\.0*)?\s*(,|$))", self.headers.get("Accept-Encoding", "")):
+        if file.suffix not in PACKED or not re.search(TAKES_GZIP, self.headers.get("Accept-Encoding", "")):
             return super().send_head()
         try:
             about = file.stat()
@@ -298,6 +314,28 @@ class Handler(SimpleHTTPRequestHandler):
         self.send_header("Vary", "Accept-Encoding")
         self.send_header("Content-Length", str(len(data)))
         self.send_header("Last-Modified", changed)
+        self.end_headers()
+        return io.BytesIO(data)
+
+    def place_page(self, id):
+        """The first page for a place's own link, or None: then it is served as always."""
+        try:
+            places = Path(self.translate_path("/data/places.json"))
+            name = place_names(str(places), places.stat().st_mtime_ns).get(id)
+            if name is None:
+                return None
+            data = for_place(Path(self.translate_path("/index.html")).read_text("utf-8"), name).encode()
+        except (OSError, ValueError, KeyError):
+            return None
+        small = re.search(TAKES_GZIP, self.headers.get("Accept-Encoding", ""))
+        self.send_response(200)
+        self.send_header("Content-Type", "text/html; charset=utf-8")
+        if small:
+            data = gzip.compress(data, 6, mtime=0)
+            self.send_header("Content-Encoding", "gzip")
+        self.send_header("Vary", "Accept-Encoding")
+        self.send_header("Content-Length", str(len(data)))
+        self.send_header("Cache-Control", "no-cache")
         self.end_headers()
         return io.BytesIO(data)
 

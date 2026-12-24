@@ -5,6 +5,8 @@
 .local-say { margin: 10px 0 0; font-weight: 700; font-size: 1.125rem; line-height: 1.4; color: var(--palm); }
 .local-say.none { color: inherit; }
 .local-say.night, .local-say.gone { color: var(--terra); }
+.local-visit { margin: 12px 0 0; padding: 12px 14px; border-radius: 12px; background: rgb(28 85 64 / .12); line-height: 1.45; }
+.local-visit.no { background: rgb(169 58 22 / .1); }
 .local-line { display: grid; margin: 14px 0; padding: 0; list-style: none; }
 .local-line li { display: grid; grid-template-columns: 5.2rem minmax(0, 1fr); gap: 12px; align-items: baseline; padding: 10px 0; border-top: 1px dashed #c9a86a; }
 .local-line strong { font: 400 1.75rem/1 var(--poster); }

@@ -182,7 +182,7 @@ function linkCard() {
       el('div', { class: 'biz-keep' },
         el('button', { type: 'button', class: 'biz-share', onclick: () => copy(text) }, icon('share'), t('ownLink.copy')),
         el('button', { type: 'button', class: 'biz-print-it', onclick: () => copy(url) }, t('ownLink.copyLink')),
-        el('a', { class: 'door-link', href: url, target: '_blank', rel: 'noopener' }, t('ownLink.see'))), said);
+        el('a', { class: 'door-link', href: url, target: '_blank', rel: 'noopener' }, t('ownLink.see'))), el('p', { class: 'quiet' }, t('ownLink.tip')), said);
   };
   const choose = el('select', { id: 'own-place', onchange: () => { mine = choose.value; show(); } },
     el('option', { value: '' }, t('ownLink.choose')), places.map(p => el('option', { value: p.id, selected: p.id === mine }, pick(p.name))));
@@ -224,6 +224,7 @@ function drawWords() {
   $('list').querySelector('strong').textContent = t('biz.listLink');
   $('list').querySelector('small').textContent = t('biz.listWhy');
   $('jump').textContent = t('rideAsk.jump');
+  $('jump-own').textContent = t('ownLink.jump');
   // an estimate, and from what: a tester trusted the numbers because they come from seats and train times
   $('foot').replaceChildren(el('p', { class: 'biz-how' }, t('biz.how')));
   draw();

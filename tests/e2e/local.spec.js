@@ -16,6 +16,10 @@ for (const lang of ["en", "ar"]) {
 		await page.locator("#drive").selectOption("30");
 		await expect(page.locator("#city")).toContainText("08:40");
 		await expect(page.locator("#meet")).toContainText("15:30");
+		await page.locator("#visit").fill("12:30");
+		await expect(page.locator(".local-visit")).toContainText(w("local.visitBefore", { time: "@" }).split("@")[1]);
+		await page.locator("#visit").fill("08:00");
+		await expect(page.locator(".local-visit.no")).toContainText("11:00");
 		await expect(page.locator("#foot a")).toHaveAttribute("href", "tel:8007245");
 		const { innerWidth, scrollWidth } = await horizontalOverflow(page);
 		expect(scrollWidth).toBeLessThanOrEqual(innerWidth);

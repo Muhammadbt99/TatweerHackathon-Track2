@@ -4,7 +4,7 @@ import { language, t, pick, dateText, lengthText, leaveByText, nextDayText, peop
 import { clockText, dubaiDate, dubaiMinutes } from './time.js';
 import { now } from './clock.js';
 import { RULES } from './rules.js';
-import { bestSubset, busierDay, comfyPlan, festivalFix, festivalNeeds, lastTrainNote, mustBeBack, needsCheck, tripWarnings, whyStop } from './planner.js';
+import { bestSubset, busierDay, comfyPlan, festivalFix, festivalNeeds, lastTrainNote, mustBeBack, needsCheck, tripWarnings, whyStop, homeArrives } from './planner.js';
 import { driveEstimate, taxiEstimate } from './rides.js';
 import { dayCost } from './cost.js';
 import { isDayOf, lastCallWhy, startDay } from './live.js';
@@ -234,9 +234,9 @@ export function dayScreen(app) {
     return why && day.lastCall > stop.leave ? { why, at: day.lastCall } : null;
   }
 
-  // No place in this day has a live board: "I'm coming" can still be tried with the example cafe, on the first stop to eat at.
-  const tryAt = plan.ok && !isDemo && !plan.stops.some(s => canTell(app, byId.get(s.id)))
-    ? Math.max(0, plan.stops.findIndex(s => ['cafe', 'restaurant'].includes(byId.get(s.id).kind))) : -1;
+  // No place in this day has a live board: "I'm coming" can still be tried with the example cafe. Below the day, not
+  // inside a stop, so nobody thinks they are telling that place.
+  const tryIt = plan.ok && !isDemo && plan.stops.length > 0 && !plan.stops.some(s => canTell(app, byId.get(s.id)));
 
   function placeRow(stop, i) {
     const place = byId.get(stop.id), at = app.order.indexOf(stop.id);
@@ -268,7 +268,6 @@ export function dayScreen(app) {
         called && el('p', { class: 'why' }, t(called.why === 'dark' ? 'untilDark' : 'untilClose', { time: time(called.at) })),
         late !== null && el('p', { class: 'late' }, icon('clock'), t('lastTrainNote', { close: time(late), time: time(trip.depart) })),
         comingRow(app, place), // first: the tap that tells the place's own screen
-        i === tryAt && el('a', { class: 'tell see-it', href: `stage.html?demo=1&lang=${language()}` }, icon('bell'), t('seeIt.day')),
         tell,
       ].filter(Boolean),
       more: [
@@ -318,6 +317,7 @@ export function dayScreen(app) {
   // Only offer "Add a place" while at least one more place fits in the day.
   const fits = plan.ok ? placeRows(app, change, { fitting: 6 }) : [];
 
+  const gets = homeArrives(trip, app.data.trains);
   const stops = el('ol', { class: `route${app.entering ? ' arriving' : ''}` },
     row('train', { at: trip.arrive, node: 'train', body: el('h2', {}, t('trainArrives')) }),
     plan.stops.flatMap((stop, i) => [ride(stop.drive), placeRow(stop, i)]),
@@ -325,7 +325,7 @@ export function dayScreen(app) {
     plan.stops.length > 0 && plan.ok && row('leave', { at: plan.leaveBy, node: 'go', body: el('h2', {}, t('leaveForTrain')) }),
     plan.stops.length > 0 && ride(plan.driveBack),
     backRow(),
-    row('train', { at: trip.depart, node: 'train', body: el('h2', {}, t('trainHome')) }));
+    row('train', { at: trip.depart, node: 'train', body: [el('h2', {}, t('trainHome')), gets !== null && el('p', { class: 'sub' }, t('inCity', { time: time(gets) }))].filter(Boolean) }));
 
   const ready = plan.ok && plan.stops.length > 0;
   const fix = ready && festivalFix(trip, app.data.trains, app.data.plan);
@@ -338,6 +338,7 @@ export function dayScreen(app) {
   return el('div', { class: 'day' },
     top,
     el('section', { class: 'ticket' }, stops),
+    tryIt && el('a', { class: 'tell see-it', href: `stage.html?demo=1&lang=${language()}` }, icon('bell'), t('seeIt.day')),
     fix && festivalNote(fix, useTrains, festivalNeeds(trip, app.data.plan)),
     addList,
     eventsOn(app, trip),

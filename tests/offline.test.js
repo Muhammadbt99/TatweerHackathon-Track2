@@ -19,12 +19,12 @@ test('every file the app uses is saved for offline', () => {
   }
 });
 
-// Eight addresses are not talk: our own evidence on GitHub (js/numbers-page.js), opened when the visitor taps it, the website of a shop that delivers (js/online-shops.js), opened when the visitor taps it, a WhatsApp link the visitor taps, a map link the visitor taps (Where to eat), Google Calendar opened on a computer when you
+// Nine addresses are not talk: the picture in a link's preview (read by WhatsApp and the like, never by the app), our own evidence on GitHub (js/numbers-page.js), opened when the visitor taps it, the website of a shop that delivers (js/online-shops.js), opened when the visitor taps it, a WhatsApp link the visitor taps, a map link the visitor taps (Where to eat), Google Calendar opened on a computer when you
 // press Add, the weather for Liwa on the cafe's board (Open-Meteo: no key, nothing about anyone is sent), and the app's own live address (the demo's QR code). Nothing is fetched from any of them.
 test('the app only ever talks to its own files', () => {
   for (const f of files.filter(x => /\.(js|css|html)$/.test(x))) {
     const text = readFileSync(new URL(f, root), 'utf8').replaceAll('http://www.w3.org/2000/svg', '').replaceAll('https://wa.me/', '').replaceAll('https://www.google.com/maps/search/', '').replaceAll('https://www.google.com/maps/dir/', '').replaceAll('https://calendar.google.com/calendar/render', '').replaceAll('https://api.open-meteo.com/v1/forecast', '')
-      .replaceAll("'https://track2.technebula.org/'", '').replaceAll("'https://aldhafrahoney.ae/'", '').replaceAll("'https://github.com/Muhammadbt99/TatweerHackathon-Track2/blob/main/evidence/'", '');
+      .replaceAll("'https://track2.technebula.org/'", '').replaceAll('<meta property="og:image" content="https://track2.technebula.org/icons/share.jpg">', '').replaceAll("'https://aldhafrahoney.ae/'", '').replaceAll("'https://github.com/Muhammadbt99/TatweerHackathon-Track2/blob/main/evidence/'", '');
     assert.ok(!/https?:\/\//.test(text), `${f} has a web address in it`);
     assert.ok(!/innerHTML|insertAdjacentHTML|document\.write|\beval\(/.test(text), `${f} puts text in as code`);
   }
