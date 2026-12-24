@@ -20,7 +20,7 @@ A free phone app that plans a visitor's day around their train, and tells Liwa's
 <table align="center">
 <tr>
 <td align="center"><h2>4</h2>trains each way a day,<br>to 3 January</td>
-<td align="center"><h2>~286</h2>people a train, average<br>for all Etihad Rail lines</td>
+<td align="center"><h2>~286</h2>people on an average train,<br>before the Liwa line opened</td>
 <td align="center"><h2>3</h2>people tested it<br>on video</td>
 <td align="center"><h2>1</h2>Liwa farm works with us,<br><a href="evidence/partnership-la-familia-farm.md">in writing</a></td>
 <td align="center"><h2>AED 0</h2>to run, with<br>one volunteer</td>
@@ -86,7 +86,7 @@ So the visit isn't turned into business, and its value leaves on the train.
 | **Anyone hosting** | A free arrivals screen for a school trip, an iftar or a clean-up: who is coming, on which train, and what they need. |
 | **Any business** | About how many train visitors to expect, each day and hour, two weeks ahead. Type your average sale to see what they could be worth. |
 
-**What's new:** map apps show places, the rail app sells tickets, delivery apps take orders. None of them uses the train to tell a cafe who is coming, or a driver who needs a ride. [How it compares](docs/what-exists.md).
+**What's new:** map apps show places, and the rail app sells tickets. We found neither telling a Liwa cafe who is coming off the next train, or a driver who needs a ride. [How it compares](docs/what-exists.md).
 
 **Private:** no account, no tracking, no location. "I'm coming" and "We need a ride" send no name and no phone number.
 
@@ -102,11 +102,11 @@ So the visit isn't turned into business, and its value leaves on the train.
 
 ## 4. Testable claims
 
-We wrote down what success means, and what would prove us wrong, before any pilot. The [pilot](docs/pilot.md) will measure these, and we will publish every result:
+We wrote down what success means, and what would prove us wrong, before any pilot. The [pilot](docs/pilot.md) measures the first one, and asks the owner and the driver if they would keep it. The other two have their own checks with people. We will publish every result:
 
 1. **Owners:** at least 40% of "I'm coming" taps become a real visit, and 70% of those arrive within 20 minutes of the time we gave.
-2. **Young locals:** at least 3 of 5 name the same quiet hours our data found, without being told.
-3. **Visitors:** people who plan with the app get back for their train more often than people who don't.
+2. **Locals:** at least 3 of 5 adults who live or run a business in Liwa name the same quiet hours our data found, without being told.
+3. **Visitors:** people who plan with the app make a plan that gets them back for their train more often than people who plan without it.
 
 The full test, and what would prove us wrong: [evidence/test-plan.md](evidence/test-plan.md).
 

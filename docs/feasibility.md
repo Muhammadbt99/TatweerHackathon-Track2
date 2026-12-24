@@ -37,7 +37,7 @@ A GitHub Action checks every Liwa train against Etihad Rail's own feed each morn
 
 ## 3. Keeping the data true
 
-All facts live in four files in `data/`. Each fact has its sources and the date we checked it.
+All facts live in the files in `data/`. These four hold the trains, places, rides and drives. Each fact has its sources and the date we checked it.
 
 | File | What changes | How often it may change |
 | --- | --- | --- |
