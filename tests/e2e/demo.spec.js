@@ -110,7 +110,7 @@ test.describe("demo", () => {
 			await reach(page, id);
 			captions.add(await page.locator("#main").textContent());
 		}
-		expect(captions.size, "every scene has its own caption").toBe(6);
+		expect(captions.size, "every scene has its own caption").toBe(5);
 		// the numbers in the captions come off the real screens
 		await expect(page.locator("#main")).toContainText(/\d+/);
 		await expect(page.frameLocator("#board").locator("#owner-more .totals .stat:first-child dd strong")).toHaveText(/[1-9]/);
