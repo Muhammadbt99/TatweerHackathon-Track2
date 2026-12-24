@@ -1,6 +1,7 @@
 """Run the app on this computer:  python serve.py   then open http://localhost:8000
 An owner said yes:               python serve.py --owner-yes <place-id>   (and --owner-no to take it back)
 A new link for a cafe's board:   python serve.py --new-board <place-id>
+Made-up groups on a board:       python serve.py --visits <place-id>   (then --remove-visits <place-id> 12-40)
 The totals, for evidence/:       python serve.py --counts > evidence/visits-days.csv
 Let phones on this Wi-Fi in:     python serve.py --host 0.0.0.0   (for audience mode in a live demo)
 Behind a public web address:     python serve.py --allow-host qadimoon.example   (the name people type)
@@ -24,6 +25,8 @@ import io
 import json
 import re
 import secrets
+import signal
+import socket
 import sqlite3
 import sys
 import threading
@@ -31,16 +34,26 @@ import time
 from functools import lru_cache, partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+from types import SimpleNamespace
 from urllib.parse import parse_qs, unquote, urlsplit
 
-from visits import WISH_DAYS, WRITES_A_MINUTE, Book, Patience, Problem, Rooms, counts_csv
+from visits import WISH_DAYS, WRITES_A_MINUTE, Book, Patience, Problem, Rooms, anybody, counts_csv
 from listings import PHOTO_MOST, Listings
 from guide import Guide
 from gatherings import Gatherings, gatherings_api
 
 HERE = Path(__file__).resolve().parent
 BIGGEST = 1000  # bytes. A visit is about 170.
-SITE_WRITES_A_MINUTE = 600  # behind a proxy, for everyone together
+SITE_WRITES_A_MINUTE = 600  # behind a proxy, for everyone together, for each kind of write
+# A hall of people shares one Wi-Fi address, so one address may do what 60 people do, and not much more.
+ADDRESS_WRITES_A_MINUTE = 300  # of one kind
+FROM_ONE_ADDRESS = 70  # new things of one kind (taps for one cafe, listings, answers) in NEW_SECONDS. Less than any cap for everybody.
+NEW_SECONDS = 6 * 3600
+QUESTIONS_FROM_ONE_ADDRESS = 200
+READ_MOST = 120  # seconds to send us one whole request, photo and all, however busily it drips in
+LINES_MOST = 500  # lines still waiting to say what they want. Past that, the one silent longest makes way...
+LINE_YOUNG = 5  # ...if it has had this many seconds: a real phone needs far less
+SAME_AGAIN = 20  # times a minute one phone may change the same tap
 LISTING_MOST = 12000  # bytes: a business with a 20-line menu
 ASK_MOST = 8000  # bytes: a question and two earlier questions with their answers
 
@@ -48,7 +61,7 @@ ASK_MOST = 8000  # bytes: a question and two earlier questions with their answer
 # values (a stop's place in the slide-in, for example). The only inline scripts are our own small ones
 # (each page's "Something didn't load" fallback, and any one-line handler); each is allowed by its exact hash,
 # worked out when the server starts, so changing one can never quietly let other code run.
-def safety_headers(folder, files):
+def safety_headers(folder, files, https=False):
     handlers = {html.unescape(m) for name in sorted(files) if name.endswith(".html")
                 for m in re.findall(r'\son[a-z]+="([^"]*)"', (folder / name).read_text("utf-8"))}
     # and the small inline <script> blocks that show "Something didn't load" when a page cannot start
@@ -64,6 +77,9 @@ def safety_headers(folder, files):
         "X-Frame-Options": "SAMEORIGIN",  # stage.html shows the phone and the board in frames from this same server
         "Referrer-Policy": "no-referrer",
         "X-Content-Type-Options": "nosniff",
+        # the owner's page may ask where the business is; nothing here ever listens or watches
+        "Permissions-Policy": "geolocation=(self), camera=(), microphone=(), payment=(), usb=()",
+        **({"Strict-Transport-Security": "max-age=2592000"} if https else {}),  # our public address is always https
     }
 
 
@@ -108,32 +124,35 @@ def for_place(page, names, arabic=False):
 
 # ---------- the Visitor Board: what each address does ----------
 
+MAKING = threading.RLock()  # the first phones after a restart arrive together: they must all get the same one
+
+
+def one_of(book, name, make):
+    if getattr(book, name, None) is None:
+        with MAKING:
+            if getattr(book, name, None) is None:
+                setattr(book, name, make())
+    return getattr(book, name)
+
+
 def listings_of(book):
     """Local businesses live in the same file as the visits, their photos in a folder beside it."""
-    if getattr(book, "listings", None) is None:
-        book.listings = Listings(book.open, book.file.parent / "photos", book.clock)
-    return book.listings
+    return one_of(book, "listings", lambda: Listings(book.open, book.file.parent / "photos", book.clock, book.places_file.with_name("stations.json")))
 
 
 def guide_of(book):
     """Ask about Liwa: answers from our data files and the shown listings."""
-    if getattr(book, "guide", None) is None:
-        book.guide = Guide(HERE / "data", listings_of(book), book.clock)
-    return book.guide
+    return one_of(book, "guide", lambda: Guide(HERE / "data", listings_of(book), book.clock))
 
 
 def gatherings_of(book):
     """Everybody else who expects people: gatherings.py, in the same file as the visits."""
-    if getattr(book, "gatherings", None) is None:
-        book.gatherings = Gatherings(book.open, book.clock)
-    return book.gatherings
+    return one_of(book, "gatherings", lambda: Gatherings(book.open, book.clock))
 
 
 def rooms_of(book):
     """The live demos open right now. In memory only: a restart closes them."""
-    if getattr(book, "rooms", None) is None:
-        book.rooms = Rooms(book.clock)
-    return book.rooms
+    return one_of(book, "rooms", lambda: Rooms(book.clock))
 
 
 class Calendars:
@@ -159,8 +178,8 @@ class Calendars:
             raise Problem(400) from None
         with self.lock:
             self._tidy()
-            if len(self.files) >= self.MOST:
-                raise Problem(429)
+            while len(self.files) >= self.MOST:
+                del self.files[next(iter(self.files))]  # the oldest: a phone fetches its own within seconds
             id = secrets.token_hex(16)
             self.files[id] = (self.clock(), data)
         return {"id": id}
@@ -174,24 +193,28 @@ class Calendars:
 CALENDARS = Calendars()
 
 
-def api(book, method, path, headers, read, read_photo=None):
+def api(book, method, path, headers, read, read_photo=None, fresh=anybody):
     key = headers.get("X-Board-Key", "")
     if (method, path) == ("GET", "boards"):
         return {"boards": book.receiving()}
     if (method, path) == ("GET", "says"):  # what owners said about today: public, no key
         return {"says": book.says(), "now": int(book.clock() * 1000)}
     if path == "listings" or path.startswith("listings/"):
-        return listings_api(listings_of(book), method, path, headers, read, read_photo)
+        return listings_api(listings_of(book), method, path, headers, read, read_photo, fresh)
     if path == "gatherings" or path.startswith("gatherings/"):
-        return gatherings_api(gatherings_of(book), method, path, key, read)
+        return gatherings_api(gatherings_of(book), method, path, key, read, fresh)
     if (method, path) == ("GET", "ask"):  # can this server answer questions?
         return {"available": guide_of(book).available()}
     if (method, path) == ("POST", "ask"):  # a question and up to two earlier ones: nothing is kept
-        return guide_of(book).ask(read(ASK_MOST))
+        if not guide_of(book).available():
+            raise Problem(503)
+        body = read(ASK_MOST)
+        fresh("ask", QUESTIONS_FROM_ONE_ADDRESS)
+        return guide_of(book).ask(body)
     if (method, path) == ("POST", "calendar"):  # a calendar file an iPhone will open in a moment
         return CALENDARS.hold(read(Calendars.SIZE))
     if (method, path) == ("POST", "feedback"):  # "Did this plan help?": yes or no, and a few words
-        book.feedback(read())
+        book.feedback(read(), fresh)
         return {}
     if (method, path) == ("POST", "wishes"):  # "I couldn't find...": a station and one thing from a short list
         book.wish(read())
@@ -208,11 +231,11 @@ def api(book, method, path, headers, read, read_photo=None):
     if (method, path) == ("GET", "numbers"):  # the public totals: no names, never one cafe's numbers
         return {**book.numbers(), "listed": len(listings_of(book).shown())}
     if (method, path) == ("GET", "rides"):  # how many people need a ride off each train: public, for drivers
-        return {"rides": book.ride_asks()}
+        return {"rides": book.ride_asks(), "trips": book.ride_trips()}
     if found := re.fullmatch(r"rides/([0-9a-f]{32})", path):  # "we need a ride", and taking it back
         if method == "PUT":
-            book.ask_ride(found[1], read())
-            return {}
+            kept = book.ask_ride(found[1], read(), fresh)
+            return {"ride": kept} if kept else {}  # from place to place: what we kept, with its half hour
         if method == "DELETE":
             book.unask_ride(found[1])
             return {}
@@ -238,7 +261,7 @@ def api(book, method, path, headers, read, read_photo=None):
         if method == "GET":
             return book.status(found[1])
         if method == "PUT":
-            book.send({**read(), "id": found[1]}, door=headers.get("X-Join-Door"))  # the door: only for audience taps
+            book.send({**read(), "id": found[1]}, door=headers.get("X-Join-Door"), fresh=fresh)  # the door: only for audience taps
             return {}
         if method == "DELETE":
             book.cancel(found[1])
@@ -265,14 +288,14 @@ def api(book, method, path, headers, read, read_photo=None):
     raise Problem(404)
 
 
-def listings_api(listings, method, path, headers, read, read_photo):
+def listings_api(listings, method, path, headers, read, read_photo, fresh=anybody):
     """Local businesses: anyone sees the shown ones; the owner's key edits one; visitors' taps are counted."""
     key = headers.get("X-Listing-Key", "")
     if path == "listings":
         if method == "GET":
             return {"listings": listings.shown()}
         if method == "POST":
-            return listings.add(read(LISTING_MOST))
+            return listings.add(read(LISTING_MOST), fresh)
     if found := re.fullmatch(r"listings/([0-9a-f]{16})(/photos|/seen|/today|/left|/report)?", path):
         id, what = found.groups()
         if (method, what) == ("GET", None):
@@ -284,7 +307,7 @@ def listings_api(listings, method, path, headers, read, read_photo):
             listings.remove(id, key)
             return {}
         if (method, what) == ("POST", "/photos") and read_photo:
-            return {"photo": listings.add_photo(id, key, read_photo())}
+            return {"photo": listings.add_photo(id, key, read_photo(), fresh)}
         if (method, what) == ("PUT", "/today"):
             listings.set_today(id, key, read())
             return {}
@@ -312,10 +335,74 @@ def packed(file, changed):  # `changed`: the file's own time, so a new version i
     return gzip.compress(Path(file).read_bytes(), 6, mtime=0)
 
 
+class Patient(io.RawIOBase):
+    """Reads one request from a line, and gives up when all of it has taken READ_MOST seconds."""
+
+    def __init__(self, line, quiet):
+        self.line, self.quiet, self.ends = line, quiet, time.monotonic() + READ_MOST
+
+    def readable(self):
+        return True
+
+    def readinto(self, into):
+        left = self.ends - time.monotonic()
+        if left <= 0:
+            raise TimeoutError
+        self.line.settimeout(min(self.quiet, left))
+        try:
+            return self.line.recv_into(into)
+        finally:
+            self.line.settimeout(self.quiet)
+
+
 class Server(ThreadingHTTPServer):
-    request_queue_size = 100
+    request_queue_size = 1024  # a hall opening the app at once: past this, phones wait a second and try again
     allowed_hosts = ()  # names from --allow-host, besides addresses and localhost
     allow_reuse_address = sys.platform != "win32"  # or Windows lets two servers share one port, and you never know which one answers
+
+    def __init__(self, *args, **kwargs):
+        self.lines, self.waiting, self.lock = set(), {}, threading.Lock()  # every open line; those we have not heard out yet
+        super().__init__(*args, **kwargs)
+
+    def process_request(self, line, address):
+        now, late = time.monotonic(), None
+        with self.lock:
+            if len(self.waiting) >= LINES_MOST:
+                first = next(iter(self.waiting))
+                if now - self.waiting[first] > LINE_YOUNG:
+                    late = first
+                    del self.waiting[first]
+            self.lines.add(line)
+            self.waiting[line] = now
+        if late:
+            try:
+                late.shutdown(socket.SHUT_RDWR)  # its own thread sees the end and tidies up
+            except OSError:
+                pass
+        super().process_request(line, address)
+
+    def heard(self, line):
+        with self.lock:
+            self.waiting.pop(line, None)
+
+    def shutdown_request(self, line):
+        with self.lock:
+            self.waiting.pop(line, None)
+            self.lines.discard(line)
+        super().shutdown_request(line)
+
+    def handle_error(self, line, address):
+        """Python's own message shows the visitor's address and what they sent: ours says only what kind of problem."""
+        error = sys.exception() if hasattr(sys, "exception") else sys.exc_info()[1]
+        if not isinstance(error, (ConnectionError, TimeoutError)):  # a phone that hung up is not a problem
+            print("Something went wrong:", type(error).__name__, file=sys.stderr)
+
+    def finish(self, seconds=5):
+        """A restart: nobody new, and those already here get their answer."""
+        self.server_close()
+        ends = time.monotonic() + seconds
+        while self.lines and time.monotonic() < ends:
+            time.sleep(0.05)
 
 
 class Handler(SimpleHTTPRequestHandler):
@@ -323,15 +410,29 @@ class Handler(SimpleHTTPRequestHandler):
     version_string = staticmethod(lambda: "Qadimoon")  # never tell the world which Python we run
     timeout = 60  # nobody can hold a line open and say nothing for longer. Browsers open spare lines early, so a slow phone needs some time
 
-    def __init__(self, *args, files, book, patience, counting, safety, **kwargs):
+    def __init__(self, *args, files, book, patience, counting, limits, safety, behind_proxy=False, **kwargs):
         self.files, self.book, self.patience, self.counting, self.safety = files, book, patience, counting, safety
+        self.limits, self.behind_proxy = limits, behind_proxy
+        self.unread = 0  # bytes of a message we have not read yet
         super().__init__(*args, **kwargs)
+
+    def setup(self):
+        super().setup()
+        self.rfile = io.BufferedReader(Patient(self.connection, self.timeout))
+
+    def send_response(self, *args):
+        self.server.heard(self.connection)
+        super().send_response(*args)
 
     # ---------- files ----------
 
     # Both GET and HEAD come through here. Only an exact name on the list gets a file.
     def send_head(self):
-        address = urlsplit(self.path)
+        try:
+            address = urlsplit(self.path)
+        except ValueError:  # an address that is not one, like http://[
+            self.send_error(400)
+            return None
         name = unquote(address.path).removeprefix("/")
         if name and f"{name}/" in self.files:  # a folder on the list, asked for without its last slash: /demo
             self.send_response(301)
@@ -402,10 +503,14 @@ class Handler(SimpleHTTPRequestHandler):
             urlsplit(self.path)
         except ValueError:  # an address that is not one, like http://[
             return self.send_error(400)
-        if found := re.fullmatch(r"/l/([0-9a-f]{16})", urlsplit(self.path).path):
-            return self.send_preview(found[1], urlsplit(self.path).query)
-        if found := re.fullmatch(r"/api/photos/([0-9a-f]{24}\.jpg)", urlsplit(self.path).path):
-            return self.send_photo(found[1])
+        try:
+            if found := re.fullmatch(r"/l/([0-9a-f]{16})", urlsplit(self.path).path):
+                return self.send_preview(found[1], urlsplit(self.path).query)
+            if found := re.fullmatch(r"/api/photos/([0-9a-f]{24}\.jpg)", urlsplit(self.path).path):
+                return self.send_photo(found[1])
+        except sqlite3.Error as error:  # both read the file before they say anything
+            print("The visits file has a problem:", error, file=sys.stderr)
+            return self.send_error(503)
         if found := re.fullmatch(r"/api/calendar/([0-9a-f]{32})\.ics", urlsplit(self.path).path):
             return self.send_calendar(found[1])
         if self.path.startswith("/api/"):
@@ -422,7 +527,28 @@ class Handler(SimpleHTTPRequestHandler):
     def do_DELETE(self):
         self.answer_api("DELETE")
 
+    def address(self):
+        """Whose turn it is, for the limits only: never saved or printed. Behind a proxy it is the address the proxy
+        saw (Traefik writes X-Real-Ip itself), or None when that says nothing about who is asking."""
+        if not self.behind_proxy:
+            return self.client_address[0]
+        try:
+            seen = ipaddress.ip_address(self.headers.get("X-Real-Ip", "").strip())
+        except ValueError:
+            return None
+        if not seen.is_global:
+            return None  # the proxy's own network
+        return str(seen) if seen.version == 4 else str(ipaddress.ip_network((seen, 64), strict=False))  # one home has a whole /64
+
+    def fresh(self, kind, most=FROM_ONE_ADDRESS):
+        """Something new is about to be kept: does this address still have room for it?"""
+        address = self.address()
+        if address and not self.limits.new.allows((address, kind), most):
+            raise Problem(429)
+
     def answer_api(self, method):
+        length = self.headers.get("Content-Length", "")
+        self.unread = int(length) if re.fullmatch(r"\d{1,9}", length, re.ASCII) else 0
         try:
             path = urlsplit(self.path).path
             if not path.startswith("/api/"):
@@ -436,20 +562,42 @@ class Handler(SimpleHTTPRequestHandler):
                 self.check_origin()
             # Counting who saw a listing has its own limit: a hall scrolling the food page must not use up what an "I'm coming" needs.
             patience = self.counting if re.fullmatch(r"listings/[^/]+/seen", path) else self.patience
-            if counted and not patience.has_room(who):
+            # Each kind of write has its own room, and so has each cafe's board (only its key gets that far): a flood of one never stops another.
+            kind = re.match(r"boards/[^/]*|[^/]*", path)[0] + (" DELETE" if method == "DELETE" else "")
+            turns = [(patience, (who, kind))]
+            if patience is self.patience:
+                if address := self.address():
+                    turns.append((self.limits.steady, (address, kind)))
+                if re.fullmatch(r"(visits|rides|gatherings/[^/]+/guests)/[^/]+", path):  # one phone, changing its mind
+                    turns.append((self.limits.same, path))
+            if counted and not all(limit.has_room(key) for limit, key in turns):
                 raise Problem(429)
-            answer = api(self.book, method, path, self.headers, self.read_json, self.read_photo)
+            report = (self.address(), path) if re.fullmatch(r"listings/[0-9a-f]{16}/report", path) else None
+            # One person must not be able to put "check first" on a business by tapping three times: the same report from
+            # the same address counts once a day, and they are thanked all the same.
+            told = report and not self.limits.reports.has_room(report)
+            answer = {} if told else api(self.book, method, path, self.headers, self.read_json, self.read_photo, self.fresh)
             status, answer = 200, {"ok": True, **answer}
+            if report and not told:
+                self.limits.reports.count(report)
             if counted:  # only what we took: junk must not use up what real visitors need
-                patience.count(who)
+                for limit, key in turns:
+                    limit.count(key)
         except Problem as problem:
             status, answer = problem.status, {"ok": False}
+        except TimeoutError:  # they stopped in the middle
+            status, answer, self.unread = 408, {"ok": False}, 0
         except sqlite3.Error as error:
             print("The visits file has a problem:", error, file=sys.stderr)
             status, answer = 503, {"ok": False}
         except Exception as error:  # anything we did not expect: a plain "no", and the server keeps going
             print("Something went wrong:", type(error).__name__, file=sys.stderr)
             status, answer = 500, {"ok": False}
+        if self.unread:  # hear them out a little, or the line breaks before they can hear our "no"
+            try:
+                self.rfile.read(min(self.unread, 64 * 1024))
+            except OSError:
+                pass
         body = json.dumps(answer).encode()
         self.close_connection = True
         self.send_response(status)
@@ -520,10 +668,12 @@ class Handler(SimpleHTTPRequestHandler):
         length = self.headers.get("Content-Length", "")
         if not re.fullmatch(r"\d{1,9}", length, re.ASCII):
             raise Problem(411)
+        self.unread = 0
         if int(length) > PHOTO_MOST:
             self.rfile.read(min(int(length), 2 * PHOTO_MOST))
             raise Problem(413)
         data = self.rfile.read(int(length))
+        self.server.heard(self.connection)  # all here: an answer that takes a while is not a silent line
         if self.headers.get_content_type() != "image/jpeg":
             raise Problem(415)
         return data
@@ -532,10 +682,12 @@ class Handler(SimpleHTTPRequestHandler):
         length = self.headers.get("Content-Length", "")
         if not re.fullmatch(r"\d{1,9}", length, re.ASCII):
             raise Problem(411)
+        self.unread = 0
         if int(length) > most:
             self.rfile.read(min(int(length), 50 * most))  # hear them out a little, so they can hear our "no"
             raise Problem(413)
         text = self.rfile.read(int(length))
+        self.server.heard(self.connection)  # all here: an answer that takes a while is not a silent line
         if self.headers.get_content_type() != "application/json":
             raise Problem(415)
         try:
@@ -551,8 +703,9 @@ class Handler(SimpleHTTPRequestHandler):
     def log_message(self, text, *args):
         if not getattr(self, "path", "").startswith("/api/"):  # the boards ask every two seconds: too much to read
             try:
-                print(text % args)  # like the usual message, but without the visitor's address
-            except OSError:
+                # like the usual message, but without the visitor's address, or anything that moves the cursor or changes colours
+                print(re.sub(r"[^ -~]", "?", text % args))
+            except (OSError, ValueError):
                 pass  # the window or file we print to has gone: the visitor still gets an answer
 
 
@@ -562,10 +715,26 @@ def make_server(port, folder=HERE, book=None, host="127.0.0.1", allow_hosts=(), 
     # Behind Traefik on Swarm every request comes from one address, and any header saying who is really asking
     # could be made up. So there the limit is for the whole site: far more, with the per-day caps still in place.
     patience = Patience(most=SITE_WRITES_A_MINUTE if behind_proxy else WRITES_A_MINUTE)
-    handler = partial(Handler, directory=folder, files=files, book=book, patience=patience, counting=Patience(most=patience.most), safety=safety_headers(folder, files))
+    limits = SimpleNamespace(steady=Patience(ADDRESS_WRITES_A_MINUTE), same=Patience(SAME_AGAIN), new=Patience(FROM_ONE_ADDRESS, seconds=NEW_SECONDS),
+                             reports=Patience(1, seconds=24 * 3600))
+    handler = partial(Handler, directory=folder, files=files, book=book, patience=patience, counting=Patience(most=patience.most),
+                      limits=limits, safety=safety_headers(folder, files, https=behind_proxy), behind_proxy=behind_proxy)
     server = Server((host, port), handler)
     server.allowed_hosts = tuple(name.lower() for name in allow_hosts)
     return server
+
+
+NOT_YET = "There is too little in it to show anyone: see its reasons in the list. To show it all the same, add --anyway."
+
+
+def print_reasons(one):
+    for reason in one["reasons"]:
+        print(f"    {'HOLD' if reason['holds'] else 'look'}  {reason['code']}: {reason['why']}")
+
+
+def safe_cell(words):
+    """A visitor's words that start like a formula stay words when the file is opened in a spreadsheet."""
+    return f"'{words}" if words.startswith(("=", "+", "-", "@")) else words
 
 
 def new_board(place, address, book, said_yes=False):
@@ -592,10 +761,13 @@ def main():
     options.add_argument("--counts", action="store_true", help="print every place's daily totals as CSV, for evidence/visits-days.csv")
     options.add_argument("--listings", action="store_true", help="list the businesses waiting to be looked at")
     options.add_argument("--show", metavar="ID", help="show a business's listing to visitors")
+    options.add_argument("--anyway", action="store_true", help="with --show or --show-gathering: show it even though our checks say there is too little in it")
     options.add_argument("--hide", metavar="ID", help="hide a business's listing from visitors")
     options.add_argument("--gatherings", action="store_true", help="list the gatherings, the ones that asked to be public first")
     options.add_argument("--show-gathering", metavar="ID", help="show a gathering to everybody, after looking at it")
     options.add_argument("--remove-gathering", metavar="ID", help="delete a gathering and its guests")
+    options.add_argument("--visits", metavar="PLACE", help="list the groups on a place's board by number, to find made-up ones")
+    options.add_argument("--remove-visits", nargs=2, metavar=("PLACE", "FIRST-LAST"), help="take the groups with these numbers off a place's board, uncounted")
     options.add_argument("--feedback", action="store_true", help="print every visitor's \"Did this plan help?\" answer as CSV")
     options.add_argument("--host", default="127.0.0.1", help="who can reach it: 0.0.0.0 lets phones on the same Wi-Fi in")
     options.add_argument("--allow-host", action="append", default=[], metavar="NAME",
@@ -618,42 +790,67 @@ def main():
     if chosen.counts:
         sys.stdout.write(counts_csv(book.all_counts()))  # scripts/csv.js reads Windows line endings too
         return
+    if chosen.visits:
+        for v in book.visits_of(chosen.visits):
+            print(f"{v['key']}  {v['date']}  {v['people']} people  expected {v['expected'] // 60 % 24:02}:{v['expected'] % 60:02}"
+                  f"{'  CAME' if v['came'] else ''}{'  CANCELLED' if v['cancelled'] else ''}")
+        return
+    if chosen.remove_visits:
+        place, numbers = chosen.remove_visits
+        if not re.fullmatch(r"[0-9]{1,15}-[0-9]{1,15}", numbers):
+            sys.exit("Which numbers? For example 12-40, as --visits lists them.")
+        print(f"{book.remove_visits(place, *map(int, numbers.split('-')))} taken off.")
+        return
     if chosen.listings:
         for listing in listings_of(book).waiting():
             photos = ", ".join(f"/api/photos/{n}" for n in listing["photos"]) or "no photos"
             print(f"{listing['id']}  {listing['name']} ({listing['kind']}){'  SHOWN NOW' if listing['shown'] else ''}{'  REPORTED ' + str(listing['reports']) + ' times' if listing['reports'] else ''}  {listing['lat']},{listing['lon']}  "
                   f"{len(listing['menu'])} on the menu  {photos}")
+            print_reasons(listing)
         return
     if chosen.show or chosen.hide:
-        listings_of(book).set_shown(chosen.show or chosen.hide, bool(chosen.show))
+        try:
+            listings_of(book).set_shown(chosen.show or chosen.hide, bool(chosen.show), chosen.anyway)
+        except Problem as problem:
+            sys.exit(NOT_YET if problem.status == 409 else "There is no such business.")
         print("Shown to visitors." if chosen.show else "Hidden from visitors.")
         return
     if chosen.gatherings:
         for g in gatherings_of(book).waiting():
             print(f"{g['id']}  {g['date']}  {g['title']} ({g['kind']}) at {g['place']}  {g['coming']} coming  "
                   f"{'SHOWN NOW' if g['shown'] else 'ASKS TO BE PUBLIC' if g['open'] else 'link only'}  {g['note']}")
+            print_reasons(g)
         return
     if chosen.show_gathering or chosen.remove_gathering:
         try:
             if chosen.show_gathering:
-                gatherings_of(book).set_shown(chosen.show_gathering)
+                gatherings_of(book).set_shown(chosen.show_gathering, chosen.anyway)
             else:
                 gatherings_of(book).take_down(chosen.remove_gathering)
-        except Problem:
-            sys.exit("There is no such gathering, or its host did not ask for it to be public.")
+        except Problem as problem:
+            sys.exit(NOT_YET if problem.status == 409 else "There is no such gathering, or its host did not ask for it to be public.")
         print("Everybody can see it." if chosen.show_gathering else "Deleted.")
         return
     if chosen.feedback:
         out = csv.writer(sys.stdout)
         out.writerow(["date", "station", "helped", "words"])
-        out.writerows([row["date"], row["station"], "yes" if row["helped"] else "no", row["words"]] for row in book.all_feedback())
+        out.writerows([row["date"], row["station"], "yes" if row["helped"] else "no", safe_cell(row["words"])] for row in book.all_feedback())
         return
     server = make_server(chosen.port, book=book, host=chosen.host, allow_hosts=chosen.allow_host, behind_proxy=chosen.behind_proxy)
     if chosen.host != "127.0.0.1":
         print(f"Phones on this network can reach it, at this computer's address on port {chosen.port}. "
               "Anyone there can send visits too, so only do this for a demo.", flush=True)
     print(f"Open http://localhost:{chosen.port}   (Ctrl+C to stop)", flush=True)
+    try:  # as many open lines as this computer allows, not the 1024 a program usually starts with
+        import resource
+        most = resource.getrlimit(resource.RLIMIT_NOFILE)[1]
+        resource.setrlimit(resource.RLIMIT_NOFILE, (65536 if most == resource.RLIM_INFINITY else min(65536, most), most))
+    except (ImportError, ValueError, OSError):
+        pass
+    # Docker stops us with SIGTERM, and for the first process in a container Python would not even notice.
+    signal.signal(signal.SIGTERM, lambda *_: threading.Thread(target=server.shutdown).start())
     server.serve_forever()
+    server.finish()
 
 
 if __name__ == "__main__":

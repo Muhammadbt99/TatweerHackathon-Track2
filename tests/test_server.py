@@ -24,6 +24,8 @@ import listings
 import serve
 import visits
 
+LOG_MESSAGE = serve.Handler.__dict__.get("real_log_message", serve.Handler.log_message)  # this file can be loaded twice in one run
+serve.Handler.real_log_message = LOG_MESSAGE
 serve.Handler.log_message = lambda *args: None  # keep the test results easy to read
 
 SAMPLES = json.loads((ROOT / "tests" / "fixtures" / "visits.json").read_text("utf-8"))
@@ -46,7 +48,8 @@ class Running(unittest.TestCase):
             {"id": "palm-cafe", "ownerAgreed": True}, {"id": "other-cafe", "ownerAgreed": True},
             {"id": "no-board", "ownerAgreed": True}, {"id": "said-nothing", "ownerAgreed": False}, {"id": "odd", "ownerAgreed": "yes"},
         ]}), "utf-8")
-        (self.folder / "stations.json").write_bytes((ROOT / "data" / "stations.json").read_bytes())
+        for name in ("stations.json", "pickups.json"):
+            (self.folder / name).write_bytes((ROOT / "data" / name).read_bytes())
         self.time = NOON
         self.book = visits.Book(self.folder / "private" / "visits.db", places, clock=lambda: self.time)
         self.keys = {p: self.book.new_board(p) for p in ["palm-cafe", "other-cafe", "said-nothing", "odd"]}
@@ -889,8 +892,8 @@ class AudienceMode(Running):
             visits.MOST_A_DAY, visits.MOST_ON_STAGE = usual
 
     def test_one_crowd_on_one_wifi_still_has_the_usual_limit(self):
-        self.server.RequestHandlerClass.keywords["patience"].most = 3
-        door = self.audience()["door"]  # showing the code is a write too
+        self.server.RequestHandlerClass.keywords["patience"].most = 2
+        door = self.audience()["door"]  # the board has its own room: the crowd's taps never use it up
         self.assertEqual([self.send(f"{i:032x}", demo=True, door=door) for i in range(3)], [200, 200, 429])
 
 
@@ -1051,6 +1054,419 @@ class OwnersSayHowTodayIs(Running):
         with closing(sqlite3.connect(self.book.file)) as db:
             columns = [row[1] for row in db.execute("PRAGMA table_info(says)")]
         self.assertEqual(columns, ["place", "date", "status", "note", "at"])
+
+
+class OneCrowdedHall(Running):
+    """Everybody at demo day shares one Wi-Fi address, and one of them may be playing with it."""
+
+    def id(self, n):
+        return f"{n:032x}"
+
+    def test_sixty_people_can_choose_the_same_cafe_and_train_and_need_a_ride(self):
+        self.assertEqual({self.send(self.id(n)) for n in range(60)}, {200})
+        ride = {"date": "2026-12-19", "station": "liwa", "train": 930, "people": 2}
+        self.assertEqual({self.api("PUT", f"rides/{self.id(n)}", ride)[0] for n in range(60)}, {200})
+
+    def test_one_address_cannot_fill_a_train_or_a_day(self):
+        got = [self.send(self.id(n)) for n in range(100)]
+        self.assertEqual((got.count(200), got[-1]), (serve.FROM_ONE_ADDRESS, 429))
+        self.assertLess(serve.FROM_ONE_ADDRESS, visits.MOST_A_TRAIN)
+        self.assertEqual(self.send(self.id(0), people=5), 200)  # "running late" still works
+        self.assertEqual(self.send(self.id(200), place="other-cafe"), 200)
+
+    def test_behind_a_proxy_the_address_is_the_one_the_proxy_saw(self):
+        self.server.RequestHandlerClass.keywords["behind_proxy"] = True
+        visit = {k: v for k, v in GOOD.items() if k != "id"}
+        def fill(start, **headers):
+            return [self.api("PUT", f"visits/{self.id(start + n)}", visit, **headers)[0] for n in range(75)].count(200)
+        with mock.patch.object(visits, "MOST_A_TRAIN", 1000):
+            self.assertEqual(fill(0, **{"X-Real-Ip": "20.1.1.1"}), serve.FROM_ONE_ADDRESS)
+            self.assertEqual(self.api("PUT", f"visits/{self.id(900)}", visit, **{"X-Real-Ip": "8.8.8.8"})[0], 200)
+            self.assertEqual(fill(100, **{"X-Real-Ip": "10.0.0.2"}), 75)  # the proxy's own network says nothing about who
+
+    def test_one_phone_cannot_use_up_everybodys_taps(self):
+        self.server.RequestHandlerClass.keywords["patience"].most = 30
+        self.assertEqual(self.send(), 200)
+        again = [self.send(people=1 + n % 3) for n in range(40)]
+        self.assertIn(429, again)
+        for n in range(40):
+            self.api("DELETE", f"visits/{self.id(500 + n)}")  # nothing there to cancel
+        self.assertEqual(self.send(ID2), 200)
+        said = self.api("POST", "boards/palm-cafe/status", {"status": "busy"}, **{"X-Board-Key": self.keys["palm-cafe"]})
+        self.assertEqual(said[0], 200)  # and the cafe can always speak
+
+    def test_a_flood_of_calendar_files_does_not_stop_the_next_phone(self):
+        text = "BEGIN:VCALENDAR\r\nEND:VCALENDAR\r\n"
+        with mock.patch.object(serve, "CALENDARS", serve.Calendars()):
+            for _ in range(serve.Calendars.MOST):
+                serve.CALENDARS.hold({"text": text})
+            status, answer = self.api("POST", "calendar", {"text": text})
+            self.assertEqual(status, 200)
+            self.assertEqual(self.ask("GET", f"/api/calendar/{answer['id']}.ics")[0], 200)
+            self.assertEqual(len(serve.CALENDARS.files), serve.Calendars.MOST)
+
+    def test_sixty_people_can_try_adding_a_business_or_a_gathering(self):
+        self.assertEqual({self.api("POST", "listings", SHOP)[0] for _ in range(60)}, {200})
+        event = {"title": "Farm morning", "kind": "farm", "place": "The gate", "date": "2026-12-26", "begin": 600, "station": "liwa",
+                 "seats": 0, "note": "", "wants": [], "open": False}
+        self.assertEqual({self.api("POST", "gatherings", event)[0] for _ in range(60)}, {200})
+        self.assertEqual([self.api("POST", "listings", SHOP)[0] for _ in range(20)][-1], 429)  # and somebody elsewhere still can
+        self.assertLess(serve.FROM_ONE_ADDRESS, listings.LISTINGS_A_DAY)
+
+    def test_one_person_cannot_put_a_warning_on_a_business(self):
+        id = self.api("POST", "listings", SHOP)[1]["id"]
+        serve.listings_of(self.book).set_shown(id, True)
+        self.assertEqual([self.api("POST", f"listings/{id}/report", {})[0] for _ in range(5)], [200] * 5)
+        self.assertIs(self.api("GET", "listings")[1]["listings"][0]["checkFirst"], False)
+        self.assertEqual([w["reports"] for w in serve.listings_of(self.book).waiting()], [1])  # we still hear of it
+
+    def test_photos_never_fill_the_disk(self):
+        made = self.api("POST", "listings", SHOP)[1]
+        with mock.patch.object(listings.shutil, "disk_usage", return_value=mock.Mock(free=listings.DISK_KEPT_FREE - 1)):
+            status, _ = self.ask("POST", f"/api/listings/{made['id']}/photos", JPEG, {"Content-Type": "image/jpeg", "X-Listing-Key": made["key"]})
+        self.assertEqual(status, 507)
+        self.assertEqual(list((self.book.file.parent / "photos").iterdir()), [])
+
+    def test_a_demo_started_again_and_again_does_not_grow(self):
+        rooms = visits.Rooms(lambda: self.time)
+        trip = {"place": GOOD["place"], "date": GOOD["date"], "train": GOOD["trainIn"]}
+        with mock.patch.object(visits, "ROOM_OFF", 10, create=True):
+            rooms.open("a" * 8, "k", trip)
+            for n in range(50):
+                rooms.send("a" * 8, {**GOOD, "id": self.id(n), "demo": True})
+                rooms.step("a" * 8, "k", {"step": "boarding"})
+        self.assertEqual(len(rooms.rooms["a" * 8]["off"]), 10)
+        with self.assertRaises(visits.Problem) as late:
+            rooms.follow("a" * 8, self.id(49))  # the last ones still hear that it began again
+        self.assertEqual(late.exception.status, 410)
+
+    def test_made_up_taps_in_many_demos_stay_few(self):
+        rooms = visits.Rooms(lambda: self.time)
+        trip = {"place": GOOD["place"], "date": GOOD["date"], "train": GOOD["trainIn"]}
+        with mock.patch.object(visits, "ROOMS_NEW", 20, create=True):
+            for name in ("aaaaaaaa", "bbbbbbbb"):
+                rooms.open(name, "k", trip)
+            rooms.send("bbbbbbbb", {**GOOD, "id": ID2, "demo": True})
+            for n in range(100):
+                rooms.send("aaaaaaaa", {**GOOD, "id": self.id(n), "demo": True})
+        self.assertEqual(sum(len(r["new"]) for r in rooms.rooms.values()), 20)
+        self.assertIn(ID2, rooms.rooms["bbbbbbbb"]["new"])  # another screen's phone keeps its place
+
+    def test_the_first_phones_after_a_restart_share_one_of_everything(self):
+        def slow(clock, real=visits.Rooms):
+            threading.Event().wait(0.05)
+            return real(clock)
+        got = []
+        with mock.patch.object(serve, "Rooms", slow):
+            first = [threading.Thread(target=lambda: got.append(serve.rooms_of(self.book))) for _ in range(8)]
+            for t in first: t.start()
+            for t in first: t.join()
+        self.assertEqual(len({id(r) for r in got}), 1)
+
+    def test_made_up_groups_can_be_taken_off_a_board(self):
+        for n in range(4):
+            self.send(self.id(n))
+        numbers = [v["key"] for v in self.board()]
+        out = io.StringIO()
+        def run(*args):
+            with mock.patch.object(sys, "argv", ["serve.py", *args, "--db", str(self.book.file)]), \
+                    mock.patch.object(serve, "Book", lambda *a: self.book), redirect_stdout(out):
+                serve.main()
+        run("--visits", "palm-cafe")
+        self.assertIn("2026-12-19", out.getvalue())
+        self.assertNotIn(self.id(1), out.getvalue())
+        run("--remove-visits", "palm-cafe", f"{numbers[1]}-{numbers[2]}")
+        self.assertEqual([v["key"] for v in self.board()], [numbers[0], numbers[3]])
+
+
+class SlowAndBrokenLines(Running):
+    def line(self, *words):
+        line = socket.create_connection(("127.0.0.1", self.server.server_port), timeout=5)
+        self.addCleanup(line.close)
+        for word in words:
+            line.sendall(word)
+        return line
+
+    def closed(self, line, seconds):
+        line.settimeout(seconds)
+        try:
+            return line.recv(10) == b""
+        except TimeoutError:
+            return False
+        except ConnectionError:
+            return True
+
+    def test_a_request_that_drips_in_is_not_waited_for_for_ever(self):
+        with mock.patch.object(serve, "READ_MOST", 0.6, create=True):
+            line = self.line(b"GET / HTTP/1.0\r\n")
+            for _ in range(10):  # always saying something, never finishing
+                threading.Event().wait(0.1)
+                try:
+                    line.sendall(b"X-A: b\r\n")
+                except OSError:
+                    break
+            self.assertTrue(self.closed(line, 1))
+
+    def test_the_longest_silent_line_makes_way(self):
+        with mock.patch.object(serve, "LINES_MOST", 5, create=True), mock.patch.object(serve, "LINE_YOUNG", 0.2, create=True):
+            lines = [self.line(b"GET / HTTP/1.0\r\n") for _ in range(5)]
+            threading.Event().wait(0.4)
+            self.assertEqual(self.ask("GET", "/index.html")[0], 200)
+            self.assertTrue(self.closed(lines[0], 1))
+            self.assertFalse(self.closed(lines[4], 0.2))
+
+    def test_nothing_in_the_log_says_who_asked(self):
+        said = io.StringIO()
+        with redirect_stderr(said):
+            self.assertIn(b" 400 ", self.line(b"HEAD http://[ HTTP/1.0\r\n\r\n").recv(200))
+            line = self.line(b"GET / HT")
+            line.setsockopt(socket.SOL_SOCKET, socket.SO_LINGER, b"\x01\0\0\0\0\0\0\0")
+            line.close()  # hung up in the middle
+            with mock.patch.object(serve.Handler, "send_head", side_effect=KeyError("secret")):
+                self.closed(self.line(b"GET / HTTP/1.0\r\n\r\n"), 1)
+            threading.Event().wait(0.2)
+        self.assertNotIn("127.0.0.1", said.getvalue())
+        self.assertNotIn("secret", said.getvalue())
+        self.assertIn("KeyError", said.getvalue())
+
+    def test_nobody_can_write_colours_or_new_lines_in_the_log(self):
+        out = io.StringIO()
+        handler = serve.Handler.__new__(serve.Handler)
+        handler.path = "/x"
+        with redirect_stdout(out):
+            LOG_MESSAGE(handler, '"%s"', "GET /\x1b[31m\x9b\r HTTP/1.0")
+        self.assertRegex(out.getvalue(), r"\A[ -~]+\n\Z")
+
+    def test_a_busy_file_is_a_plain_no_for_previews_and_photos(self):
+        with redirect_stderr(io.StringIO()), mock.patch.object(self.book, "open", side_effect=sqlite3.OperationalError("locked")), \
+                mock.patch.object(serve, "listings_of", side_effect=sqlite3.OperationalError("locked")):
+            self.assertEqual(self.ask("GET", "/l/" + "a" * 16)[0], 503)
+            self.assertEqual(self.ask("GET", "/api/photos/" + "a" * 24 + ".jpg")[0], 503)
+
+    def test_an_early_no_is_heard_before_the_line_closes(self):
+        self.server.RequestHandlerClass.keywords["patience"].most = 0
+        line = self.line(b"PUT /api/visits/" + ID2.encode() + b" HTTP/1.0\r\nHost: 127.0.0.1:%d\r\nContent-Length: 200\r\n\r\n" % self.server.server_port)
+        threading.Event().wait(0.2)
+        line.sendall(b"x" * 100)
+        threading.Event().wait(0.2)
+        line.sendall(b"x" * 100)
+        self.assertIn(b" 429 ", line.recv(200))
+
+    @unittest.skipIf(sys.platform == "win32", "Windows has no such limit")
+    def test_more_open_lines_than_the_system_first_allows(self):
+        import subprocess
+        with tempfile.TemporaryDirectory() as spare:
+            with socket.create_server(("127.0.0.1", 0)) as free:
+                port = free.getsockname()[1]
+            run = subprocess.Popen(["sh", "-c", 'ulimit -Sn 40; exec "$@"', "sh", sys.executable, "-u", str(ROOT / "serve.py"), str(port), "--db", f"{spare}/v.db"],
+                                   stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
+            self.addCleanup(run.stdout.close)
+            self.addCleanup(run.wait)
+            self.addCleanup(run.kill)
+            run.stdout.readline()
+            for _ in range(60):
+                self.addCleanup(socket.create_connection(("127.0.0.1", port), timeout=5).close)
+            with socket.create_connection(("127.0.0.1", port), timeout=2) as line:
+                line.sendall(b"GET /index.html HTTP/1.0\r\n\r\n")
+                self.assertIn(b" 200 ", line.recv(200))
+
+    def test_a_restart_lets_the_last_answer_finish(self):
+        import signal, subprocess
+        with tempfile.TemporaryDirectory() as spare:
+            with socket.create_server(("127.0.0.1", 0)) as free:
+                port = free.getsockname()[1]
+            run = subprocess.Popen([sys.executable, "-u", str(ROOT / "serve.py"), str(port), "--db", f"{spare}/v.db"], stdout=subprocess.PIPE)
+            self.addCleanup(run.stdout.close)
+            self.addCleanup(run.kill)
+            run.stdout.readline()
+            line = socket.create_connection(("127.0.0.1", port), timeout=5)
+            self.addCleanup(line.close)
+            line.sendall(b"GET /api/boards HTTP/1.0\r\nHost: localhost:%d\r\n" % port)
+            threading.Event().wait(0.3)
+            run.send_signal(signal.SIGTERM)
+            threading.Event().wait(0.3)
+            line.sendall(b"\r\n")
+            self.assertIn(b" 200 ", line.recv(200))
+            self.assertEqual(run.wait(5), 0)
+
+
+class StrangeWords(Running):
+    def test_an_answer_needs_a_real_day(self):
+        for day in ["9999-99-99", "2026-02-30", "٢٠٢٦-12-19", "1999-01-01", "2031-01-01"]:
+            self.assertEqual(self.api("POST", "feedback", {"helped": True, "date": day, "station": "liwa"})[0], 400, day)
+
+    def test_words_never_become_a_formula_in_the_spreadsheet(self):
+        for words in ["=HYPERLINK(1)", "+1", "-1", "@a", "good"]:
+            self.api("POST", "feedback", {"helped": True, "date": "2026-12-19", "station": "liwa", "words": words})
+        out = io.StringIO()
+        with mock.patch.object(sys, "argv", ["serve.py", "--feedback", "--db", str(self.book.file)]), redirect_stdout(out):
+            serve.main()
+        self.assertEqual([row.split(",")[-1] for row in out.getvalue().split()[1:]], ["'=HYPERLINK(1)", "'+1", "'-1", "'@a", "good"])
+
+    def test_the_browser_is_told_what_the_site_never_uses(self):
+        line = http.client.HTTPConnection("127.0.0.1", self.server.server_port, timeout=5)
+        self.addCleanup(line.close)
+        line.request("GET", "/")
+        self.assertEqual(line.getresponse().getheader("Permissions-Policy"), "geolocation=(self), camera=(), microphone=(), payment=(), usb=()")
+        self.assertNotIn("Strict-Transport-Security", serve.safety_headers(ROOT, set()))
+        self.assertIn("Strict-Transport-Security", serve.safety_headers(ROOT, set(), https=True))
+
+
+class RidesFromAnywhere(Running):
+    A, B = "a" * 32, "b" * 32
+    ASK = {"from": "liwa-station", "to": "tal-moreeb", "at": 970, "date": "2026-12-19", "people": 5}
+    TRAIN = {"date": "2026-12-19", "station": "liwa", "train": 930, "people": 3}
+
+    def need(self, id=None, **change):
+        return self.api("PUT", f"rides/{id or self.A}", {**self.ASK, **change})
+
+    def rides(self):
+        answer = self.api("GET", "rides")[1]
+        return answer["rides"], answer["trips"]
+
+    def test_groups_add_up_by_the_half_hour_both_ways(self):
+        self.assertEqual(self.need(), (200, {"ok": True, "ride": {**self.ASK, "at": 960}}))
+        self.need(self.B, at=950, people=4)
+        self.need("c" * 32, **{"from": "tal-moreeb", "to": "liwa-station", "at": 1439, "people": 1})
+        self.assertEqual(self.rides(), ([], [
+            {"date": "2026-12-19", "at": 960, "from": "liwa-station", "to": "tal-moreeb", "people": 9, "cars": 3, "groups": 2},
+            {"date": "2026-12-19", "at": 1410, "from": "tal-moreeb", "to": "liwa-station", "people": 1, "cars": 1, "groups": 1}]))
+        self.assertEqual(self.api("GET", "numbers")[1]["ridePeople"], 10)
+
+    def test_the_old_shape_still_works_and_one_number_is_one_ask(self):
+        self.assertEqual(self.api("PUT", f"rides/{self.A}", self.TRAIN), (200, {"ok": True}))
+        old = [{"date": "2026-12-19", "station": "liwa", "train": 930, "people": 3, "cars": 1}]
+        self.assertEqual(self.rides(), (old, []))
+        self.need()
+        self.assertEqual([len(part) for part in self.rides()], [0, 1])
+        self.api("PUT", f"rides/{self.A}", self.TRAIN)
+        self.assertEqual(self.rides(), (old, []))
+        self.need(self.B)
+        self.assertEqual(self.api("DELETE", f"rides/{self.B}")[0], 200)
+        self.assertEqual(self.rides(), (old, []))
+
+    def test_anything_else_is_refused(self):
+        for change in [{"from": "my house"}, {"to": "liwa-station"}, {"to": None}, {"to": ["tal-moreeb"]}, {"at": 1440}, {"at": -1}, {"at": True}, {"at": "16:00"},
+                       {"people": 0}, {"people": 13}, {"date": "2026-12-18"}, {"date": "2026-02-30"}, {"date": "2027-01-20"}, {"date": 5}, {"phone": "0501234567"}]:
+            with self.subTest(change=change):
+                self.assertEqual(self.need(**change)[0], 400)
+        self.assertEqual(self.rides(), ([], []))
+
+    def test_the_caps_and_the_end_of_the_day(self):
+        with mock.patch.object(visits, "ASKS_A_TRAIN", 1):
+            self.assertEqual([self.need()[0], self.need(self.B)[0], self.need(people=2)[0], self.need(self.B, at=1000)[0]], [200, 429, 200, 200])
+        with mock.patch.object(visits, "TRIPS_MOST", 2):
+            self.assertEqual([self.need("c" * 32, at=600)[0], self.need(people=1)[0]], [429, 200])
+        there = [self.need(f"{n:032x}", at=30 * (n % 40), date="2026-12-20")[0] for n in range(75)]
+        self.assertEqual((there.count(200), there[-1]), (serve.FROM_ONE_ADDRESS - 2, 429))
+        self.assertEqual(self.need("d" * 32, **{"from": "tal-moreeb", "to": "liwa-station"})[0], 200)  # the way back has its own room
+        self.time = NOON + 3 * 86400
+        self.assertEqual(self.rides(), ([], []))
+
+    def test_a_server_from_before_shares_the_file_during_a_deploy(self):
+        self.need()
+        self.need(self.B)
+        with closing(sqlite3.connect(self.book.file)) as db, db:  # word for word what the older server runs
+            db.execute("DELETE FROM rideAsks WHERE id = ?", (self.B,))
+            db.execute("""INSERT INTO rideAsks (id, date, station, train, people) VALUES (:id, :date, :station, :train, :people)
+                          ON CONFLICT (id) DO UPDATE SET date = :date, station = :station, train = :train, people = :people""", {**self.TRAIN, "id": self.A})
+        self.assertEqual(self.rides(), ([{**self.TRAIN, "cars": 1}], []))
+
+    def test_the_list_has_public_places_with_sources_and_drives(self):
+        listed = json.loads((ROOT / "data" / "pickups.json").read_text("utf-8"))["places"]
+        sources, drives = (ROOT / "docs" / "sources.md").read_text("utf-8"), (ROOT / "data" / "drive-times.json").read_text("utf-8")
+        for place in listed:
+            self.assertTrue(place["name"]["en"] and place["name"]["ar"])
+            self.assertTrue(all(f"| `{s}` |" in sources for s in place["sourceIds"]), place["id"])
+            self.assertTrue(place["drive"] is None or re.search(rf'["|]{place["drive"]}["|]', drives), place["id"])
+        self.assertEqual(self.ask("GET", "/data/pickups.json")[0], 200)
+
+
+class GoodToKnow(Running):
+    def test_facts_are_optional_fixed_words(self):
+        id, key = (made := self.api("POST", "listings", SHOP)[1])["id"], {"X-Listing-Key": made["key"]}
+        facts = lambda: self.api("GET", f"listings/{id}", **key)[1]["listing"]["facts"]
+        self.assertEqual(facts(), [])
+        self.assertEqual(self.api("PUT", f"listings/{id}", {**SHOP, "facts": ["lang-ar", "no-steps"]}, **key)[0], 200)
+        self.assertEqual(facts(), ["no-steps", "lang-ar"])
+        self.api("PUT", f"listings/{id}", SHOP, **key)  # an older page does not know about them: they stay
+        self.assertEqual(facts(), ["no-steps", "lang-ar"])
+        serve.listings_of(self.book).set_shown(id, True)
+        self.assertEqual(self.api("GET", "listings")[1]["listings"][0]["facts"], ["no-steps", "lang-ar"])
+        self.api("PUT", f"listings/{id}", {**SHOP, "facts": []}, **key)
+        self.assertEqual(facts(), [])
+        for bad in ["toilet", ["pool"], ["toilet", "toilet"], [["toilet"]], [1], {"toilet": True}]:
+            self.assertEqual(self.api("POST", "listings", {**SHOP, "facts": bad})[0], 400, bad)
+        self.assertEqual(self.api("POST", "listings", {**SHOP, "facts": list(listings.FACTS)})[0], 200)
+
+    def test_a_listing_from_an_older_server_opens(self):
+        them = serve.listings_of(self.book)
+        with closing(self.book.open()) as db, db:
+            db.execute("""INSERT INTO listings (id, key, shown, made, changed, name, kind, about, lat, lon, station, cover, menu, phone, whatsapp)
+                          VALUES ('aaaaaaaaaaaaaaaa', 'k', 1, 1, 1, 'Old', 'shop', 'x', 23.1, 53.7, 'liwa', NULL, '[]', NULL, NULL)""")
+        self.assertEqual(them.shown()[0]["facts"], [])
+
+
+class FirstLook(Running):
+    EVENT = {"title": "Farm morning", "kind": "farm", "place": "The farm gate", "date": "2026-12-26", "begin": 600, "station": "liwa",
+             "seats": 0, "note": "Bring a hat.", "wants": [], "open": True}
+
+    def codes(self, **change):
+        id = self.api("POST", "listings", {**SHOP, **change})[1]["id"]
+        [one] = [w for w in serve.listings_of(self.book).waiting() if w["id"] == id]
+        with closing(self.book.open()) as db, db:
+            db.execute("DELETE FROM listings WHERE id = ?", (id,))
+        return [r["code"] for r in one["reasons"]]
+
+    def test_a_good_listing_has_no_reasons(self):
+        self.assertEqual(self.codes(), [])
+        self.assertEqual(self.codes(name="مطبخ أم سعيد", about="لقيمات وكرك طــــــازج"), [])
+
+    def test_what_is_worth_a_look(self):
+        for change, code in [({"name": "Test"}, "vague-name"), ({"name": "مطعم"}, "vague-name"), ({"name": "7 !"}, "vague-name"), ({"about": "", "menu": []}, "nothing-offered"),
+                             ({"about": "aaaaaaaa"}, "gibberish"), ({"name": "sdfghjkl"}, "gibberish"), ({"phone": "", "whatsapp": ""}, "no-contact"),
+                             ({"about": "see www.shop.com"}, "link"), ({"about": "call 050 123 4567"}, "number"), ({"about": "The official police shop"}, "official"),
+                             ({"about": "Crypto and dates"}, "money"), ({"lat": 24.4, "lon": 51.6}, "far"), ({"station": "nowhere"}, "no-station"),
+                             ({"menu": [{"name": "Tea", "price": 5000}]}, "dear")]:
+            with self.subTest(change=change):
+                self.assertEqual(self.codes(**change), [code])
+        self.api("POST", "listings", SHOP)
+        self.assertEqual(self.codes(name="umm saeed  KITCHEN!"), ["same-again", "same-phone"])
+
+    def test_an_empty_one_stays_hidden_until_a_person_insists_and_nothing_shows_itself(self):
+        good, empty = (self.api("POST", "listings", {**SHOP, **more})[1]["id"] for more in ({}, {"name": "Test", "about": "", "menu": []}))
+        them = serve.listings_of(self.book)
+        self.assertEqual([r["holds"] for r in them.waiting()[1]["reasons"]][:2], [True, True])
+        self.assertEqual(them.shown(), [])  # not even the good one
+        def run(*args):
+            out = io.StringIO()
+            with mock.patch.object(sys, "argv", ["serve.py", *args, "--db", str(self.book.file)]), redirect_stdout(out):
+                serve.main()
+            return out.getvalue()
+        self.assertIn("HOLD  vague-name", run("--listings"))
+        with self.assertRaises(SystemExit):
+            run("--show", empty)
+        self.assertEqual(them.shown(), [])
+        run("--show", good)
+        run("--show", empty, "--anyway")
+        self.assertEqual(len(them.shown()), 2)
+
+    def test_a_public_gathering_is_looked_at_too(self):
+        them = serve.gatherings_of(self.book)
+        def add(**change):
+            return self.api("POST", "gatherings", {**self.EVENT, **change})[1]["id"]
+        fine, vague, home, link_only = add(), add(title="Event", place="TBD"), add(title="Iftar", place="My villa", note=""), add(title="Test", open=False)
+        found = {g["id"]: [r["code"] for r in g["reasons"]] for g in them.waiting()}
+        self.assertEqual(found, {fine: [], vague: ["vague-name", "vague-place"], home: ["home", "no-note"], link_only: []})
+        self.assertEqual(them.shown(), [])
+        for id, anyway, ok in [(vague, False, False), (link_only, True, False), (fine, False, True), (home, False, True), (vague, True, True)]:
+            try:
+                them.set_shown(id, anyway)
+                self.assertTrue(ok, id)
+            except visits.Problem as problem:
+                self.assertFalse(ok, problem.status)
+        self.assertEqual(len(them.shown()), 3)
+        self.assertNotIn("reasons", str(self.api("GET", "gatherings")))  # for us, not for visitors
 
 
 if __name__ == "__main__":
@@ -1281,6 +1697,7 @@ class LocalBusinesses(Running):
         listings.set_shown(id, True)
         self.assertEqual(listings.waiting(), [])
         for n in range(1, 4):
+            self.server.RequestHandlerClass.keywords["limits"].reports.seen.clear()  # somebody else each time
             self.assertEqual(self.api("POST", f"listings/{id}/report", {})[0], 200)
             [seen] = self.api("GET", "listings")[1]["listings"]  # still there
             self.assertIs(seen["checkFirst"], n >= 3)
@@ -1455,7 +1872,8 @@ class WeNeedARide(Running):
 
     def setUp(self):
         super().setUp()
-        (self.folder / "stations.json").write_bytes((ROOT / "data" / "stations.json").read_bytes())
+        for name in ("stations.json", "pickups.json"):
+            (self.folder / name).write_bytes((ROOT / "data" / name).read_bytes())
 
     def need(self, id=None, **change):
         body = {"date": datetime.fromtimestamp(NOON, timezone.utc).date().isoformat(), "station": "liwa", "train": 930, "people": 5, **change}

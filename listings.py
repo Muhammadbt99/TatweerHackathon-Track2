@@ -11,15 +11,19 @@ opened, directions tapped or share adds one to that listing's total for the day,
 import json
 import re
 import secrets
+import shutil
 import time
 from contextlib import closing
 from datetime import datetime, timedelta, timezone
 
-from visits import Problem, clean_note, scramble
+from checks import listing_reasons
+from visits import Problem, anybody, clean_note, scramble
 
 KINDS = ("restaurant", "cafe", "stall", "shop", "farm", "hotel", "tour", "other")
 COUNTED = ("view", "scan", "menu", "directions", "share", "order")
 STATUSES = ("open", "busy", "closed")
+# What an owner may tick. One that is missing means "not told us", never "no".
+FACTS = ("no-steps", "family-seating", "toilet", "prayer-room", "takes-cards", "lang-ar", "lang-en", "lang-hi", "lang-ur")
 REPORTS_ASK = 3             # visitors' reports that ask people to check first, until we look at the listing again
 NAME_MOST = 60
 ABOUT_MOST = 140
@@ -30,7 +34,9 @@ LEFT_MOST = 60              # letters: what food is left today
 PORTIONS_MOST = 99
 PHOTO_MOST = 300_000        # bytes, after the phone has made it small
 PHOTOS_EACH = 40            # photos one listing may keep
-LISTINGS_A_DAY = 30         # new listings, from everyone, in one day
+PHOTOS_FROM_ONE_ADDRESS = 400  # in serve.py NEW_SECONDS
+DISK_KEPT_FREE = 500_000_000  # bytes: photos stop before the disk is full, so the visits can always be written
+LISTINGS_A_DAY = 150        # new listings, from everyone, in one day
 # Al Dhafra, roughly: a listing must be somewhere a visitor by train could reach
 SOUTH, NORTH, WEST, EAST = 22.5, 24.5, 51.5, 55.0
 UAE = timezone(timedelta(hours=4))
@@ -86,7 +92,7 @@ def listing_body(body):
     """What an owner sends, checked: name, kind, about, lat, lon, station, cover, menu. None if anything is wrong
     or extra. js/listing.js checks the same before sending."""
     if type(body) is not dict or not {"name", "kind", "lat", "lon", "station"} <= set(body) <= {
-            "name", "kind", "about", "lat", "lon", "station", "cover", "menu", "phone", "whatsapp"}:
+            "name", "kind", "about", "lat", "lon", "station", "cover", "menu", "phone", "whatsapp", "facts"}:
         return None
     name, about = short_text(body["name"], NAME_MOST, needed=True), short_text(body.get("about", ""), ABOUT_MOST)
     lat, lon = body["lat"], body["lon"]
@@ -100,6 +106,9 @@ def listing_body(body):
         return None
     phone, whatsapp = uae_number(body.get("phone", "")), uae_number(body.get("whatsapp", ""))
     if phone is None or whatsapp is None:
+        return None
+    facts = body.get("facts")
+    if facts is not None and (type(facts) is not list or any(type(f) is not str or f not in FACTS for f in facts) or len(set(facts)) != len(facts)):
         return None
     menu = body.get("menu", [])
     if type(menu) is not list or len(menu) > MENU_MOST:
@@ -116,7 +125,8 @@ def listing_body(body):
             return None
         items.append({"name": item_name, "nameAr": name_ar or None, "price": price, "photo": item.get("photo")})
     return {"name": name, "kind": body["kind"], "about": about, "lat": round(lat, 6), "lon": round(lon, 6),
-            "station": body["station"], "cover": body.get("cover"), "menu": items, "phone": phone or None, "whatsapp": whatsapp or None}
+            "station": body["station"], "cover": body.get("cover"), "menu": items, "phone": phone or None, "whatsapp": whatsapp or None,
+            "facts": None if facts is None else [f for f in FACTS if f in facts]}  # None: not sent, by a page from before we asked
 
 
 def left_body(body):
@@ -139,15 +149,15 @@ def is_jpeg(data):
 
 
 class Listings:
-    def __init__(self, open_db, photos, clock=time.time):
+    def __init__(self, open_db, photos, clock=time.time, stations_file=None):
         """`open_db` opens the visits file (the same one the board uses); `photos` is the folder for pictures."""
         self.json = json
-        self.open, self.photos, self.clock = open_db, photos, clock
+        self.open, self.photos, self.clock, self.stations_file = open_db, photos, clock, stations_file
         photos.mkdir(parents=True, exist_ok=True)
         with closing(self.open()) as db, db:
             db.executescript(TABLES)
             have = {r[1] for r in db.execute("PRAGMA table_info(listings)")}
-            for column, kind in (("today", "TEXT"), ("reports", "INTEGER NOT NULL DEFAULT 0"), ("food_left", "TEXT"), ("made", "REAL")):  # added later
+            for column, kind in (("today", "TEXT"), ("reports", "INTEGER NOT NULL DEFAULT 0"), ("food_left", "TEXT"), ("made", "REAL"), ("facts", "TEXT")):  # added later
                 if column not in have:
                     db.execute(f"ALTER TABLE listings ADD COLUMN {column} {kind}")
 
@@ -170,6 +180,7 @@ class Listings:
         return {"id": row["id"], "name": row["name"], "kind": row["kind"], "about": row["about"], "lat": row["lat"],
                 "lon": row["lon"], "station": row["station"], "cover": row["cover"], "menu": self.json.loads(row["menu"]),
                 "phone": row["phone"], "whatsapp": row["whatsapp"], "today": self.today_of(row), "left": self.left_of(row),
+                "facts": [f for f in json.loads(row["facts"] or "[]") if f in FACTS],
                 "checkFirst": bool(row["shown"]) and row["reports"] >= REPORTS_ASK}
 
     def today_of(self, row):
@@ -244,7 +255,7 @@ class Listings:
             if not db.execute("SELECT 1 FROM listing_photos WHERE name = ? AND listing = ?", (name, id)).fetchone():
                 raise Problem(400)  # only this listing's own photos
 
-    def add(self, body):
+    def add(self, body, fresh=anybody):
         """A new listing, waiting to be looked at. Answers its id and the owner's secret key."""
         listing = listing_body(body)
         if listing is None or listing["cover"] or any(i["photo"] for i in listing["menu"]):
@@ -255,10 +266,12 @@ class Listings:
             since = self.clock() - 24 * 3600
             if db.execute("SELECT COUNT(*) FROM listings WHERE made > ?", (since,)).fetchone()[0] >= LISTINGS_A_DAY:
                 raise Problem(429)
-            db.execute("""INSERT INTO listings (id, key, shown, made, changed, name, kind, about, lat, lon, station, cover, menu, phone, whatsapp)
-                          VALUES (?, ?, 0, ?, ?, ?, ?, ?, ?, ?, ?, NULL, ?, ?, ?)""",
+            fresh("listings")
+            db.execute("""INSERT INTO listings (id, key, shown, made, changed, name, kind, about, lat, lon, station, cover, menu, phone, whatsapp, facts)
+                          VALUES (?, ?, 0, ?, ?, ?, ?, ?, ?, ?, ?, NULL, ?, ?, ?, ?)""",
                        (id, scramble(key), self.clock(), self.clock(), listing["name"], listing["kind"], listing["about"], listing["lat"],
-                        listing["lon"], listing["station"], self.json.dumps(listing["menu"]), listing["phone"], listing["whatsapp"]))
+                        listing["lon"], listing["station"], self.json.dumps(listing["menu"]), listing["phone"], listing["whatsapp"],
+                        json.dumps(listing["facts"] or [])))
         return {"id": id, "key": key}
 
     def change(self, id, key, body):
@@ -272,16 +285,18 @@ class Listings:
             self.check_photos(db, id, listing)
             today = self.sold_after(before, listing["menu"])
             db.execute("""UPDATE listings SET shown = 0, changed = ?, name = ?, kind = ?, about = ?, lat = ?, lon = ?,
-                          station = ?, cover = ?, menu = ?, phone = ?, whatsapp = ?, today = ? WHERE id = ?""",
+                          station = ?, cover = ?, menu = ?, phone = ?, whatsapp = ?, today = ?,
+                          facts = COALESCE(?, facts) WHERE id = ?""",
                        (self.clock(), listing["name"], listing["kind"], listing["about"], listing["lat"], listing["lon"],
-                        listing["station"], listing["cover"], self.json.dumps(listing["menu"]), listing["phone"], listing["whatsapp"], today, id))
+                        listing["station"], listing["cover"], self.json.dumps(listing["menu"]), listing["phone"], listing["whatsapp"], today,
+                        None if listing["facts"] is None else json.dumps(listing["facts"]), id))
             used = {listing["cover"], *(i["photo"] for i in listing["menu"])}
             for (name,) in db.execute("SELECT name FROM listing_photos WHERE listing = ?", (id,)).fetchall():
                 if name not in used:
                     db.execute("DELETE FROM listing_photos WHERE name = ?", (name,))
                     (self.photos / name).unlink(missing_ok=True)
 
-    def add_photo(self, id, key, data):
+    def add_photo(self, id, key, data, fresh=anybody):
         """A JPEG the owner's phone has made small. Answers its name."""
         if not is_jpeg(data):
             raise Problem(400)
@@ -290,6 +305,9 @@ class Listings:
             self.row(db, id, key)
             if db.execute("SELECT COUNT(*) FROM listing_photos WHERE listing = ?", (id,)).fetchone()[0] >= PHOTOS_EACH:
                 raise Problem(429)
+            if shutil.disk_usage(self.photos).free < DISK_KEPT_FREE:
+                raise Problem(507)
+            fresh("photos", PHOTOS_FROM_ONE_ADDRESS)
             name = f"{secrets.token_hex(12)}.jpg"
             (self.photos / name).write_bytes(data)
             db.execute("INSERT INTO listing_photos (name, listing) VALUES (?, ?)", (name, id))
@@ -342,13 +360,32 @@ class Listings:
 
     # ---------- for whoever runs the server ----------
 
-    def waiting(self):
-        """New and changed listings, and shown ones that visitors reported."""
-        with closing(self.open()) as db:
-            return [{**self.public(row), "reports": row["reports"], "shown": bool(row["shown"]), "photos": [n for n in [row["cover"]] + [i["photo"] for i in self.json.loads(row["menu"])] if n]}
-                    for row in db.execute("SELECT * FROM listings WHERE shown = 0 OR reports > 0 ORDER BY shown, changed")]
+    def stations(self):
+        """{id: (lat, lon), or None for one we have no place for}; None if we have no list."""
+        try:
+            return {s["id"]: (s["lat"], s["lon"]) if type(s.get("lat")) in (int, float) and type(s.get("lon")) in (int, float) else None
+                    for s in json.loads(self.stations_file.read_text("utf-8"))["stations"]}
+        except (AttributeError, OSError, ValueError, KeyError):
+            return None
 
-    def set_shown(self, id, shown):
+    def reasons(self, db, row, every=None):
+        """What our own checks (checks.py) say about a listing, for the person who approves it."""
+        every = every or db.execute("SELECT id, name, phone, whatsapp FROM listings").fetchall()
+        return listing_reasons(self.public(row), [o for o in every if o["id"] != row["id"]], self.stations())
+
+    def waiting(self):
+        """New and changed listings, and shown ones that visitors reported, each with our checks' reasons."""
+        with closing(self.open()) as db:
+            every = db.execute("SELECT id, name, phone, whatsapp FROM listings").fetchall()
+            return [{**self.public(row), "reports": row["reports"], "shown": bool(row["shown"]), "reasons": self.reasons(db, row, every),
+                     "photos": [n for n in [row["cover"]] + [i["photo"] for i in self.json.loads(row["menu"])] if n]}
+                    for row in db.execute("SELECT * FROM listings WHERE shown = 0 OR reports > 0 ORDER BY shown, changed").fetchall()]
+
+    def set_shown(self, id, shown, anyway=False):
+        """Only ever a person's choice. 409 while our checks find too little in it, unless they say `anyway`."""
         with closing(self.open()) as db, db:
-            if db.execute("UPDATE listings SET shown = ?, reports = 0 WHERE id = ?", (int(shown), id)).rowcount == 0:
-                raise Problem(404)
+            db.execute("BEGIN IMMEDIATE")
+            row = self.row(db, id)
+            if shown and not anyway and any(r["holds"] for r in self.reasons(db, row)):
+                raise Problem(409)
+            db.execute("UPDATE listings SET shown = ?, reports = 0 WHERE id = ?", (int(shown), id))

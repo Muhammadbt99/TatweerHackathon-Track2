@@ -15,7 +15,8 @@ import time
 from contextlib import closing
 from datetime import date, datetime, timedelta, timezone
 
-from visits import LONG_NUMBER, Problem, clean_note, scramble
+from checks import LINK, gathering_reasons
+from visits import LONG_NUMBER, Problem, anybody, clean_note, scramble
 
 KINDS = ("learn", "help", "food", "farm", "faith", "sport", "culture", "family", "other")
 NEEDS = ("lift", "steps", "pram", "arabic", "english", "veg")   # js/together.js has the same lists
@@ -25,11 +26,10 @@ WANTS_MOST = 8
 PARTY_MOST = 60             # one answer can be a whole school bus
 PEOPLE_MOST = 5000
 GROUPS_MOST = 1000          # answers for one gathering
-NEW_A_DAY = 60              # from everybody
+NEW_A_DAY = 150             # from everybody
 FURTHEST = 120              # days ahead
 KEPT_AFTER = 7              # days
 UAE = timezone(timedelta(hours=4))
-LINK = re.compile(r"https?:|www\.|\.(com|net|org|ae|io|me|co)\b", re.I)
 
 TABLES = """
 CREATE TABLE IF NOT EXISTS gatherings (
@@ -120,7 +120,7 @@ class Gatherings:
     def day_ok(self, day):
         return self.today() <= date.fromisoformat(day) <= self.today() + timedelta(days=FURTHEST)
 
-    def add(self, body):
+    def add(self, body, fresh=anybody):
         body = details(body)
         if body is None or not self.day_ok(body["date"]):
             raise Problem(400)
@@ -130,6 +130,7 @@ class Gatherings:
             made = self.today().isoformat()
             if db.execute("SELECT COUNT(*) FROM gatherings WHERE made = ?", (made,)).fetchone()[0] >= NEW_A_DAY:
                 raise Problem(429)
+            fresh("gatherings")
             id, key = secrets.token_hex(8), secrets.token_hex(16)
             db.execute("INSERT INTO gatherings (id, key, made, date, body, open) VALUES (?, ?, ?, ?, ?, ?)",
                        (id, scramble(key), made, body["date"], json.dumps(body), body["open"]))
@@ -197,7 +198,7 @@ class Gatherings:
                     needs[need] = needs.get(need, 0) + 1
             return {**self.public(db, row), "listed": bool(row["shown"]), "groups": groups, "needs": needs}
 
-    def come(self, id, guest, body):
+    def come(self, id, guest, body, fresh=anybody):
         """A group's answer, new or changed: {"people", "train": minutes or null (by road), "needs": [...], "brings": [...]}."""
         if type(body) is not dict or set(body) != {"people", "train", "needs", "brings"} or not whole(body["people"], 1, PARTY_MOST):
             raise Problem(400)
@@ -220,6 +221,8 @@ class Gatherings:
             total, groups = db.execute("SELECT COALESCE(SUM(people), 0), COUNT(*) FROM guests WHERE gathering = ? AND id != ?", (id, guest)).fetchone()
             if groups >= GROUPS_MOST or total + body["people"] > (info["seats"] or PEOPLE_MOST):
                 raise Problem(409)
+            if not old:
+                fresh(f"guests/{id}")
             db.execute("""INSERT INTO guests (id, gathering, people, train, needs, brings) VALUES (?, ?, ?, ?, ?, ?)
                           ON CONFLICT (id) DO UPDATE SET people = excluded.people, train = excluded.train, needs = excluded.needs, brings = excluded.brings""",
                        (guest, id, body["people"], body["train"], json.dumps(needs), json.dumps(brings)))
@@ -239,10 +242,15 @@ class Gatherings:
     # ---------- for whoever runs the server ----------
 
     def waiting(self):
+        """Every gathering. "reasons" (checks.py) is for the ones that asked to be public."""
         with closing(self.open()) as db:
-            return [{**self.public(db, row), "shown": bool(row["shown"])} for row in db.execute("SELECT * FROM gatherings ORDER BY shown, date").fetchall()]
+            every = [{**self.public(db, row), "shown": bool(row["shown"])} for row in db.execute("SELECT * FROM gatherings ORDER BY shown, date").fetchall()]
+        return [{**one, "reasons": gathering_reasons(one, [o for o in every if o is not one], self.today().isoformat()) if one["open"] else []} for one in every]
 
-    def set_shown(self, id):
+    def set_shown(self, id, anyway=False):
+        """Only ever a person's choice. 409 while our checks find too little in it, unless they say `anyway`."""
+        if not anyway and any(r["holds"] for one in self.waiting() if one["id"] == id for r in one["reasons"]):
+            raise Problem(409)
         with closing(self.open()) as db, db:
             if db.execute("UPDATE gatherings SET shown = 1 WHERE id = ? AND open = 1", (id,)).rowcount == 0:
                 raise Problem(404)
@@ -254,12 +262,12 @@ class Gatherings:
             db.execute("DELETE FROM gatherings WHERE id = ?", (id,))
 
 
-def gatherings_api(them, method, path, key, read):
+def gatherings_api(them, method, path, key, read, fresh=anybody):
     if path == "gatherings":
         if method == "GET":
             return {"gatherings": them.shown()}
         if method == "POST":
-            return them.add(read(6000))
+            return them.add(read(6000), fresh)
     if found := re.fullmatch(r"gatherings/([0-9a-f]{16})(/screen|/say|/came)?", path):
         id, what = found.groups()
         if (method, what) == ("GET", None):
@@ -281,7 +289,7 @@ def gatherings_api(them, method, path, key, read):
     if found := re.fullmatch(r"gatherings/([0-9a-f]{16})/guests/([0-9a-f]{32})", path):
         id, guest = found.groups()
         if method == "PUT":
-            them.come(id, guest, read())
+            them.come(id, guest, read(), fresh)
             return {}
         if method == "DELETE":
             them.leave(id, guest)

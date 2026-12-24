@@ -46,7 +46,7 @@ A free phone app that plans a visitor's day around their train, and tells Liwa's
 | **Working MVP** | ✅ Live, in English and Arabic, works offline<br>✅ More than 600 automatic tests | [App](https://track2.technebula.org/) · [Demo](https://track2.technebula.org/demo/) · [Tests](https://github.com/Muhammadbt99/TatweerHackathon-Track2/actions/workflows/tests.yml) |
 | **Problem and fit** | ✅ Every fact has a source and a date | [Sources](docs/sources.md) |
 | **Evidence from users** | ✅ 7 testers, 3 of them on video, and what we changed | [Testing](evidence/testing.md) |
-| **Novelty** | ✅ The train itself is the signal, for cafes and for drivers | [Section 3](#3-the-solution) · [What already exists](docs/what-exists.md) |
+| **Novelty** | ✅ A cafe or driver knows who is coming before they arrive | [Section 3](#3-the-solution) · [What already exists](docs/what-exists.md) |
 | **Feasibility** | ✅ AED 0 to run, one volunteer | [Feasibility](docs/feasibility.md) · [One-cafe pilot](docs/pilot.md) |
 | **Partnership** | ✅ A Liwa farm confirmed in writing that it is working with us<br>✅ Sables Cafe in Liwa agreed in writing to be listed | [The emails](evidence/partnership-la-familia-farm.md) |
 
@@ -66,7 +66,7 @@ Passenger trains to Liwa began on 30 November 2026. But:
 - **A cafe doesn't know** who is coming, when, or on which train.
 - **A visitor without a car doesn't know** what fits before the train home. Taxis come from about 65 km away.
 
-So the visit isn't turned into business, and its value leaves on the train.
+So a cafe can make too much or run out, and a visitor can miss places that were open.
 
 ## 2. Who it is for
 
@@ -113,13 +113,13 @@ The full test, and what would prove us wrong: [evidence/test-plan.md](evidence/t
 ## 5. Feasibility
 
 - **AED 0 to run.** The app is plain files on any free host. The cafe board runs on a server we already own.
-- **One volunteer** updates the data each week, with no coding: [docs/handover.md](docs/handover.md).
+- **One volunteer** can look after it by following our guide: [docs/handover.md](docs/handover.md).
 - **Ready to try:** a [four-week pilot with one cafe and one driver](docs/pilot.md), with the numbers that would make us stop.
 - **Biggest risks:** finding the first cafe, taxis at the station, and fewer trains after the festival: from 4 January Etihad Rail lists one each way a day. The app picked those up by itself. Our plan for each: [docs/feasibility.md](docs/feasibility.md).
 
 ## 6. Scalability
 
-A new station is a data edit, not new code. Liwa and Madinat Zayed work today; three more are marked "coming soon". It suits any event where visitors arrive at known times. More: [docs/scalability.md](docs/scalability.md).
+To add a station, we add its places and times. Liwa and Madinat Zayed work today; three more are marked "coming soon". It suits any event where visitors arrive at known times. More: [docs/scalability.md](docs/scalability.md).
 
 ## 7. Evidence
 
@@ -131,40 +131,13 @@ A new station is a data edit, not new code. Liwa and Madinat Zayed work today; t
 
 ### Changes since Milestone 3 (15 December)
 
-The short version for judges is in [JUDGES.md](JUDGES.md#7-changes-since-milestone-3).
+- **Sables Cafe in Liwa** agreed to be listed, and has its own card in the app.
+- **[Coming by car](https://track2.technebula.org/car.html?demo=1):** people who drive can tell a cafe too.
+- **We're ready:** the cafe answers with one tap, and its visitors see it.
+- **[Host anything](https://track2.technebula.org/together.html):** a free arrivals screen for a school, a farm or a clean-up.
+- **Less crowded:** a tester asked, so three screens are shorter. Another asked for cafe reviews, and we built them.
 
-- **A partner:** La Familia Farm in Liwa confirmed in writing that it is working with us. It shows in the app as **Coming soon**.
-- **A cafe in the app:** Sables Cafe in Liwa agreed to be listed, with its own card.
-- **[Fill the train](https://track2.technebula.org/stage.html?demo=1):** a whole audience scans one code, every tap lights a window of the train, and the cafe sees how many cups to put out. The cafe is an example, and these taps are never counted.
-- **[Coming by car](https://track2.technebula.org/car.html?demo=1):** people who drive tell a cafe what time they'll get there. It shows as “By road” on the same screen.
-- **Cafe reviews:** a guest the cafe marked as here says how it was in two taps, with no name.
-- **Less crowded:** a tester asked, so Home, the cafe's screen and the food page are shorter.
-- **We’re ready:** the cafe answers with one tap, and everyone coming off that train sees it on their phone. It is not a booking.
-- **[Host anything](https://track2.technebula.org/together.html):** it is not only for cafes now. A school, a farm, a mosque or a clean-up team makes a free arrivals screen, with no account. Guests say how many they are, which train they are on, what they need and what they will bring. Needs are shown only as totals, and everything is deleted a week after the day.
-- **[Food left today](https://track2.technebula.org/food.html?demo=1&station=liwa):** before closing, a business shows the food it has left, how much it costs and until when, so it gets eaten.
-- **[Liwa passport](https://track2.technebula.org/passport.html):** a fact, a question and a stamp for seven places, each with its source. For families, and on one printed page for a class.
-- **[Will it get you back?](https://track2.technebula.org/numbers.html):** press one button and your own device plans every pair of trains in our timetable, then runs them again with slower drives.
-- **Rides wanted:** visitors say they need a ride off their train, and drivers see how many people and cars, train by train. It books nothing.
-- **See what drivers see:** after you ask for a ride, one tap opens the drivers' page with your group counted in.
-- **Show your driver:** the day in big letters, in Arabic and English: where to go, and when to be back for the train.
-- **[Try every side](https://track2.technebula.org/try.html):** one page that opens the app as a visitor, cafe, driver or owner.
-- **A guide on the [stage](https://track2.technebula.org/stage.html?demo=1):** it says what to tap next, then shows the cafe's board counting the visitors in, on a phone too.
-- **They came, both sides:** on the stage, skip to the visit, tap **They came** on the board, and the visitor's phone says so too.
-- **[A poster for the door](https://track2.technebula.org/door.html):** a cafe prints when to leave for each train home, in English and Arabic, so visitors without the app get back in time too.
-- **Is it working?:** the cafe's board scores its own finished days against the two goals we set for the [pilot](docs/pilot.md).
-- **Take it home:** an order on WhatsApp can ask the shop to have it ready for the train home, with the time.
-- **Train reminders:** one tap puts this week's trains in an owner's own phone calendar, with a reminder 30 minutes before each one.
-- **[Live numbers](https://track2.technebula.org/numbers.html):** the app's real counts for anyone to see, zeros included.
-- **"Couldn't find something?":** visitors tap what was missing near the station, and businesses see the counts.
-- **Photo menus:** tap **Menu** on the [food page](https://track2.technebula.org/food.html) and the dishes open with a picture and a price each. The example businesses are labelled as made up.
-- **A Back button on every page:** it returns you to exactly where you were, so the app works well from a phone's home screen.
-- **Better long days:** lunch in town, then the dunes, then the festival as it opens, with no more hours waiting in one cafe.
-- **Larger text:** the app follows the text size people choose in their browser.
-- **Fair listings:** a report never hides a checked business. It comes back to us to check, and visitors are asked to call first.
-- **Clearer home page:** it now says the app doesn't sell tickets or book rides, because testers asked.
-- **Better demo:** smoother scenes, calmer sounds, and many small fixes across the app.
-- **Pitch and guides:** a video and slides in English and Arabic, a [handover guide](docs/handover.md), and a shorter README.
-- **Honest numbers:** the business page now says its visitor numbers are high estimates, and the app hides festival events when your trains leave no time for them.
+The rest: [JUDGES.md](JUDGES.md#7-changes-since-milestone-3).
 
 ## 8. Run it yourself
 
