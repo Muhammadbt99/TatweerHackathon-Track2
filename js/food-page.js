@@ -252,7 +252,7 @@ function draw() {
       el('p', { class: 'quiet' }, t(here.length || info.length ? 'sample.whyFew' : 'sample.why')),
       el('ul', { class: 'food-list' }, examples.map(card)))] : []));
   for (const p of examples) if (orderOf(p.id).open) $(`menu-${p.id}`).showModal(); // drawn again in another language: still open
-  if (s) $('stock').replaceChildren(stockUp(s, data.essentials, { open: Boolean($('stock').querySelector('details')?.open) }));
+  if (s) $('stock').replaceChildren(stockUp(s, data.essentials, { open: $('stock').firstChild ? $('stock').firstChild.open : wanted() === 'stock' }));
   $('wishes').replaceChildren(wishCard(station, { sent: wished, help: helpNow, open: Boolean($('wishes').querySelector('details')?.open) }));
   $('status').textContent = local === null ? t('food.offline') : here.length || examples.length ? '' : t('food.none');
   $('moreTitle').textContent = t('food.more');
@@ -298,6 +298,7 @@ function open() {
     $(id)?.classList.add('picked');
     return;
   }
+  if (id === 'stock') { $('stock').scrollIntoView({ block: 'start' }); return; } // from "Before the sand"
   if (!p) { if (/^[0-9a-f]{16}$/.test(id) && local !== null) $('status').textContent = t('notListed'); return; }
   if (p.station !== station) { station = p.station; return draw(); }
   if (new URLSearchParams(location.search).get('src') === 'qr' && !seen.has(`qr-${id}`)) { seen.add(`qr-${id}`); counted(id, 'scan'); }

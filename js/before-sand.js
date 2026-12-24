@@ -13,15 +13,16 @@ import { el } from './dom.js';
 import { DAY, addDays, clockText, dubaiDate, dubaiMinutes } from './time.js';
 import { dateText, language, pick } from './words.js';
 import { now } from './clock.js';
+import { isDemo } from './store.js';
 import { callLink, whatsappLink } from './messages.js';
 
 export const SAND_WORDS = {
-  en: { title: 'Before the sand', tips: ['Fill the tank', 'Take water', 'Go with a second car', 'Children on bikes: helmet on, adult watching', 'Renting a camp or bike? Don’t send money to someone you don’t know'],
+  en: { title: 'Before the sand', shops: 'Shops and fuel near Liwa', tips: ['Fill the tank', 'Take water', 'Go with a second car', 'Children on bikes: helmet on, adult watching', 'Renting a camp or bike? Don’t send money to someone you don’t know'],
     police: 'Police', ambulance: 'Ambulance', back: 'I’ll be back by', tell: 'Tell someone', note: 'You choose who. We don’t see it or check you’re back.',
     copied: 'Copied. Send it to someone.', copyIt: 'Copy this and send it to someone.', whatsapp: 'Open WhatsApp', message: 'Your message',
     sand: 'the sand near Liwa', on: '{time} on {date}',
     text: 'I’m going to {place}. I should be back by {back}. If you can’t reach me by {call}, call 999.' },
-  ar: { title: 'قبل الرمال', tips: ['املأ الخزان بالوقود', 'خذ معك ماء', 'اذهب مع سيارة ثانية', 'الأطفال على الدراجات: خوذة وشخص بالغ يراقبهم', 'تستأجر مخيمًا أو دراجة؟ لا ترسل المال إلى شخص لا تعرفه'],
+  ar: { title: 'قبل الرمال', shops: 'متاجر ووقود قرب ليوا', tips: ['املأ الخزان بالوقود', 'خذ معك ماء', 'اذهب مع سيارة ثانية', 'الأطفال على الدراجات: خوذة وشخص بالغ يراقبهم', 'تستأجر مخيمًا أو دراجة؟ لا ترسل المال إلى شخص لا تعرفه'],
     police: 'الشرطة', ambulance: 'الإسعاف', back: 'سأعود قبل', tell: 'أخبر شخصًا', note: 'أنت تختار من تخبره. لا نرى الرسالة ولا نتأكد من عودتك.',
     copied: 'نُسخت الرسالة. أرسلها إلى شخص تعرفه.', copyIt: 'انسخ الرسالة وأرسلها إلى شخص تعرفه.', whatsapp: 'افتح واتساب', message: 'رسالتك',
     sand: 'الرمال قرب ليوا', on: '{time} يوم {date}',
@@ -80,6 +81,7 @@ export function sandCard({ place = null, day = null, home = null } = {}) {
   return el('section', { class: 'sand', 'aria-labelledby': 'sand-title' },
     el('h2', { id: 'sand-title' }, word('title')),
     el('ul', { class: 'sand-tips' }, SAND_WORDS[language()].tips.map(tip => el('li', {}, tip))),
+    el('a', { class: 'link sand-shops', href: `food.html?station=liwa&lang=${language()}${isDemo ? '&demo=1' : ''}#stock` }, word('shops')),
     el('p', { class: 'sand-call' }, [['police', '999'], ['ambulance', '998']].map(([who, number]) =>
       el('a', { href: callLink(number) }, word(who), ' ', el('strong', {}, number)))),
     el('div', { class: 'sand-tell' }, el('label', {}, el('span', {}, word('back')), select),

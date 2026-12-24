@@ -10,7 +10,7 @@ const item = (name, nameAr, price, picture) => ({ name, nameAr, price, photo: nu
 
 export const EXAMPLE_FOOD = [
   {
-    id: 'example-kitchen', station: 'liwa', kind: 'restaurant', facts: ['no-steps', 'family-seating', 'lang-ar', 'lang-ur'],
+    id: 'example-kitchen', station: 'liwa', kind: 'restaurant', facts: ['no-steps', 'family-seating', 'big-groups', 'lang-ar', 'lang-ur'],
     name: { en: 'Bait Al Rutab Kitchen', ar: 'مطبخ بيت الرطب' },
     about: { en: 'Home cooking. Order before you arrive.', ar: 'طبخ بيتي. اطلب قبل وصولك.' },
     menu: [item('Chicken machboos', 'مجبوس دجاج', 35, 'machboos'), item('Chicken biryani', 'برياني دجاج', 30, 'biryani'), item('Samosa, 5 pieces', 'سمبوسة، 5 قطع', 10, 'samosa'), item('Fresh lemon mint', 'ليمون بالنعناع', 12, 'lemon-mint')],

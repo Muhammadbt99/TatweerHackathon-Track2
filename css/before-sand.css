@@ -4,7 +4,8 @@
 .sand-tips { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 12px 0 0; padding: 0; list-style: none; }
 .sand-tips li { display: flex; align-items: center; min-height: 48px; padding: 8px 14px; border-radius: 14px; background: #f3e3c0; font-weight: 600; line-height: 1.3; }
 .sand-tips li:last-child:nth-child(odd) { grid-column: 1 / -1; }
-.sand-call { display: flex; flex-wrap: wrap; gap: 4px 20px; margin: 10px 0 0; }
+.sand-shops { display: inline-flex; align-items: center; min-height: 48px; margin-top: 6px; }
+.sand-call { display: flex; flex-wrap: wrap; gap: 4px 20px; margin: 4px 0 0; }
 .sand-call a { display: inline-flex; align-items: center; gap: 8px; min-height: 48px; color: var(--ink); }
 .sand-call strong { padding-top: 4px; font: 400 1.5rem/1 var(--poster); color: var(--terra); }
 .sand-tell { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr)); gap: 12px; align-items: end; margin-top: 10px; }

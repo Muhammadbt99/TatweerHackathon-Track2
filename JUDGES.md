@@ -204,6 +204,7 @@ Added after 15 December 2026.
 | **Al Dhafra Honey** | A shop in Al Sila' that asked to be listed. It sells and delivers from its own website. It is not a partner | [Open](https://track2.technebula.org/food.html) |
 | **La Familia Farm** | A Liwa farm is working with us, in writing | [Section 6](#6-partnership-and-users) |
 | **A cafe in the app:** Sables Cafe | A Liwa cafe agreed in writing to be listed | [Contact log](evidence/contact-log.csv) |
+| **Camping? Stock up** | A camping club told us it's hard to find out about fuel and fresh meat near Liwa. Now there's a list of shops and fuel | [Open](https://track2.technebula.org/food.html?station=liwa#stock) · [What they said](docs/problem.md) |
 | **Rides wanted** | Drivers see how many people and cars each train needs | [Open](https://track2.technebula.org/business.html?demo=1#rides) |
 | **Try every side** | One tap each for the visitor, cafe, driver and owner | [Open](https://track2.technebula.org/try.html) |
 | **A guided stage, up to They came** | You see a visit from the first tap to the cafe's welcome | [Open](https://track2.technebula.org/stage.html?demo=1) |

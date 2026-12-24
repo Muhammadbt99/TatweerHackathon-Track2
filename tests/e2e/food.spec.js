@@ -270,3 +270,9 @@ for (const lang of ["en", "ar"]) {
 		await expect(page.locator(".wish-help a")).toHaveAttribute("href", /google\.com\/maps/);
 	});
 }
+
+test("the link in \"Before the sand\" opens the shops and fuel, already unfolded", async ({ page }) => {
+	await page.goto("/?demo=1&by=car&lang=en#day");
+	await page.locator(".sand-shops").click();
+	await expect(page.locator(".stock[open] .eat li")).toHaveCount(6);
+});
