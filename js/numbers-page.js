@@ -78,6 +78,8 @@ const EVIDENCE = 'https://github.com/Muhammadbt99/TatweerHackathon-Track2/blob/m
 const evidence = (file, words) => el('a', { class: 'link', href: `${EVIDENCE}${file}`, target: '_blank', rel: 'noopener' }, t(words));
 // where each new thing can be seen in the app
 export const NEW = [
+  ['game', lang => `why.html?lang=${lang}`],
+  ['drivers', lang => `drivers.html?demo=1&lang=${lang}`],
   ['audience', lang => `stage.html?demo=1&lang=${lang}`],
   ['ready', lang => `stage.html?demo=1&view=cafe&lang=${lang}`],
   ['link', lang => `business.html?lang=${lang}#own`],
@@ -88,7 +90,7 @@ export const NEW = [
   ['local', lang => `local.html?lang=${lang}`],
   ['morning', lang => `numbers.html?lang=${lang}#proof-morning`],
   ['passport', lang => `passport.html?lang=${lang}`],
-  ['owner', lang => `board.html?demo=1&lang=${lang}`],
+  ['owner', lang => `board.html?demo=1&look=owner&lang=${lang}`],
   ['honey', lang => `food.html?lang=${lang}`],
 ];
 
