@@ -3,7 +3,7 @@
 // adds the day and hour from its own clock). Owners and young sellers see the counts on the page for
 // businesses, so they know what is missing and when. visits.py WISHES has the same list.
 // In the demo (?demo=1) nothing is sent, and the counts are made up and say so.
-import { el } from './dom.js';
+import { el, icon } from './dom.js';
 import { t, pick, language } from './words.js';
 import { isDemo } from './store.js';
 import { clockText } from './time.js';
@@ -55,23 +55,27 @@ export function timesText(n, code = language()) {
   return t(n === 1 ? 'wish.timesOne' : n === 2 ? 'wish.timesTwo' : n <= 10 ? 'wish.timesFew' : 'wish.times', { n }, code);
 }
 
-// For visitors: the buttons. Each one sends once; it then says thanks.
-export function wishCard(station, send = sendWish, sent = new Set()) {
+// For visitors: folded to one line, then the buttons. Each one sends once; it then says thanks, and gives what
+// we do know: `help(what)` is a place or a number to call now, or null. `open`: keep it open when drawn again.
+export function wishCard(station, { send = sendWish, sent = new Set(), help = () => null, open = false } = {}) {
+  const now = el('div', { class: 'wish-help' });
   const said = el('p', { class: 'wish-said', role: 'status' });
   const choice = what => el('button', { type: 'button', class: 'chip wish-chip', 'aria-pressed': String(sent.has(`${station}|${what}`)), onclick: async e => {
     const b = e.currentTarget;
-    if (b.getAttribute('aria-pressed') === 'true') return;
+    if (b.getAttribute('aria-pressed') === 'true') { now.replaceChildren(...[help(what)].filter(Boolean)); return; }
     b.disabled = true;
     const ok = await send(station, what);
     b.disabled = false;
     if (ok) { b.setAttribute('aria-pressed', 'true'); sent.add(`${station}|${what}`); }
     said.textContent = t(ok ? 'wish.thanks' : 'wish.notSent');
+    now.replaceChildren(...[help(what)].filter(Boolean)); // also with no connection
+    (now.firstChild ?? said).scrollIntoView({ block: 'nearest' });
   } }, t(`wish.what.${what}`));
-  return el('section', { class: 'wish', 'aria-labelledby': 'wish-title' },
-    el('h2', { id: 'wish-title' }, t('wish.title')),
+  return el('details', { class: 'wish', open },
+    el('summary', { id: 'wish-title' }, icon('bell'), el('span', {}, t('wish.title'))),
     el('p', { class: 'wish-lede' }, t('wish.lede')),
     el('div', { class: 'wish-choices', role: 'group', 'aria-labelledby': 'wish-title' }, WISHES.map(choice)),
-    said,
+    said, now,
     el('p', { class: 'wish-private' }, t('wish.private')));
 }
 

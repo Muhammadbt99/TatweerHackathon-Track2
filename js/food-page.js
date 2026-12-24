@@ -10,6 +10,7 @@ import { RULES } from './rules.js';
 import { load, save, started, isDemo, keepLang } from './store.js';
 import { loadData } from './data.js';
 import { whereToEat, km } from './eat.js';
+import { taxiOf } from './rides.js';
 import { eatList } from './eat-view.js';
 import { openText, sortOpen } from './open-at.js';
 import { cafeNow } from './visits.js';
@@ -173,6 +174,15 @@ function card(p) {
   return li;
 }
 
+// What we can give at once for something they couldn't find: a real number or a real shop. Nothing we don't know.
+function helpNow(what) {
+  const go = (name, links) => el('p', {}, el('strong', { dir: 'auto' }, name), ...links.filter(Boolean));
+  const call = phone => phone && el('a', { class: 'food-btn', href: phoneLink(phone) }, icon('phone'), el('span', { dir: 'ltr' }, phone));
+  if (what === 'taxi') { const taxi = taxiOf(data.rides, station); return taxi && go(pick(taxi.name), [call(taxi.phone)]); }
+  const shop = what === 'dates' && data.places.find(p => p.id === 'liwa-dates-store' && p.nearestStation === station);
+  return shop ? go(pick(shop.name), [call(shop.phone), el('a', { class: 'food-btn', href: directionsLink(shop), target: '_blank', rel: 'noopener' }, icon('go'), t('food.directions'))]) : null;
+}
+
 async function report(p) {
   const told = load('reported') ?? [];
   if (told.includes(p.id)) { $('status').textContent = t('food.reported'); return; } // once from each phone
@@ -237,7 +247,7 @@ function draw() {
       el('p', { class: 'quiet' }, t(here.length || info.length ? 'sample.whyFew' : 'sample.why')),
       el('ul', { class: 'food-list' }, examples.map(card)))] : []));
   for (const p of examples) if (orderOf(p.id).open) $(`menu-${p.id}`).showModal(); // drawn again in another language: still open
-  $('wishes').replaceChildren(wishCard(station, undefined, wished));
+  $('wishes').replaceChildren(wishCard(station, { sent: wished, help: helpNow, open: Boolean($('wishes').querySelector('details')?.open) }));
   $('status').textContent = local === null ? t('food.offline') : here.length || examples.length ? '' : t('food.none');
   const s = data.stations.find(x => x.id === station);
   $('moreTitle').textContent = t('food.more');

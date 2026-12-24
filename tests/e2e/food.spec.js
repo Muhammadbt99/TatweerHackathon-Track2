@@ -136,6 +136,8 @@ test("a visitor taps what they couldn't find: only the station and the choice ar
 	});
 	await page.goto("/food.html?lang=en&station=liwa");
 	const coffee = page.getByRole("button", { name: "Coffee or karak" });
+	await expect(coffee).toBeHidden(); // one line until it is wanted
+	await page.getByText("Not here? Tell Liwa").click();
 	await coffee.click();
 	await expect(page.locator(".wish-said")).toHaveText("Thank you. Owners can see it now.");
 	await expect(coffee).toHaveAttribute("aria-pressed", "true");
@@ -151,9 +153,22 @@ test("a visitor taps what they couldn't find: only the station and the choice ar
 	await expect(board.locator(".demo-tag")).toHaveCount(0);
 });
 
+test("not here: a taxi and dates give a real number or shop at once, even when nothing can be sent", async ({ page }) => {
+	await page.route("**/api/wishes", route => route.abort());
+	await page.goto("/food.html?lang=en&station=liwa");
+	await page.locator("#wishes summary").click();
+	await page.getByRole("button", { name: "A taxi" }).click();
+	await expect(page.locator(".wish-help a[href='tel:600535353']")).toBeVisible();
+	await page.getByRole("button", { name: "Dates to take home" }).click();
+	await expect(page.locator(".wish-help")).toContainText("Liwa Dates");
+	await page.getByRole("button", { name: "A toilet" }).click();
+	await expect(page.locator(".wish-help")).toBeEmpty(); // we know of none near the station, so we say nothing
+});
+
 test("the wish buttons and the examples pass an accessibility check, in Arabic too", async ({ page }) => {
 	await page.route("**/api/listings", route => route.fulfill({ json: { ok: true, listings: [] } }));
 	await page.goto("/food.html?lang=ar&station=liwa");
+	await page.locator("#wishes summary").click();
 	await expect(page.getByRole("button", { name: "قهوة أو كرك" })).toBeVisible();
 	await page.locator("#examples summary").click();
 	await expect(page.locator("#examples .demo-tag").first()).toHaveText("مثال: خيالي");
