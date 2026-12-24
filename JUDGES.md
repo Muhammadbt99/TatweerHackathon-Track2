@@ -186,7 +186,7 @@ It first agreed on 18 December, with two conditions. The [listing](https://track
 | **Open when you get there** | Where to eat shows what is open at the time you arrive, not only now | [Open](https://track2.technebula.org/food.html?station=liwa) |
 | **Before the sand** | A short safety list before you drive on the dunes | [Open](https://track2.technebula.org/?demo=1&by=car#day) |
 | **Rides from anywhere** | Ask for a ride between any two places, not only from the station. On this day, tap **Get a ride** | [Open](https://track2.technebula.org/?demo=1&by=bus#day) |
-| **The words to say** | A place has a phone but no WhatsApp? Read your message out, in Arabic or English. In this day, tap **Tell them you’re coming** at Liwa Dates Shop | [Open](https://track2.technebula.org/?demo=1#day) |
+| **The words to say** | No screen at that place yet? Pick a real one, and get your message and the number to call, in Arabic or English | [Open](https://track2.technebula.org/car.html) |
 | **Good to know** | Owners tap what is true: no steps, family seating, prayer room, the languages they speak | [Open](https://track2.technebula.org/food.html?demo=1&station=liwa) |
 | **Cafe reviews** | A guest the cafe marked as here says how it was in two taps, with no name | [Open](https://track2.technebula.org/stage.html?demo=1) |
 | **We're ready** | The cafe answers a whole train with one tap, and every visitor on it sees that | [Open](https://track2.technebula.org/stage.html?demo=1) |

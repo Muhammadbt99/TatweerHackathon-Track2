@@ -12,7 +12,7 @@
 ## Also in the app
 
 - **Is it open when I get there?** [See the places open at that time](https://track2.technebula.org/food.html?station=liwa).
-- **I don't speak Arabic.** [The words to say when you call](https://track2.technebula.org/?demo=1#day).
+- **I'm driving, and I want a place to know I'm coming.** [Pick a real one](https://track2.technebula.org/car.html), and get the words to say and the number to call, in Arabic or English.
 - **Are there steps? A prayer room?** [Owners say so on their card](https://track2.technebula.org/food.html?demo=1&station=liwa).
 - **I'm driving to the dunes.** [Four checks before the sand](https://track2.technebula.org/?demo=1&by=car#day), and a message to someone who will notice if you're not back.
 

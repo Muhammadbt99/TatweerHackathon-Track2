@@ -31,11 +31,28 @@ for (const lang of ["en", "ar"]) {
 	});
 }
 
-test("with no cafe joined it says so, and points to a plan for drivers and the example", async ({ page }) => {
+test("with no screen on, a real place can still be told: the words to say, and the call", async ({ page }) => {
 	await page.route("**/api/boards", (r) => r.fulfill({ json: { ok: true, boards: [] } }));
+	const sent = [];
+	page.on("request", (r) => { if (r.method() !== "GET") sent.push(r.url()); });
+	await page.clock.setFixedTime(new Date("2026-12-26T10:00:00+04:00"));
 	await page.goto("/car.html?lang=en");
-	await expect(page.locator("#body")).toContainText("No place has turned its screen on yet.");
-	await expect(page.locator("#body a.big")).toHaveAttribute("href", "./?by=car&lang=en#train");
+	await page.locator('[data-key="place"]').selectOption("liwa-dates-store");
+	await page.locator('[data-key="at"]').selectOption({ label: "⁦16:30⁩" });
+	await page.locator('[data-key="people"]').selectOption("4");
+	await expect(page.locator(".car-say p")).toHaveText("Hello! We are coming to Liwa Dates Shop on Sat 26 Dec. 4 people, arriving around 16:30. Is that OK?");
+	await expect(page.locator("#body a.big")).toHaveAttribute("href", "tel:+97128820300");
+	await expect(page.locator(".join-send")).toHaveCount(0);
+	await page.getByRole("button", { name: "العربية" }).click();
+	await expect(page.locator(".car-say p")).toContainText("السلام عليكم");
+	// shut then: no call to make
+	await page.locator('[data-key="at"]').selectOption({ label: "⁦23:00⁩" });
+	await expect(page.locator("#body a.big")).toHaveCount(0);
+	await expect(page.locator("#body")).toContainText("is closed then");
+	// a place on WhatsApp gets the message written, not sent
+	await page.locator('[data-key="place"]').selectOption("al-artaa");
+	await expect(page.locator("#body a.big")).toHaveAttribute("href", /^https:\/\/wa\.me\/971501351118\?text=/);
+	expect(sent).toEqual([]);
 	await page.getByRole("link", { name: "Try it with an example cafe" }).click();
 	await expect(page.locator(".join-send")).toBeVisible();
 	await expect(page.locator("#body")).not.toContainText("More than 12");
@@ -83,6 +100,7 @@ test("once they came: a review, and another cafe", async ({ page, context }) => 
 });
 
 test("a driver with no signal: it waits, sends itself once, and Don't send means it", async ({ page }) => {
+	await page.clock.setFixedTime(new Date("2026-12-26T10:00:00+04:00")); // the cafe is open, whenever this runs
 	let up = true;
 	const calls = [];
 	await page.route("**/api/**", (r) => {

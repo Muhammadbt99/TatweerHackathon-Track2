@@ -118,7 +118,8 @@ function drawProofs() {
       stay('whatIf', morning.whatIf, { time: clockText(morning.whatIf.arrive) }),
       ...(morning.gained.length ? [el('p', {}, t('proof.morning.gained', { places: morning.gained.map(p => pick(p.name)).join(language() === 'ar' ? '، ' : ', ') }))] : []),
       el('p', { class: 'days' }, t('proof.morning.note')))] : []),
-    card('fresh', el('ul', { class: 'proof-new' }, NEW.map(([key, page]) => el('li', {}, el('a', { href: page(lang) }, el('span', {}, t(`proof.fresh.${key}`)), icon('go')))))),
+    el('section', { class: 'proof', id: 'proof-fresh' }, el('details', { open: document.querySelector('#proof-fresh details')?.open ?? location.hash === '#proof-fresh' },
+      el('summary', {}, el('h2', {}, t('proof.fresh.title'))), el('ul', { class: 'proof-new' }, NEW.map(([key, page]) => el('li', {}, el('a', { href: page(lang) }, el('span', {}, t(`proof.fresh.${key}`)), icon('go'))))))),
   ];
   // only what changed is drawn again: a link replaced between press and release loses the tap
   cards.forEach((next, i) => {

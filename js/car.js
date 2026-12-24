@@ -2,7 +2,7 @@
 // cafe when they get there and how many they are. It lands on the same board as a tap from the train.
 import { el, icon } from './dom.js';
 import { drawBack } from './back.js';
-import { t, pick, dateText, setLanguage, language, peopleText } from './words.js';
+import { t, pick, dateText, setLanguage, language, peopleText, phoneShown } from './words.js';
 import { isDemo, load, save, started } from './store.js';
 import { now } from './clock.js';
 import { addDays, clockText } from './time.js';
@@ -14,7 +14,7 @@ import { cafeNow, makeCarVisit, newId, todaysSays, withOwnerSays } from './visit
 import { reviewCard } from './reviews.js';
 import { timeFlaps } from './flaps.js';
 import { post } from './post.js';
-import { callLink } from './messages.js';
+import { callLink, visitMessage, whatsappLink } from './messages.js';
 
 const $ = id => document.getElementById(id);
 const STEP = 15, FIRST = 6 * 60, LAST = 27 * 60 + 45, // the cafe's day ends at 04:00
@@ -23,7 +23,9 @@ const STEP = 15, FIRST = 6 * 60, LAST = 27 * 60 + 45, // the cafe's day ends at 
 const params = new URLSearchParams(location.search);
 const time = minutes => `⁦${clockText(minutes)}⁩`; // times read left to right, even inside Arabic
 
-let cafes = null;  // the places that can receive a visit now
+let cafes = null;  // the places that can receive a visit now, then the ones to phone
+let screens = [];  // the ids of the first kind
+let speak = null;  // the language of the words to say, if they picked one
 let unheard = false; // our server gave no answer, which is not the same as no cafe
 let form = null;   // { place, date, at, people }
 let sent = null;   // { id, visit, came, ready } once it is on their board
@@ -90,7 +92,7 @@ function draw(focus = null) {
       sent.came && !sent.reviewed && review(),
       sent.came && el('button', { class: 'link wide', type: 'button', onclick: () => { sent = null; save('car', null); draw('send'); } }, t('car.another')),
       !sent.came && el('button', { class: 'link wide', type: 'button', disabled: busy, onclick: cancel }, t('cancelVisit')), el('p', { class: 'join-note' }, t('car.note')));
-  } else if (!cafes.length) {
+  } else if (!cafes.length || unheard) {
     show(el('p', { class: 'join-note', role: unheard ? 'alert' : null }, t(unheard ? 'noReach' : 'car.none')),
       el('a', { class: 'big', href: `./?by=car&lang=${lang}#train` }, t('car.plan')),
       el('a', { class: 'link wide', href: `food.html?lang=${lang}` }, t('car.eat')),
@@ -99,20 +101,37 @@ function draw(focus = null) {
     tidy();
     const place = cafes.find(p => p.id === form.place), today = cafeNow(now()).date;
     const open = openAt(place, form.date, form.at);
-    show(el('p', { class: 'join-note' }, t('car.lede')),
-      cafes.length > 1 ? choose('cafe', 'place', cafes.map(p => [p.id, pick(p.name)]), false) : el('p', { class: 'join-train car-cafe' }, pick(place.name)),
+    const byPhone = !screens.includes(place.id);
+    show(!byPhone && el('p', { class: 'join-note' }, t('car.lede')),
+      cafes.length > 1 ? choose('cafe', 'place', cafes.map(p => [p.id, screens.includes(p.id) || !p.town ? pick(p.name) : `${pick(p.name)}${t('comma')}${lang === 'ar' ? p.townAr : p.town}`]), false) : el('p', { class: 'join-train car-cafe' }, pick(place.name)),
       el('div', { class: 'car-picks' },
         choose('day', 'date', days().map(d => [d, d === today ? t('todayWord') : dateText(d, lang, false)]), false),
         choose('at', 'at', slots(form.date).map(at => [at, time(at)])),
         choose('people', 'people', Array.from({ length: MOST }, (_, i) => [i + 1, String(i + 1)]))),
-      form.people === MOST && el('p', { class: 'join-note' }, t('car.more'), place.phone && [' ', el('a', { href: callLink(place.phone), dir: 'ltr' }, place.phone)]),
+      !byPhone && form.people === MOST && el('p', { class: 'join-note' }, t('car.more'), place.phone && [' ', el('a', { href: callLink(place.phone), dir: 'ltr' }, place.phone)]),
       !open && el('p', { class: 'join-problem' }, t('car.closed', { place: pick(place.name) })), problem(),
+      ...(byPhone ? toSay(place, open) : [
       el('button', { class: 'big join-send', type: 'button', disabled: busy || !open, onclick: send }, icon('bell'), busy ? t('sending') : t(why === 'offline' ? 'retry' : 'imComing')),
       why === 'offline' && el('button', { class: 'link wide', type: 'button', disabled: busy, onclick: dontSend }, t('dontSend')),
       el('p', { class: 'join-note' }, t('car.note')),
-      el('p', { class: 'join-note' }, t('steps'), place.phone && [' ', el('a', { href: callLink(place.phone) }, t('stepsAsk'))]));
+      el('p', { class: 'join-note' }, t('steps'), place.phone && [' ', el('a', { href: callLink(place.phone) }, t('stepsAsk'))])]));
   }
   if (focus) $('body').querySelector(focus === 'send' ? '.join-send' : focus === 'cancel' ? '.link' : `[data-key="${focus}"]`)?.focus();
+}
+
+// No screen there, only a phone: the words to say, and the button that calls. Nothing is sent to us.
+function toSay(place, open) {
+  const lang = speak ?? language(), words = visitMessage(place, form, form.at, lang);
+  return [
+    open && el('div', { class: 'car-say' },
+      el('div', { class: 'car-tongues' }, ['ar', 'en'].map(l => el('button', { type: 'button', lang: l, 'data-key': `say-${l}`, 'aria-pressed': String(l === lang), onclick: () => { speak = l; draw(`say-${l}`); } }, l === 'ar' ? 'العربية' : 'English'))),
+      el('p', { lang, dir: lang === 'ar' ? 'rtl' : 'ltr' }, words)),
+    open && (place.whatsapp ? el('a', { class: 'big', target: '_blank', rel: 'noopener', href: whatsappLink(place.whatsapp, words) }, t('openWhatsApp'))
+      : el('a', { class: 'big', href: callLink(place.phone) }, t('callInstead', { phone: `\u2066${phoneShown(place.phone)}\u2069` }))),
+    open && el('p', { class: 'join-note' }, t(place.whatsapp ? 'tellIntro' : 'tellCall')),
+    el('a', { class: 'link wide', href: `./?by=car&lang=${language()}#train` }, t('car.plan')),
+    el('a', { class: 'link wide', href: `car.html?demo=1&lang=${language()}` }, t('car.example')),
+  ];
 }
 
 function review() {
@@ -183,7 +202,10 @@ async function start() {
   const base = isDemo ? [exampleCafe] : (data?.places ?? []).filter(p => joined.includes(p.id));
   const kept = load('car'), clock = cafeNow(now());
   if (kept?.visit?.date >= clock.date) sent = kept; else if (kept) save('car', null);
-  cafes = base;
+  screens = base.map(p => p.id);
+  // where no screen is on, a phone call still tells them
+  const phoned = isDemo ? [] : (data?.places ?? []).filter(p => p.phone && p.status !== 'closed' && !screens.includes(p.id));
+  cafes = [...base, ...phoned];
   const asked = new URLSearchParams(location.hash.slice(1)).get('place');
   form = { place: cafes.find(p => p.id === asked)?.id ?? cafes[0]?.id, date: clock.date, at: Math.ceil((clock.minutes + 60) / STEP) * STEP, people: 2 };
   draw();
@@ -198,12 +220,12 @@ async function start() {
     $('say').textContent = stampText();
   }, sent ? [sent] : []);
   // "Closed today", said on the cafe's own board
-  if (cafes.length) post.ownerNews?.(says => {
+  if (base.length) post.ownerNews?.(says => {
     if (!says) return;
     const { date } = cafeNow(now()), heard = todaysSays(says, date);
     if (JSON.stringify(heard) === JSON.stringify(said)) return;
     said = heard;
-    cafes = withOwnerSays({ places: base }, said, date).places;
+    cafes = [...withOwnerSays({ places: base }, said, date).places, ...phoned];
     if (!busy) draw(document.activeElement?.dataset?.key ?? null);
   });
   started();

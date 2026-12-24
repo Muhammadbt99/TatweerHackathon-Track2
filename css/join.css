@@ -54,5 +54,10 @@
 .car-picks { display: grid; grid-template-columns: 1.2fr 1fr .8fr; gap: 8px; align-items: end; }
 .car-pick { display: grid; gap: 6px; min-width: 0; font-weight: 600; }
 .car-pick select { width: 100%; min-height: 52px; padding: 0 10px; border: 0; border-radius: 16px; background: var(--cream); color: var(--ink, #1b1a2e); font: inherit; font-size: 1.0625rem; }
+.car-say { display: grid; gap: 12px; padding: 14px 16px 16px; border-radius: 20px; background: var(--cream); color: #1b1a2e; }
+.car-say p { font-size: 1.125rem; line-height: 1.45; font-weight: 600; }
+.car-tongues { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.car-tongues button { min-height: 44px; border-radius: 12px; font-weight: 700; color: #1b1a2e; box-shadow: inset 0 0 0 2px #c4a566; }
+.car-tongues button[aria-pressed="true"] { background: #13214a; color: var(--cream); box-shadow: none; }
 .join a.big { text-align: center; text-decoration: none; }
 @media (max-width: 359px) { .car-picks { grid-template-columns: 1fr 1fr; } }
