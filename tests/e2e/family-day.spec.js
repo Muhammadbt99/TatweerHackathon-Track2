@@ -4,13 +4,13 @@ import { t } from "../../js/words.js";
 import { LANGS, openApp, waitForScreen } from "./helpers.js";
 
 for (const lang of LANGS) {
-	test(`${lang}: be back sooner with one tap, and the button is gone`, async ({ page }) => {
+	test(`${lang}: be back sooner, from the dots beside the last stop`, async ({ page }) => {
 		await openApp(page, lang, "day");
-		const back = page.locator(".stop.back .at"), slow = page.locator(".slow");
+		const back = page.locator(".stop.back .at");
 		const before = await back.textContent();
-		await slow.click();
+		await page.locator(".stop.back .opener").click();
+		await page.getByRole("button", { name: t("sooner", {}, lang) }).click();
 		await expect(back).not.toHaveText(before);
-		await expect(slow).toHaveCount(0);
 		expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
 	});
 
