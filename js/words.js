@@ -128,7 +128,7 @@ export const WORDS = {
     // The Visitor Board, on the cafe's screen
     board: {
       title: 'Arrivals', time: 'Expected', people: 'People', train: 'Train', when: 'Arriving', home: 'home {time}',
-      in: '{time}', look: 'Example: the cafe and visitors are made up, and nothing you tap is sent. Real visitors tap “I’m coming”, and you see how many and when.', lookYes: 'Want this for your place? Reply to our message with your opening hours and your Instagram or website. Questions? Just reply. Free, and you can stop any time.', mins: '{n} mins', now: 'Any minute', ago: '{time} ago', came: 'Here',
+      in: '{time}', look: 'Example: the cafe and visitors are made up. It works the same for a hotel or camp. Visitors tap “I’m coming”, and you see how many and when.', lookYes: 'Want this for your place? Reply to our email with your opening hours and your Instagram or website. Free, and you can stop any time. From Team TechNebula, the students who made Qadimoon.', mins: '{n} mins', now: 'Any minute', ago: '{time} ago', came: 'Here',
       theyCame: 'They came', undo: 'Undo',
       car: 'By car', lineCar: '{people}, expected {time}, by car', waitCar: 'They come by car. You can mark them from {time}.',
       waitTrain: 'The train gets in at {time}. You can mark them after that.',
@@ -256,7 +256,7 @@ export const WORDS = {
     ownLink: { jump: 'Already in the app? Get your link for Instagram', tip: 'On Instagram, put the link in your bio. Links in captions can’t be tapped.', title: 'Your own link', lede: 'Put it on Instagram, WhatsApp or Google Maps. Whoever opens it picks their trains, and you’re in their day if there’s time.', label: 'Which place is yours?', choose: 'Choose your place', post: 'Coming to {station} by train? Plan your day with a stop at {place}, and be back in time for your train.', copy: 'Copy the post', copyLink: 'Copy only the link', see: 'See what visitors see' },
     biz: {
       how: 'These are estimates, not counts. They come from the train timetable, the 400 seats on each train and how many tickets Etihad Rail sold across its network in its first month. Nobody publishes how many people get off at Liwa. Very hot or rainy days come out lower.',
-      listLink: 'Add your business, free', listWhy: 'Your menu, photos and WhatsApp in the app, seen by train visitors. No account.',
+      listLink: 'Add your business, free', listWhy: 'Your prices, photos and WhatsApp in the app, seen by train visitors. No account.',
       pageTitle: 'For businesses', kicker: 'For businesses',
       title: 'When do visitors come?',
       lede: 'Busy and quiet hours for the next two weeks. High estimates: some people may get off before Liwa.',
@@ -269,7 +269,7 @@ export const WORDS = {
       planTitle: 'What to do',
       nowTag: 'Now', share: 'Share this day', print: 'Print the two weeks', shareBusy: 'Busiest {from}–{to}', shareIn: 'Trains in: {times}', shareHome: 'Last train home: {time}', paperDay: 'Day', paperAbout: 'Visitors by train', paperBusy: 'Busiest', paperIn: 'Trains in', paperHome: 'Last train home', paperNote: 'Estimates from the Etihad Rail timetable. Newest at track2.technebula.org', arrivals: 'Trains arriving', onTrain: 'about {n} on board',
       do: { open: 'Open by {time}: the first train gets in.', staff: 'Most staff {from}–{to}: about {n} in Liwa.',
-        calm: 'Quieter {from}–{to}: a good time to restock.', last: 'Last train home {time}: visitors leave before then.' },
+        calm: 'Quieter {from}–{to}.', last: 'Last train home: {time}.' },
     },
     busy: {
       busier: 'Likely busier than usual today', usual: 'Likely a usual day', quieter: 'Likely quieter than usual today',
@@ -550,7 +550,7 @@ export const WORDS = {
 
     board: {
       title: 'الوصول', time: 'الوقت المتوقع', people: 'العدد', train: 'القطار', when: 'يصلون', home: 'العودة {time}',
-      in: '{time}', look: 'مثال: المقهى والزوار خياليون، ولن يُرسل أي شيء عند الضغط. أما الزوار الحقيقيون فيضغطون «أنا قادم»، فتعرف عددهم ووقت وصولهم.', lookYes: 'تريد هذا لمكانك؟ رُدّ على رسالتنا بأوقات العمل وحسابك في إنستغرام أو موقعك. لديك سؤال؟ اكتبه في ردّك. مجاني، ويمكنك التوقف في أي وقت.', mins: '{n} دقيقة', now: 'في أي لحظة', ago: 'قبل {time}', came: 'وصلوا',
+      in: '{time}', look: 'مثال: المقهى والزوار خياليون. ويمكن لأي فندق أو مخيم استخدامه بالطريقة نفسها. يضغط الزوار «أنا قادم»، فتعرف عددهم ووقت وصولهم.', lookYes: 'تريد هذا لمكانك؟ رُدّ على بريدنا الإلكتروني بأوقات العمل وحسابك في إنستغرام أو موقعك. مجاني، ويمكنك التوقف في أي وقت. من فريق TechNebula، الطلاب الذين صنعوا قادمون.', mins: '{n} دقيقة', now: 'في أي لحظة', ago: 'قبل {time}', came: 'وصلوا',
       theyCame: 'وصلوا', undo: 'تراجع',
       car: 'بالسيارة', lineCar: '{people}، الوصول المتوقع {time}، بالسيارة', waitCar: 'يأتون بالسيارة. يمكنك تسجيل وصولهم من {time}.',
       waitTrain: 'القطار يصل {time}. يمكنك تسجيل وصولهم بعد ذلك.',
@@ -675,7 +675,7 @@ export const WORDS = {
     ownLink: { jump: 'مكانك في التطبيق؟ احصل على رابطك لإنستغرام', tip: 'في إنستغرام ضع الرابط في نبذة حسابك، فالروابط في وصف المنشور لا تُفتح بالضغط.', title: 'رابط خاص بمكانك', lede: 'ضعه في إنستغرام أو واتساب أو خرائط جوجل. من يفتحه يختار قطاريه، فيكون مكانك ضمن يومه إن كان الوقت كافيًا.', label: 'أيّ هذه الأماكن مكانك؟', choose: 'اختر مكانك', post: 'قادم إلى {station} بالقطار؟ رتّب يومك مع زيارة إلى {place}، وعُد إلى المحطة قبل قطارك.', copy: 'نسخ المنشور', copyLink: 'نسخ الرابط فقط', see: 'شاهد ما يراه الزوار' },
     biz: {
       how: 'هذه تقديرات وليست أعدادًا فعلية. نحسبها من جدول القطارات ومقاعد كل قطار الـ400 وعدد التذاكر التي باعتها قطارات الاتحاد على شبكتها في شهرها الأول. لا أحد ينشر عدد من ينزلون في ليوا. وتقل الأرقام في الأيام شديدة الحر أو الممطرة.',
-      listLink: 'أضف نشاطك التجاري مجانًا', listWhy: 'قائمتك وصورك وواتساب في التطبيق، يراها زوار القطار. بلا حساب.',
+      listLink: 'أضف نشاطك التجاري مجانًا', listWhy: 'أسعارك وصورك وواتساب في التطبيق، يراها زوار القطار. بلا حساب.',
       pageTitle: 'لأصحاب الأعمال', kicker: 'لأصحاب الأعمال',
       title: 'متى يأتي الزوار؟',
       lede: 'ساعات الازدحام والهدوء للأسبوعين القادمين. هذه تقديرات عالية: قد ينزل بعض الركاب قبل ليوا.',
@@ -688,7 +688,7 @@ export const WORDS = {
       planTitle: 'ماذا تفعل',
       nowTag: 'الآن', share: 'شارك هذا اليوم', print: 'اطبع الأسبوعين', shareBusy: 'الأكثر ازدحامًا {from}–{to}', shareIn: 'قطارات الوصول: {times}', shareHome: 'آخر قطار للعودة: {time}', paperDay: 'اليوم', paperAbout: 'زوار القطار', paperBusy: 'الأكثر ازدحامًا', paperIn: 'قطارات الوصول', paperHome: 'آخر قطار للعودة', paperNote: 'تقديرات من جدول قطارات الاتحاد. الأحدث على track2.technebula.org', arrivals: 'القطارات القادمة', onTrain: 'نحو {n} على متنه',
       do: { open: 'افتح قبل {time}: يصل أول قطار.', staff: 'زِد عدد الموظفين من {from} إلى {to}: نحو {n} من الزوار في ليوا.',
-        calm: 'أهدأ {from}–{to}: وقت مناسب لتجديد البضاعة.', last: 'آخر قطار عودة {time}: يغادر الزوار قبله.' },
+        calm: 'أهدأ {from}–{to}.', last: 'آخر قطار للعودة: {time}.' },
     },
     busy: {
       busier: 'غالبًا أكثر ازدحامًا من المعتاد اليوم', usual: 'غالبًا يوم عادي', quieter: 'غالبًا أهدأ من المعتاد اليوم',

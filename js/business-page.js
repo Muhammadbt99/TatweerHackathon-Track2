@@ -87,7 +87,7 @@ function drawDay(d) {
       el('p', { class: 'biz-big' }, t('biz.about', { visitors: visitors(v) })),
       el('p', { class: 'biz-range' }, t('biz.range', { low: number(roughly(v.low, 'floor')), high: number(roughly(v.high, 'ceil')) })),
       el('ol', { class: 'biz-plan', 'aria-label': t('biz.planTitle') }, dayPlan(v).map(s => el('li', { class: `biz-do ${s.key}` },
-        t(`biz.do.${s.key}`, { time: hour(s.time ?? 0), from: hour(s.from ?? 0), to: hour(s.to ?? 0), n: number(s.n ?? 0) })))),
+        t(`biz.do.${s.key}`, { time: hour(s.time ?? 0), from: hour(s.from ?? 0), to: hour(s.to ?? 0), n: number(s.n >= 100 ? Math.round(s.n / 50) * 50 : s.n ?? 0) })))),
       el('ul', { class: 'busy-why' }, d.reasons.map(r => el('li', { class: r.up ? 'up' : 'down' }, icon(r.up ? 'up' : 'down'), why(r)))),
       el('h3', {}, t('biz.byHour')),
       el('ol', { class: 'biz-hours', 'aria-label': t('biz.byHour') }, v.hours.map(h => el('li', {
