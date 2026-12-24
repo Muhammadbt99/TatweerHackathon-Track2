@@ -34,6 +34,8 @@ for (const lang of LANGS) {
 
 	test(`${lang}: by car My day has Before the sand; by train with no dune it does not`, async ({ page }) => {
 		await page.goto(`/?demo=1&by=car&lang=${lang}#day`);
+		await expect(page.locator("#main .sand select")).toBeHidden(); // one line until you open it
+		await page.locator("#main .sand summary").click();
 		await expect(page.locator("#main .sand select")).toBeVisible();
 		await expect(page.locator('#main .sand a[href="tel:999"]')).toBeVisible();
 		await page.goto("about:blank");
@@ -100,6 +102,7 @@ test("the message to a friend never gives a time before the plan heads home", as
 		await page.goto("/?lang=en#train");
 		await page.reload();
 		await page.locator("#main form.tray button.big").click();
+		if (!await page.locator(".sand[open]").count()) await page.locator(".sand summary").click();
 		await page.locator(".sand").getByRole("button", { name: "Tell someone" }).click();
 		await expect(page.locator(".sand textarea")).toHaveValue(new RegExp(words));
 	}

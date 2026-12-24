@@ -273,6 +273,7 @@ for (const lang of ["en", "ar"]) {
 
 test("the link in \"Before the sand\" opens the shops and fuel, already unfolded", async ({ page }) => {
 	await page.goto("/?demo=1&by=car&lang=en#day");
+	await page.locator(".sand summary").click();
 	await page.locator(".sand-shops").click();
 	await expect(page.locator(".stock[open] .eat li")).toHaveCount(6);
 });

@@ -9,7 +9,7 @@
 //     gulfnews.com/uae/abu-dhabi-police-issue-safety-guidelines-for-liwa-festival-visitors-1.500781447
 //   Fake adverts for camps and bikes that ask for money first (Abu Dhabi Police, 21 Dec 2026):
 //     www.khaleejtimes.com/uae/abu-dhabi-police-fake-liwa-festival-deals-visitors
-import { el } from './dom.js';
+import { el, icon } from './dom.js';
 import { DAY, addDays, clockText, dubaiDate, dubaiMinutes } from './time.js';
 import { dateText, language, pick } from './words.js';
 import { now } from './clock.js';
@@ -47,6 +47,9 @@ export function backMessage({ date, back, place = null, later = false, lang = la
   return word('text', { place: place ? pick(place, lang) : word('sand', {}, lang), back: at(back), call: at(back + WAIT) }, lang);
 }
 
+// One line until you open it, unless dunes are in the plan. It stays as you left it when the day is drawn again.
+let opened = null;
+
 // The card. `place`: { en, ar }, where they are going, or nothing for "the sand near Liwa".
 // `day` and `home`: the plan's date and when it heads home (minutes), so the message never says a time before that.
 export function sandCard({ place = null, day = null, home = null } = {}) {
@@ -78,8 +81,8 @@ export function sandCard({ place = null, day = null, home = null } = {}) {
     await show(text);
   }
   fill();
-  return el('section', { class: 'sand', 'aria-labelledby': 'sand-title' },
-    el('h2', { id: 'sand-title' }, word('title')),
+  return el('details', { class: 'sand', open: opened ?? Boolean(place) },
+    el('summary', { onclick: event => { opened = !event.currentTarget.parentNode.open; } }, icon('dunes'), el('h2', {}, word('title'))),
     el('ul', { class: 'sand-tips' }, SAND_WORDS[language()].tips.map(tip => el('li', {}, tip))),
     el('a', { class: 'link sand-shops', href: `food.html?station=liwa&lang=${language()}${isDemo ? '&demo=1' : ''}#stock` }, word('shops')),
     el('p', { class: 'sand-call' }, [['police', '999'], ['ambulance', '998']].map(([who, number]) =>

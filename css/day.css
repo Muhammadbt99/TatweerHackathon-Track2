@@ -170,3 +170,4 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere; font: inherit; }
 .day-on .icon { width: 20px; height: 20px; }
 /* the words to share, where the browser gives us no clipboard */
 .copy-box { width: 100%; margin: 0 0 14px; padding: 14px; border: 2px solid #d8c295; border-radius: 16px; background: #fffaf0; color: var(--ink); font: 500 1rem/1.5 var(--text); resize: vertical; }
+.day > .notice.fest { margin-top: 18px; }

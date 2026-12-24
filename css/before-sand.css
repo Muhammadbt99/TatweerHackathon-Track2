@@ -1,6 +1,13 @@
 /* "Before the sand" (js/before-sand.js) */
 .sand { margin-top: 18px; padding: 18px; border-radius: 18px; background: var(--cream); color: var(--ink); }
-.sand h2 { padding-top: 4px; font: 400 1.625rem/1.15 var(--poster); }
+.sand:not([open]) { padding-block: 0; }
+.sand > summary { display: flex; width: 100%; padding: 0; color: var(--ink); text-decoration: none; align-items: center; gap: 10px; min-height: 56px; cursor: pointer; list-style: none; }
+.sand > summary::-webkit-details-marker { display: none; }
+.sand > summary .icon { width: 24px; height: 24px; color: var(--terra); }
+.sand > summary::after { content: ""; width: 9px; height: 9px; margin-inline: auto 4px; border: solid currentColor; border-width: 0 2px 2px 0; transform: translateY(-3px) rotate(45deg); }
+.sand[open] > summary { min-height: 48px; }
+.sand[open] > summary::after { transform: translateY(3px) rotate(225deg); }
+.sand h2 { padding-top: 4px; font: 400 1.375rem/1.15 var(--poster); }
 .sand-tips { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 12px 0 0; padding: 0; list-style: none; }
 .sand-tips li { display: flex; align-items: center; min-height: 48px; padding: 8px 14px; border-radius: 14px; background: #f3e3c0; font-weight: 600; line-height: 1.3; }
 .sand-tips li:last-child:nth-child(odd) { grid-column: 1 / -1; }
