@@ -1,10 +1,10 @@
-// For people who live in Liwa (local.html): the train to Abu Dhabi and back, and when to leave home to meet
-// someone off a train. All from the timetable; what is typed here stays on this page.
+// For people who live in Liwa (local.html): when to leave home to meet someone off a train, then the train to
+// Abu Dhabi and back. All from the timetable; what is typed here stays on this page.
 import { el } from './dom.js';
 import { drawBack } from './back.js';
 import { t, setLanguage, language, dateText, lengthText } from './words.js';
-import { keepLang, load, started } from './store.js';
-import { now } from './clock.js';
+import { isDemo, keepLang, load, started } from './store.js';
+import { demoDay, now } from './clock.js';
 import { addDays, clockText, dubaiDate, dubaiMinutes, toMinutes } from './time.js';
 import { loadData } from './data.js';
 import { runsOn, timetable } from './planner.js';
@@ -59,6 +59,7 @@ export const meetTrains = (trains, date, drive, after = -1) => timetable(trains,
 const $ = id => document.getElementById(id);
 const typed = { date: '', drive: 15, visit: '' };
 let data = null;
+const ltr = minutes => `\u2066${clockText(minutes)}\u2069`;
 const clock = minutes => el('span', { dir: 'ltr' }, clockText(minutes));
 
 // Is the train in time for the appointment typed? We know no drive times in the city, so we give the minutes and never say it fits.
@@ -79,8 +80,9 @@ function drawResult() {
   const row = (minutes, word, cls = '') => el('li', { class: cls }, el('strong', {}, clock(minutes)), el('span', {}, t(`local.${word}`)));
   const there = day.out && [row(day.leave, 'leaveHome', 'key'), row(day.out.leaves, 'trainOut'), row(day.out.arrives, 'inCity')];
   const say = { same: () => t('local.same', { time: lengthText(day.hours) }), night: () => t('local.night'), gone: () => t(inTime ? 'local.goneDay' : 'local.gone'), none: () => t('local.none') };
+  $('trip').hidden = false;
+  $('visit-form').hidden = !there; // no train to be in time for
   $('city').replaceChildren(...[
-    el('h2', {}, t('local.cityTitle')),
     el('p', { class: `local-say ${day.kind}` }, say[day.kind]()),
     there && visitWords(day),
     there && el('ol', { class: 'local-line' }, there,
@@ -91,7 +93,7 @@ function drawResult() {
   ].filter(Boolean));
   $('meet').replaceChildren(...[
     el('h2', {}, t('local.meetTitle')),
-    meet.length ? el('ol', { class: 'local-line' }, meet.map(m => el('li', {}, el('strong', {}, clock(m.at)), el('span', {}, t('local.meetLeave', { time: clockText(m.leave) })))))
+    meet.length ? el('ul', { class: 'local-meet' }, meet.map(m => el('li', {}, t('local.meetLeave', { train: ltr(m.at), time: ltr(m.leave) }))))
       : el('p', {}, t('local.meetNone')),
     meet.length > 0 && el('p', { class: 'quiet' }, t('local.meetNote')),
   ].filter(Boolean));
@@ -109,6 +111,7 @@ function draw() {
   Object.assign($('lang'), { textContent: other === 'ar' ? 'عربي' : 'EN', lang: other, title: t('otherLanguage') });
   for (const key of ['title', 'lede']) $(key).textContent = t(`local.${key}`);
   $('date-label').textContent = t('day');
+  $('city-title').textContent = t('local.cityTitle');
   $('visit-label').textContent = t('local.visit');
   $('drive-label').textContent = t('local.drive');
   const today = dubaiDate(now());
@@ -119,13 +122,20 @@ function draw() {
 }
 
 if (globalThis.document) {
+  if (isDemo) demoDay();
   setLanguage(new URLSearchParams(location.search).get('lang') ?? load('lang') ?? (navigator.language?.startsWith('ar') ? 'ar' : 'en'));
   $('lang').addEventListener('click', () => { setLanguage(language() === 'en' ? 'ar' : 'en'); keepLang(language()); draw(); });
-  $('form').addEventListener('input', () => { Object.assign(typed, { date: $('date').value, drive: Number($('drive').value), visit: $('visit').value }); if (data) drawResult(); });
-  $('form').addEventListener('submit', event => event.preventDefault());
+  $('form').addEventListener('input', () => { Object.assign(typed, { date: $('date').value, drive: Number($('drive').value) }); if (data) drawResult(); });
+  $('visit-form').addEventListener('input', () => { typed.visit = $('visit').value; if (data) drawResult(); });
+  for (const id of ['form', 'visit-form']) $(id).addEventListener('submit', event => event.preventDefault());
   buildScene($('view'));
   setHour($('view'), 8);
   draw();
   started();
-  loadData().then(d => { data = d; draw(); document.body.dataset.ready = 'true'; }, () => { $('status').textContent = t('gaps.failed'); });
+  loadData().then(d => {
+    data = d;
+    // today's last train is in: tomorrow's are the ones to meet
+    const today = dubaiDate(now()), left = (date, after = -1) => meetTrains(d.trains, date, typed.drive, after).length > 0;
+    if (typed.date === today && !left(today, dubaiMinutes(now(), today)) && left(addDays(today, 1))) typed.date = addDays(today, 1);
+    draw(); document.body.dataset.ready = 'true'; }, () => { $('status').textContent = t('gaps.failed'); });
 }

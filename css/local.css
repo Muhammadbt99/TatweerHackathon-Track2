@@ -8,11 +8,14 @@
 .local-visit { margin: 12px 0 0; padding: 12px 14px; border-radius: 12px; background: rgb(28 85 64 / .12); line-height: 1.45; }
 .local-visit.no { background: rgb(169 58 22 / .1); }
 .local-line { display: grid; margin: 14px 0; padding: 0; list-style: none; }
+.local-meet { display: grid; gap: 10px; margin: 14px 0; padding: 0; list-style: none; font-size: 1.125rem; line-height: 1.4; }
+.local-meet li:first-child { font-weight: 700; font-size: 1.375rem; color: var(--palm); }
+.local-page #visit-form { margin-top: 14px; }
 .local-line li { display: grid; grid-template-columns: 5.2rem minmax(0, 1fr); gap: 12px; align-items: baseline; padding: 10px 0; border-top: 1px dashed #c9a86a; }
 .local-line strong { font: 400 1.75rem/1 var(--poster); }
 .local-line .key { font-weight: 700; }
 .local-line .key strong { color: var(--terra); }
 @media (min-width: 900px) {
   .local-page .gap-sheet { display: grid; grid-template-columns: 1fr 1fr; gap: 0 28px; align-content: start; }
-  .local-page .gap-sheet > :not(#city, #meet) { grid-column: 1 / -1; }
+  .local-page .gap-sheet > :not(#trip, #meet) { grid-column: 1 / -1; }
 }

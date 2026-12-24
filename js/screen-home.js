@@ -65,7 +65,7 @@ export function homeScreen(app) {
 function liveHere(app) {
   const lang = `lang=${language()}`, today = dubaiDate(now()), names = eventNames(app, 'liwa', today);
   app.redoSheet = () => liveHere(app); // in the other language, if it changes while open
-  app.sheet(t('liveHere.title'), el('ul', { class: 'home-links' }, [[`local.html?${lang}`, 'liveHere.train', 'train'], [`food.html?${lang}`, 'foodLink', 'restaurant'], [`together.html?${lang}`, 'together.link', 'board']]
+  app.sheet(t('liveHere.title'), el('ul', { class: 'home-links' }, [[`local.html?${isDemo ? 'demo=1&' : ''}${lang}`, 'liveHere.train', 'train'], [`together.html?${lang}`, 'together.link', 'board']]
     .map(([href, words, name]) => el('li', {}, el('a', { href }, icon(name), el('span', {}, t(words)))))),
   names.length ? el('section', { class: 'events' }, el('h3', {}, t('liveHere.today')), el('ul', {}, names.map(n => el('li', {}, n)))) : '');
 }

@@ -6,15 +6,9 @@ import { el, icon } from './dom.js';
 import { drawBack } from './back.js';
 import { counted, t, pick, setLanguage, language, dateText } from './words.js';
 import { keepLang, load, save, started, isDemo } from './store.js';
-import { now, usePretendClock } from './clock.js';
+import { demoDay, now } from './clock.js';
 
-// In the demo this page shows the demo's day (Saturday 26 December, js/demo.js), not the real today,
-// so the business page and the visitor's phone talk about the same day. It starts just before the demo's train, as the phone does.
-if (isDemo) {
-  const long = new URLSearchParams(location.search).get('day') === 'long';
-  const start = long ? Date.UTC(2026, 11, 26, 5, 16) : Date.UTC(2026, 11, 26, 11, 26), since = Date.now(); // 09:16 or 15:26 in the UAE
-  usePretendClock(() => start + (Date.now() - since));
-}
+if (isDemo) demoDay(); // the same day as the visitor's phone
 import { loadData } from './data.js';
 import { addDays, clockText, dubaiDate, dubaiMinutes } from './time.js';
 import { STEP } from './visitors.js';

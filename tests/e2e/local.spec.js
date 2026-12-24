@@ -12,6 +12,9 @@ for (const lang of ["en", "ar"]) {
 		await page.getByRole("button", { name: w("liveHere.title") }).click();
 		await page.getByRole("link", { name: w("liveHere.train") }).click();
 		await expect(page.locator("h1")).toHaveText(w("local.title"));
+		// first what a resident can use any day: who to meet, and when to leave home
+		await expect(page.locator("#meet li").first()).toContainText("09:05");
+		expect(await page.evaluate(() => !!(document.getElementById("meet").compareDocumentPosition(document.getElementById("trip")) & Node.DOCUMENT_POSITION_FOLLOWING))).toBe(true);
 		await expect(page.locator("#city")).toContainText("08:55");
 		await expect(page.locator("#city")).toContainText("17:20");
 		await page.locator("#drive").selectOption("30");
@@ -38,4 +41,17 @@ test("one train each way a day: it says you can't come back the same day", async
 	await page.goto("/local.html?lang=en");
 	await expect(page.locator("#city")).toContainText(t("local.night"));
 	await expect(page.locator("#city")).toContainText("14:40");
+});
+
+test("the last train of the day is in: it opens on tomorrow's trains", async ({ page }) => {
+	await page.clock.install({ time: new Date("2026-12-26T17:00:00Z") }); // 21:00 in the UAE
+	await page.goto("/local.html?lang=en");
+	await expect(page.locator("#date")).toHaveValue("2026-12-27");
+	await expect(page.locator("#meet li").first()).toContainText("09:05");
+});
+
+test("beside the demo it shows the demo's day", async ({ page }) => {
+	await page.goto("/local.html?demo=1&lang=en");
+	await expect(page.locator("#date")).toHaveValue("2026-12-26");
+	await expect(page.locator("#meet li").first()).toContainText("15:15");
 });

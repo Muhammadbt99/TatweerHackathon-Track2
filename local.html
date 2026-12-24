@@ -41,18 +41,21 @@
   <h1 id="title"></h1>
   <p class="gap-lede" id="lede"></p>
   <form class="door-form" id="form">
-    <label for="date" id="date-label"></label><select id="date"></select>
     <label for="drive" id="drive-label"></label><select id="drive"></select>
-    <label for="visit" id="visit-label"></label><input id="visit" type="time" autocomplete="off">
+    <label for="date" id="date-label"></label><select id="date"></select>
   </form>
   <p class="gap-status" id="status" role="status"></p>
-  <section id="city" aria-live="polite"></section>
-  <section id="meet"></section>
+  <section id="meet" aria-live="polite"></section>
+  <section id="trip" aria-labelledby="city-title" hidden>
+    <h2 id="city-title"></h2>
+    <form class="door-form" id="visit-form"><label for="visit" id="visit-label"></label><input id="visit" type="time" autocomplete="off"></form>
+    <div id="city" aria-live="polite"></div>
+  </section>
   <footer class="gap-foot" id="foot"></footer>
 </main>
 
 <noscript><div dir="ltr" style="position:relative;z-index:5;max-width:40rem;margin:1rem auto;padding:1.25rem;border-radius:14px;background:#fbf3df;color:#13214a;font:1.0625rem/1.55 system-ui,sans-serif">
-  <p style="margin:0"><strong>For people who live in Liwa.</strong> The train to Abu Dhabi and back, and when to leave home to meet someone. It needs JavaScript to work out the times.</p>
+  <p style="margin:0"><strong>For people who live in Liwa.</strong> When to leave home to meet someone off the train, and the train to Abu Dhabi and back. It needs JavaScript to work out the times.</p>
 </div></noscript>
 <!-- If the page cannot start (a file lost on a bad signal, or missing offline), say so instead of showing a blank page.
      The words and styles are written here, not in js/words.js or css/, because those may be the files that failed.
