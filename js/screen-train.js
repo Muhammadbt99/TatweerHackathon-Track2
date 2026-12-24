@@ -5,6 +5,7 @@ import { tidyTime, toMinutes, addDays, dubaiDate, dubaiMinutes, departAfter, clo
 import { runsOn, snapTrains, festivalFix, festivalNeeds, suggestPlan } from './planner.js';
 import { taxiEstimate } from './rides.js';
 import { now } from './clock.js';
+import { withGoal } from './goal.js';
 import { time, span, festivalNote, eventNames } from './screen-day.js';
 
 // The words in the sky: a question first, then your answer.
@@ -96,6 +97,7 @@ export function trainScreen(app) {
     // Say straight away when these trains leave no time for the festival, and which ones would.
     const trip = app.trip(), fix = trip && festivalFix(trip, app.data.trains, app.data.plan);
     festival.replaceChildren(...(fix ? [festivalNote(fix, useTrains, festivalNeeds(trip, app.data.plan))] : []));
+    drawGoal();
     drawSum();
     requestAnimationFrame(place); // the chips may now take more rows
   }
@@ -105,6 +107,17 @@ export function trainScreen(app) {
     accept('depart', clockText(depart), true);
   };
   const festival = el('div', { class: 'fest-slot', 'aria-live': 'polite' });
+
+  // --- the place whose link you opened ---
+  const goal = el('div', { class: 'goal-slot', 'aria-live': 'polite' });
+  function drawGoal() {
+    const place = app.goal && app.data.places.find(p => p.id === app.goal.id), trip = app.trip();
+    const no = place && trip && !withGoal(trip, [], place.id, app.data.plan);
+    const shut = no && app.data.plan.places.find(p => p.id === place.id)?.closedOn === trip.date; // the owner said "Closed today"
+    goal.replaceChildren(...(place && place.nearestStation === form.station ? [el('div', { class: `goal${no ? ' no' : ''}` }, icon('pin'),
+      el('p', {}, el('strong', {}, t('goal.going', { place: pick(place.name) })), el('small', {}, t(shut ? 'goal.shut' : no ? 'goal.otherTrains' : 'goal.why'))),
+      el('button', { type: 'button', 'aria-label': t('goal.drop', { place: pick(place.name) }), onclick: () => { app.dropGoal(); drawGoal(); } }, icon('close')))] : []));
+  }
 
   // --- people ---
   const count = el('output', {}, String(form.people));
@@ -168,6 +181,7 @@ export function trainScreen(app) {
 
   root.append(...[
     finjan(),
+    goal,
     el('div', { class: 'where' }, station, dayPick),
     times,
     festivalDay(app, form), // under the times: on a small phone every train time stays on the first screen

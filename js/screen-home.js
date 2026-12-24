@@ -83,6 +83,7 @@ function history(app) {
     app.form = form;
     app.saveForm();
     app.setOrder(kept.order);
+    app.setGoal(null); // the same places as last time, and no others
     const trip = app.trip();
     if (trip) { app.planFor = JSON.stringify([trip.station, trip.date, trip.arrive, trip.depart]); save('planFor', app.planFor); }
     app.go('train');

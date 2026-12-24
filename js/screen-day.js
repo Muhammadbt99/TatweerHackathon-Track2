@@ -283,7 +283,7 @@ export function dayScreen(app) {
             tool('up', 'earlier', () => swapWith(at - 1), at === 0),
             tool('down', 'later', () => swapWith(at + 1), at === app.order.length - 1),
             tool('swap', 'swap', () => placesSheet(app, change, at)),
-            tool('close', 'remove', () => change(app.order.filter(x => x !== stop.id))))),
+            tool('close', 'remove', () => { if (app.goal?.id === stop.id) app.setGoal(null); change(app.order.filter(x => x !== stop.id)); }))),
       ],
     });
   }

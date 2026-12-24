@@ -21,6 +21,7 @@ import { followOwners } from './owner-news.js';
 import { startDay } from './live.js';
 import { fillPaper } from './print.js';
 import { savedNote } from './offline.js';
+import { withGoal } from './goal.js';
 
 const $ = id => document.getElementById(id);
 
@@ -39,6 +40,7 @@ export const app = {
   order: load('order') ?? [],   // the places in your day, in order
   planFor: load('planFor'),     // which trip that order was made for
   day: load('day'),             // set once you press "Start my day"
+  goal: load('goal'),           // the place whose link you opened (js/goal.js): { id, key: the trip it was fitted into }
   sent: load('sent') ?? {},     // the cafes you told "I'm coming": { place: { id, visit } }
 
   saveForm() { save('form', app.form); },
@@ -82,6 +84,25 @@ export const app = {
       app.planFor = key;
       save('planFor', key);
     }
+    app.fitGoal(trip, key);
+  },
+  // You came by a cafe's own link: put it in the day once for these trains. Take it out, and it stays out.
+  fitGoal(trip, key) {
+    const { goal } = app, place = goal && app.data.places.find(p => p.id === goal.id);
+    if (!place || goal.key === key || (place.nearestStation && place.nearestStation !== trip.station)) return;
+    const fitted = withGoal(trip, app.order, goal.id, app.data.plan);
+    if (fitted) {
+      app.setGoal({ id: goal.id, key }); // not when there was no time: with less spare time asked for, it may fit
+      app.setOrder(fitted.order);
+      if (fitted.dropped.length) setTimeout(() => app.toast(t('goal.tookOut', { place: app.placeName(goal.id), others: fitted.dropped.map(app.placeName).join(' + ') })), 0);
+    } else setTimeout(() => app.toast(t('goal.noTime', { place: app.placeName(goal.id) })), 0);
+  },
+  setGoal(goal) { app.goal = goal; save('goal', goal); },
+  // Taken out of the day by the visitor: they are no longer going there.
+  dropGoal() {
+    const { goal } = app;
+    app.setGoal(null);
+    if (goal && app.order.includes(goal.id)) app.setOrder(app.order.filter(x => x !== goal.id));
   },
 
   go(screen) {
@@ -205,6 +226,22 @@ function firstScreen() {
   return app.trip() && !isDemo ? 'train' : 'home';
 }
 
+// Opened from a place's own link. The place leaves the address again, so a reload or "End my trip" does not bring it back.
+function openGoal() {
+  const url = new URL(location.href), id = url.searchParams.get('go');
+  if (app.goal?.key && JSON.parse(app.goal.key)[1] < dubaiDate(now())) app.setGoal(null); // that trip is over
+  if (id === null) return;
+  url.searchParams.delete('go');
+  history.replaceState(history.state, '', url);
+  const place = app.data.places.find(p => p.id === id);
+  const over = app.day && dubaiMinutes(now(), app.day.trip.date) > app.day.trip.depart + 240;
+  if (over) app.setDay(null);
+  if (!place || place.status === 'closed' || app.day) return; // a day already under way is not touched
+  app.setGoal({ id, key: null });
+  if (place.nearestStation && place.nearestStation !== app.form.station) { app.form.station = place.nearestStation; app.saveForm(); }
+  if (!location.hash || location.hash === '#home') history.replaceState(history.state, '', '#train');
+}
+
 async function start() {
   const wantedLang = new URLSearchParams(location.search).get('lang');
   setLanguage(wantedLang ?? load('lang') ?? (navigator.language?.startsWith('ar') ? 'ar' : 'en'));
@@ -249,6 +286,7 @@ async function start() {
   finishCancels(app); // cancelled with no signal last time
   followOwners(app); // owners' Open, Busy or Closed today, before any plan is suggested
   findBoards(app); // who can be told "I'm coming": asked early, so the button is there when the plan is
+  openGoal();
   if (app.form.date < dubaiDate(now()) && !app.day) app.form.date = dubaiDate(now()); // an old trip
   if (!demoTrip && !app.day && tooLateToday(app.form)) app.form.date = addDays(app.form.date, 1);
   if (!app.day) Object.assign(app.form, snapTrains(app.form, app.data.trains)); // only trains that run that day

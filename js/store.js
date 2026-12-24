@@ -31,6 +31,7 @@ export const SHAPES = {
     && Array.isArray(v.stops) && v.stops.every(isStop) && [v.leaveBy, v.leaveStation, v.left].every(isNumber)
     && (v.skipped === undefined || Array.isArray(v.skipped)) ? v : null),
   // the cafes you told: { place: { id, visit, came } }. A broken entry is dropped, the rest kept.
+  goal: v => (isObject(v) && isText(v.id) ? { id: v.id, key: isText(v.key) ? v.key : null } : null), // the place whose link you opened (js/goal.js)
   sent: v => (isObject(v) ? Object.fromEntries(Object.entries(v).filter(([, s]) =>
     isObject(s) && (s.visit == null || (isObject(s.visit) && isText(s.visit.date))))) : null),
   listing: v => (isObject(v) && /^[0-9a-f]{16}$/.test(v.id) && isText(v.key) ? { id: v.id, key: v.key } : null), // this phone's business listing and its edit key

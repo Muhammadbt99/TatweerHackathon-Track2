@@ -190,7 +190,9 @@ const inDaylight = (stop, date) => {
   const [dawn, dusk] = daylightOn(dateAt(date, stop.begin)).map(x => minutesOf(x)), midnight = stop.begin - (stop.begin % DAY);
   return stop.begin - midnight >= dawn && stop.leave - midnight <= dusk;
 };
-const allInDaylight = (plan, byId, date) => plan.stops.every(s => !SIGHTS.has(byId.get(s.id).kind) || inDaylight(s, date));
+const allInDaylight = (plan, byId, date) => inTheDark(plan, byId, date).length === 0;
+// The forts and dunes this plan reaches outside daylight.
+export const inTheDark = (plan, byId, date) => plan.stops.filter(s => SIGHTS.has(byId.get(s.id).kind) && !inDaylight(s, date)).map(s => s.id);
 
 // Does this visit cover lunch or dinner time, so people will need to eat?
 export function mealsNeeded(trip) {

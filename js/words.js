@@ -239,6 +239,8 @@ export const WORDS = {
       sendToday: 'Send today’s visitors', sendTomorrow: 'Send tomorrow’s visitors', sendWhy: 'As a message, for someone who isn’t watching this screen.',
       msgTrains: 'Trains get in: {times}', msgPeople: 'Coming to you: {people}', msgNobody: 'Nobody has tapped “I’m coming” yet.', msgReady: 'Ready for them? Reply “ready”.',
     },
+    goal: { going: 'You’re going to {place}', why: 'Pick your trains, and we’ll plan the day around it.', otherTrains: 'These trains leave no time for it. Try other times.', noTime: 'No time for {place} with these trains. Pick other trains to go there.', drop: 'Don’t plan for {place}', shut: 'It’s closed that day. Try another day.', tookOut: 'To fit {place}, we took out {others}.' },
+    ownLink: { title: 'Your own link', lede: 'Put it on Instagram, WhatsApp or Google Maps. Whoever opens it picks their trains, and you’re in their day if there’s time.', label: 'Which place is yours?', choose: 'Choose your place', post: 'Coming to {station} by train? Plan your day with a stop at {place}, and be back in time for your train.', copy: 'Copy the post', copyLink: 'Copy only the link', see: 'See what visitors see' },
     biz: {
       how: 'These are estimates, not counts. They come from the train timetable, the 400 seats on each train and how many tickets Etihad Rail sold across its network in its first month. Nobody publishes how many people get off at Liwa. Very hot or rainy days come out lower.',
       listLink: 'Add your business, free', listWhy: 'Your menu, photos and WhatsApp in the app, seen by train visitors. No account.',
@@ -638,6 +640,8 @@ export const WORDS = {
       sendToday: 'أرسل قائمة زوار اليوم', sendTomorrow: 'أرسل قائمة زوار الغد', sendWhy: 'رسالة لمن لا يتابع هذه الشاشة.',
       msgTrains: 'مواعيد وصول القطارات: {times}', msgPeople: 'القادمون إليكم: {people}', msgNobody: 'لم يضغط أحد «أنا قادم» بعد.', msgReady: 'هل أنتم جاهزون لهم؟ ردّوا بكلمة «جاهزون».',
     },
+    goal: { going: 'أنت ذاهب إلى {place}', why: 'اختر قطاريك، وسنرتب يومك حوله.', otherTrains: 'لا يكفي الوقت لزيارته مع هذين القطارين. جرّب أوقاتًا أخرى.', noTime: 'لا يكفي الوقت لزيارة {place} مع هذين القطارين. اختر قطارات أخرى لزيارته.', drop: 'لا ترتب اليوم حول {place}', shut: 'المكان مغلق ذلك اليوم. جرّب يومًا آخر.', tookOut: 'لإضافة {place} حذفنا {others}.' },
+    ownLink: { title: 'رابط خاص بمكانك', lede: 'ضعه في إنستغرام أو واتساب أو خرائط جوجل. من يفتحه يختار قطاريه، فيكون مكانك ضمن يومه إن كان الوقت كافيًا.', label: 'ما هو مكانك؟', choose: 'اختر مكانك', post: 'قادم إلى {station} بالقطار؟ رتّب يومك مع زيارة إلى {place}، وعُد إلى المحطة قبل قطارك.', copy: 'نسخ المنشور', copyLink: 'نسخ الرابط فقط', see: 'شاهد ما يراه الزوار' },
     biz: {
       how: 'هذه تقديرات وليست أعدادًا فعلية. نحسبها من جدول القطارات ومقاعد كل قطار الـ400 وعدد التذاكر التي باعتها قطارات الاتحاد على شبكتها في شهرها الأول. لا أحد ينشر عدد من ينزلون في ليوا. وتقل الأرقام في الأيام شديدة الحر أو الممطرة.',
       listLink: 'أضف نشاطك التجاري مجانًا', listWhy: 'قائمتك وصورك وواتساب في التطبيق، يراها زوار القطار. بلا حساب.',

@@ -24,6 +24,8 @@ import { buildScene, setHour } from './scene.js';
 import { getWishes, wishBoard } from './wishes.js';
 import { askBoard, getAsks } from './ride-asks.js';
 import { worthCard } from './worth.js';
+import { goalLink } from './goal.js';
+import { isSight } from './planner.js';
 import { giveCalendar, trainsFile, TRAIN_ALARM } from './ics.js';
 
 const $ = id => document.getElementById(id);
@@ -164,8 +166,35 @@ function trainCalendar(days) {
     said);
 }
 
+// Every place in the app has its own link (js/goal.js). The owner posts it where their customers already look.
+let mine = '';
+function linkCard() {
+  const places = data.places.filter(p => p.status !== 'closed' && !isSight(p) && p.kind !== 'festival');
+  const out = el('div', { class: 'own-out', 'aria-live': 'polite' });
+  const show = () => {
+    const place = places.find(p => p.id === mine);
+    if (!place) { out.replaceChildren(); return; }
+    const station = data.stations.find(s => s.id === place.nearestStation), url = goalLink(place.id, location.href);
+    const text = `${['en', 'ar'].map(lang => t('ownLink.post', { place: pick(place.name, lang), station: pick(station.name, lang) }, lang)).join('\n')}\n${url}`;
+    const said = el('p', { class: 'cal-said', role: 'status' });
+    const copy = async what => { try { await navigator.clipboard.writeText(what); said.textContent = t('copied'); } catch { prompt('', what); } };
+    out.replaceChildren(el('p', { class: 'own-post', dir: 'auto' }, text),
+      el('div', { class: 'biz-keep' },
+        el('button', { type: 'button', class: 'biz-share', onclick: () => copy(text) }, icon('share'), t('ownLink.copy')),
+        el('button', { type: 'button', class: 'biz-print-it', onclick: () => copy(url) }, t('ownLink.copyLink')),
+        el('a', { class: 'door-link', href: url, target: '_blank', rel: 'noopener' }, t('ownLink.see'))), said);
+  };
+  const choose = el('select', { id: 'own-place', onchange: () => { mine = choose.value; show(); } },
+    el('option', { value: '' }, t('ownLink.choose')), places.map(p => el('option', { value: p.id, selected: p.id === mine }, pick(p.name))));
+  show();
+  return el('section', { class: 'biz-wishes own-link', 'aria-labelledby': 'own-title' }, el('h2', { id: 'own-title' }, t('ownLink.title')),
+    el('p', { class: 'quiet' }, t('ownLink.lede')), el('label', { htmlFor: 'own-place' }, t('ownLink.label')), choose, out);
+}
+
 function draw() {
   if (!data) return;
+  if ($('own').dataset.lang !== language()) { $('own').dataset.lang = language(); $('own').replaceChildren(linkCard()); } // only for the language: a choice stays
+
   const today = dubaiDate(now());
   const days = Array.from({ length: DAYS }, (_, i) => dayFacts(addDays(today, i)));
   picked ??= today;

@@ -99,3 +99,12 @@
 /* the festival's events on the chosen day */
 .events-day { display: flex; align-items: center; gap: 8px; margin: 10px 0 0; padding: 8px 14px; border-radius: 14px; background: #fbf0da; color: var(--ink); font-weight: 600; }
 .events-day .icon { flex: none; width: 22px; height: 22px; color: var(--terra); }
+
+/* the place whose own link you opened (js/goal.js) */
+.goal { display: grid; grid-template-columns: 24px minmax(0, 1fr) 44px; gap: 10px; align-items: center; margin-bottom: 12px; padding: 8px 6px 8px 14px; border-radius: 18px; background: rgb(28 85 64 / .12); line-height: 1.35; text-align: start; }
+[dir=rtl] .goal { padding: 8px 14px 8px 6px; }
+.goal > .icon { color: var(--palm); }
+.goal small { display: block; font-size: 1rem; }
+.goal button { width: 44px; height: 44px; display: grid; place-items: center; color: inherit; cursor: pointer; }
+.goal.no { background: rgb(169 58 22 / .1); }
+.goal.no > .icon { color: var(--terra); }
