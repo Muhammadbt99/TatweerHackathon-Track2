@@ -78,6 +78,7 @@ const EVIDENCE = 'https://github.com/Muhammadbt99/TatweerHackathon-Track2/blob/m
 const evidence = (file, words) => el('a', { class: 'link', href: `${EVIDENCE}${file}`, target: '_blank', rel: 'noopener' }, t(words));
 // where each new thing can be seen in the app
 export const NEW = [
+  ['reviews', lang => `stage.html?demo=1&lang=${lang}`],
   ['game', lang => `why.html?lang=${lang}`],
   ['drivers', lang => `drivers.html?demo=1&lang=${lang}`],
   ['audience', lang => `stage.html?demo=1&lang=${lang}`],

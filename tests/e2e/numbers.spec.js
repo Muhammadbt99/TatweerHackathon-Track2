@@ -50,7 +50,7 @@ for (const lang of LANGS) {
 		await page.goto(`/numbers.html?lang=${lang}`);
 		await expect(page.locator("#proof-people li")).toHaveCount(3);
 		await expect(page.locator("#proof-businesses h3")).toHaveText([say("proof.businesses.farm"), say("proof.businesses.honey")]);
-		await expect(page.locator("#proof-fresh a")).toHaveCount(14);
+		await expect(page.locator("#proof-fresh a")).toHaveCount(15);
 		for (const link of await page.locator("#proofs a").all()) {
 			expect((await link.boundingBox()).height).toBeGreaterThanOrEqual(44);
 			const href = await link.getAttribute("href");
@@ -61,7 +61,7 @@ for (const lang of LANGS) {
 	test(`${lang}: the page fits a 320 px phone`, async ({ page }) => {
 		await page.setViewportSize({ width: 320, height: 640 });
 		await page.goto(`/numbers.html?lang=${lang}`);
-		await expect(page.locator("#proof-fresh a")).toHaveCount(14);
+		await expect(page.locator("#proof-fresh a")).toHaveCount(15);
 		expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
 	});
 
