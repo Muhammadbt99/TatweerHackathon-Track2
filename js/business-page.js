@@ -46,8 +46,7 @@ function drawDays(days) {
     type: 'button', class: 'biz-tile', 'aria-pressed': String(d.date === picked),
     onclick: () => { picked = d.date; draw(); },
   }, el('span', { class: 'biz-when' }, dateText(d.date)),
-  el('strong', {}, d.visitors.arrive.length ? counted('trains', d.visitors.arrive.length) : '–'),
-  weather[d.date] && el('span', { class: 'biz-weather' }, `${weather[d.date].max}°${weather[d.date].rain >= 1 ? ' ☂' : ''}`)))));
+  el('strong', {}, d.visitors.arrive.length ? counted('trains', d.visitors.arrive.length) : '–')))));
   if (at >= 0) $('days').children[at]?.querySelector('button').focus({ preventScroll: true });
 }
 

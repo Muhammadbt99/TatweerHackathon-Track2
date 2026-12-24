@@ -85,9 +85,9 @@ export function festivalNote(trip, fix, use, needs = null) {
 const costGap = (more, less) => more && less && { low: Math.max(0, more.low - less.low), high: Math.max(0, more.high - less.high) };
 
 // Why a stop is here, in a few words: "Lunch here · Local business".
-const why = ({ key, time: at, date }) => ({
+const why = ({ key, time: at }) => ({
   lunch: () => t('whyLunch'), dinner: () => t('whyDinner'), local: () => t('whyLocal'), daylight: () => t('whyDaylight'),
-  openUntil: () => t('whyOpen', { time: time(at) }), onUntil: () => t('whyOnUntil', { date: dateText(date, undefined, false) }),
+  openUntil: () => t('whyOpen', { time: time(at) }),
 })[key]();
 
 // The poster: the one time that matters, as big as it goes.
@@ -229,7 +229,7 @@ export function dayScreen(app) {
     el('div', { class: 'what' }, ...[body].flat().slice(0, 1), at !== '' && nextDay(at), ...[body].flat().slice(1)), // the tag sits under the heading
     more);
 
-  const ride = minutes => minutes > 0 && row('ride', { node: 'car', body: t('drive', { n: minutes }) });
+  const ride = minutes => minutes > 0 && row('ride', { node: 'car', body: t(trip.by === 'bus' ? 'byTaxi' : 'drive', { n: minutes }) });
 
   // The round "..." button that opens the buttons for one stop.
   const opener = (id, label) => el('button', { class: 'opener', type: 'button', 'aria-expanded': String(open === id), 'aria-label': label,

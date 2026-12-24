@@ -265,6 +265,7 @@ function drawOpen(places) {
   const list = groups => eatList(rows.filter(r => groups.includes(r.group) === true).map(r => r.place.row), false, p => said.get(p.id));
   const shut = rows.filter(r => r.group === 'closed').length;
   $('more').replaceChildren(el('label', { class: 'open-when' }, el('span', {}, t('food.openWhen')), choose),
+    el('p', { class: 'quiet' }, t('eat.fromStation')),
     list(['left', 'open', 'unknown']),
     ...(shut ? [el('details', { class: 'gap-more' }, el('summary', {}, t('food.openShut', { n: shut })), list(['closed']))] : []));
 }

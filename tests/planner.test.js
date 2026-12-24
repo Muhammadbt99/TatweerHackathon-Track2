@@ -438,12 +438,6 @@ test('each stop says why it is there, from the data', () => {
   assert.deepEqual(p.whyStop(trip(), farm, 0, data()), [{ key: 'local' }, { key: 'openUntil', time: 1320 }]);
 });
 
-test('the festival says how long it is on', () => {
-  const d = withFestival(), t = trip({ arrive: 930, depart: 1280 });
-  const plan = p.comfyPlan(t, ['fest'], d);
-  assert.deepEqual(p.whyStop(t, plan, 0, d)[1], { key: 'onUntil', date: '2027-01-02' });
-});
-
 test('a place open after the last train home says so', () => {
   const d = withFestival();
   d.places.at(-1).hours = { ...everyDay([['16:00', '24:00']]), sat: [['16:00', '02:00']] };
