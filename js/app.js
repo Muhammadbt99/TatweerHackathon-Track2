@@ -16,7 +16,7 @@ import { dayScreen, daySky } from './screen-day.js';
 import { nowScreen, nowSky } from './screen-now.js';
 import { demoTrip, leadDemo, startDemo } from './demo.js';
 import { withExample } from './example.js';
-import { findBoards, finishCancels, finishSends, forgetOldVisits, followVisits } from './coming.js';
+import { cancelAhead, findBoards, finishCancels, finishSends, forgetOldVisits, followVisits } from './coming.js';
 import { followOwners } from './owner-news.js';
 import { startDay } from './live.js';
 import { fillPaper } from './print.js';
@@ -50,7 +50,9 @@ export const app = {
   async endTrip() {
     if (!confirm(t('endConfirm'))) return;
     await takeBack(); // a ride they asked for is no longer needed; with no signal, the next visit finishes it
+    const left = await cancelAhead(app); // the cafes that still expect them
     forget();
+    if (Object.keys(left).length) save('sent', left); // no signal: the next visit finishes it
     location.replace(location.pathname + location.search);
   },
   setOrder(order) { app.order = order; save('order', order); },

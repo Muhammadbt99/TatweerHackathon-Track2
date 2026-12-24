@@ -134,3 +134,17 @@ test("a full train stops waiting, and says so", async ({ context }) => {
 	await expect(page.locator(".told.waiting")).toHaveCount(0);
 	await expect(page.locator("#toast, .toast").first()).toContainText(name("notSent"));
 });
+
+for (const signal of ["ok", "none"]) test(`End my trip: no cafe goes on expecting them (signal: ${signal})`, async ({ context }) => {
+	const net = network(), page = await phoneWith(context, net);
+	await press(page, "send");
+	await expect(page.locator("#sheet .stamp")).toBeVisible();
+	await close(page);
+	expect(groups(net)).toEqual([4]);
+	net.DELETE = signal;
+	page.on("dialog", (d) => d.accept());
+	await Promise.all([page.waitForNavigation(), page.evaluate(async () => { const { app } = await import("./js/app.js"); app.endTrip(); })]);
+	if (signal === "none") { expect(groups(net)).toEqual([4]); net.DELETE = "ok"; await page.reload(); }
+	await expect.poll(() => groups(net)).toEqual([]);
+	await expect.poll(() => page.evaluate(() => localStorage.getItem("liwa.sent") ?? "{}")).toBe("{}");
+});

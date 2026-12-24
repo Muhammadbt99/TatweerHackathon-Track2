@@ -153,6 +153,19 @@ export async function finishSends(app) {
     }
   } finally { sendingLate = false; }
 }
+
+// "End my trip": no cafe should go on expecting them. A visit whose time has passed stays: they may well have been there.
+// Gives back what could not be cancelled yet.
+export async function cancelAhead(app) {
+  const today = cafeNow(now());
+  for (const [id, entry] of Object.entries(app.sent)) {
+    const visit = entry.visit ?? entry.maybe;
+    if (!visit || entry.came || visit.date < today.date || (visit.date === today.date && visit.expected < today.minutes)) continue;
+    app.setSent(id, { ...entry, wait: false, cancel: true });
+  }
+  await finishCancels(app);
+  return Object.fromEntries(Object.entries(app.sent).filter(([, entry]) => entry.cancel));
+}
 const $open = id => document.querySelector(`#sheet[open] .coming-sheet[data-place="${id}"]`);
 
 // Ask our server which boards are there. An owner who said yes since this version of the app was made is
