@@ -6,7 +6,8 @@
 | --- | --- | --- | --- |
 | **Visitor** | You arrive, and it's hard to get around | Liwa Hotel arranged its own cars, The National reports, "because taxi services are limited in the area". [1] "There is no festival shuttle from Liwa Station to Tal Moreeb." [2] | [Ask for a ride](https://track2.technebula.org/?demo=1&by=bus#day) between any two places |
 | **Camper** | You can't find out what's there before you go | We asked Savage Club UAE, who camp in Liwa. "One of the biggest challenges is finding up-to-date information about essentials near Liwa, such as fresh meat for camping, fuel stations, opening hours and facilities for larger groups." [Their answer](../evidence/contact-log.csv), 25 December | [Camping? Stock up](https://track2.technebula.org/food.html?station=liwa): shops and fuel. Also [which places to eat are open when you get there](https://track2.technebula.org/food.html?station=liwa), and [the words to ask if a place has room for 20](https://track2.technebula.org/car.html#people=20) |
-| **Driver** | You come a long way without knowing who is waiting | Taxi drivers said they had come from Madinat Zayed, "around 65km away". [3] That they can't know who is waiting is our own point. | [Rides wanted](https://track2.technebula.org/drivers.html): how many people, where and when |
+| **Stuck in the sand** | You don't know who to call, or that help is free | A UAE Rescue volunteer: "In weekends we receive between 200 to 300 distress calls across the country." [8] | [What to do, and the free app](https://track2.technebula.org/?demo=1&by=car#now), on the screen a driver has open |
+| **Taxi driver** | You come a long way without knowing who is waiting | Taxi drivers said they had come from Madinat Zayed, "around 65km away". [3] That they can't know who is waiting is our own point. | [Rides wanted](https://track2.technebula.org/drivers.html): how many people, where and when |
 | **Business** | Visitors pass by | Mohamed Murshed Alromaithi owns ONE MORE café at the Western Hotel in Liwa. Easier access "would increase footfall, create more opportunities for local businesses". [7] "We used to be a region people drove through without stopping much," says Dr Salma Al Mansouri, from Liwa. [4] | [A day plan](https://track2.technebula.org/) with a local place in it |
 | **Cafe** | You can't tell how many to get ready for | Khalifa University spoke to more than 50 UAE hotels. One cause of waste: "over-estimation of number of diners". [5] That small cafes in Liwa have it too is our guess. Our [four-week trial](pilot.md) will show. | [One tap](https://track2.technebula.org/stage.html?demo=1): how many, and what time |
 
@@ -28,5 +29,6 @@
 5. [Khalifa University](https://www.ku.ac.ae/helping-uae-hotels-reduce-food-waste), 21 September 2018
 6. [Khaleej Times](https://www.khaleejtimes.com/uae/abu-dhabi-police-fake-liwa-festival-deals-visitors), 21 December 2026
 7. [Aletihad](https://en.aletihad.ae/news/uae/4710740/with-more-etihad-rail-services--tourists-and-businesses-set), 7 December 2026. The owner was talking about the train, not our app
+8. [The National](https://www.thenationalnews.com/news/uae/2025/03/25/how-one-emiratis-act-of-kindness-led-to-the-creation-of-uae-rescue-team-saving-lives-on-land-and-sea), 25 March 2025
 
 Every other fact in the app: [sources.md](sources.md).

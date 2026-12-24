@@ -7,6 +7,7 @@ import { dubaiMinutes } from './time.js';
 import { comfyPlan } from './planner.js';
 import { backEarly, goesBack } from './rules.js';
 import { callLink } from './messages.js';
+import { rescueLink } from './before-sand.js';
 import { nextTrain, statusAt } from './live.js';
 import { taxiOf } from './rides.js';
 import { time, nextDay } from './screen-day.js';
@@ -37,6 +38,13 @@ export function missCard(app) {
         el('a', { href: callLink(p.phone) }, icon('phone'), t('help.callStay')))),
       taxi?.phone && el('li', {}, t('help.taxi'), ' ', el('a', { href: callLink(taxi.phone) }, icon('phone'), taxi.phone)),
       app.data.railPhone && el('li', {}, t('help.ticket'), ' ', el('a', { href: callLink(app.data.railPhone) }, icon('phone'), app.data.railPhone))));
+}
+
+// For whoever drives, or has dunes in the day. "Don't keep pressing": BlueRex Offroad Rescue, in Gulf News, 13 Sep 2026.
+export function stuckCard() {
+  return el('details', { class: 'miss-card stuck-card' },
+    el('summary', {}, icon('car'), t('help.stuckTitle')),
+    el('ol', {}, el('li', {}, t('help.stuckSpin')), el('li', {}, t('help.stuckHurt')), el('li', {}, t('help.stuckFree'), ' ', rescueLink())));
 }
 
 // Phrases to show a seller: the other language large, so the seller can read it, and yours small under it.

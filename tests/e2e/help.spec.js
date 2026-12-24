@@ -83,3 +83,17 @@ for (const lang of ["en", "ar"]) {
 		await expect(card.locator(".driver-back")).toBeVisible();
 	});
 }
+
+for (const lang of ["en", "ar"]) {
+	test(`${lang}: whoever drives sees what to do if the car is stuck; the train does not`, async ({ page }) => {
+		await page.goto(`/?demo=1&by=car&lang=${lang}#now`);
+		const stuck = page.locator(".stuck-card");
+		await stuck.locator("summary").click();
+		await expect(stuck).toContainText("999");
+		await expect(stuck.getByRole("link")).toHaveAttribute("href", "https://apps.apple.com/ae/app/id1455614366");
+		await page.goto("about:blank");
+		await page.goto(`/?demo=1&lang=${lang}#now`);
+		await expect(page.locator(".emergency")).toBeVisible();
+		await expect(stuck).toHaveCount(0);
+	});
+}

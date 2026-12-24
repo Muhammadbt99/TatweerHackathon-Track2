@@ -26,7 +26,7 @@ import { makeSound } from './sound.js';
 // never inside the demo's frames. The same stored choice as "I'm coming"'s sound (js/coming.js).
 const sound = makeSound({ name: 'app', start: true, storage: isDemo ? null : storage(), framed: globalThis.top !== globalThis });
 sound.listen();
-import { batteryLink, driverLink, emergencyCard, missCard, phrasesLink } from './help.js';
+import { batteryLink, driverLink, emergencyCard, missCard, phrasesLink, stuckCard } from './help.js';
 
 let ticking = 0, wake = () => {};
 let late = null; // the last "running late": { before, after }, so one tap undoes it
@@ -51,7 +51,8 @@ export function nowScreen(app) {
   const asked = new Set();
   const { trip } = app.day, rail = !trip.by, word = (key, vars) => tripWords(trip, key, vars);
   const miss = rail && missCard(app), drive = trip.by !== 'car' && driverLink(app); // whoever drives needs neither
-  root.append(...[words, el('div', { class: 'board' }, count.node, spoken, rows), buttons, shutBox, howWasIt, el('div', { class: 'now-links' }, [foodLink(`food.html?station=${app.form.station}&lang=${language()}`), essentialsLink(app), drive, phrasesLink(app), rail && batteryLink(app)].filter(Boolean)), askLink(), ask, miss, emergencyCard(), keep, landscape()].filter(Boolean));
+  const sand = app.day.stops.some(stop => app.data.places.find(p => p.id === stop.id)?.kind === 'dunes'), stuck = (trip.by === 'car' || sand) && stuckCard();
+  root.append(...[words, el('div', { class: 'board' }, count.node, spoken, rows), buttons, shutBox, howWasIt, el('div', { class: 'now-links' }, [foodLink(`food.html?station=${app.form.station}&lang=${language()}`), essentialsLink(app), drive, phrasesLink(app), rail && batteryLink(app)].filter(Boolean)), askLink(), ask, miss, stuck, emergencyCard(), keep, landscape()].filter(Boolean));
   const demo = demoBar(app, () => update());
   if (demo) root.append(demo);
 

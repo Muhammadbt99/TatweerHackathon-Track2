@@ -23,3 +23,5 @@
 .sand-after textarea { width: 100%; padding: 12px 14px; border: 2px solid #b99b5c; border-radius: 14px; background: #fff8e8; color: var(--ink); font: inherit; resize: vertical; }
 .sand-after .link { display: inline-flex; align-items: center; justify-self: start; }
 .sand-note { margin-top: 12px; color: var(--earth); font-size: 0.9375rem; }
+.sand-rescue { margin: 4px 0 0; }
+.sand-rescue .rescue-app { display: inline-flex; align-items: center; min-height: 48px; }

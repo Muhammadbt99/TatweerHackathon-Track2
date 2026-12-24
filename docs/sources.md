@@ -129,6 +129,8 @@ The facts in `data/passport.json` (`passport.html`), each read on the page named
 | Id | Source | What it supports |
 | --- | --- | --- |
 | `visitad-moreeb` | [Visit Abu Dhabi: Tel Moreeb](https://visitabudhabi.ae/en/things-to-do/nature-and-wildlife/natural-wonders/tel-moreeb) (official) | Soft sand and a 50-degree slope; many visitors stop before the top. |
+| `uae-rescue` | [UAE Rescue, its page on the App Store](https://apps.apple.com/ae/app/id1455614366) | A volunteer team licensed in Abu Dhabi. Free, anywhere in the UAE: stuck off the road, broken down or out of fuel. Read 25 Dec 2026. |
+| `gn-bluerex` | [Gulf News: the couple who rescue stranded drivers](https://gulfnews.com/uae/people/the-uae-couple-rescuing-stranded-drivers-for-free-and-how-theyve-helped-more-than-6000-vehicles-1.500672635) | Don't keep pressing the accelerator: spinning wheels dig the car in deeper. |
 | `unesco-falconry` | [UNESCO: Falconry, a living human heritage](https://ich.unesco.org/en/RL/falconry-a-living-human-heritage-01708) (official) | More than 4,000 years old, and at first a way to get food. |
 | `gn-rutab` | [Gulf News: the summer rutab season](https://gulfnews.com/lifestyle/from-khalas-to-naghal-your-guide-to-the-uaes-rutab-season-this-summer-1.500599697) | Rutab is ripe, soft and juicy, in summer; it dries into the dates sold all year. |
 | `admo-dates` | [Abu Dhabi Media Office: a guide to date varieties](https://www.mediaoffice.abudhabi/en/environment/abu-dhabi-agriculture-and-food-safety-authority-issues-scientific-and-practical-guide-on-date-varieties-in-the-emirate/) (official) | The names: rutab when ripe, tamr when dry. |

@@ -11,18 +11,18 @@
 //     www.khaleejtimes.com/uae/abu-dhabi-police-fake-liwa-festival-deals-visitors
 import { el, icon } from './dom.js';
 import { DAY, addDays, clockText, dubaiDate, dubaiMinutes } from './time.js';
-import { dateText, language, pick } from './words.js';
+import { dateText, language, pick, t } from './words.js';
 import { now } from './clock.js';
 import { isDemo } from './store.js';
 import { callLink, whatsappLink } from './messages.js';
 
 export const SAND_WORDS = {
-  en: { title: 'Before the sand', shops: 'Shops and fuel near Liwa', tips: ['Fill the tank', 'Take water', 'Go with a second car', 'Children on bikes: helmet on, adult watching', 'Renting a camp or bike? Don’t send money to someone you don’t know'],
+  en: { title: 'Before the sand', shops: 'Shops and fuel near Liwa', rescue: 'Free help if you get stuck:', tips: ['Fill the tank', 'Take water', 'Go with a second car', 'Children on bikes: helmet on, adult watching', 'Renting a camp or bike? Don’t send money to someone you don’t know'],
     police: 'Police', ambulance: 'Ambulance', back: 'I’ll be back by', tell: 'Tell someone', note: 'You choose who. We don’t see it or check you’re back.',
     copied: 'Copied. Send it to someone.', copyIt: 'Copy this and send it to someone.', whatsapp: 'Open WhatsApp', message: 'Your message',
     sand: 'the sand near Liwa', on: '{time} on {date}',
     text: 'I’m going to {place}. I should be back by {back}. If you can’t reach me by {call}, call 999.' },
-  ar: { title: 'قبل الرمال', shops: 'متاجر ووقود قرب ليوا', tips: ['املأ الخزان بالوقود', 'خذ معك ماء', 'اذهب مع سيارة ثانية', 'الأطفال على الدراجات: خوذة وشخص بالغ يراقبهم', 'تستأجر مخيمًا أو دراجة؟ لا ترسل المال إلى شخص لا تعرفه'],
+  ar: { title: 'قبل الرمال', shops: 'متاجر ووقود قرب ليوا', rescue: 'مساعدة مجانية إذا علقت:', tips: ['املأ الخزان بالوقود', 'خذ معك ماء', 'اذهب مع سيارة ثانية', 'الأطفال على الدراجات: خوذة وشخص بالغ يراقبهم', 'تستأجر مخيمًا أو دراجة؟ لا ترسل المال إلى شخص لا تعرفه'],
     police: 'الشرطة', ambulance: 'الإسعاف', back: 'سأعود قبل', tell: 'أخبر شخصًا', note: 'أنت تختار من تخبره. لا نرى الرسالة ولا نتأكد من عودتك.',
     copied: 'نُسخت الرسالة. أرسلها إلى شخص تعرفه.', copyIt: 'انسخ الرسالة وأرسلها إلى شخص تعرفه.', whatsapp: 'افتح واتساب', message: 'رسالتك',
     sand: 'الرمال قرب ليوا', on: '{time} يوم {date}',
@@ -46,6 +46,11 @@ export function backMessage({ date, back, place = null, later = false, lang = la
   const at = minutes => (minutes < DAY && !later ? clockText(minutes) : word('on', { time: clockText(minutes), date: dateText(addDays(date, Math.floor(minutes / DAY)), lang) }, lang));
   return word('text', { place: place ? pick(place, lang) : word('sand', {}, lang), back: at(back), call: at(back + WAIT) }, lang);
 }
+
+// UAE Rescue: a volunteer team licensed in Abu Dhabi. Its app's page (read 25 Dec 2026) says help is free, anywhere in the
+// UAE, for a car stuck off the road, broken down or out of fuel. Only an iPhone app was found, so the link says so.
+export const RESCUE_APP = 'https://apps.apple.com/ae/app/id1455614366';
+export const rescueLink = () => el('a', { class: 'link rescue-app', href: RESCUE_APP, target: '_blank', rel: 'noopener' }, t('help.stuckApp'));
 
 // One line until you open it, unless dunes are in the plan. It stays as you left it when the day is drawn again.
 let opened = null;
@@ -85,6 +90,7 @@ export function sandCard({ place = null, day = null, home = null } = {}) {
     el('summary', { onclick: event => { opened = !event.currentTarget.parentNode.open; } }, icon('dunes'), el('h2', {}, word('title'))),
     el('ul', { class: 'sand-tips' }, SAND_WORDS[language()].tips.map(tip => el('li', {}, tip))),
     el('a', { class: 'link sand-shops', href: `food.html?station=liwa&lang=${language()}${isDemo ? '&demo=1' : ''}#stock` }, word('shops')),
+    el('p', { class: 'sand-rescue' }, word('rescue'), ' ', rescueLink()),
     el('p', { class: 'sand-call' }, [['police', '999'], ['ambulance', '998']].map(([who, number]) =>
       el('a', { href: callLink(number) }, word(who), ' ', el('strong', {}, number)))),
     el('div', { class: 'sand-tell' }, el('label', {}, el('span', {}, word('back')), select),
