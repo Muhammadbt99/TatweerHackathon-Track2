@@ -7,9 +7,20 @@ import { deskTrains, openToday, sheetDay } from "../js/today.js";
 const read = name => JSON.parse(readFileSync(new URL(`../data/${name}.json`, import.meta.url), "utf8"));
 const { trains } = read("stations"), { places } = read("places");
 
-test("after midnight the sheet is still last night's, until the 00:55 has gone", () => {
-	assert.deepEqual(sheetDay(trains, "liwa", "2026-12-25", 30), { date: "2026-12-24", minutes: 1470 });
+test("after midnight the sheet is still last night's, until it is too late for the 00:55", () => {
+	assert.deepEqual(sheetDay(trains, "liwa", "2026-12-25", 20), { date: "2026-12-24", minutes: 1460 });
+	assert.deepEqual(sheetDay(trains, "liwa", "2026-12-25", 20, 15), { date: "2026-12-25", minutes: 20 });
 	assert.deepEqual(sheetDay(trains, "liwa", "2026-12-25", 56), { date: "2026-12-25", minutes: 56 });
+});
+
+test("too late for the last train home: the next day's sheet, not one with every train crossed out", () => {
+	const x = (fromStation, toStation, departs, arrives) => ({ fromStation, toStation, departs, arrives, validFrom: "2027-01-04", validTo: "2027-01-20" });
+	const few = [x("liwa", "abu-dhabi", "19:35", "20:58"), x("abu-dhabi", "liwa", "14:40", "16:03")];
+	assert.equal(sheetDay(few, "liwa", "2027-01-12", 18 * 60 + 40, 15).date, "2027-01-12");
+	const next = sheetDay(few, "liwa", "2027-01-12", 20 * 60, 15);
+	assert.equal(next.date, "2027-01-13");
+	assert.ok(deskTrains(few, "liwa", next.date, 15, next.minutes).home.every(r => !r.gone));
+	assert.equal(sheetDay(few, "liwa", "2027-01-20", 20 * 60, 15).date, "2027-01-20", "no timetable after it: stay");
 });
 
 test("each train home says when to leave the hotel, and which ones it is too late for", () => {

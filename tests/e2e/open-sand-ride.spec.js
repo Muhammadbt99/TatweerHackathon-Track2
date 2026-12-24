@@ -11,6 +11,8 @@ for (const by of ["train", "car", "bus", "taxi", "tour"])
 			await page.goto(`/?demo=1&by=${by}${day}&lang=en#day`);
 			await expect(page.locator("#main .ticket")).toContainText("Rimal Cafe");
 			await expect(page.locator("#main [data-coming]")).toHaveCount(1);
+			// "3 min to spare" is for a train or a bus: a driver has nothing to miss
+			await expect(page.locator("#main .stub-facts")).toHaveCount(["train", "bus"].includes(by) ? 1 : 0);
 		});
 
 for (const lang of LANGS) {

@@ -22,7 +22,7 @@ const names = name => ['en', 'ar'].filter(lang => name[lang]).map(lang => el('sp
 const phoneText = phone => phone.replace(/^\+971/, '0');
 
 function drawPaper() {
-  const today = dubaiDate(now()), { date, minutes } = sheetDay(data.trains, STATION, today, dubaiMinutes(now(), today));
+  const today = dubaiDate(now()), { date, minutes } = sheetDay(data.trains, STATION, today, dubaiMinutes(now(), today), typed.drive);
   const { arrive, home } = deskTrains(data.trains, STATION, date, typed.drive, minutes), open = openToday(data.places, STATION, date);
   const taxi = data.rides.find(r => r.kind === 'taxi' && r.phone);
   const head = key => el('div', { class: 'today-head' }, both('h3', key));

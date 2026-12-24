@@ -146,8 +146,8 @@ export function dayScreen(app) {
     return el('section', { class: 'stub' }, line, ...warnings,
       onNow(app) && el('p', { class: 'day-on' }, icon('check'), dubaiDate(now()) < trip.date ? tripWords(trip, 'dayReady', { date: dateText(trip.date), time: time(trip.arrive) }) : t('dayOn')),
       helps(),
-      el('div', { class: 'stub-facts' },
-        el('p', {}, plan.spare > 0 ? t('spare', { time: lengthText(plan.spare) }) : t('noSpare')),
+      (goesBack(trip) || (cost && !whole)) && el('div', { class: 'stub-facts' },
+        goesBack(trip) && el('p', {}, plan.spare > 0 ? t('spare', { time: lengthText(plan.spare) }) : t('noSpare')),
         cost && !whole && el('p', {}, t(cost.cars > 1 ? 'taxisMany' : 'taxis', { cars: cost.cars, cost: span(cost) }), el('small', {}, t('estimate')))),
       costBox(whole),
       choice(cost));

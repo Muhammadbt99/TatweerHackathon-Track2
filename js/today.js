@@ -7,10 +7,13 @@ import { RULES } from './rules.js';
 const NIGHT = 240;
 const NEAR = ['cafe', 'restaurant', 'shop', 'festival']; // where a guest goes to eat or buy something
 
-// The day the sheet is for. After midnight it is still last night's sheet, until its last train home has gone.
-export function sheetDay(trains, station, date, minutes) {
-  const before = addDays(date, -1);
-  return minutes < NIGHT && timetable(trains, station, before).home.some(m => m >= DAY + minutes) ? { date: before, minutes: minutes + DAY } : { date, minutes };
+// The day the sheet is for. After midnight it is still last night's sheet. Once it is too late to leave for the last
+// train home (`drive`: minutes to the station), it is the next day's, if that day has trains.
+export function sheetDay(trains, station, date, minutes, drive = 0) {
+  const before = addDays(date, -1), after = addDays(date, 1), home = day => timetable(trains, station, day).home;
+  const canLeave = (day, at) => home(day).some(m => m - RULES.backBefore - drive >= at);
+  if (minutes < NIGHT && canLeave(before, minutes + DAY)) return { date: before, minutes: minutes + DAY };
+  return home(date).length && !canLeave(date, minutes) && home(after).length ? { date: after, minutes: minutes - DAY } : { date, minutes };
 }
 
 // { arrive: [minutes], home: [{ leave, train, gone }] }: `drive` is the hotel's drive to the station, in minutes.
