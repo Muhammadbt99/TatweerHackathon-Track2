@@ -30,7 +30,8 @@ const FILES = [
   'local.html', 'js/local-page.js', 'css/local.css', // for people who live in Liwa
   'js/goal.js', // the link of one place
   'photos/sables-cafe-liwa.jpg', // from the photo Sables Cafe posts
-  'js/owner-news.js', // what owners said about today (Open, Busy or Closed), on the phone
+  'js/owner-news.js', // what owners said about today (Open, Busy or Closed), on the phone,
+  'js/open-at.js', 'js/before-sand.js', 'js/any-ride.js', 'css/before-sand.css', 'css/any-ride.css',
 ];
 
 // one by one, so a single missing file cannot spoil all the others
