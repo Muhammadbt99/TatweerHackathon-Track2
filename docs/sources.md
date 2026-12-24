@@ -111,6 +111,7 @@ We read these times in Etihad Rail's feed (`er-feed`) for every day to 3 January
 | `national-liwa-guide` | [The National: what to see in Liwa](https://www.thenationalnews.com/lifestyle/things-to-do/2026/07/23/liwa-oasis-station-etihad-rail-what-to-see-and-do/) | Dhafeer Fort reachable by taxi (July 2026). |
 | `lif-liwawalk` | [Liwa International Festival: Liwa Walk](https://liwainternationalfestival.ae/en/event/liwa-walk) (official) | Liwa Walk, the "Food Truck Zone", is at Tal Moreeb. Its hours and dates on 13 Dec 2026 were still last season's placeholder (13 Dec 2024 to 4 Jan 2025), so we use no hours from it. |
 | `dfl-liwa-guide` | [Dubai Fast Living: Liwa festival guide](https://dubaifastliving.com/liwa-festival-guide/) | Third-party 2026-27 guide: Liwa Walk "open 9am to 2am", "more than 150 food trucks". The only source for those hours, so Liwa Walk stays `check` (read 13 Dec 2026). |
+| `leaflet-spar-liwa` | [Leaflet Store: Spar Liwa](https://leafletstore.com/store/spar/liwa/) | Third-party listing: a Spar supermarket in Mezairaa, Liwa, "Daily from 8:00 AM to 12:00 AM" (read 24 Dec 2026). No map position, so it is only in the gap map (`data/gap-checks.json`), as unconfirmed. |
 
 ## Shops that deliver
 

@@ -1,0 +1,22 @@
+{
+ "about": "Shops the gap map (npm run gaps) must name as possibly open. They are not in the app, because we have no map position for them. For drive times each one stands in for the place in 'driveAs', in the same town.",
+ "checked": "2026-12-24",
+ "places": [
+  {
+   "id": "spar-liwa",
+   "name": { "en": "Spar Liwa", "ar": "سبار ليوا" },
+   "kind": "shop",
+   "town": "Mezaira'a, Liwa",
+   "townAr": "المزيرعة، ليوا",
+   "nearestStation": "liwa",
+   "driveAs": "liwa-dates-store",
+   "status": "check",
+   "hours": {
+    "sun": [["08:00", "24:00"]], "mon": [["08:00", "24:00"]], "tue": [["08:00", "24:00"]], "wed": [["08:00", "24:00"]],
+    "thu": [["08:00", "24:00"]], "fri": [["08:00", "24:00"]], "sat": [["08:00", "24:00"]]
+   },
+   "hoursNote": { "en": "One leaflet site lists it in Mezaira'a, open 08:00 to midnight every day (read 24 December 2026). It is not in the app, as the listing has no map position." },
+   "sourceIds": ["leaflet-spar-liwa"]
+  }
+ ]
+}

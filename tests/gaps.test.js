@@ -155,6 +155,12 @@ describe('the gap map on our real data', () => {
     assert.ok(firstUnsure === -1 || map.top.slice(firstUnsure).every(r => r.dependsOnUnchecked));
   });
 
+  test('a shop that may be open until midnight is named on the late gap, and never reaches the planner', () => {
+    const late = map.top.find(r => r.area === 'mezaira-a-liwa' && r.needs.includes('shop'));
+    assert.deepEqual([late.start, late.end, late.dependsOnUnchecked, late.maybe], [at('22:00'), 24 * 60, true, ['spar-liwa']]);
+    assert.ok(!data.plan.places.some(p => p.id === 'spar-liwa'));
+  });
+
   test('the edge days: no Village on 10 Dec and 3 Jan, and no 00:55 train on the night of 3 Jan', () => {
     const allEvening = desertFood.related.find(r => r.end > at('16:00'));
     assert.ok(allEvening, 'without the Village, the gap runs into the evening');

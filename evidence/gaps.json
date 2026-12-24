@@ -77,7 +77,8 @@
         "almaha-cafe",
         "zorba-snacks",
         "mezairaa-fort",
-        "liwa-hotel"
+        "liwa-hotel",
+        "spar-liwa"
       ],
       "draws": [
         "liwa-dates-store",
@@ -94,7 +95,8 @@
         "dhafeer-fort",
         "al-artaa",
         "liwa-hotel",
-        "liwa-station-coffee"
+        "liwa-station-coffee",
+        "spar-liwa"
       ],
       "driveIn": 12,
       "driveOut": 10
@@ -121,7 +123,8 @@
         "dhafeer-fort",
         "al-artaa",
         "liwa-hotel",
-        "liwa-station-coffee"
+        "liwa-station-coffee",
+        "spar-liwa"
       ],
       "driveIn": 14,
       "driveOut": 13
@@ -228,8 +231,10 @@
           "2027-01-02"
         ]
       },
-      "dependsOnUnchecked": false,
-      "notChecked": [],
+      "dependsOnUnchecked": true,
+      "notChecked": [
+        "spar-liwa"
+      ],
       "nearestOpen": {
         "id": "liwa-village",
         "minutes": 52
@@ -244,7 +249,7 @@
           "end": "00:00",
           "windows": 96,
           "days": 24,
-          "dependsOnUnchecked": false
+          "dependsOnUnchecked": true
         }
       ]
     },
@@ -819,102 +824,6 @@
     },
     {
       "rank": 2,
-      "area": "mezaira-a-liwa",
-      "station": "liwa",
-      "needs": [
-        "shop"
-      ],
-      "start": "22:00",
-      "end": "00:00",
-      "startMinutes": 1320,
-      "endMinutes": 1440,
-      "trainWindows": 96,
-      "busiest": {
-        "at": "22:00",
-        "trainWindows": 96
-      },
-      "trains": [
-        {
-          "in": "08:55",
-          "home": "00:55",
-          "trainWindows": 3
-        },
-        {
-          "in": "09:20",
-          "home": "00:55",
-          "trainWindows": 21
-        },
-        {
-          "in": "15:30",
-          "home": "00:55",
-          "trainWindows": 24
-        },
-        {
-          "in": "16:45",
-          "home": "00:55",
-          "trainWindows": 24
-        },
-        {
-          "in": "18:40",
-          "home": "00:55",
-          "trainWindows": 24
-        }
-      ],
-      "days": {
-        "n": 24,
-        "first": "2026-12-10",
-        "last": "2027-01-02",
-        "sunThu": 16,
-        "friSat": 8,
-        "dates": [
-          "2026-12-10",
-          "2026-12-11",
-          "2026-12-12",
-          "2026-12-13",
-          "2026-12-14",
-          "2026-12-15",
-          "2026-12-16",
-          "2026-12-17",
-          "2026-12-18",
-          "2026-12-19",
-          "2026-12-20",
-          "2026-12-21",
-          "2026-12-22",
-          "2026-12-23",
-          "2026-12-24",
-          "2026-12-25",
-          "2026-12-26",
-          "2026-12-27",
-          "2026-12-28",
-          "2026-12-29",
-          "2026-12-30",
-          "2026-12-31",
-          "2027-01-01",
-          "2027-01-02"
-        ]
-      },
-      "dependsOnUnchecked": false,
-      "notChecked": [],
-      "nearestOpen": {
-        "id": "liwa-village",
-        "minutes": 52
-      },
-      "also": [
-        {
-          "area": "dhafeer-liwa",
-          "needs": [
-            "shop"
-          ],
-          "start": "22:00",
-          "end": "00:00",
-          "windows": 96,
-          "days": 24,
-          "dependsOnUnchecked": false
-        }
-      ]
-    },
-    {
-      "rank": 3,
       "area": "madinat-zayed",
       "station": "madinat-zayed",
       "needs": [
@@ -976,7 +885,7 @@
       "also": []
     },
     {
-      "rank": 4,
+      "rank": 3,
       "area": "liwa-desert",
       "station": "liwa",
       "needs": [
@@ -1051,6 +960,104 @@
           "end": "23:30",
           "windows": 10,
           "days": 2,
+          "dependsOnUnchecked": true
+        }
+      ]
+    },
+    {
+      "rank": 4,
+      "area": "mezaira-a-liwa",
+      "station": "liwa",
+      "needs": [
+        "shop"
+      ],
+      "start": "22:00",
+      "end": "00:00",
+      "startMinutes": 1320,
+      "endMinutes": 1440,
+      "trainWindows": 96,
+      "busiest": {
+        "at": "22:00",
+        "trainWindows": 96
+      },
+      "trains": [
+        {
+          "in": "08:55",
+          "home": "00:55",
+          "trainWindows": 3
+        },
+        {
+          "in": "09:20",
+          "home": "00:55",
+          "trainWindows": 21
+        },
+        {
+          "in": "15:30",
+          "home": "00:55",
+          "trainWindows": 24
+        },
+        {
+          "in": "16:45",
+          "home": "00:55",
+          "trainWindows": 24
+        },
+        {
+          "in": "18:40",
+          "home": "00:55",
+          "trainWindows": 24
+        }
+      ],
+      "days": {
+        "n": 24,
+        "first": "2026-12-10",
+        "last": "2027-01-02",
+        "sunThu": 16,
+        "friSat": 8,
+        "dates": [
+          "2026-12-10",
+          "2026-12-11",
+          "2026-12-12",
+          "2026-12-13",
+          "2026-12-14",
+          "2026-12-15",
+          "2026-12-16",
+          "2026-12-17",
+          "2026-12-18",
+          "2026-12-19",
+          "2026-12-20",
+          "2026-12-21",
+          "2026-12-22",
+          "2026-12-23",
+          "2026-12-24",
+          "2026-12-25",
+          "2026-12-26",
+          "2026-12-27",
+          "2026-12-28",
+          "2026-12-29",
+          "2026-12-30",
+          "2026-12-31",
+          "2027-01-01",
+          "2027-01-02"
+        ]
+      },
+      "dependsOnUnchecked": true,
+      "notChecked": [
+        "spar-liwa"
+      ],
+      "nearestOpen": {
+        "id": "liwa-village",
+        "minutes": 52
+      },
+      "also": [
+        {
+          "area": "dhafeer-liwa",
+          "needs": [
+            "shop"
+          ],
+          "start": "22:00",
+          "end": "00:00",
+          "windows": 96,
+          "days": 24,
           "dependsOnUnchecked": true
         }
       ]
@@ -1242,8 +1249,10 @@
               "2027-01-02"
             ]
           },
-          "dependsOnUnchecked": false,
-          "notChecked": [],
+          "dependsOnUnchecked": true,
+          "notChecked": [
+            "spar-liwa"
+          ],
           "nearestOpen": {
             "id": "liwa-village",
             "minutes": 52
@@ -1258,7 +1267,7 @@
               "end": "00:00",
               "windows": 96,
               "days": 24,
-              "dependsOnUnchecked": false
+              "dependsOnUnchecked": true
             }
           ]
         },
@@ -1433,7 +1442,8 @@
           },
           "dependsOnUnchecked": true,
           "notChecked": [
-            "liwa-walk"
+            "liwa-walk",
+            "spar-liwa"
           ],
           "nearestOpen": null,
           "also": [
@@ -1758,172 +1768,6 @@
       "also": []
     },
     {
-      "area": "mezaira-a-liwa",
-      "station": "liwa",
-      "needs": [
-        "shop"
-      ],
-      "start": "22:00",
-      "end": "00:00",
-      "startMinutes": 1320,
-      "endMinutes": 1440,
-      "trainWindows": 96,
-      "busiest": {
-        "at": "22:00",
-        "trainWindows": 96
-      },
-      "trains": [
-        {
-          "in": "08:55",
-          "home": "00:55",
-          "trainWindows": 3
-        },
-        {
-          "in": "09:20",
-          "home": "00:55",
-          "trainWindows": 21
-        },
-        {
-          "in": "15:30",
-          "home": "00:55",
-          "trainWindows": 24
-        },
-        {
-          "in": "16:45",
-          "home": "00:55",
-          "trainWindows": 24
-        },
-        {
-          "in": "18:40",
-          "home": "00:55",
-          "trainWindows": 24
-        }
-      ],
-      "days": {
-        "n": 24,
-        "first": "2026-12-10",
-        "last": "2027-01-02",
-        "sunThu": 16,
-        "friSat": 8,
-        "dates": [
-          "2026-12-10",
-          "2026-12-11",
-          "2026-12-12",
-          "2026-12-13",
-          "2026-12-14",
-          "2026-12-15",
-          "2026-12-16",
-          "2026-12-17",
-          "2026-12-18",
-          "2026-12-19",
-          "2026-12-20",
-          "2026-12-21",
-          "2026-12-22",
-          "2026-12-23",
-          "2026-12-24",
-          "2026-12-25",
-          "2026-12-26",
-          "2026-12-27",
-          "2026-12-28",
-          "2026-12-29",
-          "2026-12-30",
-          "2026-12-31",
-          "2027-01-01",
-          "2027-01-02"
-        ]
-      },
-      "dependsOnUnchecked": false,
-      "notChecked": [],
-      "nearestOpen": {
-        "id": "liwa-village",
-        "minutes": 52
-      },
-      "also": []
-    },
-    {
-      "area": "dhafeer-liwa",
-      "station": "liwa",
-      "needs": [
-        "shop"
-      ],
-      "start": "22:00",
-      "end": "00:00",
-      "startMinutes": 1320,
-      "endMinutes": 1440,
-      "trainWindows": 96,
-      "busiest": {
-        "at": "22:00",
-        "trainWindows": 96
-      },
-      "trains": [
-        {
-          "in": "08:55",
-          "home": "00:55",
-          "trainWindows": 3
-        },
-        {
-          "in": "09:20",
-          "home": "00:55",
-          "trainWindows": 21
-        },
-        {
-          "in": "15:30",
-          "home": "00:55",
-          "trainWindows": 24
-        },
-        {
-          "in": "16:45",
-          "home": "00:55",
-          "trainWindows": 24
-        },
-        {
-          "in": "18:40",
-          "home": "00:55",
-          "trainWindows": 24
-        }
-      ],
-      "days": {
-        "n": 24,
-        "first": "2026-12-10",
-        "last": "2027-01-02",
-        "sunThu": 16,
-        "friSat": 8,
-        "dates": [
-          "2026-12-10",
-          "2026-12-11",
-          "2026-12-12",
-          "2026-12-13",
-          "2026-12-14",
-          "2026-12-15",
-          "2026-12-16",
-          "2026-12-17",
-          "2026-12-18",
-          "2026-12-19",
-          "2026-12-20",
-          "2026-12-21",
-          "2026-12-22",
-          "2026-12-23",
-          "2026-12-24",
-          "2026-12-25",
-          "2026-12-26",
-          "2026-12-27",
-          "2026-12-28",
-          "2026-12-29",
-          "2026-12-30",
-          "2026-12-31",
-          "2027-01-01",
-          "2027-01-02"
-        ]
-      },
-      "dependsOnUnchecked": false,
-      "notChecked": [],
-      "nearestOpen": {
-        "id": "liwa-village",
-        "minutes": 49
-      },
-      "also": []
-    },
-    {
       "area": "madinat-zayed",
       "station": "madinat-zayed",
       "needs": [
@@ -2049,6 +1893,176 @@
       "dependsOnUnchecked": false,
       "notChecked": [],
       "nearestOpen": null,
+      "also": []
+    },
+    {
+      "area": "mezaira-a-liwa",
+      "station": "liwa",
+      "needs": [
+        "shop"
+      ],
+      "start": "22:00",
+      "end": "00:00",
+      "startMinutes": 1320,
+      "endMinutes": 1440,
+      "trainWindows": 96,
+      "busiest": {
+        "at": "22:00",
+        "trainWindows": 96
+      },
+      "trains": [
+        {
+          "in": "08:55",
+          "home": "00:55",
+          "trainWindows": 3
+        },
+        {
+          "in": "09:20",
+          "home": "00:55",
+          "trainWindows": 21
+        },
+        {
+          "in": "15:30",
+          "home": "00:55",
+          "trainWindows": 24
+        },
+        {
+          "in": "16:45",
+          "home": "00:55",
+          "trainWindows": 24
+        },
+        {
+          "in": "18:40",
+          "home": "00:55",
+          "trainWindows": 24
+        }
+      ],
+      "days": {
+        "n": 24,
+        "first": "2026-12-10",
+        "last": "2027-01-02",
+        "sunThu": 16,
+        "friSat": 8,
+        "dates": [
+          "2026-12-10",
+          "2026-12-11",
+          "2026-12-12",
+          "2026-12-13",
+          "2026-12-14",
+          "2026-12-15",
+          "2026-12-16",
+          "2026-12-17",
+          "2026-12-18",
+          "2026-12-19",
+          "2026-12-20",
+          "2026-12-21",
+          "2026-12-22",
+          "2026-12-23",
+          "2026-12-24",
+          "2026-12-25",
+          "2026-12-26",
+          "2026-12-27",
+          "2026-12-28",
+          "2026-12-29",
+          "2026-12-30",
+          "2026-12-31",
+          "2027-01-01",
+          "2027-01-02"
+        ]
+      },
+      "dependsOnUnchecked": true,
+      "notChecked": [
+        "spar-liwa"
+      ],
+      "nearestOpen": {
+        "id": "liwa-village",
+        "minutes": 52
+      },
+      "also": []
+    },
+    {
+      "area": "dhafeer-liwa",
+      "station": "liwa",
+      "needs": [
+        "shop"
+      ],
+      "start": "22:00",
+      "end": "00:00",
+      "startMinutes": 1320,
+      "endMinutes": 1440,
+      "trainWindows": 96,
+      "busiest": {
+        "at": "22:00",
+        "trainWindows": 96
+      },
+      "trains": [
+        {
+          "in": "08:55",
+          "home": "00:55",
+          "trainWindows": 3
+        },
+        {
+          "in": "09:20",
+          "home": "00:55",
+          "trainWindows": 21
+        },
+        {
+          "in": "15:30",
+          "home": "00:55",
+          "trainWindows": 24
+        },
+        {
+          "in": "16:45",
+          "home": "00:55",
+          "trainWindows": 24
+        },
+        {
+          "in": "18:40",
+          "home": "00:55",
+          "trainWindows": 24
+        }
+      ],
+      "days": {
+        "n": 24,
+        "first": "2026-12-10",
+        "last": "2027-01-02",
+        "sunThu": 16,
+        "friSat": 8,
+        "dates": [
+          "2026-12-10",
+          "2026-12-11",
+          "2026-12-12",
+          "2026-12-13",
+          "2026-12-14",
+          "2026-12-15",
+          "2026-12-16",
+          "2026-12-17",
+          "2026-12-18",
+          "2026-12-19",
+          "2026-12-20",
+          "2026-12-21",
+          "2026-12-22",
+          "2026-12-23",
+          "2026-12-24",
+          "2026-12-25",
+          "2026-12-26",
+          "2026-12-27",
+          "2026-12-28",
+          "2026-12-29",
+          "2026-12-30",
+          "2026-12-31",
+          "2027-01-01",
+          "2027-01-02"
+        ]
+      },
+      "dependsOnUnchecked": true,
+      "notChecked": [
+        "spar-liwa"
+      ],
+      "nearestOpen": {
+        "id": "liwa-village",
+        "minutes": 49
+      },
       "also": []
     },
     {
