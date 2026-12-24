@@ -64,14 +64,16 @@ export async function walkToNow(page, lang) {
 // Anything the page says is wrong: console errors, uncaught exceptions, files that failed to load.
 export function watchProblems(page) {
 	const problems = [];
+	// The weather comes from another site. When it is down the app goes on without it, so that is not a fault of ours.
+	const weather = (url) => new URL(url || "about:blank").hostname === "api.open-meteo.com";
 	page.on("console", (message) => {
-		if (message.type() === "error") problems.push(`console: ${message.text()}`);
+		if (message.type() === "error" && !weather(message.location().url)) problems.push(`console: ${message.text()}`);
 	});
 	page.on("pageerror", (error) => problems.push(`exception: ${error.message}`));
 	page.on("response", (response) => {
-		if (response.status() >= 400) problems.push(`${response.status()}: ${response.url()}`);
+		if (response.status() >= 400 && !weather(response.url())) problems.push(`${response.status()}: ${response.url()}`);
 	});
-	page.on("requestfailed", (request) => problems.push(`failed: ${request.url()} ${request.failure()?.errorText}`));
+	page.on("requestfailed", (request) => weather(request.url()) || problems.push(`failed: ${request.url()} ${request.failure()?.errorText}`));
 	return problems;
 }
 
