@@ -30,7 +30,9 @@ const SCREENS = { home: [homeScreen, homeSky], train: [trainScreen, trainSky], d
 
 // Nothing picked yet, and today's last train in has come: a new plan starts from tomorrow, as Home already says.
 const tooLateToday = ({ station, date, arrive, depart }) => !arrive && !depart && date === dubaiDate(now())
-  && !app.data.trains.some(x => x.toStation === station && runsOn(x, date) && toMinutes(x.arrives) > dubaiMinutes(now(), date));
+  && lastIn(station, date) !== null && lastIn(station, date) <= dubaiMinutes(now(), date); // a day with no timetable stays today
+const lastIn = (station, date) => app.data.trains.filter(x => x.toStation === station && runsOn(x, date))
+  .reduce((last, x) => Math.max(last ?? 0, toMinutes(x.arrives)), null);
 
 export const app = {
   data: null,

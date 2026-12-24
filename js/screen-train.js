@@ -99,7 +99,12 @@ export function trainScreen(app) {
     if (!inNote.classList.contains('bad')) inNote.textContent = gone && isTrain ? t('goneIn') : '';
     // Today, and that train is in: a plan from it would start in the past. (Not for a day you have started.)
     const day = app.day?.trip, started = day && going && day.date === going.date && day.arrive === going.arrive && day.depart === going.depart;
-    const here = gone && minute < 1380 && !started && (isTrain || minute - arrive > 10);
+    // "Plan from now" needs a train home that still gives you an hour.
+    const soon = Math.ceil((minute + 1) / 5) * 5, wayHome = !known.depart.length || known.depart.some(x => {
+      const wait = departAfter(soon, toMinutes(x)) - soon;
+      return wait >= 60 && wait < 1080 && homeRuns(app.data.trains, form, soon, x);
+    });
+    const here = gone && minute < 1380 && !started && wayHome && (isTrain || minute - arrive > 10);
     hereSlot.replaceChildren(...(here ? [el('div', { class: 'notice here' }, icon('clock'),
       el('div', {}, el('p', {}, el('strong', {}, t('hereAsk', { station: app.stationName() }))),
         el('button', { class: 'plain', type: 'button', onclick: fromNow }, t('hereGo'))))] : []));
@@ -154,13 +159,13 @@ export function trainScreen(app) {
     accept('depart', boxes.depart.input.value, true);
     if (app.trip()) { app.planDay(); return; }
     const empty = boxes[form.arrive ? 'depart' : 'arrive'];
-    if (!empty.note.textContent) app.toast(t('needBoth'));
+    if (!empty.note.textContent) app.toast(t(known.arrive.length + known.depart.length ? 'needBoth' : 'typeBoth'));
     empty.input.focus();
   }
 
   // Say how much of the timetable we really know for this station and day.
   const trains = known.arrive.length + known.depart.length;
-  const advice = trains === 0 ? t('noTimes') : known.arrive.length < 2 ? t('moreTrains') : '';
+  const advice = trains === 0 ? t('noTimes') : known.arrive.length < 2 && form.station !== 'liwa' ? t('moreTrains') : '';
 
   // The bar with "Plan my day" floats at the bottom of the screen, but never over the train times:
   // while it would cover them, it waits in its own place lower down (.waits) until they scroll clear.

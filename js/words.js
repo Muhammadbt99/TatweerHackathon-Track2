@@ -21,7 +21,7 @@ export const WORDS = {
     noTimes: 'We have no timetable for this day. Check your ticket.', moreTrains: 'More trains stop here. Type the times on your ticket.',
     planIt: 'Plan my day',
     badTime: 'Type it like 13:50',
-    needBoth: 'Pick both trains first',
+    needBoth: 'Pick both trains first', typeBoth: 'Type the times on your ticket',
 
     // My day
     leaveBy: 'For the {time} train, leave by',
@@ -263,7 +263,7 @@ export const WORDS = {
       lede: 'Busy and quiet hours for the next two weeks. High estimates: some people may get off before Liwa.',
       noWeather: 'No weather forecast right now, so these numbers leave the weather out.',
       about: 'Up to about {visitors} by train', range: 'Our range: {low}–{high}',
-      noTrains: 'No trains to Liwa this day.',
+      noTrains: 'No trains to Liwa this day.', noTimes: 'We have no train timetable for these two weeks yet.', noTimesDay: 'We have no train timetable for this day yet.',
       busiest: 'Busiest', quietest: 'Quietest', inLiwa: '~{n} in Liwa',
       byHour: 'Train visitors in Liwa through the day',
       trainsIn: 'Trains in: {times}',
@@ -447,7 +447,7 @@ export const WORDS = {
     noTimes: 'ليس لدينا جدول لهذا اليوم. راجع تذكرتك.', moreTrains: 'تتوقف هنا قطارات أخرى. اكتب الوقت من تذكرتك.',
     planIt: 'خطّط يومي',
     badTime: 'اكتبه هكذا 13:50',
-    needBoth: 'اختر القطارين أولًا',
+    needBoth: 'اختر القطارين أولًا', typeBoth: 'اكتب الأوقات من تذكرتك',
 
     leaveBy: 'لتلحق بقطار {time}، غادر قبل',
     spare: 'وقت إضافي {time}', noSpare: 'لا وقت إضافي',
@@ -683,7 +683,7 @@ export const WORDS = {
       lede: 'ساعات الازدحام والهدوء للأسبوعين القادمين. هذه تقديرات عالية: قد ينزل بعض الركاب قبل ليوا.',
       noWeather: 'لا توقعات للطقس الآن، فهذه الأرقام لا تحسب الطقس.',
       about: 'حتى نحو {visitors} بالقطار', range: 'تقديرنا: من {low} إلى {high}',
-      noTrains: 'لا قطارات إلى ليوا في هذا اليوم.',
+      noTrains: 'لا قطارات إلى ليوا في هذا اليوم.', noTimes: 'ليس لدينا جدول قطارات لهذين الأسبوعين بعد.', noTimesDay: 'ليس لدينا جدول قطارات لهذا اليوم بعد.',
       busiest: 'الأكثر ازدحامًا', quietest: 'الأهدأ', inLiwa: 'نحو {n} في ليوا',
       byHour: 'زوار القطار في ليوا على مدار اليوم',
       trainsIn: 'قطارات الوصول: {times}',

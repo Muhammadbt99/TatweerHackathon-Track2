@@ -25,3 +25,13 @@ test('trains to Madinat Zayed and past trains are left alone', () => {
   assert.deepEqual(out.find(t => t.id === 'old'), past);
   assert.equal(out.find(t => t.id === 'mz2').validTo, '2027-01-03');
 });
+
+test('in its last week a train keeps the days it has already run, and loses only the days the feed skips', () => {
+  const daily = train('a', '08:00', { weekdays: ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'] });
+  const days = Array.from({ length: 28 }, (_, i) => ({ date: new Date(Date.UTC(2027, 0, 3 + i)).toISOString().slice(0, 10), list: i === 0 ? [feed('08:00')] : [] }));
+  const [last] = refresh([daily], days, '2027-01-03');
+  assert.equal(last.validTo, '2027-01-03');
+  assert.ok(last.weekdays.includes('sat'), 'Saturday 26 December still has its train');
+  const skips = week(14, [feed('08:00')]).map(d => (d.date === '2026-12-16' ? { ...d, list: [] } : d));
+  assert.ok(!refresh([daily], skips, '2026-12-14')[0].weekdays.includes('wed'), 'the feed lists no train that Wednesday');
+});

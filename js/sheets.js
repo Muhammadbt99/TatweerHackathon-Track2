@@ -2,7 +2,7 @@
 import { el, icon } from './dom.js';
 import { t, pick, language, lengthText, phoneShown } from './words.js';
 import { RULES } from './rules.js';
-import { tryPlace, comfyPlan } from './planner.js';
+import { tryPlace, comfyPlan, runsOn } from './planner.js';
 import { taxiEstimate } from './rides.js';
 import { span, time } from './screen-day.js';
 import { callLink, visitMessage, whatsappLink } from './messages.js';
@@ -81,7 +81,7 @@ function priceText(app, ride) {
 // to call (or the website when there is no number). To add a ride, add it to rides.json.
 export function ridesSheet(app) {
   app.redoSheet = () => ridesSheet(app); // in the other language, if it changes while open
-  const rides = app.data.rides.filter(r => r.stations.includes(app.form.station));
+  const rides = app.data.rides.filter(r => r.stations.includes(app.form.station) && runsOn(r, app.form.date));
   app.sheet(t('book'),
     app.data.advice && el('p', { class: 'advice' }, pick(app.data.advice)),
     app.trip() && canAsk(app.trip(), app.data.trains) && askCard(app.trip(), app.data.trains),

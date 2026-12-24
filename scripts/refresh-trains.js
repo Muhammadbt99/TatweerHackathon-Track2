@@ -38,11 +38,14 @@ export function refresh(trains, days, today) {
 		const got = seen.get(key(t));
 		if (!got) return t.validTo >= today ? { ...t, validTo: addDays(today, -1) } : t; // stopped: ends yesterday
 		seen.delete(key(t));
-		const weekdays = [...new Set(got.dates.map((d) => weekdayAt(d)))];
+		// A weekday goes only if the feed skipped it before this train's last listed day. In its last week the days
+		// that have already been are not in the feed any more, and past dates still need them (the demo's Saturday).
+		const last = got.dates.at(-1), skipped = new Set(days.filter(({ date }) => date <= last && !got.dates.includes(date)).map((d) => weekdayAt(d.date)));
+		const listed = new Set(got.dates.map((d) => weekdayAt(d)));
+		const weekdays = ORDER.filter((d) => listed.has(d) || (!skipped.has(d) && (t.weekdays ?? ORDER).includes(d)));
 		return {
 			...t, validFrom: t.validFrom < today ? t.validFrom : got.dates[0], validTo: got.dates.at(-1) === lastRead && t.validTo > lastRead ? t.validTo : got.dates.at(-1),
-			// a full week read shows every day it runs; a shorter stretch only adds days
-			weekdays: got.dates.length >= 7 || days.length >= 7 ? sortDays(weekdays) : sortDays([...(t.weekdays ?? []), ...weekdays]),
+			weekdays,
 			confidence: "official", sourceIds: [...new Set([...(t.sourceIds ?? []), "er-feed"])],
 		};
 	}).filter((t) => t.validFrom <= t.validTo);

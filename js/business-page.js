@@ -74,6 +74,9 @@ function dayPlan(v) {
 
 const visitors = v => counted('visitors', roughly(v.about), number(roughly(v.about)));
 
+// The last day our timetable covers. After it we do not know, which is not the same as no trains.
+const lastKnown = () => data.trains.filter(x => x.toStation === 'liwa').reduce((last, x) => (x.validTo > last ? x.validTo : last), '');
+
 function drawDay(d) {
   const v = d.visitors;
   const top = Math.max(1, ...v.hours.map(h => h.high));
@@ -83,7 +86,7 @@ function drawDay(d) {
   const current = v.hours.find(h => at >= h.at && at < h.at + STEP);
   $('day').replaceChildren(
     el('h2', {}, dateText(d.date)),
-    ...(v.arrive.length === 0 ? [el('p', { class: 'biz-big' }, t('biz.noTrains'))] : [
+    ...(v.arrive.length === 0 ? [el('p', { class: 'biz-big' }, t(d.date > lastKnown() ? 'biz.noTimesDay' : 'biz.noTrains'))] : [
       el('p', { class: 'biz-big' }, t('biz.about', { visitors: visitors(v) })),
       el('p', { class: 'biz-range' }, t('biz.range', { low: number(roughly(v.low, 'floor')), high: number(roughly(v.high, 'ceil')) })),
       el('ol', { class: 'biz-plan', 'aria-label': t('biz.planTitle') }, dayPlan(v).map(s => el('li', { class: `biz-do ${s.key}` },
@@ -199,8 +202,11 @@ function draw() {
   const today = dubaiDate(now());
   const days = Array.from({ length: DAYS }, (_, i) => dayFacts(addDays(today, i)));
   picked ??= today;
-  drawDays(days);
-  drawDay(days.find(d => d.date === picked) ?? days[0]);
+  const none = today > lastKnown(); // no timetable at all: one sentence, not fourteen dashes
+  $('days').hidden = none;
+  drawDays(none ? [] : days);
+  if (none) $('day').replaceChildren(el('p', { class: 'biz-big' }, t('biz.noTimes')));
+  else drawDay(days.find(d => d.date === picked) ?? days[0]);
   drawPaper(days);
   if (value?.lang !== language()) { value = worthCard(); $('worth').replaceChildren(value.node); }
   value.set(days.reduce((sum, d) => sum + (d.visitors.arrive.length ? d.visitors.about : 0), 0));
