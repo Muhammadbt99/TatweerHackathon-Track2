@@ -213,6 +213,8 @@ export const WORDS = {
     notListed: 'This business isn’t open to visitors yet. Here is other food near the station.',
     whenApproved: 'Your page and its QR code open for visitors as soon as it’s approved.',
     noTimetableShort: 'no timetable yet',
+    calendar: { title: 'Which day?', key: 'The small number is how many trains reach {station} that day. A dash means no timetable yet.', train: '1 train in', trains: '{n} trains in' },
+    install: { link: 'Get the app', title: 'Put Qadimoon on your phone', iphone: 'Open this page in Safari.|Tap the Share button.|Tap “Add to Home Screen”, then “Add”.', android: 'Open this page in Chrome.|Tap the three dots at the top.|Tap “Add to Home screen” or “Install app”.', computer: 'On your phone, open track2.technebula.org.|Open this menu again and tap “Get the app”.' },
     noTimetableDay: 'We have no train timetable for this day. These are your own times: check them against your ticket.',
     overnight: 'Your train home is the next morning. This plan does not cover the night: arrange somewhere to stay.',
     fromLast: 'Worked out from {place}. Sleeping somewhere else? Leave from there in time to be at the station by {time}.',
@@ -303,7 +305,7 @@ export const WORDS = {
       sent: 'The host knows you’re coming', sentAs: '{people}, {how}', changeIt: 'Change my answer', cancelled: 'The host knows you’re not coming.', calendar: 'Add to my calendar', plan: 'Plan the rest of the day', share: 'Share',
       home: { last: 'Last train home: {time}', be: 'Guests should be at {station} station by {time}.', never: 'It starts too late for the last train home. Guests who come by train couldn’t get back that night.', unknown: 'No trains are listed for this day yet.' },
       host: { title: 'Your arrivals screen', people: 'coming so far', here: '{n} here', none: 'No answers yet. Share the link and they appear here by themselves.', trainRow: 'Off the {time} train', roadRow: 'By road', group: 'Group of {n}', came: 'Tap when they’re here', undo: 'Here. Tap to undo', needs: 'What they need', groups: '{n} groups', group1: '1 group', bring: 'What they’ll bring', brought: '{n} of {of}', news: 'Tell everyone who’s coming', say: 'A short line (optional)', tell: 'Send to everyone', told: 'Everyone sees it now.',
-        invite: 'Invite people', scan: 'Scan to say you’re coming', copy: 'Copy the guests’ link', print: 'Print the poster', guest: 'See it as a guest', keep: 'Keep this page’s address', keepWhy: 'It is your only key to this screen. Don’t share it with guests.', keepCopy: 'Copy my host link', listed: 'It’s in What’s on.', waiting: 'We look at it before it shows in What’s on.', remove: 'Delete this gathering', removeSure: 'Delete it and every answer? This cannot be undone.', lost: 'No connection. These are the last answers we got.' },
+        invite: 'Invite people', scan: 'Scan to say you’re coming', copy: 'Copy the guests’ link', print: 'Print the poster', guest: 'See it as a guest', keep: 'Keep this page’s address', keepWhy: 'It is your only key to this screen. Don’t share it with guests.', keepCopy: 'Copy my host link', listed: 'Approved. Everyone can see it in What’s on.', waiting: 'Waiting for our approval. Once we’ve checked it, everyone can see it in What’s on. Your link already works.', remove: 'Delete this gathering', removeSure: 'Delete it and every answer? This cannot be undone.', lost: 'No connection. These are the last answers we got.' },
     },
     // a whole audience on one train (js/hall.js)
     hall: {
@@ -334,7 +336,7 @@ export const WORDS = {
     tagline: 'The train tells Liwa who is coming.',
     doorsTitle: 'Who are you?',
     doorVisit: 'I’m visiting by train', doorVisitWhy: 'Plan your hours in Liwa.',
-    homeMore: 'More: game, numbers, locals, drivers, children',
+    homeMore: 'More: app, game, numbers, locals, drivers, children',
     homeNote: 'Free. It plans around the train you already booked. It doesn’t sell tickets or book rides.',
     doorOwner: 'I run a place in Liwa', doorOwnerWhy: 'See when visitors come, and how many.',
     foodLink: 'Food near the station', foodLinkWhy: 'Places to eat, how far, and a map',
@@ -630,6 +632,8 @@ export const WORDS = {
     notListed: 'لم تُفتح صفحة هذا العمل للزوار بعد. إليك أماكن أخرى للطعام قرب المحطة.',
     whenApproved: 'تُفتح صفحتك ورمز QR للزوار فور الموافقة عليها.',
     noTimetableShort: 'لا جدول بعد',
+    calendar: { title: 'في أي يوم؟', key: 'الرقم الصغير هو عدد القطارات التي تصل إلى {station} في ذلك اليوم. والشرطة تعني أن الجدول لم يصدر بعد.', train: 'قطار واحد يصل', trains: 'عدد القطارات التي تصل: {n}' },
+    install: { link: 'احصل على التطبيق', title: 'ضع قادمون على هاتفك', iphone: 'افتح هذه الصفحة في Safari.|اضغط زر المشاركة.|اضغط «إضافة إلى الشاشة الرئيسية» ثم «إضافة».', android: 'افتح هذه الصفحة في Chrome.|اضغط النقاط الثلاث في الأعلى.|اضغط «إضافة إلى الشاشة الرئيسية» أو «تثبيت التطبيق».', computer: 'افتح track2.technebula.org على هاتفك.|افتح هذه القائمة مرة أخرى واضغط «احصل على التطبيق».' },
     noTimetableDay: 'ليس لدينا جدول قطارات لهذا اليوم. هذه أوقاتك أنت: تحقق منها في تذكرتك.',
     overnight: 'قطار عودتك في صباح اليوم التالي. هذه الخطة لا تشمل الليل: رتّب مكانًا تبيت فيه.',
     fromLast: 'محسوب من {place}. هل ستبيت في مكان آخر؟ انطلق منه لتكون في المحطة قبل الساعة {time}.',
@@ -720,7 +724,7 @@ export const WORDS = {
       sent: 'المضيف يعرف أنكم قادمون', sentAs: '{people}، {how}', changeIt: 'غيّر إجابتي', cancelled: 'المضيف يعرف أنكم لن تأتوا.', calendar: 'أضف إلى تقويمي', plan: 'خطّط لبقية اليوم', share: 'شارك',
       home: { last: 'آخر قطار للعودة: {time}', be: 'على الضيوف أن يكونوا في محطة {station} الساعة {time}.', never: 'تبدأ المناسبة بعد فوات آخر قطار للعودة. لن يتمكن من يأتي بالقطار من العودة في تلك الليلة.', unknown: 'لا توجد قطارات معلنة لهذا اليوم بعد.' },
       host: { title: 'شاشة الوصول الخاصة بك', people: 'عدد القادمين', here: 'وصل {n}', none: 'لا ردود بعد. شارك الرابط وستظهر الردود هنا وحدها.', trainRow: 'من قطار {time}', roadRow: 'بالسيارة', group: 'مجموعة من {n}', came: 'اضغط عند وصولهم', undo: 'وصلوا. اضغط للتراجع', needs: 'ماذا يحتاجون', groups: 'المجموعات: {n}', group1: 'مجموعة واحدة', bring: 'ماذا سيحضرون', brought: '{n} من {of}', news: 'أخبر كل القادمين', say: 'سطر قصير (اختياري)', tell: 'أرسل إلى الجميع', told: 'يراه الجميع الآن.',
-        invite: 'ادعُ الناس', scan: 'امسح الرمز لتقول إنك قادم', copy: 'انسخ رابط الضيوف', print: 'اطبع الملصق', guest: 'شاهدها كضيف', keep: 'احتفظ بعنوان هذه الصفحة', keepWhy: 'هو مفتاحك الوحيد لهذه الشاشة. لا تشاركه مع الضيوف.', keepCopy: 'انسخ رابط المضيف', listed: 'تظهر الآن في «المناسبات القادمة».', waiting: 'نراجعها قبل أن تظهر في «المناسبات القادمة».', remove: 'احذف هذه المناسبة', removeSure: 'هل تحذفها مع كل الردود؟ لا يمكن التراجع عن ذلك.', lost: 'لا يوجد اتصال. هذه آخر الردود التي وصلتنا.' },
+        invite: 'ادعُ الناس', scan: 'امسح الرمز لتقول إنك قادم', copy: 'انسخ رابط الضيوف', print: 'اطبع الملصق', guest: 'شاهدها كضيف', keep: 'احتفظ بعنوان هذه الصفحة', keepWhy: 'هو مفتاحك الوحيد لهذه الشاشة. لا تشاركه مع الضيوف.', keepCopy: 'انسخ رابط المضيف', listed: 'تمت الموافقة. يراها الجميع في «المناسبات القادمة».', waiting: 'بانتظار موافقتنا. بعد أن نراجعها، يراها الجميع في «المناسبات القادمة». رابطك يعمل من الآن.', remove: 'احذف هذه المناسبة', removeSure: 'هل تحذفها مع كل الردود؟ لا يمكن التراجع عن ذلك.', lost: 'لا يوجد اتصال. هذه آخر الردود التي وصلتنا.' },
     },
     // جمهور كامل في قطار واحد
     hall: {
@@ -751,7 +755,7 @@ export const WORDS = {
     tagline: 'القطار يخبر ليوا بمن هو قادم.',
     doorsTitle: 'من أنت؟',
     doorVisit: 'أنا زائر بالقطار', doorVisitWhy: 'خطّط لساعاتك في ليوا.',
-    homeMore: 'المزيد: لعبة، وأرقام، وصفحات للسكان والسائقين والأطفال',
+    homeMore: 'المزيد: التطبيق، ولعبة، وأرقام، وصفحات للسكان والسائقين والأطفال',
     homeNote: 'مجاني. يرتّب يومك حسب موعد القطار الذي حجزته. لا يبيع التذاكر ولا يحجز سيارات الأجرة.',
     doorOwner: 'لديّ مقهى أو محل في ليوا', doorOwnerWhy: 'اعرف متى يأتي الزوار، وكم عددهم.',
     foodLink: 'الطعام قرب المحطة', foodLinkWhy: 'أماكن للأكل، وكم تبعد، والخريطة',

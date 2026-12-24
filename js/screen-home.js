@@ -11,10 +11,12 @@ import { askAvailable } from './ask.js';
 import { pastTrips, forgetTrips, tripLink } from './trips.js';
 import { save } from './store.js';
 import { copySheet } from './messages.js';
+import { installItem } from './install.js';
 
 // The words in the sky: the Arabic name and what it means, then what it does.
 export function homeSky() {
-  return [el('p', { class: 'sky-small' }, el('span', { lang: 'ar' }, t('appName', {}, 'ar')), ' ', t('brandMeans')),
+  // sky-name: hidden in Arabic (css/home.css), where the name needs no explanation
+  return [el('p', { class: 'sky-small sky-name' }, el('span', { lang: 'ar' }, t('appName', {}, 'ar')), ' ', t('brandMeans')),
     el('p', { class: 'sky-big sky-tag in' }, t('tagline'))];
 }
 
@@ -68,7 +70,7 @@ export function homeScreen(app) {
       el('li', {}, door('owner', `business.html?${lang}`, 'board', 'doorOwner', 'doorOwnerWhy'))),
     el('div', { class: 'home-more' }, linkBar(`together.html?${lang}`, 'board', 'together.link')),
     el('p', { class: 'home-note' }, t('homeNote'), ' ', el('a', { class: 'link', href: `try.html?${lang}` }, t('sides.link'))),
-    el('details', { class: 'home-fold' }, el('summary', {}, t('homeMore')), el('ul', { class: 'home-links' }, [[`why.html?${lang}`, 'why.home', 'cafe'], [`numbers.html?${lang}`, 'numbers.title', 'check'], [`local.html?${lang}`, 'local.home', 'train'], [`drivers.html?${lang}`, 'rideAsk.jump', 'car'], [`passport.html?${lang}`, 'passport.home', 'pin']]
+    el('details', { class: 'home-fold' }, el('summary', {}, t('homeMore')), el('ul', { class: 'home-links' }, installItem(app), [[`why.html?${lang}`, 'why.home', 'cafe'], [`numbers.html?${lang}`, 'numbers.title', 'check'], [`local.html?${lang}`, 'local.home', 'train'], [`drivers.html?${lang}`, 'rideAsk.jump', 'car'], [`passport.html?${lang}`, 'passport.home', 'pin']]
       .map(([href, words, name]) => el('li', {}, el('a', { href }, icon(name), el('span', {}, t(words))))))),
     askLink(),
     history(app));

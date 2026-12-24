@@ -224,11 +224,11 @@ async function host(id, key, mine) {
   };
   const invite = linkTo(id);
   $('page').replaceChildren(
-    el('p', { class: 'to-kind' }, w('host.title')), el('h1', { dir: 'auto' }, g.title), el('p', { class: 'to-when' }, whenText(g)), el('p', { class: 'to-where', dir: 'auto' }, icon('pin'), g.place), homeLine(g.station, g.date, g.begin) ?? '', lost,
+    el('p', { class: 'to-kind' }, w('host.title')), el('h1', { dir: 'auto' }, g.title), g.open ? el('p', { class: `to-check${g.listed ? ' yes' : ''}` }, icon(g.listed ? 'check' : 'bell'), el('span', {}, w(g.listed ? 'host.listed' : 'host.waiting'))) : '', el('p', { class: 'to-when' }, whenText(g)), el('p', { class: 'to-where', dir: 'auto' }, icon('pin'), g.place), homeLine(g.station, g.date, g.begin) ?? '', lost,
     el('div', { class: 'to-host' }, live, el('div', { class: 'to-side' },
       el('section', { class: 'to-invite' }, el('h2', {}, w('host.invite')), qrSvg(invite, w('host.scan')), el('p', {}, w('host.scan')),
         el('div', { class: 'to-buttons' }, plain(w('host.copy'), () => copy(invite), 'share'), plain(w('host.print'), () => window.print(), 'print'), plain(w('host.guest'), () => { location.hash = `g=${id}`; }, 'go')),
-        g.open && el('p', { class: 'gap-note' }, w(g.listed ? 'host.listed' : 'host.waiting'))),
+        ),
       el('section', { class: 'to-tell' }, el('h2', {}, w('host.news')), chips(STATUSES.map(s => [s, w(`statuses.${s}`)]), status, w('host.news'), s => { status = s; }),
         el('label', { class: 'to-field' }, el('span', {}, w('host.say')), line),
         plain(w('host.tell'), async () => { try { await them.say(id, key, status, line.value.trim()); say(w('host.told')); } catch (error) { failed(error); } }, 'bell')),

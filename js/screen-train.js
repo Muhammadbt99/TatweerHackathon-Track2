@@ -6,6 +6,7 @@ import { homeArrives, homeRuns, runsOn, snapTrains, festivalFix, festivalNeeds, 
 import { taxiEstimate } from './rides.js';
 import { now } from './clock.js';
 import { withGoal } from './goal.js';
+import { calendarSheet } from './calendar.js';
 import { time, span, festivalNote, eventNames } from './screen-day.js';
 
 // The words in the sky: a question first, then your answer.
@@ -28,19 +29,12 @@ export function trainScreen(app) {
       return el('option', { value: s.id, disabled: !open, selected: s.id === form.station }, pick(s.name) + (open ? '' : ` (${t('coming')})`));
     }));
   const today = dubaiDate(now());
-  const dates = Array.from({ length: 30 }, (_, i) => addDays(today, i));
-  if (!dates.includes(form.date)) dates.unshift(form.date);
-  const timetabled = d => app.data.trains.some(x => runsOn(x, d));
-  const dayName = d => (d === today ? t('today', { date: dateText(d, language(), false) }) : dateText(d)) + (timetabled(d) ? '' : ` · ${t('noTimetableShort')}`);
-  const day = el('select', { 'aria-label': t('day'), onchange: () => { form.date = day.value; Object.assign(form, snapTrains(form, app.data.trains)); changed(); app.redraw(); } },
-    dates.map(d => el('option', { value: d, selected: d === form.date }, dayName(d))));
-  // "Wednesday, 23 December" is too wide for one line on a small phone, so the chosen day is shown
-  // on two lines over the select ("Today" / "19 Dec"). The select itself stays the real control.
   const [y, m, d] = form.date.split('-').map(Number);
   const weekday = new Intl.DateTimeFormat(language() === 'ar' ? 'ar-AE' : 'en-GB', { weekday: 'long', timeZone: 'UTC' }).format(Date.UTC(y, m - 1, d));
-  const dayPick = el('div', { class: 'day-pick' }, day,
-    el('span', { class: 'day-shown', 'aria-hidden': 'true' },
-      el('small', {}, form.date === today ? t('todayWord') : weekday), el('span', {}, dateText(form.date, language(), false))));
+  // the chosen day on two lines ("Today" / "19 Dec"); a tap opens the calendar
+  const dayPick = el('button', { type: 'button', class: 'day-pick', 'aria-haspopup': 'dialog', 'aria-label': `${t('day')}: ${dateText(form.date)}`,
+    onclick: () => calendarSheet(app, date => { form.date = date; Object.assign(form, snapTrains(form, app.data.trains)); changed(); app.redraw(); document.querySelector('.day-pick')?.focus(); }) },
+    el('span', { class: 'day-shown' }, el('small', {}, form.date === today ? t('todayWord') : weekday), el('span', {}, dateText(form.date, language(), false))));
 
   // --- the two times ---
   const running = app.data.trains.filter(x => runsOn(x, form.date));

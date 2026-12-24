@@ -125,7 +125,7 @@ export const app = {
     box.textContent = text;
     box.classList.add('on');
     clearTimeout(app.toastTimer);
-    app.toastTimer = setTimeout(() => box.classList.remove('on'), 3200);
+    app.toastTimer = setTimeout(() => box.classList.remove('on'), 4500);
   },
 
   // A short list that slides up over the screen.

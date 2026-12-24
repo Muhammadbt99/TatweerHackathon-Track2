@@ -14,7 +14,8 @@ async function openReal(page, lang) {
 
 // "My train" on the real site: a date, and the two trains typed in.
 async function planReal(page, lang, date, arrive, depart) {
-	await page.locator("select").nth(1).selectOption(date);
+	await page.locator(".day-pick").click();
+	await page.locator(`[data-day="${date}"]`).click();
 	await page.fill("#time-arrive", arrive);
 	await page.fill("#time-depart", depart);
 	await page.getByRole("button", { name: words(lang)("planIt") }).click();

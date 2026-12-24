@@ -77,13 +77,12 @@ for (const lang of LANGS) {
 
 		test("the chosen day is never cut short", async ({ page }) => {
 			await openApp(page, lang, "train");
-			const select = page.locator(".day-pick select");
-			// today, then the date with the longest name (a Wednesday, in Arabic "الأربعاء")
-			const longest = await select.evaluate((s) => [...s.options].reduce((a, b) => (b.text.length > a.text.length ? b : a)).value);
-			for (const value of [null, longest]) {
-				if (value) {
-					await select.selectOption(value);
-					await expect(page.locator(".day-pick select")).toHaveValue(value);
+			for (const nth of [null, 0, 1, 2, 3, 4, 5, 6]) { // today, then every day of a week
+				if (nth !== null) {
+					await page.locator(".day-pick").click();
+					const day = page.locator(".cal-day").nth(nth), value = await day.getAttribute("data-day");
+					await day.click();
+					await expect.poll(() => page.evaluate(async () => (await import("./js/app.js")).app.form.date)).toBe(value);
 				}
 				const lines = await page.locator(".day-shown > *").evaluateAll((all) =>
 					all.map((e) => ({ text: e.textContent, scrollWidth: e.scrollWidth, clientWidth: e.clientWidth })));

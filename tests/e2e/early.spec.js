@@ -8,7 +8,8 @@ test.beforeEach(({ page }) => page.route("https://api.open-meteo.com/**", (route
 test("a day started two days early is ready, not started, also with no signal; on the day it has started", async ({ page, context }) => {
 	await page.clock.setFixedTime(at(24));
 	await page.goto("/?lang=en#train");
-	await page.locator("form select").nth(1).selectOption("2026-12-26");
+	await page.locator(".day-pick").click();
+	await page.locator('[data-day="2026-12-26"]').click();
 	const chips = page.locator(".times .chips");
 	await chips.nth(0).getByRole("button", { name: "15:30", exact: true }).click();
 	await chips.nth(1).getByRole("button", { name: "21:20", exact: true }).click();
