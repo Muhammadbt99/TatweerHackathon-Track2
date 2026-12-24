@@ -279,6 +279,17 @@ class SendingAVisit(Running):
         now = lambda minute: datetime.fromisoformat(GOOD["date"]).replace(tzinfo=timezone(timedelta(hours=4))).timestamp() + minute * 60
         self.assertEqual([visits.train_arrived(visit, now(m)) for m in (930, 940, 960)], [False, True, True])
 
+    def test_cars_and_a_train_at_the_same_minute_stay_apart(self):
+        self.assertNotEqual(visits.by_car(GOOD), True)
+        at = GOOD["trainIn"]
+        car = {**GOOD, "expected": at, "trainHome": at}
+        self.assertTrue(visits.by_car(car))
+        with closing(sqlite3.connect(":memory:")) as db:
+            db.execute("CREATE TABLE visits (expected INTEGER, trainIn INTEGER, trainHome INTEGER)")
+            for v in (GOOD, car):
+                db.execute("INSERT INTO visits VALUES (:expected, :trainIn, :trainHome)", v)
+            self.assertEqual([r[0] for r in db.execute(f"SELECT {visits.READY_KEY} FROM visits")], [at, at + 1440])
+
     def test_one_train_cannot_fill_the_day(self):
         visits.MOST_A_TRAIN, usual = 2, visits.MOST_A_TRAIN
         try:

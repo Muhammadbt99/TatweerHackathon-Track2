@@ -126,12 +126,22 @@ def cafe_minutes(now):
     return minutes + DAY if minutes < DAY_ENDS else minutes
 
 
+def by_car(visit):
+    """Somebody who drives: one time stands in all three places. js/visits.js byCar is the same."""
+    return visit["trainIn"] == visit["trainHome"] and visit["expected"] % DAY == visit["trainIn"]
+
+
+# In SQL: the train's minute, or a day more for the cars of that minute, so neither gets the other's "We're ready"
+# or fills the other's places. js/visits.js readyKey is the same.
+READY_KEY = f"(trainIn + (trainIn = trainHome AND expected % {DAY} = trainIn) * {DAY})"
+
+
 def train_arrived(visit, now):
     """A cafe can say "they came" only after the visit's train has got in. js/visits.js checks the same."""
     today, day = cafe_today(now), date.fromisoformat(visit["date"])
     if day != today:
         return day < today
-    if visit["trainIn"] == visit["trainHome"] and visit["expected"] % DAY == visit["trainIn"]:  # by car: no train to wait for
+    if by_car(visit):  # by car: no train to wait for
         return cafe_minutes(now) >= visit["expected"] - ON_TIME
     # trainIn is a clock time, expected is cafe minutes; a 00:30 train on a 15:30 day is 1470.
     train = visit["trainIn"] + DAY * ((visit["expected"] - visit["trainIn"]) // DAY)
@@ -403,7 +413,7 @@ class Book:
             if not body["ready"]:
                 db.execute("DELETE FROM ready WHERE place = ? AND date = ? AND train = ?", (place, today, train))
                 return
-            if not db.execute("SELECT 1 FROM visits WHERE place = ? AND date = ? AND trainIn = ? AND NOT cancelled",
+            if not db.execute(f"SELECT 1 FROM visits WHERE place = ? AND date = ? AND {READY_KEY} = ? AND NOT cancelled",
                               (place, today, train)).fetchone():
                 raise Problem(404)
             db.execute("INSERT OR IGNORE INTO ready (place, date, train) VALUES (?, ?, ?)", (place, today, train))
@@ -442,9 +452,9 @@ class Book:
             if moved and db.execute("SELECT COUNT(*) FROM visits WHERE place = ? AND date = ? AND demo = ?",
                                       (visit["place"], visit["date"], visit["demo"])).fetchone()[0] >= most:
                 raise Problem(429)
-            if not visit["demo"] and (moved or old["trainIn"] != visit["trainIn"]) and db.execute(
-                    "SELECT COUNT(*) FROM visits WHERE place = ? AND date = ? AND trainIn = ? AND demo = 0",
-                    (visit["place"], visit["date"], visit["trainIn"])).fetchone()[0] >= MOST_A_TRAIN:
+            if not visit["demo"] and (moved or (old["trainIn"], by_car(old)) != (visit["trainIn"], by_car(visit))) and db.execute(
+                    f"SELECT COUNT(*) FROM visits WHERE place = ? AND date = ? AND {READY_KEY} = ? AND demo = 0",
+                    (visit["place"], visit["date"], visit["trainIn"] + (DAY if by_car(visit) else 0))).fetchone()[0] >= MOST_A_TRAIN:
                 raise Problem(429)
             db.execute("""INSERT INTO visits (id, place, date, people, expected, trainIn, trainHome, firstExpected, demo)
                           VALUES (:id, :place, :date, :people, :expected, :trainIn, :trainHome, :expected, :demo)
@@ -465,7 +475,7 @@ class Book:
         """The phone asks whether the cafe has marked it as here, and whether the cafe is ready for its train.
         Its secret number is enough."""
         with closing(self.open()) as db:
-            row = db.execute("""SELECT came, EXISTS (SELECT 1 FROM ready r WHERE r.place = v.place AND r.date = v.date AND r.train = v.trainIn) AS ready
+            row = db.execute(f"""SELECT came, EXISTS (SELECT 1 FROM ready r WHERE r.place = v.place AND r.date = v.date AND r.train = {READY_KEY}) AS ready
                                 FROM visits v WHERE id = ? AND NOT cancelled""", (id,)).fetchone()
             if not row:
                 raise Problem(404)

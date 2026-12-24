@@ -45,6 +45,9 @@ const whole = (n, low, high) => Number.isInteger(n) && n >= low && n <= high;
 // look like this: its train home leaves later than its train in. The same message, so every board understands it.
 export const makeCarVisit = ({ id, place, date, at, people, demo }) => ({ id, place, date, people, expected: at, trainIn: at % DAY, trainHome: at % DAY, demo });
 export const byCar = v => v.trainIn === v.trainHome && v.expected % DAY === v.trainIn;
+// What "We're ready" is said to: a train's minute, or a day more for the cars of that minute, so the 15:30 train and
+// somebody driving in at 15:30 never get each other's answer. visits.py READY_KEY does the same.
+export const readyKey = v => (byCar(v) ? v.trainIn + DAY : v.trainIn);
 
 // Is this really a visit, with nothing missing and nothing extra?
 export function isVisit(v) {

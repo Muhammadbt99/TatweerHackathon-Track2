@@ -1,6 +1,6 @@
 // The demo's way: two pages in the same browser talk to each other. Nothing is saved and nothing
 // leaves this computer, so it needs no internet. When the pages close, it is all gone.
-import { isVisit, ownerSay } from './visits.js';
+import { isVisit, ownerSay, readyKey } from './visits.js';
 
 const PATIENCE = 1500; // how long a phone waits for a board to answer, in milliseconds
 
@@ -60,7 +60,7 @@ export function demoPost(channel, patience = PATIENCE) {
   // the cafe pressed "We're ready" beside a train: everyone on that train is told
   hear.ready = ({ date, train, ready }) => {
     for (const [id, entry] of mine) {
-      if (entry.visit?.date !== date || entry.visit.trainIn !== train || !!entry.ready === ready) continue;
+      if (entry.visit?.date !== date || readyKey(entry.visit) !== train || !!entry.ready === ready) continue;
       entry.ready = ready;
       follow?.({ id, came: entry.came, ready });
     }
@@ -107,7 +107,7 @@ export function demoPost(channel, patience = PATIENCE) {
       const setReady = ({ date, train, ready: on }) => { if (on) ready.set(train, date); else ready.delete(train); update(); };
       hear.ready = setReady; // the stage pressed it for the cafe
       this.ready = async (train, on) => {
-        const date = [...visits.values()].find(v => v.trainIn === train)?.date;
+        const date = [...visits.values()].find(v => readyKey(v) === train)?.date;
         if (!date) throw problem('gone');
         setReady({ date, train, ready: on });
         say({ type: 'ready', date, train, ready: on });

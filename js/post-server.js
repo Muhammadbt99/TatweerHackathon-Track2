@@ -50,7 +50,7 @@ export function serverPost() {
     // --- on the phone ---
     async boards() {
       const answer = await ask('GET', 'boards').catch(() => null);
-      return Array.isArray(answer?.boards) ? answer.boards : [];
+      return Array.isArray(answer?.boards) ? answer.boards : Object.assign([], { failed: true }); // no answer is not the same as no cafe
     },
     // `door` is the code from an owner's audience QR code: only for demo taps from join.html
     async send({ id, ...visit }, door) {

@@ -35,3 +35,34 @@ test("with no cafe joined it says so, and points to food and the example", async
 	await page.getByRole("link", { name: "Try it with an example cafe" }).click();
 	await expect(page.locator(".join-send")).toBeVisible();
 });
+
+test("closed today, said on the board, reaches a driver before they send", async ({ page, context }) => {
+	const q = "demo=1&room=carshut&lang=en", board = await context.newPage();
+	await board.goto(`/board.html?${q}`);
+	await page.goto(`/car.html?${q}`);
+	await expect(page.locator(".join-send")).toBeEnabled();
+	await board.locator("summary").filter({ hasText: "Tell visitors about today" }).click();
+	await board.getByRole("button", { name: "Closed", exact: false }).first().click();
+	await expect(page.locator(".join-send")).toBeDisabled();
+	await expect(page.locator("#body")).toContainText("is closed then");
+});
+
+test("no answer from our server is not called no cafe", async ({ page }) => {
+	await page.route("**/api/boards", (r) => r.abort());
+	await page.goto("/car.html?lang=en");
+	await expect(page.locator('#body [role="alert"]')).toBeVisible();
+	await expect(page.locator("#body")).not.toContainText("No cafe has joined yet.");
+});
+
+test("once they came: a review, and another cafe", async ({ page, context }) => {
+	const q = "demo=1&room=carcame&lang=en", board = await context.newPage();
+	await board.goto(`/board.html?${q}`);
+	await page.goto(`/car.html?${q}`);
+	await page.locator('[data-key="at"]').selectOption({ index: 0 }); // the next quarter hour
+	await page.locator(".join-send").click();
+	await board.locator("#lines .mark").first().click();
+	await expect(page.locator(".review")).toBeVisible();
+	expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+	await page.getByRole("button", { name: "Tell another cafe" }).click();
+	await expect(page.locator(".join-send")).toBeVisible();
+});

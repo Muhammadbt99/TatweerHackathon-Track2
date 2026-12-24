@@ -95,7 +95,7 @@ function drawResult() {
       : el('p', {}, t('local.meetNone')),
     meet.length > 0 && el('p', { class: 'quiet' }, t('local.meetNote')),
   ].filter(Boolean));
-  $('foot').replaceChildren(el('p', {}, t('local.check'), ' ', el('a', { class: 'link', href: `tel:${String(data.railPhone ?? '8007245').replace(/\s/g, '')}`, dir: 'ltr' }, data.railPhone ?? '800 7245')));
+  $('foot').replaceChildren(el('p', {}, el('a', { class: 'link', href: `car.html?lang=${language()}` }, t('car.home'))), el('p', {}, t('local.check'), ' ', el('a', { class: 'link', href: `tel:${String(data.railPhone ?? '8007245').replace(/\s/g, '')}`, dir: 'ltr' }, data.railPhone ?? '800 7245')));
 }
 
 function draw() {

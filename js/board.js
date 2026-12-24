@@ -243,13 +243,13 @@ function drawOwner(board, clock) {
         r.around !== null && !r.car && t('owner.about', { time: time(r.around) }),
         !r.timetable && !r.car && t('owner.notTimetable'),
       ].filter(Boolean).join(' · ')),
-      r.people > r.came && post.ready && readyButton(r.train % 1440)))),
+      r.people > r.came && post.ready && readyButton(r)))),
     known && board.expected > 0 && el('p', { class: 'owner-note' }, advice()),
     known && left > 0 && el('p', { class: 'owner-note' }, t('owner.leftOut', { n: left }), ' ', el('button', { class: 'count-again', type: 'button', onclick: countAgain }, t('owner.countAgain'))),
     known && board.demo > 0 && !isDemo && el('p', { class: 'owner-note' }, t('owner.demoTaps', { n: board.demo })),
     known && board.later.length > 0 && el('p', { class: 'owner-later' }, el('strong', {}, `${t('board.later')}: `),
       board.later.map(d => t('pair', { a: dateText(d.date), b: group(d.people) })).join(' · ')),
-    known && arrivals.length > 0 && el('button', { class: 'send-day', type: 'button', onclick: sendDay }, icon('share'), t(evening(clock) ? 'owner.sendTomorrow' : 'owner.sendToday')),
+    known && (arrivals.length > 0 || board.expected > 0 || board.later.length > 0) && el('button', { class: 'send-day', type: 'button', onclick: sendDay }, icon('share'), t(evening(clock) ? 'owner.sendTomorrow' : 'owner.sendToday')),
   ]);
   // The day's totals, for an owner who opens "More about today".
   put($('owner-more'), key, [
@@ -299,7 +299,7 @@ function dayMessage() {
   return [
     `${pick(place.name)}: ${dateText(date)}`,
     isDemo && t('board.example'),
-    t('owner.msgTrains', { times: arrivals.map(time).join(' · ') }),
+    arrivals.length > 0 && t('owner.msgTrains', { times: arrivals.map(time).join(' · ') }),
     people ? t('owner.msgPeople', { people: group(people) }) : t('owner.msgNobody'),
     ...rows.filter(r => r.people).map(r => t('owner.row', { train: rowName(r), people: group(r.people), time: time(r.around) })),
     people > 0 && advice(),
@@ -316,10 +316,11 @@ async function sendDay() {
 
 // "We're ready" beside a train: one tap, and everyone coming off it sees it on their phone (js/coming.js).
 let answering = false;
-function readyButton(train) {
+function readyButton(r) {
+  const train = r.train % 1440 + (r.car ? 1440 : 0); // js/visits.js readyKey
   const on = readyFor.includes(train);
   return el('button', { class: `ready${on ? ' on' : ''}`, type: 'button', 'aria-pressed': String(on), 'data-train': String(train),
-    'aria-label': `${t(on ? 'owner.readySaid' : 'owner.ready')}: ${t('owner.train', { time: time(train) })}`, onclick: async () => {
+    'aria-label': `${t(on ? 'owner.readySaid' : 'owner.ready')}: ${rowName(r)}`, onclick: async () => {
       if (answering) return;
       answering = true;
       try { await post.ready(train, !on); say(t(on ? 'owner.readyOff' : 'owner.readySaid')); } catch { say(t('board.notSaved'), true); }
