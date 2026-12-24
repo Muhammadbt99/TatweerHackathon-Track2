@@ -198,6 +198,7 @@ export const WORDS = {
     alarmEvent: 'Leave for the {time} train', alarmReady: 'Get ready: leave at {time}', alarmLeave: 'Leave now for the {time} train',
     addAlarms: 'Add to my calendar', addGoogle: 'Add to Google Calendar', alarmsNoteGoogle: 'Opens Google Calendar with your trip filled in. Press Save there.', alarmsMade: 'Open the file to add it to your calendar.',
     alarmsNote: 'Made on this phone. Nothing is sent. If your plan changes, add it again.',
+    alarmsNoteIphone: 'Our server holds the file for 5 minutes so your phone can open it. If your plan changes, add it again.',
     printPlan: 'Print my plan', paperTicket: 'Always use the times on your ticket.',
     notAllSaved: 'Not all saved for no signal yet. Open the app again when you have signal.',
     // --- Added: which train to buy, why each stop, the festival and the last train, a day with less driving ---
@@ -617,6 +618,7 @@ export const WORDS = {
     alarmEvent: 'غادر إلى قطار {time}', alarmReady: 'استعد: المغادرة عند {time}', alarmLeave: 'غادر الآن إلى قطار {time}',
     addAlarms: 'أضفها إلى تقويمي', addGoogle: 'أضفها إلى تقويم Google', alarmsNoteGoogle: 'يفتح تقويم Google ورحلتك مكتوبة فيه. اضغط حفظ هناك.', alarmsMade: 'افتح الملف لتضيفه إلى تقويمك.',
     alarmsNote: 'يُصنع الملف على هذا الهاتف، ولا يُرسل شيء. إذا تغيّرت خطتك، أضفها مرة أخرى.',
+    alarmsNoteIphone: 'يحتفظ خادمنا بالملف 5 دقائق ليفتحه هاتفك. إذا تغيّرت خطتك، أضفها مرة أخرى.',
     printPlan: 'اطبع خطتي', paperTicket: 'اعتمد دائمًا على المواعيد المكتوبة في تذكرتك.',
     notAllSaved: 'لم يُحفظ كل شيء بعد للعمل دون إشارة. افتح التطبيق مرة أخرى عند توفر الإشارة.',
     // --- أُضيف: أي قطار تحجز، لماذا كل محطة، المهرجان وآخر قطار، يوم بقيادة أقل ---

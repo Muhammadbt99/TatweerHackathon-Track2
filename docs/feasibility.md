@@ -56,6 +56,7 @@ All facts live in the files in `data/`. These four hold the trains, places, ride
 
 - `serve.py` and `visits.py`: a server that uses only what comes with Python, and keeps visits in one SQLite file (`private/visits.db`, which git ignores).
 - Each cafe gets a secret board link (`python serve.py --new-board <place-id>`). Only a scrambled copy of the key is stored (`scramble` in `visits.py`, SHA-256).
+- When someone on an iPhone adds a trip to their calendar, the calendar file waits in the server's memory for 5 minutes so the phone can open it. It is never written down.
 - At 4 in the morning (UAE time) the cafe's day ends. After that, the next time the server is used (a visitor sends, a board opens on a new day, or someone downloads counts), each finished day's visits are added up into one line of counts and then **deleted**, stage taps included (`close_old_days` in `visits.py`). Exactly what is kept, and for how long, is under "What is stored, and for how long" below.
 - Visitors can only send to a place whose `ownerAgreed` is true in `data/places.json`, set only once the owner says yes.
 - When the cafe taps **They came**, the server writes down the time (`cameAt`), so claim 1 can compare it with the predicted time.

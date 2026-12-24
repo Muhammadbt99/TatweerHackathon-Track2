@@ -1149,6 +1149,27 @@ class LocalBusinesses(Running):
         name = self.photo(other, other_key)[1]["photo"]
         self.assertEqual(self.api("PUT", f"listings/{id}", {**SHOP, "cover": name}, **{"X-Listing-Key": key})[0], 400)
 
+    def test_a_calendar_file_waits_five_minutes_for_an_iphone(self):
+        now = [100.0]
+        with mock.patch.object(serve, "CALENDARS", serve.Calendars(clock=lambda: now[0])):
+            text = "BEGIN:VCALENDAR\r\nSUMMARY:مقهى\r\nEND:VCALENDAR\r\n"
+            send = lambda body, headers={}: self.ask("POST", "/api/calendar", json.dumps(body), {"Content-Type": "application/json", **headers})
+            status, answer = send({"text": text})
+            self.assertEqual(status, 200)
+            line = http.client.HTTPConnection("127.0.0.1", self.server.server_port, timeout=5)
+            self.addCleanup(line.close)
+            path = f"/api/calendar/{json.loads(answer)['id']}.ics"
+            line.request("GET", path)
+            got = line.getresponse()
+            self.assertEqual((got.status, got.read().decode()), (200, text))
+            self.assertEqual(got.headers.get_content_type(), "text/calendar")
+            self.assertEqual(got.headers["Cache-Control"], "no-store")
+            now[0] += 301
+            self.assertEqual(self.ask("GET", path)[0], 404)
+            for bad in ["<script>", 5, None, "BEGIN:VCALENDAR\r\n", text + "x"]:
+                self.assertEqual(send({"text": bad})[0], 400)
+            self.assertEqual(send({"text": text}, {"Origin": "https://elsewhere.example"})[0], 403)
+
     def test_the_owner_can_delete_it_and_its_photos_go_too(self):
         id, key = self.add()
         name = self.photo(id, key)[1]["photo"]

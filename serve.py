@@ -23,8 +23,11 @@ import gzip
 import io
 import json
 import re
+import secrets
 import sqlite3
 import sys
+import threading
+import time
 from functools import lru_cache, partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -131,6 +134,44 @@ def rooms_of(book):
     return book.rooms
 
 
+class Calendars:
+    """Calendar files on their way to an iPhone, which only offers "Add to Calendar" for a file from a website.
+    Held in memory for a few minutes, never written down."""
+
+    MOST, KEEP, SIZE = 300, 300, 64 * 1024  # files, seconds, bytes
+
+    def __init__(self, clock=time.monotonic):
+        self.clock, self.lock, self.files = clock, threading.Lock(), {}
+
+    def _tidy(self):
+        old = self.clock() - self.KEEP
+        self.files = {id: kept for id, kept in self.files.items() if kept[0] > old}
+
+    def hold(self, body):
+        text = body.get("text")
+        if type(text) is not str or not text.startswith("BEGIN:VCALENDAR\r\n") or not text.endswith("END:VCALENDAR\r\n"):
+            raise Problem(400)
+        try:
+            data = text.encode("utf-8")
+        except UnicodeEncodeError:
+            raise Problem(400) from None
+        with self.lock:
+            self._tidy()
+            if len(self.files) >= self.MOST:
+                raise Problem(429)
+            id = secrets.token_hex(16)
+            self.files[id] = (self.clock(), data)
+        return {"id": id}
+
+    def get(self, id):
+        with self.lock:
+            self._tidy()
+            return self.files.get(id, (0, None))[1]
+
+
+CALENDARS = Calendars()
+
+
 def api(book, method, path, headers, read, read_photo=None):
     key = headers.get("X-Board-Key", "")
     if (method, path) == ("GET", "boards"):
@@ -145,6 +186,8 @@ def api(book, method, path, headers, read, read_photo=None):
         return {"available": guide_of(book).available()}
     if (method, path) == ("POST", "ask"):  # a question and up to two earlier ones: nothing is kept
         return guide_of(book).ask(read(ASK_MOST))
+    if (method, path) == ("POST", "calendar"):  # a calendar file an iPhone will open in a moment
+        return CALENDARS.hold(read(Calendars.SIZE))
     if (method, path) == ("POST", "feedback"):  # "Did this plan help?": yes or no, and a few words
         book.feedback(read())
         return {}
@@ -361,6 +404,8 @@ class Handler(SimpleHTTPRequestHandler):
             return self.send_preview(found[1], urlsplit(self.path).query)
         if found := re.fullmatch(r"/api/photos/([0-9a-f]{24}\.jpg)", urlsplit(self.path).path):
             return self.send_photo(found[1])
+        if found := re.fullmatch(r"/api/calendar/([0-9a-f]{32})\.ics", urlsplit(self.path).path):
+            return self.send_calendar(found[1])
         if self.path.startswith("/api/"):
             self.answer_api("GET")
         else:
@@ -452,6 +497,19 @@ class Handler(SimpleHTTPRequestHandler):
         self.send_header("Content-Type", "image/jpeg")
         self.send_header("Content-Length", str(len(data)))
         self.send_header("Cache-Control", "public, max-age=31536000, immutable")  # a photo's name never changes
+        self.end_headers()
+        self.wfile.write(data)
+
+    def send_calendar(self, id):
+        data = CALENDARS.get(id)
+        if data is None:
+            self.send_error(404)
+            return
+        self.send_response(200)
+        self.send_header("Content-Type", "text/calendar; charset=utf-8")
+        self.send_header("Content-Length", str(len(data)))
+        self.send_header("Content-Disposition", 'inline; filename="qadimoon.ics"')
+        self.send_header("Cache-Control", "no-store")
         self.end_headers()
         self.wfile.write(data)
 

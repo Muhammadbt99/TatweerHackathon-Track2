@@ -57,13 +57,13 @@ describe("sound", () => {
 		const page = fakePage();
 		const sound = makeSound({ name: "demo", storage: memoryStorage(), audio: make });
 		sound.listen(page);
-		page.fire("pointerdown", { isTrusted: false }); // a script's click
+		page.fire("click", { isTrusted: false }); // a script's click
 		assert.equal(sound.audible(), false);
-		page.fire("pointerdown");
+		page.fire("click");
 		assert.equal(sound.audible(), true);
 		assert.equal(made.contexts, 1);
 		assert.equal(made.resumed, 1);
-		assert.equal(page.count("pointerdown") + page.count("keydown"), 0, "it stops listening");
+		assert.equal(page.count("click") + page.count("keydown"), 0, "it stops listening");
 		assert.equal(sound.play("chime"), true);
 		assert.ok(made.started >= 3);
 	});
@@ -73,7 +73,7 @@ describe("sound", () => {
 		const page = fakePage();
 		const sound = makeSound({ name: "demo", storage: memoryStorage(), audio: make });
 		sound.listen(page);
-		page.fire("pointerdown", { onButton: true });
+		page.fire("click", { onButton: true });
 		assert.equal(sound.audible(), false, "the page left it alone");
 		assert.equal(sound.toggle(), true, "the button's press turns it on");
 		assert.equal(sound.toggle(), false);

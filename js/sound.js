@@ -87,7 +87,7 @@ export function makeSound({ name, start = true, storage = kept(), audio = () => 
 	return sound;
 }
 
-const TYPES = ['pointerdown', 'keydown'];
+const TYPES = ['click', 'keydown']; // an iPhone lets a click start sound, not the touch before it
 
 function read(storage, name) {
 	try {

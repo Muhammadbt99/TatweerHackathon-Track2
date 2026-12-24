@@ -197,7 +197,7 @@ export function trainScreen(app) {
   root.append(...[
     finjan(),
     goal,
-    el('div', { class: 'where' }, station, dayPick),
+    el('div', { class: 'where' }, el('div', { class: 'station-pick' }, station), dayPick),
     times,
     hereSlot,
     festivalDay(app, form), // under the times: on a small phone every train time stays on the first screen

@@ -7,7 +7,7 @@ import { taxiEstimate } from './rides.js';
 import { span, time } from './screen-day.js';
 import { callLink, visitMessage, whatsappLink } from './messages.js';
 import { now } from './clock.js';
-import { alarmFile, alarmFileName, giveCalendar, googleLink } from './ics.js';
+import { alarmFile, alarmFileName, giveCalendar, googleLink, onIphone } from './ics.js';
 import { whereToEat } from './eat.js';
 import { reviewLine } from './reviews.js';
 import { eatList, distanceText } from './eat-view.js';
@@ -152,5 +152,5 @@ export function alarmsSheet(app) {
     el('p', {}, t('alarmsWhy')),
     el('ol', { class: 'alarm-list' }, row(day.leaveBy - RULES.getReady, 'phase.ready'), row(day.leaveBy, 'phase.leave')),
     el('button', { class: 'big', type: 'button', onclick: add }, icon('bell'), t(computer ? 'addGoogle' : 'addAlarms')),
-    el('p', { class: 'quiet' }, t(computer ? 'alarmsNoteGoogle' : 'alarmsNote')));
+    el('p', { class: 'quiet' }, t(computer ? 'alarmsNoteGoogle' : onIphone() ? 'alarmsNoteIphone' : 'alarmsNote')));
 }

@@ -108,11 +108,20 @@ export function trainsFile({ trains, station, place, made, lang }) {
   return lines.map(fold).join('\r\n') + '\r\n';
 }
 
-// Hands a calendar file to the phone. Safari on an iPhone shows "Add to Calendar" for a file opened in place,
-// not for a download; everything else gets a download.
+// Hands a calendar file to the phone. An iPhone shows "Add to Calendar" for a file opened from a website, not for
+// a download or one made in the page, so our server holds it for five minutes (serve.py, Calendars). Everything
+// else gets a download, made on the phone.
+export const onIphone = () => /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+async function openOnIphone(text) {
+  try {
+    const answer = await fetch('api/calendar', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ text }) });
+    const { id } = await answer.json();
+    if (!answer.ok || !id) throw new Error('not held');
+    location.href = `api/calendar/${id}.ics`;
+  } catch { location.href = `data:text/calendar;charset=utf-8,${encodeURIComponent(text)}`; } // no signal: some versions open this
+}
 export function giveCalendar(text, name) {
-  const ios = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-  if (ios) { location.href = `data:text/calendar;charset=utf-8,${encodeURIComponent(text)}`; return false; }
+  if (onIphone()) { openOnIphone(text); return false; }
   const link = document.createElement('a');
   link.href = URL.createObjectURL(new Blob([text], { type: 'text/calendar;charset=utf-8' }));
   link.download = name;
