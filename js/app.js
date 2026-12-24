@@ -243,6 +243,7 @@ function openGoal() {
 }
 
 async function start() {
+  const was = load('form'); // the trip as you left it
   const wantedLang = new URLSearchParams(location.search).get('lang');
   setLanguage(wantedLang ?? load('lang') ?? (navigator.language?.startsWith('ar') ? 'ar' : 'en'));
   buildScene($('view'));
@@ -290,7 +291,8 @@ async function start() {
   if (app.day && !location.hash && dubaiMinutes(now(), app.day.trip.date) > app.day.trip.depart + 240) app.setDay(null); // long over: before the dates below look at it
   if (app.form.date < dubaiDate(now()) && !app.day) app.form.date = dubaiDate(now()); // an old trip
   if (!demoTrip && !app.day && tooLateToday(app.form)) app.form.date = addDays(app.form.date, 1);
-  if (!app.day) Object.assign(app.form, snapTrains(app.form, app.data.trains)); // only trains that run that day
+  // only trains that run that day; but the same trip opened again keeps its times ("Plan from now", or typed)
+  if (!app.day && (app.form.date !== was?.date || app.form.station !== was?.station)) Object.assign(app.form, snapTrains(app.form, app.data.trains));
   if (app.day && !location.hash && dubaiMinutes(now(), app.day.trip.date) > app.day.trip.arrive - 60) location.replace('#now'); // you closed the app during your day: straight back to "Now"
   if (!location.hash) location.replace(`#${firstScreen()}`);
   if (app.form.arrive) app.sunTo(toMinutes(app.form.arrive));

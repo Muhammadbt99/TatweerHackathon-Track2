@@ -102,13 +102,19 @@ export function trainScreen(app) {
     const here = gone && minute < 1380 && !started && (isTrain || minute - arrive > 10);
     hereSlot.replaceChildren(...(here ? [el('div', { class: 'notice here' }, icon('clock'),
       el('div', {}, el('p', {}, el('strong', {}, t('hereAsk', { station: app.stationName() }))),
-        el('button', { class: 'plain', type: 'button', onclick: () => accept('arrive', clockText(Math.ceil((dubaiMinutes(now(), form.date) + 1) / 5) * 5), true) }, t('hereGo'))))] : []));
+        el('button', { class: 'plain', type: 'button', onclick: fromNow }, t('hereGo'))))] : []));
     // Say straight away when these trains leave no time for the festival, and which ones would.
     const trip = app.trip(), fix = trip && fixFor(app, trip);
     festival.replaceChildren(...(fix ? [festivalNote(fix, useTrains, festivalNeeds(trip, app.data.plan))] : []));
     drawGoal();
     drawSum();
     requestAnimationFrame(place); // the chips may now take more rows
+  }
+
+  function fromNow() {
+    const at = Math.ceil((dubaiMinutes(now(), form.date) + 1) / 5) * 5, trip = app.trip();
+    if (trip && trip.depart - at < 60) form.depart = boxes.depart.input.value = ''; // that train home has gone, or is too close: pick again
+    accept('arrive', clockText(at), true);
   }
 
   const useTrains = ({ arrive, depart }) => {

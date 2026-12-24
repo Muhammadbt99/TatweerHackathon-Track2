@@ -60,3 +60,21 @@ test("“We’ve left” says so when it is too late for a place", async ({ page
 	await page.getByRole("button", { name: "We’ve left" }).click();
 	await expect(page.locator(".toast")).toContainText("Took out");
 });
+
+test("“Plan from now” survives closing the app, and never keeps a train home that has gone", async ({ page }) => {
+	await page.clock.install({ time: at("17:32") });
+	await page.goto("/?lang=en#train");
+	await times(page).nth(0).getByRole("button", { name: "15:30", exact: true }).click();
+	await times(page).nth(1).getByRole("button", { name: "21:20", exact: true }).click();
+	await page.getByRole("button", { name: "Plan from now" }).click();
+	await expect(page.locator("#time-arrive")).toHaveValue("17:35");
+	await page.reload();
+	await expect(page.locator("#time-arrive")).toHaveValue("17:35");
+	await expect(page.locator("#time-depart")).toHaveValue("21:20");
+	await page.clock.setSystemTime(at("19:30"));
+	await times(page).nth(0).getByRole("button", { name: "15:30", exact: true }).click();
+	await times(page).nth(1).getByRole("button", { name: "19:20", exact: true }).click();
+	await page.getByRole("button", { name: "Plan from now" }).click();
+	await expect(page.locator("#time-arrive")).toHaveValue("19:35");
+	await expect(page.locator("#time-depart")).toHaveValue("");
+});

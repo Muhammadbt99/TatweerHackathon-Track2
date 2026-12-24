@@ -86,7 +86,7 @@ function orderText(p, picked, takeHome) {
 function menuList(p) {
   if (!p.menu.length) return el('p', { class: 'quiet' }, t('food.noMenu'));
   const sold = new Set(p.today?.soldOut ?? []);
-  const canOrder = (p.example || Boolean(p.whatsapp)) && p.today?.status !== 'closed';
+  const canOrder = (p.example || Boolean(p.whatsapp)) && p.today?.status !== 'closed' && !['hotel', 'tour'].includes(p.kind); // a room is not picked up
   const kept = orderOf(p.id), { counts } = kept;
   const when = (home, word) => el('button', { type: 'button', class: 'chip', 'aria-pressed': String(home === kept.takeHome), onclick: e => {
     kept.takeHome = home;

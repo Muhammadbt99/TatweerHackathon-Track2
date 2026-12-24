@@ -200,4 +200,5 @@ test("a camp can add itself, and visitors see its prices, or no menu button when
 	await card("Test Tours").getByRole("button", { name: "Prices" }).click();
 	await expect(card("Test Tours").locator(".menu-price")).toHaveText("Dh 200");
 	await expect(card("Test Tours").getByRole("button", { name: "Hide prices" })).toBeVisible();
+	await expect(card("Test Tours").locator(".stepper, .basket-note")).toHaveCount(0); // prices to read, nothing to order for pick-up
 });
