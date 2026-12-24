@@ -142,6 +142,7 @@ GitHub runs them on every push: [see the results](https://github.com/Muhammadbt9
 | Day planner, countdown, offline use | **Live** |
 | "I'm coming", cafe's board, "We need a ride" | **Live and working.** The cafe and the numbers you see in the demo are **examples** |
 | La Familia Farm's listing | **Real,** with the farm's written permission. Shown as "Coming soon" |
+| Sables Cafe Liwa's listing | **Real,** the owner agreed in writing on 24 December ([contact log](evidence/contact-log.csv)) |
 | Sample menus and their photos on the food page | **Examples,** each business marked "Example: made up" |
 | Drive times | **Calculated** from road maps, plus 25% to be safe |
 | Number of visitors expected | **Our estimate,** from published ticket sales. It is a high one, because nobody publishes how many people get off at Liwa |
@@ -196,6 +197,7 @@ Added after 15 December 2026. [The full list](README.md#changes-since-milestone-
 | New | Why it matters | See it |
 | --- | --- | --- |
 | **A partner:** La Familia Farm | A Liwa farm is working with us, in writing | [Section 6](#6-partnership-and-users) |
+| **A cafe in the app:** Sables Cafe | A Liwa cafe agreed in writing to be listed | [Contact log](evidence/contact-log.csv) |
 | **Rides wanted** | Drivers see how many people and cars each train needs | [Open](https://track2.technebula.org/business.html?demo=1#rides) |
 | **Try every side** | One tap each for the visitor, cafe, driver and owner | [Open](https://track2.technebula.org/try.html) |
 | **A guided stage, up to They came** | You see a visit from the first tap to the cafe's welcome | [Open](https://track2.technebula.org/stage.html?demo=1) |

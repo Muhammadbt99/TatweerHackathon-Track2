@@ -31,7 +31,7 @@ for (const lang of ["en", "ar"]) {
 test("with no cafe joined it says so, and points to food and the example", async ({ page }) => {
 	await page.route("**/api/boards", (r) => r.fulfill({ json: { ok: true, boards: [] } }));
 	await page.goto("/car.html?lang=en");
-	await expect(page.locator("#body")).toContainText("No cafe has joined yet.");
+	await expect(page.locator("#body")).toContainText("No cafe has turned its screen on yet.");
 	await page.getByRole("link", { name: "Try it with an example cafe" }).click();
 	await expect(page.locator(".join-send")).toBeVisible();
 	await expect(page.locator("#body")).not.toContainText("More than 12");
@@ -60,7 +60,7 @@ test("no answer from our server is not called no cafe", async ({ page }) => {
 	await page.route("**/api/boards", (r) => r.abort());
 	await page.goto("/car.html?lang=en");
 	await expect(page.locator('#body [role="alert"]')).toBeVisible();
-	await expect(page.locator("#body")).not.toContainText("No cafe has joined yet.");
+	await expect(page.locator("#body")).not.toContainText("No cafe has turned its screen on yet.");
 });
 
 test("once they came: a review, and another cafe", async ({ page, context }) => {

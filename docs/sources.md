@@ -99,6 +99,7 @@ We read these times in Etihad Rail's feed (`er-feed`) for every day to 3 January
 | `exa-liwadates-mz` | [Listing: Liwa Dates, Madinat Zayed](https://exa.ai/library/place/5tlv1x3972z) | Position, hours. |
 | `exa-durrat` | [Listing: Durrat Al Nukhba farm](https://exa.ai/library/place/mhnrzykrzrb) | Position, hours. |
 | `exa-almaha` | [Listing: Almaha Cafe](https://exa.ai/library/place/b1hg08424vp) | Position, hours. |
+| `sables-owner` | [Sables Cafe, its own Instagram](https://www.instagram.com/sables.cafe/) | The owner agreed to be listed (24 Dec 2026); hours from its own post (every day, 4 pm to 1 am); position from its map pin. |
 | `exa-zorba` | [Listing: Zorba Snacks](https://exa.ai/library/place/t4rkw6lds7v) | Position, hours. |
 | `exa-latte` | [Listing: Latte Cafe](https://exa.ai/library/place/m7kymmpx8p2) | Position, hours, phone. |
 | `exa-mezairaa-fort` | [Listing: Mezairaa Fort](https://exa.ai/library/place/ftjs8w15qhb) | Position. Visitors say the inside can be closed. |

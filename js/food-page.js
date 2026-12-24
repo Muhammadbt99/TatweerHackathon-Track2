@@ -18,6 +18,7 @@ import { exampleUntil, leftSection } from './left.js';
 import { wishCard } from './wishes.js';
 import { infoOnlyFor, infoOnlySection } from './info-only.js';
 import { ONLINE_SHOPS, onlineSection } from './online-shops.js';
+import { joinedFor, joinedSection } from './joined.js';
 
 const $ = id => document.getElementById(id);
 const STATIONS = ['liwa', 'madinat-zayed']; // the Al Dhafra stops with food near them
@@ -221,6 +222,7 @@ function draw() {
   watcher?.disconnect();
   $('list').replaceChildren(...here.map(card));
   for (const li of $('list').children) watcher?.observe(li);
+  $('joined')?.replaceChildren(...joinedSection(joinedFor(data.places, station))); // owners who agreed, open to visitors
   $('online')?.replaceChildren(...onlineSection(ONLINE_SHOPS, price)); // they deliver, so near either station
   const info = infoOnlyFor(station); // owners who agreed, but whom visitors cannot go to now
   $('infoOnly')?.replaceChildren(...infoOnlySection(info));
@@ -234,7 +236,7 @@ function draw() {
   $('wishes').replaceChildren(wishCard(station, undefined, wished));
   $('status').textContent = local === null ? t('food.offline') : here.length || examples.length ? '' : t('food.none');
   const s = data.stations.find(x => x.id === station);
-  const more = s ? whereToEat(data, s) : [];
+  const more = s ? whereToEat(data, s).filter(p => !joinedFor(data.places, station).some(j => j.id === p.id)) : []; // those have a card above
   $('moreTitle').textContent = t('food.more');
   $('more').replaceWith(Object.assign(eatList(more), { id: 'more', className: 'eat food-more-list' }));
   $('foot').replaceChildren(
@@ -246,6 +248,14 @@ function draw() {
 function open() {
   const id = wanted(), p = [...(local ?? []), ...examplesFor(station, language())].find(x => x.id === id);
   // a shared link or QR code of a business visitors cannot see (yet): say so, instead of just showing the others
+  // a place that joined (js/joined.js): food.html#sables-cafe-liwa, the link we send its owner
+  const joined = !p && data.places.find(x => x.id === id && joinedFor(data.places, x.nearestStation).includes(x));
+  if (joined) {
+    if (joined.nearestStation !== station && STATIONS.includes(joined.nearestStation)) { station = joined.nearestStation; return draw(); }
+    $(id)?.scrollIntoView({ block: 'start' });
+    $(id)?.classList.add('picked');
+    return;
+  }
   if (!p) { if (/^[0-9a-f]{16}$/.test(id) && local !== null) $('status').textContent = t('notListed'); return; }
   if (p.station !== station) { station = p.station; return draw(); }
   if (new URLSearchParams(location.search).get('src') === 'qr' && !seen.has(`qr-${id}`)) { seen.add(`qr-${id}`); counted(id, 'scan'); }

@@ -272,3 +272,7 @@
 .left-steps .step { flex: none; width: 48px; height: 48px; }
 .left-n { text-align: center; font-size: 1.125rem; }
 @media (min-width: 700px) { .left-list { grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); } }
+
+/* Places that joined (js/joined.js): the owner's photo, and the hours they post */
+.joined-hours { display: flex; gap: 6px; align-items: center; margin: 4px 0 10px; }
+.joined-hours .icon { width: 18px; height: 18px; flex: none; color: var(--terra); }

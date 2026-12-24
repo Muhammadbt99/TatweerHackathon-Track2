@@ -852,6 +852,83 @@
     "lif-liwawalk",
     "dfl-liwa-guide"
    ]
+  },
+  {
+   "id": "sables-cafe-liwa",
+   "name": {
+    "en": "Sables Cafe Liwa",
+    "ar": "سابلز كافيه ليوا"
+   },
+   "kind": "cafe",
+   "town": "Mougab, Liwa",
+   "townAr": "محضر موقب، ليوا",
+   "nearestStation": "liwa",
+   "lat": 23.104732,
+   "lon": 53.690533,
+   "minutes": 45,
+   "what": {
+    "en": "Outdoor cafe under the palms, with sofas on the sand.",
+    "ar": "مقهى في الهواء الطلق بين النخيل، بجلسات على الرمل."
+   },
+   "hours": {
+    "sun": [
+     [
+      "16:00",
+      "01:00"
+     ]
+    ],
+    "mon": [
+     [
+      "16:00",
+      "01:00"
+     ]
+    ],
+    "tue": [
+     [
+      "16:00",
+      "01:00"
+     ]
+    ],
+    "wed": [
+     [
+      "16:00",
+      "01:00"
+     ]
+    ],
+    "thu": [
+     [
+      "16:00",
+      "01:00"
+     ]
+    ],
+    "fri": [
+     [
+      "16:00",
+      "01:00"
+     ]
+    ],
+    "sat": [
+     [
+      "16:00",
+      "01:00"
+     ]
+    ]
+   },
+   "hoursNote": {
+    "en": "Every day, 4 pm to 1 am, as the cafe posts it.",
+    "ar": "يوميًا من 4 عصرًا حتى 1 بعد منتصف الليل، كما ينشر المقهى."
+   },
+   "picture": "photos/sables-cafe-liwa.jpg",
+   "phone": null,
+   "whatsapp": null,
+   "localOwned": null,
+   "ownerAgreed": true,
+   "status": "open",
+   "lastChecked": "2026-12-24",
+   "sourceIds": [
+    "sables-owner",
+    "osm"
+   ]
   }
  ],
  "events": [
