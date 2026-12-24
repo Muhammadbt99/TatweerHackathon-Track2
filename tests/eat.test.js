@@ -1,7 +1,7 @@
 // Where to eat: the map's answer shaped into places, and the list a visitor sees.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { eatShape, whereToEat, km, mapLink } from "../js/eat.js";
+import { eatShape, whereToEat, km, mapLink, usualHours } from "../js/eat.js";
 
 const liwa = { id: "liwa", lat: 23.1265, lon: 53.8212 };
 const zayed = { id: "madinat-zayed", lat: 23.662922, lon: 53.741563 };
@@ -41,4 +41,12 @@ test("our own places come with the map's, nearest first, and a map entry that is
 
 test("km is the distance on the earth", () => {
 	assert.equal(Math.round(km(liwa, zayed)), 60);
+});
+
+test("a place's hours show only when they are the same every day", () => {
+	const all = (h) => Object.fromEntries(["sun", "mon", "tue", "wed", "thu", "fri", "sat"].map((d) => [d, h]));
+	assert.deepEqual(usualHours(all([["08:00", "24:00"]])), { from: "08:00", to: "00:00" });
+	assert.equal(usualHours({ ...all([["08:00", "24:00"]]), fri: [["14:00", "24:00"]] }), null);
+	assert.equal(usualHours(all([["08:00", "12:00"], ["16:00", "22:00"]])), null);
+	assert.equal(usualHours(null), null);
 });

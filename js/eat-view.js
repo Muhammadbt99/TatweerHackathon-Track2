@@ -12,7 +12,7 @@ export function eatList(list) {
     el('span', { class: 'eat-node', 'aria-hidden': 'true' }, icon(p.kind === 'cafe' ? 'cafe' : 'restaurant')),
     el('div', { class: 'eat-what' },
       el('h3', { dir: 'auto' }, pick(p.name)),
-      el('p', {}, `${t(`eat.kind.${p.kind}`)} · ${distanceText(p.km)}`), p.ours && reviewLine(p.id)),
+      el('p', {}, `${t(`eat.kind.${p.kind}`)} · ${distanceText(p.km)}`), p.hours && el('p', {}, t('eat.hours', p.hours)), p.ours && reviewLine(p.id)),
     el('div', { class: 'eat-go' },
       p.phone && el('a', { class: 'eat-call', href: callLink(p.phone), 'aria-label': `${t('eat.call')}: ${pick(p.name)}` }, icon('phone')),
       el('a', { class: 'eat-map', href: mapLink(p), target: '_blank', rel: 'noopener' }, t('eat.map'))))));

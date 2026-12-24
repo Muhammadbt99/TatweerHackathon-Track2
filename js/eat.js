@@ -31,12 +31,20 @@ export function eatShape(elements, stations) {
 
 // Our own checked places to eat first (cafes, restaurants, the hotel's restaurant), then the map's, leaving out a
 // map entry that is one of ours (within 200 m). Each: { id, name, kind, lat, lon, km, phone?, ours }.
+// { from: '08:00', to: '02:00' } if a place opens and closes at the same times every day, else null: we don't show half of it.
+export function usualHours(hours) {
+  const days = Object.values(hours ?? {}), one = JSON.stringify(days[0]);
+  if (days.length !== 7 || days[0].length !== 1 || days.some(d => JSON.stringify(d) !== one)) return null;
+  const [from, to] = days[0][0];
+  return { from, to: to === '24:00' ? '00:00' : to };
+}
+
 const OUR_KINDS = ['cafe', 'restaurant', 'hotel'];
 export function whereToEat(data, station) {
   const reach = station.id === 'liwa' ? 60 : 30; // km, as scripts/eat.js asks the map
   const ours = data.places.filter(p => OUR_KINDS.includes(p.kind) && typeof p.lat === 'number' && km(p, station) <= reach)
     .map(p => ({ id: p.id, name: p.name, kind: p.kind === 'hotel' ? 'restaurant' : p.kind, lat: p.lat, lon: p.lon,
-      phone: p.phone ?? null, ours: true }));
+      phone: p.phone ?? null, hours: usualHours(p.hours), ours: true }));
   const map = (data.eat ?? []).filter(p => p.station === station.id && !ours.some(o => km(o, p) < 0.2))
     .map(p => ({ ...p, ours: false }));
   return [...ours, ...map].map(p => ({ ...p, km: km(p, station) })).sort((a, b) => a.km - b.km);
