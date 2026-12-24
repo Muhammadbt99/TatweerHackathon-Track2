@@ -61,7 +61,8 @@ test("a wrong answer in the business form goes away once you type", async ({ pag
 
 test("home has a way in for drivers", async ({ page }) => {
 	await openApp(page, "en", "home");
-	await expect(page.getByRole("link", { name: "Do you drive a taxi? See rides wanted" })).toHaveAttribute("href", /drivers\.html\?lang=en/);
+	await page.locator(".home-fold summary").click();
+	await expect(page.getByRole("link", { name: "I drive a taxi" })).toHaveAttribute("href", /drivers\.html\?lang=en/);
 });
 
 test("the land fills a wide window right to its edge, with nothing cut off", async ({ page }) => {
