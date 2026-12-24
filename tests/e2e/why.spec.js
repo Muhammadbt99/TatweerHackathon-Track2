@@ -20,6 +20,7 @@ for (const lang of ["en", "ar"]) test(`run the cafe for six trains (${lang})`, a
 });
 test("home leads to it", async ({ page }) => {
 	await page.goto("/?lang=en");
+	await page.locator('.home-fold summary').click();
 	await page.locator('.home-links a[href^="why.html"]').click();
 	await expect(page.locator("#title")).toHaveText("Run the cafe");
 });

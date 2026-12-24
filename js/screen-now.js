@@ -130,7 +130,7 @@ export function nowScreen(app) {
 
   // The line under the big words.
   function underneath(s) {
-    if (s.phase === 'before') return `${dateText(app.day.trip.date)}. ${t('arriveIn', { time: time(s.target) })}`;
+    if (s.phase === 'before') return dateText(app.day.trip.date); // the time is on the board just below
     if (['miss', 'returning', 'stay'].includes(s.phase)) {
       const after = nextDayText(s.trainAt); // a train after midnight is the next day's
       return t('trainAt', { time: time(s.trainAt) + (after && ` (${after})`) }) + '.' + gates();

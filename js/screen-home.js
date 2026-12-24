@@ -67,8 +67,8 @@ export function homeScreen(app) {
       el('li', {}, door('owner', `business.html?${lang}`, 'board', 'doorOwner', 'doorOwnerWhy'))),
     el('div', { class: 'home-more' }, linkBar(`together.html?${lang}`, 'board', 'together.link')),
     el('p', { class: 'home-note' }, t('homeNote'), ' ', el('a', { class: 'link', href: `try.html?${lang}` }, t('sides.link'))),
-    el('ul', { class: 'home-links' }, [[`why.html?${lang}`, 'why.home', 'cafe'], [`numbers.html?${lang}`, 'numbers.real', 'check'], [`local.html?${lang}`, 'local.home', 'train'], [`drivers.html?${lang}`, 'rideAsk.jump', 'car'], [`passport.html?${lang}`, 'passport.home', 'pin']]
-      .map(([href, words, name]) => el('li', {}, el('a', { href }, icon(name), el('span', {}, t(words)))))),
+    el('details', { class: 'home-fold' }, el('summary', {}, t('homeMore')), el('ul', { class: 'home-links' }, [[`why.html?${lang}`, 'why.home', 'cafe'], [`numbers.html?${lang}`, 'numbers.real', 'check'], [`local.html?${lang}`, 'local.home', 'train'], [`drivers.html?${lang}`, 'rideAsk.jump', 'car'], [`passport.html?${lang}`, 'passport.home', 'pin']]
+      .map(([href, words, name]) => el('li', {}, el('a', { href }, icon(name), el('span', {}, t(words))))))),
     askLink(),
     history(app));
 }

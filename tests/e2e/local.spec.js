@@ -9,6 +9,7 @@ for (const lang of ["en", "ar"]) {
 	test(`[${lang}] from Home to a day in Abu Dhabi, with the real trains`, async ({ page }) => {
 		await page.clock.install({ time: new Date("2026-12-26T02:00:00Z") });
 		await page.goto(`/?lang=${lang}`);
+		await page.locator(".home-fold summary").click();
 		await page.getByRole("link", { name: w("local.home") }).click();
 		await expect(page.locator("h1")).toHaveText(w("local.title"));
 		await expect(page.locator("#city")).toContainText("08:55");

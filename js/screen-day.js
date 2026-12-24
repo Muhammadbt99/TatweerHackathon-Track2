@@ -66,7 +66,7 @@ export function festivalNote(fix, use, needs = null) {
     : fix.arrive == null ? t('festTakeHome', { time: time(fix.depart) })
       : t('festTakePair', { arrive: time(fix.arrive), depart: time(fix.depart) });
   return el('div', { class: 'notice fest' }, icon('festival'),
-    el('div', {}, el('p', {}, el('strong', {}, t('festNoFit')), ' ', needs && `${t('festNeeds', { need: lengthText(needs.need), have: lengthText(needs.have) })} `, say),
+    el('div', {}, el('p', {}, el('strong', {}, t('festNoFit')), ' ', needs && `${t('festNeeds', { need: lengthText(needs.need) })} `, say),
       fix.depart != null && el('button', { class: 'plain', type: 'button', onclick: () => use(fix) },
         fix.arrive == null ? t('festUseHome', { time: time(fix.depart) }) : t('festUsePair'))));
 }
