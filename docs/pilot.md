@@ -20,6 +20,8 @@ Cost: AED 0. The app and the board run on a server we already own.
 | 11 January to 7 February | The four weeks |
 | About 8 February | Ramadan is [expected to begin](https://www.khaleejtimes.com/uae/ramadan-eid-al-fitr-eid-al-adha-2027-likely-dates), subject to the moon sighting |
 
+Etihad Rail lists its trains about four weeks ahead: on 24 December, up to 21 January. The live site adds new days by itself. If the times change, the trial changes with them.
+
 Cafe hours change in Ramadan, so we finish before it. If we start later, the Ramadan days are counted separately and never mixed with normal days.
 
 ## Week by week
