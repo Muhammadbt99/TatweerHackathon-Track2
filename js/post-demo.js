@@ -136,6 +136,7 @@ export function demoPost(channel, patience = PATIENCE) {
         update();
         say({ type: 'came', id: visit.id, came });
       };
+      this.add = visit => hear.visit({ visit }); // the example an owner is sent starts with somebody on it (js/board.js)
       update();
       say({ type: 'hello' });
       return () => { for (const type of ['visit', 'visits', 'ready', 'cancel', 'reset', 'clock', 'asksays']) delete hear[type]; };

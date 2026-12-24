@@ -9,7 +9,7 @@ import { MOST, newGame, outcome, tally } from './guess.js';
 
 const $ = id => document.getElementById(id);
 const WHO = [
-  ['cafe', lang => `board.html?demo=1&lang=${lang}`],
+  ['cafe', lang => `board.html?demo=1&look=owner&lang=${lang}`],
   ['driver', lang => `business.html?lang=${lang}#rides`, 'https://www.khaleejtimes.com/uae/etihad-rail-liwa-station-travel-options-car-rental-taxis'],
   ['visitor', lang => `./?lang=${lang}#train`],
   ['host', lang => `together.html?lang=${lang}`],

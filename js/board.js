@@ -41,6 +41,10 @@ const FRESH = 9000; // a new arrival glows for this long, in milliseconds
 const RETRY = 4000; // wait this long before asking for our data files again, in milliseconds
 const EMPTY_LINES = matchMedia('(min-width: 700px)').matches ? 4 : 1; // blank lines to show when few people are coming
 
+// The example an owner is sent (?demo=1&look=owner): one made-up family is already on it, what it is for comes first,
+// and the parts that ask the owner to do something come last.
+const LOOK = isDemo && new URLSearchParams(location.search).get('look') === 'owner';
+const LOOK_VISIT = { id: '0'.repeat(31) + '1', place: exampleCafe.id, date: '2026-12-26', people: 4, expected: 955, trainIn: 930, trainHome: 1160, demo: true };
 const MOST_LINES = isDemo ? 12 : Infinity; // a whole hall can tap in the example: the totals and the train row count them all
 const time = minutes => `\u2066${clockText(minutes)}\u2069`; // times read left to right, even inside Arabic
 const group = n => peopleText(n);
@@ -253,7 +257,7 @@ function drawOwner(board, clock) {
 
 // A tap is not a promise. Until there are enough past days to go by, we say so; after that, how many really came.
 function advice() {
-  const past = days && scoreDays(days, cafeNow(now()).date);
+  const past = days && !LOOK && scoreDays(days, cafeNow(now()).date);
   return past && past.taps >= FEWEST ? t('owner.pastCame', { n: past.came }) : t('owner.notBooking');
 }
 
@@ -458,6 +462,7 @@ function drawWords() {
   // the example's cafe and visitors are made up: say so under its name
   Object.assign($('demo-tag'), { hidden: !isDemo, textContent: t('board.example') });
   $('owner-title').textContent = t('owner.title');
+  if (LOOK) drawLook();
   if (place) drawToday();
   $('heads').replaceChildren(...['time', 'people', 'train', 'when'].map(word => el('span', { class: word }, t(`board.${word}`))), el('span', {}));
   delete $('trouble').dataset.key;
@@ -465,6 +470,16 @@ function drawWords() {
   drawTools();
   if ($('qr-box').open) drawQr();
   drawScore();
+}
+
+function drawLook() {
+  const { people, expected, trainIn } = LOOK_VISIT;
+  $('look').hidden = false;
+  $('look').replaceChildren(
+    el('div', { class: 'rail owner-rail' }, el('h2', { id: 'look-title' }, t('look.title'))),
+    el('p', { class: 'look-big' }, group(people)),
+    el('p', { class: 'look-when' }, t('look.when', { time: time(expected), train: time(trainIn) })),
+    el('ul', { class: 'look-list' }, ['free', 'names', 'plan', 'evening'].map(word => el('li', {}, icon('check'), t(`look.${word}`)))));
 }
 
 function drawTools() {
@@ -561,7 +576,7 @@ async function loadDays() {
 }
 
 function drawScore() {
-  $('score').hidden = !days || trouble === 'badKey';
+  $('score').hidden = !days || trouble === 'badKey' || LOOK; // made-up results would look like a promise
   if (days) $('score').replaceChildren(...scoreCard(days, cafeNow(now()).date, isDemo));
 }
 
@@ -602,6 +617,7 @@ async function start() {
     save('boardLang', lang);
     drawWords();
   });
+  document.body.classList.toggle('look-owner', LOOK);
   startDemo();
   $('clock').append(clockFlaps.node);
   buildScene($('view'));
@@ -649,6 +665,7 @@ async function start() {
     // our server, or the demo's phone, says what time it really is
     clock: ms => { const got = Date.now(); usePretendClock(() => ms + Date.now() - got); draw(); },
   });
+  if (LOOK) post.add(LOOK_VISIT);
   setInterval(draw, 1000);
   loadDays();
   setInterval(loadDays, 60000);
