@@ -8,7 +8,7 @@ Everything you need to check our work, on one page. The story is in the [README]
 
 | Criterion | What we built | Check it |
 | --- | --- | --- |
-| **Problem and fit** (15) | A cafe can't see who is coming. A visitor can't see what will be open. A driver can't see who needs a ride. | [The sources](docs/sources.md) |
+| **Problem and fit** (15) | A cafe can't see who is coming. A visitor can't see what will be open. A driver can't see who needs a ride. | [Who says so](docs/problem.md) |
 | **Working product** (25) | A live app in English and Arabic: a tap on a visitor's phone shows on a cafe's board within seconds. | [The stage](https://track2.technebula.org/stage.html?demo=1) (example cafe) |
 | **Evidence and progress since 19 December** (20) | 7 people have tested the app, 3 of them on video calls with us, and we changed it because of what they said. Sables Cafe in Liwa has joined the app since then. | [What they said, and what we changed](evidence/testing.md) |
 | **Feasibility and impact** (15) | It costs AED 0 to run on a server we already own, and one volunteer can keep it going. | [Costs, risks and plans](docs/feasibility.md) |

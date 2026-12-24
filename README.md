@@ -44,7 +44,7 @@ A free phone app for people coming to Liwa, and the people who welcome them.</p>
 | Criterion | What we have | Proof |
 | --- | --- | --- |
 | **Working MVP** | ✅ Live, in English and Arabic, works offline<br>✅ More than 600 automatic tests | [App](https://track2.technebula.org/) · [Demo](https://track2.technebula.org/demo/) · [Tests](https://github.com/Muhammadbt99/TatweerHackathon-Track2/actions/workflows/tests.yml) |
-| **Problem and fit** | ✅ Every fact has a source and a date | [Sources](docs/sources.md) |
+| **Problem and fit** | ✅ Each problem, who says it, and what we built for it | [The problem](docs/problem.md) · [Sources](docs/sources.md) |
 | **Evidence from users** | ✅ 7 testers, 3 of them on video, and what we changed | [Testing](evidence/testing.md) |
 | **Novelty** | ✅ A cafe or driver knows who is coming before they arrive | [Section 3](#3-the-solution) · [What already exists](docs/what-exists.md) |
 | **Feasibility** | ✅ AED 0 to run, one volunteer | [Feasibility](docs/feasibility.md) · [One-cafe pilot](docs/pilot.md) |
@@ -66,6 +66,8 @@ People come to Liwa by car, bus, taxi and tour, and since 30 November 2026 by tr
 - **A cafe doesn't know** how many are coming, or when. It can make too much, or run out.
 - **A visitor doesn't know** what will be open when they get there, or what fits before they go home.
 - **A driver doesn't know** who needs a ride. Taxis come from about 65 km away.
+
+[Who says so, and what we built for each](docs/problem.md).
 
 ## 2. Who it is for
 
