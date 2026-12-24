@@ -290,7 +290,7 @@
 .eat-open:is(.open, .left) { color: #1f5a3c; }
 .eat-open.unknown { color: #8a3a12; }
 .own-first { margin: 12px 0; font-weight: 700; }
-/* "Camping? Stock up" (js/stock-up.js): the same folded card as "Not here?", just above it */
+/* "Shops, fuel and charging" (js/stock-up.js): the same folded card as "Not here?", just above it */
 #stock:not(:empty) + #wishes .wish { margin-top: 0; }
 #stock .wish { margin-bottom: 12px; }
 .stock h3 { margin: 16px 0 2px; font-size: 1rem; }

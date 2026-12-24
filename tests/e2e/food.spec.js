@@ -265,6 +265,7 @@ for (const lang of ["en", "ar"]) {
 		await page.goto(`/food.html?station=liwa&lang=${lang}`);
 		await page.locator(".stock summary").click();
 		await expect(page.locator(".stock .eat li")).toHaveCount(6);
+		await expect(page.locator(".stock-group").first()).toHaveAttribute("href", /google\.com\/maps\/search\/EV%20charging/);
 		await page.locator("#wishes summary").click();
 		await page.locator(".wish-chip").last().click();
 		await expect(page.locator(".wish-help a")).toHaveAttribute("href", /google\.com\/maps/);
