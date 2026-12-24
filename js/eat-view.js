@@ -3,6 +3,7 @@ import { el, icon } from './dom.js';
 import { t, pick } from './words.js';
 import { callLink } from './messages.js';
 import { mapLink } from './eat.js';
+import { reviewLine } from './reviews.js';
 
 export const distanceText = n => (n < 0.3 ? t('eat.here') : t('eat.km', { n: n < 10 ? n.toFixed(1) : Math.round(n) }));
 
@@ -11,7 +12,7 @@ export function eatList(list) {
     el('span', { class: 'eat-node', 'aria-hidden': 'true' }, icon(p.kind === 'cafe' ? 'cafe' : 'restaurant')),
     el('div', { class: 'eat-what' },
       el('h3', { dir: 'auto' }, pick(p.name)),
-      el('p', {}, `${t(`eat.kind.${p.kind}`)} · ${distanceText(p.km)}`)),
+      el('p', {}, `${t(`eat.kind.${p.kind}`)} · ${distanceText(p.km)}`), p.ours && reviewLine(p.id)),
     el('div', { class: 'eat-go' },
       p.phone && el('a', { class: 'eat-call', href: callLink(p.phone), 'aria-label': `${t('eat.call')}: ${pick(p.name)}` }, icon('phone')),
       el('a', { class: 'eat-map', href: mapLink(p), target: '_blank', rel: 'noopener' }, t('eat.map'))))));

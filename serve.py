@@ -151,6 +151,12 @@ def api(book, method, path, headers, read, read_photo=None):
     if (method, path) == ("POST", "wishes"):  # "I couldn't find...": a station and one thing from a short list
         book.wish(read())
         return {}
+    if (method, path) == ("GET", "reviews"):  # what guests who really came thought: public, as counts
+        return {"reviews": book.reviews()}
+    if found := re.fullmatch(r"reviews/([0-9a-f]{32})", path):  # one guest's review, for the visit with this number
+        if method == "POST":
+            book.review(found[1], read())
+            return {}
     if (method, path) == ("GET", "wishes"):  # what visitors could not find, as counts: public, no key
         return {"wishes": book.wishes(), "days": WISH_DAYS}
 
@@ -196,7 +202,7 @@ def api(book, method, path, headers, read, read_photo=None):
     if found := re.fullmatch(r"boards/([a-z0-9-]{1,60})(/came|/counts|/audience|/status|/ready)?", path):
         place, what = found.groups()
         if (method, what) == ("GET", None):
-            return {"visits": book.look(place, key), "say": book.own_say(place), "ready": book.ready_trains(place), "now": int(book.clock() * 1000)}
+            return {"visits": book.look(place, key), "say": book.own_say(place), "ready": book.ready_trains(place), "reviews": book.reviews(place), "now": int(book.clock() * 1000)}
         if (method, what) == ("GET", "/counts"):
             return {"counts": book.counts(place, key)}
         if (method, what) == ("POST", "/came"):

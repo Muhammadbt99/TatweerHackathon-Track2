@@ -207,3 +207,8 @@ dialog, .gap-sheet, .sheet-body { scrollbar-color: rgb(141 84 48 / .55) #f6ead2;
 ::-webkit-scrollbar-thumb { border: 3px solid var(--night); border-radius: 8px; background: rgb(229 176 76 / .75); }
 dialog ::-webkit-scrollbar-track, dialog::-webkit-scrollbar-track { background: #f6ead2; }
 dialog ::-webkit-scrollbar-thumb, dialog::-webkit-scrollbar-thumb { border-color: #f6ead2; background: rgb(141 84 48 / .55); }
+
+/* what guests thought of a place (js/reviews.js), wherever the place is shown */
+.review-line { display: flex; align-items: flex-start; gap: 6px; margin: 4px 0 0; font-size: 0.9375rem; font-weight: 600; line-height: 1.35; color: var(--palm); }
+.review-line .icon { flex: none; width: 16px; height: 16px; margin-top: 2px; stroke-width: 3; }
+.review-line small { display: inline; font-size: inherit; font-weight: 400; }

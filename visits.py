@@ -46,6 +46,10 @@ WISHES_A_DAY = 200      # for the whole site, so a flood cannot bury the real on
 WISHES_ALIKE = 30       # for the same thing at the same station on one day
 ANSWERS_A_DAY = 100     # "Did this plan help?" answers for the whole site
 WISH_DAYS = 14          # how far back the public counts go
+# A guest's review: what they tapped, from this list. js/reviews.js ABOUT and FROM are the same.
+REVIEW_ABOUT = ("food", "welcome", "speed", "price", "finding", "children")
+REVIEWS_FROM = 3        # a place's reviews show from this many, so nobody can tell whose is whose
+REVIEW_DAYS = 90        # how far back they go
 CAFES_FOR_TOTALS = 3    # taps and visits are public only as a total of this many cafes: one cafe's numbers are its own
 ASKS_A_TRAIN = 40       # "we need a ride" groups for one train: a train has up to 400 seats
 CAR_SEATS = 4           # people in one taxi: js/rules.js taxiSeats
@@ -68,6 +72,8 @@ CREATE TABLE IF NOT EXISTS feedback (
   date TEXT NOT NULL, station TEXT NOT NULL, helped INTEGER NOT NULL, words TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS wishes (
   date TEXT NOT NULL, hour INTEGER NOT NULL, station TEXT NOT NULL, what TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS reviews (
+  date TEXT NOT NULL, place TEXT NOT NULL, liked INTEGER NOT NULL, about TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS rideAsks (
   id TEXT PRIMARY KEY, date TEXT NOT NULL, station TEXT NOT NULL, train INTEGER NOT NULL, people INTEGER NOT NULL);
 """
@@ -77,6 +83,7 @@ ADDED = {
     "visits": ["cameAt INTEGER",          # cafe minutes when "They came" was pressed, on the same scale as expected
                "firstExpected INTEGER",   # the first time the visitor sent, before any "running late"
                "demo INTEGER NOT NULL DEFAULT 0",   # an audience tap: shown, never counted
+               "reviewed INTEGER NOT NULL DEFAULT 0",    # this visit has given its one review
                "cancelled INTEGER NOT NULL DEFAULT 0"],  # the visitor cancelled: off the board, but still a tap
     "days": ["arrived INTEGER",           # taps marked "They came"
              "onTime INTEGER",            # ...of those, within ON_TIME minutes of the time on the board
@@ -517,6 +524,45 @@ class Book:
                 raise Problem(429)
             db.execute("INSERT INTO feedback (date, station, helped, words) VALUES (?, ?, ?, ?)", answer)
             self.answers_today[1] += 1
+
+    def review(self, id, body):
+        """Keeps one guest's review: {"liked": true, "about": ["food"]}. Only for a visit the cafe marked as here, once,
+        until its day ends. The review does not say which visit it came from."""
+        if type(body) is not dict or set(body) != {"liked", "about"} or type(body["liked"]) is not bool or type(body["about"]) is not list:
+            raise Problem(400)
+        about = body["about"]
+        if any(type(a) is not str or a not in REVIEW_ABOUT for a in about) or len(set(about)) != len(about):
+            raise Problem(400)
+        with closing(self.open()) as db, db:
+            db.execute("BEGIN IMMEDIATE")
+            row = db.execute("SELECT place, date, came, reviewed FROM visits WHERE id = ? AND NOT cancelled AND NOT demo", (id,)).fetchone()
+            if not row or not row["came"]:
+                raise Problem(404)
+            if row["reviewed"]:
+                raise Problem(409)
+            db.execute("UPDATE visits SET reviewed = 1 WHERE id = ?", (id,))
+            db.execute("INSERT INTO reviews (date, place, liked, about) VALUES (?, ?, ?, ?)", (row["date"], row["place"], body["liked"], ",".join(about)))
+
+    def reviews(self, place=None):
+        """{place: {"n", "liked", "good": {"food": 2}}} for every place visitors can send to, once it has REVIEWS_FROM.
+        For one place's own board (only after check_key) also "better": what guests who were not happy tapped."""
+        since = (cafe_today(self.clock()) - timedelta(days=REVIEW_DAYS)).isoformat()
+        found = {}
+        with closing(self.open()) as db:
+            shown = {place} if place else set(self.boards(db))
+            for row in db.execute("SELECT place, liked, about FROM reviews WHERE date >= ?", (since,)):
+                if row["place"] not in shown:
+                    continue
+                one = found.setdefault(row["place"], {"n": 0, "liked": 0, "good": {}, "better": {}})
+                one["n"] += 1
+                one["liked"] += row["liked"]
+                tally = one["good" if row["liked"] else "better"]
+                for what in filter(None, row["about"].split(",")):
+                    tally[what] = tally.get(what, 0) + 1
+        found = {p: r for p, r in found.items() if r["n"] >= REVIEWS_FROM}
+        if place:
+            return found.get(place)
+        return {p: {k: v for k, v in r.items() if k != "better"} for p, r in found.items()}
 
     def wish(self, body):
         """Keeps one "I couldn't find...": {"station": "liwa", "what": "coffee"}, nothing else. The day and the hour

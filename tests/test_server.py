@@ -628,6 +628,49 @@ class AfterTheDay(Running):
         self.assertEqual(set(self.counts()[0]), {"date", "place", "expected", "people", "came", "arrived", "onTime", "onTimeFirst", "cancelled"})
 
 
+class Reviews(Running):
+    """Only a guest the cafe marked as here can review it, once, by tapping."""
+
+    def came(self, n, place="palm-cafe"):
+        id = f"{n:032x}"
+        self.time = NOON
+        self.assertEqual(self.send(id=id, place=place), 200)
+        self.time = AFTER
+        self.assertEqual(self.mark(max(v["key"] for v in self.board(place)), True, place=place), 200)
+        return id
+
+    def review(self, id, liked=True, about=("food",)):
+        return self.api("POST", f"reviews/{id}", {"liked": liked, "about": list(about)})[0]
+
+    def test_only_after_the_cafe_marks_them_and_only_once(self):
+        self.send()
+        self.assertEqual(self.review(GOOD["id"]), 404)
+        self.time = AFTER
+        self.mark(self.board()[0]["key"], True)
+        self.assertEqual(self.review(GOOD["id"]), 200)
+        self.assertEqual(self.review(GOOD["id"]), 409)
+        self.assertEqual(self.review("f" * 32), 404)
+
+    def test_they_show_from_three_and_only_the_cafe_sees_what_could_be_better(self):
+        for n, (liked, about) in enumerate([(True, ["food", "welcome"]), (True, ["food"]), (False, ["speed"])], 1):
+            self.assertEqual(self.api("GET", "reviews")[1]["reviews"], {})
+            self.assertEqual(self.review(self.came(n), liked, about), 200)
+        public = {"n": 3, "liked": 2, "good": {"food": 2, "welcome": 1}}
+        self.assertEqual(self.api("GET", "reviews")[1]["reviews"], {"palm-cafe": public})
+        own = self.api("GET", "boards/palm-cafe", **{"X-Board-Key": self.keys["palm-cafe"]})[1]["reviews"]
+        self.assertEqual(own, {**public, "better": {"speed": 1}})
+        self.assertIsNone(self.api("GET", "boards/other-cafe", **{"X-Board-Key": self.keys["other-cafe"]})[1]["reviews"])
+        with closing(sqlite3.connect(self.book.file)) as db:  # nothing that says who it was
+            self.assertEqual([row[1] for row in db.execute("PRAGMA table_info(reviews)")], ["date", "place", "liked", "about"])
+
+    def test_nothing_else_gets_in(self):
+        id = self.came(1)
+        for body in [None, [], {}, {"liked": True}, {"liked": 1, "about": []}, {"liked": True, "about": "food"}, {"liked": True, "about": ["rude"]},
+                     {"liked": True, "about": ["food", "food"]}, {"liked": True, "about": [[]]}, {"liked": True, "about": [], "words": "hello"}]:
+            self.assertEqual(self.api("POST", f"reviews/{id}", body)[0], 400, body)
+        self.assertEqual(self.review(id, about=[]), 200)
+
+
 class ClaimOne(Running):
     """Claim 1: at least 40% of taps become "They came", and at least 70% of those within 20 minutes of the board's time."""
 

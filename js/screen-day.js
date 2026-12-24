@@ -13,6 +13,7 @@ import { remember } from './trips.js';
 import { weatherBox } from './forecast.js';
 import { eatSheet, placeRows, placesSheet, ridesSheet, tellSheet } from './sheets.js';
 import { canTell, comingRow, lostVisits } from './coming.js';
+import { reviewLine } from './reviews.js';
 import { newsAge, ownerSays } from './owner-news.js';
 import { fillPaper } from './print.js';
 import { isDemo } from './store.js';
@@ -261,6 +262,7 @@ export function dayScreen(app) {
           needsCheck(place) && el('span', { class: 'flag' }, t('checkOpen')),
           place.ownerAgreed === true && el('span', { class: 'flag good' }, t('ownerAgreed'))),
         ownerLine(app, place),
+        reviewLine(stop.id),
         reasons.length > 0 && el('p', { class: 'why' }, reasons.map(r => (r.key === 'lunch' || r.key === 'dinner') && place.kind === 'cafe' ? t(r.key === 'lunch' ? 'askLunch' : 'askDinner') : why(r)).join(' · ')),
         place.kind === 'dunes' && stop.leave - stop.begin >= 120 && el('p', { class: 'why' }, t('longOutdoors')),
         called && el('p', { class: 'why' }, t(called.why === 'dark' ? 'untilDark' : 'untilClose', { time: time(called.at) })),

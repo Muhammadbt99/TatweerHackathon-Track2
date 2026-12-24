@@ -92,7 +92,7 @@ export function serverPost() {
         try {
           const answer = await ask('GET', path, { key });
           // if you pressed a button while we were asking, this answer is already out of date
-          if (!stopped && before === changes) { clock?.(answer.now); show(answer.visits, answer.ready ?? []); said?.(answer.say ?? null); }
+          if (!stopped && before === changes) { clock?.(answer.now); show(answer.visits, answer.ready ?? [], answer.reviews ?? null); said?.(answer.say ?? null); }
         } catch (error) {
           if (!stopped) lost(error.why);
           if (error.why === 'key') wait = 30000;

@@ -11,7 +11,7 @@ import { board } from './flaps.js';
 import { needsCheck } from './planner.js';
 import { dune, palm } from './scene.js';
 import { demoBar } from './demo.js';
-import { boardNews, visitCame } from './coming.js';
+import { boardNews, reviewCards, toReview, visitCame } from './coming.js';
 import { foodLink, askLink, essentialsLink } from './screen-home.js';
 import { alarmsSheet } from './sheets.js';
 import { fillPaper } from './print.js';
@@ -45,8 +45,10 @@ export function nowScreen(app) {
   const keep = el('div', { class: 'now-keep' }, el('div', {}, alarms, printIt, endIt), savedNote());
   // "Did this plan help?", once you are on the train home or the day is over
   const ask = el('div', { class: 'now-ask' });
+  const howWasIt = el('div', { class: 'now-review' }); // a place that marked you as here asks how it was
+  let asking = '';
   const miss = missCard(app), drive = driverLink(app);
-  root.append(...[words, el('div', { class: 'board' }, count.node, spoken, rows), buttons, shutBox, el('div', { class: 'now-links' }, foodLink(`food.html?station=${app.form.station}&lang=${language()}`), essentialsLink(app), drive, phrasesLink(app), batteryLink(app)), askLink(), app.trip() && eventsOn(app, app.trip()), ask, miss, emergencyCard(app), keep, landscape()].filter(Boolean));
+  root.append(...[words, el('div', { class: 'board' }, count.node, spoken, rows), buttons, shutBox, howWasIt, el('div', { class: 'now-links' }, foodLink(`food.html?station=${app.form.station}&lang=${language()}`), essentialsLink(app), drive, phrasesLink(app), batteryLink(app)), askLink(), app.trip() && eventsOn(app, app.trip()), ask, miss, emergencyCard(app), keep, landscape()].filter(Boolean));
   const demo = demoBar(app, () => update());
   if (demo) root.append(demo);
 
@@ -64,6 +66,10 @@ export function nowScreen(app) {
     const after = phase === 'returning' || phase === 'gone'; // heading back to the train, or the day is over
     if (after && !ask.firstChild && !isDemo) ask.append(feedbackCard(app.day.trip) ?? '');
     if (!after) ask.replaceChildren();
+    // only when a new place asks, so a half-made review and its thank you stay
+    const places = toReview(app).join();
+    if (places && places !== asking) howWasIt.replaceChildren(...reviewCards(app));
+    asking = places;
     printIt.hidden = !app.day.stops.length;
     // the rest only needs redrawing when something really changed
     const key = JSON.stringify([bigWords(s), s.leg, s.riding, app.day, app.sent]);

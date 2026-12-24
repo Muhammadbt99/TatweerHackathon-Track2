@@ -13,6 +13,7 @@ import { time } from './screen-day.js';
 import { timeFlaps } from './flaps.js';
 import { makeSound } from './sound.js';
 import { followOwners } from './owner-news.js';
+import { loadReviews, reviewCard } from './reviews.js';
 
 // A quiet "sent" sound, only after a real press of Send (the press is the tap browsers ask for before
 // any sound). The app has no settings screen, so it follows a stored choice that starts on.
@@ -105,7 +106,8 @@ export async function findBoards(app) {
   boards = await post.boards();
   for (const place of app.data.places) if (boards.includes(place.id)) place.ownerAgreed = true;
   followOwners(app);
-  if (boards.join() !== before && app.screen === 'day') app.redraw();
+  const fresh = boards.length > 0 && await loadReviews();
+  if ((fresh || boards.join() !== before) && app.screen === 'day') app.redraw();
 }
 
 // ---------- on My day ----------
@@ -120,7 +122,7 @@ export function comingRow(app, place) {
   const open = () => comingSheet(app, place);
   if (state === 'came') {
     return el('div', { class: 'told came' },
-      el('p', {}, icon('check'), el('span', {}, t('visitCame'))));
+      el('p', {}, icon('check'), el('span', {}, t('visitCame'))), reviewFor(app, place.id));
   }
   if (state === 'same') {
     const { people, expected } = sentTo(app, place.id);
@@ -142,6 +144,16 @@ export function comingRow(app, place) {
     el('button', { class: 'coming', type: 'button', 'data-coming': place.id, onclick: open }, icon('bell'), t('imComing')),
     el('p', {}, t('comingWhy')));
 }
+
+// "How was it?", once for each visit the cafe has marked as here
+function reviewFor(app, id) {
+  const entry = app.sent[id];
+  return entry && !entry.reviewed && reviewCard(entry.id, app.placeName(id), () => app.setSent(id, { ...app.sent[id], reviewed: true }));
+}
+
+// The same on the Now screen: every place that marked you as here and has no review yet.
+export const toReview = app => Object.keys(app.sent).filter(id => visitCame(app, id) && !app.sent[id].reviewed);
+export const reviewCards = app => toReview(app).map(id => reviewFor(app, id));
 
 function sentWords(app, id) {
   const { people, expected } = sentTo(app, id);

@@ -21,6 +21,7 @@ import { flap, timeFlaps } from './flaps.js';
 import { post } from './post.js';
 import { makeSound } from './sound.js';
 import { EXAMPLE_DAYS, FEWEST, scoreCard, scoreDays } from './score.js';
+import { EXAMPLE_REVIEWS, FROM, reviewText } from './reviews.js';
 import { dayLook, dayReasons, liwaWeather } from './busy.js';
 
 // A ding when a new visitor appears: useful in a busy cafe. On by default, from the owner's first tap
@@ -53,6 +54,7 @@ let place = null;
 let data = null;          // our data files: the timetable and the drives, for the owner's summary
 let visits = null;        // null until we first hear from the post
 let readyFor = [];        // today's trains (their minute) that this cafe has answered with "We're ready"
+let reviews = isDemo ? EXAMPLE_REVIEWS : null; // what guests thought: made up in the example, which says so
 let trouble = null;       // null, 'lost' or 'badKey'
 let heardAt = 0;          // when we last heard something
 const lines = [];         // the lines on the board, top to bottom
@@ -224,7 +226,7 @@ function drawOwner(board, clock) {
   const rows = trainsToday(counted(), clock, { arrivals, reach });
   const known = visits !== null; // until we hear, we do not say 0
   const left = (visits ?? []).length - counted().length;
-  const key = JSON.stringify([rows, known && board, readyFor, language(), evening(clock), left, advice()]);
+  const key = JSON.stringify([rows, known && board, readyFor, language(), evening(clock), left, advice(), reviews]);
   const stat = (word, big, small) => el('div', { class: 'stat' }, el('dt', {}, t(word)), el('dd', {}, el('strong', {}, big), el('span', {}, small)));
   // Only the trains an owner can still act on, and the ones that brought somebody.
   const useful = rows.filter(r => r.people > 0 || r.state !== 'in');
@@ -251,6 +253,7 @@ function drawOwner(board, clock) {
       stat('owner.expected', group(board.expected), groups(board.groups)),
       stat('owner.arrived', group(board.came), groups(board.arrived)),
       stat('owner.onTime', board.arrived ? t('owner.onTimeOf', { n: board.onTime, of: board.arrived }) : t('owner.onTimeNone'), t('owner.onTimeRule'))),
+    known && el('p', { class: 'owner-note board-reviews' }, el('strong', {}, `${t('review.title')}: `), reviewText(reviews, true) || t('review.none', { n: FROM }), isDemo && ` ${t('review.example')}`),
     data && reach === null && el('p', { class: 'owner-note' }, t('owner.reachUnknown')),
     arrivals.length > 0 && el('p', { class: 'owner-note' }, t('owner.notPeople')),
   ]);
@@ -511,8 +514,9 @@ function say(text, loud = false) {
   setTimeout(draw, 5000);
 }
 
-function hear(list, ready = []) {
+function hear(list, ready = [], thought = reviews) {
   readyFor = ready;
+  reviews = thought;
   const before = visits && new Map(visits.map(v => [v.key, v]));
   const first = visits === null;
   if (first && !isDemo) save('board', { place: place.id, key: link.get('key') }); // the link works: remember it on this phone

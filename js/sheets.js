@@ -9,6 +9,7 @@ import { callLink, visitMessage, whatsappLink } from './messages.js';
 import { now } from './clock.js';
 import { alarmFile, alarmFileName, giveCalendar, googleLink } from './ics.js';
 import { whereToEat } from './eat.js';
+import { reviewLine } from './reviews.js';
 import { eatList, distanceText } from './eat-view.js';
 import { nearStation } from './essentials.js';
 import { mapLink } from './eat.js';
@@ -32,7 +33,7 @@ export function placeRows(app, change, { replace = null, picked = () => {}, fitt
     .sort((a, b) => b.got.fits - a.got.fits || (a.got.reason?.short ?? 9999) - (b.got.reason?.short ?? 9999));
   if (fitting) rows = rows.filter(r => r.got.fits).slice(0, fitting);
   return rows.map(({ p, got }) => {
-    const text = el('span', {}, el('strong', { dir: 'auto' }, pick(p.name)), el('small', {}, got.fits ? pick(p.what) : why(got.reason)));
+    const text = el('span', {}, el('strong', { dir: 'auto' }, pick(p.name)), el('small', {}, got.fits ? pick(p.what) : why(got.reason)), reviewLine(p.id));
     return el('li', {}, got.fits
       ? el('button', { class: 'pick', type: 'button', onclick: () => { picked(); change(got.order); } }, icon(p.kind), text, icon('plus'))
       : el('div', { class: 'pick no' }, icon(p.kind), text));
