@@ -15,6 +15,7 @@ import time
 from contextlib import closing
 from datetime import date, datetime, timedelta, timezone
 
+from checks import LINK, gathering_reasons
 from visits import LONG_NUMBER, Problem, anybody, clean_note, scramble
 
 KINDS = ("learn", "help", "food", "farm", "faith", "sport", "culture", "family", "other")
@@ -29,7 +30,6 @@ NEW_A_DAY = 150             # from everybody
 FURTHEST = 120              # days ahead
 KEPT_AFTER = 7              # days
 UAE = timezone(timedelta(hours=4))
-LINK = re.compile(r"https?:|www\.|\.(com|net|org|ae|io|me|co)\b", re.I)
 
 TABLES = """
 CREATE TABLE IF NOT EXISTS gatherings (
@@ -242,10 +242,15 @@ class Gatherings:
     # ---------- for whoever runs the server ----------
 
     def waiting(self):
+        """Every gathering. "reasons" (checks.py) is for the ones that asked to be public."""
         with closing(self.open()) as db:
-            return [{**self.public(db, row), "shown": bool(row["shown"])} for row in db.execute("SELECT * FROM gatherings ORDER BY shown, date").fetchall()]
+            every = [{**self.public(db, row), "shown": bool(row["shown"])} for row in db.execute("SELECT * FROM gatherings ORDER BY shown, date").fetchall()]
+        return [{**one, "reasons": gathering_reasons(one, [o for o in every if o is not one], self.today().isoformat()) if one["open"] else []} for one in every]
 
-    def set_shown(self, id):
+    def set_shown(self, id, anyway=False):
+        """Only ever a person's choice. 409 while our checks find too little in it, unless they say `anyway`."""
+        if not anyway and any(r["holds"] for one in self.waiting() if one["id"] == id for r in one["reasons"]):
+            raise Problem(409)
         with closing(self.open()) as db, db:
             if db.execute("UPDATE gatherings SET shown = 1 WHERE id = ? AND open = 1", (id,)).rowcount == 0:
                 raise Problem(404)

@@ -1,0 +1,12 @@
+{
+ "note": "Where people can ask for a ride from or to: busy public places only, never a home. visits.py checks asks against this list, and the pages read the same one. `drive` is the id in drive-times.json and stations.json or places.json, or null when we have no measured drive.",
+ "checked": "2026-12-24",
+ "minutes": 30,
+ "places": [
+  { "id": "liwa-station", "drive": "liwa", "name": { "en": "Liwa Station", "ar": "محطة ليوا" }, "sourceIds": ["er-inauguration"] },
+  { "id": "madinat-zayed-station", "drive": "madinat-zayed", "name": { "en": "Madinat Zayed Station", "ar": "محطة مدينة زايد" }, "sourceIds": ["er-inauguration"] },
+  { "id": "mezairaa-bus", "drive": null, "name": { "en": "Mezaira'a bus station", "ar": "محطة حافلات مزيرعة" }, "sourceIds": ["adm-bus652"] },
+  { "id": "tal-moreeb", "drive": "tal-moreeb", "name": { "en": "Tal Moreeb dune", "ar": "تل مرعب" }, "sourceIds": ["kt-getting-around"] },
+  { "id": "liwa-village", "drive": "liwa-village", "name": { "en": "Liwa Village (Liwa Festival)", "ar": "قرية ليوا (مهرجان ليوا)" }, "sourceIds": ["liwavillage-visit"] }
+ ]
+}
