@@ -1,7 +1,7 @@
 // Screen 2, "My day": the plan, drawn as a train line on a ticket.
 import { el, icon } from './dom.js';
 import { language, t, pick, dateText, lengthText, leaveByText, nextDayText, peopleText } from './words.js';
-import { clockText, dubaiDate, dubaiMinutes } from './time.js';
+import { clockText, dubaiDate, dubaiMinutes, time } from './time.js';
 import { now } from './clock.js';
 import { RULES } from './rules.js';
 import { bestSubset, busierDay, comfyPlan, festivalFix, lastTrainNote, mustBeBack, needsCheck, tripWarnings, whyStop, homeArrives } from './planner.js';
@@ -21,7 +21,7 @@ import { isDemo } from './store.js';
 let open = null; // which stop has its buttons showing
 
 // Times read left to right even inside Arabic, so we wrap them in invisible "keep this order" marks.
-export const time = minutes => `\u2066${clockText(minutes)}\u2069`;
+export { time };
 // A small "next day" tag beside a time after midnight (outside the time, so it reads in its own language), or nothing.
 export const nextDay = minutes => (nextDayText(minutes) ? el('small', { class: 'next-day' }, nextDayText(minutes)) : null);
 export const span = ({ low, high }) => `\u2066${low}\u2060–\u2060${high}\u2069`; // and a price never splits over two lines

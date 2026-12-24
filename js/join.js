@@ -192,7 +192,7 @@ async function start() {
     $('lang').focus();
   });
   opened = now();
-  const loaded = await loadData().catch(() => null);
+  const loaded = await loadData({ extras: false }).catch(() => null);
   data = loaded && (isDemo ? withExample(loaded) : loaded);
   place = isDemo ? exampleCafe : loaded?.places.find(p => p.id === link.get('place')) ?? null;
   if (place && !isDemo && !link.get('door')) place = null; // without the code from the QR code, the board would say no

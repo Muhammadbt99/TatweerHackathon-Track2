@@ -5,10 +5,12 @@ const read = async name => {
   return response.json();
 };
 
-export async function loadData() {
+// `extras: false`: only what a visit needs, for a page that must open fast on a bad signal (js/join.js).
+export async function loadData({ extras = true } = {}) {
+  const extra = name => (extras ? read(name).catch(() => null) : null);
   const [files, eat, essentials, fares] = await Promise.all([Promise.all(['stations', 'places', 'rides', 'drive-times'].map(read)),
     // places to eat, and toilets, mosques and cash near the station: nice to have, never a reason not to start
-    read('eat').catch(() => null), read('essentials').catch(() => null), read('fares').catch(() => null)]);
+    extra('eat'), extra('essentials'), extra('fares')]);
   return shape(...files, eat, essentials, fares);
 }
 

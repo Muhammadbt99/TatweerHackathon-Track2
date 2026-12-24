@@ -66,3 +66,6 @@ export function dubaiDate(ms) {
 export function dubaiMinutes(ms, date) {
   return (ms + DUBAI_OFFSET * 60000 - utc(date)) / 60000;
 }
+
+// A time to show on a screen: it reads left to right in Arabic too.
+export const time = minutes => `\u2066${clockText(minutes)}\u2069`;

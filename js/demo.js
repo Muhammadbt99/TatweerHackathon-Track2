@@ -3,11 +3,10 @@
 // "?demo=1&day=long" shows a long day instead of a short one. "&at=16:05" opens the pretend day at that time.
 import { el, icon } from './dom.js';
 import { t } from './words.js';
-import { toMinutes } from './time.js';
+import { time, toMinutes } from './time.js';
 import { now, usePretendClock } from './clock.js';
 import { isDemo } from './store.js';
 import { post } from './post.js';
-import { time } from './screen-day.js';
 import { startDay, statusAt, markLeft } from './live.js';
 
 const DATE = '2026-12-26'; // a Saturday in the festival timetable

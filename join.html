@@ -9,11 +9,34 @@
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#13214a">
 <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
-<link rel="preload" href="fonts/lalezar.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="fonts/alexandria.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="css/base.css">
 <link rel="stylesheet" href="css/now.css">
 <link rel="stylesheet" href="css/join.css">
+<!-- a hall full of phones opens this page at once: ask for every file together, and the fonts last. tests/join-files.test.js -->
+<link rel="modulepreload" href="js/join.js">
+<link rel="modulepreload" href="js/dom.js">
+<link rel="modulepreload" href="js/back.js">
+<link rel="modulepreload" href="js/words.js">
+<link rel="modulepreload" href="js/time.js">
+<link rel="modulepreload" href="js/store.js">
+<link rel="modulepreload" href="js/clock.js">
+<link rel="modulepreload" href="js/data.js">
+<link rel="modulepreload" href="js/demo.js">
+<link rel="modulepreload" href="js/post.js">
+<link rel="modulepreload" href="js/visits.js">
+<link rel="modulepreload" href="js/example.js">
+<link rel="modulepreload" href="js/flaps.js">
+<link rel="modulepreload" href="js/live.js">
+<link rel="modulepreload" href="js/post-demo.js">
+<link rel="modulepreload" href="js/post-server.js">
+<link rel="modulepreload" href="js/rules.js">
+<link rel="modulepreload" href="js/planner.js">
+<link rel="preload" href="data/stations.json" as="fetch" crossorigin>
+<link rel="preload" href="data/places.json" as="fetch" crossorigin>
+<link rel="preload" href="data/rides.json" as="fetch" crossorigin>
+<link rel="preload" href="data/drive-times.json" as="fetch" crossorigin>
+<link rel="preload" href="fonts/lalezar.woff2" as="font" type="font/woff2" crossorigin fetchpriority="low">
+<link rel="preload" href="fonts/alexandria.woff2" as="font" type="font/woff2" crossorigin fetchpriority="low">
 </head>
 <body class="join-page">
 
