@@ -46,6 +46,6 @@ export function scoreCard(rows, today, example = false) {
     el('dl', { class: 'score-rows' },
       bar('score.came', s.arrived, s.taps, s.came, CAME_GOAL),
       bar('score.onTime', s.onTime, s.arrived, s.punctual, ON_TIME_GOAL)),
-    el('p', { class: `score-says ${s.result}` }, t(`score.${s.result}`, { n: FEWEST })),
+    el('p', { class: `score-says ${s.result}` }, t(`score.${s.result}${example && s.result === 'good' ? 'Example' : ''}`, { n: FEWEST })),
   ].filter(Boolean);
 }

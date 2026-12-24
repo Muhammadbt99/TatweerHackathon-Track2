@@ -164,7 +164,7 @@ export const WORDS = {
     score: {
       title: 'Is it working?', lede: 'From this board’s finished days. A cancelled visit counts as one that didn’t come.',
       came: 'Tapped “I’m coming”, and came', onTime: 'Came within 20 minutes of their time', of: '{n} of {all}', goal: 'goal: {n}% or more',
-      few: 'Fewer than {n} taps so far: too few to judge.', good: 'Both goals met: keep going.', missed: 'A goal was missed: change something, or stop.',
+      few: 'Fewer than {n} taps so far: too few to judge.', good: 'Both goals met: keep going.', goodExample: 'In this example both goals are met, so the cafe would keep going.', missed: 'A goal was missed: change something, or stop.',
     },
 
     // Now
@@ -258,13 +258,13 @@ export const WORDS = {
     goal: { going: 'You’re going to {place}', why: 'Pick your times, and we’ll plan the day around it.', otherTrains: 'These times are too short for it. Try others.', noTime: 'No time for {place}. Try a longer day.', drop: 'Don’t plan for {place}', shut: 'It’s closed that day. Try another day.', tookOut: 'To fit {place}, we took out {others}.' },
     ownLink: { tip: 'On Instagram, put the link in your bio. Links in captions can’t be tapped.', title: 'Your own link', lede: 'Put it on Instagram, WhatsApp or Google Maps. Whoever opens it picks their times, and you’re in their day.', label: 'Which place is yours?', choose: 'Choose your place', post: 'Coming to {station}? Plan your day with a stop at {place}.', copy: 'Copy the post', copyLink: 'Copy only the link', see: 'See what visitors see' },
     biz: {
-      how: 'The busy hours are an estimate, not a count, from the train timetable. People who drive are not in it.',
+      how: 'The busy hours are an estimate, not a count.',
       listLink: 'Add your business, free', listWhy: 'Your prices, photos and WhatsApp. No account.',
       screen: 'See who is coming, on your phone', screenWhy: 'How many people, and what time. Free.', screenSee: 'See an example screen', screenWant: 'I want this for my cafe', busiest: 'Likely busiest around {time}',
       pageTitle: 'People are coming to me', title: 'Who is coming to you?', paperTitle: 'Trains into Liwa',
       who: { place: 'Cafe, shop, farm or hotel', taxi: 'I drive a taxi', host: 'I’m hosting something' },
       noWeather: 'No weather forecast right now.',
-      seats: '{trains}, {seats} seats', unknown: 'Nobody publishes how many people get off at Liwa.', level: { none: 'nobody', quiet: 'quiet', some: 'some people', busy: 'busy' },
+      seats: '{trains}, {seats} seats', unknown: 'Nobody publishes how many people get off at Liwa. People who drive aren’t counted.', level: { none: 'nobody', quiet: 'quiet', some: 'some people', busy: 'busy' },
       noTrains: 'No trains to Liwa this day.', noTimes: 'We have no train timetable for these two weeks yet.', noTimesDay: 'We have no train timetable for this day yet.',
       byHour: 'Likely busy hours',
       trainsIn: 'Trains in: {times}',
@@ -557,7 +557,7 @@ export const WORDS = {
     score: {
       title: 'هل ينجح هذا؟', lede: 'من الأيام المنتهية على هذه اللوحة. الزيارة الملغاة تُحسب زيارة لم تتم.',
       came: 'ضغطوا «أنا قادم» ووصلوا', onTime: 'وصلوا في حدود 20 دقيقة من موعدهم', of: '{n} من {all}', goal: 'الهدف: {n}% أو أكثر',
-      few: 'أقل من {n} ضغطات حتى الآن: لا يكفي للحكم.', good: 'تحقق الهدفان: استمر.', missed: 'لم يتحقق أحد الهدفين: غيّر شيئًا أو توقف.',
+      few: 'أقل من {n} ضغطات حتى الآن: لا يكفي للحكم.', good: 'تحقق الهدفان: استمر.', goodExample: 'في هذا المثال تحقق الهدفان، فيستمر المقهى.', missed: 'لم يتحقق أحد الهدفين: غيّر شيئًا أو توقف.',
     },
 
     phase: {
@@ -648,13 +648,13 @@ export const WORDS = {
     goal: { going: 'أنت ذاهب إلى {place}', why: 'اختر الوقتين، وسنرتب يومك حول هذه الزيارة.', otherTrains: 'لا يكفي الوقت لهذه الزيارة. جرّب أوقاتًا أخرى.', noTime: 'لا يكفي الوقت لزيارة {place}. جرّب يومًا أطول.', drop: 'لا ترتب اليوم حول {place}', shut: 'المكان مغلق ذلك اليوم. جرّب يومًا آخر.', tookOut: 'لإضافة {place} حذفنا {others}.' },
     ownLink: { tip: 'في إنستغرام ضع الرابط في نبذة حسابك، فالروابط في وصف المنشور لا تُفتح بالضغط.', title: 'رابط خاص بمكانك', lede: 'ضعه في إنستغرام أو واتساب أو خرائط جوجل. من يفتحه يختار وقته، فيكون مكانك ضمن يومه.', label: 'أيّ هذه الأماكن مكانك؟', choose: 'اختر مكانك', post: 'قادم إلى {station}؟ رتّب يومك مع زيارة إلى {place}.', copy: 'نسخ المنشور', copyLink: 'نسخ الرابط فقط', see: 'شاهد ما يراه الزوار' },
     biz: {
-      how: 'ساعات الازدحام تقدير من جدول القطارات وليست عددًا فعليًا، ولا تشمل من يأتون بالسيارة.',
+      how: 'ساعات الازدحام تقدير وليست عددًا فعليًا.',
       listLink: 'أضف نشاطك التجاري مجانًا', listWhy: 'أسعارك وصورك وواتساب. بلا حساب.',
       screen: 'اعرف من القادم إليك، من هاتفك', screenWhy: 'كم شخصًا، ومتى يصلون. مجانًا.', screenSee: 'شاهد شاشة تجريبية', screenWant: 'أريد هذا لمقهاي', busiest: 'الأكثر ازدحامًا على الأرجح نحو {time}',
       pageTitle: 'عندي ضيوف قادمون', title: 'من القادم إليك؟', paperTitle: 'القطارات إلى ليوا',
       who: { place: 'مقهى أو متجر أو مزرعة أو فندق', taxi: 'أقود سيارة أجرة', host: 'أستضيف مناسبة' },
       noWeather: 'لا توقعات للطقس الآن.',
-      seats: '{trains}، {seats} مقعد', unknown: 'لا أحد ينشر عدد من ينزلون في ليوا.', level: { none: 'لا أحد', quiet: 'هادئ', some: 'متوسط', busy: 'مزدحم' },
+      seats: '{trains}، {seats} مقعد', unknown: 'لا أحد ينشر عدد من ينزلون في ليوا، ولا نحسب من يأتون بالسيارة.', level: { none: 'لا أحد', quiet: 'هادئ', some: 'متوسط', busy: 'مزدحم' },
       noTrains: 'لا قطارات إلى ليوا في هذا اليوم.', noTimes: 'ليس لدينا جدول قطارات لهذين الأسبوعين بعد.', noTimesDay: 'ليس لدينا جدول قطارات لهذا اليوم بعد.',
       byHour: 'ساعات الازدحام المتوقعة',
       trainsIn: 'قطارات الوصول: {times}',

@@ -84,7 +84,7 @@ for (const lang of LANGS) {
 			await expect(score.getByRole("heading", { name: w("score.title") })).toBeVisible();
 			await expect(score.locator(".demo-tag")).toHaveText(w("wish.example"));
 			await expect(score.locator("strong")).toHaveText(["59%", "79%"]);
-			await expect(score.locator(".score-says")).toHaveText(w("score.good"));
+			await expect(score.locator(".score-says")).toHaveText(w("score.goodExample"));
 		});
 
 		test("axe: the board with the owner's summary, and the QR code", async ({ page, context }) => {
