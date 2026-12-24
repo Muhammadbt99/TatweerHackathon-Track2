@@ -276,3 +276,4 @@
 /* Places that joined (js/joined.js): the owner's photo, and the hours they post */
 .joined-hours { display: flex; gap: 6px; align-items: center; margin: 4px 0 10px; }
 .joined-hours .icon { width: 18px; height: 18px; flex: none; color: var(--terra); }
+.food-go .joined-plan { grid-column: 1 / -1; flex-direction: row; min-height: 50px; font-size: 1rem; border-radius: 25px; }

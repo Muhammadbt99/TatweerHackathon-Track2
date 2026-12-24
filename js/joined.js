@@ -1,7 +1,7 @@
 // Places whose owner agreed in writing to be on Qadimoon, and that visitors can go to now.
 // They live in data/places.json with ownerAgreed: true, so the planner can put them in a day like any place;
 // on "Food near the station" they also get a card, next to Al Dhafra Honey's, with their photo, the hours they post,
-// and directions. The owner's yes is logged in evidence/contact-log.csv.
+// directions, and a link that plans a train day around the place (js/goal.js). The owner's yes is logged in evidence/contact-log.csv.
 import { el, icon } from './dom.js';
 import { t, pick, language } from './words.js';
 import { directionsLink } from './listing.js';
@@ -20,5 +20,6 @@ export function joinedCard(p) {
       p.what && el('p', { class: 'food-about' }, pick(p.what)),
       p.hoursNote && el('p', { class: 'joined-hours' }, icon('clock'), el('span', {}, pick(p.hoursNote))),
       el('div', { class: 'food-go' },
-        el('a', { class: 'food-btn main', href: directionsLink(p), target: '_blank', rel: 'noopener' }, icon('go'), t('food.directions')))));
+        el('a', { class: 'food-btn main', href: directionsLink(p), target: '_blank', rel: 'noopener' }, icon('go'), t('food.directions')),
+        el('a', { class: 'food-btn joined-plan', href: `./?go=${encodeURIComponent(p.id)}&lang=${language()}` }, icon('train'), t('online.plan')))));
 }

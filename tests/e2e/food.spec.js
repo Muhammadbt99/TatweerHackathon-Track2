@@ -205,11 +205,11 @@ test("a camp can add itself, and visitors see its prices, or no menu button when
 
 test("after opening a cafe's own link, the other station can still be picked", async ({ page }) => {
 	await page.goto("/food.html?lang=en#sables-cafe-liwa");
-	await expect(page.locator("#joined .food-card.picked")).toHaveCount(1);
+	await expect(page.locator(".food-card.joined.picked")).toHaveCount(1);
 	const other = page.locator("#stations").getByRole("button", { name: "Madinat Zayed" });
 	await other.click();
 	await expect(other).toHaveAttribute("aria-pressed", "true");
-	await expect(page.locator("#joined .food-card")).toHaveCount(0);
+	await expect(page.locator(".food-card.joined")).toHaveCount(0);
 });
 
 const eveningTrip = async (page, link) => {
@@ -232,3 +232,14 @@ test("the cafe whose owner agreed comes first among the places to add", async ({
 	await expect(page.locator("#sheet .picks li").first()).toContainText("Sables Cafe Liwa");
 	if (process.env.SHOT) await page.screenshot({ path: `${process.env.SHOT}/sables-add.png` });
 });
+
+for (const lang of ["en", "ar"]) {
+	test(`${lang}: the card of a cafe that joined plans a train day around it`, async ({ page }) => {
+		await page.goto(`/food.html?lang=${lang}#sables-cafe-liwa`);
+		const card = page.locator(".food-card.joined");
+		if (process.env.SHOT) { await card.scrollIntoViewIfNeeded(); await page.waitForTimeout(700); await card.screenshot({ path: `${process.env.SHOT}/plan-${lang}.png` }); }
+		await card.locator(".joined-plan").click();
+		await expect(page.locator("html")).toHaveAttribute("lang", lang);
+		await expect(page.locator("#main")).toContainText(lang === "ar" ? "سابلز كافيه ليوا" : "Sables Cafe Liwa");
+	});
+}
