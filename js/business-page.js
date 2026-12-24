@@ -22,7 +22,7 @@ import { liwaWeather } from './busy.js';
 import { expectDay } from './expect.js';
 import { buildScene, setHour } from './scene.js';
 import { getWishes, wishBoard } from './wishes.js';
-import { askBoard, getAsks } from './ride-asks.js';
+import { askBoard, askFeed } from './ride-asks.js';
 import { worthCard } from './worth.js';
 import { goalLink } from './goal.js';
 import { isSight } from './planner.js';
@@ -259,7 +259,7 @@ async function start() {
   drawWords();
   document.body.dataset.ready = 'true'; // for the demo and the browser tests
   getWishes().catch(() => null).then(w => { wishes = w; draw(); });
-  const loadAsks = () => getAsks().catch(() => null).then(a => { asks = a; $('asks').replaceChildren(askBoard(asks, data)); });
+  const loadAsks = askFeed(state => { asks = state; $('asks').replaceChildren(askBoard(asks, data)); });
   if (location.hash === '#own') $('own').scrollIntoView();
   loadAsks().then(() => { if (location.hash === '#rides') document.getElementById('rides')?.scrollIntoView(); });
   if (!isDemo) setInterval(() => { if (!document.hidden) loadAsks(); }, 60_000); // a driver can leave the page open

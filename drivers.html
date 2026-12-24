@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Trains for taxi drivers</title>
+<meta name="description" content="Every train into Liwa still to come, how many people asked for a ride, and when to leave.">
+<meta property="og:title" content="Trains for taxi drivers · Qadimoon">
+<meta property="og:description" content="Every train into Liwa still to come, how many people asked for a ride, and when to leave.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://track2.technebula.org/icons/share.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#13214a">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="preload" href="fonts/lalezar.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/alexandria.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/window.css">
+<link rel="stylesheet" href="css/gaps.css"><!-- shared page styles -->
+<link rel="stylesheet" href="css/business.css">
+<link rel="stylesheet" href="css/door.css">
+<link rel="stylesheet" href="css/drivers.css">
+</head>
+<body class="gap-page biz-page drivers-page">
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <symbol id="i-train" viewBox="0 0 24 24"><path d="M6 3.5h12a2 2 0 0 1 2 2V14a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4V5.5a2 2 0 0 1 2-2ZM4 11h16M12 3.5V11M8 14.6h.01M16 14.6h.01M8 18l-2.5 3M16 18l2.5 3"/></symbol>
+    <symbol id="i-share" viewBox="0 0 24 24"><path d="M12 15V4M8 7.500l4-4 4 4M5 12v8h14v-8"/></symbol>
+  </defs>
+</svg>
+
+<div class="view biz-view" id="view" aria-hidden="true"></div>
+<header class="bar gap-bar">
+  <a class="gap-brand" id="brand" href="./"><svg class="icon" aria-hidden="true"><use href="#i-train"/></svg><span></span></a>
+  <button class="lang" id="lang" type="button"></button>
+</header>
+
+<main id="main" class="gap-sheet" tabindex="-1">
+  <h1 id="title"></h1>
+  <p class="gap-lede" id="lede"></p>
+  <form class="door-form" id="form">
+    <label for="drive" id="drive-label"></label><select id="drive"></select>
+  </form>
+  <p class="gap-status" id="status" role="status"></p>
+  <section id="trains"></section>
+  <section id="home"></section>
+</main>
+
+<noscript><div dir="ltr" style="position:relative;z-index:5;max-width:40rem;margin:1rem auto;padding:1.25rem;border-radius:14px;background:#fbf3df;color:#13214a;font:1.0625rem/1.55 system-ui,sans-serif">
+  <p style="margin:0"><strong>For taxi drivers.</strong> Every train into Liwa still to come, and how many people asked for a ride. It needs JavaScript to read the list.</p>
+</div></noscript>
+<!-- If the page cannot start (a file lost on a bad signal, or missing offline), say so instead of showing a blank page.
+     The words and styles are written here, not in js/words.js or css/, because those may be the files that failed.
+     This block is the same in every page; tests/fallback.test.js checks that. -->
+<div id="oops" role="alert" dir="ltr" hidden style="position:fixed;inset:0;z-index:2147483647;display:grid;place-content:center;gap:1rem;padding:1.5rem;background:#13214a;color:#fff;font:1.125rem/1.5 system-ui,sans-serif;text-align:center">
+  <p style="margin:0">Something didn’t load.<br><span lang="ar" dir="rtl">لم يكتمل تحميل الصفحة.</span></p>
+  <button type="button" onclick="location.reload()" style="min-height:48px;padding:.5rem 1.5rem;border:0;border-radius:999px;background:#fff;color:#13214a;font:inherit;font-weight:700;cursor:pointer">Try again · <span lang="ar" dir="rtl">حاول مرة أخرى</span></button>
+</div>
+<style>#oops[hidden], html[data-started] #oops { display: none !important; }</style>
+<script>
+// Until the page marks itself started (js/store.js started()): a script that fails to load gets one
+// reload, then this note. A crash, or a long wait with nothing drawn, also shows it. It never loops.
+(function () {
+  var done = function () { return document.documentElement.hasAttribute('data-started'); };
+  var oops = function () { if (!done()) document.getElementById('oops').hidden = false; };
+  addEventListener('error', function (e) {
+    if (done()) return;
+    if (e.target && e.target.tagName === 'SCRIPT') {
+      try { if (!sessionStorage.triedAgain) { sessionStorage.triedAgain = 1; location.reload(); return; } } catch (x) { /* no storage: no reload */ }
+    } else if (e.target !== window) return; // an image or a font: the page still works
+    oops();
+  }, true);
+  addEventListener('unhandledrejection', oops);
+  // a slow signal is not a failure: while files keep arriving, wait, up to a minute
+  var wait = function () {
+    var last = Math.max.apply(null, performance.getEntriesByType('resource').map(function (r) { return r.responseEnd; }).concat(0)), t = performance.now();
+    if (!done() && t < 60000 && t - last < 5000) setTimeout(wait, 1000); else oops();
+  };
+  setTimeout(wait, 8000);
+})();
+</script>
+<script type="module" src="js/drivers-page.js"></script>
+</body>
+</html>

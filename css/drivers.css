@@ -1,0 +1,13 @@
+/* For taxi drivers (drivers.html): read at arm's length. The form is css/door.css's. */
+.drivers-page section { margin-top: 26px; padding: 20px; border-radius: 22px; background: #fff8ea; }
+.drivers-page section:empty { display: none; }
+.drivers-page h2 { margin: 0; padding-top: 4px; font: 400 1.625rem/1.15 var(--poster); }
+.driver-trains { display: grid; gap: 10px; margin: 14px 0; padding: 0; list-style: none; }
+.driver-trains li { display: grid; grid-template-columns: 6.5rem minmax(0, 1fr); gap: 2px 14px; align-items: center; padding: 14px 16px; border-radius: 16px; background: #f6e6c4; }
+.driver-trains li.asked { box-shadow: inset 0 0 0 3px var(--terra); }
+.driver-trains strong { grid-row: 1 / span 3; font: 400 2.5rem/1 var(--poster); padding-top: 6px; }
+.driver-trains span { grid-column: 2; line-height: 1.35; }
+.driver-trains .asked .driver-who { font: 400 1.75rem/1.1 var(--poster); color: var(--terra); }
+.driver-cars, .driver-leave { font-weight: 700; }
+.driver-home { margin: 12px 0; font: 400 1.75rem/1.3 var(--poster); }
+.driver-share { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; min-height: 52px; margin-top: 14px; padding: 8px 20px; border: 0; border-radius: 999px; background: var(--terra); color: #fff; font: 700 1.0625rem/1.25 var(--text); cursor: pointer; }

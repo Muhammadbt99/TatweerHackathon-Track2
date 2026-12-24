@@ -101,6 +101,8 @@
 /* rides wanted, for drivers (js/ride-asks.js) */
 .biz-jump { display: inline-flex; align-items: center; min-height: 48px; margin-top: 6px; color: var(--night); font-weight: 700; }
 #rides { scroll-margin-top: 80px; }
+.ride-checked { margin: 8px 0 0; font-size: 0.9375rem; }
+.ride-checked.stale { color: var(--terra); font-weight: 700; }
 .wish-list .mine { box-shadow: inset 0 0 0 2px var(--terra); }
 .wish-list .ride-mine { font-weight: 700; opacity: 1; color: var(--terra); }
 

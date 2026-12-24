@@ -117,6 +117,23 @@ export function askRows(rides, at, runs = () => true) {
     .sort((a, b) => a.date.localeCompare(b.date) || a.train - b.train);
 }
 
+// Every train into Liwa on a date, from `after` minutes on, with what was asked: nobody asking is news to a driver too.
+export function driverRows(rides, trains, date, after = 0) {
+  const asked = new Map((rides ?? []).filter(r => r.station === 'liwa' && r.date === date).map(r => [r.train, r]));
+  return timetable(trains, 'liwa', date).arrive.filter(train => train + GONE >= after)
+    .map(train => asked.get(train) ?? { station: 'liwa', date, train, people: 0, cars: 0 });
+}
+export const carsText = n => t(n === 1 ? 'rideAsk.car' : n === 2 ? 'rideAsk.carsTwo' : n <= 10 ? 'rideAsk.carsFew' : 'rideAsk.cars', { n });
+
+// Asks again each time it is called. A lost signal keeps the last good numbers, and when they were read.
+export function askFeed(show, ask = getAsks) {
+  let state = { answer: null, at: null, stale: false };
+  return async () => {
+    try { state = { answer: await ask(), at: now(), stale: false }; } catch { state = { ...state, stale: !!state.answer }; }
+    show(state);
+  };
+}
+
 // Is it a train in our timetable that day? Drivers are shown no others, so a visitor is never offered to ask for one.
 export const knownTrain = (trains, { station, date, train }) => timetable(trains, station, date).arrive.includes(train);
 const stillUseful = ({ date, train }, at) => { const today = dubaiDate(at); return date > today || (date === today && train + GONE >= dubaiMinutes(at, today)); };
@@ -156,20 +173,25 @@ export function askCard(trip, trains) {
 }
 
 // For drivers, on the page for businesses.
-export function askBoard(answer, data) {
+export function askBoard({ answer, at, stale }, data) {
   const name = id => pick(data.stations.find(s => s.id === id)?.name ?? { en: id, ar: id });
   const mine = ownRide();
   const runs = r => (answer?.example && !sameTrain(r, mine)) || knownTrain(data.trains, r);
-  const rows = askRows(answer?.rides, now(), runs);
+  const today = dubaiDate(now()), asked = askRows(answer?.rides, now(), runs);
+  // today's trains nobody asked for are listed too: an empty card looked broken
+  const quiet = answer?.example ? [] : driverRows([], data.trains, today, dubaiMinutes(now(), today)).filter(r => !asked.some(a => sameTrain(a, r)));
+  const rows = [...asked, ...quiet].sort((a, b) => a.date.localeCompare(b.date) || a.train - b.train);
   return el('section', { class: 'biz-wishes', id: 'rides', tabIndex: -1, 'aria-labelledby': 'rides-title' },
     el('h2', { id: 'rides-title' }, t('rideAsk.boardTitle')),
     answer?.example && el('p', { class: 'demo-tag' }, t('wish.example')),
     el('p', { class: 'quiet' }, t('rideAsk.boardWhy')),
+    answer && !answer.example && el('p', { class: `ride-checked${stale ? ' stale' : ''}` }, t(stale ? 'rideAsk.stale' : 'rideAsk.checked', { time: `\u2066${clockText(dubaiMinutes(at, dubaiDate(at)))}\u2069` })),
     answer === null ? el('p', { class: 'quiet' }, t('wish.offline'))
-      : rows.length === 0 ? el('p', { class: 'wish-none' }, t('rideAsk.none'))
+      : rows.length === 0 ? el('p', { class: 'wish-none' }, t('rideAsk.noTrains'))
         : el('ol', { class: 'wish-list' }, rows.map(r => el('li', { class: sameTrain(r, mine) ? 'mine' : null },
           el('strong', {}, t('rideAsk.row', { time: `\u2066${clockText(r.train)}\u2069`, station: name(r.station) })),
-          el('span', {}, `${dateText(r.date)} · ${t(r.cars === 1 ? 'rideAsk.car' : r.cars === 2 ? 'rideAsk.carsTwo' : r.cars <= 10 ? 'rideAsk.carsFew' : 'rideAsk.cars', { n: r.cars })}`),
+          el('span', {}, `${dateText(r.date)} · ${r.people ? carsText(r.cars) : t('rideAsk.nobody')}`),
           sameTrain(r, mine) && el('span', { class: 'ride-mine' }, t('rideAsk.mine', { people: peopleText(mine.people) })),
-          el('b', { class: 'wish-n' }, peopleText(r.people))))));
+          r.people > 0 && el('b', { class: 'wish-n' }, peopleText(r.people))))),
+    el('a', { class: 'link biz-jump', href: `drivers.html?lang=${language()}${isDemo ? '&demo=1' : ''}` }, t('drivers.home')));
 }

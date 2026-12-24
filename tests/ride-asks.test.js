@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import { knownTrain, takeBack, askOf, askRide, askRows, dropOldAsk, readRide, rideText, withRide, EXAMPLE_ASKS } from "../js/ride-asks.js";
+import { askFeed, driverRows, knownTrain, takeBack, askOf, askRide, askRows, dropOldAsk, readRide, rideText, withRide, EXAMPLE_ASKS } from "../js/ride-asks.js";
 import { usePretendClock } from "../js/clock.js";
 import { RULES } from "../js/rules.js";
 import { readPrice, worth } from "../js/worth.js";
@@ -143,4 +143,19 @@ test("the demo's ask travels in a link, and is counted into the example as the s
 	assert.equal(first(withRide(EXAMPLE_ASKS, { ...ask, people: 5 })).cars, 6, "a group of 5 needs 2 cars");
 	assert.deepEqual(withRide(EXAMPLE_ASKS, { ...ask, train: 560 }).at(-1), { ...ask, train: 560, cars: 1 });
 	assert.equal(withRide(EXAMPLE_ASKS, null), EXAMPLE_ASKS);
+});
+
+test("a driver sees every train still to come, also the ones nobody asked for", () => {
+	const trains = JSON.parse(readFileSync(new URL("../data/stations.json", import.meta.url), "utf8")).trains;
+	const rides = [{ station: "liwa", date: "2026-12-26", train: 1005, people: 6, cars: 2 }, { station: "madinat-zayed", date: "2026-12-26", train: 1120, people: 9, cars: 3 }];
+	assert.deepEqual(driverRows(rides, trains, "2026-12-26").map(r => [r.train, r.people]), [[560, 0], [930, 0], [1005, 6], [1120, 0]]);
+	assert.deepEqual(driverRows(rides, trains, "2026-12-26", 1036).map(r => r.train), [1120], "gone half an hour after it got in");
+});
+
+test("a lost signal keeps the last good numbers, and says they are old", async () => {
+	const seen = [], answers = [{ rides: [] }, null];
+	const look = askFeed(s => seen.push(s), async () => { const a = answers.shift(); if (!a) throw new Error("offline"); return a; });
+	await look(); await look();
+	assert.deepEqual(seen.map(s => [!!s.answer, s.stale]), [[true, false], [true, true]]);
+	assert.equal(seen[1].at, seen[0].at);
 });
