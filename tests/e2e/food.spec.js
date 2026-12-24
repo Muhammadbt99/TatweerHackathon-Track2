@@ -258,3 +258,15 @@ for (const lang of ["en", "ar"]) {
 		await expect(page.locator("#main")).toContainText(lang === "ar" ? "سابلز كافيه ليوا" : "Sables Cafe Liwa");
 	});
 }
+
+for (const lang of ["en", "ar"]) {
+	test(`${lang}: somebody camping finds shops and fuel, and fresh meat gives a shop to try`, async ({ page }) => {
+		await page.route("**/api/wishes", (r) => r.fulfill({ json: { ok: true } }));
+		await page.goto(`/food.html?station=liwa&lang=${lang}`);
+		await page.locator(".stock summary").click();
+		await expect(page.locator(".stock .eat li")).toHaveCount(6);
+		await page.locator("#wishes summary").click();
+		await page.locator(".wish-chip").last().click();
+		await expect(page.locator(".wish-help a")).toHaveAttribute("href", /google\.com\/maps/);
+	});
+}

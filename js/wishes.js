@@ -8,7 +8,7 @@ import { t, pick, language } from './words.js';
 import { isDemo } from './store.js';
 import { clockText } from './time.js';
 
-export const WISHES = ['coffee', 'meal', 'sweets', 'dates', 'drinks', 'gifts', 'toilet', 'shade', 'charging', 'taxi'];
+export const WISHES = ['coffee', 'meal', 'sweets', 'dates', 'drinks', 'gifts', 'toilet', 'shade', 'charging', 'taxi', 'meat'];
 
 // made-up counts for the demo: shown only with ?demo=1, under a label that says they are made up
 export const EXAMPLE_WISHES = [

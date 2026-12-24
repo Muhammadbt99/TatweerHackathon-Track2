@@ -19,6 +19,7 @@ import { basket, reportListing, listings, counted as count, photoUrl, listingLin
 import { examplesFor } from './example-food.js';
 import { exampleUntil, leftSection } from './left.js';
 import { wishCard } from './wishes.js';
+import { SHOPS, stockUp, stockWord } from './stock-up.js';
 import { infoOnlyFor, infoOnlySection } from './info-only.js';
 import { ONLINE_SHOPS, onlineSection } from './online-shops.js';
 import { joinedFor, joinedCard } from './joined.js';
@@ -179,6 +180,10 @@ function helpNow(what) {
   const go = (name, links) => el('p', {}, el('strong', { dir: 'auto' }, name), ...links.filter(Boolean));
   const call = phone => phone && el('a', { class: 'food-btn', href: phoneLink(phone) }, icon('phone'), el('span', { dir: 'ltr' }, phone));
   if (what === 'taxi') { const taxi = taxiOf(data.rides, station); return taxi && go(pick(taxi.name), [call(taxi.phone)]); }
+  if (what === 'meat' && station === 'liwa') {
+    const lulu = SHOPS.find(s => s.name.en.startsWith('Lulu'));
+    return go(stockWord('meat'), [el('a', { class: 'food-btn', href: directionsLink(lulu), target: '_blank', rel: 'noopener' }, icon('go'), el('span', {}, pick(lulu.name)))]);
+  }
   const shop = what === 'dates' && data.places.find(p => p.id === 'liwa-dates-store' && p.nearestStation === station);
   return shop ? go(pick(shop.name), [call(shop.phone), el('a', { class: 'food-btn', href: directionsLink(shop), target: '_blank', rel: 'noopener' }, icon('go'), t('food.directions'))]) : null;
 }
@@ -232,7 +237,7 @@ function draw() {
       if (wanted()) history.replaceState(history.state, '', location.pathname + location.search); // or open() goes back to the linked place's station
       station = id; save('foodStation', id); draw(); $('stations').querySelector('[aria-pressed="true"]')?.focus(); } }, stationName(id))));
   $('stations').setAttribute('aria-label', t('food.near'));
-  const here = (local ?? []).filter(p => p.station === station);
+  const here = (local ?? []).filter(p => p.station === station), s = data.stations.find(x => x.id === station);
   drawLeft();
   watcher?.disconnect();
   $('list').replaceChildren(...here.map(card));
@@ -247,9 +252,9 @@ function draw() {
       el('p', { class: 'quiet' }, t(here.length || info.length ? 'sample.whyFew' : 'sample.why')),
       el('ul', { class: 'food-list' }, examples.map(card)))] : []));
   for (const p of examples) if (orderOf(p.id).open) $(`menu-${p.id}`).showModal(); // drawn again in another language: still open
+  if (s) $('stock').replaceChildren(stockUp(s, data.essentials, { open: Boolean($('stock').querySelector('details')?.open) }));
   $('wishes').replaceChildren(wishCard(station, { sent: wished, help: helpNow, open: Boolean($('wishes').querySelector('details')?.open) }));
   $('status').textContent = local === null ? t('food.offline') : here.length || examples.length ? '' : t('food.none');
-  const s = data.stations.find(x => x.id === station);
   $('moreTitle').textContent = t('food.more');
   drawOpen(s ? whereToEat(data, s) : []);
   $('foot').replaceChildren(

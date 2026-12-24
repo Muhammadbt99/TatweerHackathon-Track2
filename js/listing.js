@@ -87,7 +87,7 @@ const menuPrice = typed => {
 // What an owner typed, made ready to send, or the first thing that is wrong.
 // What a visitor may need to know first. The owner ticks what is true; what is not ticked is never shown as a "no".
 // listings.py FACTS has the same list.
-export const FACTS = ['no-steps', 'family-seating', 'toilet', 'prayer-room', 'takes-cards', 'lang-ar', 'lang-en', 'lang-hi', 'lang-ur'];
+export const FACTS = ['no-steps', 'family-seating', 'toilet', 'prayer-room', 'takes-cards', 'big-groups', 'lang-ar', 'lang-en', 'lang-hi', 'lang-ur'];
 
 export function checkListing(form) {
   const name = form.name.trim(), about = form.about.trim();

@@ -23,7 +23,7 @@ KINDS = ("restaurant", "cafe", "stall", "shop", "farm", "hotel", "tour", "other"
 COUNTED = ("view", "scan", "menu", "directions", "share", "order")
 STATUSES = ("open", "busy", "closed")
 # What an owner may tick. One that is missing means "not told us", never "no".
-FACTS = ("no-steps", "family-seating", "toilet", "prayer-room", "takes-cards", "lang-ar", "lang-en", "lang-hi", "lang-ur")
+FACTS = ("no-steps", "family-seating", "toilet", "prayer-room", "takes-cards", "big-groups", "lang-ar", "lang-en", "lang-hi", "lang-ur")
 REPORTS_ASK = 3             # visitors' reports that ask people to check first, until we look at the listing again
 NAME_MOST = 60
 ABOUT_MOST = 140

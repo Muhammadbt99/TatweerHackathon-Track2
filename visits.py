@@ -44,7 +44,7 @@ STATUSES = ("open", "busy", "closed")  # what an owner can say about today. js/v
 NOTE_MOST = 80          # characters in the owner's short line for visitors
 WORDS_MOST = 200        # characters in a visitor's "Did this plan help?" words
 # "I couldn't find...": what a visitor looked for near a station and did not find. js/wishes.js has the same list.
-WISHES = ("coffee", "meal", "sweets", "dates", "drinks", "gifts", "toilet", "shade", "charging", "taxi")
+WISHES = ("coffee", "meal", "sweets", "dates", "drinks", "gifts", "toilet", "shade", "charging", "taxi", "meat")
 WISHES_A_DAY = 200      # for the whole site, so a flood cannot bury the real ones
 WISHES_ALIKE = 30       # for the same thing at the same station on one day
 ANSWERS_A_DAY = 100     # "Did this plan help?" answers for the whole site
