@@ -29,7 +29,7 @@ The trains and places are real. The businesses with menus and the cafe on the bo
 
 ## The demo
 
-https://track2.technebula.org/demo/ plays an example day by itself in 14 scenes, about 2 minutes. Try it on a laptop and on a phone, in English and Arabic. Space pauses, the arrow keys go back and next.
+https://track2.technebula.org/demo/ plays an example day by itself, in about 2 minutes. Try it on a laptop and on a phone, in English and Arabic. Space pauses, the arrow keys go back and next.
 
 Tell us: was any scene unclear or too fast? Do the numbers in the captions match what's on the phone?
 

@@ -5,7 +5,7 @@ Written 13 Dec 2026, updated 19 Dec 2026. Facts about Liwa come from [sources.md
 ## The short version
 
 - **It costs nothing to run, and needs one volunteer.**
-- **The visitor app is plain files:** HTML, CSS and JavaScript, about 1 MB, with no build step, no paid keys and no accounts. Any free static host can serve it: GitHub Pages (`.github/workflows/pages.yml`), or Vercel's free plan.
+- **The visitor app is plain files:** HTML, CSS and JavaScript, about 1.5 MB, with no build step, no paid keys and no accounts. Any free static host can serve it: GitHub Pages (`.github/workflows/pages.yml`), or Vercel's free plan.
 - **The cafe board needs one tiny server:** Python's standard library and one SQLite file (`serve.py`). Today it runs on a server the team already owns, so it costs us nothing extra. If that server went away, the same few `api/` calls could move to a free serverless host such as Vercel, with a small free database.
 - **A cost table and the volunteer's weekly steps** are in [handover.md](handover.md).
 - **One volunteer keeps it going:** they edit the data files when trains, places or rides change, and add a cafe when its owner says yes. No coding is needed for either.
@@ -111,7 +111,7 @@ The page for businesses multiplies three numbers, and shows them all: the train 
 | Risk | How bad | What we do about it |
 | --- | --- | --- |
 | **Not enough taxis**, especially for late trains. About 50 were expected, and drivers come from about 65 km away. | High: the plan assumes a car is there each time. | **Rides wanted** shows drivers how many people need a car off each train, before it gets in. The "Get a ride" list says taxis may be few, and shows the X60 bus as a backup if you miss the train. "Running late" replans the day. Sources: [sources.md](sources.md), items 4 and 16. |
-| **False ride requests.** Anyone can tap the button. | Medium | A request must match a real train on that date, and each train has a limit of 40 groups. We can't prove a request is real, so the page shows counts, not promises. |
+| **False ride requests.** Anyone can tap the button. | Medium | A request must match a real train on that date, and each train has a limit of 80 groups. We can't prove a request is real, so the page shows counts, not promises. |
 | **Who may drive visitors.** Carrying paying passengers needs a licence. | Medium | Rides wanted only shows a count, on a page written for licensed taxi and ride drivers. It has no names, no prices, no payments and no way to accept a passenger, so it is not a ride-hailing service. The visitor still calls or books a licensed taxi. Before the pilot we will ask the driver's company if it is happy with this. |
 | **No festival shuttle is confirmed.** | Medium. If one starts, it helps visitors and changes our plans. | The shuttle is in `data/rides.json` as "planned". When it is confirmed, it is a data change. |
 | **The festival timetable ends on 3 January 2027.** | High after that date: from 4 January the feed lists one train each way a day, reaching Liwa at 16:03 and leaving at 19:35 (read 19 Dec, up to 15 January). | The live site reads the feed every day and already plans with the new trains. Where it has none, it says so, and a daily check opens an issue when times change. See [scalability.md](scalability.md). |
@@ -122,7 +122,7 @@ The page for businesses multiplies three numbers, and shows them all: the train 
 | **Opening hours come from map listings**, not owners. | Medium | The plan says "Check it's open" for places with no known hours or that we could not confirm are open (`needsCheck` in `js/planner.js`). Owners who reply can correct their hours. |
 | **Drive times have no traffic.** | Medium on festival nights | We add 25% to every drive. This is our own choice, not a measured figure (`data/drive-times.json`). |
 | **New Arabic text can have mistakes.** | Low | A fluent Arabic speaker checked the app. The volunteer asks a fluent reader to check new text. |
-| **Keeping it going after the hackathon.** | Medium | The data keeper job is small and needs no coding. Anyone can follow [scalability.md](scalability.md). |
+| **Keeping it going after the hackathon.** | Medium | The data keeper job is small: editing data files and a few typed commands. Anyone can follow [scalability.md](scalability.md). |
 
 ## 6. After the festival: from 4 January
 

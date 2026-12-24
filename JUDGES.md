@@ -71,7 +71,7 @@ flowchart TB
 1. **The plan is made on the phone.** The planner takes two train times and finds open places that fit, ending 30 minutes before the train home. No server is needed for this part.
 2. **The visitor chooses to tell someone.** "I'm coming" sends the cafe, the date, how many people, the two trains and the time they should arrive. It sends no name, phone number or location.
 3. **The cafe sees it within seconds.** Its board asks the server for news every second and a half.
-4. **Visits don't stay.** Once a cafe's day ends at 4 am, its visits are cleared and only the totals are kept. Reviews and plan feedback stay too, with no name.
+4. **Visits don't stay.** A cafe's day ends at 4 am. The next time its screen is used, the old visits are cleared and only the totals are kept. Reviews and plan feedback stay too, with no name.
 
 ## 3. Technical notes
 
