@@ -412,6 +412,13 @@ export function homeArrives(trip, trains) {
   return x?.arrives ? toMinutes(x.arrives) : null;
 }
 
+// Does this train home run on the date it really leaves? After a night's stay that is the next date: the 09:40 is
+// offered with an evening train in only if it runs the next morning.
+export const homeRuns = (trains, { station, date }, arrive, departs) => {
+  const d = toMinutes(departs), leaves = d < NIGHT || d <= arrive ? addDays(date, 1) : date;
+  return trains.some(x => x.fromStation === station && x.departs === departs && runsOn(x, leaves));
+};
+
 // A train time kept from another day (an old trip moved to today, or a new date picked) may not run on
 // this date: 09:20 runs on Saturdays, not Mondays. Each time snaps to the nearest train that really runs
 // that day, the train home to one at least an hour after the train in. Empty stays empty (the visitor
@@ -422,9 +429,9 @@ export function snapTrains(form, trains) {
   let a = toMinutes(form.arrive), d = toMinutes(form.depart);
   if (a !== null && arrive.length && !arrive.includes(a)) a = nearest(arrive, a);
   if (d !== null && home.length) {
-    if (d < NIGHT) d += DAY; // 00:55 is the night after
+    if (d < NIGHT || (a !== null && d <= a && homeRuns(trains, form, a, clockText(d)))) d += DAY; // 00:55 is the night after, 09:40 may be the morning after
     const later = a === null ? home : home.filter(h => h - a >= SHORTEST);
-    if (later.length && !later.includes(d)) d = nearest(later, d);
+    if (later.length && !later.includes(d) && !(d >= DAY + NIGHT)) d = nearest(later, d);
   }
   return { arrive: a === null ? form.arrive : clockText(a), depart: d === null ? form.depart : clockText(d % DAY) };
 }

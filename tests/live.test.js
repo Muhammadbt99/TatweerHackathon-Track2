@@ -196,4 +196,8 @@ test("it's shut: another place from that door, the train time kept, and one shut
   // no time for anything else: straight to the train
   const none = itsShut(start, start.leaveBy - 5, real);
   assert.deepEqual([none.instead, none.day.stops.length, statusAt(none.day, start.leaveBy - 5).phase], [null, 1, 'returning']);
+  // and when it was the only place in the day: still a drive from the station, so never "Stay close"
+  const only = { ...none.day, stops: [], left: 1 };
+  assert.equal(statusAt(only, start.leaveBy - 5).phase, 'returning');
+  assert.equal(statusAt({ ...only, back: only.trip.depart }, start.leaveBy + 20).phase, 'miss');
 });

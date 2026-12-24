@@ -190,7 +190,7 @@ export function nowScreen(app) {
     if (s.phase === 'miss') return [call('big'), s.leg <= app.day.stops.length && left('second'), rail('second')];
     // pressed "we've left" by mistake? "Not yet" brings the warnings back
     const notYet = press('notYet', null, () => { app.setDay({ ...app.day, left: app.day.stops.length }); update(); });
-    if (s.phase === 'returning') return [notYet, rail('second')];
+    if (s.phase === 'returning') return app.day.stops.length ? [notYet, rail('second')] : [rail('second')];
     if (s.phase === 'stay') return [rail('second'), end];
     // once the cafe has marked them here, "running late" is no longer the right message
     const here = visitCame(app, s.from) || visitCame(app, s.to);

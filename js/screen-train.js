@@ -2,7 +2,7 @@
 import { el, svgEl, icon } from './dom.js';
 import { t, pick, dateText, language, lengthText, leaveByText, peopleText } from './words.js';
 import { tidyTime, toMinutes, addDays, dubaiDate, dubaiMinutes, departAfter, clockText } from './time.js';
-import { homeArrives, runsOn, snapTrains, festivalFix, festivalNeeds, suggestPlan } from './planner.js';
+import { homeArrives, homeRuns, runsOn, snapTrains, festivalFix, festivalNeeds, suggestPlan } from './planner.js';
 import { taxiEstimate } from './rides.js';
 import { now } from './clock.js';
 import { withGoal } from './goal.js';
@@ -22,7 +22,7 @@ export function trainScreen(app) {
   const changed = () => { app.saveForm(); app.sky(); app.redrawBar(); };
 
   // --- station and day ---
-  const station = el('select', { class: 'poster', 'aria-label': t('station'), onchange: () => { form.station = station.value; changed(); app.redraw(); } },
+  const station = el('select', { class: 'poster', 'aria-label': t('station'), onchange: () => { form.station = station.value; Object.assign(form, snapTrains(form, app.data.trains)); changed(); app.redraw(); } },
     app.data.stations.map(s => {
       const open = s.status === 'open';
       return el('option', { value: s.id, disabled: !open, selected: s.id === form.station }, pick(s.name) + (open ? '' : ` (${t('coming')})`));
@@ -85,7 +85,7 @@ export function trainScreen(app) {
       // Hide trains home that leave before you could get off. Tonight's after-midnight one comes last.
       if (key === 'depart' && arrive !== null) {
         times = times.map(x => ({ x, wait: departAfter(arrive, toMinutes(x)) - arrive }))
-          .filter(o => o.wait >= 60 && o.wait < 1080).sort((a, b) => a.wait - b.wait).map(o => o.x);
+          .filter(o => o.wait >= 60 && o.wait < 1080 && homeRuns(app.data.trains, form, arrive, o.x)).sort((a, b) => a.wait - b.wait).map(o => o.x);
       }
       // no train in picked yet: the 00:55 is still the end of the day, not its start
       else if (key === 'depart') times = [...times].sort((a, b) => (toMinutes(a) < 240) - (toMinutes(b) < 240) || toMinutes(a) - toMinutes(b));

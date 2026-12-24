@@ -62,7 +62,8 @@ export function statusAt(day, now) {
 
   if (now >= trip.depart) return { ...base, phase: 'gone', target: trip.depart };
   if (leg === 0 && now < trip.arrive) return { ...base, phase: 'before', target: trip.arrive };
-  if (!day.stops.length) return { ...base, leg: 1, phase: 'stay', target: trip.depart }; // no time for any place
+  // (a day whose only place was shut is a drive away: that one goes on to 'returning' below)
+  if (!day.stops.length && !day.shut) return { ...base, leg: 1, phase: 'stay', target: trip.depart }; // no time for any place
   if (leg > final) {
     const tooLate = day.back > trip.depart - 5;
     return { ...base, phase: tooLate ? 'miss' : 'returning', target: trip.depart };

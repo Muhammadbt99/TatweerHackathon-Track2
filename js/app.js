@@ -287,14 +287,11 @@ async function start() {
   followOwners(app); // owners' Open, Busy or Closed today, before any plan is suggested
   findBoards(app); // who can be told "I'm coming": asked early, so the button is there when the plan is
   openGoal();
+  if (app.day && !location.hash && dubaiMinutes(now(), app.day.trip.date) > app.day.trip.depart + 240) app.setDay(null); // long over: before the dates below look at it
   if (app.form.date < dubaiDate(now()) && !app.day) app.form.date = dubaiDate(now()); // an old trip
   if (!demoTrip && !app.day && tooLateToday(app.form)) app.form.date = addDays(app.form.date, 1);
   if (!app.day) Object.assign(app.form, snapTrains(app.form, app.data.trains)); // only trains that run that day
-  if (app.day && !location.hash) { // you closed the app during your day: straight back to "Now"
-    const minutes = dubaiMinutes(now(), app.day.trip.date);
-    if (minutes > app.day.trip.depart + 240) app.setDay(null); // long over
-    else if (minutes > app.day.trip.arrive - 60) location.replace('#now');
-  }
+  if (app.day && !location.hash && dubaiMinutes(now(), app.day.trip.date) > app.day.trip.arrive - 60) location.replace('#now'); // you closed the app during your day: straight back to "Now"
   if (!location.hash) location.replace(`#${firstScreen()}`);
   if (app.form.arrive) app.sunTo(toMinutes(app.form.arrive));
   show();

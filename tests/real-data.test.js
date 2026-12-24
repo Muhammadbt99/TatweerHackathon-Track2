@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { shape } from '../js/data.js';
-import { suggestPlan, comfyPlan, runsOn, driveMinutes, snapTrains, timetable } from '../js/planner.js';
+import { suggestPlan, comfyPlan, homeRuns, runsOn, driveMinutes, snapTrains, timetable } from '../js/planner.js';
 import { taxiEstimate, taxiOf } from '../js/rides.js';
 import { startDay, statusAt, runLate } from '../js/live.js';
 import { tidyTime, toMinutes, departAfter } from '../js/time.js';
@@ -98,4 +98,12 @@ test('a train time that does not run that day snaps to the nearest real train', 
   assert.deepEqual(snapTrains({ station: 'liwa', date: monday, arrive: snapped.arrive, depart: snapped.depart }, data.trains), snapped);
   assert.deepEqual(snapTrains({ station: 'liwa', date: monday, arrive: '', depart: '' }, data.trains), { arrive: '', depart: '' });
   assert.deepEqual(snapTrains({ station: 'liwa', date: '2027-06-01', arrive: '09:20', depart: '19:20' }, data.trains), { arrive: '09:20', depart: '19:20' });
+  // a night's stay keeps its morning train home, but only if that train runs the next day
+  const night = { station: 'liwa', date: '2026-12-26', arrive: '18:40', depart: '09:40' };
+  assert.deepEqual(snapTrains(night, data.trains), { arrive: '18:40', depart: '09:40' });
+  assert.equal(homeRuns(data.trains, night, toMinutes('18:40'), '09:40'), true);
+  assert.equal(homeRuns(data.trains, { ...night, date: '2027-01-03' }, toMinutes('18:40'), '09:40'), false);
+  // another station: its own trains
+  const moved = snapTrains({ station: 'liwa', date: '2026-12-26', arrive: '15:02', depart: '19:46' }, data.trains);
+  assert.deepEqual(moved, { arrive: '15:30', depart: '19:20' });
 });
