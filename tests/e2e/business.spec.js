@@ -6,6 +6,19 @@ import { expect, test } from "@playwright/test";
 const noWeather = (page) => page.route("https://api.open-meteo.com/**", (route) => route.abort());
 
 test.describe("the business page", () => {
+	for (const lang of ["en", "ar"]) test(`${lang}: three ways to welcome people, no empty list, and no sideways scroll`, async ({ page }) => {
+		await noWeather(page);
+		await page.route(/api\/(rides|wish)/, (route) => route.fulfill({ json: { rides: [], trips: [], wishes: [] } }));
+		await page.goto(`/business.html?lang=${lang}`);
+		await expect(page.locator("body")).toHaveAttribute("data-ready", "true");
+		const ways = page.locator("#who a");
+		await expect(ways).toHaveCount(3);
+		await expect(ways.nth(0)).toHaveAttribute("aria-current", "true");
+		await expect(ways.nth(1)).toHaveAttribute("href", `drivers.html?lang=${lang}`);
+		await expect(ways.nth(2)).toHaveAttribute("href", `together.html?lang=${lang}`);
+		await expect(page.locator("#asks > *, #wishes > *")).toHaveCount(0);
+		expect(await page.evaluate(() => document.scrollingElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+	});
 	test("a business can go straight from here to adding itself to the app, in either language", async ({ page }) => {
 		await noWeather(page);
 		await page.goto("/business.html?lang=en");

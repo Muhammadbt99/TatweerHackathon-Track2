@@ -64,7 +64,7 @@ for (const lang of LANGS) {
 		await expect(rides.locator(".demo-tag")).toHaveText(say("wish.example"));
 		await expect(rides.locator("li")).toHaveCount(3);
 		await expect(rides.locator("li").first()).toContainText("15:30");
-		const { violations } = await new AxeBuilder({ page }).include("#asks").include("#jump").analyze();
+		const { violations } = await new AxeBuilder({ page }).include("#asks").include("#who").analyze();
 		expect(violations).toEqual([]);
 		expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
 	});
