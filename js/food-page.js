@@ -11,6 +11,7 @@ import { load, save, started, isDemo, keepLang } from './store.js';
 import { loadData } from './data.js';
 import { whereToEat, km } from './eat.js';
 import { eatList } from './eat-view.js';
+import { loadReviews } from './reviews.js';
 import { basket, reportListing, listings, counted as count, photoUrl, listingLink, directionsLink, phoneLink, chatLink } from './listing.js';
 import { examplesFor } from './example-food.js';
 import { exampleUntil, leftSection } from './left.js';
@@ -281,6 +282,7 @@ async function start() {
   if (!data) { $('status').textContent = t('tripPage.offline'); return; }
   local = isDemo ? [] : await listings().catch(() => null); // the demo talks to no server
   drawWords();
+  loadReviews().then(fresh => { if (fresh) draw(); });
   keepLeft();
   addEventListener('hashchange', open);
   // the demo changes language with a message, not a reload (demo/demo.js)

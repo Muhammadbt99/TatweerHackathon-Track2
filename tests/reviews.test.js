@@ -27,6 +27,8 @@ test("a review sends the taps and nothing else; one that is in already counts as
 		assert.deepEqual(sent, [[`api/reviews/${"a".repeat(32)}`, { liked: true, about: ["food"] }]]);
 		globalThis.fetch = async () => new Response("{}", { status: 409 });
 		assert.equal(await sendReview("a", { liked: true, about: [] }), true);
+		globalThis.fetch = async () => new Response("{}", { status: 404 });
+		assert.equal(await sendReview("a", { liked: true, about: [] }), "closed");
 		globalThis.fetch = async () => { throw new Error("no signal"); };
 		assert.equal(await sendReview("a", { liked: true, about: [] }), false);
 	} finally { globalThis.fetch = real; }

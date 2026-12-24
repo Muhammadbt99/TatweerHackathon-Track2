@@ -29,12 +29,13 @@ export async function loadReviews() {
   return changed;
 }
 
-// 409: this visit has its review already, so it did arrive
+// true: it is in (409: this visit has its review already). 'closed': its day is over, or the cafe took its mark back.
+// false: no connection, so trying again can help.
 export async function sendReview(id, review) {
   if (isDemo) return true;
   try {
     const { status, answer } = await ask(`/${id}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(review) });
-    return status === 409 || answer?.ok === true;
+    return status === 404 ? 'closed' : status === 409 || answer?.ok === true;
   } catch { return false; }
 }
 
@@ -53,31 +54,37 @@ export function reviewLine(id) {
   return words ? el('p', { class: 'review-line' }, icon('check'), el('span', {}, words, isDemo && el('small', {}, ` ${t('review.example')}`))) : null;
 }
 
+const drafts = new Map(); // visit → { liked, picked }: a screen drawn again keeps a half-made review
+
 // For someone the cafe has marked as here. `done` is called once the review is in.
 export function reviewCard(id, place, done = () => {}, send = sendReview) {
   const box = el('section', { class: 'review', 'aria-label': t('review.ask', { place }) });
-  const picked = new Set(), said = el('p', { class: 'review-said', role: 'status' });
+  const draft = drafts.get(id) ?? { liked: null, picked: new Set() }, { picked } = draft;
+  drafts.set(id, draft);
+  const said = el('p', { class: 'review-said', role: 'status' });
   const question = el('p', { class: 'review-what' }), more = el('div', { class: 'review-more', hidden: true });
-  let liked = null;
-  const chips = ABOUT.map(what => el('button', { type: 'button', class: 'chip', 'aria-pressed': 'false', onclick: e => {
+  const chips = ABOUT.map(what => el('button', { type: 'button', class: 'chip', 'aria-pressed': String(picked.has(what)), onclick: e => {
     if (picked.has(what)) picked.delete(what); else picked.add(what);
     e.currentTarget.setAttribute('aria-pressed', String(picked.has(what)));
   } }, t(`review.what.${what}`)));
-  const choice = yes => el('button', { type: 'button', class: 'review-choice', 'aria-pressed': 'false', onclick: e => {
-    if (liked !== yes) { picked.clear(); for (const c of chips) c.setAttribute('aria-pressed', 'false'); }
-    liked = yes;
+  const openMore = () => { question.textContent = t(draft.liked ? 'review.askGood' : 'review.askBetter'); more.hidden = false; };
+  const choice = yes => el('button', { type: 'button', class: 'review-choice', 'aria-pressed': String(draft.liked === yes), onclick: e => {
+    if (draft.liked !== yes) { picked.clear(); for (const c of chips) c.setAttribute('aria-pressed', 'false'); }
+    draft.liked = yes;
     for (const b of box.querySelectorAll('.review-choice')) b.setAttribute('aria-pressed', String(b === e.currentTarget));
-    question.textContent = t(yes ? 'review.askGood' : 'review.askBetter');
-    more.hidden = false;
+    openMore();
   } }, t(yes ? 'review.good' : 'review.bad'));
   const go = el('button', { type: 'button', class: 'big', onclick: async () => {
     go.disabled = true;
-    if (await send(id, { liked, about: ABOUT.filter(what => picked.has(what)) })) {
-      box.replaceChildren(el('p', { class: 'review-thanks', role: 'status' }, t('review.thanks')));
+    const got = await send(id, { liked: draft.liked, about: ABOUT.filter(what => picked.has(what)) });
+    if (got) {
+      drafts.delete(id);
+      box.replaceChildren(el('p', { class: 'review-thanks', role: 'status' }, t(got === 'closed' ? 'review.closed' : 'review.thanks')));
       done();
     } else { go.disabled = false; said.textContent = t('review.notSent'); }
   } }, t('review.send'));
   more.append(question, el('div', { class: 'review-chips' }, chips), go, said, el('p', { class: 'review-private' }, t('review.private')));
   box.append(el('h3', {}, t('review.ask', { place })), el('div', { class: 'review-choices' }, choice(true), choice(false)), more);
+  if (draft.liked !== null) openMore();
   return box;
 }

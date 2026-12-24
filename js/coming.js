@@ -153,7 +153,7 @@ function reviewFor(app, id, after = () => {}) {
 
 // The same on the Now screen: every place that marked you as here and has no review yet.
 export const toReview = app => Object.keys(app.sent).filter(id => visitCame(app, id) && !app.sent[id].reviewed);
-export const reviewCards = app => toReview(app).map(id => reviewFor(app, id));
+export const reviewAt = (app, id) => reviewFor(app, id);
 
 function sentWords(app, id) {
   const { people, expected } = sentTo(app, id);

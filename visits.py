@@ -17,7 +17,7 @@ import sys
 import threading
 import unicodedata
 import time
-from collections import defaultdict, deque
+from collections import Counter, defaultdict, deque
 from contextlib import closing
 from datetime import date, datetime, timedelta, timezone
 
@@ -48,7 +48,7 @@ ANSWERS_A_DAY = 100     # "Did this plan help?" answers for the whole site
 WISH_DAYS = 14          # how far back the public counts go
 # A guest's review: what they tapped, from this list. js/reviews.js ABOUT and FROM are the same.
 REVIEW_ABOUT = ("food", "welcome", "speed", "price", "finding", "children")
-REVIEWS_FROM = 3        # a place's reviews show from this many, so nobody can tell whose is whose
+REVIEWS_FROM = 3        # a place's reviews show in complete groups of this many, so nobody can tell whose is whose
 REVIEW_DAYS = 90        # how far back they go
 CAFES_FOR_TOTALS = 3    # taps and visits are public only as a total of this many cafes: one cafe's numbers are its own
 ASKS_A_TRAIN = 40       # "we need a ride" groups for one train: a train has up to 400 seats
@@ -535,7 +535,8 @@ class Book:
             raise Problem(400)
         with closing(self.open()) as db, db:
             db.execute("BEGIN IMMEDIATE")
-            row = db.execute("SELECT place, date, came, reviewed FROM visits WHERE id = ? AND NOT cancelled AND NOT demo", (id,)).fetchone()
+            row = db.execute("SELECT place, date, came, reviewed FROM visits WHERE id = ? AND date = ? AND NOT cancelled AND NOT demo",
+                             (id, cafe_today(self.clock()).isoformat())).fetchone()
             if not row or not row["came"]:
                 raise Problem(404)
             if row["reviewed"]:
@@ -545,21 +546,24 @@ class Book:
 
     def reviews(self, place=None):
         """{place: {"n", "liked", "good": {"food": 2}}} for every place visitors can send to, once it has REVIEWS_FROM.
+        New ones wait for a complete group: shown one by one, a cafe could match each to the guest it has just marked.
         For one place's own board (only after check_key) also "better": what guests who were not happy tapped."""
         since = (cafe_today(self.clock()) - timedelta(days=REVIEW_DAYS)).isoformat()
         found = {}
         with closing(self.open()) as db:
             shown = {place} if place else set(self.boards(db))
-            for row in db.execute("SELECT place, liked, about FROM reviews WHERE date >= ?", (since,)):
-                if row["place"] not in shown:
-                    continue
+            rows = [r for r in db.execute("SELECT place, liked, about FROM reviews WHERE date >= ? ORDER BY rowid", (since,)) if r["place"] in shown]
+            room = {p: n - n % REVIEWS_FROM for p, n in Counter(r["place"] for r in rows).items()}
+            for row in rows:
+                if not room[row["place"]]:
+                    continue  # waits for its group
+                room[row["place"]] -= 1
                 one = found.setdefault(row["place"], {"n": 0, "liked": 0, "good": {}, "better": {}})
                 one["n"] += 1
                 one["liked"] += row["liked"]
                 tally = one["good" if row["liked"] else "better"]
                 for what in filter(None, row["about"].split(",")):
                     tally[what] = tally.get(what, 0) + 1
-        found = {p: r for p, r in found.items() if r["n"] >= REVIEWS_FROM}
         if place:
             return found.get(place)
         return {p: {k: v for k, v in r.items() if k != "better"} for p, r in found.items()}

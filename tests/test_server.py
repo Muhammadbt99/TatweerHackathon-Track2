@@ -660,8 +660,18 @@ class Reviews(Running):
         own = self.api("GET", "boards/palm-cafe", **{"X-Board-Key": self.keys["palm-cafe"]})[1]["reviews"]
         self.assertEqual(own, {**public, "better": {"speed": 1}})
         self.assertIsNone(self.api("GET", "boards/other-cafe", **{"X-Board-Key": self.keys["other-cafe"]})[1]["reviews"])
+        for n in [4, 5]:  # one at a time, a cafe could match a review to the guest it has just marked
+            self.assertEqual(self.review(self.came(n), False, ["welcome"]), 200)
+            self.assertEqual(self.api("GET", "reviews")[1]["reviews"], {"palm-cafe": public})
+        self.review(self.came(6))
+        self.assertEqual(self.api("GET", "reviews")[1]["reviews"]["palm-cafe"]["n"], 6)
         with closing(sqlite3.connect(self.book.file)) as db:  # nothing that says who it was
             self.assertEqual([row[1] for row in db.execute("PRAGMA table_info(reviews)")], ["date", "place", "liked", "about"])
+
+    def test_not_after_its_day(self):
+        id = self.came(1)
+        self.time = NOON + 86400
+        self.assertEqual(self.review(id), 404)
 
     def test_nothing_else_gets_in(self):
         id = self.came(1)
