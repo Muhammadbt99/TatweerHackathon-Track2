@@ -27,5 +27,6 @@ export function calendarSheet(app, pick) {
     el('div', { class: 'cal-grid' }, week.map(date => el('span', { class: 'cal-week', 'aria-hidden': 'true' }, say(date, { weekday: language() === 'ar' ? 'narrow' : 'short' }))),
       dates.filter(date => date.startsWith(month)).map(day))));
   const box = app.sheet(t('calendar.title'), el('p', { class: 'cal-key' }, t('calendar.key', { station: app.stationName(form.station) })), ...months);
+  app.redoSheet = () => calendarSheet(app, pick); // in the other language, if it changes while open
   (box.querySelector('[aria-pressed=true]') ?? box.querySelector('.cal-day'))?.focus();
 }

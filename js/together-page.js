@@ -203,7 +203,16 @@ async function host(id, key, mine) {
   if (mine !== visit) return;
   if (!isDemo && !kept('hosted').some(x => x.id === id)) keep('hosted', [{ id, key, title: g.title, date: g.date }, ...kept('hosted')].slice(0, 30)); // opened from the kept address
   const live = el('div', { class: 'to-live' }), lost = el('p', { class: 'to-lost', role: 'status' });
-  let status = g.status, before = '';
+  const approval = el('p', { role: 'status' }); // a host who asked to be public: are we still looking at it, or can everyone see it?
+  let status = g.status, before = '', told = null;
+  const sayApproval = () => {
+    const is = !g.open || isOver(g, Date.now()) ? '' : g.listed ? 'listed' : 'waiting';
+    if (is === told) return;
+    told = is;
+    approval.hidden = !is;
+    approval.className = `to-approval${is === 'listed' ? ' yes' : ''}`;
+    approval.replaceChildren(...(is ? [icon(is === 'listed' ? 'check' : 'bell'), el('span', {}, w(`host.${is}`))] : []));
+  };
   const line = el('input', { type: 'text', maxLength: MOST.note, value: g.say, dir: 'auto' });
   const draw = () => {
     const now = JSON.stringify([g.groups, g.needs, g.brought, g.status, language()]);
@@ -224,11 +233,11 @@ async function host(id, key, mine) {
   };
   const invite = linkTo(id);
   $('page').replaceChildren(
-    el('p', { class: 'to-kind' }, w('host.title')), el('h1', { dir: 'auto' }, g.title), g.open ? el('p', { class: `to-check${g.listed ? ' yes' : ''}` }, icon(g.listed ? 'check' : 'bell'), el('span', {}, w(g.listed ? 'host.listed' : 'host.waiting'))) : '', el('p', { class: 'to-when' }, whenText(g)), el('p', { class: 'to-where', dir: 'auto' }, icon('pin'), g.place), homeLine(g.station, g.date, g.begin) ?? '', lost,
+    el('p', { class: 'to-kind' }, w('host.title')), el('h1', { dir: 'auto' }, g.title), approval, el('p', { class: 'to-when' }, whenText(g)), el('p', { class: 'to-where', dir: 'auto' }, icon('pin'), g.place), homeLine(g.station, g.date, g.begin) ?? '', lost,
     el('div', { class: 'to-host' }, live, el('div', { class: 'to-side' },
       el('section', { class: 'to-invite' }, el('h2', {}, w('host.invite')), qrSvg(invite, w('host.scan')), el('p', {}, w('host.scan')),
         el('div', { class: 'to-buttons' }, plain(w('host.copy'), () => copy(invite), 'share'), plain(w('host.print'), () => window.print(), 'print'), plain(w('host.guest'), () => { location.hash = `g=${id}`; }, 'go')),
-        ),
+      ),
       el('section', { class: 'to-tell' }, el('h2', {}, w('host.news')), chips(STATUSES.map(s => [s, w(`statuses.${s}`)]), status, w('host.news'), s => { status = s; }),
         el('label', { class: 'to-field' }, el('span', {}, w('host.say')), line),
         plain(w('host.tell'), async () => { try { await them.say(id, key, status, line.value.trim()); say(w('host.told')); } catch (error) { failed(error); } }, 'bell')),
@@ -238,11 +247,12 @@ async function host(id, key, mine) {
             if (!confirm(w('host.removeSure'))) return;
             try { await them.remove(id, key); keep('hosted', kept('hosted').filter(x => x.id !== id)); location.hash = ''; } catch (error) { failed(error); }
           }))))));
+  sayApproval();
   draw();
   const again = async () => {
     if (mine !== visit) return;
     if (!document.hidden) {
-      try { const fresh = await them.screen(id, key); if (mine !== visit) return; g = fresh; lost.textContent = ''; draw(); }
+      try { const fresh = await them.screen(id, key); if (mine !== visit) return; g = fresh; lost.textContent = ''; sayApproval(); draw(); }
       catch (error) { if (mine !== visit) return; if (error.why === 'gone' || error.why === 'key') { gone(error); return; } lost.textContent = w('host.lost'); }
     }
     timer = setTimeout(again, LOOK_AGAIN);

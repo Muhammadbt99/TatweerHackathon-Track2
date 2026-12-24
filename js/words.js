@@ -128,7 +128,7 @@ export const WORDS = {
     // The Visitor Board, on the cafe's screen
     board: {
       title: 'Arrivals', time: 'Expected', people: 'People', train: 'Train', when: 'Arriving', home: 'home {time}',
-      in: '{time}', look: 'Example, made-up cafe. Train visitors tap “I’m coming”, and you see how many and when.', lookYes: 'Want this for your cafe? Reply “yes” to our message. Free, and you can stop any time.', mins: '{n} mins', now: 'Any minute', ago: '{time} ago', came: 'Here',
+      in: '{time}', look: 'Example: the cafe and visitors are made up, and nothing you tap is sent. Real visitors tap “I’m coming”, and you see how many and when.', lookYes: 'Want this for your place? Reply to our message with your opening hours and your Instagram or website. Questions? Just reply. Free, and you can stop any time.', mins: '{n} mins', now: 'Any minute', ago: '{time} ago', came: 'Here',
       theyCame: 'They came', undo: 'Undo',
       car: 'By car', lineCar: '{people}, expected {time}, by car', waitCar: 'They come by car. You can mark them from {time}.',
       waitTrain: 'The train gets in at {time}. You can mark them after that.',
@@ -214,7 +214,7 @@ export const WORDS = {
     whenApproved: 'Your page and its QR code open for visitors as soon as it’s approved.',
     noTimetableShort: 'no timetable yet',
     calendar: { title: 'Which day?', key: 'The small number is how many trains reach {station} that day. A dash means no timetable yet.', train: '1 train in', trains: '{n} trains in' },
-    install: { link: 'Get the app', title: 'Put Qadimoon on your phone', iphone: 'Open this page in Safari.|Tap the Share button.|Tap “Add to Home Screen”, then “Add”.', android: 'Open this page in Chrome.|Tap the three dots at the top.|Tap “Add to Home screen” or “Install app”.', computer: 'On your phone, open track2.technebula.org.|Open this menu again and tap “Get the app”.' },
+    install: { link: 'Get the app', title: 'Put Qadimoon on your phone', iphone: 'Open this page in Safari.|Tap the Share button. If you can’t see it, tap the three dots first.|Tap “Add to Home Screen”, then “Add”.|Plan your day in the new app: a plan made in Safari stays in Safari.', android: 'Open this page in Chrome.|Tap the three dots at the top.|Tap “Add to Home screen” or “Install app”.', computer: 'On your phone, open track2.technebula.org.|Open this menu again and tap “Get the app”.' },
     noTimetableDay: 'We have no train timetable for this day. These are your own times: check them against your ticket.',
     overnight: 'Your train home is the next morning. This plan does not cover the night: arrange somewhere to stay.',
     fromLast: 'Worked out from {place}. Sleeping somewhere else? Leave from there in time to be at the station by {time}.',
@@ -550,7 +550,7 @@ export const WORDS = {
 
     board: {
       title: 'الوصول', time: 'الوقت المتوقع', people: 'العدد', train: 'القطار', when: 'يصلون', home: 'العودة {time}',
-      in: '{time}', look: 'مثال لمقهى خيالي. يضغط زوار القطار «أنا قادم»، فتعرف عددهم ووقت وصولهم.', lookYes: 'تريد هذا لمقهاك؟ رُدّ على رسالتنا بكلمة «نعم». مجاني، ويمكنك التوقف في أي وقت.', mins: '{n} دقيقة', now: 'في أي لحظة', ago: 'قبل {time}', came: 'وصلوا',
+      in: '{time}', look: 'مثال: المقهى والزوار خياليون، ولا يُرسل شيء مما تضغطه. يضغط الزوار الحقيقيون «أنا قادم»، فتعرف عددهم ووقت وصولهم.', lookYes: 'تريد هذا لمكانك؟ رُدّ على رسالتنا بأوقات العمل وحسابك في إنستغرام أو موقعك. لديك سؤال؟ اكتبه في ردّك. مجاني، ويمكنك التوقف في أي وقت.', mins: '{n} دقيقة', now: 'في أي لحظة', ago: 'قبل {time}', came: 'وصلوا',
       theyCame: 'وصلوا', undo: 'تراجع',
       car: 'بالسيارة', lineCar: '{people}، الوصول المتوقع {time}، بالسيارة', waitCar: 'يأتون بالسيارة. يمكنك تسجيل وصولهم من {time}.',
       waitTrain: 'القطار يصل {time}. يمكنك تسجيل وصولهم بعد ذلك.',
@@ -633,7 +633,7 @@ export const WORDS = {
     whenApproved: 'تُفتح صفحتك ورمز QR للزوار فور الموافقة عليها.',
     noTimetableShort: 'لا جدول بعد',
     calendar: { title: 'في أي يوم؟', key: 'الرقم الصغير هو عدد القطارات التي تصل إلى {station} في ذلك اليوم. والشرطة تعني أن الجدول لم يصدر بعد.', train: 'قطار واحد يصل', trains: 'عدد القطارات التي تصل: {n}' },
-    install: { link: 'احصل على التطبيق', title: 'ضع قادمون على هاتفك', iphone: 'افتح هذه الصفحة في Safari.|اضغط زر المشاركة.|اضغط «إضافة إلى الشاشة الرئيسية» ثم «إضافة».', android: 'افتح هذه الصفحة في Chrome.|اضغط النقاط الثلاث في الأعلى.|اضغط «إضافة إلى الشاشة الرئيسية» أو «تثبيت التطبيق».', computer: 'افتح track2.technebula.org على هاتفك.|افتح هذه القائمة مرة أخرى واضغط «احصل على التطبيق».' },
+    install: { link: 'احصل على التطبيق', title: 'ضع قادمون على هاتفك', iphone: 'افتح هذه الصفحة في Safari.|اضغط زر المشاركة. إن لم تره، فاضغط النقاط الثلاث أولًا.|اضغط «إضافة إلى الشاشة الرئيسية» ثم «إضافة».|خطّط ليومك في التطبيق الجديد: الخطة التي أعددتها في Safari تبقى في Safari.', android: 'افتح هذه الصفحة في Chrome.|اضغط النقاط الثلاث في الأعلى.|اضغط «إضافة إلى الشاشة الرئيسية» أو «تثبيت التطبيق».', computer: 'افتح track2.technebula.org على هاتفك.|افتح هذه القائمة مرة أخرى واضغط «احصل على التطبيق».' },
     noTimetableDay: 'ليس لدينا جدول قطارات لهذا اليوم. هذه أوقاتك أنت: تحقق منها في تذكرتك.',
     overnight: 'قطار عودتك في صباح اليوم التالي. هذه الخطة لا تشمل الليل: رتّب مكانًا تبيت فيه.',
     fromLast: 'محسوب من {place}. هل ستبيت في مكان آخر؟ انطلق منه لتكون في المحطة قبل الساعة {time}.',

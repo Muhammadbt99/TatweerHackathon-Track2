@@ -262,6 +262,7 @@ html[lang="ar"] .rail-title span[lang="en"] { display: none; }
 
 /* The example an owner is sent: no button they cannot press yet, and what to do if they want it */
 .look-owner .cell.press:has(.not-yet) { display: none; }
+.look-owner .dot, .look-owner .tuck { display: none; } /* an example is not live, and an owner sees only what matters first */
 .yes { order: 4; grid-column: 1 / -1; margin: 0; padding: 16px 20px; border-radius: 18px; background: var(--brass); color: #1b1a2e; font-size: 1.125rem; font-weight: 700; line-height: 1.4; text-align: center; }
 .yes[hidden] { display: none; }
 .look-owner .demo-tag { max-width: 34rem; border-radius: 18px; line-height: 1.35; text-align: center; }

@@ -117,13 +117,13 @@ export function example(words, trains, now = Date.now()) {
     return { ...rest, coming: guests.reduce((sum, x) => sum + x.people, 0), brought: g.wants.map((_w, i) => guests.reduce((sum, x) => sum + (x.brings[i] ?? 0), 0)) };
   };
   return {
-    list: async () => [...all.values()].map(show),
+    list: async () => [show(get(EXAMPLE.id))], // as on the real page: one you make waits for our approval
     make: async body => { const id = newGuest().slice(16), key = newGuest(); add(id, key, body); return { id, key }; },
     look: async id => show(get(id)),
     screen: async id => {
       const g = get(id), needs = {};
       for (const x of g.guests.values()) for (const need of x.needs) needs[need] = (needs[need] ?? 0) + 1;
-      return { ...show(g), listed: false, needs, groups: [...g.guests.values()].map(({ n, people, train, came }) => ({ n, people, train, came })) };
+      return { ...show(g), listed: id === EXAMPLE.id, needs, groups: [...g.guests.values()].map(({ n, people, train, came }) => ({ n, people, train, came })) };
     },
     come: async (id, guest, body) => {
       const g = get(id), others = [...g.guests].filter(([key]) => key !== guest).reduce((sum, [, x]) => sum + x.people, 0);

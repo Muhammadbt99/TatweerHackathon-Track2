@@ -249,7 +249,7 @@ function drawOwner(board, clock) {
     known && board.demo > 0 && !isDemo && el('p', { class: 'owner-note' }, t('owner.demoTaps', { n: board.demo })),
     known && board.later.length > 0 && el('p', { class: 'owner-later' }, el('strong', {}, `${t('board.later')}: `),
       board.later.map(d => t('pair', { a: dateText(d.date), b: group(d.people) })).join(' · ')),
-    known && (arrivals.length > 0 || board.expected > 0 || board.later.length > 0) && el('button', { class: 'send-day', type: 'button', onclick: sendDay }, icon('share'), t(evening(clock) ? 'owner.sendTomorrow' : 'owner.sendToday')),
+    !LOOK && known && (arrivals.length > 0 || board.expected > 0 || board.later.length > 0) && el('button', { class: 'send-day', type: 'button', onclick: sendDay }, icon('share'), t(evening(clock) ? 'owner.sendTomorrow' : 'owner.sendToday')),
   ]);
   // The day's totals, for an owner who opens "More about today".
   put($('owner-more'), key, [

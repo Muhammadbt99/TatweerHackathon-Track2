@@ -32,9 +32,9 @@ export function trainScreen(app) {
   const [y, m, d] = form.date.split('-').map(Number);
   const weekday = new Intl.DateTimeFormat(language() === 'ar' ? 'ar-AE' : 'en-GB', { weekday: 'long', timeZone: 'UTC' }).format(Date.UTC(y, m - 1, d));
   // the chosen day on two lines ("Today" / "19 Dec"); a tap opens the calendar
-  const dayPick = el('button', { type: 'button', class: 'day-pick', 'aria-haspopup': 'dialog', 'aria-label': `${t('day')}: ${dateText(form.date)}`,
+  const dayPick = el('button', { type: 'button', class: 'day-pick', 'aria-haspopup': 'dialog',
     onclick: () => calendarSheet(app, date => { form.date = date; Object.assign(form, snapTrains(form, app.data.trains)); changed(); app.redraw(); document.querySelector('.day-pick')?.focus(); }) },
-    el('span', { class: 'day-shown' }, el('small', {}, form.date === today ? t('todayWord') : weekday), el('span', {}, dateText(form.date, language(), false))));
+    el('span', { class: 'sr' }, `${t('day')}: `), el('span', { class: 'day-shown' }, el('small', {}, form.date === today ? t('todayWord') : weekday), el('span', {}, dateText(form.date, language(), false))));
 
   // --- the two times ---
   const running = app.data.trains.filter(x => runsOn(x, form.date));

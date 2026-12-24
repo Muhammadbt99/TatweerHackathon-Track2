@@ -24,10 +24,17 @@ for (const lang of LANGS) {
 		await expect(page.getByRole("dialog", { name: w("install.title") }).locator("li").first()).toBeVisible();
 	});
 
-	test(`[${lang}] a host who asks to be public is told it waits for approval`, async ({ page }) => {
-		await page.goto(`/together.html?demo=1&lang=${lang}`);
-		await page.getByText(w("together.host.title")).first().click();
-		await expect(page.locator(".to-check")).toHaveText(w("together.host.waiting"));
+	test(`[${lang}] a host who asked to be public waits for our approval, and sees it arrive`, async ({ page }) => {
+		const id = "a".repeat(16), key = "b".repeat(32);
+		let listed = false;
+		const date = new Date(Date.now() + 3 * 86400000).toISOString().slice(0, 10);
+		await page.route(`**/api/gatherings/${id}/screen`, (route) => route.fulfill({ json: { ok: true, gathering: {
+			id, title: "Farm morning", kind: "farm", place: "The farm gate", date, begin: 600, station: "liwa", seats: 0, note: "", wants: [], open: true,
+			status: "on", say: "", coming: 0, brought: [], groups: [], needs: {}, listed } } }));
+		await page.goto(`/together.html?lang=${lang}#g=${id}&key=${key}`);
+		await expect(page.locator(".to-approval")).toHaveText(w("together.host.waiting"));
+		listed = true;
+		await expect(page.locator(".to-approval")).toHaveText(w("together.host.listed"), { timeout: 9000 });
 	});
 }
 

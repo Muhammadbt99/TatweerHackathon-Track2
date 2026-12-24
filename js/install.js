@@ -10,10 +10,15 @@ addEventListener('appinstalled', () => { offer = null; document.querySelector('.
 const installed = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
 const phone = () => (/iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1) ? 'iphone' : /Android/.test(navigator.userAgent) ? 'android' : 'computer');
 
+function steps(app) {
+  app.sheet(t('install.title'), el('ol', { class: 'install-steps' }, t(`install.${phone()}`).split('|').map(step => el('li', {}, step))));
+  app.redoSheet = () => steps(app); // in the other language, if it changes while open
+}
+
 export function installItem(app) {
   if (installed()) return null;
   return el('li', { class: 'get-app' }, el('button', { type: 'button', onclick: async () => {
     if (offer) { const asked = offer; offer = null; await asked.prompt(); return; } // it can be used once
-    app.sheet(t('install.title'), el('ol', { class: 'install-steps' }, t(`install.${phone()}`).split('|').map(step => el('li', {}, step))));
+    steps(app);
   } }, icon('plus'), el('span', {}, t('install.link'))));
 }

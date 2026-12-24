@@ -42,7 +42,7 @@ for (const lang of ["en", "ar"]) {
 
 test("the cafe's own screen shows its reviews, and says they are an example", async ({ page }) => {
 	const w = words("en");
-	await page.goto("/board.html?demo=1&look=owner&lang=en");
+	await page.goto("/board.html?demo=1&lang=en");
 	await page.locator("#more-word").click();
 	await expect(page.locator(".board-reviews")).toContainText("11 of 12 guests liked it. Best: Food and drink, Welcome. Could be better: Finding it.");
 	await expect(page.locator(".board-reviews")).toContainText(w("review.example"));

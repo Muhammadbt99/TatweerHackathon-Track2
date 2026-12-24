@@ -16,6 +16,7 @@ for (const lang of LANGS) {
 		const cut = await page.evaluate(() => [...document.querySelectorAll(".flap.word .half")].filter((h) => h.firstElementChild && h.firstElementChild.getBoundingClientRect().width > h.getBoundingClientRect().width + 1).length);
 		expect(cut, "no word on the board is cut off").toBe(0);
 		await expect(page.locator("#score")).toBeHidden();
+		await expect(page.locator(".send-day, .tuck:visible, .dot:visible")).toHaveCount(0); // nothing here can really be sent
 		await expect(page.locator("#owner-sum")).not.toContainText("59%");
 		expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
 	});

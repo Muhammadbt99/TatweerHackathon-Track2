@@ -20,9 +20,10 @@
 .to-none { padding: 18px; border-radius: 18px; background: var(--paper); }
 .to-example a { display: inline-flex; align-items: center; }
 .to-when { font-size: 1.1875rem; font-weight: 600; }
-.to-check { display: flex; align-items: center; gap: 10px; margin-block: 10px; padding: 12px 16px; border-radius: 14px; background: #f6dfae; color: var(--ink); font-weight: 600; }
-.to-check .icon { flex: none; width: 22px; height: 22px; }
-.to-check.yes { background: #dcebd9; color: #1c4a33; }
+.to-approval { display: flex; align-items: center; gap: 10px; margin-block: 10px; padding: 12px 16px; border-radius: 14px; background: #f6dfae; color: var(--ink); font-weight: 600; }
+.to-approval .icon { flex: none; width: 22px; height: 22px; }
+.to-approval[hidden] { display: none; }
+.to-approval.yes { background: #dcebd9; color: #1c4a33; }
 .to-where { display: flex; align-items: center; gap: 6px; overflow-wrap: anywhere; }
 .to-note { padding: 12px 16px; border-radius: 14px; background: var(--paper); overflow-wrap: anywhere; }
 .to-home { display: flex; align-items: flex-start; gap: 8px; padding: 10px 14px; border-radius: 14px; background: rgb(28 85 64 / .12); line-height: 1.4; }
@@ -85,7 +86,7 @@
 
 /* the poster: its name, when, where and the code */
 @media print {
-  .to-page .bar, .to-page .biz-view, .to-page .to-kind, .to-live, .to-tell, .to-keep, .to-buttons, .to-invite h2, .to-check, .to-lost, .to-news { display: none !important; }
+  .to-page .bar, .to-page .biz-view, .to-page .to-kind, .to-live, .to-tell, .to-keep, .to-buttons, .to-invite h2, .to-approval, .to-lost, .to-news { display: none !important; }
   .to-page, .to-page .gap-sheet, .to-invite { background: #fff !important; box-shadow: none !important; margin: 0 auto !important; }
   .to-page #page { text-align: center; justify-items: center; }
   .to-page h1 { font-size: 48pt; }
