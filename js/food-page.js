@@ -11,6 +11,8 @@ import { load, save, started, isDemo, keepLang } from './store.js';
 import { loadData } from './data.js';
 import { whereToEat, km } from './eat.js';
 import { eatList } from './eat-view.js';
+import { openText, sortOpen } from './open-at.js';
+import { cafeNow } from './visits.js';
 import { loadReviews } from './reviews.js';
 import { basket, reportListing, listings, counted as count, photoUrl, listingLink, directionsLink, phoneLink, chatLink } from './listing.js';
 import { examplesFor } from './example-food.js';
@@ -237,12 +239,34 @@ function draw() {
   $('wishes').replaceChildren(wishCard(station, undefined, wished));
   $('status').textContent = local === null ? t('food.offline') : here.length || examples.length ? '' : t('food.none');
   const s = data.stations.find(x => x.id === station);
-  const more = s ? whereToEat(data, s).filter(p => !joinedFor(data.places, station).some(j => j.id === p.id)) : []; // those have a card above
   $('moreTitle').textContent = t('food.more');
-  $('more').replaceWith(Object.assign(eatList(more), { id: 'more', className: 'eat food-more-list' }));
+  drawOpen(s ? whereToEat(data, s) : []);
   $('foot').replaceChildren(
     el('a', { class: 'link', href: 'mine.html' }, icon('plus'), t('food.add')));
   open();
+}
+
+// The places to eat, with the ones open when you get there first. "When" starts at your saved trip, or now.
+let when = null; // 'now', 'trip' or minutes of today, once chosen
+function drawOpen(places) {
+  const today = dubaiDate(now()), minute = Math.floor((now() - Date.parse(`${today}T00:00:00+04:00`)) / 60000);
+  const trip = tripHere({ station }), arrive = trip ? toMinutes(trip.arrive) : null;
+  const ahead = arrive !== null && (trip.date > today || arrive > minute);
+  if (when === null || (when === 'trip' && !ahead) || (typeof when === 'number' && when <= minute)) when = ahead ? 'trip' : 'now';
+  const at = when === 'trip' ? { date: trip.date, minutes: arrive } : { date: today, minutes: when === 'now' ? minute : when };
+  const times = Array.from({ length: 52 }, (_, i) => i * 30).filter(m => m > minute); // until 01:30 tonight
+  const choose = el('select', { id: 'open-when', onchange: () => { when = ['now', 'trip'].includes(choose.value) ? choose.value : Number(choose.value); drawOpen(places); $('open-when').focus(); } },
+    el('option', { value: 'now', selected: when === 'now' }, t('food.openNow')),
+    ahead && el('option', { value: 'trip', selected: when === 'trip' }, t('food.openTrip', { date: dateText(trip.date), time: trip.arrive })),
+    times.map(m => el('option', { value: String(m), selected: when === m }, clockText(m))));
+  const full = p => data.places.find(x => x.id === p.id) ?? p;
+  const rows = sortOpen(places.map(p => ({ ...full(p), row: p })), at.date, at.minutes, { today: cafeNow(now()).date });
+  const said = new Map(rows.map(r => [r.place.row.id, { group: r.group, text: openText(r, r.place) }]));
+  const list = groups => eatList(rows.filter(r => groups.includes(r.group) === true).map(r => r.place.row), false, p => said.get(p.id));
+  const shut = rows.filter(r => r.group === 'closed').length;
+  $('more').replaceChildren(el('label', { class: 'open-when' }, el('span', {}, t('food.openWhen')), choose),
+    list(['left', 'open', 'unknown']),
+    ...(shut ? [el('details', { class: 'gap-more' }, el('summary', {}, t('food.openShut', { n: shut })), list(['closed']))] : []));
 }
 
 // food.html#<id>: that business, scrolled to, menu open

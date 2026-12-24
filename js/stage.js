@@ -343,7 +343,7 @@ function words() {
   if (live) hall.words();
   if ($('qr-box').open) showQr();
   const other = language() === 'en' ? 'ar' : 'en';
-  drawBack(document.querySelector('.track'), 'try.html', true);
+  drawBack(document.querySelector('.track'), './', true);
   $('lang').textContent = other === 'ar' ? 'عربي' : 'EN';
   $('lang').title = t('otherLanguage'); // its name is the word you see, for voice control
   $('lang').lang = other;

@@ -7,12 +7,14 @@ import { reviewLine } from './reviews.js';
 
 export const distanceText = (n, fromYou = false) => (n < 0.3 ? t(fromYou ? 'eat.hereYou' : 'eat.here') : t(fromYou ? 'eat.kmYou' : 'eat.km', { n: n < 10 ? n.toFixed(1) : Math.round(n) }));
 
-export function eatList(list, fromYou = false) {
+// `open`: for each place, is it open at the chosen time (js/open-at.js): { group, text }. Said instead of its usual hours.
+export function eatList(list, fromYou = false, open = null) {
   return el('ul', { class: 'eat' }, list.map(p => el('li', {},
     el('span', { class: 'eat-node', 'aria-hidden': 'true' }, icon(p.kind === 'cafe' ? 'cafe' : 'restaurant')),
     el('div', { class: 'eat-what' },
       el('h3', { dir: 'auto' }, pick(p.name)),
-      el('p', {}, `${t(`eat.kind.${p.kind}`)} · ${distanceText(p.km, fromYou)}`), p.hours && el('p', {}, t('eat.hours', p.hours)), p.note && el('p', {}, pick(p.note)), p.ours && reviewLine(p.id)),
+      el('p', {}, `${t(`eat.kind.${p.kind}`)} · ${distanceText(p.km, fromYou)}`),
+        open ? el('p', { class: `eat-open ${open(p).group}` }, open(p).text) : [p.hours && el('p', {}, t('eat.hours', p.hours)), p.note && el('p', {}, pick(p.note))], p.ours && reviewLine(p.id)),
     el('div', { class: 'eat-go' },
       p.phone && el('a', { class: 'eat-call', href: callLink(p.phone), 'aria-label': `${t('eat.call')}: ${pick(p.name)}` }, icon('phone')),
       el('a', { class: 'eat-map', href: mapLink(p), target: '_blank', rel: 'noopener' }, t('eat.map'))))));

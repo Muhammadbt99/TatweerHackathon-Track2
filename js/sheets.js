@@ -7,6 +7,7 @@ import { taxiEstimate } from './rides.js';
 import { span, time } from './screen-day.js';
 import { callLink, visitMessage, whatsappLink } from './messages.js';
 import { now } from './clock.js';
+import { toMinutes } from './time.js';
 import { alarmFile, alarmFileName, giveCalendar, googleLink, onIphone } from './ics.js';
 import { whereToEat } from './eat.js';
 import { reviewLine } from './reviews.js';
@@ -15,6 +16,7 @@ import { nearStation } from './essentials.js';
 import { mapLink } from './eat.js';
 import { askCard, canAsk } from './ride-asks.js';
 import { driverDay, driverLink } from './help.js';
+import { anyRide } from './any-ride.js';
 
 // Places you could add, or swap in at position `replace`. The ones that fit come first.
 // `picked` runs before the change (the sheet closes). `fitting`: only the ones that fit, at most that many.
@@ -95,7 +97,16 @@ export function ridesSheet(app) {
         ? el('a', { class: 'ride-call', href: callLink(r.phone) }, icon('phone'), el('span', { dir: 'ltr' }, phoneShown(r.phone)))
         : r.url ? el('a', { class: 'ride-call quiet-call', href: r.url, target: '_blank', rel: 'noopener' }, icon('go'), t('openSite'))
         : el('span', { class: 'ride-app' }, t('inTheirApp'))))),
-    driverDay(app) && driverLink(app));
+    driverDay(app) && driverLink(app),
+    app.data.pickups.length > 0 && rideCard(app));
+}
+
+// A ride between any two public places: open for people who came by road. By train the ride from the station comes first.
+function rideCard(app) {
+  const { by, date, people, arrive } = app.form, { pickups, rides, drives } = app.data;
+  const card = anyRide({ places: pickups, rides, km: drives.km, date, people, at: toMinutes(arrive),
+    from: by ? 'mezairaa-bus' : 'liwa-station', to: app.order?.includes('liwa-village') ? 'liwa-village' : 'tal-moreeb' });
+  return by ? card : el('details', { class: 'gap-more any-more' }, el('summary', {}, t('rideElse')), card);
 }
 
 // What "how far" is measured from: the station, or for people who come by road the place they start from.
