@@ -250,6 +250,15 @@ class SendingAVisit(Running):
         finally:
             visits.MOST_A_DAY = usual
 
+    def test_one_train_cannot_fill_the_day(self):
+        visits.MOST_A_TRAIN, usual = 2, visits.MOST_A_TRAIN
+        try:
+            self.assertEqual([self.send(f"{i:032x}") for i in range(3)], [200, 200, 429])
+            self.assertEqual(self.send(f"{0:032x}", people=5), 200)  # a change is not a new one
+            self.assertEqual(self.send(f"{9:032x}", trainIn=561), 200)  # another train is still open
+        finally:
+            visits.MOST_A_TRAIN = usual
+
 
 class TheCafesBoard(Running):
     def test_nobody_can_look_without_the_key(self):

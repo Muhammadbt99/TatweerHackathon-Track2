@@ -134,9 +134,14 @@ test('the board shows today only, with who comes next at the top', () => {
   assert.deepEqual(board.later, [{ date: '2026-12-20', people: 7 }]);
 });
 
+test('still to come leaves out who is here and who is more than an hour late', () => {
+  const visits = [visit({ key: 1, people: 12, expected: 939 }), visit({ key: 2, people: 4, expected: 1010 }), visit({ key: 3, people: 2, expected: 950, came: true })];
+  assert.equal(boardFor(visits, { date: good.date, minutes: 1000 }).waiting, 4);
+});
+
 test('an empty board is still a board', () => {
   assert.deepEqual(boardFor([], { date: '2026-12-19', minutes: 940 }),
-    { lines: [], expected: 0, came: 0, groups: 0, arrived: 0, onTime: 0, demo: 0, later: [] });
+    { lines: [], expected: 0, came: 0, groups: 0, arrived: 0, onTime: 0, demo: 0, waiting: 0, later: [] });
 });
 
 test('on time means within 20 minutes either side of the board’s time, the same rule as the server', () => {

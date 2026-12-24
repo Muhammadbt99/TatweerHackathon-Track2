@@ -20,7 +20,7 @@ import { qrSvg } from './qr.js';
 import { flap, timeFlaps } from './flaps.js';
 import { post } from './post.js';
 import { makeSound } from './sound.js';
-import { EXAMPLE_DAYS, scoreCard } from './score.js';
+import { EXAMPLE_DAYS, FEWEST, scoreCard, scoreDays } from './score.js';
 import { dayLook, dayReasons, liwaWeather } from './busy.js';
 
 // A ding when a new visitor appears: useful in a busy cafe. On by default, from the owner's first tap
@@ -54,6 +54,9 @@ let heardAt = 0;          // when we last heard something
 const lines = [];         // the lines on the board, top to bottom
 const glowing = new Map();
 const hidden = new Map(); // key → expected|people, for old rows the cafe chose to hide
+// Groups the owner chose not to count, because they look made up: "key|expected|people". Kept on this device only.
+// If the visitor changes the time or the group, it is counted again.
+const notCounted = new Set(load('notCounted') ?? []);
 let staleShown = false;   // whether the "clear old" tool is on screen
 let door = null;          // audience mode on our server: { door, until } while its QR code is shown
 let said = null;          // what the owner told visitors about today: { status, note, at }, or null
@@ -71,6 +74,7 @@ function makeLine() {
   // an audience tap from a live demo: shown, never counted. One mark for a phone's card, one for a wide line.
   const tags = [el('span', { class: 'tag narrow' }), el('span', { class: 'tag wide' })];
   const button = el('button', { class: 'mark', type: 'button' });
+  const skip = window.top === window && el('button', { class: 'skip', type: 'button', onclick: () => { if (shown && Date.now() - changedAt >= 700) dontCount(shown); } }, icon('clear'));
   train.node.classList.add('word', 'train');
   when.node.classList.add('word', 'when');
   people.node.classList.add('people');
@@ -79,7 +83,7 @@ function makeLine() {
     el('div', { class: 'cell when', 'aria-hidden': 'true' }, when.node),
     el('div', { class: 'cell people', 'aria-hidden': 'true' }, people.node, peopleWord, tags[0]),
     el('div', { class: 'cell train', 'aria-hidden': 'true' }, trainWord, train.node, home, tags[1]),
-    el('div', { class: 'cell press' }, button));
+    el('div', { class: 'cell press' }, button, skip));
   let shown = null, here = false, changedAt = 0, busy = false;
 
   button.addEventListener('click', async () => {
@@ -108,6 +112,7 @@ function makeLine() {
       node.classList.toggle('fresh', glowing.has(visit?.key));
       if (blank) node.setAttribute('aria-hidden', 'true'); else node.removeAttribute('aria-hidden');
       button.hidden = blank;
+      if (skip) skip.hidden = blank || !!visit.came;
 
       const { state, n } = blank ? {} : arrival(visit, minutes);
       at.spin(blank ? null : visit.expected);
@@ -129,6 +134,7 @@ function makeLine() {
       const word = t(visit.came ? 'board.undo' : 'board.theyCame');
       if (button.textContent !== word) button.replaceChildren(icon(visit.came ? 'undo' : 'check'), word);
       button.setAttribute('aria-label', `${word}: ${t('pair', { a: group(visit.people), b: time(visit.expected) })}`);
+      if (skip) { skip.title = t('board.dontCount'); skip.setAttribute('aria-label', `${t('board.dontCount')}: ${t('pair', { a: group(visit.people), b: time(visit.expected) })}`); }
       const canMark = visit.came || trainArrived(visit, minutes);
       button.classList.toggle('not-yet', !canMark);
       button.setAttribute('aria-disabled', String(!canMark));
@@ -141,13 +147,15 @@ const sentence = v => t('board.line', { people: group(v.people), time: time(v.ex
   + (v.demo && !isDemo ? ` (${t('audience.tag')})` : '');
 const oldSig = v => `${v.expected}|${v.people}`;
 const isHidden = (v, minutes) => !v.came && minutes - v.expected > NOT_COMING && hidden.get(v.key) === oldSig(v);
+const skipSig = v => `${v.key}|${oldSig(v)}`;
+const counted = () => (visits ?? []).filter(v => v.came || !notCounted.has(skipSig(v)));
 const isStale = (v, minutes) => !v.came && minutes - v.expected > NOT_COMING;
 
 // ---------- the whole board ----------
 
 function draw() {
   const clock = cafeNow(now());
-  const board = boardFor(visits ?? [], clock);
+  const board = boardFor(counted(), clock);
   const shown = board.lines.filter(v => !isHidden(v, clock.minutes)).slice(0, MOST_LINES);
   const count = Math.max(EMPTY_LINES, shown.length);
   while (lines.length < count) { lines.push(makeLine()); $('lines').append(lines.at(-1).node); }
@@ -169,7 +177,7 @@ function draw() {
   drawTrouble();
 
   // the "clear old" action appears when the first row gets old, and leaves when none is left
-  const hasStale = (visits ?? []).some(v => !isHidden(v, clock.minutes) && isStale(v, clock.minutes));
+  const hasStale = counted().some(v => !isHidden(v, clock.minutes) && isStale(v, clock.minutes));
   if (hasStale !== staleShown) { staleShown = hasStale; drawTools(); }
 }
 
@@ -209,15 +217,18 @@ function drawOwner(board, clock) {
   const station = data?.stations.find(s => s.id === place.nearestStation) ?? null;
   const arrivals = station ? timetable(data.trains, station.id, clock.date).arrive : [];
   const reach = data ? reachMinutes(place, data.drives) : null;
-  const rows = trainsToday(visits ?? [], clock, { arrivals, reach });
+  const rows = trainsToday(counted(), clock, { arrivals, reach });
   const known = visits !== null; // until we hear, we do not say 0
-  const key = JSON.stringify([rows, known && board, readyFor, language(), evening(clock)]);
+  const left = (visits ?? []).length - counted().length;
+  const key = JSON.stringify([rows, known && board, readyFor, language(), evening(clock), left, advice()]);
   const stat = (word, big, small) => el('div', { class: 'stat' }, el('dt', {}, t(word)), el('dd', {}, el('strong', {}, big), el('span', {}, small)));
   put($('owner-sum'), key, [
     known && el('dl', { class: 'totals' },
       stat('owner.expected', group(board.expected), groups(board.groups)),
       stat('owner.arrived', group(board.came), groups(board.arrived)),
       stat('owner.onTime', board.arrived ? t('owner.onTimeOf', { n: board.onTime, of: board.arrived }) : t('owner.onTimeNone'), t('owner.onTimeRule'))),
+    known && board.expected > 0 && el('p', { class: 'owner-note' }, `${t('owner.waiting', { people: board.waiting ? group(board.waiting) : t('owner.waitingNone') })} ${advice()}`),
+    known && left > 0 && el('p', { class: 'owner-note' }, t('owner.leftOut', { n: left }), ' ', el('button', { class: 'count-again', type: 'button', onclick: countAgain }, t('owner.countAgain'))),
     station && el('h3', {}, t('owner.trainsTitle', { station: pick(station.name) })),
     data && !arrivals.length && el('p', { class: 'owner-note' }, t('owner.noTimetable')),
     data && reach === null && el('p', { class: 'owner-note' }, t('owner.reachUnknown')),
@@ -240,6 +251,28 @@ function drawOwner(board, clock) {
   ]);
 }
 
+// A tap is not a promise. Until there are enough past days to go by, we say so; after that, how many really came.
+function advice() {
+  const past = days && scoreDays(days, cafeNow(now()).date);
+  return past && past.taps >= FEWEST ? t('owner.pastCame', { n: past.came }) : t('owner.notBooking');
+}
+
+// The owner takes a group off the board, or puts all of them back. Nothing is sent: the visitor is told nothing,
+// and our server's own totals still have the tap.
+function dontCount(v) {
+  notCounted.add(skipSig(v));
+  save('notCounted', [...notCounted]);
+  say(t('board.notCounted'));
+  draw();
+  $('owner-sum').querySelector('.count-again')?.focus({ preventScroll: true });
+}
+function countAgain() {
+  notCounted.clear();
+  save('notCounted', []);
+  draw();
+  $('owner-sum').querySelector('.send-day')?.focus({ preventScroll: true });
+}
+
 // ---------- the day as a message, for an owner who does not watch a screen ----------
 
 // From 18:00 the message is about tomorrow, so there is a night to get ready.
@@ -249,7 +282,7 @@ const evening = ({ minutes }) => minutes >= 18 * 60;
 function dayMessage() {
   const clock = cafeNow(now()), date = evening(clock) ? addDays(clock.date, 1) : clock.date;
   const arrivals = timetable(data.trains, place.nearestStation, date).arrive;
-  const rows = trainsToday((visits ?? []).filter(v => isDemo || !v.demo), { date, minutes: 0 }, { arrivals });
+  const rows = trainsToday(counted().filter(v => isDemo || !v.demo), { date, minutes: 0 }, { arrivals });
   const people = rows.reduce((sum, r) => sum + r.people, 0);
   return [
     `${pick(place.name)}: ${dateText(date)}`,
@@ -257,6 +290,7 @@ function dayMessage() {
     t('owner.msgTrains', { times: arrivals.map(time).join(' · ') }),
     people ? t('owner.msgPeople', { people: group(people) }) : t('owner.msgNobody'),
     ...rows.filter(r => r.people).map(r => t('owner.row', { train: t('owner.train', { time: time(r.train) }), people: group(r.people), time: time(r.around) })),
+    people > 0 && advice(),
     people > 0 && t('owner.msgReady'),
   ].filter(Boolean).join('\n');
 }
@@ -438,7 +472,7 @@ function drawTools() {
   const state = trouble ? 'lost' : visits ? 'live' : 'wait';
   const other = language() === 'en' ? 'ar' : 'en';
   const minutes = cafeNow(now()).minutes;
-  const hasStale = (visits ?? []).some(v => !isHidden(v, minutes) && isStale(v, minutes));
+  const hasStale = counted().some(v => !isHidden(v, minutes) && isStale(v, minutes));
   $('tools').replaceChildren(...[
     isDemo && parent === window && backLink('./', true), // the example only: a cafe's own screen stays where it is
     el('p', { class: `dot ${state}` }, trouble ? '' : t(visits ? 'board.live' : 'board.connecting')),

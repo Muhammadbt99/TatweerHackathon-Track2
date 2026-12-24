@@ -49,6 +49,7 @@ export const SHAPES = {
   going: v => (Array.isArray(v) ? v.filter(x => isObject(x) && /^[0-9a-f]{16}$/.test(x.id) && /^[0-9a-f]{32}$/.test(x.guest) && isText(x.title) && isDate(x.date) && isObject(x.answer)).slice(0, 30) : null),
   lang: v => (isLang(v) ? v : null),
   board: v => (isObject(v) && isText(v.place) && isText(v.key) ? { place: v.place, key: v.key } : null), // a cafe's own screen: its board's link
+  notCounted: v => (Array.isArray(v) && v.every(isText) ? v.slice(-300) : null), // groups the cafe took off its own board (js/board.js)
   boardLang: v => (isLang(v) ? v : null),
   joinLang: v => (isLang(v) ? v : null),
 };
@@ -68,7 +69,7 @@ export function save(key, value) {
 }
 
 // "End my trip": everything this app keeps in this browser goes, except the language you chose, a cafe's board, a business's edit key and the list of past trips.
-const KEEP = ['lang', 'board', 'boardLang', 'joinLang', 'listing', 'trips', 'rideAsk', 'hosted', 'going', 'passport']; // a business's edit key and past trips are not part of this trip; a ride still to be taken back needs its number (js/ride-asks.js clears it)
+const KEEP = ['lang', 'board', 'notCounted', 'boardLang', 'joinLang', 'listing', 'trips', 'rideAsk', 'hosted', 'going', 'passport']; // a business's edit key and past trips are not part of this trip; a ride still to be taken back needs its number (js/ride-asks.js clears it)
 export function forget() {
   if (isDemo) { for (const key of [...memory.keys()]) if (!KEEP.includes(key)) memory.delete(key); return; }
   try {

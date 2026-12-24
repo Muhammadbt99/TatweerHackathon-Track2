@@ -127,6 +127,7 @@ export function boardFor(visits, { date, minutes }) {
     arrived: today.filter(v => v.came).length,
     onTime: today.filter(onTime).length,
     demo: today.filter(v => v.demo).length,
+    waiting: total(today.filter(v => pile(v) === 0)), // people still to come: not here yet, and not long past their time
     later: later.map(day => ({ date: day, people: total(visits.filter(v => v.date === day)) })),
   };
 }

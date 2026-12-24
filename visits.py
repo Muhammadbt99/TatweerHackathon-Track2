@@ -28,6 +28,7 @@ FURTHEST = 31           # days ahead
 MOST_A_DAY = 200        # visits for one place on one day
 WRITES_A_MINUTE = 40    # from one computer
 ON_TIME = 20            # minutes either side of the expected time that count as "on time". js/visits.js checks the same.
+MOST_A_TRAIN = 40       # of those, off one train: filling one train with made-up groups leaves the others open
 MOST_ON_STAGE = 60      # demo visits from an audience, for one place on one day. They never use up MOST_A_DAY.
 STAGE_MINUTES = 30      # how long an audience QR code keeps working after the owner shows it
 ROOMS_MOST = 200        # live demos (stage.html) that can be open to phones at the same time
@@ -430,6 +431,10 @@ class Book:
             most = MOST_ON_STAGE if visit["demo"] else MOST_A_DAY  # cancelled taps count too, so cancelling cannot make room
             if not old and db.execute("SELECT COUNT(*) FROM visits WHERE place = ? AND date = ? AND demo = ?",
                                       (visit["place"], visit["date"], visit["demo"])).fetchone()[0] >= most:
+                raise Problem(429)
+            if not visit["demo"] and (not old or old["trainIn"] != visit["trainIn"]) and db.execute(
+                    "SELECT COUNT(*) FROM visits WHERE place = ? AND date = ? AND trainIn = ? AND demo = 0",
+                    (visit["place"], visit["date"], visit["trainIn"])).fetchone()[0] >= MOST_A_TRAIN:
                 raise Problem(429)
             db.execute("""INSERT INTO visits (id, place, date, people, expected, trainIn, trainHome, firstExpected, demo)
                           VALUES (:id, :place, :date, :people, :expected, :trainIn, :trainHome, :expected, :demo)
