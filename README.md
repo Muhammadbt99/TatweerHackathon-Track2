@@ -63,9 +63,9 @@ A free phone app for people coming to Liwa, and the people who welcome them.</p>
 
 People come to Liwa by car, bus, taxi and tour, and since 30 November 2026 by train. Nobody tells the other side:
 
-- **A cafe doesn't know** how many are coming, or when. It can make too much, or run out.
-- **A visitor doesn't know** what will be open when they get there, or what fits before they go home.
-- **A driver doesn't know** who needs a ride. Taxis come from about 65 km away.
+- **A visitor** arrives and it's hard to get around, or to know what will be open.
+- **A driver** comes from about 65 km away without knowing who needs a ride.
+- **A cafe** doesn't know how many are coming, or when. It can make too much, or run out.
 
 [Who says so, and what we built for each](docs/problem.md).
 
