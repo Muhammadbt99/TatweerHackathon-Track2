@@ -46,3 +46,7 @@
 }
 .door-name.long { font-size: 1.25rem; }
 @media print { .door-name.long { font-size: 18pt; } }
+
+/* the other sheet to print, for a hotel desk */
+.door-hotel { display: inline-flex; align-items: center; min-height: 48px; }
+@media print { .door-hotel { display: none; } }

@@ -1,4 +1,4 @@
-// Home: what Qadimoon is, and two doors in. A visitor plans a day; a business sees when visitors come.
+// Home: what Qadimoon is, and two doors in: people who are coming, and people who welcome them.
 import { essentialsSheet } from './sheets.js';
 import { el, icon } from './dom.js';
 import { t, language, dateText } from './words.js';
@@ -6,6 +6,7 @@ import { clockText, dubaiDate } from './time.js';
 import { now } from './clock.js';
 import { isDemo } from './store.js';
 import { finjan } from './screen-train.js';
+import { eventNames } from './screen-day.js';
 import { askAvailable } from './ask.js';
 import { pastTrips, forgetTrips, tripLink } from './trips.js';
 import { save } from './store.js';
@@ -48,18 +49,25 @@ export function homeScreen(app) {
     finjan(),
     el('h1', { class: 'sr' }, `${t('appName')}: ${t('tagline')}`),
     tripCard(app),
-    el('div', { class: 'home-first' }, linkBar(`stage.html?demo=1&${lang}`, 'bell', 'seeIt.link')), // the special part, before the doors
     el('h2', { class: 'sr' }, t('doorsTitle')),
     el('ul', { class: 'doors' },
       el('li', {}, door('visit', '#train', 'pin', 'doorVisit', 'doorVisitWhy')),
-      // The owner's door opens the page for every business: when visitors come, and about how many.
-      el('li', {}, door('food', `food.html?${lang}${isDemo ? '&demo=1' : ''}`, 'restaurant', 'foodLink', 'foodLinkWhy')),
       el('li', {}, door('owner', `business.html?${lang}`, 'board', 'doorOwner', 'doorOwnerWhy'))),
-    el('p', { class: 'home-note' }, t('homeNote'), ' ', el('a', { class: 'link', href: `try.html?${lang}` }, t('sides.link'))),
-    el('details', { class: 'home-fold' }, el('summary', {}, t('homeMore')), el('ul', { class: 'home-links' }, installItem(app), [[`together.html?${lang}`, 'together.link', 'board'], [`why.html?${lang}`, 'why.home', 'cafe'], [`numbers.html?${lang}`, 'numbers.title', 'check'], [`local.html?${lang}`, 'local.home', 'train'], [`drivers.html?${lang}`, 'rideAsk.jump', 'car'], [`passport.html?${lang}`, 'passport.home', 'pin']]
-      .map(([href, words, name]) => el('li', {}, el('a', { href }, icon(name), el('span', {}, t(words))))))),
+    el('button', { class: 'live-here', type: 'button', onclick: () => liveHere(app) }, icon('home'), el('span', {}, t('liveHere.title')), icon('go')),
+    el('p', { class: 'home-note' }, t('homeNote')),
+    el('ul', { class: 'home-foot' }, el('li', {}, el('a', { href: `food.html?${lang}${isDemo ? '&demo=1' : ''}` }, t('foodLink'))),
+      el('li', {}, el('a', { href: `stage.html?demo=1&${lang}` }, t('seeIt.link'))), installItem(app)),
     askLink(),
     history(app));
+}
+
+// "I live here": a short list, not a page of its own.
+function liveHere(app) {
+  const lang = `lang=${language()}`, today = dubaiDate(now()), names = eventNames(app, 'liwa', today);
+  app.redoSheet = () => liveHere(app); // in the other language, if it changes while open
+  app.sheet(t('liveHere.title'), el('ul', { class: 'home-links' }, [[`local.html?${lang}`, 'liveHere.train', 'train'], [`food.html?${lang}`, 'foodLink', 'restaurant'], [`together.html?${lang}`, 'together.link', 'board']]
+    .map(([href, words, name]) => el('li', {}, el('a', { href }, icon(name), el('span', {}, t(words)))))),
+  names.length ? el('section', { class: 'events' }, el('h3', {}, t('liveHere.today')), el('ul', {}, names.map(n => el('li', {}, n)))) : '');
 }
 
 // Past trips, kept only on this phone (js/trips.js). One tap plans the same places again, from today.

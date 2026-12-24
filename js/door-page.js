@@ -74,6 +74,7 @@ function draw() {
   $('print').replaceChildren(icon('print'), t('door.print'));
   $('drive').replaceChildren(...Array.from({ length: 24 }, (_, i) => el('option', { value: String(5 * i + 5) }, t('door.minutes', { n: 5 * i + 5 }))));
   $('drive').value = String(typed.drive);
+  Object.assign($('hotel'), { textContent: t('frontDesk.link'), href: `today.html?lang=${language()}` });
   if (!data) return;
   $('station').replaceChildren(...data.stations.filter(s => data.trains.some(x => x.fromStation === s.id) && s.id !== 'abu-dhabi').map(s => el('option', { value: s.id }, pick(s.name))));
   $('station').value = typed.station;

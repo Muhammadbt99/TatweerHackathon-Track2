@@ -1,4 +1,4 @@
-// Home: the first screen a new visitor sees. Three doors in, and "how it works".
+// Home: the first screen a new visitor sees. Two doors in, and "I live here".
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 import { LANGS, horizontalOverflow, openApp, waitForScreen, watchProblems, words } from "./helpers.js";
@@ -24,7 +24,6 @@ for (const lang of LANGS) {
 			await expect(page.getByRole("link", { name: w("doorOwner") })).toBeVisible();
 			// it says plainly that it books nothing (a tester asked whether it sells tickets or rides)
 			await expect(page.locator(".home-note").first()).toContainText(w("homeNote"));
-			await expect(page.locator(".home-note a").first()).toHaveText(w("sides.link"));
 			// no "How it works": the two doors are all there is
 			// no arrows on a phone: the whole card is the button
 			if ((page.viewportSize()?.width ?? 0) < 900) await expect(page.locator(".door > .icon").first()).toBeHidden();

@@ -110,7 +110,7 @@ async function share(d) {
 // One A4 sheet of the two weeks for a counter wall: each day, its seats and its trains.
 function drawPaper(days) {
   $('paper').replaceChildren(
-    el('h2', {}, `${t('biz.title')} · ${t('appName')}`),
+    el('h2', {}, `${t('biz.paperTitle')} · ${t('appName')}`),
     el('table', {},
       el('thead', {}, el('tr', {}, ...['paperDay', 'paperSeats', 'paperIn', 'paperHome'].map(k => el('th', {}, t(`biz.${k}`))))),
       el('tbody', {}, days.map(d => {
@@ -139,8 +139,7 @@ function trainCalendar(days) {
       calMade = saved;
       said.textContent = saved ? t('trainCal.made') : '';
     } }, icon('clock'), t('trainCal.button')),
-      el('a', { class: 'door-link', href: `door.html?lang=${language()}` }, icon('print'), t('door.link')),
-      el('a', { class: 'door-link', href: `today.html?lang=${language()}` }, icon('print'), t('frontDesk.link'))),
+      el('a', { class: 'door-link', href: `door.html?lang=${language()}` }, icon('print'), t('door.link'))),
     said);
 }
 
@@ -184,9 +183,19 @@ function draw() {
   drawPaper(days);
   const cal = [language(), days[0].date, Object.keys(weather).length].join(); // only when it changes, so the focus stays on the button
   if ($('calendar').dataset.key !== cal) { $('calendar').dataset.key = cal; $('calendar').replaceChildren(...[trainCalendar(days)].filter(Boolean)); }
-  if (asks !== undefined) $('asks').replaceChildren(askBoard(asks, data));
-  if (wishes !== undefined) $('wishes').replaceChildren(wishBoard(wishes, data.stations));
+  if (asks !== undefined) drawAsks();
+  $('wishes').replaceChildren(...(wishes?.wishes?.length ? [wishBoard(wishes, data.stations)] : []));
 }
+
+// Who is welcoming? A place has this page; a taxi and a host each have their own.
+function drawWho() {
+  const to = page => `${page}?${isDemo ? 'demo=1&' : ''}lang=${language()}`;
+  $('who').replaceChildren(...[['place', 'shop', '#days'], ['taxi', 'car', to('drivers.html')], ['host', 'tour', to('together.html')]]
+    .map(([key, name, href]) => el('a', { href, 'aria-current': key === 'place' ? 'true' : null }, icon(name), el('span', {}, t(`biz.who.${key}`)))));
+}
+
+// Rides wanted and things not found: only when there is something to read, or when a link leads there.
+const drawAsks = () => $('asks').replaceChildren(...(asks?.answer?.rides?.length || asks?.answer?.trips?.length || location.hash === '#rides' ? [askBoard(asks, data)] : []));
 
 function drawWords() {
   const html = document.documentElement;
@@ -197,13 +206,12 @@ function drawWords() {
   $('brand').querySelector('span').textContent = t('appName');
   const other = language() === 'en' ? 'ar' : 'en';
   Object.assign($('lang'), { textContent: other === 'ar' ? 'عربي' : 'EN', lang: other, title: t('otherLanguage') });
-  for (const [id, key] of [['kicker', 'kicker'], ['title', 'title'], ['lede', 'lede']]) $(id).textContent = t(`biz.${key}`);
+  $('title').textContent = t('biz.title');
+  drawWho();
   // put your own business in the app: a tester asked for this link from here
   $('list').href = `mine.html?lang=${language()}`;
   $('list').querySelector('strong').textContent = t('biz.listLink');
   $('list').querySelector('small').textContent = t('biz.listWhy');
-  $('jump').textContent = t('rideAsk.jump');
-  $('jump-own').textContent = t('ownLink.jump');
   // an estimate, and from what: a tester trusted the numbers because they come from seats and train times
   $('foot').replaceChildren(el('p', { class: 'biz-how' }, t('biz.how')));
   draw();
@@ -238,7 +246,7 @@ async function start() {
   drawWords();
   document.body.dataset.ready = 'true'; // for the demo and the browser tests
   getWishes().catch(() => null).then(w => { wishes = w; draw(); });
-  const loadAsks = askFeed(state => { asks = state; $('asks').replaceChildren(askBoard(asks, data)); });
+  const loadAsks = askFeed(state => { asks = state; drawAsks(); });
   if (location.hash === '#own') $('own').scrollIntoView();
   loadAsks().then(() => { if (location.hash === '#rides') document.getElementById('rides')?.scrollIntoView(); });
   if (!isDemo) setInterval(() => { if (!document.hidden) loadAsks(); }, 60_000); // a driver can leave the page open

@@ -74,14 +74,9 @@
 		box-shadow: inset 0 3px 0 #fffaf0, 0 6px 0 -1px #d6b878, 0 22px 44px rgb(3 7 22 / .35); }
 	.finjan { top: -76px; inset-inline-end: 44px; } /* on the tray's edge, under the band */
 
-	/* ---------- Home: the three doors in a row, how it works under them ---------- */
+	/* ---------- Home: the two doors side by side ---------- */
 	.home { gap: 26px; }
-	.home.tray > .home-first { margin-bottom: -16px; } /* one low line, so the three cards still fit a laptop screen */
-	.home-first .food-link { grid-template-columns: 34px minmax(0, 1fr) auto; min-height: 44px; padding-block: 3px; }
-	.home-first .food-link-node { width: 34px; height: 34px; }
-	.home-first .food-link-node .icon { width: 20px; height: 20px; }
-	.home-first .food-link > span:not(.food-link-node) { display: flex; align-items: baseline; gap: 14px; }
-	.doors { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+	.doors { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
 	.doors li { display: flex; }
 	.door {
 		flex: 1; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto 1fr; align-items: start; gap: 18px 12px;
@@ -234,7 +229,7 @@
 	[data-screen=home] main, [data-screen=day] main { margin-top: 40px; }
 	[data-screen=train] main { margin-top: 24px; } /* a little closer, so "Plan my day" stays in sight */
 	[data-screen=home] .door { min-height: 0; }
-	/* a short wide screen (960 by 700): a smaller window and closer tray, so the three doors are on the first screen */
+	/* a short wide screen (960 by 700): a smaller window and closer tray, so the two doors are on the first screen */
 	@media (max-height: 760px) {
 		[data-screen=home] .window { height: 200px; margin-top: 28px; }
 		[data-screen=home] main { margin-top: 24px; }
@@ -264,7 +259,7 @@
 	form.tray > :not(.stick, .finjan) { background: var(--cream); padding: 22px 26px; border-radius: 8px; margin-bottom: 14px; box-shadow: 0 12px 24px -14px rgb(0 0 0 / .55); }
 	form.tray > .small { background: none; box-shadow: none; padding: 0; color: #f3e6cc; }
 	.home.tray > *, .doors .door { color: var(--ink); }
-	.home.tray > .home-note, .home.tray > .home-note a { color: #fff6e2; } /* on the dark tray */
+	.home.tray > .home-note, .home.tray > .home-foot { color: #fff6e2; } /* on the dark tray */
 	.door { background: var(--cream); border-radius: 18px; box-shadow: 0 16px 30px -14px rgb(0 0 0 / .6); }
 
 	/* the navy wallet beside the paper: the buttons and the summary */

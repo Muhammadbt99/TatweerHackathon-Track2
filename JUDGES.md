@@ -34,7 +34,7 @@ Nothing to install, and no account. It works on a phone or a computer, in Englis
 | 1 min | [Try every side](https://track2.technebula.org/try.html) | One tap each for the visitor, cafe, driver and owner |
 | 2 min | [The stage](https://track2.technebula.org/stage.html?demo=1) | A phone beside a cafe's board. On the phone tap **Plan my day**, **I'm coming**, then **Send**. The board counts them in. Then tap **Tell them we’re ready**, **Skip to 15:55** and **They came**: both sides update. |
 | 2 min | [The demo](https://track2.technebula.org/demo/) | The whole story, playing by itself |
-| 1 min | [The real app](https://track2.technebula.org/) | Tap **Plan my day in Liwa**, then **Train** or **Car**, pick your two times, then **Plan my day** |
+| 1 min | [The real app](https://track2.technebula.org/) | Tap **I’m coming to Liwa**, then **Train** or **Car**, pick your two times, then **Plan my day** |
 
 **Try it offline:** open the app once, switch the phone to flight mode, and open it again. It still plans your day.
 

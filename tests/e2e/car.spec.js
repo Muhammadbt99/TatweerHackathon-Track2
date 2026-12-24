@@ -34,13 +34,13 @@ for (const lang of ["en", "ar"]) {
 test("with no cafe joined it says so, and points to a plan for drivers and the example", async ({ page }) => {
 	await page.route("**/api/boards", (r) => r.fulfill({ json: { ok: true, boards: [] } }));
 	await page.goto("/car.html?lang=en");
-	await expect(page.locator("#body")).toContainText("No cafe has turned its screen on yet.");
+	await expect(page.locator("#body")).toContainText("No place has turned its screen on yet.");
 	await expect(page.locator("#body a.big")).toHaveAttribute("href", "./?by=car&lang=en#train");
 	await page.getByRole("link", { name: "Try it with an example cafe" }).click();
 	await expect(page.locator(".join-send")).toBeVisible();
 	await expect(page.locator("#body")).not.toContainText("More than 12");
 	await page.locator('[data-key="people"]').selectOption("12");
-	await expect(page.locator("#body")).toContainText("More than 12 of you? Call the cafe first.");
+	await expect(page.locator("#body")).toContainText("More than 12 of you? Call first.");
 });
 
 test("closed today, said on the board, reaches a driver before they send", async ({ page, context }) => {
@@ -64,7 +64,7 @@ test("no answer from our server is not called no cafe", async ({ page }) => {
 	await page.route("**/api/boards", (r) => r.abort());
 	await page.goto("/car.html?lang=en");
 	await expect(page.locator('#body [role="alert"]')).toBeVisible();
-	await expect(page.locator("#body")).not.toContainText("No cafe has turned its screen on yet.");
+	await expect(page.locator("#body")).not.toContainText("No place has turned its screen on yet.");
 });
 
 test("once they came: a review, and another cafe", async ({ page, context }) => {
@@ -78,7 +78,7 @@ test("once they came: a review, and another cafe", async ({ page, context }) => 
 	await board.locator("#lines .mark").first().click();
 	await expect(page.locator(".review")).toBeVisible();
 	expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
-	await page.getByRole("button", { name: "Tell another cafe" }).click();
+	await page.getByRole("button", { name: "Tell another place" }).click();
 	await expect(page.locator(".join-send")).toBeVisible();
 });
 
