@@ -123,7 +123,7 @@ A new station is a data edit, not new code. Liwa and Madinat Zayed work today; t
 
 ## 7. Evidence
 
-- **7 people have tested the app,** 3 of them on video calls: one on their own phone, two through our shared screen. One said "overall well built, quite easy to understand". What each one said, and what we changed: [evidence/testing.md](evidence/testing.md).
+- **7 people have tested the app,** 3 of them on video calls: one on their own phone, two through our shared screen. One said "overall well built, quite easy to understand". What they said, and what we changed: [evidence/testing.md](evidence/testing.md).
 - **La Familia Farm in Liwa confirmed in writing** on 19 December 2026 that it is working with us on Qadimoon. It shows as **Coming soon**, because its egg sales are paused and it takes no visitors.
 
 **Real and example:** the cafe in the demo and the sample menus are examples, and are labelled. [The full list](JUDGES.md#5-what-is-real). Visitor numbers are high estimates, because nobody publishes how many people get off at Liwa.
