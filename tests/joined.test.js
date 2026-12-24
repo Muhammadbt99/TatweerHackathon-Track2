@@ -26,3 +26,8 @@ test('the card shows only owners who agreed, near the chosen station', () => {
   assert.deepEqual(joinedFor(places, 'madinat-zayed'), []);
   assert.deepEqual(joinedFor(undefined, 'liwa'), []);
 });
+
+test('every drive we have minutes for has its km too, or My day shows no taxi price', () => {
+  const { minutes, km } = JSON.parse(readFileSync(new URL('data/drive-times.json', root), 'utf8'));
+  assert.deepEqual(Object.keys(minutes).filter(pair => typeof km[pair] !== 'number'), []);
+});

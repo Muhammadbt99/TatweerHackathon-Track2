@@ -202,3 +202,33 @@ test("a camp can add itself, and visitors see its prices, or no menu button when
 	await expect(card("Test Tours").getByRole("button", { name: "Hide prices" })).toBeVisible();
 	await expect(card("Test Tours").locator(".stepper, .basket-note")).toHaveCount(0); // prices to read, nothing to order for pick-up
 });
+
+test("after opening a cafe's own link, the other station can still be picked", async ({ page }) => {
+	await page.goto("/food.html?lang=en#sables-cafe-liwa");
+	await expect(page.locator("#joined .food-card.picked")).toHaveCount(1);
+	const other = page.locator("#stations").getByRole("button", { name: "Madinat Zayed" });
+	await other.click();
+	await expect(other).toHaveAttribute("aria-pressed", "true");
+	await expect(page.locator("#joined .food-card")).toHaveCount(0);
+});
+
+const eveningTrip = async (page, link) => {
+	await page.addInitScript(() => localStorage.setItem("liwa.form", JSON.stringify({ station: "liwa", date: "2026-12-27", arrive: "16:45", depart: "21:20", people: 2, backBefore: 30 })));
+	await page.clock.setFixedTime(new Date("2026-12-25T10:00:00+04:00"));
+	await page.goto(link);
+	await page.locator("#main form.tray button.big").click();
+	await expect(page.locator("#main .ticket")).toBeVisible();
+};
+
+test("a day at the cafe that joined has a taxi price", async ({ page }) => {
+	await eveningTrip(page, "/?go=sables-cafe-liwa&lang=en#train");
+	await expect(page.locator("#main .ticket")).toContainText("Sables Cafe Liwa");
+	await expect(page.locator("#main")).toContainText("Taxis about Dh");
+});
+
+test("the cafe whose owner agreed comes first among the places to add", async ({ page }) => {
+	await eveningTrip(page, "/?lang=en#train");
+	await page.getByRole("button", { name: "Add a place", exact: true }).first().click();
+	await expect(page.locator("#sheet .picks li").first()).toContainText("Sables Cafe Liwa");
+	if (process.env.SHOT) await page.screenshot({ path: `${process.env.SHOT}/sables-add.png` });
+});

@@ -30,7 +30,8 @@ export function placeRows(app, change, { replace = null, picked = () => {}, fitt
   let rows = app.data.places
     .filter(p => p.status !== 'closed' && runsOn(p, trip.date) && !app.order.includes(p.id))
     .map(p => ({ p, got: tryPlace(trip, app.order, p.id, app.data.plan, replace) }))
-    .sort((a, b) => b.got.fits - a.got.fits || (a.got.reason?.short ?? 9999) - (b.got.reason?.short ?? 9999));
+    .sort((a, b) => b.got.fits - a.got.fits || (b.p.ownerAgreed === true) - (a.p.ownerAgreed === true) // owners who said yes come first
+      || (a.got.reason?.short ?? 9999) - (b.got.reason?.short ?? 9999));
   if (fitting) rows = rows.filter(r => r.got.fits).slice(0, fitting);
   return rows.map(({ p, got }) => {
     const text = el('span', {}, el('strong', { dir: 'auto' }, pick(p.name)), el('small', {}, got.fits ? pick(p.what) : why(got.reason)), reviewLine(p.id));

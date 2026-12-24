@@ -1,6 +1,6 @@
 // Drive times for a new place: node scripts/drives.js <place id> [--write]
 // Asks the public OSRM server once for the drives between that place, both stations and every other place.
-// Without --write it only prints them. With --write it adds the pairs that are missing, and never changes one we have.
+// Without --write it only prints them. With --write it adds the minutes and km that are missing, and never changes one we have.
 import { readFileSync, writeFileSync } from 'node:fs';
 
 const file = name => new URL(`../data/${name}.json`, import.meta.url);
@@ -30,9 +30,11 @@ for (let j = 1; j < all.length; j++) for (const [a, b] of [[0, j], [j, 0]]) {
   const pair = `${all[a].id}|${all[b].id}`, extra = [all[a], all[b]];
   const minutes = Math.round((table.durations[a][b] + extra[0].seconds + extra[1].seconds) / 60);
   const km = Math.round((table.distances[a][b] / 1000 + extra[0].km + extra[1].km) * 10) / 10;
-  const had = drives.minutes[pair];
-  console.log(`${pair.padEnd(48)} ${String(minutes).padStart(4)} min ${String(km).padStart(6)} km${had === undefined ? '' : `   (we have ${had} min, ${drives.km[pair]} km: kept)`}`);
-  if (had === undefined) { drives.minutes[pair] = minutes; drives.km[pair] = km; added++; }
+  const had = drives.minutes[pair], hadKm = drives.km[pair];
+  console.log(`${pair.padEnd(48)} ${String(minutes).padStart(4)} min ${String(km).padStart(6)} km${had === undefined ? '' : `   (we have ${had} min, ${hadKm ?? 'no'} km: kept)`}`);
+  if (had === undefined) drives.minutes[pair] = minutes;
+  if (hadKm === undefined) drives.km[pair] = km; // without it My day has no taxi price
+  if (had === undefined || hadKm === undefined) added++;
 }
 if (write && added) writeFileSync(file('drive-times'), `${JSON.stringify(drives, null, 1)}\n`);
 console.log(write ? `${added} added.` : `${added} missing. Add --write to save them.`);
