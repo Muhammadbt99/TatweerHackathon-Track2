@@ -157,3 +157,20 @@ test("Don't send, pressed while the tap is on its way, takes it back", async ({ 
 	await expect.poll(() => calls.includes("PUT") && calls.at(-1) === "DELETE", { timeout: 6000 }).toBe(true);
 	await expect(page.locator(".stamp")).toHaveCount(0);
 });
+
+test("opened with no signal: it starts by itself later, and never pulls anybody back from another page", async ({ page }) => {
+	let up = false;
+	await page.route("**/api/**", (r) => (up ? r.fulfill({ json: new URL(r.request().url()).pathname.endsWith("/boards") ? { ok: true, boards: ["almaha-cafe"] } : { ok: true, says: {} } }) : r.abort()));
+	await page.goto("/car.html?lang=en");
+	await expect(page.locator('#body [role="alert"]')).toBeVisible();
+	// the signal is back in the same moment as they tap a link
+	await page.evaluate(() => { location.href = "food.html?lang=en"; dispatchEvent(new Event("online")); });
+	await expect(page).toHaveURL(/food\.html/);
+	await page.waitForTimeout(800);
+	expect(page.url()).toContain("food.html");
+	await page.goto("/car.html?lang=en");
+	await expect(page.locator('#body [role="alert"]')).toBeVisible();
+	up = true;
+	await page.evaluate(() => dispatchEvent(new Event("online")));
+	await expect(page.locator(".join-send")).toBeVisible();
+});

@@ -173,8 +173,12 @@ async function start() {
   const [data, boards] = await Promise.all([loadData().catch(() => null), isDemo ? [] : post.boards()]);
   const joined = boards.failed ? load('boards') ?? [] : boards; // no signal: the cafes we knew of
   unheard = !!boards.failed && !joined.length;
-  if (unheard) addEventListener('online', () => location.reload(), { once: true });
-  else if (!isDemo && !boards.failed) save('boards', [...boards]);
+  if (unheard) { // ask quietly, and only start again once there is an answer: a reload must never overtake a link they tap
+    const again = async () => { if (!(await post.boards()).failed) location.reload(); };
+    addEventListener('online', again);
+    setInterval(again, 20000);
+  }
+  if (!isDemo && !boards.failed) save('boards', [...boards]);
   const base = isDemo ? [exampleCafe] : (data?.places ?? []).filter(p => joined.includes(p.id));
   const kept = load('car'), clock = cafeNow(now());
   if (kept?.visit?.date >= clock.date) sent = kept; else if (kept) save('car', null);
