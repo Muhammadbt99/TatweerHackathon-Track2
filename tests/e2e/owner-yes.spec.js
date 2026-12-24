@@ -144,3 +144,41 @@ for (const lang of ["en", "ar"]) {
 		} finally { server.kill(); rmSync(folder, { recursive: true, force: true }); }
 	});
 }
+
+test("Don't send, pressed while the waiting tap is on its way, leaves nothing on the board", async ({ browser }, testInfo) => {
+	test.skip(testInfo.project.name !== "phone-390", "one phone size is enough for the journey");
+	const folder = mkdtempSync(join(tmpdir(), "qadimoon-race-")), db = join(folder, "visits.db");
+	const port = String(8500 + testInfo.workerIndex), site = `http://127.0.0.1:${port}`;
+	const server = spawn(python, ["serve.py", port, "--db", db], { stdio: "ignore" });
+	try {
+		await expect.poll(() => fetch(site).then((r) => r.status, () => 0)).toBe(200);
+		const link = execFileSync(python, ["serve.py", port, "--db", db, "--owner-yes", CAFE], { encoding: "utf8" }).match(/board\.html#\S+/)[0];
+		const visitor = await browser.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: "block" }), cafe = await browser.newContext({ serviceWorkers: "block" });
+		const phone = await visitor.newPage(), board = await cafe.newPage();
+		await board.goto(`${site}/board.html?lang=en${link.slice(link.indexOf("#"))}`);
+		await phone.addInitScript(([date]) => {
+			if (!localStorage.getItem("liwa.form")) localStorage.setItem("liwa.form", JSON.stringify({ station: "liwa", date, arrive: "15:30", depart: "21:20", people: 4, backBefore: 30 }));
+		}, [DAYS[0][1]]);
+		await phone.goto(`${site}/?lang=en#train`);
+		await phone.getByRole("button", { name: t("planIt", {}, "en") }).click();
+		await phone.evaluate(async ([id]) => { const { app } = await import("./js/app.js"); app.setOrder([id]); app.redraw(); }, [CAFE]);
+		let up = false, landed = false;
+		await phone.route("**/api/visits/*", async (route) => {
+			if (!up) return route.abort();
+			if (route.request().method() !== "PUT") return route.continue();
+			await new Promise((done) => setTimeout(done, 1500)); // a slow signal
+			await route.continue(); landed = true;
+		});
+		await phone.locator(`[data-coming="${CAFE}"]`).click();
+		await phone.getByRole("button", { name: t("send", {}, "en"), exact: true }).click();
+		await expect(phone.locator(".coming-sheet .waiting")).toBeVisible();
+		up = true;
+		await phone.evaluate(() => dispatchEvent(new Event("online")));
+		await phone.locator("#sheet").getByRole("button", { name: t("dontSend", {}, "en") }).click();
+		await expect.poll(() => landed, { timeout: 5000 }).toBe(true);
+		await board.waitForTimeout(3500);
+		await expect(board.locator("#owner")).not.toContainText(peopleText(4, "en"));
+		await expect(phone.locator(".invite .coming")).toBeVisible();
+		await visitor.close(); await cafe.close();
+	} finally { server.kill(); rmSync(folder, { recursive: true, force: true }); }
+});

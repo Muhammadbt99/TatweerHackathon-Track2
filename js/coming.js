@@ -125,7 +125,11 @@ export async function finishSends(app) {
       try { await post.send(maybe); } catch (error) { why = error.why; }
       if (['offline', 'busy'].includes(why)) break; // the next time
       const entry = app.sent[id];
-      if (!entry?.wait || entry.maybe !== maybe) continue; // they changed their mind while it was on its way
+      if (!entry?.wait || entry.maybe !== maybe) { // they changed their mind while it was on its way
+        const again = entry && !entry.cancel && (entry.visit || entry.maybe); // and sent it anew, on the same number
+        if (!why && !again) { app.setSent(id, { ...entry, id: maybe.id, maybe, wait: false, cancel: true }); finishCancels(app); }
+        continue;
+      }
       if (why) app.setSent(id, { ...entry, wait: false, maybe: why === 'came' ? maybe : undefined });
       else app.setSent(id, { ...entry, visit: maybe, maybe: undefined, wait: false, ready: false });
       dispatchEvent(new CustomEvent('liwa:visit', { detail: { id } }));

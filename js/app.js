@@ -251,7 +251,7 @@ async function start() {
   buildScene($('view'));
   startDemo();
   addEventListener('online', () => { dropOldAsk(null); finishCancels(app); finishSends(app); }); // what could not be taken back, or sent, with no signal
-  setInterval(() => finishSends(app), 20000); // a phone on a train often says it is online when it is not
+  setInterval(() => { finishCancels(app); finishSends(app); }, 20000); // a phone on a train often says it is online when it is not
   leadDemo();
   $('lang').addEventListener('click', () => {
     setLanguage(language() === 'en' ? 'ar' : 'en');
