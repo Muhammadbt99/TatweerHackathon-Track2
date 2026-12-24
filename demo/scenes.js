@@ -69,9 +69,9 @@ export const SCENES = [
   {
     id: 'board', focus: 'side', side: 'board', pip: true, sound: 'ding', caption: 'board', hold: 7500,
     // a language switch closes the phone's sheet, so open it again first if it is closed
-    steps: [{ press: 'imComing', only: '#sheet:not([open])' }, { wait: 500 }, { press: 'sendDemo' }, { wait: 1200 }, { show: '#owner-sum .totals', frame: 'board' }],
+    steps: [{ press: 'imComing', only: '#sheet:not([open])' }, { wait: 500 }, { press: 'sendDemo' }, { wait: 1200 }, { show: '#owner-sum .trains', frame: 'board' }],
     read: {
-      expectedToday: { frame: 'board', selector: '#owner-sum .totals .stat:first-child dd strong', kind: 'number', settle: true },
+      expectedToday: { frame: 'board', selector: '#owner-more .totals .stat:first-child dd strong', kind: 'number', settle: true },
     },
   },
   {

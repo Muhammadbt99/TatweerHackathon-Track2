@@ -10,7 +10,7 @@ for (const lang of LANGS) {
 		await tapFromAudience(context, lang, "skip", 4);
 		const owner = page.locator("#owner"), line = page.locator(".line:not(.blank)");
 		await expect(line).toHaveCount(1);
-		await expect(owner).toContainText(t("owner.waiting", { people: peopleText(4, lang) }, lang));
+		await expect(owner).toContainText(peopleText(4, lang));
 		await page.waitForTimeout(800); // the line ignores a tap just after it changed
 		await line.scrollIntoViewIfNeeded();
 		await page.screenshot({ path: `test-results/skip-${lang}.png` });

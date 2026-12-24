@@ -39,7 +39,7 @@ sound.onChange(on => {
 const $ = id => document.getElementById(id);
 const FRESH = 9000; // a new arrival glows for this long, in milliseconds
 const RETRY = 4000; // wait this long before asking for our data files again, in milliseconds
-const EMPTY_LINES = matchMedia('(min-width: 700px)').matches ? 4 : 1; // blank lines to show when few people are coming
+const EMPTY_LINES = matchMedia('(min-width: 700px)').matches ? 2 : 1; // blank lines to show when few people are coming
 
 // The example an owner is sent (?demo=1&look=owner): one made-up family is already on it, what it is for comes first,
 // and the parts that ask the owner to do something come last.
@@ -122,9 +122,9 @@ function makeLine() {
       at.spin(blank ? null : visit.expected);
       people.spin(blank ? '' : String(visit.people), other ? 260 : 0, other && !blank ? 4 : 0);
       train.spin(blank ? '' : time(visit.trainIn), other ? 420 : 0);
-      const wait = blank ? '' : t(`board.${state}`, { time: lengthText(n) });
+      const wait = blank ? '' : state === 'in' && n > 1 && n < 60 ? t('board.mins', { n }) : t(`board.${state}`, { time: lengthText(n) });
       when.spin(wait, other ? 620 : 0);
-      when.node.classList.toggle('long', wait.length > 10);
+      when.node.style.setProperty('--chars', Math.max(6, wait.length)); // long words get smaller letters, so none are cut off
       when.node.dataset.state = state ?? '';
       home.textContent = blank ? '' : t('board.home', { time: time(visit.trainHome) });
       for (const tag of tags) {
@@ -226,32 +226,33 @@ function drawOwner(board, clock) {
   const left = (visits ?? []).length - counted().length;
   const key = JSON.stringify([rows, known && board, readyFor, language(), evening(clock), left, advice()]);
   const stat = (word, big, small) => el('div', { class: 'stat' }, el('dt', {}, t(word)), el('dd', {}, el('strong', {}, big), el('span', {}, small)));
+  // Only the trains an owner can still act on, and the ones that brought somebody.
+  const useful = rows.filter(r => r.people > 0 || r.state !== 'in');
   put($('owner-sum'), key, [
-    known && el('dl', { class: 'totals' },
-      stat('owner.expected', group(board.expected), groups(board.groups)),
-      stat('owner.arrived', group(board.came), groups(board.arrived)),
-      stat('owner.onTime', board.arrived ? t('owner.onTimeOf', { n: board.onTime, of: board.arrived }) : t('owner.onTimeNone'), t('owner.onTimeRule'))),
-    known && board.expected > 0 && el('p', { class: 'owner-note' }, `${t('owner.waiting', { people: board.waiting ? group(board.waiting) : t('owner.waitingNone') })} ${advice()}`),
-    known && left > 0 && el('p', { class: 'owner-note' }, t('owner.leftOut', { n: left }), ' ', el('button', { class: 'count-again', type: 'button', onclick: countAgain }, t('owner.countAgain'))),
-    station && el('h3', {}, t('owner.trainsTitle', { station: pick(station.name) })),
     data && !arrivals.length && el('p', { class: 'owner-note' }, t('owner.noTimetable')),
-    data && reach === null && el('p', { class: 'owner-note' }, t('owner.reachUnknown')),
-    rows.length > 0 && el('ol', { class: 'trains' }, rows.map(r => el('li', { class: r.state },
-      el('p', { class: 'train-time' }, t('owner.train', { time: time(r.train) }), r.state !== 'later' && el('span', { class: 'badge' }, t(`owner.${r.state}`))),
-      r.people > 0 && el('p', { class: 'train-people' }, group(r.people)),
+    useful.length > 0 && el('ol', { class: 'trains' }, useful.map(r => el('li', { class: r.state },
+      el('p', { class: 'train-time' }, t('owner.train', { time: time(r.train) })),
+      el('p', { class: `train-people${r.people ? '' : ' none'}` }, r.people ? group(r.people) : t('owner.noTaps')),
       el('p', { class: 'train-more' }, [
-        !r.people && t('owner.noTaps'),
-        r.timetable && r.reachFrom !== null && t('owner.reachFrom', { time: time(r.reachFrom) }),
-        r.around !== null && t('owner.most', { time: time(r.around) }),
+        r.around !== null && t('owner.about', { time: time(r.around) }),
         !r.timetable && t('owner.notTimetable'),
       ].filter(Boolean).join(' · ')),
       r.people > r.came && post.ready && readyButton(r.train % 1440)))),
-    arrivals.length > 0 && el('p', { class: 'owner-note' }, t('owner.notPeople')),
+    known && board.expected > 0 && el('p', { class: 'owner-note' }, advice()),
+    known && left > 0 && el('p', { class: 'owner-note' }, t('owner.leftOut', { n: left }), ' ', el('button', { class: 'count-again', type: 'button', onclick: countAgain }, t('owner.countAgain'))),
     known && board.demo > 0 && !isDemo && el('p', { class: 'owner-note' }, t('owner.demoTaps', { n: board.demo })),
     known && board.later.length > 0 && el('p', { class: 'owner-later' }, el('strong', {}, `${t('board.later')}: `),
       board.later.map(d => t('pair', { a: dateText(d.date), b: group(d.people) })).join(' · ')),
     known && arrivals.length > 0 && el('button', { class: 'send-day', type: 'button', onclick: sendDay }, icon('share'), t(evening(clock) ? 'owner.sendTomorrow' : 'owner.sendToday')),
-    known && arrivals.length > 0 && el('p', { class: 'owner-note' }, t('owner.sendWhy')),
+  ]);
+  // The day's totals, for an owner who opens "More about today".
+  put($('owner-more'), key, [
+    known && el('dl', { class: 'totals' },
+      stat('owner.expected', group(board.expected), groups(board.groups)),
+      stat('owner.arrived', group(board.came), groups(board.arrived)),
+      stat('owner.onTime', board.arrived ? t('owner.onTimeOf', { n: board.onTime, of: board.arrived }) : t('owner.onTimeNone'), t('owner.onTimeRule'))),
+    data && reach === null && el('p', { class: 'owner-note' }, t('owner.reachUnknown')),
+    arrivals.length > 0 && el('p', { class: 'owner-note' }, t('owner.notPeople')),
   ]);
 }
 
@@ -462,7 +463,8 @@ function drawWords() {
   // the example's cafe and visitors are made up: say so under its name
   Object.assign($('demo-tag'), { hidden: !isDemo, textContent: t('board.example') });
   $('owner-title').textContent = t('owner.title');
-  if (LOOK) drawLook();
+  $('tell-word').textContent = t('ownerSays.title');
+  $('more-word').textContent = t('owner.more');
   if (place) drawToday();
   $('heads').replaceChildren(...['time', 'people', 'train', 'when'].map(word => el('span', { class: word }, t(`board.${word}`))), el('span', {}));
   delete $('trouble').dataset.key;
@@ -470,16 +472,6 @@ function drawWords() {
   drawTools();
   if ($('qr-box').open) drawQr();
   drawScore();
-}
-
-function drawLook() {
-  const { people, expected, trainIn } = LOOK_VISIT;
-  $('look').hidden = false;
-  $('look').replaceChildren(
-    el('div', { class: 'rail owner-rail' }, el('h2', { id: 'look-title' }, t('look.title'))),
-    el('p', { class: 'look-big' }, group(people)),
-    el('p', { class: 'look-when' }, t('look.when', { time: time(expected), train: time(trainIn) })),
-    el('ul', { class: 'look-list' }, ['free', 'names', 'plan', 'evening'].map(word => el('li', {}, icon('check'), t(`look.${word}`)))));
 }
 
 function drawTools() {

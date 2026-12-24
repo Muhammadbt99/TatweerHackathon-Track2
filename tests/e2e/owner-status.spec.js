@@ -36,6 +36,7 @@ for (const lang of LANGS) {
 
 			const board = await context.newPage();
 			await openBoard(board, lang, ROOM);
+			await board.locator("#tell-word").click();
 			const buttons = board.getByRole("group", { name: w("ownerSays.title") });
 			await board.getByLabel(w("ownerSays.noteLabel")).fill("Back <b>tomorrow</b>");
 			await buttons.getByRole("button", { name: w("ownerSays.closed") }).click();
@@ -60,6 +61,7 @@ for (const lang of LANGS) {
 			await waitForScreen(page, lang, "day");
 			const board = await context.newPage();
 			await openBoard(board, lang, ROOM);
+			await board.locator("#tell-word").click();
 			const stop = page.locator(".ticket .stop.place").filter({ hasText: name });
 			await expect(stop.locator(".owner-says")).toHaveCount(0); // nothing said, nothing shown
 
@@ -74,6 +76,7 @@ for (const lang of LANGS) {
 		test("Closed before the visitor plans: it is never suggested", async ({ page, context }) => {
 			const board = await context.newPage();
 			await openBoard(board, lang, ROOM);
+			await board.locator("#tell-word").click();
 			await board.getByRole("button", { name: w("ownerSays.closed") }).click();
 			await openPhone(page, lang);
 			await chooseTrain(page, lang);
@@ -89,6 +92,7 @@ for (const lang of LANGS) {
 			await waitForScreen(page, lang, "day");
 			const board = await context.newPage();
 			await openBoard(board, lang, ROOM);
+			await board.locator("#tell-word").click();
 			await board.getByLabel(w("ownerSays.noteLabel")).fill("x".repeat(80));
 			await board.getByRole("button", { name: w("ownerSays.closed") }).click();
 			await expect(page.locator(".stub .owner-says.closed")).toBeVisible({ timeout: 3000 });

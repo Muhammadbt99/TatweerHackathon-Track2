@@ -6,9 +6,12 @@ import { LANGS } from "./helpers.js";
 for (const lang of LANGS) {
 	test(`${lang}: the example an owner is sent has one family on it, and no made-up results`, async ({ page }) => {
 		await page.goto(`/board.html?demo=1&look=owner&lang=${lang}`);
-		await expect(page.locator("#look")).toContainText("15:55");
+		await expect(page.locator("#owner-sum .next")).toContainText("15:55");
 		await expect(page.locator("#lines .line:not(.blank)")).toHaveCount(1);
 		await expect(page.locator("#demo-tag")).toBeVisible();
+		await expect(page.locator(".line:not(.blank) .when").last()).toContainText(t("board.mins", { n: 29 }, lang));
+		const cut = await page.evaluate(() => [...document.querySelectorAll(".flap.word .half")].filter((h) => h.firstElementChild && h.firstElementChild.getBoundingClientRect().width > h.getBoundingClientRect().width + 1).length);
+		expect(cut, "no word on the board is cut off").toBe(0);
 		await expect(page.locator("#score")).toBeHidden();
 		await expect(page.locator("#owner-sum")).not.toContainText("59%");
 		expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);

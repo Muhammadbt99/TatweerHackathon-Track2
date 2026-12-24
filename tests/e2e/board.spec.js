@@ -21,12 +21,13 @@ for (const lang of LANGS) {
 			const owner = page.locator("#owner");
 			await expect(owner.getByRole("heading", { name: w("owner.title") })).toBeVisible();
 			// the example's day: the festival timetable on Sat 26 Dec, at 15:26
-			await expect(owner.locator(".trains li")).toHaveCount(4);
+			await expect(owner.locator(".trains li")).toHaveCount(3); // the 09:20 is in, and brought nobody
 			const next = owner.locator(".trains .next");
 			await expect(next).toContainText("15:30");
-			await expect(next).toContainText("15:55"); // 15 minutes out of the station and a 10-minute drive
 			await expect(next).toContainText(w("owner.noTaps"));
-			await expect(owner).toContainText(w("owner.notPeople"));
+			await expect(owner.locator("#today")).toBeHidden(); // both folds are shut until the owner opens them
+			await page.locator("#more-word").click();
+			await expect(owner.getByText(w("owner.notPeople"))).toBeVisible();
 		});
 
 		test("the sound button: off before any tap, on from the owner's first tap, and a real toggle", async ({ page }) => {
@@ -49,7 +50,7 @@ for (const lang of LANGS) {
 			await expect(page.locator(".line:not(.blank)")).toHaveCount(1);
 			const next = page.locator("#owner .trains .next");
 			await expect(next).toContainText(group(3));
-			await expect(next).toContainText(w("owner.most").replace("{time}", "").trim());
+			await expect(next).toContainText(w("owner.about").replace("{time}", "").trim());
 			await expect(page.locator("#owner .totals")).toContainText(group(3));
 			expect(problems).toEqual([]);
 		});

@@ -131,11 +131,11 @@ function leadToComing() {
   }, 900);
 }
 
-// The board starts with the owner's buttons; who is coming is below them. Scroll there, from today's totals
+// The board starts with the owner's buttons; who is coming is below them. Scroll there, from today's trains
 // if they and the first arrival fit together, or else so that the first arrival is the last thing in view.
 function showArrivals() {
   const view = $('cafe').contentWindow, page = view?.document;
-  const totals = page?.querySelector('.totals'), first = page?.querySelector('#lines .line:not(.blank)');
+  const totals = page?.querySelector('#owner-sum .trains'), first = page?.querySelector('#lines .line:not(.blank)');
   if (!(landed || sent.size) || !totals || !first || !view.innerHeight) return; // on a phone the board may not be on screen yet
   const from = totals.getBoundingClientRect().top + view.scrollY - 12, to = first.getBoundingClientRect().bottom + view.scrollY + 16;
   view.scrollTo({ top: Math.max(from, to - view.innerHeight), behavior: still.matches ? 'instant' : 'smooth' });

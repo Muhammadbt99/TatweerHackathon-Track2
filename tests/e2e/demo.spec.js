@@ -113,7 +113,7 @@ test.describe("demo", () => {
 		expect(captions.size, "every scene has its own caption").toBe(6);
 		// the numbers in the captions come off the real screens
 		await expect(page.locator("#main")).toContainText(/\d+/);
-		await expect(page.frameLocator("#board").locator("#owner-sum .totals .stat:first-child dd strong")).toHaveText(/[1-9]/);
+		await expect(page.frameLocator("#board").locator("#owner-more .totals .stat:first-child dd strong")).toHaveText(/[1-9]/);
 		await expect(phone(page).locator("#sheet .card.stamped")).toBeVisible(); // the demo visit is on the board
 
 		expect(api, "the demo never talks to the Visitor Board server").toEqual([]);
@@ -151,7 +151,7 @@ test.describe("demo", () => {
 		await expect(phone(page).locator("#sheet .coming-sheet")).toBeVisible();
 		await page.keyboard.press("ArrowRight");
 		await reach(page, "board");
-		await expect(page.frameLocator("#board").locator("#owner-sum .totals .stat:first-child dd strong")).toHaveText(/[1-9]/);
+		await expect(page.frameLocator("#board").locator("#owner-more .totals .stat:first-child dd strong")).toHaveText(/[1-9]/);
 		await expect(page.frameLocator("#board").locator("#lines .line:not(.blank)")).toHaveCount(1);
 	});
 
