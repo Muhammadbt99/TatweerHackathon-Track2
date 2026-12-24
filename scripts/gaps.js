@@ -22,7 +22,7 @@ export function readData(root = ROOT) {
 	const json = (name) => JSON.parse(readFileSync(new URL(`data/${name}.json`, root), "utf8"));
 	const data = shape(...["stations", "places", "rides", "drive-times"].map(json));
 	// shops that might be open, but have no map position: the gap map names them, the planner never sees them
-	const extra = json("gap-checks").places, minutes = { ...data.drives.minutes };
+	const extra = JSON.parse(readFileSync(new URL("evidence/gap-checks.json", root), "utf8")).places, minutes = { ...data.drives.minutes };
 	for (const { id, driveAs } of extra) {
 		for (const [pair, n] of Object.entries(data.drives.minutes)) {
 			if (pair.split("|").includes(driveAs)) minutes[pair.split("|").map((x) => (x === driveAs ? id : x)).join("|")] = n;
