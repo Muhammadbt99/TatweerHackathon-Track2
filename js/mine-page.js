@@ -26,7 +26,7 @@ const editLink = () => new URL(`mine.html#key=${mine.id}.${mine.key}`, location.
 
 function blank() {
   return { name: '', kind: 'restaurant', about: '', lat: null, lon: null, station: 'liwa', phone: '', whatsapp: '',
-    cover: null, coverFile: null, facts: [], menu: [{ name: '', price: '', photo: null, file: null }] };
+    cover: null, coverFile: null, facts: [], screen: new URLSearchParams(location.search).get('for') === 'screen', menu: [{ name: '', price: '', photo: null, file: null }] };
 }
 
 function fromListing(l) {
@@ -125,6 +125,7 @@ function drawForm() {
         e.currentTarget.setAttribute('aria-pressed', String(form.facts.includes(f)));
       } }, t(`food.facts.${f}`))))),
     field(t('own.about'), text('about', MOST.about)),
+    el('label', { class: 'own-check', id: 'want-screen' }, el('input', { type: 'checkbox', checked: Boolean(form.screen), onchange: e => { form.screen = e.currentTarget.checked; } }), el('span', {}, t('own.wantScreen'))),
     el('button', { type: 'submit', class: 'big own-save', id: 'save' }, t('own.save')),
     mine && el('button', { type: 'button', class: 'link', onclick: () => { editing = false; draw(); } }, t('own.cancel'))));
 }

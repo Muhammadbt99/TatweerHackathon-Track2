@@ -74,3 +74,10 @@ it('good to know: the same list as the server, only what was ticked, and words f
   assert.deepEqual(checkListing({ ...form, facts: ['lang-ar', 'no-steps', 'made-up'] }).body.facts, ['no-steps', 'lang-ar']);
   for (const lang of ['en', 'ar']) for (const f of FACTS) assert.notEqual(t(`food.facts.${f}`, {}, lang), `food.facts.${f}`);
 });
+
+it('asking for the screen needs a number to reach them on', () => {
+  const form = { name: 'Shop', about: '', kind: 'shop', lat: 23.1, lon: 53.7, station: 'liwa', menu: [], phone: '', whatsapp: '', screen: true };
+  assert.deepEqual(checkListing(form), { wrong: 'reach' });
+  assert.equal(checkListing({ ...form, phone: '0501234567' }).body.screen, true);
+  assert.equal(checkListing({ ...form, screen: undefined }).body.screen, false);
+});

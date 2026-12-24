@@ -112,7 +112,7 @@
 .own-where .icon { width: 20px; height: 20px; }
 .own-notthere summary { min-height: 44px; display: flex; align-items: center; color: var(--earth); font-weight: 600; cursor: pointer; }
 .own-check { display: flex; align-items: center; gap: 10px; min-height: 44px; font-weight: 600; }
-.own-check input { width: 22px; height: 22px; accent-color: var(--night); }
+.own-check input { flex: none; width: 22px; height: 22px; accent-color: var(--night); }
 .own-tile { align-content: start; grid-template-rows: 2.6em auto auto; row-gap: 6px; }
 .own-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .own-actions .own-btn { justify-content: center; text-align: center; line-height: 1.15; }

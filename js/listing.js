@@ -106,8 +106,9 @@ export function checkListing(form) {
   if (menu.some(i => Number.isNaN(i.price))) return { wrong: 'price' };
   if (menu.length > MOST.menu) return { wrong: 'menu' };
   for (const field of ['phone', 'whatsapp']) if (form[field].trim() && !uaeNumber(form[field])) return { wrong: field };
+  if (form.screen && !form.phone.trim() && !form.whatsapp.trim()) return { wrong: 'reach' };
   return { body: { name, kind: form.kind, about, lat: form.lat, lon: form.lon, station: form.station, cover: form.cover ?? null,
-    menu, phone: form.phone.trim(), whatsapp: form.whatsapp.trim(), facts: FACTS.filter(f => form.facts?.includes(f)) } };
+    menu, phone: form.phone.trim(), whatsapp: form.whatsapp.trim(), facts: FACTS.filter(f => form.facts?.includes(f)), screen: Boolean(form.screen) } };
 }
 
 // Arabic-Indic and Persian digits (٠٥٠, ۰۵۰), and the Arabic decimal and comma, as 0-9 . ,

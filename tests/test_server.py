@@ -1399,6 +1399,20 @@ class GoodToKnow(Running):
             self.assertEqual(self.api("POST", "listings", {**SHOP, "facts": bad})[0], 400, bad)
         self.assertEqual(self.api("POST", "listings", {**SHOP, "facts": list(listings.FACTS)})[0], 200)
 
+    def test_an_owner_can_ask_for_the_screen_and_only_we_see_it(self):
+        made = self.api("POST", "listings", {**SHOP, "screen": True})[1]
+        id, key = made["id"], {"X-Listing-Key": made["key"]}
+        them = serve.listings_of(self.book)
+        self.assertTrue([w for w in them.waiting() if w["id"] == id][0]["screen"])
+        self.api("PUT", f"listings/{id}", SHOP, **key)  # an older page does not know about it: it stays
+        self.assertIs(self.api("GET", f"listings/{id}", **key)[1]["listing"]["screen"], True)
+        them.set_shown(id, True)
+        self.assertNotIn("screen", self.api("GET", "listings")[1]["listings"][0])
+        self.api("PUT", f"listings/{id}", {**SHOP, "screen": False}, **key)
+        self.assertIs(self.api("GET", f"listings/{id}", **key)[1]["listing"]["screen"], False)
+        for bad in [1, "yes", None, []]:
+            self.assertEqual(self.api("POST", "listings", {**SHOP, "screen": bad})[0], 400, bad)
+
     def test_a_listing_from_an_older_server_opens(self):
         them = serve.listings_of(self.book)
         with closing(self.book.open()) as db, db:

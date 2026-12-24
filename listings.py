@@ -92,7 +92,7 @@ def listing_body(body):
     """What an owner sends, checked: name, kind, about, lat, lon, station, cover, menu. None if anything is wrong
     or extra. js/listing.js checks the same before sending."""
     if type(body) is not dict or not {"name", "kind", "lat", "lon", "station"} <= set(body) <= {
-            "name", "kind", "about", "lat", "lon", "station", "cover", "menu", "phone", "whatsapp", "facts"}:
+            "name", "kind", "about", "lat", "lon", "station", "cover", "menu", "phone", "whatsapp", "facts", "screen"}:
         return None
     name, about = short_text(body["name"], NAME_MOST, needed=True), short_text(body.get("about", ""), ABOUT_MOST)
     lat, lon = body["lat"], body["lon"]
@@ -110,6 +110,8 @@ def listing_body(body):
     facts = body.get("facts")
     if facts is not None and (type(facts) is not list or any(type(f) is not str or f not in FACTS for f in facts) or len(set(facts)) != len(facts)):
         return None
+    if type(body.get("screen", False)) is not bool:
+        return None
     menu = body.get("menu", [])
     if type(menu) is not list or len(menu) > MENU_MOST:
         return None
@@ -126,7 +128,8 @@ def listing_body(body):
         items.append({"name": item_name, "nameAr": name_ar or None, "price": price, "photo": item.get("photo")})
     return {"name": name, "kind": body["kind"], "about": about, "lat": round(lat, 6), "lon": round(lon, 6),
             "station": body["station"], "cover": body.get("cover"), "menu": items, "phone": phone or None, "whatsapp": whatsapp or None,
-            "facts": None if facts is None else [f for f in FACTS if f in facts]}  # None: not sent, by a page from before we asked
+            "facts": None if facts is None else [f for f in FACTS if f in facts],  # None: not sent, by a page from before we asked
+            "screen": body.get("screen")}  # the owner would like the arrivals screen too: only for us, never shown to visitors
 
 
 def left_body(body):
@@ -157,7 +160,7 @@ class Listings:
         with closing(self.open()) as db, db:
             db.executescript(TABLES)
             have = {r[1] for r in db.execute("PRAGMA table_info(listings)")}
-            for column, kind in (("today", "TEXT"), ("reports", "INTEGER NOT NULL DEFAULT 0"), ("food_left", "TEXT"), ("made", "REAL"), ("facts", "TEXT")):  # added later
+            for column, kind in (("today", "TEXT"), ("reports", "INTEGER NOT NULL DEFAULT 0"), ("food_left", "TEXT"), ("made", "REAL"), ("facts", "TEXT"), ("screen", "INTEGER NOT NULL DEFAULT 0")):  # added later
                 if column not in have:
                     db.execute(f"ALTER TABLE listings ADD COLUMN {column} {kind}")
 
@@ -267,11 +270,11 @@ class Listings:
             if db.execute("SELECT COUNT(*) FROM listings WHERE made > ?", (since,)).fetchone()[0] >= LISTINGS_A_DAY:
                 raise Problem(429)
             fresh("listings")
-            db.execute("""INSERT INTO listings (id, key, shown, made, changed, name, kind, about, lat, lon, station, cover, menu, phone, whatsapp, facts)
-                          VALUES (?, ?, 0, ?, ?, ?, ?, ?, ?, ?, ?, NULL, ?, ?, ?, ?)""",
+            db.execute("""INSERT INTO listings (id, key, shown, made, changed, name, kind, about, lat, lon, station, cover, menu, phone, whatsapp, facts, screen)
+                          VALUES (?, ?, 0, ?, ?, ?, ?, ?, ?, ?, ?, NULL, ?, ?, ?, ?, ?)""",
                        (id, scramble(key), self.clock(), self.clock(), listing["name"], listing["kind"], listing["about"], listing["lat"],
                         listing["lon"], listing["station"], self.json.dumps(listing["menu"]), listing["phone"], listing["whatsapp"],
-                        json.dumps(listing["facts"] or [])))
+                        json.dumps(listing["facts"] or []), int(listing["screen"] or False)))
         return {"id": id, "key": key}
 
     def change(self, id, key, body):
@@ -286,10 +289,11 @@ class Listings:
             today = self.sold_after(before, listing["menu"])
             db.execute("""UPDATE listings SET shown = 0, changed = ?, name = ?, kind = ?, about = ?, lat = ?, lon = ?,
                           station = ?, cover = ?, menu = ?, phone = ?, whatsapp = ?, today = ?,
-                          facts = COALESCE(?, facts) WHERE id = ?""",
+                          facts = COALESCE(?, facts), screen = COALESCE(?, screen) WHERE id = ?""",
                        (self.clock(), listing["name"], listing["kind"], listing["about"], listing["lat"], listing["lon"],
                         listing["station"], listing["cover"], self.json.dumps(listing["menu"]), listing["phone"], listing["whatsapp"], today,
-                        None if listing["facts"] is None else json.dumps(listing["facts"]), id))
+                        None if listing["facts"] is None else json.dumps(listing["facts"]),
+                        None if listing["screen"] is None else int(listing["screen"]), id))
             used = {listing["cover"], *(i["photo"] for i in listing["menu"])}
             for (name,) in db.execute("SELECT name FROM listing_photos WHERE listing = ?", (id,)).fetchall():
                 if name not in used:
@@ -346,7 +350,7 @@ class Listings:
                 counts[r["what"]]["days14"] += r["n"]
                 if r["date"] == self.today():
                     counts[r["what"]]["today"] += r["n"]
-            return {"listing": self.public(row), "shown": bool(row["shown"]), "counts": counts}
+            return {"listing": {**self.public(row), "screen": bool(row["screen"])}, "shown": bool(row["shown"]), "counts": counts}
 
     def count(self, id, what):
         """One more view, menu opened, directions tapped or share, for a listing that is shown."""
@@ -377,7 +381,7 @@ class Listings:
         """New and changed listings, and shown ones that visitors reported, each with our checks' reasons."""
         with closing(self.open()) as db:
             every = db.execute("SELECT id, name, phone, whatsapp FROM listings").fetchall()
-            return [{**self.public(row), "reports": row["reports"], "shown": bool(row["shown"]), "reasons": self.reasons(db, row, every),
+            return [{**self.public(row), "screen": bool(row["screen"]), "reports": row["reports"], "shown": bool(row["shown"]), "reasons": self.reasons(db, row, every),
                      "photos": [n for n in [row["cover"]] + [i["photo"] for i in self.json.loads(row["menu"])] if n]}
                     for row in db.execute("SELECT * FROM listings WHERE shown = 0 OR reports > 0 ORDER BY shown, changed").fetchall()]
 
