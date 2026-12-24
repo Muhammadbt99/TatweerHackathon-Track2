@@ -229,7 +229,7 @@ function drawOwner(board, clock) {
   const key = JSON.stringify([rows, known && board, readyFor, language(), evening(clock), left, advice(), reviews]);
   const stat = (word, big, small) => el('div', { class: 'stat' }, el('dt', {}, t(word)), el('dd', {}, el('strong', {}, big), el('span', {}, small)));
   // Only the trains an owner can still act on, and the ones that brought somebody.
-  const useful = rows.filter(r => r.people > 0 || r.state !== 'in');
+  const useful = rows.filter(r => r.people > 0 || (!LOOK && r.state !== 'in'));
   put($('owner-sum'), key, [
     data && !arrivals.length && el('p', { class: 'owner-note' }, t('owner.noTimetable')),
     useful.length > 0 && el('ol', { class: 'trains' }, useful.map(r => el('li', { class: r.state },
@@ -464,7 +464,8 @@ function drawWords() {
   document.title = `${t('board.title')} · ${name}`;
   $('place').textContent = name;
   // the example's cafe and visitors are made up: say so under its name
-  Object.assign($('demo-tag'), { hidden: !isDemo, textContent: t('board.example') });
+  Object.assign($('demo-tag'), { hidden: !isDemo, textContent: t(LOOK ? 'board.look' : 'board.example') });
+  Object.assign($('yes'), { hidden: !LOOK, textContent: LOOK ? t('board.lookYes') : '' }); // what an interested owner does next
   $('owner-title').textContent = t('owner.title');
   $('tell-word').textContent = t('ownerSays.title');
   $('more-word').textContent = t('owner.more');
@@ -486,10 +487,10 @@ function drawTools() {
   $('tools').replaceChildren(...[
     isDemo && parent === window && backLink('./', true), // the example only: a cafe's own screen stays where it is
     el('p', { class: `dot ${state}` }, trouble ? '' : t(visits ? 'board.live' : 'board.connecting')),
-    tool(sound.audible() ? 'sound' : 'mute', 'board.sound', () => sound.toggle(), { class: 'tool-button sound', 'aria-pressed': String(sound.audible()), 'data-sound': '' }),
+    !LOOK && tool(sound.audible() ? 'sound' : 'mute', 'board.sound', () => sound.toggle(), { class: 'tool-button sound', 'aria-pressed': String(sound.audible()), 'data-sound': '' }),
     // with a bad key these cannot work either
     post.counts && trouble !== 'badKey' && tool('download', 'board.counts', download),
-    place && trouble !== 'badKey' && (isDemo ? parent === window : post.audience) && tool('qr', 'audience.show', showQr, { class: 'tool-button qr' }),
+    !LOOK && place && trouble !== 'badKey' && (isDemo ? parent === window : post.audience) && tool('qr', 'audience.show', showQr, { class: 'tool-button qr' }),
     hasStale && tool('clear', 'board.clearOld', clearOld),
     // its name is the word you see, for voice control (the same as the app's)
     el('button', { class: 'lang', type: 'button', lang: other, title: t('otherLanguage'), onclick: () => {

@@ -8,7 +8,10 @@ for (const lang of LANGS) {
 		await page.goto(`/board.html?demo=1&look=owner&lang=${lang}`);
 		await expect(page.locator("#owner-sum .next")).toContainText("15:55");
 		await expect(page.locator("#lines .line:not(.blank)")).toHaveCount(1);
-		await expect(page.locator("#demo-tag")).toBeVisible();
+		await expect(page.locator("#demo-tag")).toHaveText(t("board.look", {}, lang));
+		await expect(page.locator("#yes")).toHaveText(t("board.lookYes", {}, lang));
+		await expect(page.locator("#lines .press:visible")).toHaveCount(0); // nobody can be marked before the train is in
+		await expect(page.locator("#tools .qr, #tools .sound")).toHaveCount(0);
 		await expect(page.locator(".line:not(.blank) .when").last()).toContainText(t("board.mins", { n: 29 }, lang));
 		const cut = await page.evaluate(() => [...document.querySelectorAll(".flap.word .half")].filter((h) => h.firstElementChild && h.firstElementChild.getBoundingClientRect().width > h.getBoundingClientRect().width + 1).length);
 		expect(cut, "no word on the board is cut off").toBe(0);

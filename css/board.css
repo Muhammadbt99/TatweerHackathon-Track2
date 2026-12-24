@@ -259,3 +259,8 @@ html[lang="ar"] .rail-title span[lang="en"] { display: none; }
 .tuck .today { margin: 0; padding-top: 0; background: none; }
 .tuck .today h3 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 #more[open] { padding-bottom: 12px; }
+
+/* The example an owner is sent: no button they cannot press yet, and what to do if they want it */
+.look-owner .cell.press:has(.not-yet) { display: none; }
+.yes { order: 4; grid-column: 1 / -1; margin: 0; padding: 16px 20px; border-radius: 18px; background: var(--brass); color: #1b1a2e; font-size: 1.125rem; font-weight: 700; line-height: 1.4; text-align: center; }
+.yes[hidden] { display: none; }
