@@ -19,7 +19,7 @@ The Liwa data in the app is real (Etihad Rail's timetable, real places and their
 | A business owner couldn't get from the business page to listing their own place (Person 2). | **Done:** the business page now opens with **Add your business, free**, which goes straight to the listing page. |
 | "Train windows" meant nothing to a tester (Person 1). | **Done:** the gap analysis left the app; businesses now see visitors and trains, not train windows. |
 | It wasn't obvious to Person 3 that Now is a live guide for the day (they asked if it "acts like a tracker"). | Now also carries the day's help: emergency numbers, what to do if you miss the train, and what's near the station. |
-| Person 1 and Person 2 asked whether the app books trains or rides. | It doesn't. It plans around the times on your ticket and gives the ride numbers. **Done:** Home now says "Free. It plans around the train you already booked. It doesn’t sell tickets or book rides." |
+| Person 1 and Person 2 asked whether the app books trains or rides. | It doesn't. It plans around the times on your ticket and gives the ride numbers. **Done:** Home now says "Free. It doesn’t sell tickets or book rides." |
 | The page for businesses holds a lot, and the blue is hard to read (Person 1). | It now says at the bottom that the numbers are estimates and what they come from. |
 | Person 1 used a laptop and wanted to see a phone. | The app is built phone first and tested at 320 and 390 px wide; Person 2 used it on a phone. |
 
