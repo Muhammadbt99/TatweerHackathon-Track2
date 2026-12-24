@@ -48,6 +48,12 @@ test("closed today, said on the board, reaches a driver before they send", async
 	await board.getByRole("button", { name: "Closed", exact: false }).first().click();
 	await expect(page.locator(".join-send")).toBeDisabled();
 	await expect(page.locator("#body")).toContainText("is closed then");
+	// open again, a visit is sent, then the cafe fills up: the driver hears it before setting off
+	await board.locator('.say[data-status="open"]').click();
+	await page.locator(".join-send").click();
+	await expect(page.locator(".join-card")).toBeVisible();
+	await board.locator('.say[data-status="busy"]').click();
+	await expect(page.locator(".join-problem")).toContainText("busy");
 });
 
 test("no answer from our server is not called no cafe", async ({ page }) => {

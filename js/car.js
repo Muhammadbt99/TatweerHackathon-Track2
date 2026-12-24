@@ -28,6 +28,7 @@ let unheard = false; // our server gave no answer, which is not the same as no c
 let form = null;   // { place, date, at, people }
 let sent = null;   // { id, visit, came, ready } once it is on their board
 let trying = null; // the secret number of a send that failed, so trying again never makes two
+let said = {};     // what the owners said about today, on their boards
 let busy = false, why = null;
 
 // The quarter hours still to come on a day, from what the clock says now.
@@ -81,7 +82,10 @@ function draw(focus = null) {
     why === 'nobody' && ' ', why === 'nobody' && el('a', { href: `board.html${location.search}`, target: '_blank' }, t('openExample')));
 
   if (sent) {
+    const news = !sent.came && sent.visit.date === cafeNow(now()).date && said[sent.visit.place];
     show(card(sent.visit), problem(),
+      ['busy', 'closed'].includes(news?.status) && el('p', { class: 'join-problem', role: 'status' },
+        t(news.status === 'closed' ? 'ownerSays.isClosed' : 'ownerSays.isBusy', { place: nameOf(sent.visit.place) }), news.note && [' ', el('q', { dir: 'auto' }, news.note)]),
       sent.came && !sent.reviewed && reviewCard(sent.id, nameOf(sent.visit.place), () => { sent = { ...sent, reviewed: true }; save('car', sent); }),
       sent.came && el('button', { class: 'link wide', type: 'button', onclick: () => { sent = null; save('car', null); draw('send'); } }, t('car.another')),
       !sent.came && el('button', { class: 'link wide', type: 'button', disabled: busy, onclick: cancel }, t('cancelVisit')), el('p', { class: 'join-note' }, t('car.note')));
@@ -164,10 +168,11 @@ async function start() {
   // "Closed today", said on the cafe's own board
   if (cafes.length) post.ownerNews?.(says => {
     if (!says) return;
-    const { date } = cafeNow(now()), next = withOwnerSays({ places: base }, todaysSays(says, date), date).places;
-    if (JSON.stringify(next) === JSON.stringify(cafes)) return;
-    cafes = next;
-    if (!sent && !busy) draw(document.activeElement?.dataset?.key ?? null);
+    const { date } = cafeNow(now()), heard = todaysSays(says, date);
+    if (JSON.stringify(heard) === JSON.stringify(said)) return;
+    said = heard;
+    cafes = withOwnerSays({ places: base }, said, date).places;
+    if (!busy) draw(document.activeElement?.dataset?.key ?? null);
   });
   started();
 }
