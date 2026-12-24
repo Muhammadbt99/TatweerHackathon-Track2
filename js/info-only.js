@@ -17,6 +17,9 @@ export const INFO_ONLY = [
   },
 ];
 
+// The other owners who agreed in writing: visitors can go there now, so they are in data/places.json (js/joined.js).
+export const agreedPlaces = places => (places ?? []).filter(p => p.ownerAgreed === true && !p.example);
+
 export const infoOnlyFor = station => INFO_ONLY.filter(p => p.station === station);
 
 export function infoOnlySection(list) {

@@ -127,14 +127,11 @@ test('on a computer: a Google Calendar page with the trip filled in, at the righ
 
 test('train reminders: one event a train, 30 minutes of warning, in UTC, and the same id next time', () => {
   for (const lang of ['en', 'ar']) {
-    const text = trainsFile({ trains: [{ date: '2026-12-19', at: 930, about: 236 }, { date: '2026-12-19', at: 1005, about: 240 }], station: 'liwa', place: 'Liwa', made, lang });
+    const text = trainsFile({ trains: [{ date: '2026-12-19', at: 930 }, { date: '2026-12-19', at: 1005 }], station: 'liwa', place: 'Liwa', made, lang });
     assert.equal(value(text, 'UID').join(), 'in-2026-12-19-liwa-930@qadimoon,in-2026-12-19-liwa-1005@qadimoon');
     assert.equal(value(text, 'DTSTART')[0], '20261219T113000Z');
     assert.deepEqual(value(text, 'TRIGGER'), ['-PT30M', '-PT30M']);
-    assert.match(value(text, 'SUMMARY')[0], /15:30.*236/);
+    assert.match(value(text, 'SUMMARY')[0], /15:30/);
     assert.ok(text.split('\r\n').every(l => new TextEncoder().encode(l).length <= 75));
   }
-  const arabic = about => value(trainsFile({ trains: [{ date: '2026-12-19', at: 930, about }], station: 'liwa', place: 'ليوا', made, lang: 'ar' }), 'SUMMARY')[0];
-  assert.match(arabic(4), /4 زوار/);
-  assert.match(arabic(45), /45 زائرًا/);
 });

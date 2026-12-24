@@ -57,24 +57,14 @@ for (const lang of LANGS) {
 		}
 	});
 
-	test(`${lang}: drivers see rides wanted, and an owner sees what it is worth`, async ({ page }) => {
+	test(`${lang}: drivers see rides wanted`, async ({ page }) => {
 		await page.route("https://api.open-meteo.com/**", (route) => route.abort());
 		await page.goto(`/business.html?demo=1&lang=${lang}`);
 		const rides = page.locator("#rides");
 		await expect(rides.locator(".demo-tag")).toHaveText(say("wish.example"));
 		await expect(rides.locator("li")).toHaveCount(3);
 		await expect(rides.locator("li").first()).toContainText("15:30");
-		const worth = page.locator(".worth"), big = worth.locator(".worth-answer strong");
-		const one = await big.textContent();
-		await worth.locator("#worth-share").fill("5");
-		await expect(big).not.toHaveText(one);
-		await worth.locator("#worth-sale").fill("25");
-		await expect(big).toContainText(lang === "ar" ? "درهم" : "Dh");
-		const money = await big.textContent();
-		await page.locator("#days button").nth(1).click(); // another day: what you typed stays
-		await expect(worth.locator("#worth-sale")).toHaveValue("25");
-		await expect(big).toHaveText(money);
-		const { violations } = await new AxeBuilder({ page }).include("#worth").include("#asks").include("#jump").analyze();
+		const { violations } = await new AxeBuilder({ page }).include("#asks").include("#jump").analyze();
 		expect(violations).toEqual([]);
 		expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
 	});

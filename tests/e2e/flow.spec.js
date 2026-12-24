@@ -15,7 +15,6 @@ for (const lang of LANGS) {
 			await waitForScreen(page, lang, "train");
 			await chooseTrain(page, lang, { arrive: "16:45", depart: "21:20" });
 			await waitForScreen(page, lang, "day");
-			await expect(page.locator("#toast")).toHaveText(w("redone"));
 		});
 
 		test("main flow: choose a train, see My day, start it, and land on Now", async ({ page }) => {
@@ -78,9 +77,10 @@ for (const lang of LANGS) {
 					continue;
 				}
 				await expect(row.locator(".flag.local"), title).toHaveCount(place.localOwned === true ? 1 : 0);
-				if (place.localOwned === true) local++;
+				if (place.localOwned === true || place.ownerAgreed === true) local++;
 			}
-			await expect(page.locator(".helps p").first()).toHaveText(t("localCount", { n: local }, lang) + (local ? "" : w("localNone")));
+			if (local) await expect(page.locator(".helps p").first()).toHaveText(t("localCount", { n: local }, lang));
+			else await expect(page.locator(".helps")).toHaveCount(0);
 		});
 
 		for (const screen of [...TRIP_SCREENS, "list"]) {

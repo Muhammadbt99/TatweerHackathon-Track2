@@ -5,7 +5,7 @@ import { test } from "node:test";
 import { askFeed, driverRows, knownTrain, takeBack, askOf, askRide, askRows, dropOldAsk, readRide, rideText, withRide, EXAMPLE_ASKS } from "../js/ride-asks.js";
 import { usePretendClock } from "../js/clock.js";
 import { RULES } from "../js/rules.js";
-import { readPrice, worth } from "../js/worth.js";
+import { readPrice } from "../js/worth.js";
 
 const trip = { date: "2026-12-19", station: "liwa", arrive: 930, depart: 1160, people: 4, backBefore: 30 };
 
@@ -35,12 +35,6 @@ test("drivers see coming trains, soonest first; a train that came in over 30 min
 test("a car has the same number of seats on the server as in the app", () => {
 	const py = readFileSync(new URL("../visits.py", import.meta.url), "utf8");
 	assert.equal(Number(py.match(/^CAR_SEATS = (\d+)/m)[1]), RULES.taxiSeats);
-});
-
-test("what it is worth: visitors, times the owner's share, times the owner's sale", () => {
-	assert.deepEqual(worth({ visitors: 15000, inHundred: 2, sale: "25" }), { customers: 300, money: 7500 });
-	for (const sale of ["", "0", "-5", "abc", "999999"]) assert.equal(worth({ visitors: 15000, inHundred: 1, sale }).money, null, sale);
-	assert.deepEqual(worth({ visitors: 0, inHundred: 5, sale: "25" }), { customers: 0, money: 0 });
 });
 
 test("a changed trip takes the old ask back; the same trip keeps it", async () => {

@@ -1,5 +1,5 @@
 // What might the taxis cost? Pure functions, and always only an estimate.
-import { RULES } from './rules.js';
+import { RULES, startOf } from './rules.js';
 import { DAY, toMinutes } from './time.js';
 
 export const taxiOf = (rides, station) =>
@@ -25,11 +25,12 @@ const range = total => ({ low: Math.max(5, Math.floor(total * 0.75 / 5) * 5), hi
 // null if we are missing any distance or price: we would rather say nothing than guess.
 export function taxiEstimate(trip, plan, rides, km) {
   const taxi = taxiOf(rides, trip.station);
-  if (!taxi || !plan.stops.length) return null;
-  const route = [trip.station, ...plan.stops.map(s => s.id), trip.station];
+  if (!taxi || !plan.stops.length || (trip.by && trip.by !== 'bus')) return null; // they have a car already
+  const route = [startOf(trip), ...plan.stops.map(s => s.id), startOf(trip)];
   const times = [plan.start, ...plan.stops.map(s => s.leave)];
   let total = 0;
   for (let i = 0; i < times.length; i++) {
+    if (route[i] === route[i + 1]) continue; // they start at that place
     const d = kmBetween(km, route[i], route[i + 1]);
     if (d === null) return null;
     total += fare(taxi.price, d, times[i]);

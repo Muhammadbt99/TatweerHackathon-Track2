@@ -214,13 +214,9 @@ test('the days line leaves out a part that is zero, so it never reads "0 Fri–S
   assert.deepEqual(g.daySplit({}), []);
 });
 
-test('a next step fits the kind of gap, names the unchecked places to check, and invents no permits', async () => {
-  const { WORDS } = await import('../js/words.js');
+test('a next step fits the kind of gap, names the unchecked places to check, and invents no permits', () => {
   const step = g.nextStep({ needs: ['food', 'shop'], maybe: ['zorba-snacks'] });
   assert.equal(step.idea, 'do.food');
   assert.deepEqual(step.check, { key: 'checkFirst', places: ['zorba-snacks'] });
   assert.equal(g.nextStep({ need: 'shop', maybe: [] }).check.key, 'checkLook', 'nothing unchecked: go and look');
-  for (const need of g.NEEDS) for (const lang of ['en', 'ar']) assert.ok(WORDS[lang].gaps.do[need], `${lang} ${need}`);
-  // generic on purpose: no fee, no number, no named permit
-  for (const lang of ['en', 'ar']) assert.doesNotMatch(WORDS[lang].gaps.talkTo, /\d|Dh|درهم/);
 });

@@ -35,13 +35,14 @@ export const newId = () => [...crypto.getRandomValues(new Uint8Array(16))].map(n
 
 export function makeVisit({ id, place, trip, begin, demo }) {
   const { date, minutes } = cafeDay(trip.date, begin);
+  if (trip.by) return makeCarVisit({ id, place, date, at: minutes, people: trip.people, demo });
   return { id, place, date, people: trip.people, expected: minutes, trainIn: trip.arrive % DAY, trainHome: trip.depart % DAY, demo };
 }
 
 const looks = (text, pattern) => typeof text === 'string' && pattern.test(text);
 const whole = (n, low, high) => Number.isInteger(n) && n >= low && n <= high;
 
-// Somebody who drives has no trains, so the time they get there stands in all three places. A train visit can never
+// Somebody who comes by road has no trains, so the time they get there stands in all three places. A train visit can never
 // look like this: its train home leaves later than its train in. The same message, so every board understands it.
 export const makeCarVisit = ({ id, place, date, at, people, demo }) => ({ id, place, date, people, expected: at, trainIn: at % DAY, trainHome: at % DAY, demo });
 export const byCar = v => v.trainIn === v.trainHome && v.expected % DAY === v.trainIn;

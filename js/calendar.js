@@ -16,17 +16,17 @@ export function calendarSheet(app, pick) {
   const column = date => (asDate(date).getUTCDay() + 6) % 7; // the week starts on Monday here
   const week = Array.from({ length: 7 }, (_, i) => addDays('2026-12-21', i)); // any Monday
   const day = date => {
-    const trains = timetable(app.data.trains, form.station, date).arrive.length, chosen = date === form.date;
-    const note = trains ? t(trains === 1 ? 'calendar.train' : 'calendar.trains', { n: trains }) : t('noTimetableShort');
-    return el('button', { type: 'button', class: `cal-day${trains ? '' : ' none'}`, 'data-day': date, 'aria-current': date === today ? 'date' : null, 'aria-pressed': String(chosen),
-      'aria-label': `${date === today ? `${t('todayWord')}, ` : ''}${dateText(date)}. ${note}`, style: `grid-column:${column(date) + 1}`,
-      onclick: () => { box.close(); pick(date); } }, el('b', {}, String(Number(date.slice(8)))), el('small', {}, trains ? String(trains) : '–'));
+    const trains = form.by ? 0 : timetable(app.data.trains, form.station, date).arrive.length, chosen = date === form.date;
+    const note = form.by ? '' : trains ? t(trains === 1 ? 'calendar.train' : 'calendar.trains', { n: trains }) : t('noTimetableShort');
+    return el('button', { type: 'button', class: `cal-day${trains || form.by ? '' : ' none'}`, 'data-day': date, 'aria-current': date === today ? 'date' : null, 'aria-pressed': String(chosen),
+      'aria-label': `${date === today ? `${t('todayWord')}, ` : ''}${dateText(date)}${note && `. ${note}`}`, style: `grid-column:${column(date) + 1}`,
+      onclick: () => { box.close(); pick(date); } }, el('b', {}, String(Number(date.slice(8)))), !form.by && el('small', {}, trains ? String(trains) : '–'));
   };
   const months = [...new Set(dates.map(date => date.slice(0, 7)))].map(month => el('section', { class: 'cal-month' },
     el('h3', {}, say(`${month}-01`, { month: 'long', year: 'numeric' })),
     el('div', { class: 'cal-grid' }, week.map(date => el('span', { class: 'cal-week', 'aria-hidden': 'true' }, say(date, { weekday: language() === 'ar' ? 'narrow' : 'short' }))),
       dates.filter(date => date.startsWith(month)).map(day))));
-  const box = app.sheet(t('calendar.title'), el('p', { class: 'cal-key' }, t('calendar.key', { station: app.stationName(form.station) })), ...months);
+  const box = app.sheet(t('calendar.title'), form.by ? '' : el('p', { class: 'cal-key' }, t('calendar.key', { station: app.stationName(form.station) })), ...months);
   app.redoSheet = () => calendarSheet(app, pick); // in the other language, if it changes while open
   (box.querySelector('[aria-pressed=true]') ?? box.querySelector('.cal-day'))?.focus();
 }

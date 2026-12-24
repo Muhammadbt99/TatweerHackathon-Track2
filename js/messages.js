@@ -1,8 +1,9 @@
 // The messages we write for people: to a business, and to their friends.
-import { t, dateText, pick, clockDay, peopleText } from './words.js';
+import { t, tripWords, dateText, pick, clockDay, peopleText } from './words.js';
 import { el } from './dom.js';
 import { clockText } from './time.js';
 import { tripLink, tripOf } from './trips.js';
+import { goesBack } from './rules.js';
 
 const digits = phone => phone.replace(/\D/g, '');
 export const callLink = phone => `tel:${phone.replace(/[^\d+]/g, '')}`;
@@ -20,11 +21,11 @@ export function planText(app, plan) {
   const trip = app.trip();
   return [
     `${t('shareTitle', { station: app.stationName() })}${t('comma')}${dateText(trip.date)}`,
-    t('shareArrive', { time: clockText(trip.arrive) }),
+    tripWords(trip, 'shareArrive', { time: clockText(trip.arrive) }),
     ...plan.stops.map(s => t('sharePlace', { time: clockDay(s.begin), place: app.placeName(s.id) })),
-    t('shareLeave', { time: clockDay(plan.leaveBy) }),
-    t('shareTrain', { time: clockDay(trip.depart) }), // a train after midnight says "(next day)"
-  ].join('\n');
+    tripWords(trip, 'shareLeave', { time: clockDay(plan.leaveBy) }),
+    goesBack(trip) && tripWords(trip, 'shareTrain', { time: clockDay(trip.depart) }), // a train after midnight says "(next day)"
+  ].filter(Boolean).join('\n');
 }
 
 // The text in a box with a Copy button, for a browser that will not let us use its clipboard directly.

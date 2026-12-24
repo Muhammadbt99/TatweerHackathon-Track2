@@ -6,7 +6,7 @@
 // { trip, leaveStation, stops: [{id, arrive, begin, leave}], leaveBy, back, left, skipped }
 // `left` is how many times they have told us "we've left" (0 = not yet left the station).
 
-import { RULES } from './rules.js';
+import { RULES, backEarly, goesBack, startOf } from './rules.js';
 import { DAY, addDays, toMinutes } from './time.js';
 import { bestSubset, comfyPlan, driveMinutes, inTheDark, isSight, latestLeave, mustBeBack, needsCheck, runsOn } from './planner.js';
 
@@ -37,8 +37,8 @@ export function lastCallWhy(day, data) {
 // Is the started day still this trip, with these same places? "Running late" can only have moved times and
 // dropped places, so everything in the order is either still a stop or was skipped.
 export const isDayOf = (day, trip, order) => !!day && !!trip
-  && ['station', 'date', 'arrive', 'depart', 'people'].every(k => day.trip[k] === trip[k])
-  && Math.max(day.trip.backBefore ?? 0, RULES.backBefore) === Math.max(trip.backBefore ?? 0, RULES.backBefore)
+  && ['station', 'date', 'arrive', 'depart', 'people', 'by', 'start'].every(k => day.trip[k] === trip[k])
+  && backEarly(day.trip) === backEarly(trip)
   && [...day.stops.map(s => s.id), ...(day.skipped ?? [])].sort().join() === [...order].sort().join();
 
 // Leg 0 leaves the station, leg 1 leaves the first place, ... the last leg goes back to the train.
@@ -65,7 +65,7 @@ export function statusAt(day, now) {
   // (a day whose only place was shut is a drive away: that one goes on to 'returning' below)
   if (!day.stops.length && !day.shut) return { ...base, leg: 1, phase: 'stay', target: trip.depart }; // no time for any place
   if (leg > final) {
-    const tooLate = day.back > trip.depart - 5;
+    const tooLate = goesBack(trip) && day.back > trip.depart - 5;
     return { ...base, phase: tooLate ? 'miss' : 'returning', target: trip.depart };
   }
 
@@ -81,11 +81,11 @@ export function statusAt(day, now) {
 // Re-time everything after `leg`, starting from its place at minute `at`. Drops places that no longer fit.
 function replanAfter(day, leg, at, data) {
   const { trip } = day;
-  const here = leg === 0 ? trip.station : day.stops[leg - 1].id;
+  const here = leg === 0 ? startOf(trip) : day.stops[leg - 1].id;
   const done = day.stops.slice(0, leg), rest = day.stops.slice(leg).map(s => s.id);
   const best = bestSubset(trip, rest, data, { id: here, at });
   if (!best) { // not even straight back in time: be honest and head for the train now
-    const back = at + (driveMinutes(data.drives, here, trip.station) ?? 0);
+    const back = at + (goesBack(trip) ? driveMinutes(data.drives, here, startOf(trip)) ?? 0 : 0);
     const leaveBy = mustBeBack(trip) - (back - at);
     return withLastCall({ ...day, stops: done, leaveBy, back, skipped: [...day.skipped, ...rest] }, data);
   }

@@ -2,11 +2,11 @@
 // is inside the link after the #, so it is never sent to us; the times are worked out here from our data.
 import { el, icon } from './dom.js';
 import { drawBack } from './back.js';
-import { t, pick, setLanguage, language, dateText, clockDay } from './words.js';
+import { t, tripWords, pick, setLanguage, language, dateText, clockDay } from './words.js';
 import { clockText } from './time.js';
 import { load, started, keepLang } from './store.js';
 import { loadData } from './data.js';
-import { RULES } from './rules.js';
+import { RULES, goesBack } from './rules.js';
 import { comfyPlan } from './planner.js';
 import { readTripCode } from './trips.js';
 import { weatherBox } from './forecast.js';
@@ -32,10 +32,10 @@ function draw() {
   $('title').textContent = t('shareTitle', { station: pick(station.name) });
   $('lede').textContent = dateText(kept.date);
   $('line').replaceChildren(
-    row(clockText(kept.arrive), t('tripPage.arrive'), 'train'),
+    row(clockText(kept.arrive), tripWords(trip, 'arriveHere'), 'train'),
     ...plan.stops.map(s => row(clockDay(s.begin), name(s.id))),
-    row(clockDay(plan.leaveBy), t('tripPage.leave'), 'leave'),
-    row(clockDay(kept.depart), t('tripPage.home'), 'train'));
+    row(clockDay(plan.leaveBy), tripWords(trip, 'leaveForTrain'), 'leave'),
+    ...(goesBack(trip) ? [row(clockDay(kept.depart), tripWords(trip, 'trainHome'), 'train')] : []));
   $('weather').replaceChildren(weatherBox(kept.date));
 }
 

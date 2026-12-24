@@ -67,7 +67,7 @@
 .notice.here > div { display: flex; flex-wrap: wrap; align-items: center; column-gap: 14px; }
 .notice.choice { background: rgb(28 85 64 / .1); }
 .notice.choice > .icon, .notice.choice .plain { color: var(--palm); }
-.fest-slot:empty { display: none; }
+.fest-slot:empty, .goal-slot:empty, .time .chips:empty { display: none; }
 
 @media (max-width: 380px) { .where select.poster { font-size: 1.375rem; } } /* so "Madinat Zayed" fits */
 /* most phones: a slightly lower window, so the bar floats clear of the train times on a 390 by 844 screen */
@@ -75,7 +75,7 @@
 /* short phones (320 by 640 and smaller): a lower window, smaller words in it, and a slimmer bar, so the train times fit on the first screen */
 @media (max-width: 899px) and (max-height: 740px) {
   [data-screen=train] .window { height: clamp(140px, 24cqh, 270px); }
-  [data-screen=train] .skyline { top: 64px; }
+  [data-screen=train] .skyline { top: 80px; }
   [data-screen=train] .sky-small { font-size: 1rem; }
   [data-screen=train] .sky-big { font-size: 2.375rem; }
   .finjan { transform: scale(.7); transform-origin: bottom; }
@@ -97,9 +97,14 @@
   .stick .big { white-space: nowrap; padding-inline: 8px; font-size: 1.25rem; }
 }
 .trip-sum { display: none; } /* only on a wide screen (css/desk.css) */
-/* the festival's events on the chosen day */
-.events-day { display: flex; align-items: center; gap: 8px; margin: 10px 0 0; padding: 8px 14px; border-radius: 14px; background: #fbf0da; color: var(--ink); font-weight: 600; }
-.events-day .icon { flex: none; width: 22px; height: 22px; color: var(--terra); }
+/* How are you coming? Every way in is the same size. */
+.ways { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
+.ways button { display: grid; justify-items: center; align-content: center; gap: 4px; min-height: 64px; padding: 6px 2px; border-radius: 16px; background: #fffaf0; box-shadow: inset 0 0 0 2px rgb(91 70 40 / .16); color: var(--ink); font-weight: 600; font-size: 0.9375rem; line-height: 1.1; cursor: pointer; }
+.ways .icon { width: 26px; height: 26px; color: var(--terra); }
+.ways button[aria-pressed=true] { background: var(--night); box-shadow: none; color: var(--cream); }
+.ways button[aria-pressed=true] .icon { color: var(--brass); }
+.where.by-road .label { font-size: 0.9375rem; font-weight: 400; }
+.one-cafe { display: flex; align-items: center; justify-content: center; min-height: 44px; font-weight: 600; }
 
 /* the place whose own link you opened (js/goal.js) */
 .goal { display: grid; grid-template-columns: 24px minmax(0, 1fr) 44px; gap: 10px; align-items: center; margin-bottom: 12px; padding: 8px 6px 8px 14px; border-radius: 18px; background: rgb(28 85 64 / .12); line-height: 1.35; text-align: start; }

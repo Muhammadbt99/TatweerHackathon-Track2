@@ -1,5 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { test, expect } from "@playwright/test";
+import { t } from "../../js/words.js";
 
 const errors = new WeakMap();
 test.beforeEach(({ page }) => { errors.set(page, []); page.on("pageerror", (e) => errors.get(page).push(e.message)); });
@@ -7,11 +8,13 @@ test.afterEach(({ page }) => expect(errors.get(page)).toEqual([]));
 
 for (const lang of ["en", "ar"]) {
 	test(`somebody who drives tells the cafe, and its board says by car (${lang})`, async ({ page, context }) => {
-		const q = `demo=1&room=car${lang}&lang=${lang}`, byCar = lang === "en" ? "By car" : "بالسيارة";
+		const q = `demo=1&room=car${lang}&lang=${lang}`, byCar = lang === "en" ? "By road" : "بالطريق البري";
 		const board = await context.newPage();
 		await board.goto(`/board.html?${q}`);
 		await page.goto(`/?${q}#home`);
-		await page.locator(".door-car").click();
+		await page.locator(".door.visit").click();
+		await page.locator(".ways [data-way=car]").click();
+		await page.locator(".one-cafe").click();
 		await expect(page).toHaveURL(/car\.html/);
 		await page.goto(`/car.html?${q}`);
 		await page.locator('[data-key="people"]').selectOption("5");
@@ -28,10 +31,11 @@ for (const lang of ["en", "ar"]) {
 	});
 }
 
-test("with no cafe joined it says so, and points to food and the example", async ({ page }) => {
+test("with no cafe joined it says so, and points to a plan for drivers and the example", async ({ page }) => {
 	await page.route("**/api/boards", (r) => r.fulfill({ json: { ok: true, boards: [] } }));
 	await page.goto("/car.html?lang=en");
 	await expect(page.locator("#body")).toContainText("No cafe has turned its screen on yet.");
+	await expect(page.locator("#body a.big")).toHaveAttribute("href", "./?by=car&lang=en#train");
 	await page.getByRole("link", { name: "Try it with an example cafe" }).click();
 	await expect(page.locator(".join-send")).toBeVisible();
 	await expect(page.locator("#body")).not.toContainText("More than 12");
@@ -174,3 +178,29 @@ test("opened with no signal: it starts by itself later, and never pulls anybody 
 	await page.evaluate(() => dispatchEvent(new Event("online")));
 	await expect(page.locator(".join-send")).toBeVisible();
 });
+
+// Somebody who drives never needs a train: they plan a day and tell a cafe, and no screen talks about trains.
+for (const lang of ["en", "ar"]) {
+	const say = (key, vars) => t(key, vars, lang), rail = lang === "en" ? /\btrain|station\b/i : /قطار|المحطة/;
+	test(`a driver plans a day and taps “I’m coming” with no train in sight (${lang})`, async ({ page }) => {
+		const api = [];
+		page.on("request", (r) => { if (r.url().includes("/api/")) api.push(r.url()); });
+		await page.goto(`/?demo=1&by=car&lang=${lang}#train`);
+		await expect(page.locator(".ways [data-way=car]")).toHaveAttribute("aria-pressed", "true");
+		await page.locator("#time-arrive").fill("16:30");
+		await page.locator("#time-depart").fill("22:00");
+		await expect(page.locator("#main .times")).not.toContainText(rail);
+		await page.locator("#main .stick .big").click();
+		await expect(page.locator(".ticket")).toBeVisible();
+		await expect(page.locator("#main")).not.toContainText(rail);
+		await page.locator(".coming").first().click();
+		await expect(page.locator("#sheet")).not.toContainText(rail);
+		await page.locator("#sheet").getByRole("button", { name: say("send"), exact: true }).click();
+		// alone in the demo it is sent all the same, with a way to see the cafe's side, and nothing leaves the browser
+		await expect(page.locator("#sheet .stamp")).toBeVisible();
+		await expect(page.locator("#sheet a.big")).toHaveAttribute("href", `board.html?demo=1&lang=${lang}`);
+		const [board] = await Promise.all([page.waitForEvent("popup"), page.locator("#sheet a.big").click()]);
+		await expect(board.locator("#lines .line:not(.blank)")).toHaveCount(1);
+		expect(api.filter((u) => /visits|boards/.test(u))).toEqual([]);
+	});
+}

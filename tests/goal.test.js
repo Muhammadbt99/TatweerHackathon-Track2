@@ -44,3 +44,11 @@ test("the festival stays when it can, and no fort is newly pushed into the dark"
 		if (got) assert.ok(dark(got.order).every((x) => dark(order).includes(x)), `${id} ${kind}`);
 	}
 });
+
+test("a cafe's own link never sends people to another cafe", () => {
+	const kind = new Map(data.places.map((p) => [p.id, p.kind]));
+	for (const [arrive, depart] of [[930, 1160], [1005, 1280], [930, 1280], [840, 1300]]) {
+		const day = { ...trip, arrive, depart }, got = withGoal(day, suggestPlan(day, data.plan).order, "sables-cafe-liwa", data.plan);
+		assert.deepEqual(got.order.filter((x) => kind.get(x) === "cafe"), ["sables-cafe-liwa"], `${arrive}`);
+	}
+});

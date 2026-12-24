@@ -34,7 +34,7 @@ Nothing to install, and no account. It works on a phone or a computer, in Englis
 | 1 min | [Try every side](https://track2.technebula.org/try.html) | One tap each for the visitor, cafe, driver and owner |
 | 2 min | [The stage](https://track2.technebula.org/stage.html?demo=1) | A phone beside a cafe's board. On the phone tap **Plan my day**, **I'm coming**, then **Send**. The board counts them in. Then tap **Tell them we’re ready**, **Skip to 15:55** and **They came**: both sides update. |
 | 2 min | [The demo](https://track2.technebula.org/demo/) | The whole story, playing by itself |
-| 1 min | [The real app](https://track2.technebula.org/) | Tap **I'm visiting by train**, pick two trains, then **Plan my day** |
+| 1 min | [The real app](https://track2.technebula.org/) | Tap **Plan my day in Liwa**, then **Train** or **Car**, pick your two times, then **Plan my day** |
 
 **Try it offline:** open the app once, switch the phone to flight mode, and open it again. It still plans your day.
 
@@ -181,7 +181,7 @@ It first agreed on 18 December, with two conditions. The [listing](https://track
 
 | New | Why it matters | See it |
 | --- | --- | --- |
-| **Coming by car** | People who drive tell a cafe what time they'll get there, and it shows as "By car" on the same screen | [Open](https://track2.technebula.org/car.html?demo=1) |
+| **Coming by car** | People who drive tell a cafe what time they'll get there, and it shows as "By road" on the same screen | [Open](https://track2.technebula.org/car.html?demo=1) |
 | **Cafe reviews** | A guest the cafe marked as here says how it was in two taps, with no name | [Open](https://track2.technebula.org/stage.html?demo=1) |
 | **We're ready** | The cafe answers a whole train with one tap, and every visitor on it sees that | [Open](https://track2.technebula.org/stage.html?demo=1) |
 | **Fill the train** | A whole audience scans one code and boards one train, and the example cafe sees how many cups to put out | [Open](https://track2.technebula.org/stage.html?demo=1) |

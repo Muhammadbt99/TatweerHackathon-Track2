@@ -1,11 +1,11 @@
 // Help on the Now screen: the UAE's emergency numbers, what to do if you miss the train home, and phrases to
 // show a seller, and the day to show a driver. All works with no signal: the numbers and phrases are here, the trains and stays are in our data.
 import { el, icon } from './dom.js';
-import { t, pick, language, peopleText } from './words.js';
+import { t, tripWords, pick, language, peopleText } from './words.js';
 import { now } from './clock.js';
 import { dubaiMinutes } from './time.js';
 import { comfyPlan } from './planner.js';
-import { RULES } from './rules.js';
+import { backEarly, goesBack } from './rules.js';
 import { callLink } from './messages.js';
 import { nextTrain, statusAt } from './live.js';
 import { taxiOf } from './rides.js';
@@ -14,13 +14,12 @@ import { time, nextDay } from './screen-day.js';
 // The UAE's own numbers: police, ambulance, civil defence (fire). Free from any phone, also without a SIM.
 export const EMERGENCY = [['police', '999'], ['ambulance', '998'], ['fire', '997']];
 
-export function emergencyCard(app) {
+export function emergencyCard() {
   return el('section', { class: 'emergency', 'aria-labelledby': 'emergency-title' },
     el('h2', { id: 'emergency-title' }, t('help.emergency')),
     el('ul', {}, EMERGENCY.map(([what, number]) => el('li', {},
       el('a', { href: callLink(number) },
-        el('strong', {}, number), ' ', el('span', {}, t(`help.${what}`)))))),
-    app.data.railPhone && el('p', {}, t('help.rail'), ' ', el('a', { class: 'rail-call', href: callLink(app.data.railPhone) }, icon('phone'), el('span', { dir: 'ltr' }, app.data.railPhone))));
+        el('strong', {}, number), ' ', el('span', {}, t(`help.${what}`)))))));
 }
 
 // If you miss the train home: the next train (tomorrow's, after the last one), somewhere to stay near the
@@ -48,10 +47,10 @@ const PHRASES = [
   ['هل هذا من مزرعتكم؟', 'Is this from your farm?'],
   ['كيلو واحد، لو سمحت', 'One kilo, please'],
   ['هل أستطيع الدفع بالبطاقة؟', 'Can I pay by card?'],
-  ['ممكن تغلّفه؟ سأركب القطار', 'Can you wrap it? I am taking the train'],
+  ['ممكن تغلّفه؟ عندي مشوار طويل', 'Can you wrap it? I have a long trip home'],
   ['هل يوجد مدخل بلا درج؟', 'Is there a way in with no steps?'],
   ['أين أقرب مسجد؟', 'Where is the nearest mosque?'],
-  ['ممكن تطلب لي تاكسي إلى محطة القطار؟', 'Can you call me a taxi to the train station?'],
+  ['ممكن تطلب لي تاكسي؟', 'Can you call me a taxi?'],
   ['شكرًا جزيلًا', 'Thank you very much'],
 ];
 export const phrases = () => PHRASES.map(([ar, en]) => (language() === 'ar' ? { show: en, mine: ar, dir: 'ltr', lang: 'en' } : { show: ar, mine: en, dir: 'rtl', lang: 'ar' }));
@@ -87,7 +86,7 @@ export function driverSheet(app) {
   app.redoSheet = () => driverSheet(app); // in the other language, if it changes while open
   const { trip, stops } = day, mine = language(), theirs = mine === 'ar' ? 'en' : 'ar';
   const name = (list, id, lang) => pick(list.find(x => x.id === id)?.name, lang) || id;
-  const backBy = trip.depart - Math.max(trip.backBefore ?? 0, RULES.backBefore);
+  const backBy = trip.depart - backEarly(trip);
   const late = app.screen === 'now' && app.day && dubaiMinutes(now(), trip.date) > backBy; // that time has gone: just hurry
   const both = words => [el('strong', { lang: theirs, dir: theirs === 'ar' ? 'rtl' : 'ltr' }, words(theirs)), el('span', {}, words(mine))];
   app.sheet(t('driver.title'), el('div', { class: 'driver-card' },
@@ -95,8 +94,8 @@ export function driverSheet(app) {
     stops.length > 0 && el('ol', {}, stops.map(s => el('li', {},
       el('span', { class: 'at' }, time(s.begin)), el('div', {}, both(lang => name(app.data.places, s.id, lang)))))),
     el('div', { class: 'driver-back' },
-      el('p', {}, both(lang => t(late ? 'driver.backNow' : 'driver.back', { station: name(app.data.stations, trip.station, lang), time: time(backBy) }, lang))),
-      el('p', {}, both(lang => `${peopleText(trip.people, lang)}. ${t('driver.train', { time: time(trip.depart) }, lang)}`)))));
+      goesBack(trip) && el('p', {}, both(lang => tripWords(trip, late ? 'driver.backNow' : 'driver.back', { station: name(app.data.stations, trip.station, lang), time: time(backBy) }, lang))),
+      el('p', {}, both(lang => `${peopleText(trip.people, lang)}. ${tripWords(trip, 'driver.train', { time: time(trip.depart) }, lang)}`)))));
 }
 
 // "Low battery?": what gets you home, on one screen, to photograph with another phone or copy on paper. It stays
@@ -113,7 +112,7 @@ export function batterySheet(app) {
   const call = (number, words) => number && el('li', {}, el('a', { class: 'at', href: callLink(number), dir: 'ltr' }, number), el('div', {}, both(words)));
   app.sheet(t('battery.title'), el('p', { class: 'quiet' }, t('battery.how')), el('div', { class: 'driver-card battery-card' }, el('ol', {},
     !gone && stops.length > 0 && at < leaveBy && row(leaveBy, 'leave'),
-    !gone && row(trip.depart - Math.max(trip.backBefore ?? 0, RULES.backBefore), 'back'),
+    !gone && row(trip.depart - backEarly(trip), 'back'),
     !gone && row(trip.depart, 'train'),
     next && row(next.at, 'next'),
     call(stay?.phone, lang => t('battery.stay', { place: pick(stay.name, lang).replace(/\s*\(.*\)$/, '') }, lang)),

@@ -1,9 +1,9 @@
 // Screen 2, "My day": the plan, drawn as a train line on a ticket.
 import { el, icon } from './dom.js';
-import { language, t, pick, dateText, lengthText, leaveByText, nextDayText, peopleText } from './words.js';
+import { language, t, tripWords, pick, dateText, lengthText, leaveByText, nextDayText, peopleText } from './words.js';
 import { clockText, dubaiDate, dubaiMinutes, time } from './time.js';
 import { now } from './clock.js';
-import { RULES } from './rules.js';
+import { RULES, backEarly, goesBack, leastEarly, startOf } from './rules.js';
 import { bestSubset, busierDay, comfyPlan, festivalFix, lastTrainNote, mustBeBack, needsCheck, tripWarnings, whyStop, homeArrives } from './planner.js';
 import { driveEstimate, taxiEstimate } from './rides.js';
 import { dayCost } from './cost.js';
@@ -58,6 +58,8 @@ function ownerLine(app, place) {
 }
 
 // Only where our data says so, and never the made-up demo cafe. Unknown (null) is never "local".
+// a business whose owner asked to be listed counts in the day's local businesses too
+const isLocalBusiness = place => isLocal(place) || (place?.ownerAgreed === true && !place.example);
 export const isLocal = place => place?.localOwned === true && !place.example;
 
 // festivalFix(), knowing what time it is when the trip is today.
@@ -68,8 +70,8 @@ export function fixFor(app, trip) {
 
 // "No time for the festival with these trains", and the trains that would leave time for it.
 // `fix` comes from festivalFix(); `use` changes the trains.
-export function festivalNote(fix, use, needs = null) {
-  const say = fix.depart == null ? t('festNoTrain')
+export function festivalNote(trip, fix, use, needs = null) {
+  const say = fix.depart == null ? tripWords(trip, 'festNoTrain')
     : fix.arrive == null ? t('festTakeHome', { time: time(fix.depart) })
       : t('festTakePair', { arrive: time(fix.arrive), depart: time(fix.depart) });
   return el('div', { class: 'notice fest' }, icon('festival'),
@@ -123,10 +125,10 @@ export function dayScreen(app) {
 
   // --- the stub at the top of the ticket ---
   function stub() {
-    const line = el('p', { class: 'stub-line' }, icon('train'), app.stationName(), ' · ', dateText(trip.date));
-    const warnings = [...tripWarnings(trip, app.data.trains).map(key => el('p', { class: 'late' }, icon('clock'), t(key))), ...ownerNews()];
+    const line = el('p', { class: 'stub-line' }, icon(trip.by ?? 'train'), app.stationName(), ' · ', dateText(trip.date));
+    const warnings = [...tripWarnings(trip, app.data.trains).map(key => el('p', { class: 'late' }, icon('clock'), key === 'overnight' ? tripWords(trip, key) : t(key))), ...ownerNews()];
     if (!app.order.length) {
-      return el('section', { class: 'stub' }, line, ...warnings, el('p', {}, t('nothingMore')),
+      return el('section', { class: 'stub' }, line, ...warnings, el('p', {}, tripWords(trip, 'nothingMore')),
         el('button', { class: 'plain', type: 'button', onclick: () => app.go('train') }, t('changeTrain')));
     }
     if (!plan.ok) {
@@ -139,13 +141,14 @@ export function dayScreen(app) {
         !saidClosed && el('button', { class: 'plain', type: 'button', onclick: () => change(best?.order ?? []) }, icon('close'), t('dropIt', { place: names })));
     }
     const cost = taxiEstimate(trip, plan, app.data.rides, app.data.drives.km);
+    const whole = dayCost(trip, plan, app.data); // it counts the taxis too, so their price is said once
     return el('section', { class: 'stub' }, line, ...warnings,
-      onNow(app) && el('p', { class: 'day-on' }, icon('check'), dubaiDate(now()) < trip.date ? t('dayReady', { date: dateText(trip.date), time: time(trip.arrive) }) : t('dayOn')),
+      onNow(app) && el('p', { class: 'day-on' }, icon('check'), dubaiDate(now()) < trip.date ? tripWords(trip, 'dayReady', { date: dateText(trip.date), time: time(trip.arrive) }) : t('dayOn')),
       helps(),
       el('div', { class: 'stub-facts' },
         el('p', {}, plan.spare > 0 ? t('spare', { time: lengthText(plan.spare) }) : t('noSpare')),
-        cost && el('p', {}, t(cost.cars > 1 ? 'taxisMany' : 'taxis', { cars: cost.cars, cost: span(cost) }), el('small', {}, t('estimate')))),
-      costBox(dayCost(trip, plan, app.data)),
+        cost && !whole && el('p', {}, t(cost.cars > 1 ? 'taxisMany' : 'taxis', { cars: cost.cars, cost: span(cost) }), el('small', {}, t('estimate')))),
+      costBox(whole),
       choice(cost));
   }
 
@@ -183,9 +186,10 @@ export function dayScreen(app) {
   // Who in Liwa your day helps: the local businesses in it. A place that can see you coming has its own button below.
   function helps() {
     const places = plan.stops.map(s => byId.get(s.id));
-    const local = places.filter(isLocal).length;
+    const local = places.filter(isLocalBusiness).length;
+    if (!local) return null;
     return el('div', { class: 'helps' },
-      el('p', {}, icon('shop'), el('span', {}, t('localCount', { n: local }), local === 0 && el('small', {}, t('localNone')))));
+      el('p', {}, icon('shop'), el('span', {}, t('localCount', { n: local }))));
   }
 
   // New trains from the festival note: plan the day again for them.
@@ -224,7 +228,7 @@ export function dayScreen(app) {
     el('div', { class: 'what' }, ...[body].flat().slice(0, 1), at !== '' && nextDay(at), ...[body].flat().slice(1)), // the tag sits under the heading
     more);
 
-  const ride = minutes => row('ride', { node: 'car', body: t('drive', { n: minutes }) });
+  const ride = minutes => minutes > 0 && row('ride', { node: 'car', body: t('drive', { n: minutes }) });
 
   // The round "..." button that opens the buttons for one stop.
   const opener = (id, label) => el('button', { class: 'opener', type: 'button', 'aria-expanded': String(open === id), 'aria-label': label,
@@ -246,8 +250,8 @@ export function dayScreen(app) {
   function placeRow(stop, i) {
     const place = byId.get(stop.id), at = app.order.indexOf(stop.id);
     const swapWith = j => { const order = [...app.order]; [order[at], order[j]] = [order[j], order[at]]; app.setOrder(order); app.redraw(); focusOpener(stop.id); };
-    const from = i ? plan.stops[i - 1].id : trip.station;
-    const taxi = driveEstimate(trip, app.data.rides, app.data.drives.km, from, stop.id, stop.arrive);
+    const from = i ? plan.stops[i - 1].id : startOf(trip);
+    const taxi = !['car', 'tour'].includes(trip.by) && driveEstimate(trip, app.data.rides, app.data.drives.km, from, stop.id, stop.arrive);
     const late = lastTrainNote(trip, plan, i, app.data.trains, app.data.plan);
     // the note about the last train already says when it closes
     // ...and "local" only from the "Locally owned" flag, which never marks the made-up demo cafe
@@ -293,20 +297,19 @@ export function dayScreen(app) {
   }
 
   function backRow() {
-    const before = Math.max(trip.backBefore ?? 0, RULES.backBefore);
-    const move = by => { app.form.backBefore = before + by; app.saveForm(); app.redraw(); focusOpener('back'); };
+    const before = backEarly(trip);
+    const move = by => { app.form[trip.by ? 'busBefore' : 'backBefore'] = before + by; app.saveForm(); app.redraw(); focusOpener('back'); };
     return row('back', {
       at: trip.depart - before, node: 'clock',
       body: [
-        el('h2', {}, t('backAt')),
-        el('p', { class: 'sub' }, t('before', { n: before })),
-        before === RULES.backBefore && el('button', { class: 'plain slow', type: 'button', onclick: () => move(10) }, icon('clock'), t('slowWalker')),
-      ].filter(Boolean),
+        el('h2', {}, tripWords(trip, 'backAt')),
+        el('p', { class: 'sub' }, tripWords(trip, 'before', { n: before })),
+      ],
       more: [
-        opener('back', t('edit', { place: t('backAt') })),
+        opener('back', t('edit', { place: tripWords(trip, 'backAt') })),
         open === 'back' && el('div', { class: 'more tools' },
           tool('up', 'sooner', () => move(10), before + 10 > RULES.backBeforeMax),
-          tool('down', 'later10', () => move(-10), before - 10 < RULES.backBefore)),
+          tool('down', 'later10', () => move(-10), before - 10 < leastEarly(trip))),
       ],
     });
   }
@@ -324,14 +327,14 @@ export function dayScreen(app) {
 
   const gets = homeArrives(trip, app.data.trains);
   const stops = el('ol', { class: `route${app.entering ? ' arriving' : ''}` },
-    row('train', { at: trip.arrive, node: 'train', body: el('h2', {}, t('trainArrives')) }),
+    row('train', { at: trip.arrive, node: trip.by ?? 'train', body: [el('h2', {}, tripWords(trip, 'trainArrives')), trip.by && el('p', { class: 'sub' }, app.startName(trip.start))].filter(Boolean) }),
     plan.stops.flatMap((stop, i) => [ride(stop.drive), placeRow(stop, i)]),
     fits.length > 0 && addRow(),
-    plan.stops.length > 0 && plan.ok && row('leave', { at: plan.leaveBy, node: 'go', body: [el('h2', {}, t('leaveForTrain')),
-      tripWarnings(trip, app.data.trains).includes('overnight') && el('p', { class: 'sub' }, t('fromLast', { place: app.placeName(plan.stops.at(-1).id), time: time(mustBeBack(trip)) }))].filter(Boolean) }),
+    plan.stops.length > 0 && plan.ok && row('leave', { at: plan.leaveBy, node: 'go', body: [el('h2', {}, tripWords(trip, 'leaveForTrain')),
+      tripWarnings(trip, app.data.trains).includes('overnight') && goesBack(trip) && el('p', { class: 'sub' }, tripWords(trip, 'fromLast', { place: app.placeName(plan.stops.at(-1).id), time: time(mustBeBack(trip)) }))].filter(Boolean) }),
     plan.stops.length > 0 && ride(plan.driveBack),
-    backRow(),
-    row('train', { at: trip.depart, node: 'train', body: [el('h2', {}, t('trainHome')), gets !== null && el('p', { class: 'sub' }, t('inCity', { time: time(gets) }))].filter(Boolean) }));
+    ...(!goesBack(trip) ? [] : [backRow(),
+    row('train', { at: trip.depart, node: trip.by ?? 'train', body: [el('h2', {}, tripWords(trip, 'trainHome')), gets !== null && el('p', { class: 'sub' }, t('inCity', { time: time(gets) }))].filter(Boolean) })]));
 
   const ready = plan.ok && plan.stops.length > 0;
   const fix = ready && fixFor(app, trip);
@@ -343,14 +346,15 @@ export function dayScreen(app) {
     el('h2', { id: 'add-list-title' }, t('desk.addTitle')), el('ul', { class: 'picks' }, fits));
   return el('div', { class: 'day' },
     top,
-    el('section', { class: 'ticket' }, stops),
+    el('section', { class: 'ticket' }, stops,
+      !isDemo && plan.stops.some(s => byId.get(s.id).ownerAgreed !== true) && el('p', { class: 'not-joined' }, t('notJoined'))),
     tryIt && el('a', { class: 'tell see-it', href: `stage.html?demo=1&lang=${language()}` }, icon('bell'), t('seeIt.day')),
-    fix && festivalNote(fix, useTrains), // the reason is on My train, where the trains are picked
+    fix && festivalNote(trip, fix, useTrains), // the reason is on My train, where the trains are picked
     addList,
     eventsOn(app, trip),
     weatherBox(trip.date),
     el('div', { class: 'actions' },
-      el('button', { class: 'side', type: 'button', onclick: () => ridesSheet(app) }, icon('car'), t('book')),
+      !['car', 'tour'].includes(trip.by) && el('button', { class: 'side', type: 'button', onclick: () => ridesSheet(app) }, icon('car'), t('book')),
       el('button', { class: 'side', type: 'button', onclick: () => eatSheet(app) }, icon('restaurant'), t('eat.button')),
       el('button', { class: 'side', type: 'button', disabled: !ready, onclick: () => sharePlan(app, plan) }, icon('share'), t('share')),
       // on a wide screen only (css/desk.css): a computer is where people print

@@ -25,7 +25,8 @@ export function roomPost(room, fetcher = (...a) => fetch(...a)) {
 
 const problem = why => Object.assign(new Error(why), { why });
 
-export function demoPost(channel, patience = PATIENCE) {
+// `alone`: the example opened by itself, with no cafe's screen beside it. The visit is kept here, and a board opened later gets it.
+export function demoPost(channel, patience = PATIENCE, alone = false) {
   const hear = {};            // what to do with each type of message
   const mine = new Map();     // on a phone: the visits on the board, and whether the cafe marked them here
   const waiting = new Map();  // on a phone: what to do when a board answers
@@ -36,7 +37,7 @@ export function demoPost(channel, patience = PATIENCE) {
 
   function tell(message, id) {
     return new Promise((done, fail) => {
-      const timer = setTimeout(() => { waiting.delete(id); fail(problem('nobody')); }, patience);
+      const timer = setTimeout(() => { waiting.delete(id); if (alone) done(); else fail(problem('nobody')); }, patience);
       waiting.set(id, why => { clearTimeout(timer); waiting.delete(id); if (why) fail(problem(why)); else done(); });
       say(message);
     });

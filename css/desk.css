@@ -89,7 +89,7 @@
 	}
 	.door-node { grid-column: 1; width: 64px; height: 64px; }
 	.door-node .icon { width: 32px; height: 32px; }
-	.door-words { grid-column: 1 / -1; grid-row: 2; align-self: end; }
+	.door-words { grid-column: 1 / -1; grid-row: 2; }
 	.door strong { font-size: clamp(1.625rem, 2.2vw, 2rem); }
 	.door small { font-size: 1.0625rem; padding-top: 6px; }
 	.door > .icon { grid-column: 2; grid-row: 1; width: 28px; height: 28px; transition: transform .2s var(--ease); }
@@ -121,6 +121,7 @@
 	.trip-sum { display: grid; gap: 4px; padding-bottom: 16px; border-bottom: 2px dotted rgb(229 176 76 / .4); }
 	.sum-small { font-size: 1.0625rem; color: rgb(251 240 218 / .8); }
 	.sum-big { font: 400 46px/1 var(--poster); padding-top: 4px; color: var(--brass); text-wrap: balance; }
+	.trip-sum:empty { display: none; }
 	.trip-sum .sum-big:only-child { font-size: 1.875rem; line-height: 1.1; color: var(--cream); }
 	.sum-leave { padding-top: 8px; font-size: 1rem; line-height: 1.35; color: rgb(251 240 218 / .85); }
 	.sum-leave strong { display: block; font: 400 40px/1 var(--poster); padding-top: 6px; color: var(--cream); }
@@ -232,7 +233,7 @@
 	/* Home, My train and My day: the tray sits under the window, so the whole view shows */
 	[data-screen=home] main, [data-screen=day] main { margin-top: 40px; }
 	[data-screen=train] main { margin-top: 24px; } /* a little closer, so "Plan my day" stays in sight */
-	[data-screen=home] .door { min-height: 170px; }
+	[data-screen=home] .door { min-height: 0; }
 	/* a short wide screen (960 by 700): a smaller window and closer tray, so the three doors are on the first screen */
 	@media (max-height: 760px) {
 		[data-screen=home] .window { height: 200px; margin-top: 28px; }
@@ -297,9 +298,3 @@
 	.door strong, .door small, .sum-leave, .now-words p { text-wrap: pretty; }
 }
 
-/* the way in for people who drive hangs under the train door, so the three doors keep one height */
-@media (min-width: 900px) {
-	.home .doors { margin-bottom: 56px; }
-	.home .doors li:first-child { position: relative; }
-	.door-car { position: absolute; top: calc(100% + 10px); inset-inline-start: 0; padding: 0 20px; border-radius: 22px; background: var(--cream); color: var(--ink); }
-}

@@ -10,7 +10,7 @@ import { keepLang, load, started } from './store.js';
 import { now } from './clock.js';
 import { clockText, dubaiDate, dubaiMinutes } from './time.js';
 import { buildScene, setHour } from './scene.js';
-import { INFO_ONLY } from './info-only.js';
+import { agreedPlaces, INFO_ONLY } from './info-only.js';
 import { loadData } from './data.js';
 import { morningTrain } from './morning.js';
 import { SLOWER, countOnTime, planPairs } from './replay.js';
@@ -110,6 +110,8 @@ function drawProofs() {
       el('p', { class: 'proof-links' }, evidence('testing.md', 'proof.people.read'))),
     card('businesses',
       ...business('farm', el('a', { class: 'link', href: `food.html?station=liwa&lang=${lang}` }, t('proof.businesses.farmSee')), evidence('partnership-la-familia-farm.md', 'proof.businesses.farmRead')),
+      ...agreedPlaces(data?.places).flatMap(p => [el('h3', {}, pick(p.name)), el('p', {}, t('proof.businesses.agreed')),
+        el('p', { class: 'proof-links' }, el('a', { class: 'link', href: `food.html?lang=${lang}#${p.id}` }, t('proof.businesses.farmSee')))]),
       ...business('honey', el('a', { class: 'link', href: `food.html?lang=${lang}` }, t('proof.businesses.honeySee')))),
     ...(morning ? [card('morning',
       stay('now', morning.now, { date: dateText(morning.date) }),
@@ -141,7 +143,7 @@ function draw() {
   const today = dubaiDate(read);
   $('status').textContent = answer === undefined ? t('gaps.working') : answer === null ? t('wish.offline')
     : t('numbers.read', { date: dateText(today), time: clockText(dubaiMinutes(read, today)) });
-  $('nums').replaceChildren(...(answer ? rowsOf(answer, INFO_ONLY.length) : []).map(([what, n, vars = {}]) => el('div', { class: 'num' },
+  $('nums').replaceChildren(...(answer && data ? rowsOf(answer, INFO_ONLY.length + agreedPlaces(data.places).length) : []).map(([what, n, vars = {}]) => el('div', { class: 'num' },
     el('dt', {}, t(`numbers.${what}`, vars)),
     el('dd', { class: n === null ? 'wait' : '' }, n === null ? t('numbers.wait', vars) : n.toLocaleString(language() === 'ar' ? 'ar-AE-u-nu-latn' : 'en-GB')))));
 }
@@ -158,7 +160,7 @@ if (globalThis.document) {
   started();
   const jump = () => { if (location.hash === '#proof-fresh') document.getElementById('proof-fresh')?.scrollIntoView(); }; // the card is drawn here, so the browser could not find it
   jump();
-  loadData().then(d => { data ??= d; const y = scrollY; drawProofs(); if (y) scrollTo(0, y); jump(); }).catch(() => {}); // the timetable, for the morning train
+  loadData().then(d => { data ??= d; const y = scrollY; draw(); if (y) scrollTo(0, y); jump(); }).catch(() => {}); // the timetable, for the morning train
   fetch('api/numbers', { cache: 'no-store', signal: AbortSignal.timeout(6000) }).then(r => r.json()).then(a => (a.ok ? a : null)).catch(() => null)
     .then(a => { answer = a; read = now(); const y = scrollY; draw(); scrollTo(0, y); });
 }

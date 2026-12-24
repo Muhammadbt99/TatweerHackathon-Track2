@@ -1,7 +1,7 @@
 {
   "name": "Qadimoon · قادمون",
   "short_name": "Qadimoon",
-  "description": "The train tells Liwa who is coming. Plan a few hours off the train, and tell local places you are coming.",
+  "description": "Tell Liwa you’re coming. Plan a day in Liwa, and tell local places you are on the way.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
