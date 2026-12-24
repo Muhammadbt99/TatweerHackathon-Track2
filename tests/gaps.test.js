@@ -198,10 +198,10 @@ test('evidence/gaps.md and evidence/gaps.json match a fresh run (run "npm run ga
   }
 });
 
-test('the claim 2 log has its columns and no real rows yet', () => {
+test('the claim 2 log has its columns, and every real row starts with its date', () => {
   const lines = readFileSync(new URL('../evidence/gap-check.csv', import.meta.url), 'utf8').trim().split('\n');
   assert.equal(lines[0], 'date,who,area,named_before_shown,top3_named,matched,notes');
-  assert.ok(lines.slice(1).every(l => l.startsWith('#')), 'only the example row');
+  assert.ok(lines.slice(1).every(l => l.startsWith('#') || /^2026-12-\d\d,|^2027-\d\d-\d\d,/.test(l)), 'an example (#) or a dated row');
 });
 
 // ---------- the words on a card: the days line and a next step ----------
