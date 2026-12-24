@@ -102,7 +102,7 @@ function drawProofs() {
   const card = (key, ...inside) => el('section', { class: 'proof', id: `proof-${key}` }, el('h2', {}, t(`proof.${key}.title`)), ...inside);
   const business = (key, ...links) => [el('h3', {}, t(`proof.businesses.${key}`)), el('p', {}, t(`proof.businesses.${key}Is`)), el('p', { class: 'proof-links' }, links)];
   const lang = language();
-  $('proofs').replaceChildren(
+  const cards = [
     card('people',
       el('p', {}, t('proof.people.who')),
       el('h3', {}, t('proof.people.changed')),
@@ -118,7 +118,14 @@ function drawProofs() {
       stay('whatIf', morning.whatIf, { time: clockText(morning.whatIf.arrive) }),
       ...(morning.gained.length ? [el('p', {}, t('proof.morning.gained', { places: morning.gained.map(p => pick(p.name)).join(language() === 'ar' ? '، ' : ', ') }))] : []),
       el('p', { class: 'days' }, t('proof.morning.note')))] : []),
-    card('fresh', el('ul', { class: 'proof-new' }, NEW.map(([key, page]) => el('li', {}, el('a', { href: page(lang) }, el('span', {}, t(`proof.fresh.${key}`)), icon('go')))))));
+    card('fresh', el('ul', { class: 'proof-new' }, NEW.map(([key, page]) => el('li', {}, el('a', { href: page(lang) }, el('span', {}, t(`proof.fresh.${key}`)), icon('go')))))),
+  ];
+  // only what changed is drawn again: a link replaced between press and release loses the tap
+  cards.forEach((next, i) => {
+    const old = document.getElementById(next.id);
+    if (!old) $('proofs').insertBefore(next, $('proofs').children[i] ?? null);
+    else if (old.outerHTML !== next.outerHTML) old.replaceWith(next);
+  });
 }
 
 function draw() {
@@ -137,6 +144,10 @@ function draw() {
   $('replay-slower').textContent = t('proof.slower');
   drawReplay();
   drawProofs();
+  drawCounts();
+}
+
+function drawCounts() {
   $('counts-title').textContent = t('proof.counts');
   $('lede').textContent = t('numbers.lede');
   $('note').textContent = t('numbers.note');
@@ -162,5 +173,5 @@ if (globalThis.document) {
   jump();
   loadData().then(d => { data ??= d; const y = scrollY; draw(); if (y) scrollTo(0, y); jump(); }).catch(() => {}); // the timetable, for the morning train
   fetch('api/numbers', { cache: 'no-store', signal: AbortSignal.timeout(6000) }).then(r => r.json()).then(a => (a.ok ? a : null)).catch(() => null)
-    .then(a => { answer = a; read = now(); const y = scrollY; draw(); scrollTo(0, y); });
+    .then(a => { answer = a; read = now(); drawCounts(); });
 }
