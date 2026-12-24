@@ -3,7 +3,8 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { shape } from "../js/data.js";
-import { suggestPlan } from "../js/planner.js";
+import { driveMinutes, festivalFix, isLocalStop, openPeriods, suggestPlan } from "../js/planner.js";
+import { RULES, startOf } from "../js/rules.js";
 import { readTripCode, tripCode, tripOf } from "../js/trips.js";
 import { byCar, makeVisit } from "../js/visits.js";
 import { WORDS, tripWords } from "../js/words.js";
@@ -41,4 +42,48 @@ test("“I'm coming” by road reaches the cafe as a visit off no train", () => 
 	assert.ok(byCar(makeVisit({ id: "a".repeat(32), place: "almaha-cafe", trip, begin: 960, demo: false })));
 	assert.equal(tripWords(trip, "trainHome", {}, "en"), "Head home");
 	assert.equal(tripWords({ ...trip, by: undefined }, "trainHome", {}, "en"), WORDS.en.trainHome);
+});
+
+const places = new Map(data.plan.places.map((p) => [p.id, p]));
+const DAYS = ["2026-12-26", "2026-12-28", "2027-01-12"]; // a Saturday, a Monday, and after the festival
+
+test("a day by road has a cafe, shop or farm in it, whatever the hours, and every time in it is true", () => {
+	const missing = [];
+	for (const date of DAYS) for (const [by, start] of [["car", "town-liwa"], ["taxi", "town-madinat-zayed"], ["bus", undefined]]) {
+		for (let arrive = 540; arrive <= 1140; arrive += 75) for (const hours of [150, 180, 230, 300, 420]) {
+			const one = { by, start, station: "liwa", date, people: 2, backBefore: 0, arrive, depart: arrive + hours };
+			const name = `${by} ${date} ${arrive}-${one.depart}`, plan = suggestPlan(one, data.plan);
+			if (!plan) continue;
+			if (!plan.stops.some((s) => isLocalStop(places.get(s.id)))) missing.push(name);
+			let here = startOf(one), at = arrive;
+			for (const stop of plan.stops) {
+				const place = places.get(stop.id);
+				assert.ok(stop.begin >= at + driveMinutes(data.plan.drives, here, stop.id), `${name}: time to drive to ${stop.id}`);
+				if (place.hours) assert.ok(openPeriods(place, date, stop.begin).some(([a, b]) => a <= stop.begin && stop.leave <= b), `${name}: ${stop.id} is open`);
+				assert.ok(stop.leave - stop.begin >= (place.kind === "festival" ? RULES.shortFestival : place.minutes), `${name}: long enough at ${stop.id}`);
+				here = stop.id; at = stop.leave;
+			}
+			assert.ok(plan.back <= one.depart, `${name}: back in time`);
+		}
+	}
+	assert.deepEqual(missing, []);
+});
+
+test("15:30 to 19:20 by car: the festival and somebody's own place, not the festival alone", () => {
+	const plan = suggestPlan({ ...trip, arrive: 930, depart: 1160 }, data.plan);
+	assert.ok(plan.stops.some((s) => s.id === "liwa-village"));
+	assert.ok(plan.stops.some((s) => isLocalStop(places.get(s.id))));
+});
+
+test("a day by train keeps the full time at the festival", () => {
+	const { by, start, ...rail } = trip;
+	for (const date of DAYS.slice(0, 2)) for (const arrive of [560, 930, 1005]) for (const depart of [1160, 1280, 1495]) {
+		for (const s of suggestPlan({ ...rail, date, arrive, depart }, data.plan)?.stops ?? []) assert.ok(s.leave - s.begin >= places.get(s.id).minutes, `${date} ${arrive}-${depart} ${s.id}`);
+	}
+});
+
+test("by road we say there is no time for the festival only when an hour there does not fit", () => {
+	const bus = { by: "bus", station: "liwa", date: "2026-12-26", people: 2, backBefore: 10, arrive: 930 };
+	assert.equal(festivalFix({ ...bus, depart: 1160 }, data.trains, data.plan), null);
+	assert.deepEqual(festivalFix({ ...bus, depart: 1020 }, data.trains, data.plan), {});
 });

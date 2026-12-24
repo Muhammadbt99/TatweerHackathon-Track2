@@ -51,6 +51,9 @@
   .home.tray { display: flex; flex-direction: column; }
   [data-screen=home] .window { height: clamp(220px, 30cqh, 460px); }
   /* the words stand in front of the sun: one line above, and the land a little darker behind them */
+  /* dusk behind the words, so the palm trees never run into them */
+  [data-screen=home] .skyline::before { content: ''; position: absolute; z-index: -1; inset: -34px 0 -26px; background: linear-gradient(rgb(20 18 58 / .82) 62%, transparent); }
+  :root:not([lang=ar]) [data-screen=home] .skyline { top: 70px; }
   [data-screen=home] .sky-small { font-size: max(14px, min(4.3cqw, 1.1875rem)); white-space: nowrap; margin-bottom: 6px; }
   [data-screen=home] .window::after { content: ""; position: absolute; inset: 0; background: radial-gradient(90% 60% at 50% 60%, rgb(19 16 52 / .58), rgb(19 16 52 / .18) 75%, transparent); pointer-events: none; }
   .home .doors { flex: 1; grid-auto-rows: minmax(0, 1fr); }
