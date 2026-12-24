@@ -75,10 +75,15 @@ test("15:30 to 19:20 by car: the festival and somebody's own place, not the fest
 	assert.ok(plan.stops.some((s) => isLocalStop(places.get(s.id))));
 });
 
-test("a day by train keeps the full time at the festival", () => {
+test("a day by train keeps the full time everywhere, or an hour at the festival beside one local place", () => {
 	const { by, start, ...rail } = trip;
 	for (const date of DAYS.slice(0, 2)) for (const arrive of [560, 930, 1005]) for (const depart of [1160, 1280, 1495]) {
-		for (const s of suggestPlan({ ...rail, date, arrive, depart }, data.plan)?.stops ?? []) assert.ok(s.leave - s.begin >= places.get(s.id).minutes, `${date} ${arrive}-${depart} ${s.id}`);
+		const stops = suggestPlan({ ...rail, date, arrive, depart }, data.plan)?.stops ?? [];
+		for (const s of stops) {
+			const place = places.get(s.id), stay = s.leave - s.begin, day = `${date} ${arrive}-${depart} ${s.id}`;
+			if (place.kind !== "festival" || stay >= place.minutes) assert.ok(stay >= place.minutes, day);
+			else assert.ok(stay >= RULES.shortFestival && stops.some((x) => isLocalStop(places.get(x.id))), day);
+		}
 	}
 });
 

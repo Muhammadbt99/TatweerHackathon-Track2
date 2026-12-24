@@ -114,7 +114,7 @@ GitHub runs them on every push: [see the results](https://github.com/Muhammadbt9
 | Train times | [scripts/refresh-trains.js](scripts/refresh-trains.js) | Reads Etihad Rail's feed each day. If it can't be read, the last good times stay. |
 | Facts | [data/](data/) | Stations, places, fares and rides, with [their sources](docs/sources.md) |
 
-**How we built it:** plain HTML, CSS, JavaScript and Python, in small steps you can follow in the [commit history](https://github.com/Muhammadbt99/TatweerHackathon-Track2/commits/main). AI tools, including Anthropic's Claude, helped with code, tests, research and drafts.
+**How we built it:** plain HTML, CSS, JavaScript and Python, in small steps you can follow in the [commit history](https://github.com/Muhammadbt99/TatweerHackathon-Track2/commits/main). AI (Anthropic's Claude) wrote most of the code. We chose the problem, decided what the app does, tested it with people and wrote to businesses.
 
 ## 4. Novelty
 

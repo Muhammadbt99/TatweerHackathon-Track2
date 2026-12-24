@@ -127,12 +127,13 @@ export const mustBeBack = trip => trip.depart - backEarly(trip);
 // Off a bus the ride back is a taxi that still has to come, so a suggested trip to the festival keeps some minutes for it.
 const taxiInTime = (trip, plan) => !goesBack(trip) || plan.spare >= RULES.taxiWait;
 
-// By road, a day that does not fit gets a shorter time at the festival, a quarter of an hour at a time, before
-// anything is dropped: `cut` is the minutes taken off. A train day keeps the full stay.
+// A day that does not fit gets a shorter time at the festival, a quarter of an hour at a time, before anything
+// is dropped: `cut` is the minutes taken off. By train, only when the full stay would have fitted on its own.
 export function timePlan(trip, order, data, from = null, stay = 1) {
   const plan = timeOrder(trip, order, data, from, stay);
-  if (plan.ok || !byRoad(trip) || stay !== 1) return plan;
+  if (plan.ok || stay !== 1) return plan;
   const byId = placesById(data.places), festival = order.map(id => byId.get(id)).find(p => p?.kind === 'festival');
+  if (festival && !byRoad(trip) && !timeOrder(trip, [festival.id], data, null, 1).ok) return plan;
   let fits = plan;
   for (let cut = 15; festival && festival.minutes - cut >= RULES.shortFestival; cut += 15) {
     const shorter = timeOrder(trip, order, data, from, 1, cut);
@@ -302,7 +303,7 @@ function search(trip, data) {
   // least driving, after local places and different kinds. Four minutes of waiting count as one of driving:
   // two minutes more in the car are worth an afternoon at the dunes instead of the cafe.
   const lean = new Map();
-  let withLocal = null; // by road: the best day with somebody's own cafe, shop or farm in it
+  let withLocal = null; // the best day with somebody's own cafe, shop or farm in it
   const leanScore = (plan, s) => [s[2], s[4], -(plan.driving + plan.idle / 4), plan.spare];
   const tryFrom = order => {
     if (order.length) {
@@ -310,7 +311,7 @@ function search(trip, data) {
       if (!plan.ok) return; // adding another place cannot rescue it
       if (!allInDaylight(plan, byId, trip.date)) return; // later places only make it later
       const s = score(plan, trip, byId), key = `${s[0]}|${s[1]}`, old = lean.get(key);
-      if (byRoad(trip) && plan.stops.some(x => isLocalStop(byId.get(x.id)))) {
+      if (plan.stops.some(x => isLocalStop(byId.get(x.id)))) {
         const w = [s[1], Number(taxiInTime(trip, plan)), -(plan.cut ?? 0), ...s]; // the festival first, and as long there as we can
         if (!withLocal || better(w, withLocal.score)) withLocal = { plan: { ...plan, order: [...order] }, score: w };
       }
@@ -337,8 +338,8 @@ function search(trip, data) {
     if (lighter && lighter.score[0] >= local && plan.driving - lighter.plan.driving > RULES.extraDrive) plan = lighter.plan;
   }
   // By road, the festival too when a shorter stay lets it in beside one local place, and nobody misses a meal for it.
-  if (withLocal && withLocal.score[0] > festival && taxiInTime(trip, withLocal.plan) && mealsFed(withLocal.plan, trip, byId).length >= mealsFed(plan, trip, byId).length) return { plan: withLocal.plan, other: null };
-  // A day by road always has one local place in it, unless that would cost the festival.
+  if (byRoad(trip) && withLocal && withLocal.score[0] > festival && taxiInTime(trip, withLocal.plan) && mealsFed(withLocal.plan, trip, byId).length >= mealsFed(plan, trip, byId).length) return { plan: withLocal.plan, other: null };
+  // A day always has one local place in it, unless that would cost the festival.
   if (withLocal && !plan.stops.some(x => isLocalStop(byId.get(x.id))) && withLocal.score[0] >= festival) return { plan: withLocal.plan, other: null };
   return { plan, other: plan === top.plan ? null : top.plan };
 }

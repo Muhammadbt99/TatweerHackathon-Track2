@@ -32,8 +32,8 @@ test('it says how long the festival takes, and how long you have', () => {
   assert.ok(!p.festivalFits({ ...t, depart: t.arrive + need - 5 }, data.plan), 'and it is the least');
 });
 
-test('arriving 16:45 or 18:40, the festival needs the 00:55', () => {
-  assert.deepEqual(fix('16:45', '21:20'), { depart: 1440 + 55 });
+test('arriving 18:40, the festival needs the 00:55; arriving 16:45 it does not', () => {
+  assert.equal(fix('16:45', '21:20'), null);
   assert.deepEqual(fix('18:40', '21:20'), { depart: 1440 + 55 });
   assert.equal(fix('18:40', '00:55'), null);
 });
@@ -54,9 +54,9 @@ for (const date of [THU, FRI, SAT]) {
   });
 }
 
-test('the shortest day with the festival is 15:30 to 21:20', () => {
+test('the shortest day with the festival is 16:45 to 21:20', () => {
   const best = p.bestForFestival(p.trainChoices({ station: 'liwa', date: SAT, people: 4, backBefore: 30 }, data.trains, data.plan, false));
-  assert.deepEqual([best.arrive, best.depart], [toMinutes('15:30'), toMinutes('21:20')]);
+  assert.deepEqual([best.arrive, best.depart], [toMinutes('16:45'), toMinutes('21:20')]);
 });
 
 test('no festival advice before it opens, after it closes, or at Madinat Zayed', () => {
@@ -163,8 +163,8 @@ test('no last-train note where we know only one train home (Madinat Zayed)', () 
 test('why each stop: from our data', () => {
   const t = trip('15:30', '21:20'), plan = p.suggestPlan(t, data.plan);
   const keys = plan.stops.map((_, i) => p.whyStop(t, plan, i, data.plan).map(r => r.key));
-  assert.deepEqual(plan.order, ['liwa-dates-store', 'liwa-village']);
-  assert.deepEqual(keys, [['local', 'openUntil'], ['dinner', 'openUntil']]);
+  assert.deepEqual(plan.order, ['liwa-dates-store', 'dhafeer-fort', 'liwa-village']);
+  assert.deepEqual(keys, [['local', 'openUntil'], ['daylight'], ['dinner', 'openUntil']]);
 });
 
 test('it warns when we have no timetable for the day, and when the train home is the next morning', () => {
