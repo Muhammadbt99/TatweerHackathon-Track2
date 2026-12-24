@@ -45,6 +45,7 @@ const EMPTY_LINES = matchMedia('(min-width: 700px)').matches ? 2 : 1; // blank l
 // The example an owner is sent (?demo=1&look=owner): one made-up family is already on it, what it is for comes first,
 // and the parts that ask the owner to do something come last.
 const LOOK = isDemo && new URLSearchParams(location.search).get('look') === 'owner';
+const STAGED = isDemo && parent !== window; // beside the visitor's phone (stage.html): no made-up results of past days there
 const LOOK_VISIT = { id: '0'.repeat(31) + '1', place: exampleCafe.id, date: '2026-12-26', people: 4, expected: 955, trainIn: 930, trainHome: 1160, demo: true };
 const MOST_LINES = isDemo ? 12 : Infinity; // a whole hall can tap in the example: the totals and the train row count them all
 const time = minutes => `\u2066${clockText(minutes)}\u2069`; // times read left to right, even inside Arabic
@@ -267,7 +268,7 @@ function drawOwner(board, clock) {
 
 // A tap is not a promise. Until there are enough past days to go by, we say so; after that, how many really came.
 function advice() {
-  const past = days && !LOOK && scoreDays(days, cafeNow(now()).date);
+  const past = days && !LOOK && !STAGED && scoreDays(days, cafeNow(now()).date);
   return past && past.taps >= FEWEST ? t('owner.pastCame', { n: past.came }) : t('owner.notBooking');
 }
 
@@ -602,7 +603,7 @@ async function loadDays() {
 }
 
 function drawScore() {
-  $('score').hidden = !days || trouble === 'badKey' || LOOK; // made-up results would look like a promise
+  $('score').hidden = !days || trouble === 'badKey' || LOOK || STAGED; // made-up results would look like a promise
   if (days) $('score').replaceChildren(...scoreCard(days, cafeNow(now()).date, isDemo));
 }
 
