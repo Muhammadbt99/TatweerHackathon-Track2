@@ -296,3 +296,10 @@
 	.actions .side { white-space: nowrap; }
 	.door strong, .door small, .sum-leave, .now-words p { text-wrap: pretty; }
 }
+
+/* the way in for people who drive hangs under the train door, so the three doors keep one height */
+@media (min-width: 900px) {
+	.home .doors { margin-bottom: 56px; }
+	.home .doors li:first-child { position: relative; }
+	.door-car { position: absolute; top: calc(100% + 10px); inset-inline-start: 0; padding: 0 20px; border-radius: 22px; background: var(--cream); color: var(--ink); }
+}

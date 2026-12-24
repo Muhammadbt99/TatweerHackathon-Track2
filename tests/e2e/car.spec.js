@@ -69,6 +69,8 @@ test("once they came: a review, and another cafe", async ({ page, context }) => 
 	await page.goto(`/car.html?${q}`);
 	await page.locator('[data-key="at"]').selectOption({ index: 0 }); // the next quarter hour
 	await page.locator(".join-send").click();
+	await expect(page.locator(".stamp")).toBeVisible();
+	await board.waitForTimeout(800); // a line that has just changed takes no taps for a moment
 	await board.locator("#lines .mark").first().click();
 	await expect(page.locator(".review")).toBeVisible();
 	expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);

@@ -21,7 +21,7 @@ for (const lang of ["en", "ar"]) {
 		await expect(page.locator(".local-visit")).toContainText(w("local.visitBefore", { time: "@" }).split("@")[1]);
 		await page.locator("#visit").fill("08:00");
 		await expect(page.locator(".local-visit.no")).toContainText("11:00");
-		await expect(page.locator("#foot a")).toHaveAttribute("href", "tel:8007245");
+		await expect(page.locator('#foot a[href^="tel:"]')).toHaveAttribute("href", "tel:8007245");
 		const { innerWidth, scrollWidth } = await horizontalOverflow(page);
 		expect(scrollWidth).toBeLessThanOrEqual(innerWidth);
 		expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
