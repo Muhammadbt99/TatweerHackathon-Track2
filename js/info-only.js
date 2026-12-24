@@ -25,7 +25,7 @@ export function infoOnlySection(list) {
     el('h2', { class: 'food-more' }, t('infoOnly.title')),
     el('ul', { class: 'food-list' }, list.map(p => el('li', { class: 'food-card info-only', 'data-info': p.id },
       el('div', { class: 'food-body' },
-        el('h3', {}, icon(p.kind), el('span', {}, pick(p.name)), el('span', { class: 'soon-tag' }, t('infoOnly.soon'))),
+        el('h3', {}, icon(p.kind), el('span', {}, pick(p.name))),
         el('p', { class: 'food-kind' }, `${t(`food.kind.${p.kind}`)} · ${t('infoOnly.agreed')}`),
         el('p', { class: 'food-about' }, pick(p.about)),
         el('ul', { class: 'info-notes' }, p.notes.map(n => el('li', {}, pick(n)))))))),

@@ -95,6 +95,8 @@ test("with no real listings, made-up examples show a menu and the WhatsApp messa
 	const seen = [];
 	page.on("request", r => { if (r.url().includes("/seen")) seen.push(r.url()); });
 	await page.goto("/food.html?lang=en&station=liwa");
+	await expect(page.locator("#examples .food-card").first()).toBeHidden(); // real places first
+	await page.locator("#examples summary").click();
 	const first = page.locator("#examples .food-card").first();
 	await expect(first.locator(".food-body > h2")).toHaveText("Bait Al Rutab Kitchen");
 	await expect(first.locator(".demo-tag")).toHaveText("Example: made up");
@@ -147,6 +149,7 @@ test("the wish buttons and the examples pass an accessibility check, in Arabic t
 	await page.route("**/api/listings", route => route.fulfill({ json: { ok: true, listings: [] } }));
 	await page.goto("/food.html?lang=ar&station=liwa");
 	await expect(page.getByRole("button", { name: "قهوة أو كرك" })).toBeVisible();
+	await page.locator("#examples summary").click();
 	await expect(page.locator("#examples .demo-tag").first()).toHaveText("مثال: خيالي");
 	const { violations } = await new AxeBuilder({ page }).include("#examples").include("#wishes").analyze();
 	expect(violations).toEqual([]);
@@ -164,10 +167,10 @@ test("a menu with no photos shows no empty photo boxes", async ({ page }) => {
 test("La Familia Farm shows as Coming soon, with its two conditions and no way to go there", async ({ page }) => {
 	await page.goto("/food.html?lang=en&station=liwa");
 	const farm = page.locator('.info-only[data-info="la-familia-farm"]');
-	await expect(farm.locator(".soon-tag")).toHaveText("Coming soon");
+	await expect(page.locator("#infoOnly h2")).toHaveText("Coming soon");
 	await expect(farm).toContainText("Egg sales are paused for now.");
 	await expect(farm).toContainText("Not open to visitors.");
 	await expect(farm.locator("a")).toHaveCount(0);
 	await page.goto("/food.html?lang=ar&station=liwa");
-	await expect(page.locator('.info-only[data-info="la-familia-farm"] .soon-tag')).toHaveText("قريبًا");
+	await expect(page.locator("#infoOnly h2")).toHaveText("قريبًا");
 });

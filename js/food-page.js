@@ -225,8 +225,10 @@ function draw() {
   $('infoOnly')?.replaceChildren(...infoOnlySection(info));
   const examples = examplesFor(station, language(), here.length);
   $('examples').replaceChildren(...(examples.length ? [
-    el('h2', { class: 'food-more' }, t('sample.title')), el('p', { class: 'quiet' }, t(here.length || info.length ? 'sample.whyFew' : 'sample.why')),
-    el('ul', { class: 'food-list' }, examples.map(card))] : []));
+    // folded, below the real places; open in the demo, and kept open when the page is drawn again
+    el('details', { class: 'gap-more', open: isDemo || Boolean($('examples').querySelector('details')?.open) }, el('summary', {}, t('sample.title')),
+      el('p', { class: 'quiet' }, t(here.length || info.length ? 'sample.whyFew' : 'sample.why')),
+      el('ul', { class: 'food-list' }, examples.map(card)))] : []));
   for (const p of examples) if (orderOf(p.id).open) $(`menu-${p.id}`).showModal(); // drawn again in another language: still open
   $('wishes').replaceChildren(wishCard(station, undefined, wished));
   $('status').textContent = local === null ? t('food.offline') : here.length || examples.length ? '' : t('food.none');
@@ -262,7 +264,7 @@ function drawWords() {
   $('brand').querySelector('span').textContent = t('appName');
   const other = language() === 'en' ? 'ar' : 'en';
   Object.assign($('lang'), { textContent: other === 'ar' ? 'عربي' : 'EN', lang: other, title: t('otherLanguage') });
-  for (const key of ['kicker', 'title', 'lede']) $(key).textContent = t(`food.${key}`);
+  $('title').textContent = t('food.title');
   if (data) draw();
 }
 

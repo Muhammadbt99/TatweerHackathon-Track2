@@ -5,6 +5,7 @@
 .gap-status.wrong { color: var(--terra); font-weight: 700; }
 
 .food-list { display: grid; gap: 16px; margin: 12px 0 28px; padding: 0; list-style: none; }
+#list:empty { display: none; }
 .food-card { overflow: hidden; border-radius: 22px; background: #fff8e8; box-shadow: 0 2px 0 #e2cc9c; scroll-margin-top: 70px; }
 .food-card.picked { outline: 3px solid var(--brass); }
 .food-cover { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; background: #efe0bf; }
@@ -216,7 +217,6 @@
 .menu.no-pics li { grid-template-columns: minmax(0, 1fr) auto; }
 .menu.no-pics .menu-name { grid-column: 1; } /* a menu with no photos: no photo column */
 /* a business that joined but is not open yet: a small brass tag beside its name */
-.info-only .soon-tag { margin-inline-start: auto; padding: 3px 10px; border-radius: 12px; background: var(--brass); color: var(--ink); font: 700 0.8125rem/1.3 var(--text); white-space: nowrap; }
 
 /* when an order should be ready: on arrival, or to take home on the train */
 .basket-when { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 14px; }

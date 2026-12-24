@@ -44,7 +44,7 @@ export function whereToEat(data, station) {
   const reach = station.id === 'liwa' ? 60 : 30; // km, as scripts/eat.js asks the map
   const ours = data.places.filter(p => OUR_KINDS.includes(p.kind) && typeof p.lat === 'number' && km(p, station) <= reach)
     .map(p => ({ id: p.id, name: p.name, kind: p.kind === 'hotel' ? 'restaurant' : p.kind, lat: p.lat, lon: p.lon,
-      phone: p.phone ?? null, hours: usualHours(p.hours), ours: true }));
+      phone: p.phone ?? null, hours: usualHours(p.hours), note: usualHours(p.hours) ? null : p.hoursNote ?? null, ours: true }));
   const map = (data.eat ?? []).filter(p => p.station === station.id && !ours.some(o => km(o, p) < 0.2))
     .map(p => ({ ...p, ours: false }));
   return [...ours, ...map].map(p => ({ ...p, km: km(p, station) })).sort((a, b) => a.km - b.km);
