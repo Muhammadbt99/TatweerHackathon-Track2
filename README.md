@@ -141,7 +141,7 @@ The short version for judges is in [JUDGES.md](JUDGES.md#7-changes-since-milesto
 - **[Will it get you back?](https://track2.technebula.org/numbers.html):** press one button and your own device plans every pair of trains in our timetable, then runs them again with slower drives.
 - **Rides wanted:** visitors say they need a ride off their train, and drivers see how many people and cars, train by train. It books nothing.
 - **See what drivers see:** after you ask for a ride, one tap opens the drivers' page with your group counted in.
-- **Show your driver:** the day in big letters in the driver's language: where to go, and when to be back for the train.
+- **Show your driver:** the day in big letters, in Arabic and English: where to go, and when to be back for the train.
 - **[Try every side](https://track2.technebula.org/try.html):** one page that opens the app as a visitor, cafe, driver or owner.
 - **A guide on the [stage](https://track2.technebula.org/stage.html?demo=1):** it says what to tap next, then shows the cafe's board counting the visitors in, on a phone too.
 - **They came, both sides:** on the stage, skip to the visit, tap **They came** on the board, and the visitor's phone says so too.
