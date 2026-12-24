@@ -1,6 +1,7 @@
 // Somebody already in Liwa in the afternoon: today's trains in have come, and a plan must not start in the past.
 import { expect, test } from "@playwright/test";
 
+test.use({ hasTouch: true });
 const at = (hour) => new Date(`2026-12-26T${hour}:00+04:00`);
 test.beforeEach(({ page }) => page.route("https://api.open-meteo.com/**", (route) => route.fulfill({ json: {} })));
 const times = (page) => page.locator(".times .chips");
