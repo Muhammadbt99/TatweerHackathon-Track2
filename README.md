@@ -22,7 +22,7 @@ A free phone app for people coming to Liwa, and the people who welcome them.</p>
 <td align="center"><h2>4</h2>trains each way a day,<br>to 3 January</td>
 <td align="center"><h2>~286</h2>people on an average train,<br>before the Liwa line opened</td>
 <td align="center"><h2>7</h2>people tested it,<br>3 on video calls</td>
-<td align="center"><h2>1</h2>Liwa farm works with us,<br><a href="evidence/partnership-la-familia-farm.md">in writing</a></td>
+<td align="center"><h2>2</h2>Liwa businesses said yes,<br><a href="evidence/partnership-la-familia-farm.md">in writing</a></td>
 <td align="center"><h2>AED 0</h2>to run, with<br>one volunteer</td>
 </tr>
 </table>
@@ -152,7 +152,7 @@ python serve.py
 
 Open <http://localhost:8000>, or <http://localhost:8000/?demo=1> for example data. To run the tests, with Node 22: `npm test`.
 
-Built with plain HTML, CSS, JavaScript and Python. Fonts: Lalezar and Alexandria ([Open Font License](fonts/)). AI tools, including Anthropic's Claude, helped with code, tests, research and drafts.
+Built with plain HTML, CSS, JavaScript and Python. Fonts: Lalezar and Alexandria ([Open Font License](fonts/)). AI (Anthropic's Claude) wrote most of the code. We chose the problem, decided what the app does, tested it with people and wrote to businesses.
 
 ---
 

@@ -6,7 +6,7 @@ export const RULES = {
   backBefore: 30,    // minutes to be back before the train. A user may raise it, never lower it.
   backBeforeMax: 90,
   taxiWait: 15,      // off a bus: minutes kept free for the taxi back from the festival
-  shortFestival: 60, // by road: the festival stay may go down to this many minutes, to leave time for one local place
+  shortFestival: 60, // the festival stay may go down to this many minutes, to leave time for one local place
   maxPlaces: 4,      // the most we suggest
   mostPlaces: 6,     // the most you can add yourself
   longDay: 120,      // more than this many minutes to spare: stay longer at each place...
