@@ -251,6 +251,7 @@ async function start() {
   buildScene($('view'));
   startDemo();
   addEventListener('online', () => { dropOldAsk(null); finishCancels(app); finishSends(app); }); // what could not be taken back, or sent, with no signal
+  addEventListener('storage', event => { if (event.key === 'liwa.sent' && !isDemo) { app.sent = load('sent') ?? {}; app.redraw(); } }); // sent, or taken back, in another tab
   setInterval(() => { finishCancels(app); finishSends(app); }, 20000); // a phone on a train often says it is online when it is not
   leadDemo();
   $('lang').addEventListener('click', () => {

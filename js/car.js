@@ -123,7 +123,7 @@ function review() {
 // Sent with no signal: whoever drives should not have to tap again. A new choice, or "Don't send", stops it, and
 // send() never sends a time that has passed.
 async function onceOnline() {
-  if (undo) await post.cancel({ id: undo }).then(() => { undo = null; }, error => { if (error.why !== 'offline') undo = null; });
+  if (undo) await post.cancel({ id: undo }).then(() => { undo = null; }, error => { if (error.why === 'came') undo = null; });
   if (why === 'offline' && !sent) await send(null);
 }
 function dontSend() {
@@ -147,7 +147,7 @@ async function send(pressed) {
     trying = why = null;
     save('car', sent);
     $('say').textContent = t('onBoard');
-  } catch (error) { why = error.why; }
+  } catch (error) { why = error.unsure ? 'offline' : error.why; }
   busy = false;
   if (!pressed && why === 'offline') return; // still no signal: nothing to redraw under their finger
   draw(!pressed ? null : sent ? 'cancel' : 'send');

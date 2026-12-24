@@ -17,10 +17,11 @@ async function ask(method, path, { body, key, door, patience = PATIENCE } = {}) 
       body: body && JSON.stringify(body),
     });
   } catch { throw problem('offline'); }
-  if (!response.ok) throw problem(WHY[response.status] ?? 'refused');
+  // `unsure`: a broken server, or a Wi-Fi login page, answered in its place. That is no signal, not a no.
+  if (!response.ok) throw Object.assign(problem(WHY[response.status] ?? 'refused'), { unsure: response.status >= 500 });
   // some hosts answer every address with a web page and say "OK", so look at what they really said
   const answer = await response.json().catch(() => null);
-  if (answer?.ok !== true) throw problem('refused');
+  if (answer?.ok !== true) throw Object.assign(problem('refused'), { unsure: true });
   return answer;
 }
 
