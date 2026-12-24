@@ -142,6 +142,7 @@ async function send(pressed) {
   if (pressed) { why = null; draw(); }
   try {
     await post.send(visit);
+    if (trying !== visit.id) { busy = false; undo = visit.id; draw(); onceOnline(); return; } // "Don't send", pressed while it was on its way
     sent = { id: visit.id, visit, came: false, ready: false };
     trying = why = null;
     save('car', sent);

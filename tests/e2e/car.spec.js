@@ -135,3 +135,25 @@ test("a driver's tap that waited past its own time is not sent with a new one", 
 	expect(puts).toHaveLength(0);
 	await expect(page.locator(".join-send")).toHaveText("I’m coming");
 });
+
+test("Don't send, pressed while the tap is on its way, takes it back", async ({ page }) => {
+	let up = true, slow = false;
+	const calls = [];
+	await page.route("**/api/**", async (r) => {
+		const path = new URL(r.request().url()).pathname, method = r.request().method();
+		if (!up) return r.abort();
+		if (method === "PUT" && slow) await new Promise((done) => setTimeout(done, 1500));
+		if (method !== "GET") calls.push(method);
+		return r.fulfill({ json: path.endsWith("/boards") ? { ok: true, boards: ["almaha-cafe"] } : { ok: true, says: {} } });
+	});
+	await page.goto("/car.html?lang=en");
+	await expect(page.locator(".join-send")).toBeVisible();
+	up = false;
+	await page.locator(".join-send").click();
+	await expect(page.locator("#body")).toContainText("Waiting for signal");
+	up = slow = true;
+	await page.evaluate(() => dispatchEvent(new Event("online")));
+	await page.getByRole("button", { name: "Don’t send" }).click();
+	await expect.poll(() => calls.includes("PUT") && calls.at(-1) === "DELETE", { timeout: 6000 }).toBe(true);
+	await expect(page.locator(".stamp")).toHaveCount(0);
+});
