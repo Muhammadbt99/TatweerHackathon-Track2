@@ -137,7 +137,7 @@ def one_of(book, name, make):
 
 def listings_of(book):
     """Local businesses live in the same file as the visits, their photos in a folder beside it."""
-    return one_of(book, "listings", lambda: Listings(book.open, book.file.parent / "photos", book.clock))
+    return one_of(book, "listings", lambda: Listings(book.open, book.file.parent / "photos", book.clock, book.places_file.with_name("stations.json")))
 
 
 def guide_of(book):
@@ -231,11 +231,11 @@ def api(book, method, path, headers, read, read_photo=None, fresh=anybody):
     if (method, path) == ("GET", "numbers"):  # the public totals: no names, never one cafe's numbers
         return {**book.numbers(), "listed": len(listings_of(book).shown())}
     if (method, path) == ("GET", "rides"):  # how many people need a ride off each train: public, for drivers
-        return {"rides": book.ride_asks()}
+        return {"rides": book.ride_asks(), "trips": book.ride_trips()}
     if found := re.fullmatch(r"rides/([0-9a-f]{32})", path):  # "we need a ride", and taking it back
         if method == "PUT":
-            book.ask_ride(found[1], read(), fresh)
-            return {}
+            kept = book.ask_ride(found[1], read(), fresh)
+            return {"ride": kept} if kept else {}  # from place to place: what we kept, with its half hour
         if method == "DELETE":
             book.unask_ride(found[1])
             return {}
@@ -724,6 +724,14 @@ def make_server(port, folder=HERE, book=None, host="127.0.0.1", allow_hosts=(), 
     return server
 
 
+NOT_YET = "There is too little in it to show anyone: see its reasons in the list. To show it all the same, add --anyway."
+
+
+def print_reasons(one):
+    for reason in one["reasons"]:
+        print(f"    {'HOLD' if reason['holds'] else 'look'}  {reason['code']}: {reason['why']}")
+
+
 def safe_cell(words):
     """A visitor's words that start like a formula stay words when the file is opened in a spreadsheet."""
     return f"'{words}" if words.startswith(("=", "+", "-", "@")) else words
@@ -753,6 +761,7 @@ def main():
     options.add_argument("--counts", action="store_true", help="print every place's daily totals as CSV, for evidence/visits-days.csv")
     options.add_argument("--listings", action="store_true", help="list the businesses waiting to be looked at")
     options.add_argument("--show", metavar="ID", help="show a business's listing to visitors")
+    options.add_argument("--anyway", action="store_true", help="with --show or --show-gathering: show it even though our checks say there is too little in it")
     options.add_argument("--hide", metavar="ID", help="hide a business's listing from visitors")
     options.add_argument("--gatherings", action="store_true", help="list the gatherings, the ones that asked to be public first")
     options.add_argument("--show-gathering", metavar="ID", help="show a gathering to everybody, after looking at it")
@@ -797,24 +806,29 @@ def main():
             photos = ", ".join(f"/api/photos/{n}" for n in listing["photos"]) or "no photos"
             print(f"{listing['id']}  {listing['name']} ({listing['kind']}){'  SHOWN NOW' if listing['shown'] else ''}{'  REPORTED ' + str(listing['reports']) + ' times' if listing['reports'] else ''}  {listing['lat']},{listing['lon']}  "
                   f"{len(listing['menu'])} on the menu  {photos}")
+            print_reasons(listing)
         return
     if chosen.show or chosen.hide:
-        listings_of(book).set_shown(chosen.show or chosen.hide, bool(chosen.show))
+        try:
+            listings_of(book).set_shown(chosen.show or chosen.hide, bool(chosen.show), chosen.anyway)
+        except Problem as problem:
+            sys.exit(NOT_YET if problem.status == 409 else "There is no such business.")
         print("Shown to visitors." if chosen.show else "Hidden from visitors.")
         return
     if chosen.gatherings:
         for g in gatherings_of(book).waiting():
             print(f"{g['id']}  {g['date']}  {g['title']} ({g['kind']}) at {g['place']}  {g['coming']} coming  "
                   f"{'SHOWN NOW' if g['shown'] else 'ASKS TO BE PUBLIC' if g['open'] else 'link only'}  {g['note']}")
+            print_reasons(g)
         return
     if chosen.show_gathering or chosen.remove_gathering:
         try:
             if chosen.show_gathering:
-                gatherings_of(book).set_shown(chosen.show_gathering)
+                gatherings_of(book).set_shown(chosen.show_gathering, chosen.anyway)
             else:
                 gatherings_of(book).take_down(chosen.remove_gathering)
-        except Problem:
-            sys.exit("There is no such gathering, or its host did not ask for it to be public.")
+        except Problem as problem:
+            sys.exit(NOT_YET if problem.status == 409 else "There is no such gathering, or its host did not ask for it to be public.")
         print("Everybody can see it." if chosen.show_gathering else "Deleted.")
         return
     if chosen.feedback:
