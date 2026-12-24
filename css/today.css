@@ -1,0 +1,21 @@
+/* Today at the front desk (today.html): css/door.css's form and sheet, with more on it */
+.today-date { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 20px; padding-bottom: 6px; border-bottom: 4px solid #000; }
+.today-date h2 { margin: 0; padding-top: 4px; font: 400 1.875rem/1.2 var(--poster); }
+.today-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 16px; margin-top: 16px; }
+.today-head h3 { margin: 0; font: 400 1.25rem/1.3 var(--poster); color: #a93a16; }
+.today-page .door-poster table { margin-top: 2px; }
+.today-page .door-poster td { padding: 4px; font-size: 1.5rem; }
+.today-page .door-poster .door-leave { font-size: 1.875rem; }
+.today-page .gone td { opacity: .45; text-decoration: line-through; }
+.today-times { margin: 4px 0 0; font: 400 1.5rem/1.3 var(--poster); text-align: center; }
+.today-open { display: grid; margin: 4px 0 0; padding: 0; list-style: none; }
+.today-open li { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 14px; padding: 6px 0; border-bottom: 1px solid #999; }
+.today-open div { flex: 1 1 200px; display: flex; flex-wrap: wrap; gap: 0 12px; }
+.today-note p, .today-none p { margin: 4px 0 0; font-size: 0.875rem; line-height: 1.4; }
+@media print {
+  .today-date h2 { font-size: 24pt; } .today-head { margin-top: 9pt; } .today-head h3 { font-size: 15pt; color: #000; }
+  .today-page .door-poster th { font-size: 11pt; padding: 3pt; } .today-page .door-poster td { font-size: 17pt; padding: 2pt; } .today-page .door-poster .door-leave { font-size: 21pt; }
+  .today-page .gone td { opacity: 1; text-decoration: none; } /* the sheet hangs there all day */
+  .today-times { font-size: 17pt; } .today-open li { font-size: 12pt; padding: 3pt 0; } .today-note p { font-size: 9.5pt; margin-top: 2pt; }
+  .today-page .door-foot { font-size: 12pt; margin-top: 9pt; } .today-page .door-code { width: 26mm; } .today-page .door-small { font-size: 9.5pt; margin-top: 7pt; padding-top: 5pt; }
+}

@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import { cityDay, forVisit, meetTrains } from "../js/local-page.js";
+import { cityDay, forVisit, meetTrains, nightTrain } from "../js/local-page.js";
 import { homeArrives } from "../js/planner.js";
 import { toMinutes } from "../js/time.js";
 
@@ -51,4 +51,13 @@ test("when the train home gets to Abu Dhabi, also after midnight", () => {
 	assert.equal(homeArrives(trip, trains), toMinutes("22:40"));
 	assert.equal(homeArrives({ ...trip, depart: 24 * 60 + 55 }, trains), toMinutes("02:15"));
 	assert.equal(homeArrives({ ...trip, depart: toMinutes("20:00") }, trains), null);
+});
+
+test("late in the evening the 00:55 is still offered, also just after midnight", () => {
+	const at = toMinutes("22:15"), night = nightTrain(trains, "2026-12-24", 15, at);
+	assert.equal(cityDay(trains, "2026-12-24", 15, at).kind, "gone");
+	assert.deepEqual([night.leaves, night.leave], [1440 + 55, 1440 + 10]);
+	assert.equal(nightTrain(trains, "2026-12-25", 15, 5).leaves, 55, "00:05: tonight's own train");
+	assert.equal(nightTrain(trains, "2026-12-25", 15, 20).leaves, 1440 + 55, "00:20: too late for it, so the next one");
+	assert.equal(nightTrain(january, "2027-01-12", 15), null);
 });

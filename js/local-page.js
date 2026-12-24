@@ -39,6 +39,15 @@ export function cityDay(trains, date, drive, after = -1) {
   return { kind: 'night', out, leave: leaveFor(out), home: null, homeDate: null };
 }
 
+// The train out just after midnight, for the night of `date`, while you can still get to it: { leaves, arrives, leave } in that
+// night's minutes, or null. In the small hours of today it is today's own; otherwise the one after that day.
+export function nightTrain(trains, date, drive, after = -1) {
+  const small = day => running(trains, 'liwa', 'abu-dhabi', day).find(x => x.leaves < NIGHT);
+  const plus = (x, by) => x && { leaves: x.leaves + by, arrives: x.arrives + by, leave: x.leaves + by - RULES.backBefore - drive };
+  const soon = after >= 0 && after < NIGHT ? plus(small(date), 0) : null;
+  return soon && soon.leave >= after ? soon : plus(small(addDays(date, 1)), 1440) ?? null;
+}
+
 // An appointment in Abu Dhabi: { early: minutes between the train in and it, late: minutes between it and being back at the station }.
 // Either can be negative: then the train does not work for it.
 export const forVisit = (day, at) => ({ early: at - day.out.arrives, late: day.back === undefined ? null : day.back - at });
@@ -65,10 +74,11 @@ function visitWords(day) {
 
 function drawResult() {
   const today = dubaiDate(now()), after = typed.date === today ? dubaiMinutes(now(), today) : -1;
-  const day = cityDay(data.trains, typed.date, typed.drive, after), meet = meetTrains(data.trains, typed.date, typed.drive, after);
+  const day = cityDay(data.trains, typed.date, typed.drive, after), meet = meetTrains(data.trains, typed.date, typed.drive, after), late = nightTrain(data.trains, typed.date, typed.drive, after);
+  const inTime = late && late.leave >= after;
   const row = (minutes, word, cls = '') => el('li', { class: cls }, el('strong', {}, clock(minutes)), el('span', {}, t(`local.${word}`)));
   const there = day.out && [row(day.leave, 'leaveHome', 'key'), row(day.out.leaves, 'trainOut'), row(day.out.arrives, 'inCity')];
-  const say = { same: () => t('local.same', { time: lengthText(day.hours) }), night: () => t('local.night'), gone: () => t('local.gone'), none: () => t('local.none') };
+  const say = { same: () => t('local.same', { time: lengthText(day.hours) }), night: () => t('local.night'), gone: () => t(inTime ? 'local.goneDay' : 'local.gone'), none: () => t('local.none') };
   $('city').replaceChildren(...[
     el('h2', {}, t('local.cityTitle')),
     el('p', { class: `local-say ${day.kind}` }, say[day.kind]()),
@@ -76,6 +86,7 @@ function drawResult() {
     there && el('ol', { class: 'local-line' }, there,
       day.kind === 'same' && [row(day.back, 'beBack', 'key'), row(day.home.leaves, 'lastHome'), row(day.home.arrives, 'inLiwa')]),
     day.kind === 'night' && el('p', {}, day.home ? t('local.nextHome', { date: dateText(day.homeDate), leaves: clockText(day.home.leaves), arrives: clockText(day.home.arrives) }) : t('local.noHome')),
+    inTime && el('p', { class: 'local-late' }, t('local.late', { leaves: clockText(late.leaves), arrives: clockText(late.arrives), leave: clockText(late.leave) })),
     there && el('p', { class: 'quiet' }, t('local.where')),
   ].filter(Boolean));
   $('meet').replaceChildren(...[

@@ -322,7 +322,8 @@ export function dayScreen(app) {
     row('train', { at: trip.arrive, node: 'train', body: el('h2', {}, t('trainArrives')) }),
     plan.stops.flatMap((stop, i) => [ride(stop.drive), placeRow(stop, i)]),
     fits.length > 0 && addRow(),
-    plan.stops.length > 0 && plan.ok && row('leave', { at: plan.leaveBy, node: 'go', body: el('h2', {}, t('leaveForTrain')) }),
+    plan.stops.length > 0 && plan.ok && row('leave', { at: plan.leaveBy, node: 'go', body: [el('h2', {}, t('leaveForTrain')),
+      tripWarnings(trip, app.data.trains).includes('overnight') && el('p', { class: 'sub' }, t('fromLast', { place: app.placeName(plan.stops.at(-1).id), time: time(mustBeBack(trip)) }))].filter(Boolean) }),
     plan.stops.length > 0 && ride(plan.driveBack),
     backRow(),
     row('train', { at: trip.depart, node: 'train', body: [el('h2', {}, t('trainHome')), gets !== null && el('p', { class: 'sub' }, t('inCity', { time: time(gets) }))].filter(Boolean) }));
