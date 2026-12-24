@@ -16,7 +16,7 @@ import { dayScreen, daySky } from './screen-day.js';
 import { nowScreen, nowSky } from './screen-now.js';
 import { demoTrip, leadDemo, startDemo } from './demo.js';
 import { withExample } from './example.js';
-import { findBoards, finishCancels, forgetOldVisits, followVisits } from './coming.js';
+import { findBoards, finishCancels, finishSends, forgetOldVisits, followVisits } from './coming.js';
 import { followOwners } from './owner-news.js';
 import { startDay } from './live.js';
 import { fillPaper } from './print.js';
@@ -250,7 +250,8 @@ async function start() {
   setLanguage(wantedLang ?? load('lang') ?? (navigator.language?.startsWith('ar') ? 'ar' : 'en'));
   buildScene($('view'));
   startDemo();
-  addEventListener('online', () => { dropOldAsk(null); finishCancels(app); }); // what could not be taken back with no signal
+  addEventListener('online', () => { dropOldAsk(null); finishCancels(app); finishSends(app); }); // what could not be taken back, or sent, with no signal
+  setInterval(() => finishSends(app), 20000); // a phone on a train often says it is online when it is not
   leadDemo();
   $('lang').addEventListener('click', () => {
     setLanguage(language() === 'en' ? 'ar' : 'en');
@@ -287,6 +288,7 @@ async function start() {
   forgetOldVisits(app);
   followVisits(app);
   finishCancels(app); // cancelled with no signal last time
+  finishSends(app);
   followOwners(app); // owners' Open, Busy or Closed today, before any plan is suggested
   findBoards(app); // who can be told "I'm coming": asked early, so the button is there when the plan is
   openGoal();

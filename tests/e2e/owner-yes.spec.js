@@ -75,7 +75,7 @@ test("the tap arrives but the answer is lost: out of the day, the phone still of
 		});
 		await phone.locator(`[data-coming="${CAFE}"]`).click();
 		await phone.getByRole("button", { name: t("send", {}, "en"), exact: true }).click();
-		await expect(phone.locator(".coming-sheet .failed")).toBeVisible();
+		await expect(phone.locator(".coming-sheet .waiting")).toBeVisible();
 		await expect(board.locator("#owner")).toContainText(peopleText(4, "en"), { timeout: 6000 });
 		await phone.locator("#sheet .sheet-close").click();
 		await order([]);
@@ -86,3 +86,61 @@ test("the tap arrives but the answer is lost: out of the day, the phone still of
 		await visitor.close(); await cafe.close();
 	} finally { server.kill(); rmSync(folder, { recursive: true, force: true }); }
 });
+
+for (const lang of ["en", "ar"]) {
+	test(`[${lang}] no signal on the train: the button is still there, and the tap sends itself later`, async ({ browser }, testInfo) => {
+		test.skip(testInfo.project.name !== "phone-390", "one phone size is enough for the journey");
+		const folder = mkdtempSync(join(tmpdir(), "qadimoon-desert-")), db = join(folder, "visits.db");
+		const port = String(8500 + testInfo.workerIndex), site = `http://127.0.0.1:${port}`;
+		const server = spawn(python, ["serve.py", port, "--db", db], { stdio: "ignore" });
+		try {
+			await expect.poll(() => fetch(site).then((r) => r.status, () => 0)).toBe(200);
+			const link = execFileSync(python, ["serve.py", port, "--db", db, "--owner-yes", CAFE], { encoding: "utf8" }).match(/board\.html#\S+/)[0];
+			const visitor = await browser.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: "block" }), cafe = await browser.newContext({ serviceWorkers: "block" });
+			const phone = await visitor.newPage(), board = await cafe.newPage();
+			await board.goto(`${site}/board.html?lang=${lang}${link.slice(link.indexOf("#"))}`);
+			await phone.addInitScript(([date]) => {
+				if (!localStorage.getItem("liwa.form")) localStorage.setItem("liwa.form", JSON.stringify({ station: "liwa", date, arrive: "15:30", depart: "21:20", people: 4, backBefore: 30 }));
+			}, [DAYS[0][1]]);
+			await phone.goto(`${site}/?lang=${lang}#train`);
+			await phone.getByRole("button", { name: t("planIt", {}, lang) }).click();
+			await phone.evaluate(async ([id]) => { const { app } = await import("./js/app.js"); app.setOrder([id]); app.redraw(); }, [CAFE]);
+			await expect(phone.locator(`[data-coming="${CAFE}"]`)).toBeVisible();
+
+			const noSignal = (route) => route.abort();
+			await phone.route("**/api/**", noSignal);
+			await phone.reload(); // the app is opened again in the desert
+			const row = phone.locator(`[data-coming="${CAFE}"]`), send = phone.getByRole("button", { name: t("send", {}, lang), exact: true });
+			await row.click();
+			await send.click();
+			await expect(phone.locator(".coming-sheet .waiting")).toBeVisible();
+			await phone.screenshot({ path: testInfo.outputPath("waiting-sheet.png") });
+
+			// "Don't send" means it: nothing goes when the signal is back
+			await phone.locator("#sheet").getByRole("button", { name: t("dontSend", {}, lang) }).click();
+			await expect(phone.locator(".told.waiting")).toHaveCount(0);
+			const puts = [];
+			phone.on("request", (r) => { if (r.method() === "PUT") puts.push(r.url()); });
+			await phone.unroute("**/api/**", noSignal);
+			await phone.evaluate(() => dispatchEvent(new Event("online")));
+			await expect(phone.locator(".invite .coming")).toBeVisible();
+			await phone.waitForTimeout(600);
+			expect(puts).toHaveLength(0);
+
+			// pressed again with no signal, and this time it goes by itself, once
+			await phone.route("**/api/**", noSignal);
+			await row.click();
+			await send.click();
+			await phone.locator("#sheet .sheet-close").click();
+			await expect(phone.locator(".told.waiting")).toBeVisible();
+			await phone.screenshot({ path: testInfo.outputPath("waiting-row.png"), fullPage: true });
+			await expect(board.locator("#owner")).not.toContainText(peopleText(4, lang));
+			await phone.unroute("**/api/**", noSignal);
+			await phone.evaluate(() => dispatchEvent(new Event("online")));
+			await expect(phone.locator(".told.waiting")).toHaveCount(0);
+			await expect(phone.locator(".told")).toContainText(t("onBoard", {}, lang));
+			await expect(board.locator("#owner")).toContainText(peopleText(4, lang), { timeout: 6000 });
+			await visitor.close(); await cafe.close();
+		} finally { server.kill(); rmSync(folder, { recursive: true, force: true }); }
+	});
+}

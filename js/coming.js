@@ -4,7 +4,7 @@ import { el, icon } from './dom.js';
 import { t, pick, dateText, peopleText } from './words.js';
 import { now } from './clock.js';
 import { dubaiMinutes } from './time.js';
-import { isDemo, storage } from './store.js';
+import { isDemo, load, save, storage } from './store.js';
 import { comfyPlan } from './planner.js';
 import { boardSays, cafeNow, canReceive, makeVisit, newId, sentEntry } from './visits.js';
 import { post } from './post.js';
@@ -48,7 +48,9 @@ function stopsNow(app) {
   return isDayOf(day, trip, app.order) ? day.stops : comfyPlan(trip, app.order, app.data.plan).stops;
 }
 
-const says = (app, id) => (visitCame(app, id) ? 'came' : boardSays(sentTo(app, id), planned(app, id)));
+// Pressed Send with no signal, and nothing of theirs is on the board yet: it goes by itself (finishSends).
+const waits = (app, id) => app.sent[id]?.wait === true && !app.sent[id].visit && !!planned(app, id);
+const says = (app, id) => (visitCame(app, id) ? 'came' : waits(app, id) ? 'waiting' : boardSays(sentTo(app, id), planned(app, id)));
 const groupText = n => peopleText(n);
 const isOver = (app, id) => {
   const stop = stopsNow(app).find(s => s.id === id);
@@ -93,16 +95,44 @@ export async function finishCancels(app) {
     if (!cancel || !visit) continue;
     try { await post.cancel(visit); } catch (error) {
       if (error.why === 'offline') break; // still no signal: the next time
+      if (!app.sent[id]?.cancel) continue;
       app.setSent(id, { ...app.sent[id], cancel: false });
       app.redraw();
       continue;
     }
+    if (!app.sent[id]?.cancel) continue; // they pressed Send again meanwhile
     app.setSent(id, null);
     if ($open(id)) document.getElementById('sheet').close();
     app.redraw();
     app.toast(t('cancelled'));
   }
   finishing = false;
+}
+
+// Sent with no signal, somewhere in the desert: it goes as soon as there is one, exactly as they pressed it. Not if the
+// place is out of their day by now, or the time has passed.
+let sendingLate = false;
+export async function finishSends(app) {
+  if (sendingLate) return;
+  sendingLate = true;
+  try {
+    for (const [id, { wait, maybe }] of Object.entries(app.sent)) {
+      if (!wait || !maybe) continue;
+      const today = cafeNow(now());
+      const late = maybe.date < today.date || (maybe.date === today.date && maybe.expected < today.minutes);
+      if (late || !planned(app, id)) { app.setSent(id, { ...app.sent[id], wait: false }); app.redraw(); continue; }
+      let why = null;
+      try { await post.send(maybe); } catch (error) { why = error.why; }
+      if (['offline', 'busy'].includes(why)) break; // the next time
+      const entry = app.sent[id];
+      if (!entry?.wait || entry.maybe !== maybe) continue; // they changed their mind while it was on its way
+      if (why) app.setSent(id, { ...entry, wait: false, maybe: why === 'came' ? maybe : undefined });
+      else app.setSent(id, { ...entry, visit: maybe, maybe: undefined, wait: false, ready: false });
+      dispatchEvent(new CustomEvent('liwa:visit', { detail: { id } }));
+      app.redraw();
+      if (why !== 'came') app.toast(why ? `${app.placeName(id)}: ${t('notSent')}` : t('sentLate', { place: app.placeName(id) }));
+    }
+  } finally { sendingLate = false; }
 }
 const $open = id => document.querySelector(`#sheet[open] .coming-sheet[data-place="${id}"]`);
 
@@ -112,7 +142,10 @@ export async function findBoards(app) {
   if (isDemo || Date.now() - asked < (boards.length ? ASK_AGAIN : NOBODY_AGAIN)) return;
   asked = Date.now();
   const before = boards.join();
-  boards = await post.boards();
+  const answer = await post.boards();
+  // No signal is not "nobody has joined": keep what we knew, so the button is still there on the train.
+  if (answer.failed) boards = boards.length ? boards : load('boards') ?? [];
+  else { boards = answer; save('boards', [...boards]); }
   for (const place of app.data.places) if (boards.includes(place.id)) place.ownerAgreed = true;
   followOwners(app);
   const fresh = boards.length > 0 && await loadReviews();
@@ -140,9 +173,15 @@ export function comingRow(app, place) {
       el('p', {}, icon('check'), el('span', {}, t(ready ? 'cafeReady' : 'onBoard'), el('small', {}, app.sent[place.id].cancel ? t('cancelLater') : t('pair', { a: groupText(people), b: time(expected) })))),
       el('button', { class: 'plain', type: 'button', 'data-coming': place.id, onclick: open }, t('cancel')));
   }
+  if (state === 'waiting') {
+    return el('div', { class: 'told waiting' },
+      el('p', {}, icon('clock'), el('span', {}, t('waiting'), el('small', {}, t('waitingWhy')))),
+      el('button', { class: 'plain', type: 'button', 'data-coming': place.id, onclick: open }, t('dontSend')));
+  }
   if (state === 'moved') {
     return el('div', { class: 'told' },
       el('p', { class: 'flag' }, t('stillSays', sentWords(app, place.id))),
+      app.sent[place.id].wait && el('small', {}, `${t('waiting')}. ${t('waitingWhy')}`),
       el('button', { class: 'coming', type: 'button', 'data-coming': place.id, onclick: open }, icon('bell'), t('sendChange')));
   }
   // Not in the example, and no owner has agreed: say where the details come from.
@@ -244,12 +283,13 @@ export function comingSheet(app, place) {
   async function send(e) {
     if (e.isTrusted) sound.unlock(); // a script's click (the demo's) is not somebody pressing
     const visit = planned(app, id), seen = app.sent[id];
-    app.setSent(id, { ...seen, id: visit.id, visit: seen?.visit ?? null, maybe: visit }); // keep the number first, so trying again can never make two
+    app.setSent(id, { ...seen, id: visit.id, visit: seen?.visit ?? null, maybe: visit, cancel: false, wait: false }); // keep the number first, so trying again can never make two
     if (!await attempt('notSent', e.currentTarget, () => post.send(visit))) {
-      if (!['offline', 'came'].includes(lastWhy)) app.setSent(id, { ...app.sent[id], maybe: seen?.maybe }); // a clear no: it is not on their board
+      if (lastWhy === 'offline') { app.setSent(id, { ...app.sent[id], wait: true }); app.redraw(); draw(); box.querySelector('.sheet-close').focus(); return; }
+      if (lastWhy !== 'came') app.setSent(id, { ...app.sent[id], maybe: seen?.maybe }); // a clear no: it is not on their board
       return;
     }
-    app.setSent(id, { ...app.sent[id], id: visit.id, visit, maybe: undefined, cancel: false, ready: false });
+    app.setSent(id, { ...app.sent[id], id: visit.id, visit, maybe: undefined, cancel: false, wait: false, ready: false });
     sound.play('success');
     app.redraw();
     draw(true);
@@ -258,7 +298,7 @@ export function comingSheet(app, place) {
   async function cancel(e) {
     if (!await attempt('notCancelled', e.currentTarget, () => post.cancel(sentTo(app, id)))) {
       if (lastWhy !== 'offline') return;
-      app.setSent(id, { ...app.sent[id], cancel: true }); // finishCancels() sends it when there is a connection
+      app.setSent(id, { ...app.sent[id], cancel: true, wait: false }); // finishCancels() sends it when there is a connection
       status.replaceChildren(el('div', { class: 'failed' }, el('p', {}, t('cancelLater'))));
       app.redraw();
       return;
@@ -269,13 +309,24 @@ export function comingSheet(app, place) {
     app.toast(t('cancelled'));
   }
 
+  function dontSend() { // it may have landed all the same, so take it back too
+    app.setSent(id, { ...app.sent[id], wait: false, cancel: true });
+    box.close();
+    app.redraw();
+    finishCancels(app);
+  }
+
   function draw(justSent = false) {
     const state = says(app, id), sent = sentTo(app, id), plan = planned(app, id);
     const small = (...text) => el('p', { class: 'quiet' }, ...text);
     body.classList.toggle('just-sent', justSent);
     if (state === 'nothing') {
       body.replaceChildren(el('p', { class: 'intro' }, t('onlyThis')), card(plan), status, button('send', 'big', send), small(t('nothingElse')));
+    } else if (state === 'waiting') {
+      status.replaceChildren(el('p', { class: 'waiting' }, icon('clock'), el('span', {}, t('waiting'), el('small', {}, t('waitingWhy')))));
+      body.replaceChildren(card(app.sent[id].maybe), status, button('retry', 'big', send), button('dontSend', 'link wide', dontSend));
     } else if (state === 'moved') {
+      status.replaceChildren(...(app.sent[id].wait ? [el('p', { class: 'waiting' }, icon('clock'), el('span', {}, t('waiting'), el('small', {}, t('waitingWhy'))))] : []));
       body.replaceChildren(el('p', { class: 'intro' }, t('stillSays', sentWords(app, id))), card(plan), status, button('sendChange', 'big', send),
         button('cancelVisit', 'link wide', cancel));
     } else if (state === 'gone') {

@@ -48,6 +48,7 @@ export const SHAPES = {
   // gatherings (js/together.js): the ones this phone hosts, with their keys, and the answers it sent
   hosted: v => (Array.isArray(v) ? v.filter(x => isObject(x) && /^[0-9a-f]{16}$/.test(x.id) && /^[0-9a-f]{32}$/.test(x.key) && isText(x.title) && isDate(x.date)).slice(0, 30) : null),
   going: v => (Array.isArray(v) ? v.filter(x => isObject(x) && /^[0-9a-f]{16}$/.test(x.id) && /^[0-9a-f]{32}$/.test(x.guest) && isText(x.title) && isDate(x.date) && isObject(x.answer)).slice(0, 30) : null),
+  boards: v => (Array.isArray(v) && v.every(isText) ? v : null), // the places that could be told "I'm coming" when we last had a signal
   lang: v => (isLang(v) ? v : null),
   board: v => (isObject(v) && isText(v.place) && isText(v.key) ? { place: v.place, key: v.key } : null), // a cafe's own screen: its board's link
   notCounted: v => (Array.isArray(v) && v.every(isText) ? v.slice(-300) : null), // groups the cafe took off its own board (js/board.js)
