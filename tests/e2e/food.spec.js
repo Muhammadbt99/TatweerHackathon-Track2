@@ -24,7 +24,7 @@ test("an owner adds a business with a name, one tap for the place and a phone, t
 	await page.getByPlaceholder("Item").fill("Luqaimat");
 	await page.getByPlaceholder("Dh").fill("10");
 	await page.getByRole("button", { name: "Save" }).click();
-	expect((await saved).postData()).toContain("7654321");
+	expect((await saved).postDataJSON().whatsapp).toBe("050 765 4321");
 	await expect(page.locator(".own-status")).toContainText("Waiting for our check");
 	await page.locator(".own-today-box").getByRole("button", { name: "Open now" }).click();
 	await expect(page.locator("#status")).toHaveText("Saved. Visitors will see it once we have checked your listing.");
