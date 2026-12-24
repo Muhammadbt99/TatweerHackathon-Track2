@@ -32,6 +32,7 @@ MOST_A_TRAIN = 40       # of those, off one train: filling one train with made-u
 MOST_ON_STAGE = 60      # demo visits from an audience, for one place on one day. They never use up MOST_A_DAY.
 STAGE_MINUTES = 30      # how long an audience QR code keeps working after the owner shows it
 ROOMS_MOST = 200        # live demos (stage.html) that can be open to phones at the same time
+ROOM_WATCHED = 20  # looks: a real screen gets there in about 20 seconds
 ROOM_MOST = 600         # phones in one live demo: far more than a full hall
 ROOM_NEW = 3000         # taps in one live demo that have not asked how far it is yet
 ROOM_SILENT = 10        # seconds: in a full demo, a phone that has not asked for this long makes way
@@ -752,7 +753,9 @@ class Rooms:
             if name not in self.rooms:
                 # Never full for a real screen: a room nobody is in, that no screen keeps asking about, makes way first.
                 while len(self.rooms) >= ROOMS_MOST:
-                    del self.rooms[min(self.rooms, key=lambda n: (len(self.rooms[n]["on"]), self.rooms[n]["looks"]))]
+                    # A screen that has been up for a while (it asks about once a second) goes last, even while nobody is on:
+                    # the code on a wall must not be pushed out by new rooms with a made-up phone in each.
+                    del self.rooms[min(self.rooms, key=lambda n: (self.rooms[n]["looks"] >= ROOM_WATCHED, len(self.rooms[n]["on"]), self.rooms[n]["looks"]))]
                 self.rooms[name] = {"new": {}, "on": {}, "heard": {}, "off": set(), "step": "boarding", "key": scramble(key), "trip": trip, "looks": 0}
                 self.rooms[name]["asked"] = self.clock()
             return self.seen(self.mine(name, key))

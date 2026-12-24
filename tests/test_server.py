@@ -519,6 +519,16 @@ class PhonesAroundTheStage(Running):
         self.assertEqual(self.step("left"), 200)
         self.assertEqual(self.step("ready"), 200)
 
+    def test_a_code_on_the_wall_is_not_pushed_out_while_it_is_empty(self):
+        self.show()
+        for _ in range(visits.ROOM_WATCHED):
+            self.on()
+        for n in range(visits.ROOMS_MOST + 5):  # each new room has a made-up phone in it
+            self.show(f"{n:016x}", "junk")
+            self.get_on(room=f"{n:016x}")
+        self.assertEqual(self.on()[0], 200)
+        self.assertEqual(self.show(key="junk")[0], 403)
+
     def test_a_real_screen_always_gets_a_room(self):
         with mock.patch.object(visits, "ROOMS_MOST", 3):
             self.show()
