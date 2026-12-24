@@ -259,6 +259,7 @@ async function start() {
   document.body.dataset.ready = 'true'; // for the demo and the browser tests
   getWishes().catch(() => null).then(w => { wishes = w; draw(); });
   const loadAsks = () => getAsks().catch(() => null).then(a => { asks = a; $('asks').replaceChildren(askBoard(asks, data)); });
+  if (location.hash === '#own') $('own').scrollIntoView();
   loadAsks().then(() => { if (location.hash === '#rides') document.getElementById('rides')?.scrollIntoView(); });
   if (!isDemo) setInterval(() => { if (!document.hidden) loadAsks(); }, 60_000); // a driver can leave the page open
   liwaWeather(calendar).then(w => {

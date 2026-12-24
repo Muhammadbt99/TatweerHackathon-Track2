@@ -4,6 +4,7 @@
 // nothing from the demo.
 import { el, icon } from './dom.js';
 import { drawBack } from './back.js';
+import { EXAMPLE } from './together.js';
 import { t, setLanguage, language, dateText } from './words.js';
 import { keepLang, load, started } from './store.js';
 import { now } from './clock.js';
@@ -76,10 +77,15 @@ const EVIDENCE = 'https://github.com/Muhammadbt99/TatweerHackathon-Track2/blob/m
 const evidence = (file, words) => el('a', { class: 'link', href: `${EVIDENCE}${file}`, target: '_blank', rel: 'noopener' }, t(words));
 // where each new thing can be seen in the app
 export const NEW = [
-  ['honey', lang => `food.html?lang=${lang}`],
   ['audience', lang => `stage.html?demo=1&lang=${lang}`],
   ['ready', lang => `stage.html?demo=1&view=cafe&lang=${lang}`],
+  ['link', lang => `business.html?lang=${lang}#own`],
+  ['host', lang => `together.html?demo=1&lang=${lang}#g=${EXAMPLE.id}&key=${EXAMPLE.key}`],
+  ['left', lang => `food.html?demo=1&lang=${lang}`],
+  ['local', lang => `local.html?lang=${lang}`],
+  ['passport', lang => `passport.html?lang=${lang}`],
   ['owner', lang => `board.html?demo=1&lang=${lang}`],
+  ['honey', lang => `food.html?lang=${lang}`],
 ];
 
 function drawProofs() {
@@ -135,6 +141,8 @@ if (globalThis.document) {
   $('replay-run').addEventListener('click', run);
   draw();
   started();
+  const jump = () => { if (location.hash === '#proof-fresh') document.getElementById('proof-fresh')?.scrollIntoView(); }; // the card is drawn here, so the browser could not find it
+  jump();
   fetch('api/numbers', { cache: 'no-store', signal: AbortSignal.timeout(6000) }).then(r => r.json()).then(a => (a.ok ? a : null)).catch(() => null)
-    .then(a => { answer = a; read = now(); draw(); });
+    .then(a => { answer = a; read = now(); const y = scrollY; draw(); scrollTo(0, y); });
 }

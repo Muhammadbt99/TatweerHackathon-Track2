@@ -50,7 +50,7 @@ for (const lang of LANGS) {
 		await page.goto(`/numbers.html?lang=${lang}`);
 		await expect(page.locator("#proof-people li")).toHaveCount(3);
 		await expect(page.locator("#proof-businesses h3")).toHaveText([say("proof.businesses.farm"), say("proof.businesses.honey")]);
-		await expect(page.locator("#proof-fresh a")).toHaveCount(4);
+		await expect(page.locator("#proof-fresh a")).toHaveCount(9);
 		for (const link of await page.locator("#proofs a").all()) {
 			expect((await link.boundingBox()).height).toBeGreaterThanOrEqual(44);
 			const href = await link.getAttribute("href");
@@ -61,7 +61,7 @@ for (const lang of LANGS) {
 	test(`${lang}: the page fits a 320 px phone`, async ({ page }) => {
 		await page.setViewportSize({ width: 320, height: 640 });
 		await page.goto(`/numbers.html?lang=${lang}`);
-		await expect(page.locator("#proof-fresh a")).toHaveCount(4);
+		await expect(page.locator("#proof-fresh a")).toHaveCount(9);
 		expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
 	});
 
@@ -95,3 +95,13 @@ for (const lang of LANGS) {
 		await expect(page.locator("#sheet")).toBeHidden();
 	});
 }
+
+test("what is new is one tap from Try every side, and each line opens on the thing itself", async ({ page }) => {
+	await page.goto("/try.html?lang=en");
+	await page.locator("#fresh").click();
+	await expect(page.locator("#proof-fresh")).toBeInViewport();
+	await page.locator('#proof-fresh a[href*="#own"]').click();
+	await expect(page.locator("#own select")).toBeInViewport();
+	await page.goto("/food.html?demo=1&lang=en");
+	await expect(page.locator("main")).toContainText("Food left today");
+});
