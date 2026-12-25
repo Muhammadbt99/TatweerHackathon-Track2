@@ -68,4 +68,8 @@ export function dubaiMinutes(ms, date) {
 }
 
 // A time to show on a screen: it reads left to right in Arabic too.
+// When a place closes. "Open until midnight" is easier to read than "Open until 00:00".
+const MIDNIGHT = { en: 'midnight', ar: 'منتصف الليل' };
+export const closing = (minutes, lang = 'en') => (minutes % DAY === 0 ? MIDNIGHT[lang] ?? MIDNIGHT.en : time(minutes));
+
 export const time = minutes => `\u2066${clockText(minutes)}\u2069`;

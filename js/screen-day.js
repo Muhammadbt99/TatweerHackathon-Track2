@@ -1,7 +1,7 @@
 // Screen 2, "My day": the plan, drawn as a train line on a ticket.
 import { el, icon } from './dom.js';
 import { language, t, tripWords, pick, dateText, lengthText, leaveByText, nextDayText, peopleText } from './words.js';
-import { clockText, dubaiDate, dubaiMinutes, time } from './time.js';
+import { clockText, closing, dubaiDate, dubaiMinutes, time } from './time.js';
 import { now } from './clock.js';
 import { RULES, backEarly, goesBack, leastEarly, startOf } from './rules.js';
 import { bestSubset, busierDay, comfyPlan, festivalFix, lastTrainNote, mustBeBack, needsCheck, tripWarnings, whyStop, homeArrives } from './planner.js';
@@ -89,7 +89,7 @@ const costGap = (more, less) => more && less && { low: Math.max(0, more.low - le
 // Why a stop is here, in a few words: "Lunch here · Local business".
 const why = ({ key, time: at }) => ({
   lunch: () => t('whyLunch'), dinner: () => t('whyDinner'), local: () => t('whyLocal'), daylight: () => t('whyDaylight'),
-  openUntil: () => t('whyOpen', { time: time(at) }),
+  openUntil: () => t('whyOpen', { time: closing(at, language()) }),
 })[key]();
 
 // The poster: the one time that matters, as big as it goes.
@@ -278,8 +278,8 @@ export function dayScreen(app) {
         sunset && el('p', { class: 'why' }, sunset),
         reasons.length > 0 && el('p', { class: 'why' }, reasons.map(r => (r.key === 'lunch' || r.key === 'dinner') && place.kind === 'cafe' ? t(r.key === 'lunch' ? 'askLunch' : 'askDinner') : why(r)).join(' · ')),
         place.kind === 'dunes' && stop.leave - stop.begin >= 120 && el('p', { class: 'why' }, t('longOutdoors')),
-        called && el('p', { class: 'why' }, t(called.why === 'dark' ? 'untilDark' : 'untilClose', { time: time(called.at) })),
-        late !== null && el('p', { class: 'late' }, icon('clock'), t('lastTrainNote', { close: time(late), time: time(trip.depart) })),
+        called && el('p', { class: 'why' }, t(called.why === 'dark' ? 'untilDark' : 'untilClose', { time: closing(called.at, language()) })),
+        late !== null && el('p', { class: 'late' }, icon('clock'), t('lastTrainNote', { close: closing(late, language()), time: time(trip.depart) })),
         comingRow(app, place), // first: the tap that tells the place's own screen
         tell,
       ].filter(Boolean),

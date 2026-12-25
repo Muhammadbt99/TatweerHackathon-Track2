@@ -1,6 +1,7 @@
 // The places to eat near a station, nearest first: our own, then the map's. In My day's sheet and on food.html.
 import { el, icon } from './dom.js';
-import { t, pick } from './words.js';
+import { t, pick, language } from './words.js';
+import { closing } from './time.js';
 import { callLink } from './messages.js';
 import { mapLink } from './eat.js';
 import { reviewLine } from './reviews.js';
@@ -16,7 +17,7 @@ export function eatList(list, fromYou = false, open = null, tell = () => null) {
     el('div', { class: 'eat-what' },
       el('h3', { dir: 'auto' }, pick(p.name)),
       el('p', {}, `${p.eats ? pick(p.eats) : t(`eat.kind.${p.kind}`)} · ${open && p.km >= 0.3 ? t('eat.kmShort', { n: kmText(p.km) }) : distanceText(p.km, fromYou)}`),
-        open ? el('p', { class: `eat-open ${open(p).group}` }, open(p).text) : [p.hours && el('p', {}, t('eat.hours', p.hours)), p.note && el('p', {}, pick(p.note))], p.ours && reviewLine(p.id)),
+        open ? el('p', { class: `eat-open ${open(p).group}` }, open(p).text) : [p.hours && el('p', {}, t('eat.hours', p.hours.to === '00:00' ? { ...p.hours, to: closing(0, language()) } : p.hours)), p.note && el('p', {}, pick(p.note))], p.ours && reviewLine(p.id)),
     el('div', { class: 'eat-go' },
       tell(p) ? el('a', { class: 'eat-call', href: tell(p), 'aria-label': `${t('eat.tell')}: ${pick(p.name)}` }, t('eat.tell'))
         : p.phone && el('a', { class: 'eat-call', href: callLink(p.phone), 'aria-label': `${t('eat.call')}: ${pick(p.name)}` }, icon('phone')),

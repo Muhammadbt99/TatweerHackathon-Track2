@@ -1,5 +1,5 @@
 // "I'm coming": tell a cafe when to expect you. Its screen is the Visitor Board.
-// You always see exactly what will be sent, and nothing is sent until you press Send.
+// You always see exactly what will be sent, and nothing is sent until you confirm.
 import { el, icon } from './dom.js';
 import { t, pick, dateText, language, peopleText } from './words.js';
 import { now } from './clock.js';
@@ -223,8 +223,7 @@ export function comingRow(app, place) {
   if (!canTell(app, place)) return null;
   // The main thing to do on this stop, so it gets a box of its own and one line on what it does.
   return el('div', { class: 'invite' },
-    el('button', { class: 'coming', type: 'button', 'data-coming': place.id, onclick: open }, icon('bell'), t('imComing')),
-    el('p', {}, t('comingWhy')));
+    el('button', { class: 'coming', type: 'button', 'data-coming': place.id, onclick: open }, icon('bell'), t('imComing')));
 }
 
 // "How was it?", once for each visit the cafe has marked as here
@@ -358,7 +357,7 @@ export function comingSheet(app, place) {
     body.classList.toggle('just-sent', justSent);
     status.replaceChildren();
     if (state === 'nothing') {
-      body.replaceChildren(el('p', { class: 'intro' }, t('onlyThis')), card(plan), status, button('send', 'big', send), small(t('nothingElse')));
+      body.replaceChildren(card(plan), status, button('send', 'big', send));
     } else if (state === 'waiting') {
       status.replaceChildren(el('p', { class: 'waiting' }, icon('clock'), el('span', {}, t('waiting'), el('small', {}, t('waitingWhy')))));
       body.replaceChildren(card(app.sent[id].maybe), status, button('retry', 'big', send), button('dontSend', 'link wide', dontSend));

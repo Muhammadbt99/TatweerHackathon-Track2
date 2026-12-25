@@ -8,8 +8,8 @@ test("an open sheet is written again in the new language", async ({ page }, test
 	await phone.getByRole("button", { name: "Plan my day" }).click();
 	await phone.locator("[data-coming]").first().click();
 	const send = phone.locator("#sheet[open] .coming-sheet > button.big");
-	await expect(send).toHaveText(/Send/);
+	await expect(send).toHaveText(/Confirm I’m coming/);
 	await page.locator("#lang").click();
 	await expect(phone.locator("html")).toHaveAttribute("dir", "rtl");
-	await expect(send).toHaveText(/أرسل/);
+	await expect(send).toHaveText(/أكّد أنني قادم/);
 });

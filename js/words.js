@@ -97,7 +97,7 @@ export const WORDS = {
     infoOnly: { title: 'Coming soon', agreed: 'Agreed to be listed' },
     sample: { tag: 'Example: made up', why: 'Made-up businesses, so you can see how a listing works.', whyFew: 'Made-up businesses, so you can see how a listing works.', title: 'Made-up examples', order: 'This is an example, so nothing is sent. A real listing opens WhatsApp with this message:' },
     review: { title: 'Reviews', ask: 'How was {place}?', good: 'Good', bad: 'Not great', askGood: 'What was good?', askBetter: 'What could be better?', send: 'Send review', thanks: 'Thank you. Your review is in.', closed: 'Reviews for this visit are closed.', notSent: 'Not sent. Try again.',
-      private: 'No name, no typing. Only guests the place marked as here can review it.', line: '{liked} of {n} guests liked it.', best: 'Best: {list}.', better: 'Could be better: {list}.', and: ', ', example: '(example)', none: 'they show here once {n} guests have sent one.',
+      private: 'Only guests the place marked as here can review it.', line: '{liked} of {n} guests liked it.', best: 'Best: {list}.', better: 'Could be better: {list}.', and: ', ', example: '(example)', none: 'they show here once {n} guests have sent one.',
       what: { food: 'Food and drink', welcome: 'Welcome', speed: 'Speed', price: 'Price', finding: 'Finding it', children: 'For children' } },
     feedback: { title: 'Did this plan help?', yes: 'Yes', no: 'Not really', words: 'What would have made it better? (optional)', private: 'No names or phone numbers, please. We keep only the date, the area and your answer.', send: 'Send', thanks: 'Thank you! We got your answer.', notSent: 'Not sent: no connection. Try again.' },
     tripLine: 'Arrive {arrive} · home {depart}', tripPlaces: '{n} places', tripPlace: '1 place',
@@ -111,10 +111,9 @@ export const WORDS = {
 
     // "I'm coming": telling a cafe's Visitor Board
     imComing: 'I’m coming',
-    onlyThis: 'This is all we send:', hereAround: 'Here around',
+    hereAround: 'Here around',
     card: { people: 'Group', trainIn: 'Train in', trainBack: 'Train home' },
-    nothingElse: 'Plus a secret code, so only this phone can change or cancel it. No name, no phone number.',
-    send: 'Send', sending: 'Sending…', onBoard: 'On their board', cafeReady: 'They’re ready for you', notBooking: 'This is not a booking.',
+    send: 'Confirm I’m coming', sending: 'Sending…', onBoard: 'On their board', cafeReady: 'They’re ready for you', notBooking: 'This is not a booking.',
     pair: '{a}, {b}', cancel: 'Cancel', cancelVisit: 'Cancel my visit', cancelled: 'Cancelled. They won’t expect you.',
     stillSays: 'Their board still says {people}, {time}.', sendChange: 'Send the change',
     stillExpects: '{place} still expects you.',
@@ -318,13 +317,13 @@ export const WORDS = {
     car: {
       home: 'Only going to one place? Tell them', title: 'Tell a place you’re coming', lede: 'They can be ready for you.',
       cafe: 'Which place?', day: 'Day', at: 'Arriving', people: 'People', closed: '{place} is closed then. Pick another time.',
-      note: 'No name, no phone number. This is not a booking.', none: 'No place has turned its screen on yet.', eat: 'Where to eat', example: 'Try it with an example cafe', plan: 'Plan my day', another: 'Tell another place', more: 'More than 12 of you? Call first.',
+      note: 'This is not a booking.', none: 'No place has turned its screen on yet.', eat: 'Where to eat', example: 'Try it with an example cafe', plan: 'Plan my day', another: 'Tell another place', more: 'More than 12 of you? Call first.',
     },
     join: {
       onTrain: 'You’re on the train', soFar: 'On board now: {people}. Watch the big screen.', left: 'The train has left. The cafe knows you’re coming.', ready: 'The cafe answered everyone on your train.',
       title: 'I’m coming', ask: 'Coming on the next train?', train: 'The {time} train reaches {station}', here: 'You’d be here around',
       howMany: 'How many of you?', send: 'I’m coming',
-      note: 'A demo tap: it shows on their board, and never counts in our results. No name, no phone number.',
+      note: 'A demo tap: it shows on their board, and never counts in our results.',
       noTrain: 'No more trains reach {station} today.', closed: 'This QR code has stopped working. Ask for a new one.',
       busy: 'Lots of people at once. Wait a moment and try again.',
       gone: 'This code has expired. Scan the QR code again.',
@@ -341,7 +340,6 @@ export const WORDS = {
     foodLink: 'Where to eat',
     askLink: 'Ask about Liwa',
     localOwned: 'Locally owned', localCount: 'Local businesses in your day: {n}',
-    comingWhy: 'They see how many of you, and when. No names.',
     // ---- the same words for people who come by road: a car, taxi or tour leaves when they like; a bus doesn't wait ----
     road: {
       car: {
@@ -493,7 +491,7 @@ export const WORDS = {
     infoOnly: { title: 'قريبًا', agreed: 'وافقت على الإدراج' },
     sample: { tag: 'مثال: خيالي', why: 'أعمال خيالية لترى كيف يعمل الإعلان.', whyFew: 'أعمال خيالية لترى كيف يعمل الإعلان.', title: 'أمثلة خيالية', order: 'هذا مثال، فلا يُرسل شيء. الإعلان الحقيقي يفتح واتساب بهذه الرسالة:' },
     review: { title: 'التقييمات', ask: 'ما رأيك في {place}؟', good: 'جيد', bad: 'ليس جيدًا', askGood: 'ما الذي أعجبك؟', askBetter: 'ما الذي يمكن أن يكون أفضل؟', send: 'أرسل التقييم', thanks: 'شكرًا. وصل تقييمك.', closed: 'انتهى وقت تقييم هذه الزيارة.', notSent: 'لم يُرسل. حاول مرة أخرى.',
-      private: 'بلا اسم وبلا كتابة. التقييم متاح فقط للضيوف الذين أكّد المكان وصولهم.', line: 'عدد من أعجبهم المكان: {liked} من {n}.', best: 'الأفضل: {list}.', better: 'يمكن أن يتحسن: {list}.', and: '، ', example: '(مثال)', none: 'تظهر هنا بعد أن يرسل {n} من الضيوف تقييماتهم.',
+      private: 'التقييم متاح فقط للضيوف الذين أكّد المكان وصولهم.', line: 'عدد من أعجبهم المكان: {liked} من {n}.', best: 'الأفضل: {list}.', better: 'يمكن أن يتحسن: {list}.', and: '، ', example: '(مثال)', none: 'تظهر هنا بعد أن يرسل {n} من الضيوف تقييماتهم.',
       what: { food: 'الطعام والشراب', welcome: 'الترحيب', speed: 'السرعة', price: 'السعر', finding: 'سهولة العثور على المكان', children: 'ملاءمة المكان للأطفال' } },
     feedback: { title: 'هل ساعدتك هذه الخطة؟', yes: 'نعم', no: 'ليس كثيرًا', words: 'ماذا كان سيجعلها أفضل؟ (اختياري)', private: 'لا تكتب اسمًا أو رقم هاتف. نحفظ فقط التاريخ والمنطقة وإجابتك.', send: 'أرسل', thanks: 'شكرًا! وصلتنا إجابتك.', notSent: 'لم تُرسل: لا يوجد اتصال. حاول مرة أخرى.' },
     tripLine: 'الوصول {arrive} · العودة {depart}', tripPlaces: 'الأماكن: {n}', tripPlace: 'مكان واحد',
@@ -506,10 +504,9 @@ export const WORDS = {
     openSite: 'الموقع', goodToKnow: 'معلومات مفيدة', perDay: '{low}–{high} درهمًا في اليوم',
 
     imComing: 'أنا قادم',
-    onlyThis: 'هذا كل ما نرسله:', hereAround: 'الوصول نحو',
+    hereAround: 'الوصول نحو',
     card: { people: 'العدد', trainIn: 'قطار الوصول', trainBack: 'قطار العودة' },
-    nothingElse: 'ومعه رمز سري، كي لا يغيّره أو يلغيه إلا هذا الهاتف. لا اسم ولا رقم هاتف.',
-    send: 'أرسل', sending: 'جارٍ الإرسال…', onBoard: 'ظهر على لوحتهم', cafeReady: 'هم جاهزون لاستقبالك', notBooking: 'هذا ليس حجزًا.',
+    send: 'أكّد أنني قادم', sending: 'جارٍ الإرسال…', onBoard: 'ظهر على لوحتهم', cafeReady: 'هم جاهزون لاستقبالك', notBooking: 'هذا ليس حجزًا.',
     pair: '{a}، {b}', cancel: 'إلغاء', cancelVisit: 'ألغِ زيارتي', cancelled: 'أُلغيت. لن ينتظروك.',
     stillSays: 'ما زال على لوحتهم: {people}، {time}.', sendChange: 'أرسل التغيير',
     stillExpects: 'ما زالوا ينتظرونك في {place}.',
@@ -709,13 +706,13 @@ export const WORDS = {
     car: {
       home: 'ذاهب إلى مكان واحد فقط؟ أخبرهم', title: 'أخبر المكان أنك قادم', lede: 'ليستعد لاستقبالك.',
       cafe: 'أي مكان؟', day: 'اليوم', at: 'الوصول', people: 'العدد', closed: '{place}: المكان مغلق في هذا الوقت. اختر وقتًا آخر.',
-      note: 'بلا اسم وبلا رقم هاتف. هذا ليس حجزًا.', none: 'لم يشغّل أي مكان شاشته بعد.', eat: 'أين تأكل', example: 'جرّبه مع مقهى خيالي', plan: 'خطّط يومي', another: 'أخبر مكانًا آخر', more: 'أكثر من 12 شخصًا؟ اتصلوا أولًا.',
+      note: 'هذا ليس حجزًا.', none: 'لم يشغّل أي مكان شاشته بعد.', eat: 'أين تأكل', example: 'جرّبه مع مقهى خيالي', plan: 'خطّط يومي', another: 'أخبر مكانًا آخر', more: 'أكثر من 12 شخصًا؟ اتصلوا أولًا.',
     },
     join: {
       onTrain: 'أنت في القطار', soFar: 'في القطار الآن: {people}. شاهد الشاشة الكبيرة.', left: 'انطلق القطار. المقهى يعرف أنك قادم.', ready: 'ردّ المقهى على كل من في قطارك.',
       title: 'أنا قادم', ask: 'قادم بالقطار التالي؟', train: 'قطار {time} يصل إلى {station}', here: 'ستصل نحو',
       howMany: 'كم عددكم؟', send: 'أنا قادم',
-      note: 'ضغطة تجريبية: تظهر على لوحتهم ولا تُحتسب أبدًا في نتائجنا. بلا اسم وبلا رقم هاتف.',
+      note: 'ضغطة تجريبية: تظهر على لوحتهم ولا تُحتسب أبدًا في نتائجنا.',
       noTrain: 'لا قطارات أخرى تصل إلى {station} اليوم.', closed: 'توقف رمز QR هذا عن العمل. اطلب رمزًا جديدًا.',
       busy: 'عدد كبير في الوقت نفسه. انتظر قليلًا ثم حاول مجددًا.',
       gone: 'انتهت صلاحية هذا الرمز. امسح رمز QR مرة أخرى.',
@@ -732,7 +729,6 @@ export const WORDS = {
     foodLink: 'أين تأكل',
     askLink: 'اسأل عن ليوا',
     localOwned: 'مشروع محلي', localCount: 'مشاريع محلية في يومك: {n}',
-    comingWhy: 'يرون عددكم ووقت وصولكم. بلا أسماء.',
     road: {
       car: {
         arrives: 'أصل إلى {town}', leaves: 'أعود إلى البيت', hero: 'يوم في {town}؟', trainArrives: 'تصل إلى {town}', arriveHere: 'تصل إلى {town}',
