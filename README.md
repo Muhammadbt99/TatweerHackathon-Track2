@@ -114,7 +114,7 @@ The full test, and what would prove us wrong: [evidence/test-plan.md](evidence/t
 ## 5. Feasibility
 
 - **AED 0 to run.** The app is plain files on any free host. The cafe board runs on a server we already own.
-- **One volunteer** can look after it by following our guide: [docs/handover.md](docs/handover.md).
+- **One volunteer** can look after it by following our guide: [docs/handover.md](docs/handover.md). AI finds faults and writes the fixes, and nothing goes live unless it passes our tests.
 - **Ready to try:** a [four-week pilot with one cafe and one driver](docs/pilot.md), with the numbers that would make us stop.
 - **Biggest risks:** finding the first cafe, taxis at the station, and fewer trains after the festival: from 4 January Etihad Rail lists one each way a day. The app picked those up by itself. Our plan for each: [docs/feasibility.md](docs/feasibility.md).
 

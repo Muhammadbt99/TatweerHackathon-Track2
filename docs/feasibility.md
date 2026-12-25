@@ -1,6 +1,6 @@
 # Feasibility: what it costs, who runs it, what could go wrong
 
-Written 13 Dec 2026, updated 19 Dec 2026. Facts about Liwa come from [sources.md](sources.md). Facts about the code come from the files named.
+Written 13 Dec 2026, updated 25 Dec 2026. Facts about Liwa come from [sources.md](sources.md). Facts about the code come from the files named.
 
 ## The short version
 
@@ -9,6 +9,7 @@ Written 13 Dec 2026, updated 19 Dec 2026. Facts about Liwa come from [sources.md
 - **The cafe board needs one tiny server:** Python's standard library and one SQLite file (`serve.py`). Today it runs on a server the team already owns, so it costs us nothing extra. If that server went away, the same few `api/` calls could move to a free serverless host such as Vercel, with a small free database.
 - **A cost table and the volunteer's weekly steps** are in [handover.md](handover.md).
 - **One volunteer keeps it going:** they edit the data files when trains, places or rides change, and add a cafe when its owner says yes. No coding is needed, only a few typed commands, all listed in the [handover guide](handover.md).
+- **AI finds faults and writes the fixes.** Nothing goes live unless it passes our tests.
 - **Owners opt in.** Visitors can only send to a place whose owner said yes.
 - **The main risks are outside the app:** cafes joining, taxis at the station, no confirmed shuttle, and fewer trains after 3 January. Each has a plan in section 5.
 
@@ -21,7 +22,7 @@ Written 13 Dec 2026, updated 19 Dec 2026. Facts about Liwa come from [sources.md
 | Does it need signal in the desert? | Only for the first visit. After that a service worker keeps every file on the phone. | `sw.js`, `tests/offline.test.js` |
 | Does it call anyone else's servers? | Only the weather forecast (Open-Meteo, free, no key). A test fails if any other app file contains a web address (apart from WhatsApp and map links the user taps). | `tests/offline.test.js` |
 | Accounts, tracking, location? | None. The trip is kept in the phone's own storage. | `js/store.js` |
-| Can a broken change go live? | The team runs the tests before each push, and GitHub runs the unit, server, data and docs checks again on every push. | `package.json`, `.github/workflows/tests.yml`, [tests/](../tests/) |
+| Can a broken change go live? | No, unless it passes our tests. Our server tests each update and tries it beside the old version before it swaps them. If anything fails, the old version stays up. GitHub also checks every push. | `package.json`, `.github/workflows/tests.yml`, [tests/](../tests/) |
 | What if a file fails to load? | Every page has a small "Something didn't load" note in English and Arabic, with a **Try again** button. | `tests/fallback.test.js` |
 
 ## 2. Who runs it
