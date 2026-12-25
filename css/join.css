@@ -51,7 +51,7 @@
 
 /* car.html: somebody who drives picks a day, a time and how many */
 .car-cafe { text-align: center; }
-.car-picks { display: grid; grid-template-columns: 1.2fr 1fr .8fr; gap: 8px; align-items: end; }
+.car-picks { display: grid; grid-template-columns: 1.38fr 1fr .74fr; gap: 8px; align-items: end; }
 .car-pick { display: grid; gap: 6px; min-width: 0; font-weight: 600; }
 .car-pick select { width: 100%; min-height: 52px; padding: 0 10px; border: 0; border-radius: 16px; background: var(--cream); color: var(--ink, #1b1a2e); font: inherit; font-size: 1.0625rem; }
 .car-say { display: grid; gap: 12px; padding: 14px 16px 16px; border-radius: 20px; background: var(--cream); color: #1b1a2e; }

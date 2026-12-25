@@ -24,6 +24,11 @@ body { margin: 0; font: 400 1.0625rem/1.45 var(--text); color: var(--ink); min-h
 h1, h2, h3, p, ol, ul, fieldset { margin: 0; padding: 0; border: 0; min-width: 0; }
 ol, ul { list-style: none; }
 button, input, select { font: inherit; color: inherit; }
+/* one arrow for every menu, with room around it (css/train.css draws its own) */
+select:not(.where select, .day-pick) { appearance: none; -webkit-appearance: none; padding-inline-end: 30px !important; text-overflow: ellipsis;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='m3 6 5 5 5-5' fill='none' stroke='%2310192e' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") !important;
+  background-repeat: no-repeat !important; background-position: right 11px center !important; background-size: 15px !important; }
+[dir="rtl"] select:not(.where select, .day-pick) { background-position: left 11px center !important; }
 button { cursor: pointer; border: 0; background: none; padding: 0; touch-action: manipulation; }
 a { color: inherit; }
 main { outline: none; }
