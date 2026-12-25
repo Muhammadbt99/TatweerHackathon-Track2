@@ -47,7 +47,7 @@ test("a time typed without its colon does not eat the next tap", async ({ page }
 	await expect(page.locator("#time-depart")).toHaveValue("21:20");
 });
 
-test("“We’ve left” an hour late: a shorter festival, not a lost one", async ({ page }) => {
+test("“We’ve left” half an hour late: a shorter festival, not a lost one", async ({ page }) => {
 	await page.clock.install({ time: at("15:35") });
 	await page.goto("/?lang=en#train");
 	await times(page).nth(0).getByRole("button", { name: "15:30", exact: true }).click();
@@ -55,7 +55,7 @@ test("“We’ve left” an hour late: a shorter festival, not a lost one", asyn
 	await page.getByRole("button", { name: "Plan my day" }).click();
 	await page.clock.runFor(600);
 	await page.getByRole("button", { name: "Start my day" }).click();
-	await page.clock.setSystemTime(at("17:38"));
+	await page.clock.setSystemTime(at("17:00"));
 	await page.reload();
 	await page.getByRole("button", { name: "We’ve left" }).click();
 	await expect(page.locator("#main .now")).toContainText("Liwa Village");

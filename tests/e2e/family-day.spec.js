@@ -43,9 +43,10 @@ for (const lang of LANGS) {
 			await waitForScreen(page, lang, "day");
 			await expect(page.locator(".stub .late", { hasText: t("ramadan", {}, lang) })).toHaveCount(ramadan ? 1 : 0);
 			if (process.env.SHOT) await page.screenshot({ path: `${process.env.SHOT}/ram-${lang}-${date}.png`, fullPage: true });
+			await expect(page.locator("#main .route")).toContainText(lang === "ar" ? "المها" : "Almaha"); // in the day already, so not offered again
 			await page.getByRole("button", { name: t("add", {}, lang) }).first().click();
 			const sheet = page.locator("dialog[open]");
-			await expect(sheet).toContainText(lang === "ar" ? "المها" : "Almaha");
+			await expect(sheet).toContainText(lang === "ar" ? "سابلز" : "Sables");
 			await expect(sheet).not.toContainText(lang === "ar" ? "ليوا ووك" : "Liwa Walk");
 			await expect(sheet).not.toContainText(lang === "ar" ? "قرية ليوا" : "Liwa Village");
 		}
