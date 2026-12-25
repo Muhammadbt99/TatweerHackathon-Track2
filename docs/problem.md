@@ -2,12 +2,28 @@
 
 **The person coming and the person waiting know nothing about each other.**
 
-| | The problem | Who says it | What we built |
-| --- | --- | --- | --- |
-| **Cafe** | You can't tell how many are coming, or when | Khalifa University spoke to more than 50 UAE hotels. One thing that makes a meal wasteful: "over-estimation of number of diners". [5] That small cafes in Liwa have it too is our guess. Our [four-week trial](pilot.md) will show. | **No sign-up:** a visitor taps [Tell them](https://track2.technebula.org/food.html?station=liwa) beside a place and gets the words to say. **Once a cafe joins:** [one tap](https://track2.technebula.org/stage.html?demo=1), and its board counts them in |
-| **Visitor** | You don't know what's open, or how you'll get around | Savage Club UAE, who camp in Liwa, told us: "One of the biggest challenges is finding up-to-date information about essentials near Liwa, such as fresh meat for camping, fuel stations, opening hours and facilities for larger groups." [Their answer](../evidence/contact-log.csv), 25 December. A Liwa hotel manager arranged two vehicles for guests "because taxi services are limited in the area", The National reports. [1] "There is no festival shuttle from Liwa Station to Tal Moreeb." [2] | [What's open when you get there](https://track2.technebula.org/food.html?station=liwa), and [shops, butchers to call and fuel](https://track2.technebula.org/food.html?station=liwa#stock) on one list. Taxis are limited, so also [who to call and what to expect to pay](https://track2.technebula.org/taxi.html), before you travel |
-| **Host** | Guests need a lift from the station, and cars are few | A "Discover Liwa" retreat offered guests a free shuttle from the train station, "limited to 1 car per day max 4 passengers". On 25 December, its form for stays from 19 to 23 December marked it sold out. [16] That hosts find pickups hard to plan is our guess. | [An arrivals screen](https://track2.technebula.org/together.html): each guest says how they're coming and if they need a lift. The host sees which train to meet, how many people, and how many cars |
-| **Business** | More people are coming, and you want them to stop | Mohamed Murshed Alromaithi owns ONE MORE café at the Western Hotel in Liwa. Easier access "would increase footfall, create more opportunities for local businesses". [7] "We used to be a region people drove through without stopping much; now it could become a destination in its own right," says Dr Salma Al Mansouri, from Liwa. [4] | [A day plan](https://track2.technebula.org/) with a local place in it |
+| | The problem | What we built |
+| --- | --- | --- |
+| **Cafe** | How many are coming? | [One tap says "I'm coming"](https://track2.technebula.org/stage.html?demo=1), and it shows on the cafe's screen (an example cafe) |
+| **Visitor** | What's open? How do I get around? | [What's open when you get there](https://track2.technebula.org/food.html?station=liwa), [shops and fuel](https://track2.technebula.org/food.html?station=liwa#stock), and [taxi prices and numbers](https://track2.technebula.org/taxi.html) |
+| **Host** | Who needs a lift? Cars are few | [An arrivals screen](https://track2.technebula.org/together.html): which train to meet, how many people, how many cars |
+| **Business** | Will they stop here? | [A day plan](https://track2.technebula.org/) with a local place in it |
+
+## Who says so
+
+**Visitor.** Savage Club UAE, who camp in Liwa, [told us](../evidence/contact-log.csv) on 25 December:
+
+> "One of the biggest challenges is finding up-to-date information about essentials near Liwa, such as fresh meat for camping, fuel stations, opening hours and facilities for larger groups."
+
+Getting around is hard too. A Liwa hotel manager arranged two vehicles for guests "because taxi services are limited in the area". [1] "There is no festival shuttle from Liwa Station to Tal Moreeb." [2]
+
+**Host.** A "Discover Liwa" retreat offered a free shuttle from the train station, "limited to 1 car per day max 4 passengers". On 25 December, its form for stays from 19 to 23 December marked it sold out. [16] That hosts find pickups hard to plan is our guess.
+
+**Business.** Mohamed Murshed Alromaithi owns ONE MORE café at the Western Hotel in Liwa. Easier access "would increase footfall, create more opportunities for local businesses". [7] Dr Salma Al Mansouri, from Liwa:
+
+> "We used to be a region people drove through without stopping much; now it could become a destination in its own right." [4]
+
+**Cafe.** Khalifa University spoke to more than 50 UAE hotels. One thing that makes a meal wasteful: "over-estimation of number of diners". [5] That small cafes in Liwa have it too is our guess. Our [four-week trial](pilot.md) will show. Until a cafe joins, a visitor taps [Tell them](https://track2.technebula.org/food.html?station=liwa) beside it and gets the words to say.
 
 ## How many this could help
 
