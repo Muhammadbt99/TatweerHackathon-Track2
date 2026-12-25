@@ -1,6 +1,7 @@
 // Al Dhafra businesses that are too far from a station to visit between trains, but deliver.
 // Each one sent us its own words, photos and prices and asked to be added. They show on "Food near the station"
 // with a link to their own website: no directions, and the planner never sees them, so we send nobody on a long drive.
+// `agreed`: the day it confirmed in writing (evidence/al-dhafra-honey.md).
 // Sold and delivered by the shop itself: Qadimoon takes no order and no payment.
 import { el, icon } from './dom.js';
 import { t, pick } from './words.js';
@@ -9,7 +10,7 @@ const photo = name => `photos/al-dhafra-honey-${name}.jpg`;
 
 export const ONLINE_SHOPS = [
   {
-    id: 'al-dhafra-honey', kind: 'shop', asked: '2026-12-20', website: 'https://aldhafrahoney.ae/',
+    id: 'al-dhafra-honey', kind: 'shop', asked: '2026-12-20', agreed: '2026-12-25', website: 'https://aldhafrahoney.ae/',
     name: { en: 'Al Dhafra Honey', ar: 'عسل الظفرة' },
     place: { en: 'Al Sila’, Al Dhafra', ar: 'السلع، الظفرة' },
     about: { en: 'Emirati Sidr honey, in three sizes.', ar: 'عسل سدر إماراتي بثلاثة أحجام.' },

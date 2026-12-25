@@ -27,4 +27,4 @@
 .why-who h3 { margin: 4px 0 8px; font: 400 1.5rem/1.15 var(--poster); color: var(--terra); }
 .why-source, .why-see { display: flex; align-items: center; min-height: 44px; color: inherit; }
 .why-see { font-weight: 700; }
-@media (min-width: 900px) { .why-who { grid-template-columns: 1fr 1fr; } }
+@media (min-width: 900px) { .why-who { grid-template-columns: repeat(3, 1fr); } }

@@ -11,6 +11,7 @@ import { now } from './clock.js';
 import { clockText, dubaiDate, dubaiMinutes } from './time.js';
 import { buildScene, setHour } from './scene.js';
 import { agreedPlaces, INFO_ONLY } from './info-only.js';
+import { ONLINE_SHOPS } from './online-shops.js';
 import { loadData } from './data.js';
 import { morningTrain } from './morning.js';
 import { SLOWER, countOnTime, planPairs } from './replay.js';
@@ -78,6 +79,11 @@ const EVIDENCE = 'https://github.com/Muhammadbt99/TatweerHackathon-Track2/blob/m
 const evidence = (file, words) => el('a', { class: 'link', href: `${EVIDENCE}${file}`, target: '_blank', rel: 'noopener' }, t(words));
 // where each new thing can be seen in the app
 export const NEW = [
+  ['bus', lang => `./?by=bus&lang=${lang}#train`],
+  ['backBy', lang => `./?demo=1&by=car&lang=${lang}#day`],
+  ['voice', lang => `mine.html?lang=${lang}`],
+  ['scan', lang => `board.html?demo=1&look=owner&lang=${lang}`],
+  ['find', lang => `food.html?lang=${lang}`],
   ['reviews', lang => `stage.html?demo=1&lang=${lang}`],
   ['game', lang => `why.html?lang=${lang}`],
   ['taxi', lang => `taxi.html?lang=${lang}`],
@@ -91,8 +97,6 @@ export const NEW = [
   ['local', lang => `local.html?lang=${lang}`],
   ['morning', lang => `numbers.html?lang=${lang}#proof-morning`],
   ['passport', lang => `passport.html?lang=${lang}`],
-  ['owner', lang => `board.html?demo=1&look=owner&lang=${lang}`],
-  ['honey', lang => `food.html?lang=${lang}`],
 ];
 
 function drawProofs() {
@@ -116,7 +120,7 @@ function drawProofs() {
       ...agreedPlaces(data?.places).flatMap(p => [el('h3', {}, pick(p.name)), el('p', {}, t('proof.businesses.agreed')),
         el('p', { class: 'proof-links' }, el('a', { class: 'link', href: `food.html?lang=${lang}#${p.id}` }, t('proof.businesses.farmSee')),
           p.id === 'sables-cafe-liwa' && evidence('sables-cafe.md', 'proof.businesses.cafeRead'))]),
-      ...business('honey', el('a', { class: 'link', href: `food.html?lang=${lang}` }, t('proof.businesses.honeySee')))),
+      ...business('honey', el('a', { class: 'link', href: `food.html?lang=${lang}` }, t('proof.businesses.honeySee')), evidence('al-dhafra-honey.md', 'proof.businesses.honeyRead'))),
     ...(morning ? [card('morning',
       stay('now', morning.now, { date: dateText(morning.date) }),
       stay('whatIf', morning.whatIf, { time: clockText(morning.whatIf.arrive) }),
@@ -159,7 +163,7 @@ function drawCounts() {
   const today = dubaiDate(read);
   $('status').textContent = answer === undefined ? t('gaps.working') : answer === null ? t('wish.offline')
     : t('numbers.read', { date: dateText(today), time: clockText(dubaiMinutes(read, today)) });
-  $('nums').replaceChildren(...(answer && data ? rowsOf(answer, INFO_ONLY.length + agreedPlaces(data.places).length) : []).map(([what, n, vars = {}]) => el('div', { class: 'num' },
+  $('nums').replaceChildren(...(answer && data ? rowsOf(answer, INFO_ONLY.length + agreedPlaces(data.places).length + ONLINE_SHOPS.filter(s => s.agreed).length) : []).map(([what, n, vars = {}]) => el('div', { class: 'num' },
     el('dt', {}, t(`numbers.${what}`, vars)),
     el('dd', { class: n === null ? 'wait' : '' }, n === null ? t('numbers.wait', vars) : n.toLocaleString(language() === 'ar' ? 'ar-AE-u-nu-latn' : 'en-GB')))));
 }

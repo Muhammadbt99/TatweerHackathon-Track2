@@ -291,6 +291,8 @@
 	.stop .what { min-width: 0; }
 	.stop .note, .stop .joined { font-size: 0.875rem; }
 	.actions .side { white-space: nowrap; }
+	.add .what { display: flex; flex-wrap: wrap; align-items: center; gap: 0 24px; }
+	.add .what > .sub { flex-basis: 100%; }
 	.door strong, .door small, .sum-leave, .now-words p { text-wrap: pretty; }
 }
 
