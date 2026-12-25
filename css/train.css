@@ -102,7 +102,7 @@
   [data-screen=train] .window { height: 96px; }
   [data-screen=train] .blind { display: none; }
   [data-screen=train] .skyline { top: 14px; }
-  [data-screen=train] .bar { margin-top: -22px; }
+  .is-demo[data-screen=train] .bar { margin-top: -22px; } /* only the demo has an empty strip above the menu */
   .tray { margin-top: 20px; padding-top: 12px; }
   .tray .ways button { min-height: 54px; }
   .times .chips { margin-top: 2px; gap: 6px 8px; }
