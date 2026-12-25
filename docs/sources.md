@@ -76,7 +76,7 @@ We read these times in Etihad Rail's feed (`er-feed`) for every day to 3 January
 
 | Id | Source | Date | What it supports |
 | --- | --- | --- | --- |
-| `adm-taxi` | [Abu Dhabi Mobility: taxi](https://admobility.gov.ae/en/taxi) (official) | no date | Booking number 600 53 53 53. |
+| `adm-taxi` | [Abu Dhabi Mobility: taxi](https://admobility.gov.ae/en/taxi) (official) | read 25 Dec 2026 | Booking number 600 53 53 53, or +971 2 418 6000 from outside the UAE. Service centre 800 850. |
 | `adm-fares` | [Abu Dhabi Mobility: taxi fares](https://admobility.gov.ae/en/taxi-fares) (official) | no date | Dh5 start (Dh5.50 at night), Dh1.82 a km, Dh0.50 a minute waiting, Dh12 minimum, Dh4 or Dh5 booking. |
 | `adm-bus652` | [Bus 652 timetable](https://admobility.gov.ae/ckfinder/userfiles/files/BusService652.pdf) (official) | printed 18 Mar 2026 | Six buses a day between Seeh Al Hadh Street and Mezaira'a bus station. Older than the station. |
 | `adm-bus664` | [Bus 664 timetable](https://admobility.gov.ae/ckfinder/userfiles/files/BusService664.pdf) (official) | printed 18 Mar 2026 | Madinat Zayed town bus. Older than the station. |
@@ -180,8 +180,8 @@ The app then adds 25% to ours, so for every drive in this table it allows at lea
 2. **Buses 652 and 664 at the stations.** One news guide says they stop 30 m away. The official timetables are older and do not name the stations.
 3. **Festival shuttle buses.** Planned only. On 10 December Etihad Rail's own list of shuttle stops showed only Abu Dhabi city stops. If one starts, we add it to the app.
 4. **How many taxis are really there**, and whether they wait for the 21:20 and 00:55 trains. The 50 is what drivers expected, not an official number.
-5. **Taxi price to Tal Moreeb.** A driver said about Dh50. Our 27.5 km route at the official rate gives about Dh55, or Dh59 booked. The app's range covers both.
-6. **Whether Abu Dhabi's taxi fares are exactly the same in Al Dhafra.** The official page does not say.
+5. **Taxi price to Tal Moreeb.** A driver said about Dh50. Our 27.5 km route at the official rate gives about Dh55, or Dh59 booked, and Dh63 with eight slow minutes at the waiting price. The app says Dh 50 to 65.
+6. **Whether Abu Dhabi's taxi fares are exactly the same in Al Dhafra.** The official page does not say. It also gives no price for slow traffic, so we use its price for a minute's wait. We have no live traffic: the app opens the route in Google Maps for that.
 7. **Drive time to Tal Moreeb.** Google Maps said 32 minutes from the station on 24 December, and Visit Abu Dhabi says 20 to 30 from Liwa Hotel. We use 32 and allow 40. Festival nights can be slower.
 8. **Train times after 15 January 2027.** The feed did not list them when we read it on 19 December.
 9. **Opening hours** for most cafes and shops come from map listings, not from the owners.

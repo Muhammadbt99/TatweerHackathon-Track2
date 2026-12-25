@@ -10,7 +10,7 @@ for (const lang of LANGS) {
 		const answered = page.waitForResponse("**/api/numbers");
 		await page.goto(`/numbers.html?lang=${lang}`);
 		expect((await answered).status()).toBe(200);
-		await expect(page.locator(".num")).toHaveCount(7); // taps are held back until enough cafes join
+		await expect(page.locator(".num")).toHaveCount(6); // taps are held back until enough cafes join
 		await expect(page.locator(".num").first()).toContainText(say("numbers.agreed"));
 		expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
 		const { violations } = await new AxeBuilder({ page }).include("main").analyze();

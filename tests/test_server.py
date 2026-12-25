@@ -48,7 +48,7 @@ class Running(unittest.TestCase):
             {"id": "palm-cafe", "ownerAgreed": True}, {"id": "other-cafe", "ownerAgreed": True},
             {"id": "no-board", "ownerAgreed": True}, {"id": "said-nothing", "ownerAgreed": False}, {"id": "odd", "ownerAgreed": "yes"},
         ]}), "utf-8")
-        for name in ("stations.json", "pickups.json"):
+        for name in ("stations.json",):
             (self.folder / name).write_bytes((ROOT / "data" / name).read_bytes())
         self.time = NOON
         self.book = visits.Book(self.folder / "private" / "visits.db", places, clock=lambda: self.time)
@@ -1077,10 +1077,8 @@ class OneCrowdedHall(Running):
     def id(self, n):
         return f"{n:032x}"
 
-    def test_sixty_people_can_choose_the_same_cafe_and_train_and_need_a_ride(self):
+    def test_sixty_people_can_choose_the_same_cafe_and_train(self):
         self.assertEqual({self.send(self.id(n)) for n in range(60)}, {200})
-        ride = {"date": "2026-12-19", "station": "liwa", "train": 930, "people": 2}
-        self.assertEqual({self.api("PUT", f"rides/{self.id(n)}", ride)[0] for n in range(60)}, {200})
 
     def test_one_address_cannot_fill_a_train_or_a_day(self):
         got = [self.send(self.id(n)) for n in range(100)]
@@ -1330,74 +1328,11 @@ class StrangeWords(Running):
         self.assertIn("Strict-Transport-Security", serve.safety_headers(ROOT, set(), https=True))
 
 
-class RidesFromAnywhere(Running):
-    A, B = "a" * 32, "b" * 32
-    ASK = {"from": "liwa-station", "to": "tal-moreeb", "at": 970, "date": "2026-12-19", "people": 5}
-    TRAIN = {"date": "2026-12-19", "station": "liwa", "train": 930, "people": 3}
-
-    def need(self, id=None, **change):
-        return self.api("PUT", f"rides/{id or self.A}", {**self.ASK, **change})
-
-    def rides(self):
-        answer = self.api("GET", "rides")[1]
-        return answer["rides"], answer["trips"]
-
-    def test_groups_add_up_by_the_half_hour_both_ways(self):
-        self.assertEqual(self.need(), (200, {"ok": True, "ride": {**self.ASK, "at": 960}}))
-        self.need(self.B, at=950, people=4)
-        self.need("c" * 32, **{"from": "tal-moreeb", "to": "liwa-station", "at": 1439, "people": 1})
-        self.assertEqual(self.rides(), ([], [
-            {"date": "2026-12-19", "at": 960, "from": "liwa-station", "to": "tal-moreeb", "people": 9, "cars": 3, "groups": 2},
-            {"date": "2026-12-19", "at": 1410, "from": "tal-moreeb", "to": "liwa-station", "people": 1, "cars": 1, "groups": 1}]))
-        self.assertEqual(self.api("GET", "numbers")[1]["ridePeople"], 10)
-
-    def test_the_old_shape_still_works_and_one_number_is_one_ask(self):
-        self.assertEqual(self.api("PUT", f"rides/{self.A}", self.TRAIN), (200, {"ok": True}))
-        old = [{"date": "2026-12-19", "station": "liwa", "train": 930, "people": 3, "cars": 1}]
-        self.assertEqual(self.rides(), (old, []))
-        self.need()
-        self.assertEqual([len(part) for part in self.rides()], [0, 1])
-        self.api("PUT", f"rides/{self.A}", self.TRAIN)
-        self.assertEqual(self.rides(), (old, []))
-        self.need(self.B)
-        self.assertEqual(self.api("DELETE", f"rides/{self.B}")[0], 200)
-        self.assertEqual(self.rides(), (old, []))
-
-    def test_anything_else_is_refused(self):
-        for change in [{"from": "my house"}, {"to": "liwa-station"}, {"to": None}, {"to": ["tal-moreeb"]}, {"at": 1440}, {"at": -1}, {"at": True}, {"at": "16:00"},
-                       {"people": 0}, {"people": 13}, {"date": "2026-12-18"}, {"date": "2026-02-30"}, {"date": "2027-01-20"}, {"date": 5}, {"phone": "0501234567"}]:
-            with self.subTest(change=change):
-                self.assertEqual(self.need(**change)[0], 400)
-        self.assertEqual(self.rides(), ([], []))
-
-    def test_the_caps_and_the_end_of_the_day(self):
-        with mock.patch.object(visits, "ASKS_A_TRAIN", 1):
-            self.assertEqual([self.need()[0], self.need(self.B)[0], self.need(people=2)[0], self.need(self.B, at=1000)[0]], [200, 429, 200, 200])
-        with mock.patch.object(visits, "TRIPS_MOST", 2):
-            self.assertEqual([self.need("c" * 32, at=600)[0], self.need(people=1)[0]], [429, 200])
-        there = [self.need(f"{n:032x}", at=30 * (n % 40), date="2026-12-20")[0] for n in range(75)]
-        self.assertEqual((there.count(200), there[-1]), (serve.FROM_ONE_ADDRESS - 2, 429))
-        self.assertEqual(self.need("d" * 32, **{"from": "tal-moreeb", "to": "liwa-station"})[0], 200)  # the way back has its own room
-        self.time = NOON + 3 * 86400
-        self.assertEqual(self.rides(), ([], []))
-
-    def test_a_server_from_before_shares_the_file_during_a_deploy(self):
-        self.need()
-        self.need(self.B)
-        with closing(sqlite3.connect(self.book.file)) as db, db:  # word for word what the older server runs
-            db.execute("DELETE FROM rideAsks WHERE id = ?", (self.B,))
-            db.execute("""INSERT INTO rideAsks (id, date, station, train, people) VALUES (:id, :date, :station, :train, :people)
-                          ON CONFLICT (id) DO UPDATE SET date = :date, station = :station, train = :train, people = :people""", {**self.TRAIN, "id": self.A})
-        self.assertEqual(self.rides(), ([{**self.TRAIN, "cars": 1}], []))
-
-    def test_the_list_has_public_places_with_sources_and_drives(self):
-        listed = json.loads((ROOT / "data" / "pickups.json").read_text("utf-8"))["places"]
-        sources, drives = (ROOT / "docs" / "sources.md").read_text("utf-8"), (ROOT / "data" / "drive-times.json").read_text("utf-8")
-        for place in listed:
-            self.assertTrue(place["name"]["en"] and place["name"]["ar"])
-            self.assertTrue(all(f"| `{s}` |" in sources for s in place["sourceIds"]), place["id"])
-            self.assertTrue(place["drive"] is None or re.search(rf'["|]{place["drive"]}["|]', drives), place["id"])
-        self.assertEqual(self.ask("GET", "/data/pickups.json")[0], 200)
+class OldRidePages(Running):
+    def test_the_drivers_page_moved_and_ride_requests_are_gone(self):
+        status, _, headers = (*self.ask("GET", "/drivers.html?lang=ar"), None, None)[:3]
+        self.assertEqual(status, 301)
+        self.assertEqual(self.api("GET", "rides")[0], 404)
 
 
 class GoodToKnow(Running):
@@ -1884,7 +1819,7 @@ class PublicNumbers(Running):
         return answer
 
     def test_zeros_are_zeros_and_nothing_else_is_told(self):
-        self.assertEqual(self.numbers(), {"ok": True, "cafes": 2, "visits": None, "visitsFrom": 3, "ridePeople": 0, "wishes": 0,
+        self.assertEqual(self.numbers(), {"ok": True, "cafes": 2, "visits": None, "visitsFrom": 3, "wishes": 0,
                                           "days": 14, "answers": 0, "helped": 0, "listed": 0})
 
     def test_counts_add_up_but_a_few_cafes_stay_private(self):
@@ -1896,51 +1831,6 @@ class PublicNumbers(Running):
         self.assertEqual((n["wishes"], n["answers"], n["helped"], n["visits"]), (1, 2, 1, None))
         with mock.patch.object(visits, "CAFES_FOR_TOTALS", 1):
             self.assertEqual(self.numbers()["visits"], {"taps": 1, "came": 0})
-
-
-class WeNeedARide(Running):
-    """"We need a ride off this train": drivers see people and cars for each train, never who asked."""
-    A, B = "a" * 32, "b" * 32
-
-    def setUp(self):
-        super().setUp()
-        for name in ("stations.json", "pickups.json"):
-            (self.folder / name).write_bytes((ROOT / "data" / name).read_bytes())
-
-    def need(self, id=None, **change):
-        body = {"date": datetime.fromtimestamp(NOON, timezone.utc).date().isoformat(), "station": "liwa", "train": 930, "people": 5, **change}
-        return self.api("PUT", f"rides/{id or self.A}", body)[0]
-
-    def rows(self):
-        status, answer = self.api("GET", "rides")
-        self.assertEqual(status, 200)
-        return [(r["train"], r["people"], r["cars"]) for r in answer["rides"]]
-
-    def test_drivers_see_people_and_cars_for_each_train(self):
-        self.assertEqual([self.need(), self.need(self.B, people=2), self.need("c" * 32, train=1005, people=4)], [200] * 3)
-        self.assertEqual(self.rows(), [(930, 7, 3), (1005, 4, 1)])  # 5 people need two cars, and the 2 others their own
-        self.assertNotIn(self.A, str(self.api("GET", "rides")[1]), "the secret number is never shown")
-
-    def test_asking_again_replaces_and_taking_it_back_removes(self):
-        self.need()
-        self.need(train=1120, people=1)
-        self.assertEqual(self.rows(), [(1120, 1, 1)])
-        self.assertEqual(self.api("DELETE", f"rides/{self.A}")[0], 200)
-        self.assertEqual(self.rows(), [])
-
-    def test_anything_else_is_refused(self):
-        for change in [{"people": 0}, {"people": 13}, {"people": True}, {"train": 1440}, {"train": "15:30"}, {"station": "Liwa Station"},
-                       {"date": "2020-01-01"}, {"date": "2026-02-30"}, {"date": "2099-01-01"}, {"station": "nowhere"}, {"train": 931}, {"date": "2026-12-21", "train": 560}, {"name": "Sara"}]:
-            with self.subTest(change=change):
-                self.assertEqual(self.need(**change), 400)
-        self.assertEqual(self.rows(), [])
-
-    def test_old_asks_go_and_a_flood_stops(self):
-        with mock.patch.object(visits, "ASKS_A_TRAIN", 1):
-            self.assertEqual([self.need(), self.need(self.B), self.need(people=3)], [200, 429, 200], "changing your own ask still works")
-            self.assertEqual(self.need(self.B, train=1005), 200, "another train has its own room")
-        self.time = NOON + 2 * 86400
-        self.assertEqual(self.rows(), [])
 
 
 class ICouldNotFind(Running):

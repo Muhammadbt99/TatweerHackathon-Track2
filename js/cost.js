@@ -9,7 +9,7 @@ export function dayCost(trip, plan, data) {
   if (!fare || !plan?.ok || trip.by) return null; // the fares are the train's
   const people = Math.max(1, trip.people ?? 1);
   const train = fare * 2 * people; // there and back
-  const taxi = taxiEstimate(trip, plan, data.rides, data.drives.km);
+  const taxi = taxiEstimate(trip, plan, data.rides, data.drives);
   const entry = plan.stops.reduce((sum, s) => sum + (data.fares.entry?.[s.id] ?? 0), 0) * people;
   return { people, fare, train, taxi, entry, low: train + entry + (taxi?.low ?? 0), high: train + entry + (taxi?.high ?? 0) };
 }

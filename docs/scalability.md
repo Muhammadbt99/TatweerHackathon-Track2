@@ -4,11 +4,11 @@ Written 13 Dec 2026, updated 19 Dec 2026. Facts about trains and stations come f
 
 ## The short version
 
-- **A new station or town is a data pack, not new code.** The planner has no place names in it. Some pages around it, such as the two-week forecast and the drivers' page, are set to Liwa.
+- **A new station or town is a data pack, not new code.** The planner has no place names in it. Some pages around it, such as the two-week forecast and the taxi page, are set to Liwa.
 - **We already run two stations.** Liwa and Madinat Zayed both plan days today.
 - **Three more are waiting in the data.** Al Mirfa, Al Dhannah and Al Sila are in `data/stations.json` as "coming", and the app shows them as "coming soon". Sources say more stations open in "early January" ([sources.md](sources.md): `er-inauguration`, `national-dhafra`). We do not know the dates.
 - **After 3 January there are fewer trains.** On 19 December the feed listed one each way a day from 4 to 15 January. The live site added them by itself. Past the last listed day the app says it has no timetable and does not guess.
-- **The gap map, the demand board and Rides wanted move with the data.** All three work from the same data pack as the planner, so a new station gets them too.
+- **The gap map, the demand board and taxi prices move with the data.** All three work from the same data pack as the planner, so a new station gets them too.
 
 ## What a data pack is
 

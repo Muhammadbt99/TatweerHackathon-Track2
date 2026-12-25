@@ -135,7 +135,7 @@ test("arriving at eight, nobody sits for hours in one shop or cafe until the fes
 test("a bus that stops at the festival, for 90 minutes: the day is the festival, with no taxi", () => {
 	const day = { ...trip, by: "bus", start: "liwa-village", backBefore: 10, arrive: 1020, depart: 1110 }, plan = suggestPlan(day, data.plan);
 	assert.deepEqual(plan.stops.map((s) => s.id), ["liwa-village"]);
-	assert.equal(taxiEstimate(day, plan, data.rides, data.km), null);
+	assert.equal(taxiEstimate(day, plan, data.rides, data.drives), null);
 });
 
 test("a car in Madinat Zayed for the day goes on to the festival; a Liwa day never drives up there", () => {

@@ -1,0 +1,31 @@
+/* Taxis and phone numbers (taxi.html). The fields look like css/door.css's. */
+.taxi-page .door-form { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 12px; }
+.taxi-from, .taxi-to { grid-column: 1 / -1; }
+.taxi-page .door-form label { display: block; margin-bottom: 6px; }
+.taxi-page main > section, .taxi-page main > details { max-width: 640px; margin-top: 24px; padding: 20px; border-radius: 22px; background: #fff8ea; }
+.taxi-page section:empty, .taxi-page details:empty { display: none; }
+.taxi-page h2 { margin: 0; padding-top: 4px; font: 400 1.625rem/1.15 var(--poster); }
+.taxi-page main p { margin: 0; }
+.taxi-page .taxi-dh { padding-top: 6px; color: var(--terra); font: 400 2.5rem/1.1 var(--poster); }
+.taxi-page main .taxi-both { font-weight: 700; }
+.taxi-page main .taxi-time { display: flex; align-items: center; gap: 8px; margin-top: 10px; }
+.taxi-time .icon { flex: none; width: 20px; height: 20px; }
+.taxi-go { display: grid; gap: 10px; margin: 16px 0 12px; }
+.taxi-go a { display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 52px; padding: 8px 20px; border-radius: 999px; background: var(--terra); color: #fff; font-weight: 700; font-size: 1.125rem; text-decoration: none; }
+.taxi-go .taxi-map { background: none; box-shadow: inset 0 0 0 2px var(--terra); color: var(--terra); }
+.taxi-page .icon { width: 20px; height: 20px; flex: none; }
+.taxi-page main .taxi-tip { max-width: 640px; margin-top: 16px; font-weight: 700; }
+#numbers h3 { margin: 18px 0 4px; font-size: 1.0625rem; }
+#numbers ul, #fares ul { margin: 0; padding: 0; list-style: none; }
+#numbers li { display: flex; align-items: center; justify-content: space-between; gap: 14px; border-top: 1px dotted #b99b5c; }
+#numbers li > span { min-width: 0; padding: 8px 0; line-height: 1.35; }
+#numbers .taxi-call { display: inline-flex; align-items: center; gap: 8px; flex: none; min-height: 48px; color: var(--terra); font-weight: 700; white-space: nowrap; }
+#fares summary { min-height: 32px; cursor: pointer; font-weight: 700; }
+#fares li { padding: 6px 0; }
+@media (min-width: 900px) { /* the price on one side, the numbers on the other */
+  .taxi-page main { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 40px; align-content: start; }
+  .taxi-page main > * { grid-column: 1; }
+  .taxi-page main > #title, .taxi-page main > #lede { grid-column: 1 / -1; }
+  .taxi-page main > #numbers { grid-column: 2; grid-row: 3 / span 6; }
+}
+@media (max-width: 359px) { .taxi-page main > section, .taxi-page main > details { padding: 14px; } .taxi-page .taxi-dh { font-size: 2rem; } }

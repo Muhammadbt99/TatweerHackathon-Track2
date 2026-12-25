@@ -141,7 +141,7 @@ export function dayScreen(app) {
       return el('section', { class: 'stub' }, line, ...warnings,
         !saidClosed && el('button', { class: 'plain', type: 'button', onclick: () => change(best?.order ?? []) }, icon('close'), t('dropIt', { place: names })));
     }
-    const cost = taxiEstimate(trip, plan, app.data.rides, app.data.drives.km);
+    const cost = taxiEstimate(trip, plan, app.data.rides, app.data.drives);
     const whole = dayCost(trip, plan, app.data); // it counts the taxis too, so their price is said once
     return el('section', { class: 'stub' }, line, ...warnings,
       onNow(app) && el('p', { class: 'day-on' }, icon('check'), dubaiDate(now()) < trip.date ? tripWords(trip, 'dayReady', { date: dateText(trip.date), time: time(trip.arrive) }) : t('dayOn')),
@@ -209,7 +209,7 @@ export function dayScreen(app) {
     const b = busierDay(trip, app.data.plan), now = app.order.join();
     if (!b || (now !== b.plan.order.join() && now !== b.other.order.join())) return null;
     const busy = now === b.plan.order.join();
-    const otherCost = taxiEstimate(trip, busy ? b.other : b.plan, app.data.rides, app.data.drives.km);
+    const otherCost = taxiEstimate(trip, busy ? b.other : b.plan, app.data.rides, app.data.drives);
     const gap = busy ? costGap(otherCost, cost) : costGap(cost, otherCost);
     const extra = lengthText(b.extra);
     const say = !busy ? t('leanerDay', { time: extra })
@@ -252,7 +252,7 @@ export function dayScreen(app) {
     const place = byId.get(stop.id), at = app.order.indexOf(stop.id);
     const swapWith = j => { const order = [...app.order]; [order[at], order[j]] = [order[j], order[at]]; app.setOrder(order); app.redraw(); focusOpener(stop.id); };
     const from = i ? plan.stops[i - 1].id : startOf(trip);
-    const taxi = !['car', 'tour'].includes(trip.by) && driveEstimate(trip, app.data.rides, app.data.drives.km, from, stop.id, stop.arrive);
+    const taxi = !['car', 'tour'].includes(trip.by) && driveEstimate(trip, app.data.rides, app.data.drives, from, stop.id, stop.arrive);
     const late = lastTrainNote(trip, plan, i, app.data.trains, app.data.plan);
     // the note about the last train already says when it closes
     // ...and "local" only from the "Locally owned" flag, which never marks the made-up demo cafe

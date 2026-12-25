@@ -48,6 +48,7 @@ test("a dune is never shut, and nobody looks for another place when it is time t
 	await page.locator("#time-arrive").fill("12:00");
 	await page.locator("#time-depart").fill("20:00");
 	await page.getByRole("button", { name: "Plan my day" }).click();
+	await page.clock.runFor(1000); // a tap straight after a new screen is ignored, in case it is a double tap
 	await page.getByRole("button", { name: /start my day/i }).click();
 	for (const [at, says, asks] of [["08:30", "Almaha Cafe", 1], ["10:30", "Tal Moreeb", 0], ["14:00", "Liwa Village", 1], ["15:50", "Get ready", 0]]) {
 		await page.clock.setSystemTime(new Date(`2026-12-26T${at}:00Z`));

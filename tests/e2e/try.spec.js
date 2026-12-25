@@ -7,11 +7,11 @@ for (const lang of LANGS) {
 	const say = words(lang);
 	test(`${lang}: each side opens its own example`, async ({ page }) => {
 		await page.goto(`/try.html?lang=${lang}`);
-		await expect(page.locator(".side-card")).toHaveCount(6);
+		await expect(page.locator(".side-card")).toHaveCount(5);
 		const { violations } = await new AxeBuilder({ page }).include("main").analyze();
 		expect(violations).toEqual([]);
 		expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
-		for (const [side, there] of [["visitor", ".ticket"], ["cafe", "iframe"], ["driver", "#rides li"], ["owner", "#days .biz-tile"], ["host", ".to-total"], ["learn", ".choice"]]) {
+		for (const [side, there] of [["visitor", ".ticket"], ["cafe", "iframe"], ["owner", "#days .biz-tile"], ["host", ".to-total"], ["learn", ".choice"]]) {
 			await page.goto(`/try.html?lang=${lang}`);
 			await page.getByRole("link", { name: say(`sides.${side}`) }).click();
 			await expect(page.locator(there).first()).toBeVisible();

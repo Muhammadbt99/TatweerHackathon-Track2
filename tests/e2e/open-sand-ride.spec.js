@@ -67,31 +67,7 @@ for (const lang of LANGS) {
 		await expect(page.locator("#main .notice.fest")).toHaveCount(0);
 	});
 
-	test(`${lang}: by bus, "Get a ride" asks for one from the bus station, and the demo sends nothing`, async ({ page }) => {
-		const sent = [];
-		page.on("request", (r) => { if (r.method() !== "GET") sent.push(r.url()); });
-		await page.goto(`/?demo=1&by=bus&lang=${lang}#day`);
-		await page.locator("#main .actions .side").first().click();
-		const ride = page.locator("#sheet .any-ride");
-		await expect(ride.locator('[data-key="from"]')).toHaveValue("mezairaa-bus");
-		await ride.locator("button.big").click();
-		await expect(ride.locator(".any-mine li")).toHaveCount(1);
-		expect(sent).toEqual([]);
-	});
 }
-
-test("drivers see rides from anywhere only when somebody asked", async ({ page }) => {
-	await at(page, "2026-12-26T10:00:00");
-	let trips = [];
-	await page.route("**/api/rides", (route) => route.fulfill({ json: { ok: true, rides: [], trips } }));
-	await page.goto("/drivers.html?lang=en");
-	await expect(page.locator(".driver-trains li").first()).toBeVisible();
-	await expect(page.locator("#rides > *")).toHaveCount(0);
-	trips = [{ date: "2026-12-26", at: 1020, from: "mezairaa-bus", to: "tal-moreeb", people: 5, cars: 2, groups: 1 }];
-	await page.reload();
-	await expect(page.locator("#rides li")).toHaveCount(1);
-	await expect(page.locator("#rides li")).toContainText("5 people");
-});
 
 for (const lang of LANGS) test(`${lang}: a place with only a phone gets the words to say, and they change with the language`, async ({ page }) => {
 	const say = words(lang);

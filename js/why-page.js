@@ -10,7 +10,6 @@ import { MOST, newGame, outcome, tally } from './guess.js';
 const $ = id => document.getElementById(id);
 const WHO = [
   ['cafe', lang => `board.html?demo=1&look=owner&lang=${lang}`],
-  ['driver', lang => `drivers.html?lang=${lang}`, 'https://www.khaleejtimes.com/uae/etihad-rail-liwa-station-travel-options-car-rental-taxis'],
   ['visitor', lang => `./?lang=${lang}#train`],
   ['host', lang => `together.html?lang=${lang}`],
 ];
@@ -62,8 +61,8 @@ function draw() {
   Object.assign($('lang'), { textContent: other === 'ar' ? 'عربي' : 'EN', lang: other, title: t('otherLanguage') });
   for (const key of ['title', 'lede']) $(key).textContent = t(`why.${key}`);
   const source = (href, word) => el('a', { class: 'why-source', href, target: '_blank', rel: 'noopener' }, t(word));
-  $('who').replaceChildren(el('h2', {}, t('why.whoTitle')), el('ul', { class: 'why-who' }, WHO.map(([who, link, from]) => el('li', { class: who },
-    el('p', {}, t(`why.${who}`)), el('h3', {}, t(`why.${who}Ask`)), el('p', {}, t(`why.${who}Why`)), from && source(from, 'why.driverFrom'), el('a', { class: 'why-see', href: link(lang) }, t(`why.${who}See`))))));
+  $('who').replaceChildren(el('h2', {}, t('why.whoTitle')), el('ul', { class: 'why-who' }, WHO.map(([who, link]) => el('li', { class: who },
+    el('p', {}, t(`why.${who}`)), el('h3', {}, t(`why.${who}Ask`)), el('p', {}, t(`why.${who}Why`)), el('a', { class: 'why-see', href: link(lang) }, t(`why.${who}See`))))));
   // eight trains, six of them full: a check of the booking site on 15 December (docs/sources.md, curly-booked)
   const train = full => el('span', { class: full ? 'full' : '' }, icon('train'));
   $('fit').replaceChildren(el('h2', {}, t('why.fitTitle')), el('div', { class: 'why-trains', 'aria-hidden': 'true' }, Array.from({ length: 8 }, (_, i) => train(i < 6))),

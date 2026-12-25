@@ -230,16 +230,6 @@ def api(book, method, path, headers, read, read_photo=None, fresh=anybody):
 
     if (method, path) == ("GET", "numbers"):  # the public totals: no names, never one cafe's numbers
         return {**book.numbers(), "listed": len(listings_of(book).shown())}
-    if (method, path) == ("GET", "rides"):  # how many people need a ride off each train: public, for drivers
-        return {"rides": book.ride_asks(), "trips": book.ride_trips()}
-    if found := re.fullmatch(r"rides/([0-9a-f]{32})", path):  # "we need a ride", and taking it back
-        if method == "PUT":
-            kept = book.ask_ride(found[1], read(), fresh)
-            return {"ride": kept} if kept else {}  # from place to place: what we kept, with its half hour
-        if method == "DELETE":
-            book.unask_ride(found[1])
-            return {}
-
     if found := re.fullmatch(r"rooms/([a-z0-9]{8,40})/step", path):  # the big screen sends the train off, or answers it
         if method == "POST":
             rooms_of(book).step(found[1], key, read())
@@ -434,6 +424,12 @@ class Handler(SimpleHTTPRequestHandler):
             self.send_error(400)
             return None
         name = unquote(address.path).removeprefix("/")
+        if name == "drivers.html":  # its old name, still on paper and in messages
+            self.send_response(301)
+            self.send_header("Location", "/taxi.html" + (f"?{address.query}" if address.query else ""))
+            self.send_header("Content-Length", "0")
+            self.end_headers()
+            return None
         if name and f"{name}/" in self.files:  # a folder on the list, asked for without its last slash: /demo
             self.send_response(301)
             self.send_header("Location", f"/{name}/" + (f"?{address.query}" if address.query else ""))
@@ -569,7 +565,7 @@ class Handler(SimpleHTTPRequestHandler):
             if patience is self.patience:
                 if address := self.address():
                     turns.append((self.limits.steady, (address, kind)))
-                if re.fullmatch(r"(visits|rides|gatherings/[^/]+/guests)/[^/]+", path):  # one phone, changing its mind
+                if re.fullmatch(r"(visits|gatherings/[^/]+/guests)/[^/]+", path):  # one phone, changing its mind
                     turns.append((self.limits.same, path))
             if counted and not all(limit.has_room(key) for limit, key in turns):
                 raise Problem(429)

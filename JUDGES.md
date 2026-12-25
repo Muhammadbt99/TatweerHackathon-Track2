@@ -8,7 +8,7 @@ Everything you need to check our work, on one page. The story is in the [README]
 
 | Criterion | What we built | Check it |
 | --- | --- | --- |
-| **Problem and fit** (15) | Visitors arrive and it's hard to get around. Drivers can't see who needs a ride. Local places can't see who is coming. | [Who says so](docs/problem.md) |
+| **Problem and fit** (15) | Visitors arrive and it's hard to get around. Local places can't see who is coming. | [Who says so](docs/problem.md) |
 | **Working product** (25) | A live app in English and Arabic: a tap on a visitor's phone shows on a cafe's board within seconds. | [The stage](https://track2.technebula.org/stage.html?demo=1) (example cafe) |
 | **Evidence and progress since 19 December** (20) | 7 people have tested the app, 3 of them on video calls with us, and we changed it because of what they said. Sables Cafe in Liwa has joined the app since then. | [What they said, and what we changed](evidence/testing.md) |
 | **Feasibility and impact** (15) | It costs AED 0 to run on a server we already own, and one volunteer can keep it going. | [Costs, risks and plans](docs/feasibility.md) |
@@ -31,7 +31,7 @@ Nothing to install, and no account. It works on a phone or a computer, in Englis
 
 | Time | Open | What you will see |
 | --- | --- | --- |
-| 1 min | [Try every side](https://track2.technebula.org/try.html) | One tap each for the visitor, cafe, driver and owner |
+| 1 min | [Try every side](https://track2.technebula.org/try.html) | One tap each for the visitor, cafe, owner and host |
 | 2 min | [The stage](https://track2.technebula.org/stage.html?demo=1) | A phone beside a cafe's board. On the phone tap **Plan my day**, **I'm coming**, then **Send**. The board counts them in. Then tap **Tell them we’re ready**, **Skip to 15:55** and **They came**: both sides update. |
 | 2 min | [The demo](https://track2.technebula.org/demo/) | The whole story, playing by itself |
 | 1 min | [The real app](https://track2.technebula.org/) | Tap **I’m coming to Liwa**, then **Train** or **Car**, pick your two times, then **Plan my day** |
@@ -57,14 +57,12 @@ flowchart TB
   end
 
   day -->|"I'm coming: people and times"| server
-  day -->|"We need a ride: people, place, time"| server
 
   subgraph small ["One small server"]
     server["serve.py + visits.py"] --- db[("SQLite file")]
   end
 
   server -->|"who is coming, and when"| board["Cafe's board"]
-  server -->|"how many people, where and when"| rides["Rides wanted, for drivers"]
   board -->|"Open, Busy or Closed today"| server
 ```
 
@@ -118,12 +116,12 @@ GitHub runs them on every push: [see the results](https://github.com/Muhammadbt9
 
 ## 4. Novelty
 
-**Know before they arrive.** Popular-times tools look at past visits. Here, visitors say they are coming, so a cafe or a driver can get ready. [How it compares with what exists](docs/what-exists.md).
+**Know before they arrive.** Popular-times tools look at past visits. Here, visitors say they are coming, so a cafe can get ready. [How it compares with what exists](docs/what-exists.md).
 
 | What is new here | See it | In the code |
 | --- | --- | --- |
 | A cafe sees its visitors **before they arrive**, by train or by road | [The stage](https://track2.technebula.org/stage.html?demo=1) | `trainsToday` in [js/visits.js](js/visits.js) |
-| Drivers see how many people and cars each train needs | [Rides wanted](https://track2.technebula.org/business.html?demo=1#rides) | [js/ride-asks.js](js/ride-asks.js) |
+| A taxi price between any two places, with a range for slow traffic | [Taxis and phone numbers](https://track2.technebula.org/taxi.html) | [js/rides.js](js/rides.js) |
 | The day is planned **backwards from the time you go home** | [The app](https://track2.technebula.org/) | `mustBeBack` and `choosePlans` in [js/planner.js](js/planner.js) |
 | The cafe's board scores itself: how many taps became visits, and how many came on time | Last panel of [the board](https://track2.technebula.org/board.html?demo=1) (example numbers) | [js/score.js](js/score.js) |
 | A door poster that tells any customer when to leave for their train | [Make a poster](https://track2.technebula.org/door.html) | [js/door-page.js](js/door-page.js) |
@@ -139,11 +137,12 @@ GitHub runs them on every push: [see the results](https://github.com/Muhammadbt9
 | Train times | **Live.** Read each day from Etihad Rail's own timetable feed |
 | Places, opening hours, fares, taxi prices | **Real,** collected from public sources, each with a date |
 | Day planner, countdown, offline use | **Live** |
-| "I'm coming", cafe's board, "We need a ride" | **Live and working.** The cafe and the numbers you see in the demo are **examples** |
+| "I'm coming", cafe's board | **Live and working.** The cafe and the numbers you see in the demo are **examples** |
 | La Familia Farm's listing | **Real,** with the farm's written permission. Shown as "Coming soon" |
 | Sables Cafe Liwa's listing | **Real,** the cafe agreed on Instagram on 24 December ([its message](evidence/sables-cafe.md)) |
 | Sample menus and their photos on the food page | **Examples,** each business marked "Example: made up" |
 | Drive times | **Calculated** from road maps, plus 25% to be safe |
+| Taxi prices | **Our estimate,** from Abu Dhabi's published fares. The top of the range adds booking and slow traffic |
 | Number of visitors expected | **Our estimate,** from published ticket sales. It is a high one, because nobody publishes how many people get off at Liwa |
 | [Live numbers](https://track2.technebula.org/numbers.html) | **Real counts** from the app. “I'm coming” taps show once three cafes use it, so nobody can work out one cafe's numbers |
 | Ask about Liwa (AI questions) | **Built, but switched off.** It needs a paid key, and we keep the app free to run |
@@ -194,7 +193,7 @@ It first agreed on 18 December, with two conditions. The [listing](https://track
 | **Open when you get there** | Where to eat shows what is open at the time you arrive, not only now | [Open](https://track2.technebula.org/food.html?station=liwa) |
 | **Before the sand** | A short safety list before you drive on the dunes | [Open](https://track2.technebula.org/?demo=1&by=car#day) |
 | **Stuck or broken down?** | What to do, and volunteers who help for free | [Open](https://track2.technebula.org/?demo=1&by=car#now) |
-| **Rides from anywhere** | Ask for a ride between any two places, not only from the station. On this day, tap **Get a ride** | [Open](https://track2.technebula.org/?demo=1&by=bus#day) |
+| **Taxis and phone numbers** | What a ride should cost, how long it takes with and without traffic, and who to call | [Open](https://track2.technebula.org/taxi.html) |
 | **The words to say** | No screen at that place yet? Pick a real one, and get your message and the number to call, in Arabic or English | [Open](https://track2.technebula.org/car.html) |
 | **Good to know** | Owners tap what is true: no steps, family seating, prayer room, the languages they speak | [Open](https://track2.technebula.org/food.html?demo=1&station=liwa) |
 | **Cafe reviews** | A guest the cafe marked as here says how it was in two taps, with no name | [Open](https://track2.technebula.org/stage.html?demo=1) |
@@ -213,8 +212,7 @@ It first agreed on 18 December, with two conditions. The [listing](https://track
 | **Liwa passport** | Families and classes learn about seven places, each fact with its source | [Open](https://track2.technebula.org/passport.html) |
 | **Al Dhafra Honey** | A shop in Al Sila' that asked to be listed. It sells and delivers from its own website. It is not a partner | [Open](https://track2.technebula.org/food.html) |
 | **La Familia Farm** | A Liwa farm is working with us, in writing | [Section 6](#6-partnership-and-users) |
-| **Rides wanted** | Drivers see how many people and cars each train needs | [Open](https://track2.technebula.org/business.html?demo=1#rides) |
-| **Try every side** | One tap each for the visitor, cafe, driver and owner | [Open](https://track2.technebula.org/try.html) |
+| **Try every side** | One tap each for the visitor, cafe, owner and host | [Open](https://track2.technebula.org/try.html) |
 | **A guided stage, up to They came** | You see a visit from the first tap to the cafe's welcome | [Open](https://track2.technebula.org/stage.html?demo=1) |
 | **Is it working?** | The cafe's board scores itself against our pilot's goals | [Open](https://track2.technebula.org/board.html?demo=1) |
 | **A poster for the door** | Customers without the app get back for their train too | [Open](https://track2.technebula.org/door.html) |

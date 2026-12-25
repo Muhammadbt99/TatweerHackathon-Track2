@@ -157,15 +157,6 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere; font: inherit; }
 .ride-app { flex: none; font-size: 0.875rem; font-weight: 600; color: var(--earth); }
 .ride-price { overflow-wrap: anywhere; }
 
-/* "We need a ride off this train" (js/ride-asks.js) */
-.ride-ask { margin: 0 0 14px; padding: 16px; border-radius: 18px; background: #f3e2bd; }
-.ride-ask h3 { margin: 0 0 6px; font: 400 1.3125rem/1.2 var(--poster); padding-top: 3px; }
-.ride-ask p { margin: 0 0 12px; }
-.ride-ask .ride-ask-said { margin: 10px 0 0; font-weight: 700; }
-.ride-ask .ride-ask-said:empty { margin: 0; }
-.ride-ask-see { display: inline-flex; align-items: center; min-height: 44px; font-weight: 700; }
-.ride-ask .ride-ask-note { margin: 12px 0 0; font-size: 0.875rem; }
-
 /* your day has started: its times are the moved ones */
 .day-on { display: flex; gap: 8px; align-items: center; font-weight: 600; color: var(--palm); }
 .day-on .icon { width: 20px; height: 20px; }

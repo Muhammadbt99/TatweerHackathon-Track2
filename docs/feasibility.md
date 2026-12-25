@@ -74,7 +74,6 @@ Everything is in one SQLite file, `private/visits.db` (`visits.py`). It holds no
 | `visits` | One "I'm coming" tap: a secret id, place, date, number of people, expected time and the **first** time sent (`firstExpected`), train in and train home, `came`, **`cameAt`** (cafe minutes when "They came" was pressed), `demo` (a stage or audience tap) and `cancelled` | From when it is sent (up to 31 days ahead) until its cafe day ends at 4 am. Then, within ten minutes, it is counted into `days` and deleted. A cancelled tap stays until then, because the test plan counts it as a tap that did not come. Demo taps are deleted the same way and never counted. |
 | `days` | One place on one date: taps still on (`expected`, cancelled ones left out) and the people on them, people who came, taps that came (`arrived`), on time within ±20 min of the last time sent (`onTime`) and of the first (`onTimeFirst`), and `cancelled`. Demo taps are never in it. | No end date. This is what claim 1 is scored from (`python serve.py --counts`, or "Download counts" on the board, then `node scripts/claim1.js`). Days closed before 13 Dec 2026 have blanks for the newer columns, never zeros. |
 | `says` | One place's Open, Busy or Closed today, its short line (up to 80 characters) and when it was said | Shown only for the cafe day it was said. At most one row per place; an old one is replaced when that owner speaks again, and it is deleted within ten minutes of the day's end. |
-| `rideAsks` | One "We need a ride": a secret id, date, station, train and number of people, or a pick-up place, a place to go and a half hour (`data/pickups.json`: public places only). Drivers see only the totals (`GET api/rides`). | Until the visitor takes it back or ends their trip. After its day it is no longer shown, and it is deleted within ten minutes of 4 am. |
 | `boards` | A place, its board key **scrambled** with SHA-256, and the audience QR code with the time it stops | Until the team makes a new key. A QR code works for 30 minutes. |
 
 The "too many writes" counters (by address, for up to a day) live only in memory and are never saved or printed.
@@ -109,9 +108,7 @@ We don't know yet. As an example only: one extra family of four, at Dh 30 each, 
 
 | Risk | How bad | What we do about it |
 | --- | --- | --- |
-| **Not enough taxis**, especially for late trains. About 50 were expected, and drivers come from about 65 km away. | High: the plan assumes a car is there each time. | **Rides wanted** shows drivers how many people need a car off each train, before it gets in. The "Get a ride" list says taxis may be few, and shows the X60 bus as a backup if you miss the train. "Running late" replans the day. Sources: [sources.md](sources.md), items 4 and 16. |
-| **False ride requests.** Anyone can tap the button. | Medium | A request must match a real train on that date, and each train has a limit of 80 groups. We can't prove a request is real, so the page shows counts, not promises. |
-| **Who may drive visitors.** Carrying paying passengers needs a licence. | Medium | Rides wanted only shows a count, on a page written for licensed taxi and ride drivers. It has no names, no prices, no payments and no way to accept a passenger, so it is not a ride-hailing service. The visitor still calls or books a licensed taxi. Before the pilot we will ask the driver's company if it is happy with this. |
+| **Not enough taxis**, especially for late trains. About 50 were expected, and drivers come from about 65 km away. | High: the plan assumes a car is there each time. | [Taxis and phone numbers](https://track2.technebula.org/taxi.html) gives the price, the minutes and who to call, and tells people to arrange the ride back first. The "Get a ride" list says taxis may be few, and shows the X60 bus as a backup if you miss the train. "Running late" replans the day. Sources: [sources.md](sources.md), items 4 and 16. |
 | **No festival shuttle is confirmed.** | Medium. If one starts, it helps visitors and changes our plans. | The shuttle is in `data/rides.json` as "planned". When it is confirmed, it is a data change. |
 | **The festival timetable ends on 3 January 2027.** | High after that date: from 4 January the feed lists one train each way a day, reaching Liwa at 16:03 and leaving at 19:35 (read 19 Dec, up to 15 January). | The live site reads the feed every day and already plans with the new trains. Where it has none, it says so, and a daily check opens an issue when times change. See [scalability.md](scalability.md). |
 | **Signing the first partner cafe.** | High: claim 1 starts only with a partner. | We message only public numbers, and log every answer in `evidence/contact-log.csv`. We write "Owner agreed" only when it is true. The [pilot](pilot.md) starts with one real cafe. |
@@ -129,9 +126,9 @@ Etihad Rail's feed lists one train each way a day: reaching Liwa at 16:03 and le
 
 | What changes | What it means for Qadimoon |
 | --- | --- |
-| One arrival a day | A cafe or driver looks at the board once a day, before one known time. |
+| One arrival a day | A cafe looks at the board once a day, before one known time. |
 | One train home | Missing it means a night in Liwa, so the countdown and "leave by" time matter more. |
 | About three and a half hours between the two trains | The planner still fits three places: a fort, food and a date shop. It already uses these trains. |
 | Fewer visitors | Each one a small business knows about in advance counts for more than on a festival night. |
 
-**What we do:** run the [four-week pilot](pilot.md) with one cafe and one driver. If the numbers hold, add a second of each, then Madinat Zayed. The same app serves the next event with a timetable: the trains and places are data, not code ([scalability.md](scalability.md)).
+**What we do:** run the [four-week pilot](pilot.md) with one cafe. If the numbers hold, add a second, then Madinat Zayed. The same app serves the next event with a timetable: the trains and places are data, not code ([scalability.md](scalability.md)).

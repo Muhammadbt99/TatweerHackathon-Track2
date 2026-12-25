@@ -23,7 +23,7 @@ let read = 0;
 export const rowsOf = (a, agreed) => [
   ['agreed', agreed], ['listed', a.listed], ['cafes', a.cafes],
   ...(a.visits ? [['taps', a.visits.taps], ['came', a.visits.came]] : [['taps', null, { n: a.visitsFrom }]]),
-  ['rides', a.ridePeople], ['wishes', a.wishes, { days: a.days }], ['helped', a.helped, { all: a.answers }],
+  ['wishes', a.wishes, { days: a.days }], ['helped', a.helped, { all: a.answers }],
 ];
 
 // ---------- "Will it get you back for your train?" ----------
@@ -80,7 +80,7 @@ const evidence = (file, words) => el('a', { class: 'link', href: `${EVIDENCE}${f
 export const NEW = [
   ['reviews', lang => `stage.html?demo=1&lang=${lang}`],
   ['game', lang => `why.html?lang=${lang}`],
-  ['drivers', lang => `drivers.html?demo=1&lang=${lang}`],
+  ['taxi', lang => `taxi.html?lang=${lang}`],
   ['audience', lang => `stage.html?demo=1&lang=${lang}`],
   ['ready', lang => `stage.html?demo=1&view=cafe&lang=${lang}`],
   ['link', lang => `business.html?lang=${lang}#own`],

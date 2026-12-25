@@ -1,5 +1,4 @@
 // The conductor: loads the data, remembers the trip, and shows one of the four screens.
-import { dropOldAsk, takeBack } from './ride-asks.js';
 import { el, icon } from './dom.js';
 import './back.js'; // so a page opened from here knows the way back
 import { t, setLanguage, language, pick } from './words.js';
@@ -16,7 +15,6 @@ import { dayScreen, daySky } from './screen-day.js';
 import { nowScreen, nowSky } from './screen-now.js';
 import { demoTrip, leadDemo, startDemo } from './demo.js';
 import { EXAMPLE_ID, withExample } from './example.js';
-import { finishRides } from './any-ride.js';
 import { cancelAhead, findBoards, finishCancels, finishSends, forgetOldVisits, followVisits } from './coming.js';
 import { followOwners } from './owner-news.js';
 import { startDay } from './live.js';
@@ -51,7 +49,6 @@ export const app = {
   // End the trip early: forget it in this browser, and start again from Home.
   async endTrip() {
     if (!confirm(t('endConfirm'))) return;
-    await takeBack(); // a ride they asked for is no longer needed; with no signal, the next visit finishes it
     const left = await cancelAhead(app); // the cafes that still expect them
     forget();
     if (Object.keys(left).length) save('sent', left); // no signal: the next visit finishes it
@@ -99,8 +96,7 @@ export const app = {
   keyOf: trip => JSON.stringify([trip.station, trip.date, trip.arrive, trip.depart, ...(trip.by ? [trip.by, trip.start] : [])]),
   keepPlan() {
     const trip = app.trip();
-    if (!trip) { dropOldAsk(null); return; }
-    dropOldAsk(trip).then(gone => { if (gone) app.toast(t('rideAsk.dropped')); });
+    if (!trip) return;
     const key = app.keyOf(trip);
     const fresh = key !== app.planFor; // a new plan: nobody has seen what was in it before
     if (fresh) {
@@ -231,7 +227,6 @@ function show() {
   // The demo remembers nothing, so a reload on "Now" starts the pretend day again.
   if (wanted === 'now' && isDemo && !app.day && app.trip()) app.setDay(startDay(app.trip(), app.order, app.data.plan));
   // Nothing asked for: Home. "My day" or "Now" with no trip yet: My train, where a trip starts.
-  else dropOldAsk(null); // a ride to take back that had no connection last time
   const screen = Object.hasOwn(SCREENS, wanted) ? (canOpen(wanted) ? wanted : 'train') : 'home';
   if (wanted === 'way' && screen === 'train') history.replaceState(history.state, '', '#train');
   if (Object.hasOwn(LATER, wanted) && screen !== wanted) setTimeout(() => app.toast(t(LATER[wanted])), 0); // say why we are not there
@@ -279,7 +274,7 @@ async function start() {
   setLanguage(wantedLang ?? load('lang') ?? (navigator.language?.startsWith('ar') ? 'ar' : 'en'));
   buildScene($('view'));
   startDemo();
-  addEventListener('online', () => { dropOldAsk(null); finishCancels(app); finishSends(app); }); // what could not be taken back, or sent, with no signal
+  addEventListener('online', () => { finishCancels(app); finishSends(app); }); // what could not be taken back, or sent, with no signal
   addEventListener('storage', event => { if (event.key === 'liwa.sent' && !isDemo) { app.sent = load('sent') ?? {}; app.redraw(); } }); // sent, or taken back, in another tab
   setInterval(() => { finishCancels(app); finishSends(app); }, 20000); // a phone on a train often says it is online when it is not
   leadDemo();
@@ -319,7 +314,6 @@ async function start() {
   followVisits(app);
   finishCancels(app); // cancelled with no signal last time
   finishSends(app);
-  finishRides(); // a ride taken back with no signal last time
   followOwners(app); // owners' Open, Busy or Closed today, before any plan is suggested
   findBoards(app); // who can be told "I'm coming": asked early, so the button is there when the plan is
   if (WAYS.includes(way) && !app.day) app.setWay(way);

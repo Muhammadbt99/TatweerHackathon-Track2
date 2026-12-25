@@ -11,8 +11,8 @@ const FILES = [
   'css/base.css', 'css/window.css', 'css/desk.css', 'css/train.css', 'css/home.css', 'css/day.css', 'css/now.css', 'css/coming.css', 'css/board.css', 'css/stage.css', 'css/hall.css', 'css/print.css',
   'js/app.js', 'js/back.js', 'js/board.js', 'js/clock.js', 'js/coming.js', 'js/data.js', 'js/demo.js', 'js/dom.js', 'js/example.js', 'js/flaps.js', 'js/ics.js', 'js/live.js', 'js/messages.js', 'js/offline.js',
   'js/planner.js', 'js/post.js', 'js/post-demo.js', 'js/post-server.js', 'js/print.js', 'js/rides.js', 'js/rules.js', 'js/scene.js', 'js/screen-day.js', 'js/screen-home.js', 'js/score.js', 'js/screen-now.js', 'js/screen-train.js',
-  'js/sheets.js', 'js/calendar.js', 'js/install.js', 'js/sound.js', 'js/busy.js', 'data/calendar.json', 'js/visitors.js', 'data/riders.json', 'js/business-page.js', 'business.html', 'css/business.css', 'css/gaps.css', 'js/gaps.js', 'js/feedback.js', 'js/eat.js', 'data/eat.json', 'data/eat-hours.json', 'js/essentials.js', 'js/help.js', 'js/cost.js', 'data/fares.json', 'data/essentials.json', 'js/eat-view.js', 'js/listing.js', 'food.html', 'js/food-page.js', 'js/example-food.js', 'js/info-only.js', 'js/online-shops.js', 'js/joined.js', 'js/wishes.js', 'js/stock-up.js', 'js/reviews.js', 'js/ride-asks.js', 'js/worth.js', 'try.html', 'door.html', 'js/door-page.js', 'css/door.css', 'numbers.html', 'js/numbers-page.js', 'js/morning.js', 'css/numbers.css', 'js/try-page.js', 'css/try.css', 'mine.html', 'js/mine-page.js', 'css/food.css', 'ask.html', 'js/ask.js', 'js/ask-page.js', 'css/ask.css', 'js/trips.js', 'js/forecast.js', 'js/expect.js', 'trip.html', 'js/trip-page.js', 'css/trip.css', 'js/stage.js', 'js/hall.js', 'js/store.js', 'js/time.js', 'js/visits.js', 'js/words.js',
-  'data/stations.json', 'data/places.json', 'data/pickups.json', 'data/rides.json', 'data/drive-times.json',
+  'js/sheets.js', 'js/calendar.js', 'js/install.js', 'js/sound.js', 'js/busy.js', 'data/calendar.json', 'js/visitors.js', 'data/riders.json', 'js/business-page.js', 'business.html', 'css/business.css', 'css/gaps.css', 'js/gaps.js', 'js/feedback.js', 'js/eat.js', 'data/eat.json', 'data/eat-hours.json', 'js/essentials.js', 'js/help.js', 'js/cost.js', 'data/fares.json', 'data/essentials.json', 'js/eat-view.js', 'js/listing.js', 'food.html', 'js/food-page.js', 'js/example-food.js', 'js/info-only.js', 'js/online-shops.js', 'js/joined.js', 'js/wishes.js', 'js/stock-up.js', 'js/reviews.js', 'js/worth.js', 'try.html', 'door.html', 'js/door-page.js', 'css/door.css', 'numbers.html', 'js/numbers-page.js', 'js/morning.js', 'css/numbers.css', 'js/try-page.js', 'css/try.css', 'mine.html', 'js/mine-page.js', 'css/food.css', 'ask.html', 'js/ask.js', 'js/ask-page.js', 'css/ask.css', 'js/trips.js', 'js/forecast.js', 'js/expect.js', 'trip.html', 'js/trip-page.js', 'css/trip.css', 'js/stage.js', 'js/hall.js', 'js/store.js', 'js/time.js', 'js/visits.js', 'js/words.js',
+  'data/stations.json', 'data/places.json', 'data/rides.json', 'data/drive-times.json',
   'demo/', 'demo/index.html', 'demo/demo.css', 'demo/demo.js', 'demo/runner.js', 'demo/scenes.js', 'demo/captions.js', 'demo/qr.svg', // the self-playing demo
   'fonts/lalezar.woff2', 'fonts/alexandria.woff2',
   'icons/icon.svg', 'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png',
@@ -25,13 +25,13 @@ const FILES = [
   'js/left.js', // food left today: what owners put up and what visitors see
   'passport.html', 'js/passport-page.js', 'js/passport.js', 'css/passport.css', 'data/passport.json', // the Liwa passport: facts, questions and stamps
   'today.html', 'js/today-page.js', 'js/today.js', 'css/today.css', // for a hotel desk
-  'drivers.html', 'js/drivers-page.js', 'css/drivers.css', // for taxi drivers
+  'taxi.html', 'js/taxi-page.js', 'css/taxi.css', // taxi prices and phone numbers
   'why.html', 'js/why-page.js', 'js/guess.js', 'css/why.css', // why Liwa needs this: the cafe game
   'local.html', 'js/local-page.js', 'css/local.css', // for people who live in Liwa
   'js/goal.js', // the link of one place
   'photos/sables-cafe-liwa.jpg', // from the photo Sables Cafe posts
   'js/owner-news.js', // what owners said about today (Open, Busy or Closed), on the phone,
-  'js/open-at.js', 'js/before-sand.js', 'js/any-ride.js', 'css/before-sand.css', 'css/any-ride.css',
+  'js/open-at.js', 'js/before-sand.js', 'css/before-sand.css', 
 ];
 
 // one by one, so a single missing file cannot spoil all the others

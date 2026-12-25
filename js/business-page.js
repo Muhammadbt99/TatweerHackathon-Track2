@@ -16,7 +16,6 @@ import { liwaWeather } from './busy.js';
 import { expectDay } from './expect.js';
 import { buildScene, setHour } from './scene.js';
 import { getWishes, wishBoard } from './wishes.js';
-import { askBoard, askFeed } from './ride-asks.js';
 import { goalLink } from './goal.js';
 import { isSight } from './planner.js';
 import { giveCalendar, trainsFile, TRAIN_ALARM } from './ics.js';
@@ -27,7 +26,6 @@ let data = null, riders = null, calendar = null, weather = {}, picked = null;
 let wishes; // what visitors could not find: undefined while loading, null if it could not load
 let calMade = false; // the weather can redraw the card just after the tap: "Done" has to stay
 const CAL_DAYS = 7; // a week of reminders: enough to plan, not a flood
-let asks; // rides wanted, for drivers: the same three states
 
 const number = n => n.toLocaleString(language() === 'ar' ? 'ar-AE-u-nu-latn' : 'en-GB');
 const hour = at => clockText(at % 1440);
@@ -180,19 +178,17 @@ function draw() {
   drawPaper(days);
   const cal = [language(), days[0].date, Object.keys(weather).length].join(); // only when it changes, so the focus stays on the button
   if ($('calendar').dataset.key !== cal) { $('calendar').dataset.key = cal; $('calendar').replaceChildren(printAndRemind(days)); }
-  if (asks !== undefined) drawAsks();
   $('wishes').replaceChildren(...(wishes?.wishes?.length ? [wishBoard(wishes, data.stations)] : []));
 }
 
-// Who is welcoming? A place has this page; a taxi and a host each have their own.
+// Who is welcoming? A place has this page; a host has their own.
 function drawWho() {
   const to = page => `${page}?${isDemo ? 'demo=1&' : ''}lang=${language()}`;
-  $('who').replaceChildren(...[['place', 'shop', '#days'], ['taxi', 'car', to('drivers.html')], ['host', 'tour', to('together.html')]]
+  $('who').replaceChildren(...[['place', 'shop', '#days'], ['host', 'tour', to('together.html')]]
     .map(([key, name, href]) => el('a', { href, 'aria-current': key === 'place' ? 'true' : null }, icon(name), el('span', {}, t(`biz.who.${key}`)))));
 }
 
-// Rides wanted and things not found: only when there is something to read, or when a link leads there.
-const drawAsks = () => $('asks').replaceChildren(...(asks?.answer?.rides?.length || location.hash === '#rides' ? [askBoard(asks, data)] : []));
+// Things not found: only when there is something to read, or when a link leads there.
 
 function drawWords() {
   const html = document.documentElement;
@@ -247,10 +243,7 @@ async function start() {
   drawWords();
   document.body.dataset.ready = 'true'; // for the demo and the browser tests
   getWishes().catch(() => null).then(w => { wishes = w; draw(); });
-  const loadAsks = askFeed(state => { asks = state; drawAsks(); });
   if (location.hash === '#own') $('own').scrollIntoView();
-  loadAsks().then(() => { if (location.hash === '#rides') document.getElementById('rides')?.scrollIntoView(); });
-  if (!isDemo) setInterval(() => { if (!document.hidden) loadAsks(); }, 60_000); // a driver can leave the page open
   liwaWeather(calendar).then(w => {
     const changed = JSON.stringify(w) !== JSON.stringify(weather);
     if (Object.keys(w).length) { weather = w; save('weather', w); }

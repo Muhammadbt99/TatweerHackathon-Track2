@@ -38,8 +38,6 @@ export const SHAPES = {
   // past trips, kept on this phone only (js/trips.js)
   trips: v => (Array.isArray(v) ? v.filter(x => isObject(x) && isText(x.station) && isDate(x.date) && isNumber(x.arrive) && isNumber(x.depart)
     && Array.isArray(x.order) && x.order.every(isText)).slice(0, 12) : null),
-  // "we need a ride" (js/ride-asks.js): the one ask this phone sent, so it can change it or take it back
-  rideAsk: v => (isObject(v) && /^[0-9a-f]{32}$/.test(v.id) && isText(v.date) && isText(v.station) && isNumber(v.train) && isNumber(v.people) ? v : null),
   // the Liwa passport (js/passport.js): { page: the day it was stamped }. A broken stamp is dropped, the rest kept.
   passport: v => (isObject(v) ? Object.fromEntries(Object.entries(v).filter(([, d]) => isDate(d))) : null),
   answered: v => (isText(v) ? v : null), // the trip date we last said "Did this plan help?" for
@@ -71,7 +69,7 @@ export function save(key, value) {
 }
 
 // "End my trip": everything this app keeps in this browser goes, except the language you chose, a cafe's board, a business's edit key and the list of past trips.
-const KEEP = ['lang', 'board', 'notCounted', 'boardLang', 'joinLang', 'listing', 'trips', 'rideAsk', 'hosted', 'going', 'passport', 'car']; // a business's edit key and past trips are not part of this trip; a car visit can still be cancelled (js/car.js clears it the next day); a ride still to be taken back needs its number (js/ride-asks.js clears it)
+const KEEP = ['lang', 'board', 'notCounted', 'boardLang', 'joinLang', 'listing', 'trips', 'hosted', 'going', 'passport', 'car']; // a business's edit key and past trips are not part of this trip; a car visit can still be cancelled (js/car.js clears it the next day)
 export function forget() {
   if (isDemo) { for (const key of [...memory.keys()]) if (!KEEP.includes(key)) memory.delete(key); return; }
   try {

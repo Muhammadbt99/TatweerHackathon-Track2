@@ -14,34 +14,50 @@ function fare(price, km, at) {
   const day = t >= toMinutes(price.dayFrom ?? '00:00') && t < toMinutes(price.dayTo ?? '23:59');
   const start = (day ? price.flagfallDay : price.flagfallNight) ?? 0;
   const booking = (day ? price.bookingFeeDay : price.bookingFeeNight) ?? 0;
-  return Math.max(price.minimum ?? 0, start + km * price.perKm) + booking;
+  return { meter: Math.max(price.minimum ?? 0, start + km * price.perKm), booking };
 }
 
-// A price range. The top is the official fare with the booking fee. The bottom is a quarter less,
-// because drivers quoted about Dh50 for a trip where the official fare comes to Dh59.
-const range = total => ({ low: Math.max(5, Math.floor(total * 0.75 / 5) * 5), high: Math.ceil(total / 5) * 5 });
+// A price range for one or more drives. The bottom is the meter alone, a tenth less, because drivers quoted about Dh50
+// for a trip where the meter comes to Dh55. The top adds the booking fee and slow traffic, at the published price
+// of a minute's wait.
+const range = ({ low, high }) => ({ low: Math.max(5, Math.round(low * 0.9 / 5) * 5), high: Math.ceil(high / 5) * 5 });
+
+// Minutes for a drive: on a clear road, and with the traffic the planner allows for (safetyFactor in drive-times.json).
+export function driveTime(drives, a, b) {
+  const clear = kmBetween(drives?.minutes, a, b);
+  return clear === null ? null : { clear, slow: Math.ceil(clear * (drives.safetyFactor ?? 1)) };
+}
+
+function oneDrive(price, drives, a, b, at) {
+  const d = kmBetween(drives?.km, a, b), time = driveTime(drives, a, b);
+  if (d === null) return null;
+  if (d === 0) return { low: 0, high: 0 }; // side by side: they walk
+  const { meter, booking } = fare(price, d, at);
+  return { low: meter, high: meter + booking + (time ? (time.slow - time.clear) * (price.waitingPerMinute ?? 0) : 0) };
+}
 
 // One booked taxi for every drive, times the number of cars.
 // null if we are missing any distance or price: we would rather say nothing than guess.
-export function taxiEstimate(trip, plan, rides, km) {
+export function taxiEstimate(trip, plan, rides, drives) {
   const taxi = taxiOf(rides, trip.station);
   if (!taxi || !plan.stops.length || (trip.by && trip.by !== 'bus')) return null; // they have a car already
   const route = [startOf(trip), ...plan.stops.map(s => s.id), startOf(trip)];
   const times = [plan.start, ...plan.stops.map(s => s.leave)];
-  let total = 0;
+  const total = { low: 0, high: 0 };
   for (let i = 0; i < times.length; i++) {
     if (route[i] === route[i + 1]) continue; // they start at that place
-    const d = kmBetween(km, route[i], route[i + 1]);
-    if (d === null) return null;
-    total += fare(taxi.price, d, times[i]);
+    const one = oneDrive(taxi.price, drives, route[i], route[i + 1], times[i]);
+    if (!one) return null;
+    total.low += one.low;
+    total.high += one.high;
   }
-  if (!total) return null; // nowhere to ride to
+  if (!total.high) return null; // nowhere to ride to
   const cars = carsFor(trip.people, taxi.seats ?? RULES.taxiSeats);
-  return { cars, ...range(total * cars) };
+  return { cars, ...range({ low: total.low * cars, high: total.high * cars }) };
 }
 
 // The same for one drive, with one car.
-export function driveEstimate(trip, rides, km, a, b, at) {
-  const taxi = taxiOf(rides, trip.station), d = kmBetween(km, a, b);
-  return taxi && d ? range(fare(taxi.price, d, at)) : null;
+export function driveEstimate(trip, rides, drives, a, b, at) {
+  const taxi = taxiOf(rides, trip.station), one = taxi && oneDrive(taxi.price, drives, a, b, at);
+  return one?.high ? range(one) : null;
 }

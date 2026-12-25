@@ -46,17 +46,17 @@ A free phone app for people coming to Liwa, and the people who welcome them.</p>
 | **Working MVP** | ✅ Live, in English and Arabic, works offline<br>✅ More than 600 automatic tests | [App](https://track2.technebula.org/) · [Demo](https://track2.technebula.org/demo/) · [Tests](https://github.com/Muhammadbt99/TatweerHackathon-Track2/actions/workflows/tests.yml) |
 | **Problem and fit** | ✅ Each problem, who says it, and what we built for it | [The problem](docs/problem.md) · [Sources](docs/sources.md) |
 | **Evidence from users** | ✅ 7 testers, 3 of them on video, and what we changed | [Testing](evidence/testing.md) |
-| **Novelty** | ✅ A cafe or driver knows who is coming before they arrive | [Section 3](#3-the-solution) · [What already exists](docs/what-exists.md) |
+| **Novelty** | ✅ A cafe knows who is coming before they arrive | [Section 3](#3-the-solution) · [What already exists](docs/what-exists.md) |
 | **Feasibility** | ✅ AED 0 to run, one volunteer | [Feasibility](docs/feasibility.md) · [One-cafe pilot](docs/pilot.md) |
 | **Partnership** | ✅ A Liwa farm confirmed in writing that it is working with us<br>✅ Sables Cafe in Liwa agreed in writing to be listed: “we’re proud to be part of your inspiring project” | [Sables Cafe’s message](evidence/sables-cafe.md)<br>[The farm’s emails](evidence/partnership-la-familia-farm.md) |
 
 ### A 2-minute tour
 
-**Quickest:** [try every side](https://track2.technebula.org/try.html), one tap each for the visitor, cafe, driver and owner. Or step by step:
+**Quickest:** [try every side](https://track2.technebula.org/try.html), one tap each for the visitor, cafe, owner and host. Or step by step:
 
 1. **Visitor:** open the [app](https://track2.technebula.org/), tap **I’m coming to Liwa**, then **Train** (or Car, Bus, Taxi, Tour), pick your two times, then **Plan my day**.
 2. **Cafe:** open the [stage](https://track2.technebula.org/stage.html?demo=1). On the phone tap **Plan my day**, **I'm coming**, then **Send**. The cafe's board counts them in.
-3. **Driver:** open [Rides wanted](https://track2.technebula.org/business.html?demo=1#rides) to see who needs a car off each train (example numbers).
+3. **Getting around:** open [Taxis and phone numbers](https://track2.technebula.org/taxi.html) for what a taxi should cost, how long it takes, and who to call.
 4. **Any business:** open [For businesses](https://track2.technebula.org/business.html) to see the next two weeks.
 
 ## 1. The problem
@@ -64,7 +64,6 @@ A free phone app for people coming to Liwa, and the people who welcome them.</p>
 People come to Liwa by car, bus, taxi and tour, and since 30 November 2026 by train. [Six of the eight trains](docs/problem.md#how-many-this-could-help) from Abu Dhabi on 18 and 19 December were fully booked days before. Nobody tells the other side:
 
 - **A visitor** arrives and it's hard to get around, or to know what will be open.
-- **A driver** comes from about 65 km away with no easy way to see who needs a ride.
 - **A cafe** doesn't know how many are coming, or when. It could make too much, or run out.
 
 [Who says so, and what we built for each](docs/problem.md).
@@ -83,13 +82,13 @@ People come to Liwa by car, bus, taxi and tour, and since 30 November 2026 by tr
 | --- | --- |
 | **Visitors** | Pick how you come and your two times. Get a day of open places that gets you home on time. |
 | **Cafes** | **Today, with no sign-up:** a visitor taps **Tell them** beside a place and gets the words to say: how many, and when. **Once a cafe joins:** they tap **I'm coming**, and its board counts them in. |
-| **Drivers** | A visitor asks for a ride, off a train or between any two places. Drivers see how many people need one, and when. |
+| **Getting around** | [What a taxi should cost](https://track2.technebula.org/taxi.html) between any two places, how long it takes with and without traffic, and who to call. |
 | **Anyone hosting** | A free arrivals screen for a school trip, an iftar or a clean-up: who is coming, how, and what they need. |
 | **Any business** | Its own link to post, so customers can plan a day with that place in it. And two weeks of trains, with the hours likely to be busy. |
 
-**What's new:** map apps show places, and the rail app sells tickets. We found neither telling a Liwa cafe who is on the way, or a driver who needs a ride. [How it compares](docs/what-exists.md).
+**What's new:** map apps show places, and the rail app sells tickets. We found neither telling a Liwa cafe who is on the way. [How it compares](docs/what-exists.md).
 
-**Private:** no account, no tracking, no location. "I'm coming" and "We need a ride" send no name and no phone number.
+**Private:** no account, no tracking, no location. "I'm coming" sends no name and no phone number.
 
 <!-- FEATURES -->
 **Also in the app**
@@ -103,7 +102,7 @@ People come to Liwa by car, bus, taxi and tour, and since 30 November 2026 by tr
 
 ## 4. Testable claims
 
-We wrote down what success means, and what would prove us wrong, before any pilot. The [pilot](docs/pilot.md), from 11 January, uses the same numbers as the first one, and asks the owner and the driver if they would keep it. The other two have their own checks with people. We will publish every result:
+We wrote down what success means, and what would prove us wrong, before any pilot. The [pilot](docs/pilot.md), from 11 January, uses the same numbers as the first one, and asks the owner if they would keep it. The other two have their own checks with people. We will publish every result:
 
 1. **Owners:** at least 40% of "I'm coming" taps become a real visit, and 70% of those arrive within 20 minutes of the time we gave.
 2. **Locals:** at least 3 of 5 adults who live or run a business in Liwa name the same quiet hours our data found, without being told.
@@ -115,7 +114,7 @@ The full test, and what would prove us wrong: [evidence/test-plan.md](evidence/t
 
 - **AED 0 to run.** The app is plain files on any free host. The cafe board runs on a server we already own.
 - **One volunteer** can look after it by following our guide: [docs/handover.md](docs/handover.md). AI finds faults and writes the fixes, and nothing goes live unless it passes our tests.
-- **Ready to try:** a [four-week pilot with one cafe and one driver](docs/pilot.md), with the numbers that would make us stop.
+- **Ready to try:** a [four-week pilot with one cafe](docs/pilot.md), with the numbers that would make us stop.
 - **Biggest risks:** finding the first cafe, taxis at the station, and fewer trains after the festival: from 4 January Etihad Rail lists one each way a day. The app picked those up by itself. Our plan for each: [docs/feasibility.md](docs/feasibility.md).
 
 ## 6. Scalability
@@ -134,6 +133,7 @@ To add a station, we add its places and times. Liwa and Madinat Zayed work today
 ### Changes since Milestone 3 (15 December)
 
 - **Sables Cafe in Liwa** agreed to be listed, and has its own card in the app.
+- **[Taxis and phone numbers](https://track2.technebula.org/taxi.html):** prices from the published fares, minutes with and without traffic, and who to call.
 - **Not only the train:** plan a day by car, bus, taxi or tour. People who drive can [tell a cafe](https://track2.technebula.org/car.html?demo=1) too.
 - **We're ready:** the cafe answers with one tap, and its visitors see it.
 - **[Host anything](https://track2.technebula.org/together.html):** a free arrivals screen for a school, a farm or a clean-up.

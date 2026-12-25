@@ -14,9 +14,7 @@ import { reviewLine } from './reviews.js';
 import { eatList, distanceText } from './eat-view.js';
 import { nearStation } from './essentials.js';
 import { mapLink } from './eat.js';
-import { askCard, canAsk } from './ride-asks.js';
 import { driverDay, driverLink } from './help.js';
-import { anyRide } from './any-ride.js';
 
 // Places you could add, or swap in at position `replace`. The ones that fit come first.
 // `picked` runs before the change (the sheet closes). `fitting`: only the ones that fit, at most that many.
@@ -76,7 +74,7 @@ function priceText(app, ride) {
   if (!p) return null;
   if (ride.kind === 'taxi') {
     const trip = app.trip(), plan = trip && comfyPlan(trip, app.order, app.data.plan);
-    const cost = plan?.ok && taxiEstimate(trip, plan, app.data.rides, app.data.drives.km);
+    const cost = plan?.ok && taxiEstimate(trip, plan, app.data.rides, app.data.drives);
     return cost ? `${t('taxis', { cost: span(cost) })}${t('comma')}${t('estimate')}` : null;
   }
   if (p.flat) return t('food.price', { n: p.flat });
@@ -91,7 +89,6 @@ export function ridesSheet(app) {
   const rides = app.data.rides.filter(r => r.stations.includes(app.form.station) && runsOn(r, app.form.date));
   app.sheet(t('book'),
     app.data.advice && !app.form.by && el('p', { class: 'advice' }, pick(app.data.advice)),
-    app.trip() && !app.form.by && canAsk(app.trip(), app.data.trains) && askCard(app.trip(), app.data.trains),
     el('ul', { class: 'rides' }, rides.map(r => el('li', {},
       el('div', { class: 'ride-what' },
         el('h3', { dir: 'auto' }, pick(r.name)),
@@ -102,15 +99,14 @@ export function ridesSheet(app) {
         : r.url ? el('a', { class: 'ride-call quiet-call', href: r.url, target: '_blank', rel: 'noopener' }, icon('go'), t('openSite'))
         : el('span', { class: 'ride-app' }, t('inTheirApp'))))),
     driverDay(app) && driverLink(app),
-    app.data.pickups.length > 0 && rideCard(app));
+    el('a', { class: 'link icon-link', href: taxiPage(app) }, icon('phone'), t('taxi.title')));
 }
 
-// A ride between any two public places: open for people who came by road. By train the ride from the station comes first.
-function rideCard(app) {
-  const { by, date, people, arrive } = app.form, { pickups, rides, drives } = app.data;
-  const card = anyRide({ places: pickups, rides, km: drives.km, date, people: Math.min(people, MOST), at: toMinutes(arrive),
-    from: by ? 'mezairaa-bus' : 'liwa-station', to: app.order?.includes('liwa-village') ? 'liwa-village' : 'tal-moreeb' });
-  return by ? card : el('details', { class: 'gap-more any-more' }, el('summary', {}, t('rideElse')), card);
+// The price page opens with this trip in it: from the station, or from where they start.
+function taxiPage(app) {
+  const { by, station, people, arrive } = app.form;
+  const here = by ? TOWNS[app.start()]?.at ?? app.start() ?? '' : station, first = app.order?.find(id => id !== here);
+  return `taxi.html?${new URLSearchParams({ lang: language(), ...(here && { from: here }), ...(first && { to: first }), people: Math.min(people, MOST), at: toMinutes(arrive) })}`;
 }
 
 // What "how far" is measured from: the station, or for people who come by road the place they start from.

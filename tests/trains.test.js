@@ -49,7 +49,7 @@ for (const date of [THU, FRI, SAT]) {
   test(`on ${date}, the grid and the suggested day agree about the festival`, () => {
     for (const c of p.trainChoices({ station: 'liwa', date, people: 4, backBefore: 30 }, data.trains, data.plan)) {
       assert.equal(c.plan?.order.includes('liwa-village') ?? false, c.festival, `${c.arrive} to ${c.depart}`);
-      if (c.plan) assert.ok(taxiEstimate(c.trip, c.plan, data.rides, data.drives.km).high > 0);
+      if (c.plan) assert.ok(taxiEstimate(c.trip, c.plan, data.rides, data.drives).high > 0);
     }
   });
 }
@@ -97,7 +97,7 @@ test('the long day offers the busier day, and says what it costs', () => {
   assert.ok(busy.other.idle < busy.plan.idle);
   assert.equal(busy.extra, busy.other.driving - busy.plan.driving);
   assert.ok(busy.extra > RULES.extraDrive);
-  const cost = x => taxiEstimate(t, x, data.rides, data.drives.km);
+  const cost = x => taxiEstimate(t, x, data.rides, data.drives);
   assert.ok(cost(busy.other).low > cost(busy.plan).low);
 });
 

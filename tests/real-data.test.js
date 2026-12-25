@@ -52,7 +52,7 @@ for (const [a, b] of trips) {
     assert.ok(comfy.back <= t.depart - RULES.backBefore);
     assert.ok(comfy.leaveBy + driveMinutes(data.drives, plan.order.at(-1), 'liwa') <= t.depart - RULES.backBefore);
     assert.ok(plan.order.some(id => byId.get(id).localOwned === true), 'visits a local business');
-    assert.ok(taxiEstimate(t, comfy, data.rides, data.drives.km).high > 0);
+    assert.ok(taxiEstimate(t, comfy, data.rides, data.drives).high > 0);
   });
 }
 

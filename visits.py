@@ -54,10 +54,6 @@ REVIEW_ABOUT = ("food", "welcome", "speed", "price", "finding", "children")
 REVIEWS_FROM = 3        # a place's reviews show in complete groups of this many, so nobody can tell whose is whose
 REVIEW_DAYS = 90        # how far back they go
 CAFES_FOR_TOTALS = 3    # taps and visits are public only as a total of this many cafes: one cafe's numbers are its own
-ASKS_A_TRAIN = 80       # "we need a ride" groups for one train (up to 400 seats), or for one time from one place to another
-TRIPS_MOST = 3000       # asks from place to place that can be open at once, on all days: everybody's phone reads the totals
-HALF_HOUR = 30          # a ride from place to place is asked for by the half hour, so groups add up
-CAR_SEATS = 4           # people in one taxi: js/rules.js taxiSeats
 
 # The first shape of the file. Newer columns are added by ADDED, so an old file and a new one end up the same.
 TABLES = """
@@ -657,115 +653,6 @@ class Book:
                 one["hours"][str(row["hour"])] = row["n"]
         return sorted(found.values(), key=lambda w: (-w["n"], w["station"], w["what"]))
 
-    def train_runs(self, ask):
-        """Is it a train in our timetable (stations.json, beside places.json) on that date? js/planner.js runsOn() checks the same."""
-        at = f"{ask['train'] // 60:02}:{ask['train'] % 60:02}"
-        day = ("mon", "tue", "wed", "thu", "fri", "sat", "sun")[date.fromisoformat(ask["date"]).weekday()]
-        trains = json.loads(self.places_file.with_name("stations.json").read_text("utf-8"))["trains"]
-        return any(t["toStation"] == ask["station"] and t["arrives"] == at
-                   and t.get("validFrom", "") <= ask["date"] <= t.get("validTo", "9999") and day in t.get("weekdays", [day]) for t in trains)
-
-    def ask_ride(self, id, body, fresh=anybody):
-        """"We need a ride off this train": {"date", "station", "train" (minutes), "people"}, nothing else. The phone's
-        secret number lets it change its mind: asking again replaces the first ask, so a group is never counted twice.
-        {"from", "to", "at", "date", "people"} asks from any place on our list to another instead: see ask_trip."""
-        if type(body) is dict and set(body) == {"from", "to", "at", "date", "people"}:
-            return self.ask_trip(id, body, fresh)
-        if type(body) is not dict or set(body) != {"date", "station", "train", "people"}:
-            raise Problem(400)
-        whole = lambda n, low, high: type(n) is int and low <= n <= high
-        if not whole(body["train"], 0, DAY - 1) or not whole(body["people"], 1, MOST_PEOPLE):
-            raise Problem(400)
-        if type(body["station"]) is not str or not re.fullmatch(r"[a-z0-9-]{1,40}", body["station"]):
-            raise Problem(400)
-        if type(body["date"]) is not str or not re.fullmatch(r"\d{4}-\d{2}-\d{2}", body["date"], re.ASCII):
-            raise Problem(400)
-        try:
-            day = date.fromisoformat(body["date"])
-        except ValueError:
-            raise Problem(400)
-        today = cafe_today(self.clock())
-        if not today <= day <= today + timedelta(days=FURTHEST) or not self.train_runs(body):
-            raise Problem(400)
-        with closing(self.open()) as db, db:
-            db.execute("BEGIN IMMEDIATE")
-            db.execute("DELETE FROM rideAsks WHERE date < ?", (today.isoformat(),))
-            others = db.execute("SELECT COUNT(*) FROM rideAsks WHERE date = ? AND station = ? AND train = ? AND id != ?",
-                                (body["date"], body["station"], body["train"], id)).fetchone()[0]
-            if others >= ASKS_A_TRAIN:
-                raise Problem(429)
-            if not db.execute("SELECT 1 FROM rideAsks WHERE id = ?", (id,)).fetchone():
-                fresh("rides")
-            db.execute("""INSERT INTO rideAsks (id, date, station, train, people) VALUES (:id, :date, :station, :train, :people)
-                          ON CONFLICT (id) DO UPDATE SET date = :date, station = :station, train = :train, people = :people""",
-                       {**body, "id": id})
-
-    def pickups(self):
-        """The public places a ride can start or end at (data/pickups.json, beside places.json)."""
-        try:
-            return {p["id"] for p in json.loads(self.places_file.with_name("pickups.json").read_text("utf-8"))["places"]}
-        except FileNotFoundError:
-            return set()
-
-    def ask_trip(self, id, body, fresh=anybody):
-        """"We need a ride" from one public place to another. `at` is minutes after midnight on `date`, kept as the nearest
-        half hour of that same day. Answers what we kept. Same number, same rule: a new ask replaces the old one."""
-        whole = lambda n, low, high: type(n) is int and low <= n <= high
-        places = self.pickups()
-        if any(type(body[k]) is not str or body[k] not in places for k in ("from", "to")) or body["from"] == body["to"]:
-            raise Problem(400)
-        if not whole(body["at"], 0, DAY - 1) or not whole(body["people"], 1, MOST_PEOPLE):
-            raise Problem(400)
-        if type(body["date"]) is not str or not re.fullmatch(r"\d{4}-\d{2}-\d{2}", body["date"], re.ASCII):
-            raise Problem(400)
-        try:
-            day = date.fromisoformat(body["date"])
-        except ValueError:
-            raise Problem(400) from None
-        today = cafe_today(self.clock())
-        if not today <= day <= today + timedelta(days=FURTHEST):
-            raise Problem(400)
-        ask = {**body, "at": min((body["at"] + HALF_HOUR // 2) // HALF_HOUR * HALF_HOUR, DAY - HALF_HOUR)}
-        with closing(self.open()) as db, db:
-            db.execute("BEGIN IMMEDIATE")
-            db.execute("DELETE FROM rideAsks WHERE date < ?", (today.isoformat(),))
-            alike, every = db.execute("""SELECT COALESCE(SUM(date = :date AND train = :at AND fromPlace = :from AND toPlace = :to), 0), COUNT(*)
-                                       FROM rideAsks WHERE station = '' AND id != :id""", {**ask, "id": id}).fetchone()
-            if alike >= ASKS_A_TRAIN or every >= TRIPS_MOST:
-                raise Problem(429)
-            if not db.execute("SELECT 1 FROM rideAsks WHERE id = ?", (id,)).fetchone():
-                fresh(f"rides/{ask['from']}/{ask['to']}")  # there and back are two asks, so a hall has room for both
-            db.execute("""INSERT INTO rideAsks (id, date, station, train, people, fromPlace, toPlace) VALUES (:id, :date, '', :at, :people, :from, :to)
-                          ON CONFLICT (id) DO UPDATE SET date = :date, station = '', train = :at, people = :people, fromPlace = :from, toPlace = :to""",
-                       {**ask, "id": id})
-        return ask
-
-    def ride_trips(self):
-        """The same totals as ride_asks, for rides from place to place:
-        [{"date", "at", "from", "to", "people", "cars", "groups"}], soonest first."""
-        with closing(self.open()) as db:
-            rows = db.execute("""SELECT date, train AS at, fromPlace AS "from", toPlace AS "to", SUM(people) AS people,
-                                   SUM((people + :seats - 1) / :seats) AS cars, COUNT(*) AS groups
-                                 FROM rideAsks WHERE date >= :today AND station = '' GROUP BY date, train, fromPlace, toPlace
-                                 ORDER BY date, train, fromPlace, toPlace""",
-                              {"today": cafe_today(self.clock()).isoformat(), "seats": CAR_SEATS})
-            places = self.pickups()
-            return [dict(row) for row in rows if row["from"] in places and row["to"] in places]
-
-    def unask_ride(self, id):
-        with closing(self.open()) as db, db:
-            db.execute("DELETE FROM rideAsks WHERE id = ?", (id,))
-
-    def ride_asks(self):
-        """How many people asked for a ride off each coming train, and how many cars that is (one group never shares):
-        public, for drivers. [{"date", "station", "train", "people", "cars"}], soonest first. No secret numbers."""
-        today = cafe_today(self.clock()).isoformat()
-        with closing(self.open()) as db:
-            rows = db.execute("""SELECT date, station, train, SUM(people) AS people, SUM((people + :seats - 1) / :seats) AS cars
-                                 FROM rideAsks WHERE date >= :today AND station != '' GROUP BY date, station, train ORDER BY date, train, station""",
-                              {"today": today, "seats": CAR_SEATS})
-            return [dict(row) for row in rows]
-
     def numbers(self):
         """The public counts (numbers.html): only totals, never one cafe's."""
         with closing(self.open()) as db, db:
@@ -776,7 +663,7 @@ class Book:
         with_taps = {row["place"] for row in days}
         visits = {"taps": sum(r["expected"] + (r["cancelled"] or 0) for r in days), "came": sum(r["arrived"] or 0 for r in days)}
         return {"cafes": cafes, "visits": visits if len(with_taps) >= CAFES_FOR_TOTALS else None, "visitsFrom": CAFES_FOR_TOTALS,
-                "ridePeople": sum(r["people"] for r in self.ride_asks() + self.ride_trips()), "wishes": sum(w["n"] for w in self.wishes()), "days": WISH_DAYS,
+                "wishes": sum(w["n"] for w in self.wishes()), "days": WISH_DAYS,
                 "answers": answers, "helped": helped}
 
     def visits_of(self, place):
