@@ -36,7 +36,7 @@ This is our survey, separate from the app tests below. We asked 10 people who ha
 | Too crowded, and it repeats details such as the weather (Person 4). | **Done the same day:** visitors now see the weather only with their day plan. The cafe's board lists each train once and folds the rest away. Home's smaller links are behind one tap, and the food page folds away its made-up examples. |
 | No cafe reviews (Person 5). | **Done the same day:** when a cafe marks a group as here, their phone asks how it was. They answer with taps: no account, no name, no typing. A cafe's reviews show in groups of three, so nobody can tell whose is whose. |
 | Person 7 wanted a calendar for the train dates. | **Done the same day:** a tap on the day opens a calendar. |
-| Person 7 wanted an app version. | **Done the same day:** **Get the app** on Home shows how to add Qadimoon to the phone's home screen. It is the same web app; it isn't in the app stores. |
+| Person 7 wanted an app version. | Qadimoon is a web app, so there is nothing to download. Any phone can add it to its home screen from the browser's menu. We added a **Get the app** button the same day, and later took it off to keep Home short. |
 | The message on a tab that doesn't work yet was too small (Person 7). | **Done the same day:** it is larger now, with a gold border. |
 | A host wasn't told that we approve public events (Person 7). | **Done the same day:** the host now sees "Waiting for our approval". |
 | Adding a business asked for exact coordinates (Person 8). | **Done the same day:** an owner can paste the place's Google Maps link on [Add your business](https://track2.technebula.org/mine.html). |

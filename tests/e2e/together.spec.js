@@ -14,7 +14,17 @@ for (const lang of LANGS) {
 		await page.getByRole("link", { name: say("together.make") }).click();
 		await page.getByRole("button", { name: say("together.form.send") }).click();
 		await expect(page.locator("#news")).toHaveText(say("together.wrong.title")); // says what is missing, and where
-		await page.locator("form input[type=text]").nth(0).fill("Farm <b>morning</b>");
+		// The limit is said only to someone who goes over it, and goes away when they shorten it.
+		const name = page.locator("form input[type=text]").nth(0);
+		await name.fill("a".repeat(60));
+		await expect(page.locator("#news")).toHaveText("");
+		await name.fill("a".repeat(61));
+		await expect(page.locator("#news")).toHaveText(say("together.wrong.titleLong"));
+		await expect(page.locator("#news")).toBeInViewport();
+		await page.getByRole("button", { name: say("together.form.send") }).click();
+		await expect(page.locator("#news")).toHaveText(say("together.wrong.titleLong"));
+		await name.fill("Farm <b>morning</b>");
+		await expect(page.locator("#news")).toHaveText("");
 		await page.locator("form input[type=text]").nth(1).fill("The gate");
 		await page.locator("form textarea").first().fill("20 chairs");
 		await clean(page);

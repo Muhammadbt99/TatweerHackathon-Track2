@@ -147,7 +147,6 @@ function draw() {
   const other = language() === 'en' ? 'ar' : 'en';
   Object.assign($('lang'), { textContent: other === 'ar' ? 'عربي' : 'EN', lang: other, title: t('otherLanguage') });
   $('title').textContent = t('numbers.title');
-  $('proof-lede').textContent = t('proof.lede');
   $('replay-title').textContent = t('proof.title');
   $('replay-rule').textContent = t('proof.rule');
   $('replay-slower').textContent = t('proof.slower');

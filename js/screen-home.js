@@ -13,7 +13,9 @@ import { save } from './store.js';
 import { copySheet } from './messages.js';
 import { backByCard } from './back-by.js';
 import { savedLink } from './saved-plan.js';
-import { installItem } from './install.js';
+
+// No "install the app" bar from Chrome over the page.
+addEventListener('beforeinstallprompt', event => event.preventDefault());
 
 // The words in the sky: the Arabic name and what it means, then what it does.
 export function homeSky() {
@@ -60,7 +62,7 @@ export function homeScreen(app) {
     el('p', { class: 'home-note' }, t('homeNote')),
     el('ul', { class: 'home-foot' }, el('li', {}, el('a', { href: `food.html?${lang}${isDemo ? '&demo=1' : ''}` }, t('foodLink'))),
       el('li', {}, el('a', { href: `taxi.html?${lang}` }, t('taxi.short'))),
-      savedLink(app), installItem(app)),
+      savedLink(app)),
     askLink(),
     history(app));
 }
