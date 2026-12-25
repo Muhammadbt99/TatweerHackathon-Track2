@@ -29,11 +29,9 @@ export const SCENES = [
   },
   {
     id: 'train', focus: 'phone', side: 'board', caption: 'train', hold: 7500,
-    steps: [{ press: 'openTrain' }, { wait: 900 }, { show: '#main .times', look: true }],
-    read: {
-      arrive: { frame: 'phone', selector: '#time-arrive', from: 'value', kind: 'time' },
-      depart: { frame: 'phone', selector: '#time-depart', from: 'value', kind: 'time' },
-    },
+    // any way they come: a look at Car, then back to the train of the example day
+    steps: [{ press: 'openTrain' }, { wait: 1500 }, { press: 'pickCar', look: true }, { wait: 2200, look: true },
+      { press: 'pickTrain', only: '#main .ways [data-way="car"][aria-pressed="true"]' }, { wait: 700 }, { show: '#main .times', look: true }],
   },
   {
     id: 'day', focus: 'phone', side: 'board', caption: 'day', hold: 7500,
@@ -121,7 +119,7 @@ export const SCENES = [
     id: 'business', focus: 'side', side: 'biz', caption: 'business', hold: 7500,
     steps: [{ wait: 400 }, { show: '#day', frame: 'biz', block: 'start' }],
     read: {
-      about: { frame: 'biz', selector: '.biz-day .biz-big', kind: 'text', settle: true },
+      busy: { frame: 'biz', selector: '.biz-day .biz-big', kind: 'timeIn', settle: true },
       open: { frame: 'biz', selector: '.biz-plan .open', kind: 'timeIn', settle: true },
     },
   },

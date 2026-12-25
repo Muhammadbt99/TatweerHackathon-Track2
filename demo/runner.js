@@ -8,10 +8,12 @@
 
 // name → where the button is, and what must be true before we press it
 export const SAFE = {
-  // Home: the "I'm visiting by train" door, which opens My train
+  // Home: the "I'm coming to Liwa" door, which opens My trip
   openTrain: { selector: '#main .door.visit' },
-  // My train: open "Which train should I buy?" (only if it is closed, or we would close it)
-  // My train: "Plan my day"
+  // My trip: how you come
+  pickCar: { selector: '#main .ways [data-way="car"]' },
+  pickTrain: { selector: '#main .ways [data-way="train"]' },
+  // My trip: "Plan my day"
   planDay: { selector: '#main form.tray button.big[type="submit"]', word: 'planIt' },
   // My day: "I'm coming", only while nothing has been sent to that place yet
   imComing: { selector: '#main .invite button.coming', unless: '#main .told' },

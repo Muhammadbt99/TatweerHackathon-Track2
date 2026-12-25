@@ -5,7 +5,7 @@
 export const CAPTIONS = {
   home: {
     kicker: { en: 'Qadimoon · قادمون', ar: 'قادمون · Qadimoon' },
-    main: { en: 'The train tells Liwa who is coming.', ar: 'القطار يخبر ليوا بمن هو قادم.' },
+    main: { en: 'Visitors and Liwa get ready for each other.', ar: 'الزوار وليوا يستعد كل منهما للآخر.' },
     sub: {
       en: 'A visitor’s phone, playing an example day in the real app. A Liwa cafe’s screen joins in when it hears from them.',
       ar: 'هاتف زائر يعرض يومًا تجريبيًا في التطبيق الحقيقي. وتنضم شاشة مقهى في ليوا حين يصلها خبره.',
@@ -13,11 +13,10 @@ export const CAPTIONS = {
   },
   train: {
     kicker: { en: 'The visitor', ar: 'الزائر' },
-    main: { en: 'In on the {arrive}, home on the {depart}: the train sets the day.', ar: 'الوصول بقطار {arrive} والعودة بقطار {depart}: القطار يحدد اليوم.' },
-    fallback: { en: 'First, the visitor picks their trains: the train sets the day.', ar: 'أولًا، يختار الزائر قطاريه: القطار يحدد اليوم.' },
+    main: { en: 'Pick how you come, and your two times.', ar: 'اختر كيف تأتي، ثم وقتيك.' },
     sub: {
-      en: 'Tap a train time from the timetable, or type the times on your ticket.',
-      ar: 'اضغط على موعد قطار من الجدول، أو اكتب مواعيد تذكرتك.',
+      en: 'Car, train, bus, taxi or tour. The day is built around your times.',
+      ar: 'سيارة أو قطار أو حافلة أو سيارة أجرة أو جولة. ويُبنى اليوم على وقتيك.',
     },
   },
   day: {
@@ -82,11 +81,11 @@ export const CAPTIONS = {
   },
   business: {
     kicker: { en: 'Any Liwa business · For businesses', ar: 'أي عمل في ليوا · للأعمال' },
-    main: { en: '{about} today. The first gets in at {open}.', ar: '{about} اليوم. يصل الأول الساعة {open}.' },
+    main: { en: 'First train in: {open}. Likely busiest by train: around {busy}.', ar: 'أول قطار يصل: {open}. الأكثر ازدحامًا بالقطار على الأرجح: نحو {busy}.' },
     fallback: { en: 'When do the trains come in? Two weeks ahead, for any shop or cafe.', ar: 'متى تصل القطارات؟ أسبوعان مقدمًا، لأي متجر أو مقهى.' },
     sub: {
-      en: 'And the hours likely to be busy. An estimate, not a count.',
-      ar: 'والساعات التي يُتوقع فيها الازدحام، وهو تقدير وليس عددًا.',
+      en: 'Two weeks ahead. An estimate, not a count.',
+      ar: 'لأسبوعين مقدمًا. تقدير وليس عددًا.',
     },
   },
   listing: {
@@ -111,15 +110,15 @@ export const HONEST = {
         'The real app you just watched, working offline',
         'Train times and places, each with a source',
         'Two weeks of visitor estimates for any business',
-        'Tried by 3 people outside our team, on video calls',
-        'A farm in Liwa agreed in writing to be listed',
+        'Tested by 7 people, 3 of them on video calls',
+        'A Liwa cafe agreed in writing to be listed',
       ],
       ar: [
         'التطبيق الحقيقي الذي شاهدته، ويعمل بلا إنترنت',
         'مواعيد القطارات والأماكن، ولكل منها مصدر',
         'تقديرات الزوار لأسبوعين لأي عمل',
-        'جرّبه 3 أشخاص من خارج فريقنا عبر مكالمات فيديو',
-        'مزرعة في ليوا وافقت كتابيًا على إدراجها',
+        'جرّبه 7 أشخاص، 3 منهم عبر مكالمات فيديو',
+        'مقهى في ليوا وافق كتابيًا على إدراجه',
       ],
     },
   },
