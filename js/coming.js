@@ -15,6 +15,7 @@ import { timeFlaps } from './flaps.js';
 import { makeSound } from './sound.js';
 import { followOwners } from './owner-news.js';
 import { loadReviews, reviewCard } from './reviews.js';
+import { notSent } from './not-sent.js';
 
 // A quiet "sent" sound, only after a real press of Send (the press is the tap browsers ask for before
 // any sound). The app has no settings screen, so it follows a stored choice that starts on.
@@ -252,10 +253,12 @@ export function lostVisits(app) {
 
 // ---------- on the Now screen ----------
 
-// Running late? One press tells the cafe.
+// Running late? One press tells the cafe. What still waits for a signal says so here too.
 export function boardNews(app) {
   return Object.keys(app.sent).map(id => {
-    const state = says(app, id), place = placeOf(app, id);
+    const state = says(app, id), place = placeOf(app, id), { wait, cancel } = app.sent[id];
+    const later = cancel && ['same', 'moved', 'gone'].includes(state) ? 'cancel' : state === 'waiting' || (wait && state === 'moved') ? 'send' : null;
+    if (later) return el('button', { class: 'second news', type: 'button', 'data-coming': id, onclick: () => comingSheet(app, place) }, icon('clock'), notSent(later, pick(place.name)));
     if (state !== 'moved' && state !== 'gone') return null;
     const words = state === 'gone' ? t('tellNotComing', { place: pick(place.name) })
       : t('tellNewTime', { place: pick(place.name), time: time(planned(app, id).expected) });
