@@ -71,7 +71,7 @@ flowchart TB
 1. **The plan is made on the phone.** The planner takes two train times and finds open places that fit, ending 30 minutes before the train home. No server is needed for this part.
 2. **The visitor chooses to tell someone.** "I'm coming" sends the cafe, the date, how many people, the two trains and the time they should arrive. It sends no name, phone number or location.
 3. **The cafe sees it within seconds.** Its board asks the server for news every second and a half.
-4. **Visits don't stay.** A cafe's day ends at 4 am. The next time its screen is used, the old visits are cleared and only the totals are kept. Reviews and plan feedback stay too, with no name.
+4. **Visits don't stay.** A cafe's day ends at 4 am. Then its visits are deleted and only the totals are kept. Reviews and plan feedback stay too, with no name.
 
 ## 3. Technical notes
 
@@ -142,7 +142,7 @@ GitHub runs them on every push: [see the results](https://github.com/Muhammadbt9
 | Day planner, countdown, offline use | **Live** |
 | "I'm coming", cafe's board, "We need a ride" | **Live and working.** The cafe and the numbers you see in the demo are **examples** |
 | La Familia Farm's listing | **Real,** with the farm's written permission. Shown as "Coming soon" |
-| Sables Cafe Liwa's listing | **Real,** the owner agreed in writing on 24 December ([contact log](evidence/contact-log.csv)) |
+| Sables Cafe Liwa's listing | **Real,** the cafe agreed in writing on 24 December ([contact log](evidence/contact-log.csv)) |
 | Sample menus and their photos on the food page | **Examples,** each business marked "Example: made up" |
 | Drive times | **Calculated** from road maps, plus 25% to be safe |
 | Number of visitors expected | **Our estimate,** from published ticket sales. It is a high one, because nobody publishes how many people get off at Liwa |
@@ -177,7 +177,7 @@ It first agreed on 18 December, with two conditions. The [listing](https://track
 
 ## 7. Changes since Milestone 3
 
-### Three changes people asked for
+### Three changes after people talked to us
 
 | Someone told us | Before | Now |
 | --- | --- | --- |

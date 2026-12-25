@@ -753,6 +753,16 @@ def new_board(place, address, book, said_yes=False):
               "with --owner-yes instead of --new-board.")
 
 
+def keep_tidy(book, every=600):
+    """Yesterday's visits are deleted within ten minutes of the day's end, whether or not anybody opens a board."""
+    while True:
+        try:
+            book.tidy()
+        except Exception as error:  # a busy file: the next round does it
+            print("Could not tidy up:", type(error).__name__, file=sys.stderr, flush=True)
+        time.sleep(every)
+
+
 def main():
     options = argparse.ArgumentParser(description="Run Liwa by Train on this computer.")
     options.add_argument("port", nargs="?", type=int, default=8000)
@@ -850,6 +860,7 @@ def main():
         pass
     # Docker stops us with SIGTERM, and for the first process in a container Python would not even notice.
     signal.signal(signal.SIGTERM, lambda *_: threading.Thread(target=server.shutdown).start())
+    threading.Thread(target=keep_tidy, args=(book,), daemon=True).start()
     server.serve_forever()
     server.finish()
 

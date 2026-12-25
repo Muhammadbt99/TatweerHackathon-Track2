@@ -9,7 +9,7 @@
 | [test-plan.md](test-plan.md) | Our three claims and how we test each one. Claim 3 (the planner test) was written on 10 Dec, before testing anybody, and changed once on 13 Dec (15 to 20 minutes), still before testing. Claims 1 and 2 were added on 13 Dec, before any testing of them. | Ready |
 | [observer-sheet.md](observer-sheet.md) | One sheet per tester, filled in on paper | Ready |
 | [results.csv](results.csv) | One row per tester (codes P01, P02..., no names) | The sheet for claim 3 |
-| [contact-log.csv](contact-log.csv) | Every business we message, including "no reply" | 18 Dec 2026: La Familia Farm said yes. 24 Dec 2026: Sables Cafe Liwa said yes, and 18 more businesses emailed. |
+| [contact-log.csv](contact-log.csv) | Every business we message, including "no reply" | 18 Dec 2026: La Familia Farm said yes. 24 Dec 2026: Sables Cafe Liwa said yes. 44 places emailed so far. |
 | [partnership-la-familia-farm.md](partnership-la-familia-farm.md) | La Familia Farm's emails, word for word, with screenshots | 18 Dec 2026: agreed to be listed. 19 Dec 2026: confirmed it is working with us |
 | [testing.md](testing.md) | Seven people tested the app: what they said, and what we changed | Done. They tried the app; this is not the claim 3 test |
 | [drive-check.csv](drive-check.csv) | Our drive times checked by hand on Google Maps | The sheet for drive times |
@@ -42,9 +42,9 @@ It does not read single visits. It reads **day totals**: `--counts` prints every
 ## What the board keeps, and for how long (the 4 am rule)
 
 From `visits.py`. A cafe's day ends at 4 am, UAE time.
-- **Each visit** (place, date, people, the times sent, trains, "They came" and its time `cameAt`, and the marks for a stage tap or a cancelled tap) is kept from when it is sent (up to 31 days ahead) until its cafe day ends. After 4 am, the next time a visitor sends, a board opens on a new day, or someone downloads the counts, finished days are added up and their visits deleted, stage taps included.
+- **Each visit** (place, date, people, the times sent, trains, "They came" and its time `cameAt`, and the marks for a stage tap or a cancelled tap) is kept from when it is sent (up to 31 days ahead) until its cafe day ends. After 4 am, within ten minutes, finished days are added up and their visits deleted, stage taps included.
 - **The day totals** (taps still on and their people, people who came, taps that came, on time against the last and the first time sent, cancelled taps) stay with no end date. They are what claim 1 is scored from, and they have no names or phone numbers.
-- **The owner's Open, Busy or Closed today, and their short line,** are shown only for the cafe day they were said; old ones are deleted the next time any owner sets one.
+- **The owner's Open, Busy or Closed today, and their short line,** are shown only for the cafe day they were said, and deleted when it ends.
 
 ## Scoring claim 2
 
@@ -63,7 +63,7 @@ The script uses the pass rule from [test-plan.md](test-plan.md) and nothing else
 
 **results.csv.** Copy each observer sheet into one row. `really_back_at` is the time the **marker** worked out with Google Maps, without knowing the group. Use `yes`/`no`. Put commas inside "quotes". Never delete a row because it failed.
 
-**contact-log.csv.** One row per message or call.
+**contact-log.csv.** One row per message. The team also phoned around 30 businesses; those calls are not in this file.
 - Only public business numbers (a sign, a website, a map listing). Write where you found the number in `where_we_found_the_number`.
 - `reply`: what they said, or `no reply`.
 - `said_yes`: `yes` only if the owner clearly agreed to be in the app. Only then may anyone set `ownerAgreed: true` in `data/places.json`.

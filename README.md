@@ -103,7 +103,7 @@ People come to Liwa by car, bus, taxi and tour, and since 30 November 2026 by tr
 
 ## 4. Testable claims
 
-We wrote down what success means, and what would prove us wrong, before any pilot. The [pilot](docs/pilot.md) measures the first one, and asks the owner and the driver if they would keep it. The other two have their own checks with people. We will publish every result:
+We wrote down what success means, and what would prove us wrong, before any pilot. The [pilot](docs/pilot.md), from 11 January, uses the same numbers as the first one, and asks the owner and the driver if they would keep it. The other two have their own checks with people. We will publish every result:
 
 1. **Owners:** at least 40% of "I'm coming" taps become a real visit, and 70% of those arrive within 20 minutes of the time we gave.
 2. **Locals:** at least 3 of 5 adults who live or run a business in Liwa name the same quiet hours our data found, without being told.

@@ -67,6 +67,10 @@ We read these times in Etihad Rail's feed (`er-feed`) for every day to 3 January
 | --- | --- | --- | --- |
 | `gn-liwa2027` | [Gulf News: Liwa Festival 2027 dates and attractions](https://gulfnews.com/uae/abu-dhabi/liwa-festival-2027-dates-nitro-circus-and-top-attractions-in-abu-dhabi-1.500715332) | 18 Oct 2026 | The dated events (Nitro Circus 19–20 Dec, freestyle, drift, the Tal Moreeb Car Championship 30 Dec–2 Jan and the rest) and the heritage village, falconry tent, poetry and traditional games. No start times are published. |
 | `prn-liwa2027` | [Liwa International Festival 2027 press release](https://www.prnewswire.com/ae/news-releases/liwa-international-festival-2027-returns-to-al-dhafra-region-with-new-experiences-global-entertainment-and-more-to-discover-302912184.html) | Oct 2026 | The same programme. |
+| `rrcdr-liwa2027` | [Ruler's Representative in Al Dhafra: the festival opens](https://www.rrcdr.gov.ae/ar-AE/Media-Centre/News/News_772) (official, Arabic) | 12 Dec 2026 | Nitro Circus comes back on 26 and 27 December. |
+| `liwavillage-home` | [Liwa Village](https://liwavillage.ae/en/) (official) | read 25 Dec 2026 | Nitro Circus Crossover, Sat 26 and Sun 27 December. |
+| `rage-oasis` | [The Rage Oasis](https://therage.ae/e/the-rage-oasis-by-athar) (the organiser) | read 25 Dec 2026 | 11 December to 2 January, 10 am to midnight, ticketed. |
+| `fact-rage` | [FACT: RAGE Oasis Liwa](https://www.factmagazines.com/uae/abu-dhabi/rage-oasis-liwa-abu-dhabi) | 17 Dec 2026 | Food and shops beneath the Liwa Sign, until 2 January. |
 
 ## Getting around
 

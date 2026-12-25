@@ -948,6 +948,19 @@
   },
   {
    "name": {
+    "en": "Nitro Circus",
+    "ar": "نيترو سيركس"
+   },
+   "from": "2026-12-26",
+   "to": "2026-12-27",
+   "station": "liwa",
+   "sourceIds": [
+    "rrcdr-liwa2027",
+    "liwavillage-home"
+   ]
+  },
+  {
+   "name": {
     "en": "Sand-dune freestyle shows",
     "ar": "عروض الاستعراض الحر على الكثبان"
    },
@@ -1204,6 +1217,19 @@
    "sourceIds": [
     "gn-liwa2027",
     "prn-liwa2027"
+   ]
+  },
+  {
+   "name": {
+    "en": "RAGE Oasis, food and shops by the Liwa Sign",
+    "ar": "RAGE Oasis: مطاعم ومتاجر عند لوحة ليوا"
+   },
+   "from": "2026-12-11",
+   "to": "2027-01-02",
+   "station": "liwa",
+   "sourceIds": [
+    "rage-oasis",
+    "fact-rage"
    ]
   }
  ]

@@ -37,7 +37,8 @@
 .biz-view { position: fixed; inset: 0; z-index: 0; border-radius: 0; }
 .biz-page .bar, .biz-page main { position: relative; z-index: 1; }
 .biz-page .bar { background: rgb(11 20 48 / .55); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
-.biz-page .gap-sheet { margin-top: clamp(40px, 16svh, 160px); background: rgb(251 240 218 / .97); box-shadow: 0 -10px 40px rgb(0 0 0 / .25); }
+.biz-page .gap-sheet { margin-top: 0; background: rgb(251 240 218 / .97); box-shadow: 0 -10px 40px rgb(0 0 0 / .25); }
+@media (min-width: 700px) { .biz-page .gap-sheet { margin-top: clamp(40px, 16svh, 160px); } } /* room for the picture: on a phone it was only empty sky */
 .biz-page h1 { color: var(--night); }
 .biz-day { background: #fff8ea; box-shadow: 0 10px 24px -14px rgb(60 40 10 / .5); }
 .biz-tile { box-shadow: 0 6px 14px -10px rgb(60 40 10 / .6); transition: transform .15s; }

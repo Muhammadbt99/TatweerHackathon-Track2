@@ -1041,6 +1041,21 @@ class OwnersSayHowTodayIs(Running):
         with closing(sqlite3.connect(self.book.file)) as db:
             self.assertEqual(db.execute("SELECT place FROM says").fetchall(), [("other-cafe",)])
 
+    def test_the_day_is_deleted_at_its_end_even_if_nobody_opens_the_app(self):
+        self.tell({"status": "closed"})
+        with closing(sqlite3.connect(self.book.file)) as db, db:
+            db.execute("INSERT INTO visits (id, place, date, people, expected, firstExpected, trainIn, trainHome) VALUES ('a', 'palm-cafe', '2026-12-19', 3, 960, 960, 930, 1160)")
+        rows = lambda table: sqlite3.connect(self.book.file).execute(f"SELECT COUNT(*) FROM {table}").fetchone()[0]
+        four = datetime(2026, 12, 20, 0, 0, tzinfo=timezone.utc).timestamp()  # 04:00 in the UAE
+        self.time = four - 60
+        self.book.tidy()
+        self.assertEqual((rows("visits"), rows("says"), rows("days")), (1, 1, 0))
+        self.time = four
+        self.book.tidy()
+        self.book.tidy()
+        self.assertEqual((rows("visits"), rows("says"), rows("days")), (0, 0, 1))
+        self.assertEqual(self.book.all_counts()[0]["people"], 3)
+
     def test_only_places_visitors_can_send_to_are_public(self):
         self.tell({"status": "open"}, place="said-nothing")  # it has a board, but its owner has not agreed in places.json
         self.assertEqual(self.says(), {})

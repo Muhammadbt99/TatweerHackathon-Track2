@@ -106,7 +106,7 @@ function draw(focus = null) {
     if (!byPhone) form.people = Math.min(form.people, MOST);
     const open = openAt(place, form.date, form.at);
     show(!byPhone && el('p', { class: 'join-note' }, t('car.lede')),
-      cafes.length > 1 ? choose('cafe', 'place', cafes.map(p => [p.id, screens.includes(p.id) || !p.town ? pick(p.name) : `${pick(p.name)}${t('comma')}${lang === 'ar' ? p.townAr : p.town}`]), false) : el('p', { class: 'join-train car-cafe' }, pick(place.name)),
+      cafes.length > 1 ? choose('cafe', 'place', cafes.map(p => [p.id, screens.includes(p.id) || !p.town || /Liwa/.test(p.town) ? pick(p.name) : `${pick(p.name)}${t('comma')}${lang === 'ar' ? p.townAr : p.town}`]), false) : el('p', { class: 'join-train car-cafe' }, pick(place.name)),
       el('div', { class: 'car-picks' },
         choose('day', 'date', days().map(d => [d, d === today ? t('todayWord') : dateText(d, lang, false)]), false),
         choose('at', 'at', slots(form.date).map(at => [at, time(at)])),
@@ -219,7 +219,8 @@ async function start() {
   const day = wants.get('date'), hour = Math.ceil(Number(wants.get('at')) / STEP) * STEP; // from food.html: the time they chose there
   if (place && days().includes(day) && slots(day).includes(hour)) Object.assign(form, { date: day, at: hour });
   else for (const date of place ? days() : []) {
-    const at = slots(date).find(m => (date !== clock.date || m >= form.at) && openAt(place, date, m));
+    const free = slots(date).filter(m => (date !== clock.date || m >= form.at) && openAt(place, date, m));
+    const at = free.find(m => m >= 10 * 60) ?? free[0]; // looked at in the night, nobody means six in the morning
     if (at !== undefined) { Object.assign(form, { date, at }); break; }
   }
   draw();

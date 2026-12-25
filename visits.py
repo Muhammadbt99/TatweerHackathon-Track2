@@ -311,6 +311,15 @@ class Book:
                    {"today": today, "near": ON_TIME})
         db.execute("DELETE FROM visits WHERE date < ?", (today,))  # demo visits too
 
+    def tidy(self):
+        """Everything that was only for a day goes when that day ends, even if nobody opens the app (serve.py, every ten minutes)."""
+        today = cafe_today(self.clock()).isoformat()
+        with closing(self.open()) as db, db:
+            db.execute("BEGIN IMMEDIATE")
+            self.close_old_days(db)
+            for table in ("says", "ready", "rideAsks"):
+                db.execute(f"DELETE FROM {table} WHERE date < ?", (today,))
+
     # ---------- boards and their keys ----------
 
     def new_board(self, place):
