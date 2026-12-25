@@ -45,7 +45,7 @@ A free phone app for people coming to Liwa, and the people who welcome them.</p>
 | --- | --- | --- |
 | **Working MVP** | ✅ Live, in English and Arabic, works offline<br>✅ More than 600 automatic tests | [App](https://track2.technebula.org/) · [Demo](https://track2.technebula.org/demo/) · [Tests](https://github.com/Muhammadbt99/TatweerHackathon-Track2/actions/workflows/tests.yml) |
 | **Problem and fit** | ✅ Each problem, who says it, and what we built for it | [The problem](docs/problem.md) · [Sources](docs/sources.md) |
-| **Evidence from users** | ✅ 10 testers, on recorded video calls, and what we changed<br>✅ 10 of 10 people we asked who have been to Liwa said it would have helped | [Testing](evidence/testing.md) |
+| **Evidence from users** | ✅ 10 testers, on recorded video calls. At least six have been to Liwa<br>✅ Seven of their ideas, built the same day they asked<br>✅ 10 of 10 people we asked who have been to Liwa said it would have helped | [Testing](evidence/testing.md) |
 | **Novelty** | ✅ A cafe knows who is coming before they arrive | [Section 3](#3-the-solution) · [What already exists](docs/what-exists.md) |
 | **Feasibility** | ✅ AED 0 to run, one volunteer | [Feasibility](docs/feasibility.md) · [One-cafe pilot](docs/pilot.md) |
 | **Partnership** | ✅ A Liwa farm and Al Dhafra Honey each confirmed in writing that they are working with us<br>✅ Sables Cafe in Liwa agreed in writing to be listed: “we’re proud to be part of your inspiring project” | [Sables Cafe’s message](evidence/sables-cafe.md)<br>[The farm’s emails](evidence/partnership-la-familia-farm.md)<br>[Al Dhafra Honey’s message](evidence/al-dhafra-honey.md) |
@@ -60,10 +60,14 @@ A free phone app for people coming to Liwa, and the people who welcome them.</p>
 
 ## 1. The problem
 
-People come to Liwa by car, bus, taxi and tour, and since 30 November 2026 by train. [Six of the eight trains](docs/problem.md#how-many-this-could-help) from Abu Dhabi on 18 and 19 December were fully booked days before. Neither side knows enough about the other:
+**The train knew. The cafe didn't.**
 
-- **A visitor** doesn't know what's open, or how they'll get around.
-- **A cafe** doesn't know how many are coming, or when. It could make too much, or run out.
+[Six of the eight trains](docs/problem.md#how-many-this-could-help) from Abu Dhabi to Liwa on 18 and 19 December were fully booked days before they left. We found nothing that told a Liwa cafe how many people were coming. So both sides guess:
+
+- **The cafe:** how much should we prepare? Too much is wasted. Too little, and people leave hungry.
+- **The visitor:** what's open, and how do I get around? It's the same by car, bus, taxi or tour.
+
+**Qadimoon connects them with one tap: "I'm coming".**
 
 [Who says so, and what we built for each](docs/problem.md).
 
@@ -122,7 +126,7 @@ To add a station, we add its places and times. Liwa and Madinat Zayed work today
 
 ## 7. Evidence
 
-- **10 people outside our team have tested the app** on recorded video calls. One said "overall well built, quite easy to understand". What they said, and what we changed: [evidence/testing.md](evidence/testing.md).
+- **10 people outside our team have tested the app** on recorded video calls. At least six of them have been to Liwa. One said "overall well built, quite easy to understand". What they said, and what we changed: [evidence/testing.md](evidence/testing.md).
 - **La Familia Farm in Liwa confirmed in writing** on 19 December 2026 that it is working with us on Qadimoon. It shows as **Coming soon**, because its egg sales are paused and it takes no visitors.
 - **Al Dhafra Honey in Al Sila' confirmed in writing** on 25 December 2026 that it is working with us on Qadimoon. Its prices and its own website are in the app ([its message, on WhatsApp](evidence/al-dhafra-honey.md)).
 - **Sables Cafe in Liwa agreed in writing** on 24 December 2026 to be listed, and is happy for us to mention it to the judges. It has its own card in the app, and the planner can put it in a day ([its message, on Instagram](evidence/sables-cafe.md)).
@@ -135,6 +139,8 @@ To add a station, we add its places and times. Liwa and Madinat Zayed work today
 - **Sables Cafe in Liwa** agreed to be listed, and has its own card in the app.
 - **[Taxis and phone numbers](https://track2.technebula.org/taxi.html):** prices from the published fares, minutes with and without traffic, and who to call.
 - **Not only the train:** plan a day by car, bus, taxi or tour. People who drive can [tell a cafe](https://track2.technebula.org/car.html?demo=1) too.
+- **Safer on the sand:** tell someone when you'll be back, or send them where you are.
+- **Add a business by voice:** say your menu, and the form fills itself in.
 - **We're ready:** the cafe answers with one tap, and its visitors see it.
 - **[Host anything](https://track2.technebula.org/together.html):** a free arrivals screen for a hotel, a school or a farm. It says which train to meet, and how many people need a lift.
 - **Less crowded:** a tester asked, so three screens are shorter. Another asked for cafe reviews, and we built them.

@@ -8,7 +8,7 @@
 | --- | --- | --- |
 | [test-plan.md](test-plan.md) | Our three claims and how we test each one. Claim 3 (the planner test) was written on 10 Dec, before testing anybody, and changed once on 13 Dec (15 to 20 minutes), still before testing. Claims 1 and 2 were added on 13 Dec, before any testing of them. | Ready |
 | [observer-sheet.md](observer-sheet.md) | One sheet per tester, filled in on paper | Ready |
-| [results.csv](results.csv) | One row per tester (codes P01, P02..., no names) | The sheet for claim 3 |
+| [results.csv](results.csv) | One row per tester (codes P01, P02..., no names) | The sheet for claim 3. Empty: this test hasn't been run yet |
 | [contact-log.csv](contact-log.csv) | Every business we message, including "no reply" | 18 Dec 2026: La Familia Farm said yes. 24 Dec 2026: Sables Cafe Liwa said yes. 25 Dec 2026: Al Dhafra Honey said yes. 53 places emailed and 7 messaged on Instagram so far; two emails didn't arrive. |
 | [sables-cafe.md](sables-cafe.md) | Sables Cafe's Instagram message, word for word, with a screenshot | 24 Dec 2026: agreed to be listed |
 | [al-dhafra-honey.md](al-dhafra-honey.md) | Al Dhafra Honey's WhatsApp message, with its screenshot | 25 Dec 2026: confirmed it is working with us |
@@ -19,7 +19,7 @@
 | [business-message.md](business-message.md) | The message we send to businesses | Ready |
 | `gaps.md`, `gaps.json` | The gap map's dead hours, written by `npm run gaps`. Computed from our data, not from people. Claim 2 freezes the top 3 from the committed `gaps.md`. | Made by the script |
 | `gap-check.csv`, `gap-check.md` | Claim 2: one row per local we ask, and the summary. The dead-hours table has only 2 rows, so `gap-check.md` says how "top 3" is read: a person confirms only by naming both. | The sheet for claim 2 |
-| `visits-days.csv` | Claim 1: the partner cafe's day totals from the board server, counts only (`python serve.py --counts`, or "Download counts" on the board) | The pilot's sheet for claim 1 |
+| `visits-days.csv` | Claim 1: the partner cafe's day totals from the board server, counts only (`python serve.py --counts`, or "Download counts" on the board) | The pilot's sheet for claim 1. Empty: the four-week pilot hasn't started |
 
 ## The three claims, in one line each
 
