@@ -97,6 +97,18 @@
   .stepper div { min-width: 50px; }
   .stick .big { white-space: nowrap; padding-inline: 8px; font-size: 1.25rem; }
 }
+/* and on the shortest of them, the window goes without its blind, so every train time is on the first screen */
+@media (max-width: 359px) and (max-height: 660px) {
+  [data-screen=train] .window { height: 96px; }
+  [data-screen=train] .blind { display: none; }
+  [data-screen=train] .skyline { top: 14px; }
+  [data-screen=train] .bar { margin-top: -22px; }
+  .tray { margin-top: 20px; padding-top: 12px; }
+  .tray .ways button { min-height: 54px; }
+  .times .chips { margin-top: 2px; gap: 6px 8px; }
+  .times .chips button { min-height: 44px; }
+}
+@media (max-width: 359px) and (max-height: 600px) { [data-screen=train] .window { height: 86px; } }
 .trip-sum { display: none; } /* only on a wide screen (css/desk.css) */
 /* How are you coming? Every way in is the same size. */
 .ways { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }

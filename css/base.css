@@ -189,9 +189,9 @@ main { outline: none; }
 .driver-card strong, .driver-card strong + span { display: block; overflow-wrap: anywhere; }
 .driver-card strong { font-size: 1.5rem; line-height: 1.35; color: var(--night); }
 .driver-card strong + span { color: var(--earth); }
-.battery-card a.at { color: var(--night); font-family: inherit; font-size: 1.125rem; font-weight: 700; min-height: 44px; display: grid; place-items: center; padding: 0; }
+.battery-card a.at { color: var(--night); font-family: inherit; font-size: 1.0625rem; white-space: nowrap; font-weight: 700; min-height: 44px; display: grid; place-items: center; padding: 0; }
 .battery-card strong { font-size: 1.125rem; }
-.driver-card.battery-card li { grid-template-columns: 6.6rem minmax(0, 1fr); gap: 8px; }
+.driver-card.battery-card li { grid-template-columns: 7.2rem minmax(0, 1fr); gap: 10px; }
 .battery-card .at { justify-self: start; }
 #sheet .quiet:has(+ .battery-card) { text-align: start; margin-bottom: 12px; }
 .driver-back { display: grid; gap: 10px; padding: 14px 16px; border-radius: 18px; background: #0f1a38; }

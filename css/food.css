@@ -308,6 +308,8 @@
 .own-form .own-more > :not(summary) { margin-top: 20px; }
 .own-form .own-more > summary + * { margin-top: 0; }
 @media (max-width: 359px) {
+  .food-card:not(.joined) .food-go { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .food-go .food-btn:not(.main) { flex-direction: row; min-height: 48px; gap: 6px; font-size: 0.875rem; }
   .own-item { grid-template-columns: minmax(0, 1fr) 44px; }
   .own-item .own-photo { grid-column: 1 / -1; }
 }

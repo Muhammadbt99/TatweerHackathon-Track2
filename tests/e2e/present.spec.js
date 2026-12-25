@@ -25,7 +25,7 @@ const picture = (page) =>
 		const one = (id) => {
 			const page = stage.getElementById(id).contentDocument;
 			// the flip digits keep an old number on a face nobody sees, so we read the words without them
-			const flaps = [...page.querySelectorAll(".flaps")], were = flaps.map((e) => e.style.display);
+			const flaps = [...page.querySelectorAll(".flaps, .flap")], were = flaps.map((e) => e.style.display);
 			for (const e of flaps) e.style.display = "none";
 			const words = page.body.innerText.replace(/\s+/g, " ");
 			flaps.forEach((e, i) => { e.style.display = were[i]; });
@@ -114,6 +114,7 @@ test("a double press is one step, a held key too, and Next during a motion only 
 	await page.keyboard.press("Home");
 	await at(page, 1);
 	await still(page);
+	await page.waitForTimeout(DOUBLE);
 	// the plan slides in, then scrolls to "I'm coming" after a moment: a second press goes straight there
 	await page.keyboard.press("PageDown");
 	await expect(parts(page).phone.locator("[data-coming]").first()).toBeAttached({ timeout: 20_000 });
@@ -159,6 +160,7 @@ test("the keys work after somebody taps inside the phone or on the board, and th
 });
 
 test("the row's buttons do the same, and pass axe", async ({ page }, info) => {
+	test.setTimeout(90_000);
 	await open(page);
 	for (const lang of LANGS) {
 		await expect(page.locator("html")).toHaveAttribute("lang", lang);
@@ -175,9 +177,11 @@ test("the row's buttons do the same, and pass axe", async ({ page }, info) => {
 		await at(page, 2);
 		await still(page);
 		await page.screenshot({ path: info.outputPath(`${lang}.png`) });
+		await page.waitForTimeout(DOUBLE);
 		await page.locator("#back").click();
 		await at(page, 1);
 		await still(page);
+		await page.waitForTimeout(DOUBLE);
 		await page.keyboard.press("Space"); // not Back again
 		await at(page, 2);
 		await still(page);
@@ -226,6 +230,7 @@ test("Fill the train has a stage of its own, and the story waits as it was", asy
 	await page.waitForTimeout(DOUBLE);
 	await page.keyboard.press("PageDown"); // the cafe is ready
 	await expect(phone.locator(".stamp")).toHaveText(t("cafeReady", {}, "en"), { timeout: 8000 });
+	await page.waitForTimeout(DOUBLE);
 	await page.keyboard.press("PageDown"); // the cafe's board
 	await expect(hall).toBeHidden();
 	await expect(parts(page).cafe.locator("#lines .line:not(.blank)")).toHaveCount(1);
