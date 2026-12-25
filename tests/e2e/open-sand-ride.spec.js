@@ -49,6 +49,16 @@ for (const lang of LANGS) {
 		await expect(page.locator("#main .sand")).toHaveCount(0);
 	});
 
+	test(`${lang}: a passenger is not told to fill the tank or bring a second car`, async ({ page }) => {
+		await page.goto(`/?demo=1&by=taxi&lang=${lang}#day`);
+		const [driver, passenger] = await page.evaluate(async () => {
+			const { sandCard } = await import("/js/before-sand.js");
+			return [true, false].map((drives) => { const card = sandCard({ place: { en: "Tal Moreeb", ar: "تل مرعب" }, drives }); return [card.open, card.querySelectorAll(".sand-tips li").length, card.querySelectorAll(".sand-shops, .sand-rescue").length, card.querySelectorAll('a[href="tel:999"]').length]; });
+		});
+		expect(driver).toEqual([true, 5, 2, 1]);
+		expect(passenger).toEqual([false, 3, 0, 1]);
+	});
+
 	test(`${lang}: by bus, 15:30 to 19:20, the festival is in the day, by taxi, and there is time to spare`, async ({ page }) => {
 		await page.goto(`/?demo=1&by=bus&lang=${lang}#day`);
 		await expect(page.locator("#main .ticket")).toContainText(lang === "en" ? "Liwa Village" : "قرية ليوا");

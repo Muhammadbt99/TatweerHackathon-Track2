@@ -354,7 +354,7 @@ export function dayScreen(app) {
     addList,
     eventsOn(app, trip),
     weatherBox(trip.date),
-    (trip.by === 'car' || dunes) && sandCard({ place: dunes?.name, day: trip.date, home: trip.depart }),
+    (trip.by === 'car' || dunes) && sandCard({ place: dunes?.name, drives: trip.by === 'car', day: trip.date, home: trip.depart }),
     el('div', { class: 'actions' },
       !['car', 'tour'].includes(trip.by) && el('button', { class: 'side', type: 'button', onclick: () => ridesSheet(app) }, icon('car'), t('book')),
       el('button', { class: 'side', type: 'button', onclick: () => eatSheet(app) }, icon('restaurant'), t('eat.button')),

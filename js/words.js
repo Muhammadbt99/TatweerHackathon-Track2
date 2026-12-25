@@ -231,7 +231,7 @@ export const WORDS = {
     whyOpen: 'Open until {time}',
     lastTrainNote: 'Open until {close}, but the last train home is {time}.',
     busierLunch: 'Lunch at {place} means {time} more driving.', busierDinner: 'Dinner at {place} means {time} more driving.',
-    busierPlaces: 'A day with {places} means {time} more driving.', busierOrder: 'Less waiting means {time} more driving.',
+    busierPlaces: 'A day with {places} means {time} more driving.', busierOrder: 'This way you wait less, but drive {time} more.',
     leanerDay: 'You could drive {time} less.',
     taxiMore: 'Taxis about Dh {cost} more.', taxiLess: 'Taxis about Dh {cost} less.',
     useBusier: 'Change my day', useLeaner: 'Drive less',

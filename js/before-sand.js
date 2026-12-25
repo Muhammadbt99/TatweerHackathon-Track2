@@ -28,6 +28,7 @@ export const SAND_WORDS = {
     sand: 'الرمال قرب ليوا', on: '{time} يوم {date}',
     text: 'أنا ذاهب إلى {place}. من المفترض أن أعود قبل الساعة {back}. إذا لم تتمكن من الوصول إليّ بحلول الساعة {call}، فاتصل بالرقم 999.' },
 };
+const DRIVER_TIPS = [0, 2]; // in `tips`: the tank and the second car
 export const WAIT = 60; // minutes after "back by" before they should call
 const STEP = 30, AHEAD = 24 * 60, MORNING = 5 * 60; // the earliest to offer on a day still to come
 const word = (key, vars = {}, lang = language()) => String(SAND_WORDS[lang][key]).replace(/\{(\w+)\}/g, (_, k) => vars[k] ?? '');
@@ -56,8 +57,9 @@ export const rescueLink = () => el('a', { class: 'link rescue-app', href: RESCUE
 let opened = null;
 
 // The card. `place`: { en, ar }, where they are going, or nothing for "the sand near Liwa".
+// `drives`: false for a passenger, who has no tank to fill and no second car to bring.
 // `day` and `home`: the plan's date and when it heads home (minutes), so the message never says a time before that.
-export function sandCard({ place = null, day = null, home = null } = {}) {
+export function sandCard({ place = null, drives = true, day = null, home = null } = {}) {
   const today = () => dubaiDate(now()), base = () => (day > today() ? day : today());
   const slots = () => backSlots(base() === today() ? dubaiMinutes(now(), today()) : MORNING);
   const first = () => (day === base() && home !== null && slots().find(m => m >= home)) || slots()[5]; // no plan to go by: about three hours from now
@@ -86,11 +88,11 @@ export function sandCard({ place = null, day = null, home = null } = {}) {
     await show(text);
   }
   fill();
-  return el('details', { class: 'sand', open: opened ?? Boolean(place) },
+  return el('details', { class: 'sand', open: opened ?? Boolean(place && drives) },
     el('summary', { onclick: event => { opened = !event.currentTarget.parentNode.open; } }, icon('dunes'), el('h2', {}, word('title'))),
-    el('ul', { class: 'sand-tips' }, SAND_WORDS[language()].tips.map(tip => el('li', {}, tip))),
-    el('a', { class: 'link sand-shops', href: `food.html?station=liwa&lang=${language()}${isDemo ? '&demo=1' : ''}#stock` }, word('shops')),
-    el('p', { class: 'sand-rescue' }, word('rescue'), ' ', rescueLink()),
+    el('ul', { class: 'sand-tips' }, SAND_WORDS[language()].tips.filter((_, i) => drives || !DRIVER_TIPS.includes(i)).map(tip => el('li', {}, tip))),
+    drives && el('a', { class: 'link sand-shops', href: `food.html?station=liwa&lang=${language()}${isDemo ? '&demo=1' : ''}#stock` }, word('shops')),
+    drives && el('p', { class: 'sand-rescue' }, word('rescue'), ' ', rescueLink()),
     el('p', { class: 'sand-call' }, [['police', '999'], ['ambulance', '998']].map(([who, number]) =>
       el('a', { href: callLink(number) }, word(who), ' ', el('strong', {}, number)))),
     el('div', { class: 'sand-tell' }, el('label', {}, el('span', {}, word('back')), select),
