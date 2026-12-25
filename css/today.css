@@ -11,6 +11,7 @@
 .today-open { display: grid; margin: 4px 0 0; padding: 0; list-style: none; }
 .today-open li { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 14px; padding: 6px 0; border-bottom: 1px solid #999; }
 .today-open div { flex: 1 1 200px; display: flex; flex-wrap: wrap; gap: 0 12px; }
+@media screen { .today-open div { flex-basis: 100%; } } /* the name, then its hours and phone, the same on every line */
 .today-fuel { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 16px; }
 .today-fuel p { margin: 4px 0 0; font-weight: 700; }
 .today-note p, .today-none p { margin: 4px 0 0; font-size: 0.875rem; line-height: 1.4; }

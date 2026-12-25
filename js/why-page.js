@@ -9,7 +9,7 @@ import { MOST, newGame, outcome, tally } from './guess.js';
 
 const $ = id => document.getElementById(id);
 const WHO = [
-  ['cafe', lang => `board.html?demo=1&look=owner&lang=${lang}`],
+  ['cafe', lang => `business.html?lang=${lang}`],
   ['visitor', lang => `./?lang=${lang}#train`],
   ['host', lang => `together.html?lang=${lang}`],
 ];

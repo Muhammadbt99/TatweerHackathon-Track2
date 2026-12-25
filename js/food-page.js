@@ -61,7 +61,7 @@ function stationName(id) {
 }
 
 function price(n) {
-  return n === null || n === undefined ? null : t('food.price', { n: n.toLocaleString(language() === 'ar' ? 'ar-AE-u-nu-latn' : 'en-GB') });
+  return n === null || n === undefined ? null : t('food.price', { n: n.toLocaleString(language() === 'ar' ? 'ar-AE-u-nu-latn' : 'en-GB', Number.isInteger(n) ? {} : { minimumFractionDigits: 2 }) });
 }
 
 async function share(p) {
@@ -270,7 +270,7 @@ function draw() {
   if (s) $('stock').replaceChildren(stockUp(s, data.essentials, { open: $('stock').firstChild ? $('stock').firstChild.open : wanted() === 'stock' }));
   $('wishes').replaceChildren(wishCard(station, { sent: wished, help: helpNow, open: Boolean($('wishes').querySelector('details')?.open), have: have.filter(h => h.station === station), example: isDemo }));
   finder?.draw();
-  $('status').textContent = local === null ? t('food.offline') : here.length || examples.length ? '' : t('food.none');
+  $('status').textContent = local === null ? t('food.offline') : '';
   $('moreTitle').textContent = t('food.more');
   drawPlaces();
   $('foot').replaceChildren(

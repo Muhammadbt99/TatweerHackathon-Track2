@@ -32,7 +32,7 @@
 .time .note { min-height: 24px; font-size: 1rem; color: var(--earth); }
 .time .note.bad { color: var(--terra); font-weight: 600; }
 .time .label { font-weight: 400; padding-inline: 2px; }
-.chips { display: grid; align-self: start; padding-inline: 4px; grid-template-columns: repeat(auto-fit, minmax(max(3.5rem, 40%), 1fr)); gap: 8px; }
+.chips { display: grid; align-self: start; margin-top: 6px; padding-inline: 4px; grid-template-columns: repeat(auto-fit, minmax(max(3.5rem, 40%), 1fr)); gap: 8px; }
 .chips button { min-height: 48px; border-radius: 16px; background: rgb(91 70 40 / .1); font-weight: 600; font-size: 1.0625rem; }
 .chips button[aria-pressed=true] { background: var(--night); color: var(--cream); }
 
