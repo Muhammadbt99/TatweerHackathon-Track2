@@ -114,6 +114,9 @@ main { outline: none; }
 }
 
 /* Where to eat: in My day's sheet and on food.html */
+/* A name in the other language keeps its own letter order, but lines up with the page. Weighs nothing, so any other rule wins. */
+:where(html[dir="rtl"] :is(h1, h2, h3, h4, strong, .to-where)[dir="auto"]) { text-align: right; }
+:where(html[dir="ltr"] :is(h1, h2, h3, h4, strong, .to-where)[dir="auto"]) { text-align: left; }
 .eat { display: grid; gap: 0; margin: 0; padding: 0; list-style: none; }
 .eat li { display: grid; grid-template-columns: 40px minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 12px 0; }
 .eat li + li { border-top: 2px dotted #d3b87f; }
