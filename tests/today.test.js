@@ -31,7 +31,7 @@ test("each train home says when to leave the hotel, and which ones it is too lat
 
 test("only places with known hours that day, and the festival only while it runs", () => {
 	const ids = date => openToday(places, "liwa", date).map(p => p.id);
-	assert.ok(ids("2026-12-24").includes("zorba-snacks") && ids("2026-12-24").includes("liwa-village"));
+	assert.ok(ids("2026-12-24").includes("almaha-cafe") && !ids("2026-12-24").includes("zorba-snacks") && ids("2026-12-24").includes("liwa-village"));
 	assert.ok(!ids("2026-12-24").includes("latte-cafe"), "that one is in Madinat Zayed");
 	assert.ok(!ids("2026-12-24").includes("liwa-walk"), "not confirmed");
 	assert.ok(!ids("2027-01-05").includes("liwa-village"));

@@ -53,7 +53,7 @@ const OUR_KINDS = ['cafe', 'restaurant', 'hotel'];
 // A festival's food (`eats` in data/places.json says how much there is) comes too, on the days it runs: `date`.
 export function whereToEat(data, station, from = station, date = null) {
   const reach = station.id === 'liwa' ? 60 : 30; // km, as scripts/eat.js asks the map
-  const ours = data.places.filter(p => OUR_KINDS.includes(p.kind) && typeof p.lat === 'number' && km(p, station) <= reach)
+  const ours = data.places.filter(p => OUR_KINDS.includes(p.kind) && p.status !== 'closed' && typeof p.lat === 'number' && km(p, station) <= reach)
     .map(p => ({ id: p.id, name: p.name, kind: p.kind === 'hotel' ? 'restaurant' : p.kind, lat: p.lat, lon: p.lon,
       phone: p.phone ?? null, hours: usualHours(p.hours), note: usualHours(p.hours) ? null : p.hoursNote ?? null, ours: true }));
   const map = (data.eat ?? []).filter(p => p.station === station.id && !ours.some(o => km(o, p) < 0.2))

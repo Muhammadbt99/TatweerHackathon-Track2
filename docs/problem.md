@@ -5,13 +5,12 @@
 | | The problem | Who says it | What we built |
 | --- | --- | --- | --- |
 | **Cafe** | You can't tell how many are coming, or when | Khalifa University spoke to more than 50 UAE hotels. One thing that makes a meal wasteful: "over-estimation of number of diners". [5] That small cafes in Liwa have it too is our guess. Our [four-week trial](pilot.md) will show. | **No sign-up:** a visitor taps [Tell them](https://track2.technebula.org/food.html?station=liwa) beside a place and gets the words to say. **Once a cafe joins:** [one tap](https://track2.technebula.org/stage.html?demo=1), and its board counts them in |
-| **Visitor** | You don't know what's open, or how you'll get around | Savage Club UAE, who camp in Liwa, told us: "One of the biggest challenges is finding up-to-date information about essentials near Liwa, such as fresh meat for camping, fuel stations, opening hours and facilities for larger groups." [Their answer](../evidence/contact-log.csv), 25 December. A Liwa hotel manager arranged two vehicles for guests "because taxi services are limited in the area", The National reports. [1] "There is no festival shuttle from Liwa Station to Tal Moreeb." [2] | [What's open when you get there](https://track2.technebula.org/food.html?station=liwa). Taxis are limited, so also [who to call and what to expect to pay](https://track2.technebula.org/taxi.html), before you travel |
+| **Visitor** | You don't know what's open, or how you'll get around | Savage Club UAE, who camp in Liwa, told us: "One of the biggest challenges is finding up-to-date information about essentials near Liwa, such as fresh meat for camping, fuel stations, opening hours and facilities for larger groups." [Their answer](../evidence/contact-log.csv), 25 December. A Liwa hotel manager arranged two vehicles for guests "because taxi services are limited in the area", The National reports. [1] "There is no festival shuttle from Liwa Station to Tal Moreeb." [2] | [What's open when you get there](https://track2.technebula.org/food.html?station=liwa), and [shops, butchers to call and fuel](https://track2.technebula.org/food.html?station=liwa#stock) on one list. Taxis are limited, so also [who to call and what to expect to pay](https://track2.technebula.org/taxi.html), before you travel |
 | **Business** | More people are coming, and you want them to stop | Mohamed Murshed Alromaithi owns ONE MORE café at the Western Hotel in Liwa. Easier access "would increase footfall, create more opportunities for local businesses". [7] "We used to be a region people drove through without stopping much; now it could become a destination in its own right," says Dr Salma Al Mansouri, from Liwa. [4] | [A day plan](https://track2.technebula.org/) with a local place in it |
 
 ## How many this could help
 
 - **More than 700,000 people** came to the last Liwa Festival. [9]
-- **"So many people come in December,** even from outside the country to visit," a taxi driver told The National about Liwa. [16]
 - **274,440 people** went to Liwa Village alone, in 23 days. [13]
 - **6 of the 8 trains** from Abu Dhabi to Liwa on Friday 18 and Saturday 19 December were fully booked by the Tuesday before. [12] So the crowd was known days ahead. We found nothing that told a Liwa cafe how many wanted lunch.
 - **More than 8,000 vehicles a day** is what ADNOC planned to serve there. [10] So the app works by car, bus, taxi or tour, not only by train.
@@ -25,7 +24,7 @@ Liwa Village has about 30 places to eat. On 25 December its [dining page](https:
 
 > "Dining outlet details for the 2026/27 season are not available yet. Check back for names, cuisines, locations and opening hours."
 
-So the app shows [what's open when you get there](https://track2.technebula.org/food.html?station=liwa), the Village and the Liwa Walk food trucks included, [shops, butchers to call, and fuel](https://track2.technebula.org/food.html?station=liwa#stock), and [a day for a group of up to 50, with the words to ask each place if it has room](https://track2.technebula.org/?by=tour#train). Any food seller can [add their own place](https://track2.technebula.org/mine.html), free.
+So the app shows [what's open when you get there](https://track2.technebula.org/food.html?station=liwa), the Village and the Liwa Walk food trucks included, and [a day for a group of up to 50, with the words to ask each place if it has room](https://track2.technebula.org/?by=tour#train). Any food seller can [add their own place](https://track2.technebula.org/mine.html), free.
 
 ## Also in the app
 
@@ -53,6 +52,5 @@ So the app shows [what's open when you get there](https://track2.technebula.org/
 13. [Khaleej Times](https://www.khaleejtimes.com/uae/tallest-dune-tal-moreeb-700000-visitors-liwa-festival-2026), 24 February 2026
 14. [Etihad Rail](https://corporate.etihadrail.ae/en/newsroom/press/hamdan-bin-zayed-in-the-presence-of-theyab-bin-mohamed-bin-zayed-inaugurates-liwa-and-madinat-zayed-stations-in-al-dhafra-region), 27 November 2026
 15. [DubiCars](https://www.dubicars.com/news/etihad-rail-madinat-zayed-liwa-passenger-stations.html), 30 November 2026
-16. [The National](https://www.thenationalnews.com/news/uae/2026/11/30/train-ride-through-the-rolling-dunes-riding-the-uaes-new-train-to-liwa/), 30 November 2026
 
 Every other fact in the app: [sources.md](sources.md).

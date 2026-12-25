@@ -413,8 +413,8 @@
    "whatsapp": null,
    "localOwned": null,
    "ownerAgreed": false,
-   "status": "open",
-   "lastChecked": "2026-12-10",
+   "status": "closed",
+   "lastChecked": "2026-12-25",
    "sourceIds": [
     "exa-zorba"
    ]
@@ -478,15 +478,15 @@
    },
    "hours": null,
    "hoursNote": {
-    "en": "Reported open and free. Hours are not published, so go in daylight.",
-    "ar": "يُقال إنها مفتوحة ومجانية. ساعات العمل غير منشورة، فاذهب نهارًا."
+    "en": "Marked closed on the map for now.",
+    "ar": "الخريطة تقول إنها مغلقة حاليًا."
    },
    "phone": null,
    "whatsapp": null,
    "localOwned": null,
    "ownerAgreed": false,
-   "status": "check",
-   "lastChecked": "2026-12-10",
+   "status": "closed",
+   "lastChecked": "2026-12-25",
    "sourceIds": [
     "osm",
     "propertyfinder-dhafeer",

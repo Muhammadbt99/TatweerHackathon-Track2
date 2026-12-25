@@ -62,7 +62,7 @@ A free phone app for people coming to Liwa, and the people who welcome them.</p>
 
 People come to Liwa by car, bus, taxi and tour, and since 30 November 2026 by train. [Six of the eight trains](docs/problem.md#how-many-this-could-help) from Abu Dhabi on 18 and 19 December were fully booked days before. Neither side knows enough about the other:
 
-- **A visitor** arrives and it's hard to get around, or to know what will be open.
+- **A visitor** doesn't know what's open, or how they'll get around.
 - **A cafe** doesn't know how many are coming, or when. It could make too much, or run out.
 
 [Who says so, and what we built for each](docs/problem.md).

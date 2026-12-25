@@ -106,7 +106,7 @@ We read these times in Etihad Rail's feed (`er-feed`) for every day to 3 January
 | `exa-almaha` | [Listing: Almaha Cafe](https://exa.ai/library/place/b1hg08424vp) | Position, hours. |
 | `sables-owner` | [Sables Cafe, its own Instagram](https://www.instagram.com/sables.cafe/) | The cafe agreed to be listed (24 Dec 2026); hours from its own post (every day, 4 pm to 1 am); position from its map pin. |
 | `gmaps-eat` | [Google Maps: places to eat near Liwa Station](https://www.google.com/maps/search/restaurants/@23.1330,53.7900,14z) | Read on 25 Dec 2026. Position, phone and hours of Al Hadra, Al Izdihar, Asmaa, Concept and Saddle. The hours shown that Friday, and its Hours filter for every day of the week, agree. |
-| `exa-zorba` | [Listing: Zorba Snacks](https://exa.ai/library/place/t4rkw6lds7v) | Position, hours. |
+| `exa-zorba` | [Listing: Zorba Snacks](https://exa.ai/library/place/t4rkw6lds7v) | Position, hours. Not on Google Maps on 25 Dec 2026, so the app no longer shows it. |
 | `exa-latte` | [Listing: Latte Cafe](https://exa.ai/library/place/m7kymmpx8p2) | Position, hours, phone. |
 | `exa-mezairaa-fort` | [Listing: Mezairaa Fort](https://exa.ai/library/place/ftjs8w15qhb) | Position. Visitors say the inside can be closed. |
 | `2gis-mezairaa-fort` | [2GIS: Mezair'ah Fort](https://2gis.ae/dubai/firm/70000001050782239) | Position. |
@@ -186,7 +186,7 @@ The app then adds 25% to ours, so for every drive in this table it allows at lea
 7. **Drive time to Tal Moreeb.** Google Maps said 32 minutes from the station on 24 December, and Visit Abu Dhabi says 20 to 30 from Liwa Hotel. We use 32 and allow 40. Festival nights can be slower.
 8. **Train times after 15 January 2027.** The feed did not list them when we read it on 19 December.
 9. **Opening hours** for most cafes and shops come from map listings, not from the owners.
-10. **The forts.** Khannour and Attab were reported closed for works in 2024, so we left them out. We could not confirm that Mezaira'a or Dhafeer is open now.
+10. **The forts.** Khannour and Attab were reported closed for works in 2024, so we left them out. Google Maps marks Dhafeer temporarily closed (25 Dec 2026), so the app no longer sends anyone there. We could not confirm that Mezaira'a is open inside.
 11. **Who owns each cafe.** `localOwned` is blank unless the business says so itself.
 12. **The date farm.** We do not know if it welcomes visitors. Its listed number is a mobile, so we left it out in case it is private.
 13. **Some Arabic names** (Almaha, Zorba, Al Artaa, Dhafeer Fort, Bu Sadeen) are our own spelling.

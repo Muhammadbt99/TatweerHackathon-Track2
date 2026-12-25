@@ -22,11 +22,11 @@ for (const lang of LANGS) {
 		await page.goto(`/food.html?lang=${lang}`);
 		const more = page.locator("#more"), shut = more.locator("details");
 		await expect(more.locator("> .eat li").first()).toHaveText(/02:00/); // Almaha Cafe, the nearest to town
-		await expect(shut.locator("summary")).toHaveText(say("food.openShut").trim() + " 3");
-		await expect(shut).toContainText("16:00"); // when Zorba Snacks, Sables Cafe and Liwa Village open
+		await expect(shut.locator("summary")).toHaveText(say("food.openShut").trim() + " 2");
+		await expect(shut).toContainText("16:00"); // when Sables Cafe and Liwa Village open
 		await expect(more.locator("> .eat .eat-open.closed")).toHaveCount(0);
 		await page.selectOption("#open-when", "1020"); // 17:00
-		await expect(more.locator("> .eat .eat-open.open")).toHaveCount(9);
+		await expect(more.locator("> .eat .eat-open.open")).toHaveCount(8);
 		await expect(shut).toHaveCount(0);
 		await expect(page.locator("#open-when")).toBeFocused();
 		await more.locator('.eat-call[href*="asmaa"]').click(); // the words to say, for the time chosen here

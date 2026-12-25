@@ -17,7 +17,7 @@ export const SHOPS = [
 ];
 // Where to get fresh meat. We don't print hours: they change on Fridays, so each has a phone number instead.
 export const MEAT = [
-  { station: 'liwa', name: { en: 'Liwa government slaughterhouse', ar: 'مسلخ مدينة ليوا' }, lat: 23.13962, lon: 53.80037, phone: '+97128989919' },
+  { station: 'liwa', name: { en: 'Liwa government slaughterhouse', ar: 'مسلخ مدينة ليوا' }, lat: 23.13962, lon: 53.80037, phone: '+97128989919', ask: true },
   { station: 'madinat-zayed', name: { en: 'Al Bidaa Butchery', ar: 'ملحمة البدع' }, lat: 23.64951, lon: 53.70485, phone: '+971568053000' },
   { station: 'madinat-zayed', name: { en: 'Al Daif Butchery', ar: 'ملحمة الضيف' }, lat: 23.65806, lon: 53.73106, phone: '+971567117965' },
 ];
@@ -25,8 +25,8 @@ export const MEAT = [
 const allDay = p => Math.abs(p.lat - 23.14181) < .0005 && Math.abs(p.lon - 53.7965) < .0005;
 
 export const STOCK_WORDS = {
-  en: { title: 'Shops, meat and fuel', charge: 'Electric car? Chargers on the map', shops: 'Shops: the map has their hours', meats: 'Fresh meat: call first', always: 'Open 24 hours', ring: 'Call', way: 'On the way, in Madinat Zayed', fuel: 'Fuel', group: 'Big group? Ask a place first', meat: 'Butchers in Madinat Zayed, on the way to Liwa. Call first:' },
-  ar: { title: 'متاجر ولحوم ووقود', charge: 'سيارة كهربائية؟ نقاط الشحن على الخريطة', shops: 'متاجر: مواعيدها على الخريطة', meats: 'لحوم طازجة: اتصل أولًا', always: 'مفتوح 24 ساعة', ring: 'اتصل', way: 'في الطريق، في مدينة زايد', fuel: 'وقود', group: 'مجموعة كبيرة؟ اسأل المكان أولًا', meat: 'ملاحم في مدينة زايد، في الطريق إلى ليوا. اتصل أولًا:' },
+  en: { title: 'Shops, meat and fuel', charge: 'Electric car? Chargers on the map', shops: 'Shops: the map has their hours', meats: 'Fresh meat: call first', always: 'Open 24 hours', ring: 'Call', ask: 'Ask if they sell meat', way: 'On the way, in Madinat Zayed', fuel: 'Fuel', group: 'Big group? Ask a place first', meat: 'Butchers in Madinat Zayed, on the way to Liwa. Call first:' },
+  ar: { title: 'متاجر ولحوم ووقود', charge: 'سيارة كهربائية؟ نقاط الشحن على الخريطة', shops: 'متاجر: مواعيدها على الخريطة', meats: 'لحوم طازجة: اتصل أولًا', always: 'مفتوح 24 ساعة', ring: 'اتصل', ask: 'اسألهم إن كانوا يبيعون اللحم', way: 'في الطريق، في مدينة زايد', fuel: 'وقود', group: 'مجموعة كبيرة؟ اسأل المكان أولًا', meat: 'ملاحم في مدينة زايد، في الطريق إلى ليوا. اتصل أولًا:' },
 };
 export const stockWord = key => STOCK_WORDS[language()][key];
 
@@ -34,7 +34,7 @@ export const stockWord = key => STOCK_WORDS[language()][key];
 const shopMap = p => p.find ? `https://www.google.com/maps/search/${encodeURIComponent(p.find)}/@${p.lat},${p.lon},16z` : mapLink(p);
 
 const row = (p, far = null) => el('li', {},
-  el('div', { class: 'eat-what' }, el('h4', { dir: 'auto' }, pick(p.name)), far !== null && el('p', {}, [distanceText(far), allDay(p) && stockWord('always')].filter(Boolean).join(' · '))),
+  el('div', { class: 'eat-what' }, el('h4', { dir: 'auto' }, pick(p.name)), far !== null && el('p', {}, [distanceText(far), allDay(p) && stockWord('always'), p.ask && stockWord('ask')].filter(Boolean).join(' · '))),
   el('div', { class: 'eat-go' }, p.phone && el('a', { class: 'eat-call', href: callLink(p.phone), 'aria-label': `${stockWord('ring')} ${pick(p.name)}: ${phoneShown(p.phone)}` }, el('span', { dir: 'ltr' }, phoneShown(p.phone))), el('a', { class: 'eat-map', href: shopMap(p), target: '_blank', rel: 'noopener', 'aria-label': `${t('eat.map')}: ${pick(p.name)}` }, t('eat.map'))));
 
 // Chargers: a live search, not a list of ours. On 25 Dec 2026 it showed an ADNOC one in Mezaira'a, open 24 hours, and

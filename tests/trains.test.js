@@ -163,8 +163,8 @@ test('no last-train note where we know only one train home (Madinat Zayed)', () 
 test('why each stop: from our data', () => {
   const t = trip('15:30', '21:20'), plan = p.suggestPlan(t, data.plan);
   const keys = plan.stops.map((_, i) => p.whyStop(t, plan, i, data.plan).map(r => r.key));
-  assert.deepEqual(plan.order, ['liwa-dates-store', 'dhafeer-fort', 'liwa-village']);
-  assert.deepEqual(keys, [['local', 'openUntil'], [], ['dinner', 'openUntil']]);
+  assert.deepEqual(plan.order, ['liwa-dates-store', 'liwa-village']);
+  assert.deepEqual(keys, [['local', 'openUntil'], ['dinner', 'openUntil']]);
 });
 
 test('it warns when we have no timetable for the day, and when the train home is the next morning', () => {
