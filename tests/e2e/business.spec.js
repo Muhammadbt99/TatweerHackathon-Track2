@@ -52,7 +52,7 @@ test.describe("the business page", () => {
 		await expect(tiles).toHaveCount(14);
 		expect(new Set(await tiles.evaluateAll((all) => all.map((t) => t.className))).size).toBe(1);
 		await expect(page.locator(".biz-look")).toHaveCount(0);
-		await expect(page.locator(".biz-day .biz-big")).toHaveText(/^Likely busiest around .?\d\d:\d\d.?$/);
+		await expect(page.locator(".biz-day .biz-big")).toHaveText(/^By train, likely busiest around .?\d\d:\d\d.?$/);
 		await expect(page.locator(".biz-seats")).toHaveText(/^\d trains?, [\d,]+00 seats\. Nobody publishes/);
 		await expect(page.locator("#day")).not.toContainText(/visitors|(?<!government )staff|range/i);
 		await expect(page.locator(".biz-hours li")).toHaveCount(41);
