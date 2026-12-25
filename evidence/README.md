@@ -13,7 +13,7 @@
 | [sables-cafe.md](sables-cafe.md) | Sables Cafe's Instagram message, word for word | 24 Dec 2026: agreed to be listed |
 | [partnership-la-familia-farm.md](partnership-la-familia-farm.md) | La Familia Farm's emails, word for word, with screenshots | 18 Dec 2026: agreed to be listed. 19 Dec 2026: confirmed it is working with us |
 | [testing.md](testing.md) | Seven people tested the app: what they said, and what we changed | Done. They tried the app; this is not the claim 3 test |
-| [drive-check.csv](drive-check.csv) | Our drive times checked by hand on Google Maps | The sheet for drive times |
+| [drive-check.csv](drive-check.csv) | Our drive times beside Google Maps | 8 drives on Friday evening, 25 December: all within the time we allow |
 | [business-message.md](business-message.md) | The message we send to businesses | Ready |
 | `gaps.md`, `gaps.json` | The gap map's dead hours, written by `npm run gaps`. Computed from our data, not from people. Claim 2 freezes the top 3 from the committed `gaps.md`. | Made by the script |
 | `gap-check.csv`, `gap-check.md` | Claim 2: one row per local we ask, and the summary. The dead-hours table has only 2 rows, so `gap-check.md` says how "top 3" is read: a person confirms only by naming both. | The sheet for claim 2 |
