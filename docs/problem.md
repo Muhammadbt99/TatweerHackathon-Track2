@@ -12,6 +12,7 @@
 ## How many this could help
 
 - **More than 700,000 people** came to the last Liwa Festival. [9]
+- **6 of the 8 trains** from Abu Dhabi to Liwa on Friday 18 and Saturday 19 December were fully booked by the Tuesday before. [12] The crowd was on its way for days. We found nothing that told a Liwa cafe how many wanted lunch.
 - **More than 8,000 vehicles a day** is what ADNOC planned to serve there. [10] So the app works by car, bus, taxi or tour, not only by train.
 - **More than 150 food trucks** are at Liwa Walk alone this season. [9] Each has to decide how much to prepare.
 - **53 of the 54** food and retail sellers at Liwa Village are homegrown UAE businesses, the organisers say. [11]
@@ -50,5 +51,6 @@ So the app shows [what's open when you get there](https://track2.technebula.org/
 9. [The National](https://www.thenationalnews.com/lifestyle/things-to-do/2026/12/23/high-horsepower-and-good-company-inside-abu-dhabis-liwa-festival/), 23 December 2026
 10. [WAM, on Zawya](https://www.zawya.com/en/business/energy/adnoc-distribution-to-serve-over-8000-vehicles-daily-at-liwa-festival-2026-1366856), 15 December 2025
 11. [Khaleej Times](https://www.khaleejtimes.com/uae/abu-dhabi-liwa-village-water-karting-desert-bungee-jump), 15 December 2026
+12. [Curly Tales](https://curlytales.com/middle-east/travel/etihad-rails-liwa-journeys-see-surge-in-bookings-ahead-of-the-weekend/), 16 December 2026, reporting Gulf Today's check of the booking site on 15 December
 
 Every other fact in the app: [sources.md](sources.md).
