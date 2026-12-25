@@ -134,8 +134,10 @@ export const app = {
 
   // Redraw the words in the sky of the window.
   sky() {
-    const words = () => [SCREENS[app.screen][1](app)].flat().filter(Boolean);
-    $('skyline').replaceChildren(...words());
+    const words = [SCREENS[app.screen][1](app)].flat().filter(Boolean), box = $('skyline');
+    // the same words stay as they are: index.html already shows the first ones, and new ones fade in from nothing
+    const said = nodes => nodes.map(n => n.textContent.replace(/\s+/g, ' ').trim()).filter(Boolean).join('|');
+    if (said([...box.children]) !== said(words)) box.replaceChildren(...words);
     rest();
   },
 

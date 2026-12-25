@@ -143,3 +143,13 @@ test.describe("a trip already planned", () => {
 		await expect(page.getByRole("button", { name: "End my trip" })).toHaveCount(0);
 	});
 });
+
+for (const lang of ["en", "ar"]) {
+	test(`${lang}: the headline in the page stays put when the app starts`, async ({ page }) => {
+		await page.addInitScript(() => addEventListener("DOMContentLoaded", () => { window.firstTag = document.querySelector(".sky-tag"); }));
+		await page.goto(`/?lang=${lang}`);
+		await expect(page.locator("#screen .door, [data-screen=home] h1").first()).toBeAttached();
+		await page.waitForTimeout(500); // long enough for the app to have drawn its own
+		expect(await page.evaluate(() => window.firstTag.isConnected && window.firstTag === document.querySelector(".sky-tag"))).toBe(true);
+	});
+}
