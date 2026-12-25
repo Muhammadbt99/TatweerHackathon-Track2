@@ -17,7 +17,8 @@ import { openText, sortOpen } from './open-at.js';
 import { cafeNow } from './visits.js';
 import { loadReviews } from './reviews.js';
 import { basket, reportListing, listings, counted as count, photoUrl, listingLink, directionsLink, phoneLink, chatLink } from './listing.js';
-import { examplesFor } from './example-food.js';
+import { heart } from './saved.js';
+import { examplesFor as madeUp } from './example-food.js';
 import { exampleUntil, leftSection } from './left.js';
 import { getWishes, wishCard } from './wishes.js';
 import { sourceOf } from './came-from.js';
@@ -49,6 +50,7 @@ const counted = (id, what) => {
 };
 
 const wanted = () => location.hash.slice(1);
+const examplesFor = (...args) => (isDemo ? madeUp(...args) : []); // made-up businesses only in the demo
 const src = new URLSearchParams(location.search).get('src'), arrived = wanted(); // the mark a QR code or a shared link carries, and the business it opened
 const opened = id => { const from = sourceOf(src, arrived, id); if (from) counted(id, from); };
 let have = []; // businesses that say they have what visitors couldn't find (js/wish-answers.js)
@@ -96,6 +98,12 @@ function orderText(p, picked, takeHome) {
     picked.total > 0 ? t('food.orderTotal', { total: price(picked.total) }) : null, coming, home, t('food.orderPay')].filter(l => l !== null).join('\n');
 }
 
+// What they asked for, on this phone only: "Come back" on Now can offer it again (js/come-back.js).
+function keepOrder(p, picked) {
+  const order = { id: p.id, name: p.name, item: itemName(picked.lines[0].item), whatsapp: p.whatsapp ?? null, date: tripHere(p)?.date ?? dubaiDate(now()) };
+  save('orders', [order, ...(load('orders') ?? []).filter(o => o.id !== p.id || o.date !== order.date)].slice(0, 30));
+}
+
 function menuList(p) {
   if (!p.menu.length) return el('p', { class: 'quiet' }, t('food.noMenu'));
   const sold = new Set(p.today?.soldOut ?? []);
@@ -120,7 +128,7 @@ function menuList(p) {
     }
     bar.replaceChildren(sum,
       el('a', { class: 'food-btn main', href: chatLink(p.whatsapp ?? '', orderText(p, picked, kept.takeHome)), target: '_blank', rel: 'noopener',
-        onclick: () => counted(p.id, 'order') }, icon('chat'), t('food.order')));
+        onclick: () => { counted(p.id, 'order'); keepOrder(p, picked); } }, icon('chat'), t('food.order')));
   };
   const step = (i, by, shown, name) => el('button', { type: 'button', class: 'step', 'aria-label': t(by > 0 ? 'food.more1' : 'food.less1', { item: name }),
     onclick: () => { counts[i] = Math.max(0, Math.min(20, (counts[i] ?? 0) + by)); shown.textContent = String(counts[i]); drawBar(); } }, icon(by > 0 ? 'plus' : 'minus'));
@@ -164,7 +172,7 @@ function card(p) {
   const li = el('li', { class: `food-card${p.example ? ' example' : ''}`, id: p.id, 'data-id': p.id },
     p.cover || p.picture ? el('img', { class: 'food-cover', src: p.picture ?? photoUrl(p.cover), alt: '', loading: 'lazy' }) : el('div', { class: 'food-cover none', 'aria-hidden': 'true' }, icon(p.kind === 'cafe' ? 'cafe' : p.kind === 'hotel' ? 'hotel' : p.kind === 'tour' ? 'car' : p.kind === 'farm' ? 'farm' : p.kind === 'shop' ? 'shop' : p.kind === 'stall' ? 'stall' : 'restaurant')),
     el('div', { class: 'food-body' },
-      el('div', { class: 'food-head' }, el('h2', { dir: 'auto' }, p.name)), // a small button may follow the name
+      el('div', { class: 'food-head' }, el('h2', { dir: 'auto' }, p.name), !p.example && heart(p.id, p.name)),
       p.example && el('p', { class: 'demo-tag' }, t('sample.tag')),
       el('p', { class: 'food-kind' }, [t(`food.kind.${p.kind}`), far].filter(Boolean).join(' · '),
         p.today?.status && el('span', { class: `food-today ${p.today.status}` }, t(`food.status.${p.today.status}`))),

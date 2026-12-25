@@ -100,8 +100,7 @@ function draw(focus = null) {
   } else if (!cafes.length) {
     show(el('p', { class: 'join-note', role: unheard ? 'alert' : null }, t(unheard ? 'noReach' : 'car.none')),
       el('a', { class: 'big', href: `./?by=car&lang=${lang}#train` }, t('car.plan')),
-      el('a', { class: 'link wide', href: `food.html?lang=${lang}` }, t('car.eat')),
-      el('a', { class: 'link wide', href: `car.html?demo=1&lang=${lang}` }, t('car.example')));
+      el('a', { class: 'link wide', href: `food.html?lang=${lang}` }, t('car.eat')));
   } else {
     tidy();
     const place = cafes.find(p => p.id === form.place), today = cafeNow(now()).date;
@@ -137,7 +136,6 @@ function toSay(place, open) {
       : el('a', { class: 'big', href: callLink(place.phone) }, t('callInstead', { phone: `\u2066${phoneShown(place.phone)}\u2069` }))),
     open && el('p', { class: 'join-note' }, t(place.whatsapp ? 'tellIntro' : place.phone ? 'tellCall' : 'tellInstagram')),
     el('a', { class: 'link wide', href: `./?by=car&lang=${language()}#train` }, t('car.plan')),
-    el('a', { class: 'link wide', href: `car.html?demo=1&lang=${language()}` }, t('car.example')),
   ];
 }
 

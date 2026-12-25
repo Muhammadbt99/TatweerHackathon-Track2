@@ -85,8 +85,7 @@ async function hub(mine) {
     ...(hosted.length ? [el('h2', {}, w('yours')), el('ul', { class: 'to-smalls' }, hosted.map(g => small(g.title, g.date, `#g=${g.id}&key=${g.key}`)))] : []),
     ...(going.length ? [el('h2', {}, w('going')), el('ul', { class: 'to-smalls' }, going.map(g => small(g.title, g.date, `#g=${g.id}`)))] : []),
     el('h2', {}, w('list')), list,
-    ...(isDemo ? [el('p', { class: 'to-example' }, plain(w('host.title'), () => { location.hash = `g=${EXAMPLE.id}&key=${EXAMPLE.key}`; }, 'board'))]
-      : [el('p', { class: 'to-example' }, el('a', { class: 'link', href: `together.html?demo=1&lang=${language()}#g=${EXAMPLE.id}&key=${EXAMPLE.key}` }, w('seeExample')))]));
+    ...(isDemo ? [el('p', { class: 'to-example' }, plain(w('host.title'), () => { location.hash = `g=${EXAMPLE.id}&key=${EXAMPLE.key}`; }, 'board'))] : []));
   try {
     const all = await them.list();
     if (mine !== visit) return;

@@ -103,13 +103,11 @@ test("in Arabic, menu items show their Arabic names", async ({ page }) => {
 	await expect(page.locator(".menu-name").nth(1)).toContainText("Karak"); // no Arabic name given: the one we have
 });
 
-test("with no real listings, made-up examples show a menu and the WhatsApp message, and say they are made up", async ({ page }) => {
+test("in the demo, made-up examples show a menu and the WhatsApp message, and say they are made up", async ({ page }) => {
 	await page.route("**/api/listings", route => route.fulfill({ json: { ok: true, listings: [] } }));
 	const seen = [];
 	page.on("request", r => { if (r.url().includes("/seen")) seen.push(r.url()); });
-	await page.goto("/food.html?lang=en&station=liwa");
-	await expect(page.locator("#examples .food-card").first()).toBeHidden(); // real places first
-	await page.locator("#examples summary").click();
+	await page.goto("/food.html?demo=1&lang=en&station=liwa");
 	const first = page.locator("#examples .food-card").first();
 	await expect(first.locator(".food-head h2")).toHaveText("Bait Al Rutab Kitchen");
 	await expect(first.locator(".demo-tag")).toHaveText("Example: made up");
@@ -127,12 +125,13 @@ test("with no real listings, made-up examples show a menu and the WhatsApp messa
 	expect(seen).toEqual([]); // examples count nothing
 });
 
-test("enough real listings, and the examples go", async ({ page }) => {
-	const listings = [1, 2, 3].map(i => ({ ...SHOP, id: `${i}`.repeat(16), name: `Shop ${i}` }));
-	await page.route("**/api/listings", route => route.fulfill({ json: { ok: true, listings } }));
-	await page.goto("/food.html?lang=en&station=liwa");
-	await expect(page.locator("#list .food-card")).toHaveCount(3);
-	await expect(page.locator("#examples .food-card")).toHaveCount(0);
+test("outside the demo there is nothing made up, even with no real listing", async ({ page }) => {
+	await page.route("**/api/listings", route => route.fulfill({ json: { ok: true, listings: [] } }));
+	for (const lang of ["en", "ar"]) {
+		await page.goto(`/food.html?lang=${lang}&station=liwa`);
+		await expect(page.locator("#wishes summary")).toBeVisible();
+		await expect(page.locator("#examples *, #left *, .demo-tag")).toHaveCount(0);
+	}
 });
 
 test("a visitor taps what they couldn't find: only the station and the choice are sent, and owners see the count", async ({ page }) => {
@@ -174,10 +173,9 @@ test("not here: a taxi and dates give a real number or shop at once, even when n
 
 test("the wish buttons and the examples pass an accessibility check, in Arabic too", async ({ page }) => {
 	await page.route("**/api/listings", route => route.fulfill({ json: { ok: true, listings: [] } }));
-	await page.goto("/food.html?lang=ar&station=liwa");
+	await page.goto("/food.html?demo=1&lang=ar&station=liwa");
 	await page.locator("#wishes summary").click();
 	await expect(page.getByRole("button", { name: "قهوة أو كرك" })).toBeVisible();
-	await page.locator("#examples summary").click();
 	await expect(page.locator("#examples .demo-tag").first()).toHaveText("مثال: خيالي");
 	const { violations } = await new AxeBuilder({ page }).include("#examples").include("#wishes").analyze();
 	expect(violations).toEqual([]);
@@ -292,19 +290,19 @@ test("the link in \"Before the sand\" opens the shops and fuel, already unfolded
 });
 
 test("by car: distances are from where the day starts, and an order says when, with no train in it", async ({ page }) => {
-	await page.route("**/api/listings", route => route.fulfill({ json: { ok: true, listings: [] } }));
+	await page.route("**/api/listings", route => route.fulfill({ json: { ok: true, listings: [SHOP] } }));
 	await page.addInitScript(() => localStorage.setItem("liwa.form", JSON.stringify({ station: "liwa", by: "car", date: "2099-01-01", arrive: "16:00", depart: "21:00", people: 3 })));
 	await page.goto("/food.html?lang=en&station=liwa");
 	await expect(page.locator("#more")).not.toContainText("At the station");
 	await expect(page.locator("#start-from")).toHaveValue("town-liwa");
-	await page.locator("#examples summary").click();
-	const first = page.locator("#examples .food-card").first();
+	const first = page.locator("#list .food-card").first();
 	await first.getByRole("button", { name: "Menu" }).click();
-	await first.getByRole("button", { name: "One more Chicken machboos" }).click();
+	await first.getByRole("button", { name: "One more Luqaimat" }).click();
 	await first.getByRole("button", { name: "To take home" }).click();
-	await expect(first.locator(".example-message")).toContainText("any time after 16:00");
-	await expect(first.locator(".example-message")).toContainText("I set off home at 21:00");
-	await expect(first.locator(".example-message")).not.toContainText("train");
+	const order = decodeURIComponent((await first.locator(".basket a").getAttribute("href")).replaceAll("+", " "));
+	expect(order).toContain("any time after 16:00");
+	expect(order).toContain("I set off home at 21:00");
+	expect(order).not.toContain("train");
 });
 
 test("distances start from the town, the station or the festival", async ({ page }) => {

@@ -60,7 +60,7 @@ export function homeScreen(app) {
     el('p', { class: 'home-note' }, t('homeNote')),
     el('ul', { class: 'home-foot' }, el('li', {}, el('a', { href: `food.html?${lang}${isDemo ? '&demo=1' : ''}` }, t('foodLink'))),
       el('li', {}, el('a', { href: `taxi.html?${lang}` }, t('taxi.short'))),
-      el('li', {}, el('a', { href: `stage.html?demo=1&${lang}` }, t('seeIt.link'))), savedLink(app), installItem(app)),
+      savedLink(app), installItem(app)),
     askLink(),
     history(app));
 }

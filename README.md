@@ -87,7 +87,7 @@ People come to Liwa by car, bus, taxi and tour, and since 30 November 2026 by tr
 
 **What's new:** map apps show places, and the rail app sells tickets. We found neither telling a Liwa cafe who is on the way. [How it compares](docs/what-exists.md).
 
-**Private:** no account, no tracking, no location. "I'm coming" sends no name and no phone number.
+**Private:** no account and no tracking, and we never receive your location. "I'm coming" sends no name and no phone number.
 
 <!-- FEATURES -->
 **Also in the app**

@@ -248,7 +248,6 @@ export function dayScreen(app) {
 
   // No place in this day has a live board: "I'm coming" can still be tried with the example cafe. Below the day, not
   // inside a stop, so nobody thinks they are telling that place.
-  const tryIt = plan.ok && !isDemo && plan.stops.length > 0 && !plan.stops.some(s => canTell(app, byId.get(s.id)));
 
   function placeRow(stop, i) {
     const place = byId.get(stop.id), at = app.order.indexOf(stop.id);
@@ -357,7 +356,6 @@ export function dayScreen(app) {
     top,
     el('section', { class: 'ticket' }, stops,
       !isDemo && plan.stops.some(s => byId.get(s.id).ownerAgreed !== true) && el('p', { class: 'not-joined' }, t('notJoined'))),
-    tryIt && el('a', { class: 'tell see-it', href: `stage.html?demo=1&lang=${language()}` }, icon('bell'), t('seeIt.day')),
     fix && festivalNote(trip, fix, useTrains), // the reason is on My train, where the trains are picked
     addList,
     eventsOn(app, trip),

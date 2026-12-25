@@ -58,7 +58,8 @@ test("with no screen on, a real place can still be told: the words to say, and t
 	await page.locator('[data-key="place"]').selectOption("al-artaa");
 	await expect(page.locator("#body a.big")).toHaveAttribute("href", /^https:\/\/wa\.me\/971501351118\?text=/);
 	expect(sent).toEqual([]);
-	await page.getByRole("link", { name: "Try it with an example cafe" }).click();
+	await expect(page.getByText(/example/i)).toHaveCount(0); // nothing made up outside the demo
+	await page.goto("/car.html?demo=1&lang=en");
 	await expect(page.locator(".join-send")).toBeVisible();
 	await expect(page.locator("#body")).not.toContainText("More than 12");
 	await page.locator('[data-key="people"]').selectOption("12");
