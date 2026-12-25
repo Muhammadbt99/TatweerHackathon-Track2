@@ -102,9 +102,7 @@ The phone asks the board server at the address `api/...` **on the same site the 
 
 ### What it could be worth to an owner
 
-The page for businesses multiplies three numbers, and shows them all: the train visitors we expect over two weeks, how many of every 100 would come in, and the average sale. The owner chooses the last two, and nothing they type leaves the page.
-
-**An example, not a result:** on 19 December, with 1 visitor in 100 and a made-up average sale of Dh 25, it showed about 186 customers and Dh 4,650 in two weeks. Our visitor numbers are high estimates, and some of those customers might have come anyway. It costs the owner nothing to join, so one extra customer already covers it. Only the [pilot](pilot.md) can show the real number.
+We don't know yet. As an example only: one extra family of four, at Dh 30 each, is Dh 120. Joining is free, so one extra customer already covers it. The [pilot](pilot.md) will show the real number.
 
 ## 5. Risks, and the plan for each
 

@@ -85,7 +85,7 @@ People come to Liwa by car, bus, taxi and tour, and since 30 November 2026 by tr
 | **Cafes** | **Today, with no sign-up:** a visitor taps **Tell them** beside a place and gets the words to say: how many, and when. **Once a cafe joins:** they tap **I'm coming**, and its board counts them in. |
 | **Drivers** | A visitor asks for a ride, off a train or between any two places. Drivers see how many people need one, and when. |
 | **Anyone hosting** | A free arrivals screen for a school trip, an iftar or a clean-up: who is coming, how, and what they need. |
-| **Any business** | Its own link to post, so customers can plan a day with that place in it. And about how many train visitors to expect, two weeks ahead. Type your average sale to see what they could be worth. |
+| **Any business** | Its own link to post, so customers can plan a day with that place in it. And two weeks of trains, with the hours likely to be busy. |
 
 **What's new:** map apps show places, and the rail app sells tickets. We found neither telling a Liwa cafe who is on the way, or a driver who needs a ride. [How it compares](docs/what-exists.md).
 
