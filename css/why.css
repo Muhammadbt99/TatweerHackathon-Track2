@@ -16,12 +16,15 @@
 .why-table th { padding: 10px 6px; font-weight: 700; text-align: start; }
 .why-table td { padding: 10px 6px; font: 400 2.25rem/1 var(--poster); }
 .why-table tbody tr { border-top: 1px dashed #c9a86a; }
+.why-trains { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; max-width: 22rem; margin: 14px 0 16px; }
+.why-trains span { display: grid; place-items: center; min-height: 56px; border: 2px dashed #b99b5c; border-radius: 14px; color: #8a6a2f; }
+.why-trains .full { border: 0; background: var(--terra); color: #fff; }
+.why-trains .icon { width: 28px; height: 28px; }
+.why-page #fit .why-full { margin: 0 0 8px; font: 400 1.5rem/1.2 var(--poster); color: var(--terra); }
 .why-who { display: grid; gap: 14px; margin: 16px 0 0; padding: 0; list-style: none; }
 .why-who li { padding: 16px; border-radius: 16px; background: #f6e6c4; }
 .why-who p { margin: 0; }
 .why-who h3 { margin: 4px 0 8px; font: 400 1.5rem/1.15 var(--poster); color: var(--terra); }
 .why-source, .why-see { display: flex; align-items: center; min-height: 44px; color: inherit; }
 .why-see { font-weight: 700; }
-.why-page blockquote { margin: 16px 0 0; padding: 16px; border-radius: 16px; background: #f6e6c4; }
-.why-page blockquote > p { margin: 0 0 10px; font-weight: 700; font-size: 1.125rem; }
 @media (min-width: 900px) { .why-who { grid-template-columns: 1fr 1fr; } }

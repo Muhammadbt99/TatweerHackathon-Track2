@@ -1,6 +1,6 @@
 // Why Liwa needs this (why.html): run a cafe for six made-up trains, then see who else has to guess.
 // The game is made up and says so; the facts under it have a source and a date. Nothing is sent or kept.
-import { el } from './dom.js';
+import { el, icon } from './dom.js';
 import { drawBack } from './back.js';
 import { t, setLanguage, language } from './words.js';
 import { keepLang, load, started } from './store.js';
@@ -14,7 +14,7 @@ const WHO = [
   ['visitor', lang => `./?lang=${lang}#train`],
   ['host', lang => `together.html?lang=${lang}`],
 ];
-const OWNER = 'https://en.aletihad.ae/news/uae/4710740/with-more-etihad-rail-services--tourists-and-businesses-set';
+const BOOKED = 'https://curlytales.com/middle-east/travel/etihad-rails-liwa-journeys-see-surge-in-bookings-ahead-of-the-weekend/';
 let rounds = newGame(), cooked = [], meals = 10, open = false; // open: this train is in, and we show what happened
 
 const result = ({ binned, missed }) => (binned ? t('why.binned', { n: binned }) : missed ? t('why.missed', { n: missed }) : t('why.exact'));
@@ -64,8 +64,10 @@ function draw() {
   const source = (href, word) => el('a', { class: 'why-source', href, target: '_blank', rel: 'noopener' }, t(word));
   $('who').replaceChildren(el('h2', {}, t('why.whoTitle')), el('ul', { class: 'why-who' }, WHO.map(([who, link, from]) => el('li', { class: who },
     el('p', {}, t(`why.${who}`)), el('h3', {}, t(`why.${who}Ask`)), el('p', {}, t(`why.${who}Why`)), from && source(from, 'why.driverFrom'), el('a', { class: 'why-see', href: link(lang) }, t(`why.${who}See`))))));
-  $('fit').replaceChildren(el('h2', {}, t('why.fitTitle')), el('p', {}, t('why.fit')),
-    el('blockquote', {}, el('p', {}, t('why.quote')), el('footer', {}, t('why.quoteWho'), ' ', source(OWNER, 'why.quoteFrom'))));
+  // eight trains, six of them full: a check of the booking site on 15 December (docs/sources.md, curly-booked)
+  const train = full => el('span', { class: full ? 'full' : '' }, icon('train'));
+  $('fit').replaceChildren(el('h2', {}, t('why.fitTitle')), el('div', { class: 'why-trains', 'aria-hidden': 'true' }, Array.from({ length: 8 }, (_, i) => train(i < 6))),
+    el('p', { class: 'why-full' }, t('why.full')), el('p', {}, t('why.fit')), source(BOOKED, 'why.fullFrom'));
   drawGame();
 }
 
