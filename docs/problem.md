@@ -26,12 +26,12 @@ Liwa Village has 30 places to eat. On 25 December its [dining page](https://liwa
 
 > "Dining outlet details for the 2026/27 season are not available yet. Check back for names, cuisines, locations and opening hours."
 
-So the app shows [what's open when you get there](https://track2.technebula.org/food.html?station=liwa), the Village and the Liwa Walk food trucks included, [shops, fuel and charging](https://track2.technebula.org/food.html?station=liwa#stock), and [the words to ask if a place has room for 20](https://track2.technebula.org/car.html#people=20). Any food seller can [add their own place](https://track2.technebula.org/mine.html), free. We found no butcher near Liwa, so we name none.
+So the app shows [what's open when you get there](https://track2.technebula.org/food.html?station=liwa), the Village and the Liwa Walk food trucks included, [shops, fuel and charging](https://track2.technebula.org/food.html?station=liwa#stock), and [a day for a group of up to 50, with the words to ask each place if it has room](https://track2.technebula.org/?by=tour#train). Any food seller can [add their own place](https://track2.technebula.org/mine.html), free. We found no butcher near Liwa, so we name none.
 
 ## Also in the app
 
 - **My car is stuck in the sand.** [What to do, and who helps for free](https://track2.technebula.org/?demo=1&by=car#now). A UAE Rescue volunteer: "In weekends we receive between 200 to 300 distress calls across the country." [8]
-- **I want a real place to know I'm coming.** [Tap the speech bubble next to it](https://track2.technebula.org/food.html?station=liwa), and get the words to say and the number to call, in Arabic or English.
+- **I want a real place to know I'm coming.** [Tap **Tell them** next to it](https://track2.technebula.org/food.html?station=liwa), and get the words to say and the number to call, in Arabic or English.
 - **I can't find it.** [Not here? Tell Liwa](https://track2.technebula.org/food.html?station=liwa): one tap, and local owners see what was missing and when. For a taxi or dates, you get a number to call.
 - **I drive an electric car. Can I charge it?** [Chargers near Liwa](https://track2.technebula.org/food.html?station=liwa#stock), on a live map, because two nearby were marked closed on 25 December.
 - **Are there steps? A prayer room?** [Owners say so on their card](https://track2.technebula.org/food.html?demo=1&station=liwa).
