@@ -318,6 +318,9 @@ function open() {
     return;
   }
   if (id === 'stock') { $('stock').scrollIntoView({ block: 'start' }); return; } // from "Before the sand"
+  // a shop that delivers: food.html#al-dhafra-honey. #online is the link its owner was sent
+  const shop = ONLINE_SHOPS.find(x => x.id === id) ?? (id === 'online' && ONLINE_SHOPS[0]);
+  if (shop) { $(shop.id)?.scrollIntoView({ block: 'start' }); $(shop.id)?.classList.add('picked'); return; }
   if (!p) { if (/^[0-9a-f]{16}$/.test(id) && local !== null) $('status').textContent = t('notListed'); return; }
   if (p.station !== station) { station = p.station; return draw(); }
   if (new URLSearchParams(location.search).get('src') === 'qr' && !seen.has(`qr-${id}`)) { seen.add(`qr-${id}`); counted(id, 'scan'); }

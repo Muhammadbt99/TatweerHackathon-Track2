@@ -35,7 +35,7 @@ export function onlineSection(list, price, more = []) {
 }
 
 export function onlineCard(p, price) {
-  return el('li', { class: 'food-card online-shop', 'data-online': p.id },
+  return el('li', { class: 'food-card online-shop', id: p.id, 'data-online': p.id },
       el('img', { class: 'food-cover', src: p.cover, alt: '', loading: 'lazy' }),
       el('div', { class: 'food-body' },
         el('div', { class: 'online-head' },

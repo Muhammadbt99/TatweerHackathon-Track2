@@ -226,6 +226,10 @@ test("a camp can add itself, and visitors see its prices, or no menu button when
 });
 
 test("after opening a cafe's own link, the other station can still be picked", async ({ page }) => {
+	for (const id of ["online", "al-dhafra-honey"]) { // the link the honey shop was sent, and its own
+		await page.goto(`/food.html?lang=en&x=${id}#${id}`);
+		await expect(page.locator(".online-shop.picked h3")).toBeInViewport();
+	}
 	await page.goto("/food.html?lang=en#sables-cafe-liwa");
 	await expect(page.locator(".food-card.joined.picked")).toHaveCount(1);
 	const other = page.locator("#stations").getByRole("button", { name: "Madinat Zayed" });
