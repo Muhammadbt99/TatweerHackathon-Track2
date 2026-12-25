@@ -8,8 +8,8 @@ test.beforeEach(async ({ page }) => {
 });
 
 for (const [lang, w] of [
-	["en", { plan: "Plan my day", start: "Start my day", link: "Pharmacy, mosque, fuel", title: "Near the station", mosques: "Mosques", mosque: "Mosque", map: "Map", close: "Close" }],
-	["ar", { plan: "خطّط يومي", start: "ابدأ يومي", link: "صيدلية ومسجد ووقود", title: "قرب المحطة", mosques: "المساجد", mosque: "مسجد", map: "الخريطة", close: "إغلاق" }],
+	["en", { plan: "Plan my day", start: "Start my day", link: "Pharmacy, mosque, fuel", title: "Nearby", mosques: "Mosques", mosque: "Mosque", map: "Map", close: "Close" }],
+	["ar", { plan: "خطّط يومي", start: "ابدأ يومي", link: "صيدلية ومسجد ووقود", title: "بالقرب منك", mosques: "المساجد", mosque: "مسجد", map: "الخريطة", close: "إغلاق" }],
 ]) {
 	test(`[${lang}] Now opens what is near the station, nearest first, each with a map link`, async ({ page }) => {
 		await page.goto(`/?lang=${lang}#train`);
@@ -31,7 +31,7 @@ for (const [lang, w] of [
 		for (const group of await sheet.locator(".essential").all()) {
 			const rows = group.locator("li");
 			expect(await rows.count()).toBeLessThanOrEqual(3);
-			await expect(rows.first().getByRole("link", { name: w.map })).toHaveAttribute("href", /google\.com\/maps\/search\/\?api=1&query=23\.\d+,53\.\d+/);
+			await expect(rows.first().getByRole("link", { name: w.map })).toHaveAttribute("href", /google\.com\/maps(\/search\/\?api=1&query=23\.\d+,53\.\d+|\?cid=\d+$)/);
 		}
 		const km = await sheet.locator(".essential.mosque li p").allTextContents();
 		const n = km.map((x) => Number.parseFloat(x.replace(/[^\d.]/g, "")) || 0);

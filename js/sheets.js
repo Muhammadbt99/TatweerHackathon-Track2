@@ -13,7 +13,7 @@ import { whereToEat } from './eat.js';
 import { reviewLine } from './reviews.js';
 import { eatList, distanceText } from './eat-view.js';
 import { nearStation } from './essentials.js';
-import { mapLink } from './eat.js';
+import { shopMap } from './stock-up.js';
 import { driverDay, driverLink } from './help.js';
 
 // Places you could add, or swap in at position `replace`. The ones that fit come first.
@@ -141,7 +141,7 @@ export function essentialsSheet(app) {
             el('h4', { dir: 'auto' }, p.name ? pick(p.name) : t(`essentials.one.${g.kind}`)),
             el('p', {}, distanceText(p.km, !!app.form.by))),
           el('div', { class: 'eat-go' },
-            el('a', { class: 'eat-map', href: mapLink(p), target: '_blank', rel: 'noopener' }, t('eat.map'))))))))),
+            el('a', { class: 'eat-map', href: shopMap(p), target: '_blank', rel: 'noopener' }, t('eat.map'))))))))),
     el('p', { class: 'quiet essentials-note' }, t('essentials.note')));
 }
 

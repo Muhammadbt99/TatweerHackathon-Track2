@@ -24,5 +24,6 @@ const PAGES = {
 // Google has today's hours for these and we have none.
 const HOURS = new Set(['node/14475724201', 'node/4304894213', 'node/4304966592']);
 
-export const googlePage = id => (Object.hasOwn(PAGES, id) ? `https://www.google.com/maps?cid=${PAGES[id]}` : null);
+export const pageLink = number => `https://www.google.com/maps?cid=${number}`;
+export const googlePage = id => (Object.hasOwn(PAGES, id) ? pageLink(PAGES[id]) : null);
 export const hoursOnGoogle = id => HOURS.has(id);
