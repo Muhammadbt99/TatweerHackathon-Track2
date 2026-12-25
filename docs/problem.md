@@ -12,10 +12,12 @@
 ## How many this could help
 
 - **More than 700,000 people** came to the last Liwa Festival. [9]
+- **274,440 people** went to Liwa Village alone, in 23 days. [13]
 - **6 of the 8 trains** from Abu Dhabi to Liwa on Friday 18 and Saturday 19 December were fully booked by the Tuesday before. [12] The crowd was on its way for days. We found nothing that told a Liwa cafe how many wanted lunch.
 - **More than 8,000 vehicles a day** is what ADNOC planned to serve there. [10] So the app works by car, bus, taxi or tour, not only by train.
 - **More than 150 food trucks** are at Liwa Walk alone this season. [9] Each has to decide how much to prepare.
 - **53 of the 54** food and retail sellers at Liwa Village are homegrown UAE businesses, the organisers say. [11]
+- **Three more Al Dhafra towns are next.** "The remaining stations in Al Dhafra Region are set to open in early January 2027," says Etihad Rail. [14] They are Al Mirfa, Al Dhannah and Al Sila. [15] Visitors will start arriving there too, and [a new town is data, not new code](scalability.md).
 
 ## The same gap, from the visitor's side
 
@@ -52,5 +54,8 @@ So the app shows [what's open when you get there](https://track2.technebula.org/
 10. [WAM, on Zawya](https://www.zawya.com/en/business/energy/adnoc-distribution-to-serve-over-8000-vehicles-daily-at-liwa-festival-2026-1366856), 15 December 2025
 11. [Khaleej Times](https://www.khaleejtimes.com/uae/abu-dhabi-liwa-village-water-karting-desert-bungee-jump), 15 December 2026
 12. [Curly Tales](https://curlytales.com/middle-east/travel/etihad-rails-liwa-journeys-see-surge-in-bookings-ahead-of-the-weekend/), 16 December 2026, reporting Gulf Today's check of the booking site on 15 December
+13. [Khaleej Times](https://www.khaleejtimes.com/uae/tallest-dune-tal-moreeb-700000-visitors-liwa-festival-2026), 24 February 2026
+14. [Etihad Rail](https://corporate.etihadrail.ae/en/newsroom/press/hamdan-bin-zayed-in-the-presence-of-theyab-bin-mohamed-bin-zayed-inaugurates-liwa-and-madinat-zayed-stations-in-al-dhafra-region), 27 November 2026
+15. [DubiCars](https://www.dubicars.com/news/etihad-rail-madinat-zayed-liwa-passenger-stations.html), 30 November 2026
 
 Every other fact in the app: [sources.md](sources.md).
