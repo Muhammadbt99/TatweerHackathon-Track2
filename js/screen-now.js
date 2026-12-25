@@ -157,7 +157,7 @@ export function nowScreen(app) {
     return nextTrain(app.data.trains, trip.station, trip.date, Math.max(minutesNow(), trip.depart));
   }
 
-  // The next place, the time to leave for the train, and the train itself. Or the next train, if this one is lost.
+  // Every place still ahead, the time to leave for the train, and the train itself. Or the next train, if this one is lost.
   function rowsFor(s) {
     const { day } = app;
     const row = (at, text, cls = '') => el('li', { class: cls }, el('span', { class: 'at' }, time(at)), el('span', {}, text, nextDay(at)));
@@ -165,13 +165,13 @@ export function nowScreen(app) {
     const anotherRow = another && row(another.at, t('nextTrain'), s.phase === 'gone' ? 'key' : '');
     if (s.phase === 'gone') return [anotherRow].filter(Boolean);
     if (s.phase === 'miss') return [row(day.trip.depart, word('trainHome'), 'key'), anotherRow].filter(Boolean);
-    const next = day.stops[s.leg], before = s.phase === 'before';
+    const before = s.phase === 'before';
     // The highlight follows the next real step: arrive, then each place, then the train.
     const nextKey = !before && s.leg < day.stops.length ? 'key' : '';
     const leaveKey = !before && s.leg >= day.stops.length ? 'key' : '';
     return [
       before && row(day.trip.arrive, word('arriveHere'), 'key'),
-      next && row(next.begin, app.placeName(next.id), nextKey),
+      ...day.stops.slice(s.leg).map((x, i) => row(x.begin, app.placeName(x.id), i ? '' : nextKey)),
       !['returning', 'stay'].includes(s.phase) && day.stops.length > 0 && row(day.leaveBy, word('leaveForTrain'), leaveKey),
       (goesBack(trip) || !day.stops.length) && row(day.trip.depart, word('trainHome')),
     ].filter(Boolean);
