@@ -111,7 +111,7 @@ test("with no real listings, made-up examples show a menu and the WhatsApp messa
 	await expect(page.locator("#examples .food-card").first()).toBeHidden(); // real places first
 	await page.locator("#examples summary").click();
 	const first = page.locator("#examples .food-card").first();
-	await expect(first.locator(".food-body > h2")).toHaveText("Bait Al Rutab Kitchen");
+	await expect(first.locator(".food-head h2")).toHaveText("Bait Al Rutab Kitchen");
 	await expect(first.locator(".demo-tag")).toHaveText("Example: made up");
 	await expect(first.getByRole("link")).toHaveCount(0); // no directions, call or WhatsApp to a place that does not exist
 	await first.getByRole("button", { name: "Menu" }).click();

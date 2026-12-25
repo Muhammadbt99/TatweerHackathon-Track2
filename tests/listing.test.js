@@ -50,7 +50,7 @@ describe('business listings', () => {
   });
 
   it('builds the links to share, to print and to get there', () => {
-    assert.equal(listingLink('0123456789abcdef', 'https://example.org/mine.html'), 'https://example.org/l/0123456789abcdef');
+    assert.equal(listingLink('0123456789abcdef', 'https://example.org/mine.html'), 'https://example.org/l/0123456789abcdef?src=share');
     assert.equal(scanLink('0123456789abcdef', 'https://example.org/mine.html'), 'https://example.org/l/0123456789abcdef?src=qr');
     assert.equal(directionsLink({ lat: 23.14, lon: 53.79 }), 'https://www.google.com/maps/dir/?api=1&destination=23.14,53.79');
   });

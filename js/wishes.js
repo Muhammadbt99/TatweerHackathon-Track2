@@ -7,16 +7,20 @@ import { el, icon } from './dom.js';
 import { t, pick, language } from './words.js';
 import { isDemo } from './store.js';
 import { clockText } from './time.js';
+import { answerButtons, answerOnYourPage, demoSaid, nowAt, strength, tapsNote } from './wish-answers.js';
 
 export const WISHES = ['coffee', 'meal', 'sweets', 'dates', 'drinks', 'gifts', 'toilet', 'shade', 'charging', 'taxi', 'meat'];
 
 // made-up counts for the demo: shown only with ?demo=1, under a label that says they are made up
 export const EXAMPLE_WISHES = [
-  { station: 'liwa', what: 'coffee', n: 14, hours: { 10: 3, 11: 5, 12: 4, 13: 2 } },
-  { station: 'liwa', what: 'shade', n: 9, hours: { 12: 4, 13: 3, 14: 2 } },
-  { station: 'liwa', what: 'meal', n: 7, hours: { 12: 3, 13: 4 } },
-  { station: 'liwa', what: 'charging', n: 4, hours: { 16: 2, 17: 2 } },
+  { station: 'liwa', what: 'coffee', n: 14, days: 6, answers: 1, hours: { 10: 3, 11: 5, 12: 4, 13: 2 } },
+  { station: 'liwa', what: 'shade', n: 9, days: 5, answers: 0, hours: { 12: 4, 13: 3, 14: 2 } },
+  { station: 'liwa', what: 'meal', n: 7, days: 3, answers: 2, hours: { 12: 3, 13: 4 } },
+  { station: 'liwa', what: 'charging', n: 4, days: 2, answers: 0, hours: { 16: 2, 17: 2 } },
 ];
+
+// one made-up business from js/example-food.js says it has one of them
+const EXAMPLE_HAVE = [{ station: 'liwa', what: 'coffee', id: 'example-stall', name: { en: 'Sadu Corner', ar: 'ركن السدو' } }];
 
 export async function sendWish(station, what) {
   if (isDemo) return true; // the demo talks to no server
@@ -30,7 +34,7 @@ export async function sendWish(station, what) {
 }
 
 export async function getWishes() {
-  if (isDemo) return { wishes: EXAMPLE_WISHES, days: 14, example: true };
+  if (isDemo) return { wishes: EXAMPLE_WISHES, have: EXAMPLE_HAVE, days: 14, example: true };
   const response = await fetch('api/wishes', { cache: 'no-store', signal: AbortSignal.timeout(6000) });
   const answer = await response.json();
   if (!answer.ok) throw new Error('no wishes');
@@ -57,7 +61,8 @@ export function timesText(n, code = language()) {
 
 // For visitors: folded to one line, then the buttons. Each one sends once; it then says thanks, and gives what
 // we do know: `help(what)` is a place or a number to call now, or null. `open`: keep it open when drawn again.
-export function wishCard(station, { send = sendWish, sent = new Set(), help = () => null, open = false } = {}) {
+// `have`: businesses that say they have something visitors looked for here (js/wish-answers.js), shown above the buttons.
+export function wishCard(station, { send = sendWish, sent = new Set(), help = () => null, open = false, have = [], example = false } = {}) {
   const now = el('div', { class: 'wish-help' });
   const said = el('p', { class: 'wish-said', role: 'status' });
   const choice = what => el('button', { type: 'button', class: 'chip wish-chip', 'aria-pressed': String(sent.has(`${station}|${what}`)), onclick: async e => {
@@ -73,14 +78,17 @@ export function wishCard(station, { send = sendWish, sent = new Set(), help = ()
   } }, t(`wish.what.${what}`));
   return el('details', { class: 'wish', open },
     el('summary', { id: 'wish-title' }, icon('bell'), el('span', {}, t('wish.title'))),
+    nowAt(have.map(h => ({ ...h, name: h.name?.en ? pick(h.name) : h.name })), { example }),
     el('p', { class: 'wish-lede' }, t('wish.lede')),
     el('div', { class: 'wish-choices', role: 'group', 'aria-labelledby': 'wish-title' }, WISHES.map(choice)),
     said, now,
     el('p', { class: 'wish-private' }, t('wish.private')));
 }
 
-// For businesses: what visitors could not find, most asked first, with when.
-export function wishBoard(answer, stations) {
+// For businesses: what visitors could not find, most asked first, with when, on how many days and how many answered.
+// `owner`: this phone has a listing, so it gets the way to answer. The example's buttons work, and send nothing.
+export function wishBoard(answer, stations, { owner = false } = {}) {
+  const tried = el('p', { class: 'wish-said', role: 'status' });
   const name = id => pick(stations.find(s => s.id === id)?.name ?? { en: id, ar: id });
   const list = answer?.wishes ?? [];
   return el('section', { class: 'biz-wishes', 'aria-labelledby': 'wishes-title' },
@@ -92,5 +100,10 @@ export function wishBoard(answer, stations) {
         : el('ol', { class: 'wish-list' }, list.slice(0, 10).map(w => el('li', {},
           el('strong', {}, t(`wish.what.${w.what}`)),
           el('span', {}, [name(w.station), wishHours(w.hours) && t('wish.mostly', { hours: hoursText(wishHours(w.hours)) })].filter(Boolean).join(' · ')),
-          el('b', { class: 'wish-n' }, timesText(w.n))))));
+          el('b', { class: 'wish-n' }, timesText(w.n)),
+          strength(w) && el('span', { class: 'wish-strength' }, strength(w)),
+          answer.example && answerButtons(w.what, null, () => { tried.textContent = demoSaid(); return true; })))),
+    answer?.example && tried,
+    list.length > 0 && tapsNote(),
+    owner && list.length > 0 && answerOnYourPage());
 }

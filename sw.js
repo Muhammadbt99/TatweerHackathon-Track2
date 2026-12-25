@@ -22,6 +22,7 @@ const FILES = [
   'photos/al-dhafra-honey-cover.jpg', 'photos/al-dhafra-honey-logo.jpg', 'photos/al-dhafra-honey-1kg.jpg', 'photos/al-dhafra-honey-500g.jpg', 'photos/al-dhafra-honey-300g.jpg', // the photos Al Dhafra Honey sent
   'together.html', 'css/together.css', 'js/together.js', 'js/together-page.js', // host anything: a school, a farm, a clean-up
   'js/replay.js', // every train in and train home, planned and then driven more slowly (numbers.html)
+  'js/speech.js', 'js/say-it.js', 'js/read-business.js', 'js/food-words.js', 'js/wish-answers.js', 'js/came-from.js', 'js/find-again.js', 'css/say-find.css', // speaking to the app, answers to wishes, and finding a shop again
   'js/left.js', // food left today: what owners put up and what visitors see
   'passport.html', 'js/passport-page.js', 'js/passport.js', 'css/passport.css', 'data/passport.json', // the Liwa passport: facts, questions and stamps
   'today.html', 'js/today-page.js', 'js/today.js', 'css/today.css', // for a hotel desk

@@ -178,7 +178,7 @@ function draw() {
   drawPaper(days);
   const cal = [language(), days[0].date, Object.keys(weather).length].join(); // only when it changes, so the focus stays on the button
   if ($('calendar').dataset.key !== cal) { $('calendar').dataset.key = cal; $('calendar').replaceChildren(printAndRemind(days)); }
-  $('wishes').replaceChildren(...(wishes?.wishes?.length ? [wishBoard(wishes, data.stations)] : []));
+  $('wishes').replaceChildren(...(wishes?.wishes?.length ? [wishBoard(wishes, data.stations, { owner: Boolean(load('listing')) })] : []));
 }
 
 // Who is welcoming? A place has this page; a host has their own.

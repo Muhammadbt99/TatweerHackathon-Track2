@@ -1320,11 +1320,11 @@ class StrangeWords(Running):
     def test_the_browser_is_told_what_the_site_never_uses(self):
         line = http.client.HTTPConnection("127.0.0.1", self.server.server_port, timeout=5)
         self.addCleanup(line.close)
-        for page, where in [("/", "()"), ("/food.html", "()"), ("/mine.html?lang=en", "(self)")]:  # only an owner may pin their business
+        for page, where, mic in [("/", "()", "()"), ("/food.html", "()", "()"), ("/business.html", "()", "()"), ("/mine.html?lang=en", "(self)", "(self)"), ("/ask.html", "()", "(self)")]:  # only an owner may pin their business; they and Ask may listen
             line.request("GET", page)
             answer = line.getresponse()
             answer.read()
-            self.assertEqual(answer.getheader("Permissions-Policy"), f"geolocation={where}, camera=(), microphone=(), payment=(), usb=()", page)
+            self.assertEqual(answer.getheader("Permissions-Policy"), f"geolocation={where}, camera=(), microphone={mic}, payment=(), usb=()", page)
         self.assertNotIn("Strict-Transport-Security", serve.safety_headers(ROOT, set()))
         self.assertIn("Strict-Transport-Security", serve.safety_headers(ROOT, set(), https=True))
 
@@ -1732,6 +1732,8 @@ class LocalBusinesses(Running):
         self.assertIn(b'property="og:title" content="Umm &lt;Saeed&gt;"', page)
         self.assertIn(f"/api/photos/{cover}".encode(), page)
         self.assertIn(f'url=../food.html?src=qr#{id}'.encode(), page)
+        for shared in (f"/l/{id}", f"/l/{id}?src=share", f"/l/{id}?src=<b>"):  # anything but the QR code is a shared link
+            self.assertIn(f'url=../food.html?src=share#{id}'.encode(), self.ask("GET", shared)[1])
         self.assertEqual(self.ask("GET", "/l/nothere")[0], 404)
 
     def test_whoever_runs_the_server_lists_shows_and_hides(self):
@@ -1883,8 +1885,8 @@ class ICouldNotFind(Running):
         self.assertEqual(status, 200)
         self.assertEqual(answer["days"], 14)
         hour = str((datetime.fromtimestamp(NOON, timezone.utc) + timedelta(hours=4)).hour)
-        self.assertEqual(answer["wishes"], [{"station": "liwa", "what": "coffee", "n": 2, "hours": {hour: 2}},
-                                            {"station": "liwa", "what": "toilet", "n": 1, "hours": {hour: 1}}])
+        self.assertEqual(answer["wishes"], [{"station": "liwa", "what": "coffee", "n": 2, "days": 1, "hours": {hour: 2}, "answers": 0},
+                                            {"station": "liwa", "what": "toilet", "n": 1, "days": 1, "hours": {hour: 1}, "answers": 0}])
         with closing(sqlite3.connect(self.book.file)) as db:
             self.assertEqual([row[1] for row in db.execute("PRAGMA table_info(wishes)")], ["date", "hour", "station", "what"])
 

@@ -690,7 +690,8 @@ class Book:
 
     def wishes(self):
         """What visitors could not find in the last WISH_DAYS days, as counts: public, for owners and young sellers.
-        [{"station", "what", "n", "hours": {"13": 2, ...}}], most asked first."""
+        [{"station", "what", "n", "days", "hours": {"13": 2, ...}}], most asked first. `days`: on how many days somebody tapped it.
+        These are taps, not people: we cannot tell one visitor from another."""
         local = datetime.fromtimestamp(self.clock(), timezone.utc) + timedelta(hours=4)
         since = (local.date() - timedelta(days=WISH_DAYS - 1)).isoformat()
         found, stations = {}, self.stations()
@@ -698,9 +699,12 @@ class Book:
             for row in db.execute("SELECT station, what, hour, COUNT(*) AS n FROM wishes WHERE date >= ? GROUP BY station, what, hour", (since,)):
                 if row["station"] not in stations:
                     continue  # kept in the file, never shown: these words are on a public page
-                one = found.setdefault((row["station"], row["what"]), {"station": row["station"], "what": row["what"], "n": 0, "hours": {}})
+                one = found.setdefault((row["station"], row["what"]), {"station": row["station"], "what": row["what"], "n": 0, "days": 1, "hours": {}})
                 one["n"] += row["n"]
                 one["hours"][str(row["hour"])] = row["n"]
+            for row in db.execute("SELECT station, what, COUNT(DISTINCT date) AS days FROM wishes WHERE date >= ? GROUP BY station, what", (since,)):
+                if (row["station"], row["what"]) in found:
+                    found[(row["station"], row["what"])]["days"] = row["days"]
         return sorted(found.values(), key=lambda w: (-w["n"], w["station"], w["what"]))
 
     def numbers(self):
