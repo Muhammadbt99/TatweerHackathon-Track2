@@ -40,6 +40,7 @@ from urllib.parse import parse_qs, unquote, urlsplit
 from visits import WISH_DAYS, WRITES_A_MINUTE, Book, Patience, Problem, Rooms, anybody, counts_csv
 from listings import PHOTO_MOST, Listings
 from guide import Guide
+from reader import TEXT_MOST, Reader
 from maps import LINK_MOST, maps_api
 from gatherings import Gatherings, gatherings_api
 
@@ -57,6 +58,9 @@ LINE_YOUNG = 5  # ...if it has had this many seconds: a real phone needs far les
 SAME_AGAIN = 20  # times a minute one phone may change the same tap
 LISTING_MOST = 12000  # bytes: a business with a 20-line menu
 ASK_MOST = 8000  # bytes: a question and two earlier questions with their answers
+
+# The only pages that may ask for something: an owner pins their business and may say it aloud; a visitor may ask Liwa aloud.
+MAY_ASK = {"/mine.html": ("geolocation", "microphone"), "/ask.html": ("microphone",)}
 
 # What the pages may load: only our own files. Inline styles are allowed because the screens set small style
 # values (a stop's place in the slide-in, for example). The only inline scripts are our own small ones
@@ -78,7 +82,7 @@ def safety_headers(folder, files, https=False):
         "X-Frame-Options": "SAMEORIGIN",  # stage.html shows the phone and the board in frames from this same server
         "Referrer-Policy": "no-referrer",
         "X-Content-Type-Options": "nosniff",
-        # no page may ask where anyone is, listen or watch (only mine.html may ask, for an owner to pin their business: end_headers)
+        # no page may ask where anyone is, listen or watch (except the pages in MAY_ASK, each for its own button)
         "Permissions-Policy": "geolocation=(), camera=(), microphone=(), payment=(), usb=()",
         **({"Strict-Transport-Security": "max-age=2592000"} if https else {}),  # our public address is always https
     }
@@ -144,6 +148,11 @@ def listings_of(book):
 def guide_of(book):
     """Ask about Liwa: answers from our data files and the shown listings."""
     return one_of(book, "guide", lambda: Guide(HERE / "data", listings_of(book), book.clock))
+
+
+def reader_of(book):
+    """An owner's sentence into the form's fields, and a photo of a label into places on our list (reader.py)."""
+    return one_of(book, "reader", lambda: Reader(HERE / "data", listings_of(book), book.clock))
 
 
 def gatherings_of(book):
@@ -212,6 +221,10 @@ def api(book, method, path, headers, read, read_photo=None, fresh=anybody):
         body = read(ASK_MOST)
         fresh("ask", QUESTIONS_FROM_ONE_ADDRESS)
         return guide_of(book).ask(body)
+    if (method, path) == ("POST", "read-listing"):  # an owner's own words, into the form: nothing is kept or published
+        return reader_of(book).read(read(TEXT_MOST * 8), fresh)
+    if (method, path) == ("POST", "find-photo") and read_photo:  # "where did I buy this?": the photo is not kept
+        return reader_of(book).find(read_photo(), fresh)
     if (method, path) == ("POST", "maps-link"):  # where is the place in this Google Maps link? nothing is kept
         return maps_api(read(LINK_MOST * 4), fresh)
     if (method, path) == ("POST", "calendar"):  # a calendar file an iPhone will open in a moment
@@ -229,7 +242,7 @@ def api(book, method, path, headers, read, read_photo=None, fresh=anybody):
             book.review(found[1], read())
             return {}
     if (method, path) == ("GET", "wishes"):  # what visitors could not find, as counts: public, no key
-        return {"wishes": book.wishes(), "days": WISH_DAYS}
+        return {**listings_of(book).with_answers(book.wishes()), "days": WISH_DAYS}
 
     if (method, path) == ("GET", "numbers"):  # the public totals: no names, never one cafe's numbers
         return {**book.numbers(), "listed": len(listings_of(book).shown())}
@@ -289,7 +302,7 @@ def listings_api(listings, method, path, headers, read, read_photo, fresh=anybod
             return {"listings": listings.shown()}
         if method == "POST":
             return listings.add(read(LISTING_MOST), fresh)
-    if found := re.fullmatch(r"listings/([0-9a-f]{16})(/photos|/seen|/today|/left|/report)?", path):
+    if found := re.fullmatch(r"listings/([0-9a-f]{16})(/photos|/seen|/today|/left|/report|/wish)?", path):
         id, what = found.groups()
         if (method, what) == ("GET", None):
             return listings.own(id, key)
@@ -308,6 +321,9 @@ def listings_api(listings, method, path, headers, read, read_photo, fresh=anybod
             return {"left": listings.set_left(id, key, read())}
         if (method, what) == ("DELETE", "/left"):
             listings.clear_left(id, key)
+            return {}
+        if (method, what) == ("PUT", "/wish"):  # "I have this" or "I could start", for something visitors could not find
+            listings.answer_wish(id, key, read())
             return {}
         if (method, what) == ("POST", "/report"):
             listings.report(id)
@@ -491,9 +507,12 @@ class Handler(SimpleHTTPRequestHandler):
         return io.BytesIO(data)
 
     def end_headers(self):
-        owner = getattr(self, "path", "").split("?")[0] == "/mine.html"  # a request that made no sense has no path
+        may = MAY_ASK.get(getattr(self, "path", "").split("?")[0], ())  # a request that made no sense has no path
         for name, value in self.safety.items():
-            self.send_header(name, value.replace("geolocation=()", "geolocation=(self)") if owner and name == "Permissions-Policy" else value)
+            if name == "Permissions-Policy":
+                for what in may:
+                    value = value.replace(f"{what}=()", f"{what}=(self)")
+            self.send_header(name, value)
         super().end_headers()
 
     # ---------- the Visitor Board ----------
@@ -616,7 +635,7 @@ class Handler(SimpleHTTPRequestHandler):
         """A business's link, as shared or printed in a QR code: a page that apps like WhatsApp read for the
         preview (name, a line, the photo), and that sends people on to its menu at once."""
         listing = listings_of(self.book).preview(id)
-        src = "?src=qr" if query == "src=qr" else ""
+        src = "?src=qr" if query == "src=qr" else "?src=share"  # links from before the mark were all shared ones
         to = f"../food.html{src}#{id}"
         host = self.headers.get("Host", "")
         if listing is None or not host_allowed(host, self.server.server_address[1], self.server.allowed_hosts):
