@@ -22,16 +22,23 @@ const PHONE = { width: 390, height: 844, edge: 12 };
 const ROOM_KEPT = 'qadimoon.room';
 const secret = () => Array.from(crypto.getRandomValues(new Uint8Array(8)), n => n.toString(16).padStart(2, '0')).join('');
 const keptRoom = () => { try { const kept = JSON.parse(sessionStorage.getItem(ROOM_KEPT)); return kept?.length === 2 && kept.every(x => /^[0-9a-f]{16}$/.test(x)) ? kept : null; } catch { return null; } };
-const [room, firstKey] = keptRoom() ?? [secret(), secret()];
 const params = new URLSearchParams(location.search);
+// Presenter mode (js/present.js) shows this page inside itself and presses its buttons. Its pretend clock stands still.
+// Only the one with "hall" in its address has the phones' room: the others come and go with Back.
+if (params.has('present')) location.replace(`present.html${location.search}`);
+const held = params.has('held') && window.parent !== window;
+const keeps = !held || params.has('hall');
+const [room, firstKey] = (keeps && keptRoom()) || [secret(), secret()];
 const day = params.get('day');
 // the next train on the example's clock when it starts (js/demo.js). Phones can get on this one only.
 const DEMO_DATE = '2026-12-26', DEMO_TRAIN = day === 'long' ? 560 : 930;
-const page = (name, extra = '') => `${name}?demo=1&room=${room}&lang=${language()}${day ? `&day=${encodeURIComponent(day)}` : ''}${extra}`;
+const page = (name, extra = '') => `${name}?demo=1&room=${room}&lang=${language()}${day ? `&day=${encodeURIComponent(day)}` : ''}${held ? '&held=1' : ''}${extra}`;
 
 const channel = new BroadcastChannel(`liwa-demo-${room}`);
 const still = matchMedia('(prefers-reduced-motion: reduce)');
 let times = 0;
+let quick = false; // presenter mode is in a hurry: no rides and no smooth scrolling
+const behavior = () => (still.matches || quick ? 'instant' : 'smooth');
 
 // When the phone sends something, a little train carries it across.
 channel.onmessage = ({ data }) => {
@@ -45,7 +52,7 @@ channel.onmessage = ({ data }) => {
 };
 
 function travel() {
-  if (still.matches) return;
+  if (still.matches || quick) return;
   $('engine').animate([{ insetInlineStart: '0px', opacity: 1 }, { insetInlineStart: 'calc(100% - 34px)', opacity: 1 }], { duration: 900, easing: 'cubic-bezier(.45, 0, .3, 1)', fill: 'forwards' });
 }
 
@@ -118,17 +125,19 @@ function watchPhone() {
 }
 
 // The plan is longer than the phone: bring "I'm coming" into view once, after a look at the plan.
-let led = false;
+let led = false, leading = 0;
 function leadToComing() {
   if (stepNow() !== 'coming') { if (stepNow() === 'plan') led = false; return; }
   if (led) return;
   led = true;
-  setTimeout(() => {
-    const view = $('phone').contentWindow, at = view?.document.querySelector('[data-coming]');
-    if (stepNow() !== 'coming' || !at) return;
-    const box = at.getBoundingClientRect();
-    view.scrollTo({ top: view.scrollY + box.top - view.innerHeight * .45, behavior: still.matches ? 'instant' : 'smooth' });
-  }, 900);
+  if (quick) lead(); else leading = setTimeout(lead, 900);
+}
+function lead() {
+  leading = 0;
+  const view = $('phone').contentWindow, at = view?.document.querySelector('[data-coming]');
+  if (stepNow() !== 'coming' || !at) return;
+  const box = at.getBoundingClientRect();
+  view.scrollTo({ top: view.scrollY + box.top - view.innerHeight * .45, behavior: behavior() });
 }
 
 // The board starts with the owner's buttons; who is coming is below them. Scroll to their train ("15:30 train, 4 people")
@@ -138,7 +147,7 @@ function showArrivals(here = boardStep() === 'in') {
   const totals = page?.querySelector('#owner-sum .trains'), first = page?.querySelector('#lines .line:not(.blank)');
   if (!(landed || sent.size) || !totals || !first || !view.innerHeight) return; // on a phone the board may not be on screen yet
   const from = totals.getBoundingClientRect().top + view.scrollY - 12, to = first.getBoundingClientRect().bottom + view.scrollY + 16;
-  view.scrollTo({ top: here ? Math.max(from, to - view.innerHeight) : from, behavior: still.matches ? 'instant' : 'smooth' });
+  view.scrollTo({ top: here ? Math.max(from, to - view.innerHeight) : from, behavior: behavior() });
 }
 
 // ---------- phones in the room: "Fill the train" (js/hall.js) ----------
@@ -378,7 +387,7 @@ $('phone').src = page('index.html');
 $('again').addEventListener('click', startAgain);
 $('qr').addEventListener('click', openQr);
 $('hall').addEventListener('close', () => $('qr').focus());
-if (keptRoom()) openRoom(); // this tab was loaded again: the phones that scanned are still here
+if (keeps && keptRoom()) openRoom(); // this tab was loaded again: the phones that scanned are still here
 $('qr-box').addEventListener('close', () => $('qr').focus());
 $('show-phone').addEventListener('click', () => showView('phone'));
 $('show-cafe').addEventListener('click', () => showView('cafe'));
@@ -414,3 +423,21 @@ $('guide-skip').addEventListener('click', () => {
 setInterval(() => { if (['done', 'told'].includes(boardStep())) drawGuide(); }, 1000); // the pretend clock also runs by itself
 addEventListener('resize', () => { fit(); drawGuide(); });
 new ResizeObserver(fit).observe($('guide')); // its words take one line or two
+
+// What js/present.js needs to know and do. Everything else it does with the buttons on the page.
+if (held) {
+  document.body.classList.add('held');
+  window.stage = {
+    // where the story is: 'plan', 'coming', 'send', 'done', 'told', 'in' or 'came'. Anything else: off the story.
+    get step() { return landed === null ? 'gone' : landed === undefined ? stepNow() : boardStep(); },
+    get leading() { return leading !== 0; },
+    hurry(on) {
+      quick = on;
+      if (!on) return;
+      if (leading) { clearTimeout(leading); lead(); }
+      showArrivals(['in', 'came'].includes(boardStep()));
+    },
+    // a page still changes a little after a step ("They know we're ready"): the same place on it once all is still
+    align() { if (stepNow() === 'coming' && landed === undefined) lead(); showArrivals(['in', 'came'].includes(boardStep())); },
+  };
+}

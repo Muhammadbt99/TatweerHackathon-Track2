@@ -11,7 +11,9 @@
     "eat": "node scripts/eat.js",
     "essentials": "node scripts/essentials.js",
     "check-trains": "node scripts/check-trains.js",
-    "refresh-trains": "node scripts/refresh-trains.js"
+    "refresh-trains": "node scripts/refresh-trains.js",
+    "stage-check": "node scripts/stage-check.mjs",
+    "crowd-test": "node scripts/crowd-test.mjs"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",

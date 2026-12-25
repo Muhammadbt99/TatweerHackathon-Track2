@@ -30,6 +30,7 @@ const FILES = [
   'local.html', 'js/local-page.js', 'css/local.css', // for people who live in Liwa
   'js/goal.js', // the link of one place
   'photos/sables-cafe-liwa.jpg', // from the photo Sables Cafe posts
+  'present.html', 'js/present.js', 'css/present.css', // the stage, driven with a clicker
   'js/owner-news.js', // what owners said about today (Open, Busy or Closed), on the phone,
   'js/open-at.js', 'js/before-sand.js', 'css/before-sand.css', 
 ];
