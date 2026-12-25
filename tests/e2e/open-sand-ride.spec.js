@@ -29,6 +29,11 @@ for (const lang of LANGS) {
 		await expect(more.locator("> .eat .eat-open.open")).toHaveCount(8);
 		await expect(shut).toHaveCount(0);
 		await expect(page.locator("#open-when")).toBeFocused();
+		await more.locator('.eat-call[href*="asmaa"]').click(); // the words to say, for the time chosen here
+		await expect(page.locator(".car-say p")).toContainText("17:00");
+		await expect(page.locator("#body a.big")).toHaveAttribute("href", "tel:+97128822299");
+		await expect(page.locator("#ask")).toBeHidden();
+		await page.goBack();
 		expect(await noSideways(page)).toBeLessThanOrEqual(0);
 	});
 

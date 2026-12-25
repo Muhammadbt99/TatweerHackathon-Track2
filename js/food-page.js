@@ -23,6 +23,7 @@ import { SHOPS, stockUp, stockWord } from './stock-up.js';
 import { infoOnlyFor, infoOnlySection } from './info-only.js';
 import { ONLINE_SHOPS, onlineSection } from './online-shops.js';
 import { joinedFor, joinedCard } from './joined.js';
+import { canWrite } from './messages.js';
 
 const $ = id => document.getElementById(id);
 const STATIONS = ['liwa', 'madinat-zayed']; // the Al Dhafra stops with food near them
@@ -278,7 +279,9 @@ function drawOpen(places) {
   const full = p => data.places.find(x => x.id === p.id) ?? { ...p, hours: p.week };
   const rows = sortOpen(places.map(p => ({ ...full(p), row: p })), at.date, at.minutes, { today: cafeNow(now()).date });
   const said = new Map(rows.map(r => [r.place.row.id, { group: r.group, text: openText(r, r.place) }]));
-  const list = groups => eatList(rows.filter(r => groups.includes(r.group) === true).map(r => r.place.row), false, p => said.get(p.id));
+  // the words that say you're coming, for the time chosen here: car.html writes them, then calls or opens WhatsApp or Instagram
+  const tell = p => !isDemo && canWrite(full(p)) ? `car.html?lang=${language()}#place=${p.id}${when === 'now' ? '' : `&date=${at.date}&at=${at.minutes}`}${trip ? `&people=${trip.people}` : ''}` : null;
+  const list = groups => eatList(rows.filter(r => groups.includes(r.group) === true).map(r => r.place.row), false, p => said.get(p.id), tell);
   const shut = rows.filter(r => r.group === 'closed').length;
   $('more').replaceChildren(el('label', { class: 'open-when' }, el('span', {}, t('food.openWhen')), choose),
     el('p', { class: 'quiet' }, t('eat.fromStation')),

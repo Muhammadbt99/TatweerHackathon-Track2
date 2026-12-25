@@ -20,7 +20,7 @@ So the app shows [what's open when you get there](https://track2.technebula.org/
 ## Also in the app
 
 - **My car is stuck in the sand.** [What to do, and who helps for free](https://track2.technebula.org/?demo=1&by=car#now). A UAE Rescue volunteer: "In weekends we receive between 200 to 300 distress calls across the country." [8]
-- **I'm driving, and I want a place to know I'm coming.** [Pick a real one](https://track2.technebula.org/car.html), and get the words to say and the number to call, in Arabic or English.
+- **I want a real place to know I'm coming.** [Tap the speech bubble next to it](https://track2.technebula.org/food.html?station=liwa), and get the words to say and the number to call, in Arabic or English.
 - **I can't find it.** [Not here? Tell Liwa](https://track2.technebula.org/food.html?station=liwa): one tap, and local owners see what was missing and when. For a taxi or dates, you get a number to call.
 - **I drive an electric car. Can I charge it?** [Chargers near Liwa](https://track2.technebula.org/food.html?station=liwa#stock), on a live map, because two nearby were marked closed on 25 December.
 - **Are there steps? A prayer room?** [Owners say so on their card](https://track2.technebula.org/food.html?demo=1&station=liwa).

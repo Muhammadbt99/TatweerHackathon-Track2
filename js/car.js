@@ -79,6 +79,7 @@ function draw(focus = null) {
   drawBack($('lang').parentNode, './', true);
   Object.assign($('lang'), { textContent: lang === 'en' ? 'عربي' : 'EN', lang: lang === 'en' ? 'ar' : 'en', title: t('otherLanguage') });
   $('ask').replaceChildren(icon('car'), t('board.car'));
+  $('ask').hidden = !sent && !!form?.place && !screens.includes(form.place); // on the phone it doesn't matter how they come
   $('place').textContent = sent ? nameOf(sent.visit.place) : t('car.title');
   document.body.classList.toggle('ready', !!sent?.ready && !sent.came);
   const show = (...children) => $('body').replaceChildren(...children.filter(Boolean));
@@ -212,10 +213,12 @@ async function start() {
     .sort((a, b) => rank(b) - rank(a)); // a place that said yes comes first, then the ones in Liwa
   cafes = [...base, ...phoned];
   const wants = new URLSearchParams(location.hash.slice(1)), asked = wants.get('place'), many = Number(wants.get('people'));
-  form = { place: cafes.find(p => p.id === asked)?.id ?? cafes[0]?.id, date: clock.date, at: Math.ceil((clock.minutes + 60) / STEP) * STEP, people: BIGGER.includes(many) ? many : 2 };
+  form = { place: cafes.find(p => p.id === asked)?.id ?? cafes[0]?.id, date: clock.date, at: Math.ceil((clock.minutes + 60) / STEP) * STEP, people: BIGGER.includes(many) || (many >= 1 && many <= MOST && Number.isInteger(many)) ? many : 2 };
   // open on a time when the place is open, tomorrow if it has shut for today
   const place = cafes.find(p => p.id === form.place);
-  for (const date of place ? days() : []) {
+  const day = wants.get('date'), hour = Math.ceil(Number(wants.get('at')) / STEP) * STEP; // from food.html: the time they chose there
+  if (place && days().includes(day) && slots(day).includes(hour)) Object.assign(form, { date: day, at: hour });
+  else for (const date of place ? days() : []) {
     const at = slots(date).find(m => (date !== clock.date || m >= form.at) && openAt(place, date, m));
     if (at !== undefined) { Object.assign(form, { date, at }); break; }
   }
