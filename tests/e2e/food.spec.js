@@ -258,15 +258,16 @@ for (const lang of ["en", "ar"]) {
 }
 
 for (const lang of ["en", "ar"]) {
-	test(`${lang}: somebody camping finds shops and fuel, and fresh meat gives a shop to try`, async ({ page }) => {
+	test(`${lang}: somebody camping finds shops and fuel, and fresh meat gives butchers to call`, async ({ page }) => {
 		await page.route("**/api/wishes", (r) => r.fulfill({ json: { ok: true } }));
 		await page.goto(`/food.html?station=liwa&lang=${lang}`);
 		await page.locator(".stock summary").click();
-		await expect(page.locator(".stock .eat li")).toHaveCount(6);
+		await expect(page.locator(".stock .eat li")).toHaveCount(9);
 		await expect(page.locator(".stock-group").first()).toHaveAttribute("href", /google\.com\/maps\/search\/EV%20charging/);
 		await page.locator("#wishes summary").click();
 		await page.locator(".wish-chip").last().click();
-		await expect(page.locator(".wish-help a")).toHaveAttribute("href", /google\.com\/maps/);
+		await expect(page.locator(".wish-help a")).toHaveCount(2);
+		await expect(page.locator(".wish-help a").first()).toHaveAttribute("href", "tel:+971568053000");
 	});
 }
 
@@ -274,7 +275,7 @@ test("the link in \"Before the sand\" opens the shops and fuel, already unfolded
 	await page.goto("/?demo=1&by=car&lang=en#day");
 	await page.locator(".sand summary").click();
 	await page.locator(".sand-shops").click();
-	await expect(page.locator(".stock[open] .eat li")).toHaveCount(6);
+	await expect(page.locator(".stock[open] .eat li")).toHaveCount(9);
 });
 
 test("by car: distances are from where the day starts, and an order says when, with no train in it", async ({ page }) => {

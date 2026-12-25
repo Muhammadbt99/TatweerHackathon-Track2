@@ -20,7 +20,7 @@ import { basket, reportListing, listings, counted as count, photoUrl, listingLin
 import { examplesFor } from './example-food.js';
 import { exampleUntil, leftSection } from './left.js';
 import { wishCard } from './wishes.js';
-import { SHOPS, stockUp, stockWord } from './stock-up.js';
+import { MEAT, stockUp, stockWord } from './stock-up.js';
 import { infoOnlyFor, infoOnlySection } from './info-only.js';
 import { ONLINE_SHOPS, onlineSection } from './online-shops.js';
 import { joinedFor, joinedCard } from './joined.js';
@@ -183,8 +183,7 @@ function helpNow(what) {
   const call = phone => phone && el('a', { class: 'food-btn', href: phoneLink(phone) }, icon('phone'), el('span', { dir: 'ltr' }, phone));
   if (what === 'taxi') { const taxi = taxiOf(data.rides, station); return taxi && go(pick(taxi.name), [call(taxi.phone)]); }
   if (what === 'meat' && station === 'liwa') {
-    const lulu = SHOPS.find(s => s.name.en.startsWith('Lulu'));
-    return go(stockWord('meat'), [el('a', { class: 'food-btn', href: directionsLink(lulu), target: '_blank', rel: 'noopener' }, icon('go'), el('span', {}, pick(lulu.name)))]);
+    return go(stockWord('meat'), MEAT.filter(m => m.station !== station).map(m => el('a', { class: 'food-btn', href: phoneLink(m.phone) }, icon('phone'), el('span', {}, pick(m.name)))));
   }
   const shop = what === 'dates' && data.places.find(p => p.id === 'liwa-dates-store' && p.nearestStation === station);
   return shop ? go(pick(shop.name), [call(shop.phone), el('a', { class: 'food-btn', href: directionsLink(shop), target: '_blank', rel: 'noopener' }, icon('go'), t('food.directions'))]) : null;

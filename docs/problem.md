@@ -25,7 +25,7 @@ Liwa Village has about 30 places to eat. On 25 December its [dining page](https:
 
 > "Dining outlet details for the 2026/27 season are not available yet. Check back for names, cuisines, locations and opening hours."
 
-So the app shows [what's open when you get there](https://track2.technebula.org/food.html?station=liwa), the Village and the Liwa Walk food trucks included, [shops, fuel and charging](https://track2.technebula.org/food.html?station=liwa#stock), and [a day for a group of up to 50, with the words to ask each place if it has room](https://track2.technebula.org/?by=tour#train). Any food seller can [add their own place](https://track2.technebula.org/mine.html), free. We found no butcher near Liwa, so we name none.
+So the app shows [what's open when you get there](https://track2.technebula.org/food.html?station=liwa), the Village and the Liwa Walk food trucks included, [shops, butchers to call, and fuel](https://track2.technebula.org/food.html?station=liwa#stock), and [a day for a group of up to 50, with the words to ask each place if it has room](https://track2.technebula.org/?by=tour#train). Any food seller can [add their own place](https://track2.technebula.org/mine.html), free.
 
 ## Also in the app
 

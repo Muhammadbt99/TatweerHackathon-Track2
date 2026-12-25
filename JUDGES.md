@@ -180,7 +180,7 @@ It first agreed on 18 December, with two conditions. The [listing](https://track
 | --- | --- | --- |
 | A tester: too crowded, and it repeats itself | Long home, food and cafe screens | Three shorter screens, the same day. [What they said](evidence/testing.md) |
 | A tester couldn't find how to add their business | The button was hard to find | [The business page](https://track2.technebula.org/business.html) opens with it |
-| Savage Club UAE: fuel and fresh meat are hard to find out about near Liwa | Fuel only in the day plan and on Now. No shops | [Shops and fuel on one list](https://track2.technebula.org/food.html?station=liwa#stock), and [the words to ask for a big group](https://track2.technebula.org/car.html#people=20) |
+| Savage Club UAE: fuel and fresh meat are hard to find out about near Liwa | Fuel only in the day plan and on Now. No shops, no butcher | [Shops, butchers to call and fuel on one list](https://track2.technebula.org/food.html?station=liwa#stock), and [the words to ask for a big group](https://track2.technebula.org/car.html#people=20) |
 
 <details>
 <summary><b>Everything new since 19 December</b></summary>
