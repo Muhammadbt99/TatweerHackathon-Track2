@@ -11,6 +11,7 @@
 ## How many this could help
 
 - **More than 700,000 people** came to the last Liwa Festival. [9]
+- **"So many people come in December,** even from outside the country to visit," a taxi driver told The National about Liwa. [16]
 - **274,440 people** went to Liwa Village alone, in 23 days. [13]
 - **6 of the 8 trains** from Abu Dhabi to Liwa on Friday 18 and Saturday 19 December were fully booked by the Tuesday before. [12] So the crowd was known days ahead. We found nothing that told a Liwa cafe how many wanted lunch.
 - **More than 8,000 vehicles a day** is what ADNOC planned to serve there. [10] So the app works by car, bus, taxi or tour, not only by train.
@@ -52,5 +53,6 @@ So the app shows [what's open when you get there](https://track2.technebula.org/
 13. [Khaleej Times](https://www.khaleejtimes.com/uae/tallest-dune-tal-moreeb-700000-visitors-liwa-festival-2026), 24 February 2026
 14. [Etihad Rail](https://corporate.etihadrail.ae/en/newsroom/press/hamdan-bin-zayed-in-the-presence-of-theyab-bin-mohamed-bin-zayed-inaugurates-liwa-and-madinat-zayed-stations-in-al-dhafra-region), 27 November 2026
 15. [DubiCars](https://www.dubicars.com/news/etihad-rail-madinat-zayed-liwa-passenger-stations.html), 30 November 2026
+16. [The National](https://www.thenationalnews.com/news/uae/2026/11/30/train-ride-through-the-rolling-dunes-riding-the-uaes-new-train-to-liwa/), 30 November 2026
 
 Every other fact in the app: [sources.md](sources.md).
