@@ -4,7 +4,7 @@
 
 | | The problem | Who says it | What we built |
 | --- | --- | --- | --- |
-| **Cafe** | You can't tell how many to get ready for | Khalifa University spoke to more than 50 UAE hotels. One cause of waste: "over-estimation of number of diners". [5] That small cafes in Liwa have it too is our guess. Our [four-week trial](pilot.md) will show. | [One tap](https://track2.technebula.org/stage.html?demo=1): how many, and what time |
+| **Cafe** | You can't tell how many are coming, or when | **How many:** Khalifa University spoke to more than 50 UAE hotels. One cause of waste: "over-estimation of number of diners". [5] **When:** a food truck owner on the Dubai to Abu Dhabi road says busy times there are "more unpredictable because people are coming back throughout the day". [11] That small cafes in Liwa have it too is our guess. Our [four-week trial](pilot.md) will show. | [One tap](https://track2.technebula.org/stage.html?demo=1): how many, and what time |
 | **Visitor** | You arrive, and it's hard to get around | Liwa Hotel arranged its own cars, The National reports, "because taxi services are limited in the area". [1] "There is no festival shuttle from Liwa Station to Tal Moreeb." [2] | [Ask for a ride](https://track2.technebula.org/?demo=1&by=bus#day) between any two places |
 | **Taxi driver** | You come a long way without knowing who is waiting | Taxi drivers said they had come from Madinat Zayed, "around 65km away". [3] That they can't know who is waiting is our own point. | [Rides wanted](https://track2.technebula.org/drivers.html): how many people, where and when |
 | **Business** | More people are coming, and you want them to stop | Mohamed Murshed Alromaithi owns ONE MORE café at the Western Hotel in Liwa. Easier access "would increase footfall, create more opportunities for local businesses". [7] "We used to be a region people drove through without stopping much," says Dr Salma Al Mansouri, from Liwa. [4] | [A day plan](https://track2.technebula.org/) with a local place in it |
@@ -14,6 +14,7 @@
 - **More than 700,000 people** came to the last Liwa Festival. [9]
 - **More than 8,000 vehicles a day** is what ADNOC planned to refuel there. [10] So the app works by car, bus, taxi or tour, not only by train.
 - **More than 150 food trucks** are at Liwa Walk alone this season. [9] Each has to decide how much to prepare.
+- **53 of the 54** food and retail sellers at Liwa Village are homegrown UAE businesses, the organisers say. [12]
 
 ## The same gap, from the visitor's side
 
@@ -45,5 +46,7 @@ So the app shows [what's open when you get there](https://track2.technebula.org/
 8. [The National](https://www.thenationalnews.com/news/uae/2025/03/25/how-one-emiratis-act-of-kindness-led-to-the-creation-of-uae-rescue-team-saving-lives-on-land-and-sea), 25 March 2025
 9. [The National](https://www.thenationalnews.com/lifestyle/things-to-do/2026/12/23/high-horsepower-and-good-company-inside-abu-dhabis-liwa-festival/), 23 December 2026
 10. [WAM, on Zawya](https://www.zawya.com/en/business/energy/adnoc-distribution-to-serve-over-8000-vehicles-daily-at-liwa-festival-2026-1366856), 15 December 2025
+11. [The National](https://www.thenationalnews.com/weekend/2022/06/24/appetite-for-success-uaes-food-truck-owners-loving-the-ride/), 24 June 2022
+12. [Khaleej Times](https://www.khaleejtimes.com/uae/abu-dhabi-liwa-village-water-karting-desert-bungee-jump), 15 December 2026
 
 Every other fact in the app: [sources.md](sources.md).
