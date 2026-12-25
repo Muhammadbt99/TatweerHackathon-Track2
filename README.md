@@ -21,7 +21,7 @@ A free phone app for people coming to Liwa, and the people who welcome them.</p>
 <tr>
 <td align="center"><h2>700,000+</h2>people came to<br><a href="docs/problem.md#how-many-this-could-help">last season’s festival</a></td>
 <td align="center"><h2>8,000+</h2>vehicles a day: what ADNOC<br><a href="docs/problem.md#how-many-this-could-help">planned to serve there</a></td>
-<td align="center"><h2>7</h2>people tested it,<br>3 on video calls</td>
+<td align="center"><h2>9</h2>people tested it,<br>on recorded video calls</td>
 <td align="center"><h2>3</h2>Al Dhafra businesses said yes,<br><a href="JUDGES.md#6-partnership-and-users">in writing</a></td>
 <td align="center"><h2>AED 0</h2>to run, with<br>one volunteer</td>
 </tr>
@@ -124,6 +124,7 @@ To add a station, we add its places and times. Liwa and Madinat Zayed work today
 
 - **9 people outside our team have tested the app** on recorded video calls. One said "overall well built, quite easy to understand". What they said, and what we changed: [evidence/testing.md](evidence/testing.md).
 - **La Familia Farm in Liwa confirmed in writing** on 19 December 2026 that it is working with us on Qadimoon. It shows as **Coming soon**, because its egg sales are paused and it takes no visitors.
+- **Al Dhafra Honey in Al Sila' confirmed in writing** on 25 December 2026 that it is working with us on Qadimoon. Its prices and its own website are in the app ([its message, on WhatsApp](evidence/al-dhafra-honey.md)).
 - **Sables Cafe in Liwa agreed in writing** on 24 December 2026 to be listed, and is happy for us to mention it to the judges. It has its own card in the app, and the planner can put it in a day ([its message, on Instagram](evidence/sables-cafe.md)).
 - **Savage Club UAE told us what is hard before a Liwa trip:** "finding up-to-date information about essentials near Liwa, such as fresh meat for camping, fuel stations, opening hours and facilities for larger groups." So the app now has [shops, butchers to call and fuel on one list](https://track2.technebula.org/food.html?station=liwa#stock).
 
