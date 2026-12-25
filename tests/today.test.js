@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import { deskTrains, openToday, sheetDay } from "../js/today.js";
+import { deskTrains, nearestFuel, openToday, sheetDay } from "../js/today.js";
 
 const read = name => JSON.parse(readFileSync(new URL(`../data/${name}.json`, import.meta.url), "utf8"));
 const { trains } = read("stations"), { places } = read("places");
@@ -35,4 +35,15 @@ test("only places with known hours that day, and the festival only while it runs
 	assert.ok(!ids("2026-12-24").includes("latte-cafe"), "that one is in Madinat Zayed");
 	assert.ok(!ids("2026-12-24").includes("liwa-walk"), "not confirmed");
 	assert.ok(!ids("2027-01-05").includes("liwa-village"));
+});
+
+test("the map's places to eat are on the sheet when we know their hours, and the nearest fuel is for guests with a car", () => {
+	const eat = [...read("eat-hours").places, { id: "node/1", name: { en: "No hours" }, kind: "cafe", station: "liwa" }];
+	const ids = openToday(places, "liwa", "2026-12-26", eat).map(p => p.id);
+	assert.ok(ids.includes("asmaa") && ids.includes("saddle") && !ids.includes("node/1"));
+	assert.equal(new Set(ids).size, ids.length, "nobody twice");
+	const fuel = nearestFuel(read("essentials").places, read("stations").stations.find(s => s.id === "liwa"));
+	assert.equal(fuel.name.en, "ADNOC");
+	assert.equal(Math.round(fuel.km), 3);
+	assert.equal(nearestFuel([], { id: "liwa", lat: 23, lon: 53 }), null);
 });

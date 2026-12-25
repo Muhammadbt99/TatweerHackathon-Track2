@@ -9,7 +9,7 @@ import { loadData } from './data.js';
 import { RULES } from './rules.js';
 import { qrSvg } from './qr.js';
 import { buildScene, setHour } from './scene.js';
-import { deskTrains, openToday, sheetDay } from './today.js';
+import { deskTrains, nearestFuel, openToday, sheetDay } from './today.js';
 
 const $ = id => document.getElementById(id);
 const STATION = 'liwa';
@@ -23,21 +23,24 @@ const phoneText = phone => phone.replace(/^\+971/, '0');
 
 function drawPaper() {
   const today = dubaiDate(now()), { date, minutes } = sheetDay(data.trains, STATION, today, dubaiMinutes(now(), today), typed.drive);
-  const { arrive, home } = deskTrains(data.trains, STATION, date, typed.drive, minutes), open = openToday(data.places, STATION, date);
+  const { arrive, home } = deskTrains(data.trains, STATION, date, typed.drive, minutes), open = openToday(data.places, STATION, date, data.eat);
+  const fuel = nearestFuel(data.essentials, data.stations.find(s => s.id === STATION));
   const taxi = data.rides.find(r => r.kind === 'taxi' && r.phone);
   const head = key => el('div', { class: 'today-head' }, both('h3', key));
   $('paper').replaceChildren(...[
     typed.name.trim() && el('p', { class: 'door-name', dir: 'auto' }, typed.name.trim()),
     el('div', { class: 'today-date' }, ['en', 'ar'].map(lang => el('h2', { lang, dir: lang === 'ar' ? 'rtl' : 'ltr' }, dateText(date, lang)))),
+    open.length > 0 && [head('open'), el('ul', { class: 'today-open' }, open.map(p => el('li', {}, el('div', {}, names(p.name)),
+      el('b', { dir: 'ltr' }, `${p.from}–${p.to}`), p.phone && el('span', { dir: 'ltr' }, phoneText(p.phone))))), el('div', { class: 'today-note' }, both('p', 'hours'))],
+    (fuel || taxi) && el('div', { class: 'today-pair' }, [
+      fuel && el('div', {}, head('fuel'), el('div', { class: 'today-fuel' }, both('p', 'fuelAt', lang => ({ name: fuel.name[lang] ?? fuel.name.en, km: Math.round(fuel.km) })))),
+      taxi && el('div', {}, head('taxi'), el('p', { class: 'today-times', dir: 'ltr' }, taxi.phone.replace(/(\d{3})(\d{3})(\d{3})/, '$1 $2 $3')), el('div', { class: 'today-note' }, both('p', 'taxiNote')))]),
     head('home'),
     home.length ? el('table', {},
       el('thead', {}, el('tr', {}, ['leave', 'train'].map(k => el('th', { scope: 'col' }, both('span', k))))),
       el('tbody', {}, home.map(r => el('tr', { class: r.gone ? 'gone' : null }, el('td', { class: 'door-leave' }, clock(r.leave)),
         el('td', {}, clock(r.train), r.train >= DAY && el('small', {}, both('span', 'night'))))))) : el('div', { class: 'today-none' }, both('p', 'noTrains')),
     arrive.length > 0 && [head('arrive'), el('p', { class: 'today-times', dir: 'ltr' }, arrive.map(clockText).join('  ·  '))],
-    open.length > 0 && [head('open'), el('ul', { class: 'today-open' }, open.map(p => el('li', {}, el('div', {}, names(p.name)),
-      el('b', { dir: 'ltr' }, `${p.from}–${p.to}`), p.phone && el('span', { dir: 'ltr' }, phoneText(p.phone))))), el('div', { class: 'today-note' }, both('p', 'hours'))],
-    taxi && [head('taxi'), el('p', { class: 'today-times', dir: 'ltr' }, taxi.phone.replace(/(\d{3})(\d{3})(\d{3})/, '$1 $2 $3')), el('div', { class: 'today-note' }, both('p', 'taxiNote'))],
     el('div', { class: 'door-foot' }, el('div', { class: 'door-code' }, qrSvg(new URL('./', location.href).href, t('door.code'))), el('div', {}, both('p', 'code'))),
     el('div', { class: 'door-small' }, both('p', 'early', () => ({ min: RULES.backBefore, drive: typed.drive })), both('p', 'ticket', () => ({ phone: data.railPhone ?? '' }))),
   ].flat().filter(Boolean));

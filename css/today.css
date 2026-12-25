@@ -11,11 +11,18 @@
 .today-open { display: grid; margin: 4px 0 0; padding: 0; list-style: none; }
 .today-open li { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 14px; padding: 6px 0; border-bottom: 1px solid #999; }
 .today-open div { flex: 1 1 200px; display: flex; flex-wrap: wrap; gap: 0 12px; }
+.today-fuel { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 16px; }
+.today-fuel p { margin: 4px 0 0; font-weight: 700; }
 .today-note p, .today-none p { margin: 4px 0 0; font-size: 0.875rem; line-height: 1.4; }
 @media print {
   .today-date h2 { font-size: 24pt; } .today-head { margin-top: 9pt; } .today-head h3 { font-size: 15pt; color: #000; }
   .today-page .door-poster th { font-size: 11pt; padding: 3pt; } .today-page .door-poster td { font-size: 17pt; padding: 2pt; } .today-page .door-poster .door-leave { font-size: 21pt; }
   .today-page .gone td { opacity: 1; text-decoration: none; } /* the sheet hangs there all day */
-  .today-times { font-size: 17pt; } .today-open li { font-size: 12pt; padding: 3pt 0; } .today-note p { font-size: 9.5pt; margin-top: 2pt; }
+  .today-times { font-size: 17pt; } .today-open { grid-template-columns: 1fr 1fr; column-gap: 18pt; } .today-open li { font-size: 11pt; padding: 3pt 0; } .today-fuel p { font-size: 12pt; margin-top: 2pt; } .today-note p { font-size: 9.5pt; margin-top: 2pt; }
   .today-page .door-foot { font-size: 12pt; margin-top: 9pt; } .today-page .door-code { width: 26mm; } .today-page .door-small { font-size: 9.5pt; margin-top: 7pt; padding-top: 5pt; }
+  .today-note, .today-page .door-small { display: grid; grid-template-columns: 1fr 1fr; gap: 0 18pt; } .today-page .door-small p { margin: 0; }
+  .today-page .door-name { font-size: 24pt; } .today-head { margin-top: 7pt; }
+  .today-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 0 18pt; } .today-pair .today-note { display: block; } .today-pair .today-fuel { display: block; }
+  .today-open li { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-content: start; } .today-open div { grid-row: span 2; } .today-open li > :not(div) { grid-column: 2; text-align: end; }
+  .today-page .door-poster th span, .today-page .door-poster td small, .today-page .door-poster td small span { display: inline; margin-inline: 4pt; }
 }

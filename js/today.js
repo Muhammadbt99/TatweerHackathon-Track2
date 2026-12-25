@@ -3,6 +3,7 @@
 import { addDays, DAY, weekdayAt } from './time.js';
 import { runsOn, timetable } from './planner.js';
 import { RULES } from './rules.js';
+import { km } from './eat.js';
 
 const NIGHT = 240;
 const NEAR = ['cafe', 'restaurant', 'shop', 'festival']; // where a guest goes to eat or buy something
@@ -24,7 +25,12 @@ export function deskTrains(trains, station, date, drive, minutes) {
 
 // Places by this station with hours we know for that day: [{ id, name, from, to, phone }]. A place still marked
 // "check" has not been confirmed at all, so it is left out.
-export const openToday = (places, station, date) => places
+// `eat`: the map's places to eat (js/data.js), of which only those with hours can say so.
+export const openToday = (places, station, date, eat = []) => [...places, ...eat.filter(p => p.hours).map(p => ({ ...p, nearestStation: p.station, status: 'open' }))]
   .filter(p => p.nearestStation === station && NEAR.includes(p.kind) && p.status === 'open' && runsOn(p, date) && p.hours?.[weekdayAt(date)]?.length)
   .flatMap(p => p.hours[weekdayAt(date)].map(([from, to]) => ({ id: p.id, name: p.name, from, to: to === '24:00' ? '00:00' : to, phone: p.phone ?? null })))
   .sort((a, b) => a.from.localeCompare(b.from));
+
+// The nearest fuel station that has a name on the map, for guests who came by car: { name, km } or null.
+export const nearestFuel = (essentials, station) => essentials.filter(p => p.kind === 'fuel' && p.name && p.station === station.id)
+  .map(p => ({ name: p.name, km: km(p, station) })).sort((a, b) => a.km - b.km)[0] ?? null;

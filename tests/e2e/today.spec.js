@@ -11,7 +11,7 @@ for (const lang of LANGS) {
 		await expect(last).toContainText("00:10");
 		await page.selectOption("#drive", "30");
 		await expect(last).toContainText("23:55");
-		await expect(page.locator(".today-open li")).toHaveCount(5);
+		await expect(page.locator(".today-open li")).toHaveCount(10);
 		await page.reload();
 		await expect(last).toContainText("23:55");
 		expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
