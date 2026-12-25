@@ -28,7 +28,7 @@ export const newsAge = () => (live === false && heard.at ? Math.max(0, Math.roun
 // The planner sees "Closed today" as closed. New data only when the closed places change, because the
 // planner remembers its answers for each set of data.
 function apply(app) {
-  base ??= app.data.plan;
+  base ??= app.data.plain ?? app.data.plan; // without a sunset in it (js/sunset-day.js)
   const says = saysToday(), key = `${today()}|${Object.keys(says).filter(id => says[id].status === 'closed').sort()}`;
   if (key === closedKey) return false;
   closedKey = key;

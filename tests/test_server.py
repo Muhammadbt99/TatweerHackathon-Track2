@@ -1320,7 +1320,7 @@ class StrangeWords(Running):
     def test_the_browser_is_told_what_the_site_never_uses(self):
         line = http.client.HTTPConnection("127.0.0.1", self.server.server_port, timeout=5)
         self.addCleanup(line.close)
-        for page, where, mic in [("/", "()", "()"), ("/food.html", "()", "()"), ("/business.html", "()", "()"), ("/mine.html?lang=en", "(self)", "(self)"), ("/ask.html", "()", "(self)")]:  # only an owner may pin their business; they and Ask may listen
+        for page, where, mic in [("/", "(self)", "()"), ("/index.html", "(self)", "()"), ("/food.html", "()", "()"), ("/car.html", "()", "()"), ("/watch.html", "()", "()"), ("/business.html", "()", "()"), ("/mine.html?lang=en", "(self)", "(self)"), ("/ask.html", "()", "(self)")]:  # an owner pins their business; "Send where I am" goes in a visitor's own message; owners and Ask may listen
             line.request("GET", page)
             answer = line.getresponse()
             answer.read()

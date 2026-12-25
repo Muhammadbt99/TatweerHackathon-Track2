@@ -16,11 +16,15 @@ import { nowScreen, nowSky } from './screen-now.js';
 import { demoTrip, leadDemo, startDemo } from './demo.js';
 import { EXAMPLE_ID, withExample } from './example.js';
 import { cancelAhead, findBoards, finishCancels, finishSends, forgetOldVisits, followVisits } from './coming.js';
+import { followBackBy } from './back-by.js';
 import { followOwners } from './owner-news.js';
 import { startDay } from './live.js';
 import { fillPaper } from './print.js';
 import { savedNote } from './offline.js';
 import { withGoal } from './goal.js';
+import { withSaved } from './saved-plan.js';
+import { savedIds } from './saved.js';
+import { bendPlan, keepSunset } from './sunset-day.js';
 
 const $ = id => document.getElementById(id);
 
@@ -43,6 +47,7 @@ export const app = {
   planFor: load('planFor'),     // which trip that order was made for
   day: load('day'),             // set once you press "Start my day"
   goal: load('goal'),           // the place whose link you opened (js/goal.js): { id, key: the trip it was fitted into }
+  sunset: load('sunset'),       // staying at the dune for the sunset (js/sunset-day.js)
   sent: load('sent') ?? {},     // the cafes you told "I'm coming": { place: { id, visit } }
 
   saveForm() { save('form', app.form); },
@@ -103,11 +108,12 @@ export const app = {
       const order = suggestPlan(trip, app.data.plan)?.order ?? [];
       // the example always has its made-up cafe, whichever way you come, so "I'm coming" can be tried
       const example = isDemo && trip.station === 'liwa' && withGoal(trip, order, EXAMPLE_ID, app.data.plan);
-      app.setOrder(example ? example.order : order);
+      app.setOrder(example ? example.order : withSaved(trip, order, savedIds(), app.data.plan));
       app.planFor = key;
       save('planFor', key);
     }
     app.fitGoal(trip, key, fresh);
+    if (fresh) keepSunset(app, trip);
   },
   // You came by a cafe's own link: put it in the day once for these trains. Take it out, and it stays out.
   fitGoal(trip, key, fresh) {
@@ -305,6 +311,7 @@ async function start() {
   try {
     app.data = await loadData();
     if (isDemo) app.data = withExample(app.data);
+    bendPlan(app);
   } catch (error) {
     console.error(error);
     $('main').replaceChildren(el('section', { class: 'tray' }, el('p', {}, t('loadError')),
@@ -317,6 +324,7 @@ async function start() {
   finishCancels(app); // cancelled with no signal last time
   finishSends(app);
   followOwners(app); // owners' Open, Busy or Closed today, before any plan is suggested
+  followBackBy(app); // "I'll be back by": the countdown, and its call when the time is up
   findBoards(app); // who can be told "I'm coming": asked early, so the button is there when the plan is
   if (WAYS.includes(way) && !app.day) app.setWay(way);
   openGoal();

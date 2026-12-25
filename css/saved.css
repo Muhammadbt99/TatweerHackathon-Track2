@@ -1,0 +1,6 @@
+/* The heart of js/saved.js, on any page */
+.heart { display: grid; place-items: center; flex: none; width: 44px; height: 44px; border-radius: 50%; color: var(--terra); }
+.heart .icon { width: 22px; height: 22px; }
+.heart[aria-pressed=true] .icon { fill: currentColor; }
+.heart:active .icon { transform: scale(1.2); }
+@media (hover: hover) { .heart:hover { background: rgb(169 58 22 / .1); } }

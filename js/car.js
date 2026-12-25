@@ -12,6 +12,7 @@ import { exampleCafe } from './example.js';
 import { visitStart } from './planner.js';
 import { cafeNow, makeCarVisit, newId, todaysSays, withOwnerSays } from './visits.js';
 import { reviewCard } from './reviews.js';
+import { keepLater, notSent, readLater } from './not-sent.js';
 import { timeFlaps } from './flaps.js';
 import { post } from './post.js';
 import { buildScene, setHour } from './scene.js';
@@ -35,6 +36,7 @@ let trying = null; // the secret number of a send that failed, so trying again n
 let undo = null;   // "Don't send", for a tap that may have landed all the same: taken back once there is a signal
 let said = {};     // what the owners said about today, on their boards
 let busy = false, why = null;
+const keepWaiting = (visit = null) => { if (!isDemo) keepLater({ send: visit, undo }); }; // so a tap still goes if this page is closed
 
 // The quarter hours still to come on a day, from what the clock says now.
 const openAt = (place, date, at) => visitStart(place, date, at, STAY, 0) !== null;
@@ -54,7 +56,7 @@ function tidy() { // a time that has passed while the page was open moves on
 }
 
 const choose = (word, key, options, number = true) => {
-  const box = el('select', { onchange: () => { form[key] = number ? Number(box.value) : box.value; why = null; // a send that failed keeps its number: the next one replaces it, never adds to it
+  const box = el('select', { onchange: () => { form[key] = number ? Number(box.value) : box.value; why = null; keepWaiting(); // a send that failed keeps its number: the next one replaces it, never adds to it
      draw(key); }, 'data-key': key },
     options.map(([value, words]) => el('option', { value: String(value), selected: value === form[key] }, words)));
   return el('label', { class: 'car-pick' }, el('span', {}, t(`car.${word}`)), box);
@@ -84,12 +86,12 @@ function draw(focus = null) {
   $('place').textContent = sent ? nameOf(sent.visit.place) : t('car.title');
   document.body.classList.toggle('ready', !!sent?.ready && !sent.came);
   const show = (...children) => $('body').replaceChildren(...children.filter(Boolean));
-  const problem = () => (why === 'offline' && !sent ? el('p', { class: 'join-problem', role: 'status' }, `${t('waiting')}. ${t('waitingWhy')}`) : why && el('p', { class: 'join-problem', role: 'alert' }, t(why === 'came' ? 'alreadyCame' : why === 'nobody' ? 'noBoard' : why === 'busy' ? 'join.busy' : 'noReach'),
+  const problem = () => (why === 'offline' && !sent ? el('p', { class: 'join-problem', role: 'status' }, `${t('waiting')}. ${t('waitingWhy')}`) : why && el('p', { class: 'join-problem', role: 'alert' }, why === 'past' ? notSent('past') : t(why === 'came' ? 'alreadyCame' : why === 'nobody' ? 'noBoard' : why === 'busy' ? 'join.busy' : 'noReach'),
     why === 'nobody' && ' ', why === 'nobody' && el('a', { href: `board.html${location.search}`, target: '_blank' }, t('openExample'))));
 
   if (sent) {
     const news = !sent.came && sent.visit.date === cafeNow(now()).date && said[sent.visit.place];
-    show(card(sent.visit), problem(),
+    show(card(sent.visit), sent.cancel ? el('p', { class: 'join-problem', role: 'status' }, t('cancelLater')) : problem(),
       ['busy', 'closed'].includes(news?.status) && el('p', { class: 'join-problem', role: 'status' },
         t(news.status === 'closed' ? 'ownerSays.isClosed' : 'ownerSays.isBusy', { place: nameOf(sent.visit.place) }), news.note && [' ', el('q', { dir: 'auto' }, news.note)]),
       sent.came && !sent.reviewed && review(),
@@ -148,11 +150,16 @@ function review() {
 // Sent with no signal: whoever drives should not have to tap again. A new choice, or "Don't send", stops it, and
 // send() never sends a time that has passed.
 async function onceOnline() {
-  if (undo) await post.cancel({ id: undo }).then(() => { undo = null; }, error => { if (error.why === 'came') undo = null; });
+  if (undo) {
+    const id = undo, over = () => { if (undo === id) undo = null; if (!isDemo) keepLater({ send: readLater(cafeNow(now())).send, undo }); };
+    await post.cancel({ id }).then(over, error => { if (error.why === 'came') over(); });
+  }
+  if (sent?.cancel && !busy) await cancel();
   if (why === 'offline' && !sent) await send(null);
 }
 function dontSend() {
   undo = trying; trying = why = null;
+  keepWaiting();
   draw('send');
   onceOnline();
 }
@@ -161,34 +168,41 @@ async function send(pressed) {
   if (busy) return;
   const { date, at } = form;
   tidy();
-  if (form.date !== date || form.at !== at) { why = null; draw('at'); return; } // left open too long: show the new time first
+  if (form.date !== date || form.at !== at) { why = pressed ? null : 'past'; if (!pressed) { undo = trying; trying = null; } keepWaiting(); draw('at'); return; } // left open too long: show the new time first
   const visit = makeCarVisit({ id: trying ??= newId(), ...form, demo: isDemo });
   busy = true;
+  keepWaiting(visit);
   if (pressed) { why = null; draw(); }
   try {
     await post.send(visit);
-    if (trying !== visit.id) { busy = false; undo = visit.id; draw(); onceOnline(); return; } // "Don't send", pressed while it was on its way
+    if (trying !== visit.id) { busy = false; undo = visit.id; keepWaiting(); draw(); onceOnline(); return; } // "Don't send", pressed while it was on its way
     sent = { id: visit.id, visit, came: false, ready: false };
     trying = why = null;
     save('car', sent);
+    keepWaiting();
     $('say').textContent = t('onBoard');
-  } catch (error) { why = error.unsure ? 'offline' : error.why; }
+  } catch (error) { why = error.unsure ? 'offline' : error.why; if (why !== 'offline') keepWaiting(); }
   busy = false;
   if (!pressed && why === 'offline') return; // still no signal: nothing to redraw under their finger
   draw(!pressed ? null : sent ? 'cancel' : 'send');
 }
 
-async function cancel() {
+async function cancel(pressed = null) {
   if (busy) return;
+  const id = sent.id, waited = sent.cancel;
   busy = true; why = null;
   try {
     await post.cancel(sent.visit);
     sent = null;
     save('car', null);
     $('say').textContent = t('cancelled');
-  } catch (error) { why = error.why; }
+  } catch (error) {
+    why = error.unsure ? 'offline' : error.why;
+    if (sent?.id === id) { sent = { ...sent, cancel: why === 'offline', came: sent.came || why === 'came' }; save('car', sent); } // no signal: onceOnline() cancels it
+  }
   busy = false;
-  draw(sent ? 'cancel' : 'send');
+  if (!pressed && waited && sent?.cancel) return; // still no signal
+  draw(pressed ? (sent ? 'cancel' : 'send') : null);
 }
 
 async function start() {
@@ -232,7 +246,18 @@ async function start() {
     const at = free.find(m => m >= 10 * 60) ?? free[0]; // looked at in the night, nobody means six in the morning
     if (at !== undefined) { Object.assign(form, { date, at }); break; }
   }
+  const later = isDemo ? {} : readLater(clock); // tapped with no signal, and the page was closed
+  undo = later.undo ?? null;
+  if (later.past) why = 'past';
+  else if (later.send && !sent && screens.includes(later.send.place)) {
+    const { place: at, date, expected, people, id } = later.send;
+    form = { place: at, date, at: expected, people };
+    trying = id;
+    why = 'offline';
+  }
+  if (later.past) keepWaiting();
   draw();
+  if (undo || why === 'offline' || sent?.cancel) onceOnline();
   addEventListener('online', onceOnline);
   setInterval(onceOnline, 20000); // a phone often says it is online when it is not
   post.follow?.(news => {

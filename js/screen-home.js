@@ -11,6 +11,8 @@ import { askAvailable } from './ask.js';
 import { pastTrips, forgetTrips, tripLink } from './trips.js';
 import { save } from './store.js';
 import { copySheet } from './messages.js';
+import { backByCard } from './back-by.js';
+import { savedLink } from './saved-plan.js';
 import { installItem } from './install.js';
 
 // The words in the sky: the Arabic name and what it means, then what it does.
@@ -48,6 +50,7 @@ export function homeScreen(app) {
   return el('div', { class: 'tray home' },
     finjan(),
     el('h1', { class: 'sr' }, `${t('appName')}: ${t('tagline')}`),
+    !app.day && backByCard(), // with a day under way it is on Now
     tripCard(app),
     el('h2', { class: 'sr' }, t('doorsTitle')),
     el('ul', { class: 'doors' },
@@ -57,7 +60,7 @@ export function homeScreen(app) {
     el('p', { class: 'home-note' }, t('homeNote')),
     el('ul', { class: 'home-foot' }, el('li', {}, el('a', { href: `food.html?${lang}${isDemo ? '&demo=1' : ''}` }, t('foodLink'))),
       el('li', {}, el('a', { href: `taxi.html?${lang}` }, t('taxi.short'))),
-      el('li', {}, el('a', { href: `stage.html?demo=1&${lang}` }, t('seeIt.link'))), installItem(app)),
+      el('li', {}, el('a', { href: `stage.html?demo=1&${lang}` }, t('seeIt.link'))), savedLink(app), installItem(app)),
     askLink(),
     history(app));
 }

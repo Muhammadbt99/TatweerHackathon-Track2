@@ -11,6 +11,8 @@ import { isDayOf, lastCallWhy, startDay } from './live.js';
 import { callLink, canWrite, sharePlan } from './messages.js';
 import { remember } from './trips.js';
 import { weatherBox } from './forecast.js';
+import { heart } from './saved.js';
+import { sunsetButton, sunsetLine, sunsetStay } from './sunset-day.js';
 import { sandCard } from './before-sand.js';
 import { eatSheet, placeRows, placesSheet, ridesSheet, tellSheet } from './sheets.js';
 import { canTell, comingRow, lostVisits } from './coming.js';
@@ -257,9 +259,10 @@ export function dayScreen(app) {
     // the note about the last train already says when it closes
     // ...and "local" only from the "Locally owned" flag, which never marks the made-up demo cafe
     // the last place of the day: you may stay on, until it closes or gets dark
-    const called = plan.ok && i === plan.stops.length - 1 ? startDayCall(stop) : null;
+    const sunset = sunsetLine(app, stop.id);
+    const called = plan.ok && !sunset && i === plan.stops.length - 1 ? startDayCall(stop) : null;
     const reasons = plan.ok ? whyStop(trip, plan, i, app.data.plan)
-      .filter(r => (late === null || r.key !== 'openUntil') && r.key !== 'local'
+      .filter(r => ((late === null && !sunset) || r.key !== 'openUntil') && r.key !== 'local'
         && (r.key !== 'dinner' || [0, 1440].some(d => stop.begin < 1260 + d && stop.leave > 1110 + d))) : []; // the last stop can run on to dinner, but not beside "until 17:08"
     const tell = canWrite(place) && !canTell(app, place) // its own screen is better than a call
       && el('button', { class: 'tell', type: 'button', onclick: () => tellSheet(app, place, stop.begin) }, icon(place.whatsapp || !place.phone ? 'chat' : 'phone'), t('tell'));
@@ -273,6 +276,7 @@ export function dayScreen(app) {
           needsCheck(place) && el('span', { class: 'flag' }, t('checkOpen'))),
         ownerLine(app, place),
         reviewLine(stop.id),
+        sunset && el('p', { class: 'why' }, sunset),
         reasons.length > 0 && el('p', { class: 'why' }, reasons.map(r => (r.key === 'lunch' || r.key === 'dinner') && place.kind === 'cafe' ? t(r.key === 'lunch' ? 'askLunch' : 'askDinner') : why(r)).join(' · ')),
         place.kind === 'dunes' && stop.leave - stop.begin >= 120 && el('p', { class: 'why' }, t('longOutdoors')),
         called && el('p', { class: 'why' }, t(called.why === 'dark' ? 'untilDark' : 'untilClose', { time: time(called.at) })),
@@ -281,6 +285,7 @@ export function dayScreen(app) {
         tell,
       ].filter(Boolean),
       more: [
+        !place.example && heart(stop.id, place.name),
         opener(stop.id, t('edit', { place: pick(place.name) })),
         open === stop.id && el('div', { class: 'more' },
           el('p', {}, pick(place.what)),
@@ -315,11 +320,13 @@ export function dayScreen(app) {
     });
   }
 
+  const sunsetOne = plan.ok && !onNow(app) && sunsetButton(app, trip);
   const addRow = () => row('add', {
     node: 'plus',
     body: [
       plan.ok && plan.spare >= RULES.stillTime && plan.stops.length > 0 && el('p', { class: 'sub' }, t('stillTime', { time: lengthText(plan.spare) })),
-      el('button', { class: 'plain', type: 'button', onclick: () => placesSheet(app, change) }, t('add')),
+      fits.length > 0 && el('button', { class: 'plain', type: 'button', onclick: () => placesSheet(app, change) }, t('add')),
+      sunsetOne,
     ].filter(Boolean),
   });
 
@@ -330,7 +337,7 @@ export function dayScreen(app) {
   const stops = el('ol', { class: `route${app.entering ? ' arriving' : ''}` },
     row('train', { at: trip.arrive, node: trip.by ?? 'train', body: [el('h2', {}, tripWords(trip, 'trainArrives')), trip.by && el('p', { class: 'sub' }, app.startName(trip.start))].filter(Boolean) }),
     plan.stops.flatMap((stop, i) => [ride(stop.drive), placeRow(stop, i)]),
-    fits.length > 0 && addRow(),
+    (fits.length > 0 || sunsetOne) && addRow(),
     plan.stops.length > 0 && plan.ok && row('leave', { at: plan.leaveBy, node: 'go', body: [el('h2', {}, tripWords(trip, 'leaveForTrain')),
       tripWarnings(trip, app.data.trains).includes('overnight') && goesBack(trip) && el('p', { class: 'sub' }, tripWords(trip, 'fromLast', { place: app.placeName(plan.stops.at(-1).id), time: time(mustBeBack(trip)) }))].filter(Boolean) }),
     plan.stops.length > 0 && ride(plan.driveBack),
@@ -355,7 +362,7 @@ export function dayScreen(app) {
     addList,
     eventsOn(app, trip),
     weatherBox(trip.date),
-    (trip.by === 'car' || dunes) && sandCard({ place: dunes?.name, drives: trip.by === 'car', day: trip.date, home: trip.depart }),
+    (trip.by === 'car' || dunes) && sandCard({ place: dunes?.name, id: dunes?.id, drives: trip.by === 'car', day: trip.date, home: trip.depart }),
     el('div', { class: 'actions' },
       !['car', 'tour'].includes(trip.by) && el('button', { class: 'side', type: 'button', onclick: () => ridesSheet(app) }, icon('car'), t('book')),
       el('button', { class: 'side', type: 'button', onclick: () => eatSheet(app) }, icon('restaurant'), t('eat.button')),
@@ -366,7 +373,7 @@ export function dayScreen(app) {
       el('button', { class: 'big', type: 'button', disabled: !ready,
         onclick: () => {
           if (performance.now() - app.cameAt < 400) return; // the second half of a double tap on "Plan my day", which was in the same spot
-          if (!onNow(app)) { if (!isDemo) remember(trip, app.order); app.setDay(startDay(trip, app.order, app.data.plan)); } // started already: keep its times
+          if (!onNow(app)) { if (!isDemo) remember(trip, app.order, sunsetStay(app)); app.setDay(startDay(trip, app.order, app.data.plan)); } // started already: keep its times
           app.go('now');
         } }, t(onNow(app) ? 'backToNow' : 'start'))));
 }
