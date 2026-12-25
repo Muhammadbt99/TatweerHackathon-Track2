@@ -10,9 +10,9 @@ import { buildScene, setHour } from './scene.js';
 const $ = id => document.getElementById(id);
 
 export const SIDES = [
-  { key: 'visitor', icon: 'train', page: lang => `./?demo=1&lang=${lang}#day` },
+  { key: 'visitor', icon: 'car', page: lang => `./?demo=1&by=car&lang=${lang}#day` },
   { key: 'cafe', icon: 'cafe', page: lang => `stage.html?demo=1&lang=${lang}` },
-  { key: 'driver', icon: 'car', page: lang => `business.html?demo=1&lang=${lang}#rides` },
+  { key: 'driver', icon: 'taxi', page: lang => `business.html?demo=1&lang=${lang}#rides` },
   { key: 'owner', icon: 'shop', page: lang => `business.html?demo=1&lang=${lang}` },
   { key: 'host', icon: 'board', page: lang => `together.html?demo=1&lang=${lang}#g=${EXAMPLE.id}&key=${EXAMPLE.key}` },
   { key: 'learn', icon: 'check', page: lang => `passport.html?lang=${lang}` },
