@@ -16,10 +16,15 @@ import { qrSvg, qrMatrix } from './qr.js';
 import { KINDS, MOST, setToday, addListing, changeListing, ownListing, removeListing, addPhoto, shrinkPhoto, photoUrl,
   listingLink, scanLink, checkListing, placeFromLink, isMapsLink, askMapsLink, inDhafra, FACTS } from './listing.js';
 import { leftBox } from './left.js';
+import { markHeard, sayBox } from './say-it.js';
+import { stopListening } from './speech.js';
+import { answerBox } from './wish-answers.js';
+import { getWishes } from './wishes.js';
+import { cameFrom } from './came-from.js';
 
 const $ = id => document.getElementById(id);
 const STATIONS = ['liwa', 'madinat-zayed'];
-let data = null, mine = null, own = null, editing = false, form = null, riders = null, calendar = null, weather = {};
+let data = null, mine = null, own = null, editing = false, form = null, riders = null, calendar = null, weather = {}, wishes = null;
 const number = n => n.toLocaleString(language() === 'ar' ? 'ar-AE-u-nu-latn' : 'en-GB');
 
 const editLink = () => new URL(`mine.html#key=${mine.id}.${mine.key}`, location.href).href;
@@ -83,7 +88,7 @@ function drawForm() {
   };
   const kinds = el('div', { class: 'own-kinds', role: 'radiogroup', 'aria-label': t('own.kind') }, KINDS.map(k => el('button', {
     type: 'button', class: 'chip', role: 'radio', 'aria-checked': String(form.kind === k),
-    onclick: () => { form.kind = k; for (const b of kinds.children) b.setAttribute('aria-checked', String(b.dataset.kind === k)); },
+    onclick: () => { form.kind = k; form.kindPicked = true; form.heard?.delete('kind'); kindSet.classList.remove('heard'); kindSet.querySelector('.heard-tag')?.remove(); for (const b of kinds.children) b.setAttribute('aria-checked', String(b.dataset.kind === k)); },
     'data-kind': k }, t(`food.kind.${k}`))));
   const paste = el('input', { type: 'text', dir: 'ltr', autocomplete: 'off', placeholder: 'maps.app.goo.gl/…', oninput: () => useLink(paste) });
   const openMaps = el('a', { class: 'link', target: '_blank', rel: 'noopener', onpointerdown: () => aim(), onfocus: () => aim(), onclick: () => aim() }, t('own.openMaps'));
@@ -100,20 +105,23 @@ function drawForm() {
     const name = el('input', { type: 'text', value: item.name, maxLength: MOST.item, placeholder: t('own.item'), 'aria-label': `${t('own.item')} ${i + 1}`, oninput: () => { item.name = name.value; } });
     const nameAr = el('input', { type: 'text', value: item.nameAr ?? '', maxLength: MOST.item, dir: 'rtl', lang: 'ar', placeholder: t('own.nameArShort'), 'aria-label': `${t('own.nameAr')} ${i + 1}`, oninput: () => { item.nameAr = nameAr.value; } });
     const cost = el('input', { type: 'text', inputMode: 'decimal', value: item.price, placeholder: t('own.priceShort'), 'aria-label': `${t('own.price')} ${i + 1}`, oninput: () => { item.price = cost.value; } });
-    return el('li', { class: 'own-item' },
+    return markHeard(el('li', { class: 'own-item' },
       photoPicker(item.photo, item.file, blob => { item.file = blob; drawForm(); }, t('own.itemPhoto')),
       el('div', { class: 'own-item-fields' }, name, nameAr, cost),
-      el('button', { type: 'button', class: 'own-x', 'aria-label': `${t('own.remove')} ${i + 1}`, onclick: () => { form.menu.splice(i, 1); drawForm(); } }, icon('close')));
+      el('button', { type: 'button', class: 'own-x', 'aria-label': `${t('own.remove')} ${i + 1}`, onclick: () => { form.menu.splice(i, 1); drawForm(); } }, icon('close'))), item.heard, () => { item.heard = false; });
   });
+  const check = (key, node) => markHeard(node, form.heard?.has(key), () => form.heard.delete(key)); // filled in from what they said (js/say-it.js)
+  const kindSet = check('kind', el('fieldset', {}, el('legend', {}, t('own.kind')), kinds));
   $('mine').replaceChildren(el('form', { class: 'own-form', novalidate: true, onsubmit: e => { e.preventDefault(); send(); } },
-    field(t('own.name'), text('name', MOST.name)),
-    el('fieldset', {}, el('legend', {}, t('own.kind')), kinds),
+    !mine && sayBox(form, { say, drawn: drawForm }),
+    check('name', field(t('own.name'), text('name', MOST.name))),
+    kindSet,
     el('fieldset', {}, el('legend', {}, t('own.where')),
       el('button', { type: 'button', class: `own-here${form.lat === null ? '' : ' done'}`, id: 'here', onclick: here }, icon('go'),
         el('span', {}, el('strong', {}, t('own.here')), el('small', {}, t('own.hereWhy')))),
       el('div', { id: 'where-note' }, whereNote() ?? ''),
       field(t('own.paste'), paste, t('own.pasteHow')), openMaps),
-    field(t('own.phone'), phone),
+    check('phone', field(t('own.phone'), phone)),
     el('label', { class: 'own-check' }, box, el('span', {}, t('own.samePhone'))),
     !same && field(t('own.whatsapp'), whatsapp),
     el('fieldset', {}, el('legend', {}, t('own.cover')),
@@ -129,7 +137,7 @@ function drawForm() {
           form.facts = form.facts.includes(f) ? form.facts.filter(x => x !== f) : [...form.facts, f];
           e.currentTarget.setAttribute('aria-pressed', String(form.facts.includes(f)));
         } }, t(`food.facts.${f}`))))),
-      field(t('own.about'), text('about', MOST.about))),
+      check('about', field(t('own.about'), text('about', MOST.about)))),
     el('label', { class: 'own-check', id: 'want-screen' }, el('input', { type: 'checkbox', checked: Boolean(form.screen), onchange: e => { form.screen = e.currentTarget.checked; } }), el('span', {}, t('own.wantScreen'))),
     el('button', { type: 'submit', class: 'big own-save', id: 'save' }, t('own.save')),
     mine && el('button', { type: 'button', class: 'link', onclick: () => { editing = false; draw(); } }, t('own.cancel'))));
@@ -163,6 +171,7 @@ function say(text, wrong = false) {
 }
 
 async function send() {
+  stopListening();
   const checked = checkListing(form);
   if (['menu', 'price', 'about'].includes(checked.wrong)) document.querySelector('.own-more').open = true;
   if (checked.wrong) { say(t(`own.wrong.${checked.wrong}`), true); return; }
@@ -304,12 +313,12 @@ function trainsBox() {
 
 function drawOwn() {
   const l = own.listing;
-  const tiles = ['view', 'scan', 'menu', 'directions', 'share', 'order'].map(what => el('li', { class: 'own-tile' },
+  const tiles = ['view', ...(own.counts.link ? [] : ['scan']), 'menu', 'directions', 'share', 'order'].map(what => el('li', { class: 'own-tile' },
     el('span', { class: 'own-what' }, t(`own.what.${what}`)),
     el('strong', {}, number(own.counts[what].days14)),
     el('span', { class: 'own-today' }, `${t('own.today')}: ${number(own.counts[what].today)}`)));
   const printAs = kind => { drawPaper(kind); print(); };
-  $('mine').replaceChildren(
+  $('mine').replaceChildren(...[
     el('div', { class: 'own-head' },
       l.cover && el('img', { class: 'own-cover', src: photoUrl(l.cover), alt: '' }),
       el('div', {}, el('h2', {}, l.name),
@@ -319,30 +328,33 @@ function drawOwn() {
       el('button', { type: 'button', class: 'own-btn', onclick: () => { editing = true; form = fromListing(l); draw(); } }, icon('dots'), t('own.edit'))),
     !own.shown && el('p', { class: 'quiet own-approved' }, t('whenApproved')),
     ...(own.shown ? [todayBox(), leftBox({ mine, own, say })] : []), // nobody sees these until we approve it
+    own.shown && answerBox({ mine, own, wishes, station: pick(data.stations.find(s => s.id === l.station)?.name ?? l.station), say }),
     trainsBox(),
-    ...(own.shown ? [el('h3', {}, t('own.counts'), el('small', {}, ` · ${t('own.days14')}`)), el('ul', { class: 'own-tiles' }, tiles)] : []),
+    ...(own.shown ? [el('h3', {}, t('own.counts'), el('small', {}, ` · ${t('own.days14')}`)), el('ul', { class: 'own-tiles' }, tiles), cameFrom(own.counts, number)] : []),
     el('h3', {}, t('own.qrGroup')),
     el('div', { class: 'own-actions three' },
       el('button', { type: 'button', class: 'own-btn', onclick: () => printAs('card') }, icon('print'), t('own.qrCard')),
       el('button', { type: 'button', class: 'own-btn', onclick: () => printAs('sticker') }, icon('print'), t('own.qrSticker')),
       el('button', { type: 'button', class: 'own-btn', onclick: () => picture().catch(() => say(t('own.wrong.refused'), true)) }, icon('share'), t('own.qrPicture'))),
     el('div', { class: 'own-keep' },
-      own.shown && el('a', { class: 'link', href: listingLink(mine.id), target: '_blank' }, t('own.open')),
+      own.shown && el('a', { class: 'link', href: `food.html?src=own&lang=${language()}#${mine.id}`, target: '_blank' }, t('own.open')),
       el('button', { type: 'button', class: 'link', onclick: () => copy(editLink()) }, t('own.keepLink')),
       el('p', {}, t('own.keepNote')),
       el('button', { type: 'button', class: 'link danger', onclick: async () => {
         if (!confirm(t('own.deleteSure'))) return;
         try { await removeListing(mine.id, mine.key); } catch (error) { if (error.why !== 'gone') { say(t('own.wrong.refused'), true); return; } }
         mine = null; own = null; save('listing', null); form = blank(); draw();
-      } }, t('own.delete'))));
+      } }, t('own.delete')))].filter(Boolean));
   drawPaper();
 }
 
 async function refresh() {
+  const looked = wishes ?? getWishes().catch(() => null); // asked together: the page waits once
   try { own = await ownListing(mine.id, mine.key); } catch (error) {
     if (error.why === 'gone' || error.why === 'key') { mine = null; own = null; save('listing', null); form = blank(); }
     else say(t('own.wrong.offline'), true);
   }
+  wishes = await looked;
   draw();
 }
 
@@ -392,6 +404,7 @@ async function start() {
   const json = name => fetch(`data/${name}.json`).then(r => r.json());
   [riders, calendar] = await Promise.all([json('riders'), json('calendar')]).catch(() => [null, null]);
   if (mine) await refresh(); else draw();
+  if (location.hash === '#wishes') $('wishes')?.scrollIntoView(); // from business.html
   // the weather only nudges today's number: it comes when it comes, and the form never waits for it
   forecast().then(days => { weather = days; if (own && !editing && document.activeElement === document.body) draw(); });
   document.body.dataset.ready = 'true';
