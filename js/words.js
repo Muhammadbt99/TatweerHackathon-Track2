@@ -315,7 +315,7 @@ export const WORDS = {
       fresh: 'New code', lost: 'No connection right now. This screen keeps trying.', note: 'An example cafe. These taps are never counted in our results.',
     },
     car: {
-      home: 'Only going to one place? Tell them', title: 'Tell a place you’re coming', lede: 'They can be ready for you.',
+      title: 'Tell a place you’re coming', lede: 'They can be ready for you.',
       cafe: 'Which place?', day: 'Day', at: 'Arriving', people: 'People', closed: '{place} is closed then. Pick another time.',
       note: 'This is not a booking.', none: 'No place has turned its screen on yet.', eat: 'Where to eat', example: 'Try it with an example cafe', plan: 'Plan my day', another: 'Tell another place', more: 'More than 12 of you? Call first.',
     },
@@ -704,7 +704,7 @@ export const WORDS = {
       fresh: 'رمز جديد', lost: 'لا يوجد اتصال الآن. تواصل هذه الشاشة المحاولة.', note: 'مقهى خيالي. لا تُحتسب هذه الضغطات أبدًا في نتائجنا.',
     },
     car: {
-      home: 'ذاهب إلى مكان واحد فقط؟ أخبرهم', title: 'أخبر المكان أنك قادم', lede: 'ليستعد لاستقبالك.',
+      title: 'أخبر المكان أنك قادم', lede: 'ليستعد لاستقبالك.',
       cafe: 'أي مكان؟', day: 'اليوم', at: 'الوصول', people: 'العدد', closed: '{place}: المكان مغلق في هذا الوقت. اختر وقتًا آخر.',
       note: 'هذا ليس حجزًا.', none: 'لم يشغّل أي مكان شاشته بعد.', eat: 'أين تأكل', example: 'جرّبه مع مقهى خيالي', plan: 'خطّط يومي', another: 'أخبر مكانًا آخر', more: 'أكثر من 12 شخصًا؟ اتصلوا أولًا.',
     },

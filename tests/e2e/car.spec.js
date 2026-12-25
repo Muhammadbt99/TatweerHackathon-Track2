@@ -11,11 +11,6 @@ for (const lang of ["en", "ar"]) {
 		const q = `demo=1&room=car${lang}&lang=${lang}`, byCar = lang === "en" ? "By road" : "بالطريق البري";
 		const board = await context.newPage();
 		await board.goto(`/board.html?${q}`);
-		await page.goto(`/?${q}#home`);
-		await page.locator(".door.visit").click();
-		await page.locator(".ways [data-way=car]").click();
-		await page.locator(".one-cafe").click();
-		await expect(page).toHaveURL(/car\.html/);
 		await page.goto(`/car.html?${q}`);
 		await page.locator('[data-key="people"]').selectOption("5");
 		expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
