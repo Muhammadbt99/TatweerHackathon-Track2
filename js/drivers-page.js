@@ -23,7 +23,7 @@ const minutesNow = () => (isDemo ? 0 : dubaiMinutes(now(), today())); // the exa
 
 // One day's trains as text, for a drivers' WhatsApp group.
 function message(date, rows, state) {
-  return [`${t('drivers.title')}: ${dateText(date)}`, isDemo && t('wish.example'),
+  return [`${t('drivers.title')}: ${dateText(date)}`, isDemo && t('wish.example'), t('drivers.trains'),
     ...(rows.some(r => r.people) ? rows.map(r => `${LTR(r.train)}: ${r.people ? `${peopleText(r.people)}, ${carsText(r.cars)}` : t('rideAsk.nobody')}`)
       : [`${rows.map(r => LTR(r.train)).join(' · ')}: ${t('rideAsk.nobody')}`]),
     state.at && !isDemo && t('rideAsk.checked', { time: LTR(dubaiMinutes(state.at, dubaiDate(state.at))) }), t('drivers.not'),
@@ -39,7 +39,8 @@ function drawList() {
   const leave = r => { const m = r.train - drive; return m < 0 ? null : day.date === first && m < minutesNow() ? t('drivers.late') : t('drivers.leave', { time: LTR(m) }); };
   const none = answer && day.rows.length > 0 && !day.rows.some(r => r.people); // said once, not on every train
   $('trains').replaceChildren(...[
-    el('h2', {}, dateText(day.date)),
+    el('h2', {}, t('drivers.trains')),
+    el('p', { class: 'driver-date' }, dateText(day.date)),
     isDemo && el('p', { class: 'demo-tag' }, t('wish.example')),
     answer && !isDemo && el('p', { class: `ride-checked${stale ? ' stale' : ''}` }, t(stale ? 'rideAsk.stale' : 'rideAsk.checked', { time: LTR(dubaiMinutes(at, dubaiDate(at))) })),
     !answer && el('p', { class: 'ride-checked stale' }, t('drivers.offline')),
@@ -54,7 +55,7 @@ function drawList() {
   ].filter(Boolean));
   // rides from anywhere else; no list at all when nobody asked
   const trips = isDemo ? withMine(exampleTrips(first), myRides()) : answer?.trips;
-  $('rides').replaceChildren(...[data.pickups.length > 0 && rideList(trips, data.pickups)].filter(Boolean));
+  $('rides').replaceChildren(...[data.pickups.length > 0 && rideList(trips, data.pickups, { day: day.date })].filter(Boolean));
   const home = timetable(data.trains, 'liwa', day.date).home.filter(m => day.date !== first || m >= minutesNow());
   $('home').replaceChildren(...(home.length ? [el('h2', {}, t('drivers.homeTitle')), el('p', { class: 'driver-home' }, home.map(LTR).join(' · ')), el('p', { class: 'quiet' }, t('drivers.homeWhy'))] : []));
 }

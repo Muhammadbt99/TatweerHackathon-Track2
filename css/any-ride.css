@@ -18,7 +18,6 @@
 .any-mine strong { padding-top: 4px; font: 400 1.375rem/1.2 var(--poster); }
 .any-mine .sent b { color: var(--palm); }
 .any-mine div { display: flex; flex-wrap: wrap; gap: 0 20px; }
-.any-example { margin-top: 6px; font-weight: 700; color: var(--terra); }
 .any-list h3 { margin: 14px 0 0; font-size: 1.0625rem; }
 .any-list ol { display: grid; gap: 10px; margin: 8px 0 0; padding: 0; list-style: none; }
 .any-list li { display: grid; grid-template-columns: 5.5rem minmax(0, 1fr); gap: 2px 12px; padding: 12px 14px; border-radius: 14px; background: #f3e3c0; }

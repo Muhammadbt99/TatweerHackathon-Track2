@@ -18,12 +18,12 @@ export const RIDE_WORDS = {
     ask: 'Tell drivers', busy: 'Sending…', note: 'For licensed taxis. This books nothing.', call: 'Call {number}', price: 'about Dh {low} to {high}',
     sent: 'Drivers can see it', demo: 'Demo: nothing was sent', notSent: 'Not sent: no connection', again: 'Try again', undo: 'Take it back',
     gone: 'We’ll take it back when you’re online', refused: 'We couldn’t add this one. Call a taxi.', another: 'Ask for another',
-    way: '{from} to {to}', wanted: 'Rides wanted', cars: ['1 taxi', '2 taxis', '{n} taxis', '{n} taxis'], example: 'Example: made up' },
+    way: '{from} to {to}', wanted: 'Other rides wanted', cars: ['1 taxi', '2 taxis', '{n} taxis', '{n} taxis'], example: 'Example: made up' },
   ar: { title: 'تحتاج إلى سيارة؟', from: 'من', to: 'إلى', day: 'اليوم', at: 'الوقت', people: 'الأشخاص', back: 'والعودة أيضًا', backAt: 'وقت العودة', today: 'اليوم',
     ask: 'أخبر السائقين', busy: 'جارٍ الإرسال…', note: 'لسيارات الأجرة المرخّصة. هذا لا يحجز سيارة.', call: 'اتصل بالرقم {number}', price: 'نحو {low} إلى {high} درهمًا',
     sent: 'يراه السائقون', demo: 'عرض تجريبي: لم يُرسل شيء', notSent: 'لم يُرسل: لا يوجد اتصال', again: 'حاول مرة أخرى', undo: 'تراجع عن الطلب',
     gone: 'سنسحبه عندما تتصل بالإنترنت', refused: 'لم نتمكن من إضافة الطلب. اتصل بسيارة أجرة.', another: 'اطلب رحلة أخرى',
-    way: 'من {from} إلى {to}', wanted: 'رحلات مطلوبة', cars: ['سيارة أجرة واحدة', 'سيارتا أجرة', '{n} سيارات أجرة', '{n} سيارة أجرة'], example: 'مثال غير حقيقي' },
+    way: 'من {from} إلى {to}', wanted: 'رحلات أخرى مطلوبة', cars: ['سيارة أجرة واحدة', 'سيارتا أجرة', '{n} سيارات أجرة', '{n} سيارة أجرة'], example: 'مثال غير حقيقي' },
 };
 const word = (key, vars = {}) => RIDE_WORDS[language()][key].replace(/\{(\w+)\}/g, (_, k) => vars[k] ?? '');
 const carsText = n => RIDE_WORDS[language()].cars[n === 1 ? 0 : n === 2 ? 1 : n % 100 >= 3 && n % 100 <= 10 ? 2 : 3].replace('{n}', n);
@@ -156,14 +156,14 @@ const wayText = (places, { from, to }) => {
   return word('way', { from: name(from), to: name(to) });
 };
 
-// The driver's list, from the `trips` of GET api/rides. null when there is nothing: an empty list takes no space.
-export function rideList(trips, places, { ms = now(), example = isDemo } = {}) {
+// The driver's list, from the `trips` of GET api/rides. `day` is the date the page already shows, so it isn't said twice. null when there is nothing: an empty list takes no space.
+export function rideList(trips, places, { ms = now(), example = isDemo, day = null } = {}) {
   const rows = tripRows(trips, ms), dates = [...new Set(rows.map(r => r.date))];
   if (!rows.length) return null;
   return el('section', { class: 'any-list', 'aria-labelledby': 'any-list-title' },
-    el('h2', { id: 'any-list-title' }, word('wanted')), example && el('p', { class: 'any-example' }, word('example')),
-    dates.map(date => [el('h3', {}, dateText(date)), el('ol', {}, rows.filter(r => r.date === date).map(r => el('li', {},
-      el('strong', {}, clock(r.at)), el('span', {}, wayText(places, r)), el('b', {}, `${peopleText(r.people)} · ${carsText(r.cars)}`))))]).flat());
+    el('h2', { id: 'any-list-title' }, word('wanted')), example && el('p', { class: 'demo-tag' }, word('example')),
+    dates.map(date => [(dates.length > 1 || date !== day) && el('h3', {}, dateText(date)), el('ol', {}, rows.filter(r => r.date === date).map(r => el('li', {},
+      el('strong', {}, clock(r.at)), el('span', {}, wayText(places, r)), el('b', {}, `${peopleText(r.people)} · ${carsText(r.cars)}`))))]).flat().filter(Boolean));
 }
 
 // ---------- for visitors ----------
