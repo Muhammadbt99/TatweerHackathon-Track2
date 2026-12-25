@@ -10,6 +10,8 @@ for (const lang of ["en", "ar"]) {
 		await page.clock.install({ time: new Date("2026-12-26T02:00:00Z") });
 		await page.goto(`/?lang=${lang}`);
 		await page.getByRole("button", { name: w("liveHere.title") }).click();
+		// somebody who lives here also goes to the cafes, and has a car
+		for (const [key, to] of [["car.title", /car\.html/], ["drivers.title", /drivers\.html/], ["together.link", /together\.html/]]) await expect(page.locator(".home-links").getByRole("link", { name: w(key) })).toHaveAttribute("href", to);
 		await page.getByRole("link", { name: w("liveHere.train") }).click();
 		await expect(page.locator("h1")).toHaveText(w("local.title"));
 		// first what a resident can use any day: who to meet, and when to leave home
