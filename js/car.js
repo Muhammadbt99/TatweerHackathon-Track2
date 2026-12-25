@@ -27,7 +27,7 @@ const time = minutes => `⁦${clockText(minutes)}⁩`; // times read left to rig
 let cafes = null;  // the places that can receive a visit now, then the ones to phone
 let screens = [];  // the ids of the first kind
 let speak = null;  // the language of the words to say, if they picked one
-let unheard = false; // our server gave no answer, which is not the same as no cafe
+let unheard = false; // our server gave no answer (no internet), which is not the same as no cafe having a screen
 let form = null;   // { place, date, at, people }
 let sent = null;   // { id, visit, came, ready } once it is on their board
 let trying = null; // the secret number of a send that failed, so trying again never makes two
@@ -94,7 +94,7 @@ function draw(focus = null) {
       sent.came && !sent.reviewed && review(),
       sent.came && el('button', { class: 'link wide', type: 'button', onclick: () => { sent = null; save('car', null); draw('send'); } }, t('car.another')),
       !sent.came && el('button', { class: 'link wide', type: 'button', disabled: busy, onclick: cancel }, t('cancelVisit')), el('p', { class: 'join-note' }, t('car.note')));
-  } else if (!cafes.length || unheard) {
+  } else if (!cafes.length) {
     show(el('p', { class: 'join-note', role: unheard ? 'alert' : null }, t(unheard ? 'noReach' : 'car.none')),
       el('a', { class: 'big', href: `./?by=car&lang=${lang}#train` }, t('car.plan')),
       el('a', { class: 'link wide', href: `food.html?lang=${lang}` }, t('car.eat')),
@@ -197,10 +197,18 @@ async function start() {
   const [data, boards] = await Promise.all([loadData().catch(() => null), isDemo ? [] : post.boards()]);
   const joined = boards.failed ? load('boards') ?? [] : boards; // no signal: the cafes we knew of
   unheard = !!boards.failed && !joined.length;
-  if (unheard) { // ask quietly, and only start again once there is an answer: a reload must never overtake a link they tap
-    const again = async () => { if (!(await post.boards()).failed) location.reload(); };
+  if (unheard) { // a call needs no internet, so the places with a phone still show. Ask quietly for the screens; start again only if there is one and they have touched nothing
+    let touched = false, timer = 0;
+    for (const what of ['pointerdown', 'keydown', 'change']) addEventListener(what, () => { touched = true; });
+    const again = async () => {
+      const now = await post.boards();
+      if (now.failed) return;
+      clearInterval(timer);
+      removeEventListener('online', again);
+      if ((now.length || !cafes.length) && !touched) location.reload();
+    };
     addEventListener('online', again);
-    setInterval(again, 20000);
+    timer = setInterval(again, 20000);
   }
   if (!isDemo && !boards.failed) save('boards', [...boards]);
   const base = isDemo ? [exampleCafe] : (data?.places ?? []).filter(p => joined.includes(p.id));
@@ -208,9 +216,9 @@ async function start() {
   if (kept?.visit?.date >= clock.date) sent = kept; else if (kept) save('car', null);
   screens = base.map(p => p.id);
   // where no screen is on, a phone call still tells them
-  const rank = p => 2 * Number(!!p.ownerAgreed) + Number((p.nearestStation ?? p.station) === 'liwa');
+  const rank = p => 4 * Number(unheard && !!p.phone) + 2 * Number(!!p.ownerAgreed) + Number((p.nearestStation ?? p.station) === 'liwa');
   const phoned = isDemo ? [] : [...(data?.places ?? []), ...(data?.eat ?? []).filter(p => p.hours)].filter(p => canWrite(p) && p.status !== 'closed' && !screens.includes(p.id))
-    .sort((a, b) => rank(b) - rank(a)); // a place that said yes comes first, then the ones in Liwa
+    .sort((a, b) => rank(b) - rank(a)); // a place that said yes comes first, then the ones in Liwa; with no internet, the ones to call
   cafes = [...base, ...phoned];
   const wants = new URLSearchParams(location.hash.slice(1)), asked = wants.get('place'), many = Number(wants.get('people'));
   form = { place: cafes.find(p => p.id === asked)?.id ?? cafes[0]?.id, date: clock.date, at: Math.ceil((clock.minutes + 60) / STEP) * STEP, people: BIGGER.includes(many) || (many >= 1 && many <= MOST && Number.isInteger(many)) ? many : 2 };

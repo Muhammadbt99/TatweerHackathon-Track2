@@ -85,7 +85,11 @@ test("closed today, said on the board, reaches a driver before they send", async
 test("no answer from our server is not called no cafe", async ({ page }) => {
 	await page.route("**/api/boards", (r) => r.abort());
 	await page.goto("/car.html?lang=en");
-	await expect(page.locator('#body [role="alert"]')).toBeVisible();
+	await expect(page.locator('#body a[href^="tel:"]')).toBeVisible(); // a call needs no internet
+	await page.locator('[data-key="people"]').selectOption("5");
+	await expect(page.locator(".car-say")).toContainText("5 people");
+	await page.evaluate(() => dispatchEvent(new Event("online"))); // still no answer: what they chose stays
+	await expect(page.locator(".car-say")).toContainText("5 people");
 	await expect(page.locator("#body")).not.toContainText("No place has turned its screen on yet.");
 });
 
@@ -189,14 +193,14 @@ test("opened with no signal: it starts by itself later, and never pulls anybody 
 	let up = false;
 	await page.route("**/api/**", (r) => (up ? r.fulfill({ json: new URL(r.request().url()).pathname.endsWith("/boards") ? { ok: true, boards: ["almaha-cafe"] } : { ok: true, says: {} } }) : r.abort()));
 	await page.goto("/car.html?lang=en");
-	await expect(page.locator('#body [role="alert"]')).toBeVisible();
+	await expect(page.locator('#body a[href^="tel:"]')).toBeVisible();
 	// the signal is back in the same moment as they tap a link
 	await page.evaluate(() => { location.href = "food.html?lang=en"; dispatchEvent(new Event("online")); });
 	await expect(page).toHaveURL(/food\.html/);
 	await page.waitForTimeout(800);
 	expect(page.url()).toContain("food.html");
 	await page.goto("/car.html?lang=en");
-	await expect(page.locator('#body [role="alert"]')).toBeVisible();
+	await expect(page.locator('#body a[href^="tel:"]')).toBeVisible();
 	up = true;
 	await page.evaluate(() => dispatchEvent(new Event("online")));
 	await expect(page.locator(".join-send")).toBeVisible();
