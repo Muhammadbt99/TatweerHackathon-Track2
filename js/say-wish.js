@@ -51,7 +51,7 @@ let kept = '', last = null; // what is typed, and what became of it: both stay w
 // `choice(what)`: one of the buttons (js/wishes.js). `help(what)`: a place or a number to call now, or null.
 // `sorted(whats)`: tells the buttons below what has been sent.
 export function sayWish(station, { choice, help = () => null, sorted = () => {} }) {
-  const said = el('p', { class: 'wish-said', role: 'status' }), out = el('div', { class: 'say-wish-out' });
+  const said = el('p', { class: 'find-said', role: 'status' }), out = el('div', { class: 'say-wish-out' });
   const show = () => {
     said.textContent = '';
     out.replaceChildren();

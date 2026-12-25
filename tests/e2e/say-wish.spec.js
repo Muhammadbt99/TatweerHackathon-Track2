@@ -25,7 +25,7 @@ for (const lang of ["en", "ar"]) {
 		await expect(page.locator(".say-wish .say-note")).toContainText("Claude"); // said before anything is typed
 		await box(page).fill("oat milk and a taxi pls");
 		await send(page, lang).click();
-		await expect(page.locator(".say-wish .wish-said")).toHaveText(say[lang].added);
+		await expect(page.locator(".say-wish .find-said")).toHaveText(say[lang].added);
 		await expect(page.locator(".wish-added li").first()).toHaveText(OAT.name[lang]);
 		await expect(page.locator(".wish-added li")).toHaveCount(2);
 		await expect(page.locator(".say-wish .wish-help a[href='tel:600535353']")).toBeVisible(); // a taxi: the number, at once
@@ -45,7 +45,7 @@ for (const lang of ["en", "ar"]) {
 		await expect(page.locator(".say-wish .say-note")).toBeHidden();
 		await box(page).fill(lang === "en" ? "a toilet!" : "دورة مياه");
 		await box(page).press("Enter");
-		await expect(page.locator(".say-wish .wish-said")).toHaveText(say[lang].closest);
+		await expect(page.locator(".say-wish .find-said")).toHaveText(say[lang].closest);
 		expect(sent).toEqual([]);
 		await page.locator(".say-wish-out [data-wish=toilet]").click();
 		await expect(page.locator("[data-wish=toilet][aria-pressed=true]")).toHaveCount(2); // there and below
@@ -61,11 +61,11 @@ test("the AI is busy, down, or finds nothing: the visitor is never stuck and kee
 	await expect(box(page)).toHaveValue("coffee");
 	await box(page).fill("a unicorn");
 	await send(page, "en").click();
-	await expect(page.locator(".say-wish .wish-said")).toHaveText("We have no button for that yet. Is one of these close?");
+	await expect(page.locator(".say-wish .find-said")).toHaveText("We have no button for that yet. Is one of these close?");
 	await page.unroute("**/api/wishes/say");
 	await page.route("**/api/wishes/say", (r) => r.fulfill({ json: { ok: true, added: [] } }));
 	await send(page, "en").click();
-	await expect(page.locator(".say-wish .wish-said")).toHaveText(say.en.empty);
+	await expect(page.locator(".say-wish .find-said")).toHaveText(say.en.empty);
 	await box(page).fill("");
 	await send(page, "en").click(); // nothing typed: the box is ready
 	await expect(box(page)).toBeFocused();
