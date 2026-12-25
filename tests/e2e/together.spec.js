@@ -33,7 +33,8 @@ for (const lang of LANGS) {
 		await expect(phone.locator(".to-done")).toBeVisible();
 
 		await expect(page.locator(".to-total strong")).toHaveText("3"); // by itself, with no reload
-		await expect(page.locator(".to-totals").first()).toContainText(say("together.needs.lift"));
+		await expect(page.locator(".to-pick li")).toHaveCount(1); // which train to meet, how many people, how many cars
+		await expect(page.locator(".to-pick li")).toContainText(say("together.host.car1"));
 		await page.locator(".to-group").click();
 		await expect(page.locator(".to-group")).toHaveAttribute("aria-pressed", "true");
 		await phone.reload();

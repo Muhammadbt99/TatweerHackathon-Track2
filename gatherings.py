@@ -2,7 +2,8 @@
 
 A host makes one with no account: the server answers with a public number for the guests' link, and a secret key
 that opens the host's screen. Guests say how many they are, how they come and what they need or bring. No names and
-no phone numbers. Needs ("a lift", "no steps") are only ever shown as totals, never beside one group.
+no phone numbers. Needs ("no steps") are only ever shown as totals, never beside one group. A lift is a total for
+each train, so a host knows which train to meet and with how many cars; the guest is told that before they send.
 
 A gathering is reached by its link. It is listed for everybody only if the host asked for that and whoever runs the
 server has looked at it (python serve.py --gatherings, --show-gathering ID, --remove-gathering ID).
@@ -18,7 +19,7 @@ from datetime import date, datetime, timedelta, timezone
 from checks import LINK, gathering_reasons
 from visits import LONG_NUMBER, Problem, anybody, clean_note, scramble
 
-KINDS = ("learn", "help", "food", "farm", "faith", "sport", "culture", "family", "other")
+KINDS = ("learn", "help", "food", "farm", "faith", "sport", "culture", "family", "stay", "other")
 NEEDS = ("lift", "steps", "pram", "arabic", "english", "veg")   # js/together.js has the same lists
 STATUSES = ("on", "full", "moved", "off")
 TITLE_MOST, PLACE_MOST, NOTE_MOST, WANT_MOST = 60, 80, 160, 40
@@ -191,12 +192,15 @@ class Gatherings:
         """The host's screen: every group by its number, and the needs added up."""
         with closing(self.open()) as db:
             row = self.row(db, id, key)
-            groups, needs = [], {}
+            groups, needs, lifts = [], {}, {}
             for g in db.execute("SELECT * FROM guests WHERE gathering = ? ORDER BY train IS NULL, train, n", (id,)):
                 groups.append({"n": g["n"], "people": g["people"], "train": g["train"], "came": bool(g["came"])})
                 for need in json.loads(g["needs"]):
                     needs[need] = needs.get(need, 0) + 1
-            return {**self.public(db, row), "listed": bool(row["shown"]), "groups": groups, "needs": needs}
+                    if need == "lift" and g["train"] is not None:
+                        lifts[g["train"]] = lifts.get(g["train"], 0) + g["people"]
+            return {**self.public(db, row), "listed": bool(row["shown"]), "groups": groups, "needs": needs,
+                    "lifts": [{"train": train, "people": people} for train, people in sorted(lifts.items())]}
 
     def come(self, id, guest, body, fresh=anybody):
         """A group's answer, new or changed: {"people", "train": minutes or null (by road), "needs": [...], "brings": [...]}."""

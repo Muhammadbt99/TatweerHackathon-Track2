@@ -81,6 +81,8 @@
 .to-totals { display: grid; gap: 6px; }
 .to-totals li { display: flex; justify-content: space-between; gap: 12px; padding: 10px 16px; border-radius: 14px; background: var(--paper); overflow-wrap: anywhere; }
 .to-totals b { flex: none; }
+.to-pick b { text-align: end; }
+.to-pick small { display: block; font-size: 0.875rem; font-weight: 500; }
 .to-invite, .to-tell, .to-keep { display: grid; gap: 10px; padding: 16px; border-radius: 20px; background: var(--paper); min-width: 0; }
 .to-invite .qr-svg { width: min(100%, 230px); border-radius: 14px; justify-self: center; }
 .to-invite > p { text-align: center; font-weight: 600; }

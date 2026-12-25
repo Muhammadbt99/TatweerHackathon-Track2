@@ -4,7 +4,7 @@ import { RULES } from './rules.js';
 import { DAY, addDays, dubaiDate, dubaiMinutes } from './time.js';
 import { dubaiMoment, escapeText, fold } from './ics.js';
 
-export const KINDS = ['learn', 'help', 'food', 'farm', 'faith', 'sport', 'culture', 'family', 'other'];
+export const KINDS = ['learn', 'help', 'food', 'farm', 'faith', 'sport', 'culture', 'family', 'stay', 'other'];
 export const NEEDS = ['lift', 'steps', 'pram', 'arabic', 'english', 'veg'];
 export const STATUSES = ['on', 'full', 'moved', 'off'];
 export const MOST = { title: 60, place: 80, note: 160, want: 40, wants: 8, party: 60, seats: 5000, days: 120 };
@@ -109,7 +109,7 @@ export function example(words, trains, now = Date.now()) {
   const later = trains.filter(m => m < 1080), first = later.at(-2) ?? later.at(-1) ?? null, second = later.at(-1) ?? null;
   const add = (id, key, g, guests = []) => all.set(id, { ...g, id, key, status: 'on', say: '', listed: false, guests: new Map(guests.map((x, i) => [`${i}`.padStart(32, '0'), { n: ++n, came: false, needs: [], brings: g.wants.map(() => 0), ...x }])) });
   add(EXAMPLE.id, EXAMPLE.key, { ...words, date: exampleDay(now), begin: 1050, station: 'liwa', seats: 80, open: true },
-    [{ people: 28, train: first, needs: ['lift'], brings: [0, 0] }, { people: 4, train: second, brings: [0, 2] }, { people: 2, train: second, needs: ['steps'], brings: [0, 0] }, { people: 6, train: null, brings: [12, 4] }]);
+    [{ people: 28, train: first, brings: [0, 0] }, { people: 4, train: second, needs: ['lift'], brings: [0, 2] }, { people: 2, train: second, needs: ['steps'], brings: [0, 0] }, { people: 6, train: null, brings: [12, 4] }]);
   const get = id => all.get(id) ?? (() => { throw problem('gone'); })();
   const show = g => {
     const guests = [...g.guests.values()];
@@ -121,9 +121,10 @@ export function example(words, trains, now = Date.now()) {
     make: async body => { const id = newGuest().slice(16), key = newGuest(); add(id, key, body); return { id, key }; },
     look: async id => show(get(id)),
     screen: async id => {
-      const g = get(id), needs = {};
+      const g = get(id), needs = {}, lifts = new Map();
       for (const x of g.guests.values()) for (const need of x.needs) needs[need] = (needs[need] ?? 0) + 1;
-      return { ...show(g), listed: id === EXAMPLE.id, needs, groups: [...g.guests.values()].map(({ n, people, train, came }) => ({ n, people, train, came })) };
+      for (const x of g.guests.values()) if (x.needs.includes('lift') && x.train !== null) lifts.set(x.train, (lifts.get(x.train) ?? 0) + x.people);
+      return { ...show(g), listed: id === EXAMPLE.id, needs, lifts: [...lifts].sort((a, b) => a[0] - b[0]).map(([train, people]) => ({ train, people })), groups: [...g.guests.values()].map(({ n, people, train, came }) => ({ n, people, train, came })) };
     },
     come: async (id, guest, body) => {
       const g = get(id), others = [...g.guests].filter(([key]) => key !== guest).reduce((sum, [, x]) => sum + x.people, 0);
