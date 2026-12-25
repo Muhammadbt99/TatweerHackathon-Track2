@@ -64,8 +64,8 @@ A free phone app for people coming to Liwa, and the people who welcome them.</p>
 People come to Liwa by car, bus, taxi and tour, and since 30 November 2026 by train. Nobody tells the other side:
 
 - **A visitor** arrives and it's hard to get around, or to know what will be open.
-- **A driver** comes from about 65 km away without knowing who needs a ride.
-- **A cafe** doesn't know how many are coming, or when. It can make too much, or run out.
+- **A driver** comes from about 65 km away with no easy way to see who needs a ride.
+- **A cafe** doesn't know how many are coming, or when. It could make too much, or run out.
 
 [Who says so, and what we built for each](docs/problem.md).
 
@@ -127,7 +127,7 @@ To add a station, we add its places and times. Liwa and Madinat Zayed work today
 - **7 people have tested the app,** 3 of them on video calls: one on their own phone, two through our shared screen. One said "overall well built, quite easy to understand". What they said, and what we changed: [evidence/testing.md](evidence/testing.md).
 - **La Familia Farm in Liwa confirmed in writing** on 19 December 2026 that it is working with us on Qadimoon. It shows as **Coming soon**, because its egg sales are paused and it takes no visitors.
 - **Sables Cafe in Liwa agreed in writing** on 24 December 2026 to be listed, and is happy for us to mention it to the judges. It has its own card in the app, and the planner can put it in a day ([contact log](evidence/contact-log.csv)).
-- **Savage Club UAE told us what is hard before a Liwa trip:** "finding up-to-date information about essentials near Liwa, such as fresh meat for camping, fuel stations, opening hours and facilities for larger groups." We added [shops and fuel](https://track2.technebula.org/food.html?station=liwa#stock) the same night.
+- **Savage Club UAE told us what is hard before a Liwa trip:** "finding up-to-date information about essentials near Liwa, such as fresh meat for camping, fuel stations, opening hours and facilities for larger groups." The same night we added shops, and put them [on one list with fuel](https://track2.technebula.org/food.html?station=liwa#stock).
 
 **Real and example:** the cafe in the demo and the sample menus are examples, and are labelled. [The full list](JUDGES.md#5-what-is-real). Visitor numbers are high estimates, because nobody publishes how many people get off at Liwa.
 

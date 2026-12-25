@@ -53,23 +53,23 @@ flowchart TB
   data["data/*.json"] --> app
 
   subgraph phone ["Visitor's phone, works offline"]
-    app["Planner<br>js/planner.js"] --> day["My day, then Now<br>countdown to the train"]
+    app["Planner<br>js/planner.js"] --> day["My day, then Now<br>countdown to going home"]
   end
 
-  day -->|"I'm coming: people, train, time"| server
-  day -->|"We need a ride: people, train"| server
+  day -->|"I'm coming: people and times"| server
+  day -->|"We need a ride: people, place, time"| server
 
   subgraph small ["One small server"]
     server["serve.py + visits.py"] --- db[("SQLite file")]
   end
 
-  server -->|"who is coming, by train"| board["Cafe's board"]
-  server -->|"people and cars, by train"| rides["Rides wanted, for drivers"]
+  server -->|"who is coming, and when"| board["Cafe's board"]
+  server -->|"how many people, where and when"| rides["Rides wanted, for drivers"]
   board -->|"Open, Busy or Closed today"| server
 ```
 
-1. **The plan is made on the phone.** The planner takes two train times and finds open places that fit, ending 30 minutes before the train home. No server is needed for this part.
-2. **The visitor chooses to tell someone.** "I'm coming" sends the cafe, the date, how many people, the two trains and the time they should arrive. It sends no name, phone number or location.
+1. **The plan is made on the phone.** The planner takes your two times, by road or by train, and finds open places that fit. By train, it ends 30 minutes before the train home. No server is needed for this part.
+2. **The visitor chooses to tell someone.** "I'm coming" sends the cafe, the date, how many people, when they should arrive and, by train, which two trains. It sends no name, phone number or location.
 3. **The cafe sees it within seconds.** Its board asks the server for news every second and a half.
 4. **Visits don't stay.** A cafe's day ends at 4 am. Then its visits are deleted and only the totals are kept. Reviews and plan feedback stay too, with no name.
 
@@ -108,7 +108,7 @@ GitHub runs them on every push: [see the results](https://github.com/Muhammadbt9
 | Planner | [js/planner.js](js/planner.js) | Chooses and orders places that are open, reachable, and leave time for the train |
 | Our rules | [js/rules.js](js/rules.js) | Every number we chose ourselves, in one place |
 | On the day | [js/live.js](js/live.js) | What to do next, and what changes when you run late |
-| Cafe's board | [js/visits.js](js/visits.js), [visits.py](visits.py) | Groups visitors by train. The server checks everything again. |
+| Cafe's board | [js/visits.js](js/visits.js), [visits.py](visits.py) | Groups visitors by train, or by the time they arrive by road. The server checks everything again. |
 | Server | [serve.py](serve.py) | Python's standard library and SQLite |
 | Works offline | [sw.js](sw.js) | Keeps the app on the phone after the first visit |
 | Train times | [scripts/refresh-trains.js](scripts/refresh-trains.js) | Reads Etihad Rail's feed each day. If it can't be read, the last good times stay. |
@@ -183,7 +183,7 @@ It first agreed on 18 December, with two conditions. The [listing](https://track
 | --- | --- | --- |
 | A tester: too crowded, and it repeats itself | Long home, food and cafe screens | Three shorter screens, the same day. [What they said](evidence/testing.md) |
 | A tester couldn't find how to add their business | The button was hard to find | [The business page](https://track2.technebula.org/business.html) opens with it |
-| Savage Club UAE: fuel and fresh meat are hard to find out about near Liwa | Nothing in the app | [Shops and fuel](https://track2.technebula.org/food.html?station=liwa#stock), and [the words to ask for a big group](https://track2.technebula.org/car.html#people=20) |
+| Savage Club UAE: fuel and fresh meat are hard to find out about near Liwa | Fuel only in the day plan and on Now. No shops | [Shops and fuel on one list](https://track2.technebula.org/food.html?station=liwa#stock), and [the words to ask for a big group](https://track2.technebula.org/car.html#people=20) |
 
 <details>
 <summary><b>Everything new since 19 December</b></summary>
