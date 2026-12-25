@@ -21,7 +21,7 @@ A free phone app for people coming to Liwa, and the people who welcome them.</p>
 <tr>
 <td align="center"><h2>700,000+</h2>people came to<br><a href="docs/problem.md#how-many-this-could-help">last season’s festival</a></td>
 <td align="center"><h2>8,000+</h2>vehicles a day: what ADNOC<br><a href="docs/problem.md#how-many-this-could-help">planned to serve there</a></td>
-<td align="center"><h2>9</h2>people tested it,<br>on recorded video calls</td>
+<td align="center"><h2>10</h2>people tested it,<br>on recorded video calls</td>
 <td align="center"><h2>3</h2>Al Dhafra businesses said yes,<br><a href="JUDGES.md#6-partnership-and-users">in writing</a></td>
 <td align="center"><h2>AED 0</h2>to run, with<br>one volunteer</td>
 </tr>

@@ -17,7 +17,7 @@ The Liwa data in the app is real (Etihad Rail's timetable, real places and their
 | **[Person 7](https://drive.google.com/file/d/1GK6qpHgAMIeCZwa_uh14qoI87MdKZpMf/view)** | The app, on a recorded video call | Asked for a calendar for the train dates, an app version, a bigger message on tabs that don't work yet, and a note that we are approving what somebody hosts. |
 | **[Person 8](https://drive.google.com/file/d/1nJp13UFRzuUZRPwdE6ZmjFxSbvzfR3cq/view)** | The app, on a recorded video call | Asked to use Google Maps when adding a business, not exact coordinates. |
 | **[Person 9](https://drive.google.com/file/d/1MYH75HqzO4P3ZIJx0HrnSAQn0j8NMnXB/view)** | The app, on a recorded video call | Tried the app. |
-| **Person 10** | The app, on a recorded video call | Tried the app. |
+| **Person 10** | The app, on a recorded video call | Tried the app. This video isn't in the folder yet. |
 
 ## What we learned, and what we changed
 
