@@ -11,6 +11,7 @@
 .local-meet { display: grid; gap: 10px; margin: 14px 0; padding: 0; list-style: none; font-size: 1.125rem; line-height: 1.4; }
 .local-meet li:first-child { font-weight: 700; font-size: 1.375rem; color: var(--palm); }
 .local-page #visit-form { margin-top: 14px; }
+.local-line ~ p { margin: 10px 0 0; }
 .local-line li { display: grid; grid-template-columns: 5.2rem minmax(0, 1fr); gap: 12px; align-items: baseline; padding: 10px 0; border-top: 1px dashed #c9a86a; }
 .local-line strong { font: 400 1.75rem/1 var(--poster); }
 .local-line .key { font-weight: 700; }

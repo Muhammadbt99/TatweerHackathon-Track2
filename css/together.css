@@ -1,6 +1,7 @@
 /* Host anything (together.html): cards, a form, the guest's answer and the host's arrivals screen. */
 .to-page #page { display: grid; gap: 14px; }
 .to-page h1 { overflow-wrap: anywhere; }
+.to-page h1 + .gap-lede { margin-top: -4px; }
 .to-page #page h2 { font: 400 1.5rem/1.15 var(--poster); padding-top: 6px; color: var(--night); }
 .to-page h3 { font-size: 1.0625rem; margin-top: 10px; }
 .to-page .big { max-width: 420px; }
