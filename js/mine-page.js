@@ -385,8 +385,9 @@ async function start() {
   // for today's expected visitors (js/expect.js): nice to have, never a reason not to start
   const json = name => fetch(`data/${name}.json`).then(r => r.json());
   [riders, calendar] = await Promise.all([json('riders'), json('calendar')]).catch(() => [null, null]);
-  weather = await forecast();
   if (mine) await refresh(); else draw();
+  // the weather only nudges today's number: it comes when it comes, and the form never waits for it
+  forecast().then(days => { weather = days; if (own && !editing && document.activeElement === document.body) draw(); });
   document.body.dataset.ready = 'true';
 }
 

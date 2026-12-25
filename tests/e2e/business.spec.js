@@ -148,3 +148,9 @@ for (const lang of ["en", "ar"]) {
 		expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
 	});
 }
+
+test("the form to add a business does not wait for the weather", async ({ page }) => {
+	await page.route("https://api.open-meteo.com/**", () => {}); // never answers
+	await page.goto("/mine.html?lang=en");
+	await expect(page.locator(".own-form")).toBeVisible({ timeout: 2500 });
+});
