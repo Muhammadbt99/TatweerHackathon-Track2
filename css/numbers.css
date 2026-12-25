@@ -1,9 +1,12 @@
 /* Live numbers (numbers.html) */
-.nums { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); gap: 12px; margin: 20px 0 0; }
-.num { display: flex; flex-direction: column-reverse; justify-content: flex-end; gap: 6px; padding: 18px; border-radius: 22px; background: #fff8ea; box-shadow: 0 10px 24px -14px rgb(60 40 10 / .5); }
+.nums { max-width: 46em; margin: 16px 0 0; padding: 4px 18px; border-radius: 22px; background: #fff8ea; box-shadow: 0 10px 24px -14px rgb(60 40 10 / .5); }
+.nums:empty { display: none; }
+.num { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 56px; padding: 10px 0; }
+.num + .num { border-top: 2px dotted #c4a566; }
 .num dt { font-size: 1rem; line-height: 1.4; }
-.num dd { margin: 0; padding-top: 4px; font: 400 44px/1 var(--poster); color: var(--terra); }
-.num dd.wait { font: 600 1rem/1.4 var(--text); color: var(--earth); }
+.num dd { flex: none; margin: 0; padding-top: 4px; font: 400 2rem/1 var(--poster); color: var(--terra); }
+.num:has(.wait) { display: block; }
+.num dd.wait { padding-top: 2px; font: 500 0.9375rem/1.4 var(--text); color: var(--earth); }
 .nums-note { margin-top: 20px; max-width: 46em; font-size: 0.9375rem; color: var(--earth); }
 
 /* the proof, above the counts: one card you can run yourself, then three to read */

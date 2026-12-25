@@ -25,12 +25,12 @@ export const ONLINE_SHOPS = [
 ];
 
 // `price` writes dirhams in the page's language (food-page.js). `more` are other local businesses' cards
-// (js/joined.js), shown in the same list.
+// (js/joined.js), shown first: you can go to them.
 export function onlineSection(list, price, more = []) {
   if (!list.length && !more.length) return [];
   return [
     el('h2', { class: 'food-more' }, t('online.title')),
-    el('ul', { class: 'food-list' }, ...list.map(p => onlineCard(p, price)), ...more),
+    el('ul', { class: 'food-list' }, ...more, ...list.map(p => onlineCard(p, price))),
   ];
 }
 
