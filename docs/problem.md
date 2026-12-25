@@ -13,7 +13,7 @@
 
 - **More than 700,000 people** came to the last Liwa Festival. [9]
 - **274,440 people** went to Liwa Village alone, in 23 days. [13]
-- **6 of the 8 trains** from Abu Dhabi to Liwa on Friday 18 and Saturday 19 December were fully booked by the Tuesday before. [12] The crowd was on its way for days. We found nothing that told a Liwa cafe how many wanted lunch.
+- **6 of the 8 trains** from Abu Dhabi to Liwa on Friday 18 and Saturday 19 December were fully booked by the Tuesday before. [12] So the crowd was known days ahead. We found nothing that told a Liwa cafe how many wanted lunch.
 - **More than 8,000 vehicles a day** is what ADNOC planned to serve there. [10] So the app works by car, bus, taxi or tour, not only by train.
 - **More than 150 food trucks** are at Liwa Walk alone this season. [9] Each has to decide how much to prepare.
 - **53 of the 54** food and retail sellers at Liwa Village are homegrown UAE businesses, the organisers say. [11]
