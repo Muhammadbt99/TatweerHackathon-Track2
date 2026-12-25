@@ -208,8 +208,6 @@ main { outline: none; }
 /* small side notes, on every page (My day has its own in day.css) */
 .quiet { font-size: 0.9375rem; line-height: 1.45; color: var(--earth); }
 .icon-link { display: inline-flex; align-items: center; gap: 8px; } /* an icon and its words, apart */
-.emergency .rail-call { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 14px; border-radius: 22px; background: #fff; color: var(--ink); font-weight: 700; text-decoration: none; }
-.emergency .rail-call .icon { width: 18px; height: 18px; }
 
 /* Scroll bars in the app's colours: gold on the night sky of every page, brown on the cream sheets and cards */
 html { scrollbar-color: rgb(229 176 76 / .75) var(--night); }

@@ -49,7 +49,6 @@
 .own-field { display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px; }
 .own-field input { min-height: 50px; padding: 8px 14px; border: 2px solid #d3b87f; border-radius: 14px; background: #fff; font: 1rem var(--text); color: var(--ink); }
 .own-field small { color: var(--earth); }
-.own-two { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; }
 .own-where { margin: 0; color: var(--palm); font-weight: 600; }
 .own-photo { position: relative; display: grid; place-items: center; gap: 4px; width: 100%; min-height: 120px; border: 2px dashed #c4a566; border-radius: 16px; overflow: hidden; color: var(--earth); font-weight: 600; cursor: pointer; }
 .own-photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
@@ -94,11 +93,10 @@
   .qr-title { margin: 0; font: 400 22pt/1.1 var(--poster); color: #a93a16; }
   .qr-card .qr-code { width: 95mm; }
   .qr-card .qr-svg { display: block; width: 100%; height: auto; }
-  .qr-note, .qr-link { margin: 0; font-size: 12pt; }
+  .qr-link { margin: 0; font-size: 12pt; }
   .qr-brand { margin: 0; font: 400 14pt var(--poster); }
 }
 @media (min-width: 700px) {
-  .own-two { grid-template-columns: 1fr 1fr; }
   .food-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 

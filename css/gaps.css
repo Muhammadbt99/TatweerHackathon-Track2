@@ -1,4 +1,4 @@
-/* The gap map (gaps.html): a cream sheet on the night sky, ticket-like cards, and one heat strip per need.
+/* Shared by most pages: a cream sheet on the night sky.
    Logical sides (start, end) throughout, so Arabic reads right to left, time included. */
 .gap-page { background: var(--night); }
 .gap-bar .gap-brand { display: flex; align-items: center; gap: 8px; min-height: 48px; margin-inline: 8px auto; font: 400 min(1.375rem, 7vw)/1 var(--poster); text-decoration: none; padding-top: 4px; }
@@ -8,26 +8,16 @@
 .gap-kicker { color: var(--terra); font-weight: 600; font-size: 1rem; }
 .gap-sheet h1 { font: 400 clamp(36px, 10vw, 58px)/1.02 var(--poster); padding-top: 8px; text-wrap: balance; }
 .gap-lede { margin-top: 10px; font-size: 1.125rem; max-width: 46em; }
-.gap-honest { margin-top: 14px; padding: 12px 16px; border-radius: 16px; background: var(--night); color: var(--cream); font-size: 1rem; max-width: 46em; }
-.gap-honest strong { color: var(--brass); }
 .gap-status:empty { display: none; }
 .gap-status { margin-top: 14px; font-weight: 600; }
 
-.gap-section { margin-top: 30px; }
-.gap-section h2 { font: 400 1.875rem/1.1 var(--poster); padding-top: 4px; }
 .gap-note { margin-top: 4px; color: var(--earth); font-size: 1rem; max-width: 46em; }
 
 /* --- a card: one gap, in plain words --- */
 .cards { display: grid; gap: 14px; margin-top: 14px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); counter-reset: none; }
 .card { position: relative; padding: 16px 16px 18px; border-radius: 22px; background: var(--paper); border-inline-start: 7px solid var(--night); break-inside: avoid; }
 .card.unsure { border-inline-start: 7px dashed var(--terra); }
-.card-need { display: flex; align-items: center; gap: 8px; font-weight: 600; font-size: 1rem; line-height: 1.25; }
-.card-need .rank { display: grid; place-items: center; flex: none; width: 30px; height: 30px; border-radius: 50%; background: var(--night); color: var(--cream); font: 400 1.125rem/1 var(--poster); padding-top: 3px; }
 .card h3 { font: 400 1.625rem/1.08 var(--poster); padding-top: 10px; overflow-wrap: anywhere; }
-.card-near { color: var(--earth); font-size: 1rem; line-height: 1.35; }
-.card-hours { font: 400 clamp(40px, 12vw, 52px)/1 var(--poster); padding-top: 12px; color: var(--terra); }
-.card-fits { font-size: 1.125rem; font-weight: 600; }
-.card-fits strong { font: 400 1.75rem/1 var(--poster); }
 .facts { margin: 12px 0 0; display: grid; gap: 8px; }
 .fact dt { font-size: 0.9375rem; font-weight: 600; color: var(--earth); }
 .fact dd { margin: 0; font-size: 1rem; line-height: 1.35; }
@@ -39,13 +29,6 @@
 .unknown li::before { content: ''; position: absolute; inset-inline-start: 2px; top: .6em; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
 .unknown li + li { margin-top: 4px; }
 .unknown .flag { font-weight: 600; color: var(--terra); }
-/* "What you could do": a next step, in a quiet box of its own so it reads as a suggestion, not a fact */
-.do-next { margin-top: 14px; padding: 10px 12px 12px; border-radius: 14px; background: rgb(28 85 64 / .1); border-inline-start: 4px solid var(--palm); font-size: 0.9375rem; line-height: 1.4; }
-.do-next h4 { margin-top: 0; color: var(--palm); }
-.do-next p { font-weight: 600; margin-top: 2px; }
-.do-next ul { margin-top: 6px; }
-.do-next li + li { margin-top: 4px; }
-.cards.small .card-hours { font-size: clamp(32px, 9vw, 40px); }
 
 /* --- the heat strips: time across, darkness = train windows with a visitor here and nothing open --- */
 .legend { display: flex; flex-wrap: wrap; gap: 6px 18px; margin-top: 12px; font-size: 0.9375rem; }
@@ -58,29 +41,20 @@
 .area { margin-top: 18px; padding: 14px 14px 10px; border-radius: 20px; background: var(--paper); break-inside: avoid; }
 .area h3 { font: 400 1.5rem/1.1 var(--poster); padding-top: 4px; }
 .area h3 small { font: 600 0.9375rem/1 var(--text); color: var(--earth); margin-inline-start: 6px; }
-.strip-row { margin-top: 12px; }
-.strip-label { display: flex; align-items: center; gap: 6px; font-weight: 600; font-size: 0.9375rem; }
-.strip-label .icon { width: 20px; height: 20px; }
-.strip, .axis { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: 1px; margin-top: 4px; }
+.strip { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: 1px; margin-top: 4px; }
 .cell { display: block; height: 22px; border-radius: 3px; border: 1px dashed #c4a566; background: transparent;
   -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 .cell.served { border: 0; background: #e6d0a2; }
 .cell.dead { border: 0; background: rgb(19 33 74 / calc(.25 + .75 * var(--v, 1))); }
 /* dead only because of a place we have not checked: hatched, so it reads without colour and in print */
 .cell.dead.unsure { background-image: repeating-linear-gradient(135deg, transparent 0 3px, #fbf0d9 3px 6px); }
-.strip-sum { margin-top: 3px; font-size: 0.875rem; color: var(--earth); line-height: 1.3; }
-.axis { margin-top: 6px; font-size: 0.8125rem; color: var(--earth); }
-.axis span { white-space: nowrap; text-align: start; }
 
 .how ul { margin-top: 8px; display: grid; gap: 6px; max-width: 46em; }
 .how li { position: relative; padding-inline-start: 18px; }
 .how li::before { content: ''; position: absolute; inset-inline-start: 2px; top: .62em; width: 7px; height: 7px; border-radius: 50%; background: var(--terra); }
 
 .gap-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 22px; margin-top: 30px; padding-top: 16px; border-top: 2px dotted #c4a566; }
-.gap-button { display: inline-flex; align-items: center; gap: 8px; min-height: 48px; padding: 4px 20px 0; border-radius: 24px; background: var(--terra); color: #fff6e4; font: 400 1.375rem/1 var(--poster); }
-.gap-button .icon { margin-top: -5px; }
 .gap-foot .link { display: inline-flex; align-items: center; gap: 6px; }
-.gap-small { flex-basis: 100%; font-size: 0.875rem; color: var(--earth); }
 
 @media (min-width: 700px) {
   .gap-sheet { padding: 30px 32px 40px; margin-top: 8px; }
@@ -93,41 +67,25 @@
   html, .gap-page, .gap-sheet, .card, .area { background: #fff !important; color: #000 !important; }
   .gap-bar, .gap-foot, .days, .gap-status { display: none !important; }
   .gap-sheet { max-width: none; padding: 0; border-radius: 0; min-height: 0; font-size: 9pt; line-height: 1.3; }
-  .gap-kicker, .gap-note, .card-near, .fact dt, .also, .strip-sum, .axis, .area h3 small { color: #000 !important; }
-  .do-next { background: none !important; border-color: #000 !important; }
-  .do-next h4 { color: #000 !important; }
+  .gap-kicker, .gap-note, .fact dt, .also, .area h3 small { color: #000 !important; }
   .gap-sheet h1 { font-size: 22pt; padding-top: 0; }
   .gap-lede { font-size: 10pt; margin-top: 2pt; }
-  .gap-honest { background: none; color: #000; border: 1pt solid #000; padding: 4pt 6pt; margin-top: 4pt; font-size: 9pt; }
-  .gap-honest strong { color: #000; }
-  .gap-section { margin-top: 8pt; }
-  .gap-section h2 { font-size: 14pt; }
   .gap-note { font-size: 8.5pt; }
   .cards { grid-template-columns: repeat(3, 1fr); gap: 6pt; margin-top: 4pt; }
   .card { padding: 6pt; border: 1pt solid #000; border-inline-start-width: 3pt; border-radius: 6pt; }
   .card.unsure { border-style: dashed; border-color: #000; }
-  .card-need { font-size: 8.5pt; }
-  .card-need .rank { width: 16pt; height: 16pt; font-size: 10pt; background: #000; color: #fff; }
   .card h3 { font-size: 13pt; padding-top: 3pt; }
-  .card-hours, .cards.small .card-hours { font-size: 18pt; padding-top: 3pt; color: #000; }
-  .card-fits, .card-fits strong { font-size: 10pt; }
   .facts { margin-top: 3pt; gap: 2pt; }
-  .fact dd, .also, .unknown, .card h4, .card-near { font-size: 8pt; }
+  .fact dd, .also, .unknown, .card h4 { font-size: 8pt; }
   .card h4 { margin-top: 3pt; }
   .unknown .flag { color: #000; }
   .area { margin-top: 4pt; padding: 4pt 6pt; border: 1pt solid #000; border-radius: 6pt; }
   .area h3 { font-size: 11pt; }
-  .area > .card-near { display: none; }
-  .strip-row { margin-top: 2pt; display: grid; grid-template-columns: 26mm 1fr; column-gap: 3mm; align-items: center; }
-  .strip-label { font-size: 8pt; }
-  .strip-label .icon { display: none; }
   .strip { margin-top: 0; }
-  .strip-sum { grid-column: 2; font-size: 7pt; margin-top: 0; }
   .cell { height: 9pt; border-color: #777; }
   .cell.served { background: #ddd; }
   .cell.dead { background: rgb(0 0 0 / calc(.3 + .7 * var(--v, 1))); }
   .cell.dead.unsure { background-image: repeating-linear-gradient(135deg, transparent 0 2px, #fff 2px 4px); }
-  .axis { margin-inline-start: calc(26mm + 3mm); font-size: 7pt; margin-top: 1pt; }
   .legend { font-size: 8pt; margin-top: 3pt; }
   .legend .cell { width: 9pt; height: 9pt; }
   .how ul { font-size: 8pt; gap: 1pt; }
@@ -136,27 +94,18 @@
   #areas { display: grid; grid-template-columns: 1fr 1fr; gap: 4pt; }
   .also, .card h4, .unknown li:not(.flag), .fact:nth-child(3) { display: none; }
   .todo .facts, .todo .unknown { display: none; }
-  .how, .card .card-near, .card-need .icon { display: none; }
+  .how { display: none; }
   .fact dt { font-size: 8pt; }
-  .card-fits { margin-top: 1pt; }
   .cell { height: 7pt; }
   .gap-lede, #top-note, #heat-note { display: none; }
   body { min-height: 0; }
   .area h3 small { font-size: 8pt; }
-  .gap-section { margin-top: 5pt; }
   .todo .card { padding: 3pt 5pt; }
   .todo .card h3 { font-size: 10pt; padding-top: 1pt; }
-  .todo .card-hours { font-size: 12pt; padding-top: 1pt; }
-  .todo .card-fits, .todo .card-fits strong { font-size: 8pt; }
   #filter, .todo .gap-note { display: none; }
-  .strip-row { margin-top: 1pt; }
-  .strip-sum { line-height: 1.15; }
   .area { padding: 3pt 5pt; }
-  .gap-honest { padding: 3pt 5pt; }
 }
 
 /* the extra detail, folded away */
 .gap-more { margin-top: 28px; }
-.gap-more > summary, .card-more > summary { min-height: 48px; display: flex; align-items: center; cursor: pointer; font-weight: 600; text-decoration: underline; text-underline-offset: 4px; }
-.card-more { margin-top: 6px; }
-.card-idea { padding-top: 6px; }
+.gap-more > summary { min-height: 48px; display: flex; align-items: center; cursor: pointer; font-weight: 600; text-decoration: underline; text-underline-offset: 4px; }
