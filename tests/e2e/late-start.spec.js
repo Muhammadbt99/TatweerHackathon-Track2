@@ -2,6 +2,7 @@
 import { expect, test } from "@playwright/test";
 
 test.use({ hasTouch: true });
+const monday = (hour) => new Date(`2026-12-28T${hour}:00+04:00`); // a day that ends at the festival
 const at = (hour) => new Date(`2026-12-26T${hour}:00+04:00`);
 test.beforeEach(({ page }) => page.route("https://api.open-meteo.com/**", (route) => route.fulfill({ json: {} })));
 const times = (page) => page.locator(".times .chips");
@@ -48,14 +49,14 @@ test("a time typed without its colon does not eat the next tap", async ({ page }
 });
 
 test("“We’ve left” half an hour late: a shorter festival, not a lost one", async ({ page }) => {
-	await page.clock.install({ time: at("15:35") });
+	await page.clock.install({ time: monday("15:35") });
 	await page.goto("/?lang=en#train");
 	await times(page).nth(0).getByRole("button", { name: "15:30", exact: true }).click();
 	await times(page).nth(1).getByRole("button", { name: "21:20", exact: true }).click();
 	await page.getByRole("button", { name: "Plan my day" }).click();
 	await page.clock.runFor(600);
 	await page.getByRole("button", { name: "Start my day" }).click();
-	await page.clock.setSystemTime(at("17:00"));
+	await page.clock.setSystemTime(monday("17:00"));
 	await page.reload();
 	await page.getByRole("button", { name: "We’ve left" }).click();
 	await expect(page.locator("#main .now")).toContainText("Liwa Village");

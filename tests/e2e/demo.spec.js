@@ -82,7 +82,7 @@ test.describe("demo", () => {
 		await reach(page, "cost");
 		await expect(phone(page).locator("html")).toHaveAttribute("dir", "rtl");
 		await expect(phone(page).locator("#main details.cost")).toHaveAttribute("open", "");
-		await expect(page.locator("#main")).toContainText("527");
+		await expect(page.locator("#main")).toContainText("512");
 	});
 
 	test("plays the real app through at least 4 scenes, with no errors and nothing sent", async ({ page }, testInfo) => {

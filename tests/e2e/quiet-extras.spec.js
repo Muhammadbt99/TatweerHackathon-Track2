@@ -14,7 +14,7 @@ const at = (page, when, date = DATE) => page.clock.setFixedTime(new Date(`${date
 const shot = async (page, name) => { if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/${name}-${page.viewportSize().width}.png`, fullPage: true }); };
 const start = (text) => text.split("{")[0].trim();
 const tidy = async (page) => expect((await horizontalOverflow(page)).scrollWidth).toBeLessThanOrEqual(page.viewportSize().width);
-const big = async (locator) => { const box = await locator.boundingBox(); expect(Math.min(box.width, box.height)).toBeGreaterThanOrEqual(44); };
+const big = async (locator) => { const box = await locator.boundingBox(); expect(Math.min(box.width, box.height)).toBeGreaterThanOrEqual(43.99); }; // a hair for rounding
 
 // Open the app with these things kept on the phone.
 async function withKept(page, lang, screen, kept) {

@@ -167,6 +167,7 @@ main { outline: none; }
 .emergency a { display: grid; justify-items: center; gap: 2px; min-height: 64px; padding: 8px 4px; border-radius: 16px; background: #a8341b; color: #fff6e4; text-decoration: none; text-align: center; }
 .emergency a strong { font: 400 1.75rem/1 var(--poster); }
 .emergency a span { font-size: 0.8125rem; line-height: 1.2; }
+@media (max-width: 359px) { .emergency a { padding-inline: 2px; } .emergency a span { font-size: 0.75rem; } }
 .emergency p { margin: 10px 0 0; font-size: 0.9375rem; }
 .emergency p a { display: inline; padding: 0; background: none; color: var(--night); font-weight: 700; }
 .miss-card summary { display: flex; align-items: center; gap: 10px; min-height: 44px; font-weight: 700; cursor: pointer; }

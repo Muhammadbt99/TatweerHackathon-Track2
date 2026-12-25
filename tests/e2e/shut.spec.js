@@ -19,7 +19,7 @@ for (const lang of ["en", "ar"]) {
 		await page.waitForTimeout(500);
 		await page.getByRole("button", { name: w("start"), exact: true }).click();
 		await expect(page.locator(".shut-ask")).toHaveCount(0); // not on the train yet
-		await page.clock.setSystemTime(new Date("2026-12-26T12:52:00Z")); // 16:52, at the cafe's door
+		await page.clock.setSystemTime(new Date("2026-12-26T12:05:00Z")); // 16:05, at the cafe's door
 		const ask = page.locator(".shut-ask");
 		await expect(ask).toContainText(lang === "en" ? "Almaha Cafe" : "المها");
 		const before = await page.evaluate(() => localStorage.getItem(Object.keys(localStorage).find((k) => k.endsWith("order"))));
@@ -50,7 +50,7 @@ test("a dune is never shut, and nobody looks for another place when it is time t
 	await page.getByRole("button", { name: "Plan my day" }).click();
 	await page.clock.runFor(1000); // a tap straight after a new screen is ignored, in case it is a double tap
 	await page.getByRole("button", { name: /start my day/i }).click();
-	for (const [at, says, asks] of [["08:30", "Almaha Cafe", 1], ["10:30", "Tal Moreeb", 0], ["14:00", "Liwa Village", 1], ["15:50", "Get ready", 0]]) {
+	for (const [at, says, asks] of [["08:50", "Almaha Cafe", 1], ["10:30", "Tal Moreeb", 0], ["14:00", "Liwa Village", 1], ["15:50", "Get ready", 0]]) {
 		await page.clock.setSystemTime(new Date(`2026-12-26T${at}:00Z`));
 		await page.clock.runFor(2000);
 		await expect(page.locator("main")).toContainText(says);

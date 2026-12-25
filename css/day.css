@@ -90,7 +90,7 @@
 
 /* --- the buttons at the bottom --- */
 .actions { position: sticky; bottom: 0; z-index: 4; display: grid; grid-template-columns: auto auto 1fr; gap: 10px; margin: 0 -14px; padding: 22px 14px calc(14px + env(safe-area-inset-bottom)); background: linear-gradient(rgb(14 25 56 / 0), #0e1938 34px); color: var(--cream); --focus: var(--brass); }
-.side { display: grid; justify-items: center; align-content: center; gap: 2px; min-height: 62px; width: 84px; font-size: 1rem; line-height: 1.1; }
+.side { display: grid; justify-items: center; align-content: start; padding-top: 8px; gap: 2px; min-height: 62px; width: 84px; font-size: 1rem; line-height: 1.1; }
 .actions .big { font-size: 1.5rem; padding-inline: 8px; }
 .actions button:disabled { opacity: .45; cursor: default; }
 
