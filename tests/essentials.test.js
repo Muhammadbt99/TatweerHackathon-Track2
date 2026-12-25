@@ -58,6 +58,7 @@ test("one place the map has three times, a few metres apart, is shown once, with
 		{ id: "c", kind: "health", name: { en: "Liwa hospital", ar: "مستشفى ليوا" }, lat: 23.14711, lon: 53.80748, station: "liwa" },
 		{ id: "d", kind: "health", lat: 23.2, lon: 53.8, station: "liwa" },
 	];
+	assert.equal(nearStation(list, station, 3, () => 9)[0].places[0].km, 9); // measured from wherever they start
 	const [health] = nearStation(list, station);
 	assert.equal(health.places.length, 2);
 	assert.ok(health.places.some((p) => p.id === "b" || p.id === "c"));

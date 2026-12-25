@@ -158,7 +158,6 @@ main { outline: none; }
 .essential h3 { margin: 0 0 4px; font-size: 1.0625rem; color: var(--night); }
 .essential h4 { margin: 0; font-size: 1rem; }
 .essential .eat li { grid-template-columns: minmax(0, 1fr) auto; }
-.essentials-note { margin-top: 12px; font-size: 0.875rem; }
 
 /* Now (js/help.js): emergency numbers, if you miss the train, phrases to show a seller */
 .emergency, .miss-card { margin-top: 18px; padding: 16px 18px; border-radius: 18px; background: #fbf0da; color: var(--ink); }

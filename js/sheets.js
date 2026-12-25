@@ -9,7 +9,7 @@ import { callLink, instagramButton, visitMessage, whatsappLink } from './message
 import { now } from './clock.js';
 import { toMinutes } from './time.js';
 import { alarmFile, alarmFileName, giveCalendar, googleLink, onIphone } from './ics.js';
-import { whereToEat } from './eat.js';
+import { roadKm, whereToEat } from './eat.js';
 import { reviewLine } from './reviews.js';
 import { eatList, distanceText } from './eat-view.js';
 import { nearStation } from './essentials.js';
@@ -116,6 +116,9 @@ const from = (app, station) => {
   return app.data.places.find(p => p.id === id && typeof p.lat === 'number') ?? station;
 };
 
+// Said with each distance, so nobody takes it for the way from where they stand.
+const startWords = app => (app.form.by ? app.startName(app.start()) : '');
+
 // Where to eat near the station: our own checked places and the map's, nearest first. Each one opens in the
 // phone's maps app; ours with a number can be called.
 export function eatSheet(app) {
@@ -123,7 +126,7 @@ export function eatSheet(app) {
   const station = app.data.stations.find(s => s.id === app.form.station);
   const list = station ? whereToEat(app.data, station, from(app, station), app.form.date) : [];
   app.sheet(t('eat.title'),
-    list.length === 0 ? el('p', { class: 'quiet' }, t('eat.none')) : eatList(list, !!app.form.by),
+    list.length === 0 ? el('p', { class: 'quiet' }, t('eat.none')) : eatList(list, startWords(app)),
     el('a', { class: 'link eat-food icon-link', href: `food.html?station=${station?.id ?? 'liwa'}` }, icon('restaurant'), t('eat.menus')));
 }
 
@@ -132,7 +135,8 @@ export function eatSheet(app) {
 export function essentialsSheet(app) {
   app.redoSheet = () => essentialsSheet(app); // in the other language, if it changes while open
   const station = app.data.stations.find(s => s.id === app.form.station);
-  const groups = station ? nearStation(app.data.essentials, station, 3, from(app, station)) : [];
+  const start = startWords(app);
+  const groups = station ? nearStation(app.data.essentials, station, 3, start ? p => roadKm(app.data, from(app, station), p) : undefined) : [];
   app.sheet(t('essentials.title'),
     groups.length === 0 ? el('p', { class: 'quiet' }, t('essentials.none')) : el('div', { class: 'essentials' },
       ...groups.map(g => el('section', { class: `essential ${g.kind}` },
@@ -141,10 +145,9 @@ export function essentialsSheet(app) {
         el('ul', { class: 'eat' }, g.places.map(p => el('li', {},
           el('div', { class: 'eat-what' },
             el('h4', { dir: 'auto' }, p.name ? pick(p.name) : t(`essentials.one.${g.kind}`)),
-            el('p', {}, distanceText(p.km, !!app.form.by))),
+            el('p', {}, distanceText(p.km, start))),
           el('div', { class: 'eat-go' },
-            el('a', { class: 'eat-map', href: shopMap(p), target: '_blank', rel: 'noopener' }, t('eat.map'))))))))),
-    el('p', { class: 'quiet essentials-note' }, t('essentials.note')));
+            el('a', { class: 'eat-map', href: shopMap(p), target: '_blank', rel: 'noopener' }, t('eat.map'))))))))));
 }
 
 // Alarms in the phone's own calendar, for when this app is closed. The file is made right here,

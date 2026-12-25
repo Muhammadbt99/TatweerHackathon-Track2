@@ -18,10 +18,13 @@ test.describe("the business page", () => {
 		await expect(page.locator("#wishes > *")).toHaveCount(0);
 		expect(await page.evaluate(() => document.scrollingElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
 	});
-	for (const lang of ["en", "ar"]) test(`${lang}: a cafe finds its own screen here: an example first, then the way to get one`, async ({ page }) => {
+	for (const lang of ["en", "ar"]) test(`${lang}: a cafe asks for its own screen from here, and the board an owner is shown leads to the same place`, async ({ page }) => {
 		await noWeather(page);
 		await page.goto(`/business.html?lang=${lang}`);
+		await expect(page.locator('#screen a[href*="demo"]')).toHaveCount(0); // no made-up screen for real visitors
 		await page.locator("#screen .main").click();
+		await expect(page).toHaveURL(/mine\.html\?for=screen/);
+		await page.goto(`/board.html?demo=1&look=owner&from=app&lang=${lang}`);
 		await expect(page.locator(".line:not(.blank)")).toHaveCount(2); // the made-up family by train, and two people by car
 		await expect(page.locator("#yes")).not.toContainText(/email|بريد/); // nobody here had an email from us
 		await page.locator("#yes a").click();

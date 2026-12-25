@@ -33,7 +33,7 @@ export const WORDS = {
     spare: '{time} to spare', noSpare: 'No time to spare',
     taxis: 'Taxis about Dh {cost}', taxisMany: '{cars} taxis, about Dh {cost}', estimate: 'our estimate', taxiThere: 'Taxi there: about Dh {cost}',
     trainArrives: 'You arrive', drive: 'About {n} min drive', byTaxi: 'About {n} min by taxi',
-    until: 'until {time}', opensAt: 'You get there {time}, before it opens', checkOpen: 'Check it’s open', ownerAgreed: 'Owner agreed',
+    until: 'until {time}', opensAt: 'You get there {time}, before it opens', checkOpen: 'Check it’s open', 
     backAt: 'Back at the station', before: '{n} min before your train', sooner: '10 min sooner', later10: '10 min later',
     trainHome: 'Your train home',
     edit: 'Change {place}', earlier: 'Move earlier', later: 'Move later', swap: 'Swap', remove: 'Remove',
@@ -61,10 +61,10 @@ export const WORDS = {
       stuckTitle: 'Stuck or broken down?', stuckSpin: 'In sand, take your foot off the pedal. Spinning the wheels digs you deeper.', stuckHurt: 'Someone hurt or lost? Call 999.', stuckFree: 'If not, UAE Rescue volunteers help for free. They’ll need your location.', stuckApp: 'UAE Rescue app (iPhone)', taxi: 'A taxi:', ticket: 'Ask Etihad Rail about your ticket:',
       phrasesTitle: 'Phrases to show a seller', phrasesWhy: 'In Arabic, large, so the seller can read it' },
     essentials: { link: 'Pharmacy, mosque, fuel', linkWhy: 'The nearest ones, and how far', title: 'Nearby',
-      none: 'Nothing like this on the map near here yet.', health: 'Check the hours first. Ambulance:', note: 'Only what the map shows. There may be more.',
+      none: 'Nothing like this on the map near here yet.', health: 'Check the hours first. Ambulance:',
       kind: { toilets: 'Toilets', mosque: 'Mosques', atm: 'Cash machines and banks', pharmacy: 'Pharmacies', health: 'Clinics and hospitals', fuel: 'Fuel' },
       one: { toilets: 'Toilets', mosque: 'Mosque', atm: 'Cash machine', pharmacy: 'Pharmacy', health: 'Clinic', fuel: 'Fuel station' } },
-    eat: { tell: 'Tell them', hours: 'Usually open {from}–{to}', button: 'Where to eat', title: 'Where to eat', kmShort: '{n} km', km: '{n} km from the station', here: 'At the station', menus: 'Menus and local businesses', kmYou: '{n} km away', hereYou: 'Where you start', map: 'Map', call: 'Call', none: 'No places to eat on the map near this station yet.', kind: { restaurant: 'Restaurant', cafe: 'Cafe', fast_food: 'Fast food' } },
+    eat: { tell: 'Tell them', hours: 'Usually open {from}–{to}', button: 'Where to eat', title: 'Where to eat', kmShort: '{n} km', km: '{n} km from the station', here: 'At the station', menus: 'Menus and local businesses', kmYou: '{n} km from {place}', hereYou: 'Where you start', map: 'Map', call: 'Call', none: 'No places to eat on the map near this station yet.', kind: { restaurant: 'Restaurant', cafe: 'Cafe', fast_food: 'Fast food' } },
     door: { title: 'A poster for your door', lede: 'It shows when to leave your place for each train home.', name: 'Name of your place (optional)', welcome: 'Train guests welcome', addWelcome: 'Put “Train guests welcome” at the top', station: 'Nearest station', drive: 'Drive from your place to the station', minutes: '{n} minutes', print: 'Print the poster', none: 'We don’t have the train times for this station right now.', link: 'Print a door poster', posterTitle: 'Trains home from {station}', leave: 'Leave here by', train: 'Train leaves', night: 'after midnight', code: 'Scan to plan your day, by car, bus or train. Free.', early: 'Gets you to the station {min} minutes before the train, with a {drive}-minute drive. Book your ride early.', valid: 'For {from} to {to}.', oneDay: 'For {from} only.', ticket: 'Times can change: check your ticket. Etihad Rail: {phone}.' },
     trainCal: { title: 'Print and reminders', lede: 'Your phone’s calendar reminds you {min} minutes before each train gets in.', button: 'Add this week’s trains', made: 'Done. Open the file to add the trains. Adding it again updates them.', event: '{time} train gets in', about: 'From Qadimoon. Train times can change: check again each week.', place: '{station} train station' },
     numbers: { title: 'Live numbers', lede: 'Real counts from the app.', link: 'See the app’s live numbers', read: 'Read at {time}, {date}', agreed: 'Businesses that agreed in writing to be listed', listed: 'Businesses that listed themselves and we checked', cafes: 'Cafes with a live board', taps: '“I’m coming” taps', came: 'Taps where the cafe said “They came”', wait: 'Shown once {n} cafes have joined, so no cafe’s own numbers are given away.', wishes: 'Things visitors couldn’t find (last {days} days)', helped: 'People who said the plan helped, of {all} who answered', note: 'These are counts of taps, not proof of visits.' },
@@ -84,7 +84,7 @@ export const WORDS = {
       businesses: { title: 'Businesses', cafeRead: 'Read what the cafe wrote', farm: 'La Familia Farm, Liwa', agreed: 'Agreed in writing to be listed.', farmIs: 'Agreed in writing to be listed. The app shows it as “Coming soon”.', farmSee: 'See it in the app', farmRead: 'Read what the farm wrote',
         honey: 'Al Dhafra Honey, Al Sila’', honeyIs: 'Confirmed in writing that it works with us. It sells and delivers from its own website.', honeyRead: 'Read what the shop wrote', honeySee: 'See the shop in the app' },
       morning: { title: 'What would one morning train change?', now: 'Trains listed from {date}', whatIf: 'What if a {time} train ran too?', trains: 'in Liwa. In at {arrive}, home at {home}.', gained: 'It also makes time for: {places}.', note: 'From Etihad Rail’s times. The second is a what-if.' },
-      fresh: { title: 'New since 19 December', reviews: 'A tester asked for cafe reviews. Guests a cafe has welcomed can now say how it was in two taps.', game: 'Run the cafe: six trains, and you guess how much food to make. Then play again with “I’m coming”.', taxi: 'Taxi prices, minutes with and without traffic, and every phone number on one page.', bus: 'Coming by bus or car from Abu Dhabi: the X60 bus times are there to tap, and a car day says when to set off.', backBy: 'Going on the sand? Tell a friend when you’ll be back. Their page says when to call for help.', voice: 'An owner says what they sell, and the form fills itself in.', scan: 'Guests scan the code on the cafe’s screen, and they are marked as here.', find: 'Forgot where you bought those dates? Say what it was, and find the shop again.', audience: 'A whole audience can board one train: tap “Fill the train” on the live example, and people scan the code.', ready: 'A cafe answers a whole train with one tap, “Tell them we’re ready”, and every phone on that train sees it.', link: 'Each place has its own link to post. Open it, pick your trains, and that place is in your day.', shut: 'You get there and it’s shut: one tap finds another place and still gets you to your train.', lastTrain: 'A host sees the last train home while choosing the time, so no guest is stranded.', morning: 'What one morning train would change in Liwa after the festival.', host: 'Anyone can host a clean-up, an iftar or a school trip, and see who’s coming on which train.', left: 'A shop can offer the food it has left before closing.', local: 'People who live in Liwa see if they can go to Abu Dhabi and back by train that day.', passport: 'The Liwa passport: read about a place, answer a question, collect its stamp.', open: 'What’s new since 19 December' },
+      fresh: { title: 'New since 19 December', reviews: 'A tester asked for cafe reviews. Guests a cafe has welcomed can now say how it was in two taps.', game: 'Run the cafe: six trains, and you guess how much food to make. Then play again with “I’m coming”.', taxi: 'Taxi prices, minutes with and without traffic, and every phone number on one page.', bus: 'Coming by bus or car from Abu Dhabi: the X60 bus times are there to tap, and a car day says when to set off.', backBy: 'Going on the sand? Tell a friend when you’ll be back. Their page says when to call for help.', voice: 'An owner says what they sell, and the form fills itself in.', scan: 'Guests scan the code on the cafe’s screen, and they are marked as here.', find: 'Forgot where you bought those dates? Say what it was, and find the shop again.', ready: 'A cafe answers a whole train with one tap, “Tell them we’re ready”, and every phone on that train sees it.', link: 'Each place has its own link to post. Open it, pick your trains, and that place is in your day.', shut: 'You get there and it’s shut: one tap finds another place and still gets you to your train.', lastTrain: 'A host sees the last train home while choosing the time, so no guest is stranded.', morning: 'What one morning train would change in Liwa after the festival.', host: 'Anyone can host a clean-up, an iftar or a school trip, and see who’s coming on which train.', left: 'A shop can offer the food it has left before closing.', local: 'People who live in Liwa see if they can go to Abu Dhabi and back by train that day.', passport: 'The Liwa passport: read about a place, answer a question, collect its stamp.', open: 'What’s new since 19 December' },
     },
     passport: {
       home: 'Liwa passport for children', link: 'Liwa passport', linkWhy: 'For families and classes: a fact, a question and a stamp for each place.', title: 'Liwa passport', lede: 'Read about a place, answer one question and get its stamp. Can you get them all?', count: 'Stamps: {n} of {all}', places: 'The pages of your passport',
@@ -110,7 +110,7 @@ export const WORDS = {
     tooLong: 'Not enough time.', dropIt: 'Take out {place}',
     closedInPlan: '{place} is closed then.', unknownInPlan: 'We don’t know the drive to {place}.',
     nothing: 'Not enough time to go far.', nothingMore: 'Stay near the station.', changeTrain: 'Change my times',
-    openSite: 'Website', goodToKnow: 'Good to know', perDay: 'Dh {low}–{high} a day',
+    openSite: 'Website', perDay: 'Dh {low}–{high} a day',
 
     // "I'm coming": telling a cafe's Visitor Board
     imComing: 'I’m coming',
@@ -146,7 +146,6 @@ export const WORDS = {
       example: 'Example: a made-up cafe',
     },
     stage: { phone: 'A visitor’s phone', cafe: 'The cafe’s screen', again: 'Start again', title: 'Qadimoon · قادمون: a live example' },
-    seeIt: { link: 'Watch it work', linkWhy: 'See one tap reach an example cafe’s screen.', day: 'Try “I’m coming” at an example cafe' },
     // the stage's guide: one line at a time, and what the cafe sees once the visit lands
     guide: {
       step: 'Step {n} of 5', plan: 'On the phone, tap “{button}”.', coming: 'At {place}, tap “{button}”.', send: 'Tap “{button}”. The cafe gets only what you see there.',
@@ -204,7 +203,6 @@ export const WORDS = {
     printPlan: 'Print my plan', paperTicket: 'Always use the times on your ticket.',
     notAllSaved: 'Not all saved for no signal yet. Open the app again when you have signal.',
     // --- Added: which train to buy, why each stop, the festival and the last train, a day with less driving ---
-    hmShort: '{h} h {m}',
     festNoFit: 'No time for the festival.', festNeeds: 'It takes about {need}, with the drive.',
     untilDark: 'You can stay until {time}, before it gets dark.', untilClose: 'You can stay until {time}, when it closes.',
     leaveDark: 'Leave {place} by {time}, before it gets dark.', leaveCloses: 'Leave {place} by {time}, when it closes.',
@@ -264,7 +262,7 @@ export const WORDS = {
     biz: {
       how: 'The busy hours are an estimate, not a count.',
       listLink: 'Add your business, free', listWhy: 'Your prices, photos and WhatsApp.',
-      screen: 'See who is coming, on your phone', screenWhy: 'How many people, and what time. Free.', screenSee: 'See an example screen', screenWant: 'I want this for my cafe', busiest: 'By train, likely busiest around {time}',
+      screen: 'See who is coming, on your phone', screenWhy: 'How many people, and what time. Free.', screenWant: 'I want this for my cafe', busiest: 'By train, likely busiest around {time}',
       pageTitle: 'People are coming to me', title: 'Who is coming to you?', paperTitle: 'Trains into Liwa',
       who: { place: 'Cafe, shop, farm or hotel', host: 'I’m hosting something' },
       noWeather: 'No weather forecast right now.',
@@ -430,7 +428,7 @@ export const WORDS = {
     spare: 'وقت إضافي {time}', noSpare: 'لا وقت إضافي',
     taxis: 'التاكسي نحو {cost} درهم', taxisMany: 'عدد السيارات: {cars}، نحو {cost} درهم', estimate: 'تقديرنا', taxiThere: 'التاكسي إلى هناك: نحو {cost} درهم',
     trainArrives: 'تصل', drive: 'نحو {n} دقيقة بالسيارة', byTaxi: 'نحو {n} دقيقة بالتاكسي',
-    until: 'حتى {time}', opensAt: 'تصل {time} قبل أن يفتح', checkOpen: 'تأكد أنه مفتوح', ownerAgreed: 'وافق المالك',
+    until: 'حتى {time}', opensAt: 'تصل {time} قبل أن يفتح', checkOpen: 'تأكد أنه مفتوح', 
     backAt: 'العودة إلى المحطة', before: 'قبل قطارك بـ {n} دقيقة', sooner: 'تقديم 10 دقائق', later10: 'تأخير 10 دقائق',
     trainHome: 'قطار العودة',
     edit: 'تغيير {place}', earlier: 'قدّمه', later: 'أخّره', swap: 'بدّل', remove: 'احذف',
@@ -458,10 +456,10 @@ export const WORDS = {
       stuckTitle: 'علقت أو تعطلت سيارتك؟', stuckSpin: 'في الرمال، ارفع قدمك عن دواسة الوقود. دوران العجلات يغرزك أكثر.', stuckHurt: 'هل أصيب أحد أو تاه؟ اتصل بالرقم 999.', stuckFree: 'إن لم يكن كذلك، يساعدك متطوعو إنقاذ الإمارات مجانًا. سيحتاجون إلى موقعك.', stuckApp: 'تطبيق إنقاذ الإمارات (آيفون)', taxi: 'سيارة أجرة:', ticket: 'اسأل قطارات الاتحاد عن تذكرتك:',
       phrasesTitle: 'عبارات تعرضها على البائع', phrasesWhy: 'بالإنجليزية وبخط كبير ليقرأها البائع' },
     essentials: { link: 'صيدلية ومسجد ووقود', linkWhy: 'الأقرب إليك، وكم يبعد', title: 'بالقرب منك',
-      none: 'لا شيء من هذا على الخريطة هنا بعد.', health: 'تأكد من المواعيد أولًا. الإسعاف:', note: 'فقط ما تُظهره الخريطة. قد يوجد المزيد.',
+      none: 'لا شيء من هذا على الخريطة هنا بعد.', health: 'تأكد من المواعيد أولًا. الإسعاف:',
       kind: { toilets: 'دورات المياه', mosque: 'المساجد', atm: 'الصرّافات والبنوك', pharmacy: 'الصيدليات', health: 'العيادات والمستشفيات', fuel: 'الوقود' },
       one: { toilets: 'دورة مياه', mosque: 'مسجد', atm: 'صرّاف آلي', pharmacy: 'صيدلية', health: 'عيادة', fuel: 'محطة وقود' } },
-    eat: { tell: 'أخبرهم', hours: 'يفتح عادةً من {from} إلى {to}', button: 'أين تأكل', title: 'أين تأكل', kmShort: '{n} كم', km: 'على بُعد {n} كم من المحطة', here: 'في المحطة', menus: 'القوائم والأعمال المحلية', kmYou: 'على بُعد {n} كم', hereYou: 'حيث تبدأ', map: 'الخريطة', call: 'اتصل', none: 'لا توجد أماكن للأكل على الخريطة قرب هذه المحطة بعد.', kind: { restaurant: 'مطعم', cafe: 'مقهى', fast_food: 'وجبات سريعة' } },
+    eat: { tell: 'أخبرهم', hours: 'يفتح عادةً من {from} إلى {to}', button: 'أين تأكل', title: 'أين تأكل', kmShort: '{n} كم', km: 'على بُعد {n} كم من المحطة', here: 'في المحطة', menus: 'القوائم والأعمال المحلية', kmYou: 'على بُعد {n} كم من {place}', hereYou: 'حيث تبدأ', map: 'الخريطة', call: 'اتصل', none: 'لا توجد أماكن للأكل على الخريطة قرب هذه المحطة بعد.', kind: { restaurant: 'مطعم', cafe: 'مقهى', fast_food: 'وجبات سريعة' } },
     door: { title: 'ملصق لباب محلك', lede: 'يبيّن متى يغادر زوارك محلك للحاق بكل قطار عودة.', name: 'اسم محلك (اختياري)', welcome: 'أهلًا بضيوف القطار', addWelcome: 'أضف «أهلًا بضيوف القطار» في الأعلى', station: 'أقرب محطة', drive: 'مدة القيادة من محلك إلى المحطة', minutes: '{n} دقيقة', print: 'اطبع الملصق', none: 'لا تتوفر لدينا الآن مواعيد القطارات لهذه المحطة.', link: 'اطبع ملصقًا لباب محلك', posterTitle: 'قطارات العودة من {station}', leave: 'غادر من هنا قبل', train: 'موعد القطار', night: 'بعد منتصف الليل', code: 'امسح الرمز لترتّب يومك، بالسيارة أو الحافلة أو القطار. مجانًا.', early: 'تصل إلى المحطة قبل القطار بمدة {min} دقيقة، إذا كانت مدة القيادة بالدقائق {drive}. احجز سيارتك مبكرًا.', valid: 'من {from} إلى {to}.', oneDay: 'ليوم {from} فقط.', ticket: 'قد تتغير المواعيد: راجع تذكرتك. قطارات الاتحاد: {phone}.' },
     trainCal: { title: 'الطباعة والتذكير', lede: 'يذكّرك تقويم هاتفك قبل وصول كل قطار بمدة {min} دقيقة.', button: 'أضف قطارات هذا الأسبوع', made: 'تم. افتح الملف لإضافة القطارات. إضافته مرة أخرى تحدّثها.', event: 'يصل قطار {time}', about: 'من قادمون. قد تتغير مواعيد القطارات، فراجعها كل أسبوع.', place: 'محطة قطار {station}' },
     numbers: { title: 'الأرقام المباشرة', lede: 'أعداد حقيقية من التطبيق.', link: 'شاهد أرقام التطبيق المباشرة', read: 'قُرئت الساعة {time}، {date}', agreed: 'أعمال وافقت كتابيًا على إدراجها', listed: 'أعمال أدرجت نفسها وراجعناها', cafes: 'مقاهٍ لديها لوحة تعمل', taps: 'ضغطات «أنا قادم»', came: 'ضغطات قال المقهى إن أصحابها وصلوا', wait: 'تظهر عندما ينضم {n} مقاهٍ، حتى لا تنكشف أرقام مقهى واحد.', wishes: 'أشياء لم يجدها الزوار (آخر {days} يومًا)', helped: 'أشخاص قالوا إن الخطة ساعدتهم، من أصل {all} أجابوا', note: 'هذه أعداد ضغطات، وليست إثباتًا للزيارات.' },
@@ -481,7 +479,7 @@ export const WORDS = {
       businesses: { title: 'الأعمال', cafeRead: 'اقرأ ما كتبه المقهى (بالإنجليزية)', farm: 'مزرعة لا فاميليا، ليوا', agreed: 'وافق كتابيًا على إدراجه.', farmIs: 'وافقت كتابيًا على إدراجها. يعرضها التطبيق بعلامة «قريبًا».', farmSee: 'شاهدها في التطبيق', farmRead: 'اقرأ ما كتبته المزرعة (بالإنجليزية)',
         honey: 'عسل الظفرة، السلع', honeyIs: 'أكّد كتابيًا أنه يعمل معنا. يبيع ويوصّل من موقعه.', honeyRead: 'اقرأ ما كتبه المتجر (بالإنجليزية)', honeySee: 'شاهد المتجر في التطبيق' },
       morning: { title: 'ماذا يغيّر قطار صباحي واحد؟', now: 'القطارات المعلنة ابتداءً من {date}', whatIf: 'ماذا لو أضيف قطار الساعة {time}؟', trains: 'في ليوا. الوصول {arrive}، والعودة {home}.', gained: 'ويتسع الوقت أيضًا لزيارة: {places}.', note: 'من مواعيد قطارات الاتحاد. الحالة الثانية افتراضية.' },
-      fresh: { title: 'الجديد منذ 19 ديسمبر', reviews: 'طلب أحد المختبرين تقييمات للمقاهي. الآن يقول الضيف الذي رحّب به المقهى رأيه بضغطتين.', game: 'أدِر المقهى: ستة قطارات، وأنت تخمّن كم تُعدّ من الطعام. ثم العب مع «أنا قادم».', taxi: 'أسعار التاكسي، والمدة مع الازدحام ومن دونه، وكل أرقام الهاتف في صفحة واحدة.', bus: 'قادم بالحافلة أو السيارة من أبوظبي: مواعيد حافلة X60 جاهزة للاختيار، ويوم السيارة يخبرك متى تنطلق.', backBy: 'ذاهب إلى الرمال؟ أخبر صديقًا متى ستعود، وصفحته تقول له متى يطلب المساعدة.', voice: 'يقول صاحب المكان ما يبيعه، فيمتلئ النموذج وحده.', scan: 'يمسح الضيوف الرمز على شاشة المقهى، فيُسجَّل وصولهم.', find: 'نسيت من أين اشتريت التمر؟ اكتب ما اشتريته، وجد المتجر مرة أخرى.', audience: 'يمكن لجمهور كامل أن يركب قطارًا واحدًا: اضغط «املؤوا القطار» في المثال المباشر، ثم يمسح الحضور الرمز.', ready: 'يردّ المقهى على قطار كامل بضغطة واحدة، «أخبرهم أننا جاهزون»، ويراها كل هاتف في ذلك القطار.', link: 'لكل مكان رابط خاص ينشره. افتحه واختر قطاريك، فيكون المكان ضمن يومك.', shut: 'وصلت والمكان مغلق: بضغطة واحدة تجد مكانًا آخر، وتلحق بقطارك.', lastTrain: 'يرى المضيف آخر قطار للعودة وهو يختار الوقت، فلا ينقطع أي ضيف.', morning: 'ماذا يغيّر قطار صباحي واحد في ليوا بعد المهرجان.', host: 'يمكن لأي شخص أن يستضيف حملة تنظيف أو إفطارًا أو رحلة مدرسية، ويعرف من القادم وفي أي قطار.', left: 'يمكن للمحل أن يعرض ما بقي لديه من طعام قبل الإغلاق.', local: 'يرى سكان ليوا هل يمكنهم الذهاب إلى أبوظبي والعودة بالقطار في اليوم نفسه.', passport: 'جواز ليوا: اقرأ عن مكان، وأجب عن سؤال، واجمع ختمه.', open: 'الجديد منذ 19 ديسمبر' },
+      fresh: { title: 'الجديد منذ 19 ديسمبر', reviews: 'طلب أحد المختبرين تقييمات للمقاهي. الآن يقول الضيف الذي رحّب به المقهى رأيه بضغطتين.', game: 'أدِر المقهى: ستة قطارات، وأنت تخمّن كم تُعدّ من الطعام. ثم العب مع «أنا قادم».', taxi: 'أسعار التاكسي، والمدة مع الازدحام ومن دونه، وكل أرقام الهاتف في صفحة واحدة.', bus: 'قادم بالحافلة أو السيارة من أبوظبي: مواعيد حافلة X60 جاهزة للاختيار، ويوم السيارة يخبرك متى تنطلق.', backBy: 'ذاهب إلى الرمال؟ أخبر صديقًا متى ستعود، وصفحته تقول له متى يطلب المساعدة.', voice: 'يقول صاحب المكان ما يبيعه، فيمتلئ النموذج وحده.', scan: 'يمسح الضيوف الرمز على شاشة المقهى، فيُسجَّل وصولهم.', find: 'نسيت من أين اشتريت التمر؟ اكتب ما اشتريته، وجد المتجر مرة أخرى.', ready: 'يردّ المقهى على قطار كامل بضغطة واحدة، «أخبرهم أننا جاهزون»، ويراها كل هاتف في ذلك القطار.', link: 'لكل مكان رابط خاص ينشره. افتحه واختر قطاريك، فيكون المكان ضمن يومك.', shut: 'وصلت والمكان مغلق: بضغطة واحدة تجد مكانًا آخر، وتلحق بقطارك.', lastTrain: 'يرى المضيف آخر قطار للعودة وهو يختار الوقت، فلا ينقطع أي ضيف.', morning: 'ماذا يغيّر قطار صباحي واحد في ليوا بعد المهرجان.', host: 'يمكن لأي شخص أن يستضيف حملة تنظيف أو إفطارًا أو رحلة مدرسية، ويعرف من القادم وفي أي قطار.', left: 'يمكن للمحل أن يعرض ما بقي لديه من طعام قبل الإغلاق.', local: 'يرى سكان ليوا هل يمكنهم الذهاب إلى أبوظبي والعودة بالقطار في اليوم نفسه.', passport: 'جواز ليوا: اقرأ عن مكان، وأجب عن سؤال، واجمع ختمه.', open: 'الجديد منذ 19 ديسمبر' },
     },
     passport: {
       home: 'جواز ليوا للأطفال', link: 'جواز ليوا', linkWhy: 'للعائلات والصفوف: معلومة وسؤال وختم لكل مكان.', title: 'جواز ليوا', lede: 'اقرأ عن مكان، وأجب عن سؤال واحد، واحصل على ختمه. هل يمكنك جمع كل الأختام؟', count: 'الأختام: {n} من {all}', places: 'صفحات جوازك',
@@ -507,7 +505,7 @@ export const WORDS = {
     tooLong: 'الوقت لا يكفي.', dropIt: 'احذف {place}',
     closedInPlan: '{place}: مغلق حينها.', unknownInPlan: 'لا نعرف مدة الطريق إلى {place}.',
     nothing: 'الوقت لا يكفي للذهاب بعيدًا.', nothingMore: 'ابقَ قرب المحطة.', changeTrain: 'غيّر الأوقات',
-    openSite: 'الموقع', goodToKnow: 'معلومات مفيدة', perDay: '{low}–{high} درهمًا في اليوم',
+    openSite: 'الموقع', perDay: '{low}–{high} درهمًا في اليوم',
 
     imComing: 'أنا قادم',
     hereAround: 'الوصول نحو',
@@ -541,7 +539,6 @@ export const WORDS = {
       example: 'مثال: مقهى خيالي',
     },
     stage: { phone: 'هاتف الزائر', cafe: 'شاشة المقهى', again: 'ابدأ من جديد', title: 'قادمون · Qadimoon: مثال مباشر' },
-    seeIt: { link: 'شاهده يعمل', linkWhy: 'شاهد ضغطة واحدة تصل إلى شاشة مقهى خيالي.', day: 'جرّب «أنا قادم» مع مقهى خيالي' },
     // دليل المسرح: سطر واحد في كل مرة، ثم ما يراه المقهى
     guide: {
       step: 'الخطوة {n} من 5', plan: 'على الهاتف، اضغط «{button}».', coming: 'عند {place}، اضغط «{button}».', send: 'اضغط «{button}». لا يصل إلى المقهى إلا ما تراه هناك.',
@@ -596,7 +593,6 @@ export const WORDS = {
     printPlan: 'اطبع خطتي', paperTicket: 'اعتمد دائمًا على المواعيد المكتوبة في تذكرتك.',
     notAllSaved: 'لم يُحفظ كل شيء بعد للعمل دون إشارة. افتح التطبيق مرة أخرى عند توفر الإشارة.',
     // --- أُضيف: أي قطار تحجز، لماذا كل محطة، المهرجان وآخر قطار، يوم بقيادة أقل ---
-    hmShort: '{h} س {m}',
     festNoFit: 'لا وقت للمهرجان.', festNeeds: 'يحتاج مع الطريق إلى نحو {need}.',
     untilDark: 'يمكنك البقاء حتى {time}، قبل حلول الظلام.', untilClose: 'يمكنك البقاء حتى {time}، موعد الإغلاق.',
     leaveDark: 'غادر {place} قبل {time}، قبل حلول الظلام.', leaveCloses: 'غادر {place} قبل {time}، موعد الإغلاق.',
@@ -656,7 +652,7 @@ export const WORDS = {
     biz: {
       how: 'ساعات الازدحام تقدير وليست عددًا فعليًا.',
       listLink: 'أضف نشاطك التجاري مجانًا', listWhy: 'أسعارك وصورك وواتساب.',
-      screen: 'اعرف من القادم إليك، من هاتفك', screenWhy: 'كم شخصًا، ومتى يصلون. مجانًا.', screenSee: 'شاهد شاشة تجريبية', screenWant: 'أريد هذا لمقهاي', busiest: 'بالقطار: الأكثر ازدحامًا على الأرجح نحو {time}',
+      screen: 'اعرف من القادم إليك، من هاتفك', screenWhy: 'كم شخصًا، ومتى يصلون. مجانًا.', screenWant: 'أريد هذا لمقهاي', busiest: 'بالقطار: الأكثر ازدحامًا على الأرجح نحو {time}',
       pageTitle: 'عندي ضيوف قادمون', title: 'من القادم إليك؟', paperTitle: 'القطارات إلى ليوا',
       who: { place: 'مقهى أو متجر أو مزرعة أو فندق', host: 'أستضيف مناسبة' },
       noWeather: 'لا توقعات للطقس الآن.',

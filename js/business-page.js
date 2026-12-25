@@ -205,10 +205,9 @@ function drawWords() {
   $('list').href = `mine.html?lang=${language()}`;
   $('list').querySelector('strong').textContent = t('biz.listLink');
   $('list').querySelector('small').textContent = t('biz.listWhy');
-  // what the app is for, for a cafe: the example first, then how to get it
+  // what the app is for, for a cafe: and how to get it
   $('screen').replaceChildren(el('h2', { id: 'screen-title' }, t('biz.screen')), el('p', {}, t('biz.screenWhy')),
-    el('a', { class: 'main', href: `board.html?demo=1&look=owner&from=app&lang=${language()}` }, icon('cafe'), t('biz.screenSee')),
-      el('a', { class: 'link', href: `mine.html?for=screen&lang=${language()}` }, t('biz.screenWant')));
+    el('a', { class: 'main', href: `mine.html?for=screen&lang=${language()}` }, t('biz.screenWant')));
   // an estimate, and from what: a tester trusted the numbers because they come from seats and train times
   $('foot').replaceChildren(el('p', { class: 'biz-how' }, t('biz.how')));
   draw();

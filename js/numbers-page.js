@@ -87,7 +87,6 @@ export const NEW = [
   ['reviews', lang => `stage.html?demo=1&lang=${lang}`],
   ['game', lang => `why.html?lang=${lang}`],
   ['taxi', lang => `taxi.html?lang=${lang}`],
-  ['audience', lang => `stage.html?demo=1&lang=${lang}`],
   ['ready', lang => `stage.html?demo=1&view=cafe&lang=${lang}`],
   ['link', lang => `business.html?lang=${lang}#own`],
   ['shut', lang => `./?demo=1&at=16:05&lang=${lang}#now`],
