@@ -29,12 +29,13 @@
 .helps small { display: block; font-weight: 400; color: var(--earth); }
 
 /* --- the line --- */
-.stop { position: relative; display: grid; grid-template-columns: 62px 44px 1fr auto; align-items: start; padding-block: 5px; }
-.stop::before { content: ''; position: absolute; inset-block: 0; inset-inline-start: 81px; width: 6px; background: var(--night); }
+/* the times' column grows with the reader's own text size */
+.stop { --times: clamp(62px, 3.875rem, 86px); position: relative; display: grid; grid-template-columns: var(--times) 44px minmax(0, 1fr) auto; align-items: start; padding-block: 5px; }
+.stop::before { content: ''; position: absolute; inset-block: 0; inset-inline-start: calc(var(--times) + 19px); width: 6px; background: var(--night); }
 .stop:first-child::before { top: 24px; }
 .stop:last-child::before { bottom: auto; height: 24px; }
 .stop.ride::before, .stop.add::before { background: radial-gradient(circle, var(--night) 2.6px, transparent 3.2px) 50% 0 / 6px 11px repeat-y; }
-.at { font: 400 1.375rem/1 var(--poster); padding-top: 13px; direction: ltr; text-align: end; padding-inline-end: 4px; }
+.at { font: 400 min(1.375rem, 30px)/1 var(--poster); padding-top: 13px; direction: ltr; text-align: end; padding-inline-end: 4px; }
 [dir=rtl] .stop .at { text-align: start; padding-inline: 6px 0; }
 .node { position: relative; z-index: 1; justify-self: center; display: grid; place-items: center; width: 42px; height: 42px; border-radius: 50%; background: var(--night); color: var(--cream); }
 .node .icon { width: 23px; height: 23px; }

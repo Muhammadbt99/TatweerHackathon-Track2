@@ -51,7 +51,10 @@
 
 /* car.html: somebody who drives picks a day, a time and how many */
 .car-cafe { text-align: center; }
-.car-picks { display: grid; grid-template-columns: 1.38fr 1fr .74fr; gap: 8px; align-items: end; }
+.car-picks { display: flex; flex-wrap: wrap; gap: 8px; align-items: end; } /* they wrap when the reader's text is large */
+.car-picks > * { flex: 1 1 5.25rem; }
+.car-picks > :first-child { flex: 1.4 1 7.25rem; }
+.car-picks > :last-child { flex: .75 1 4rem; }
 .car-pick { display: grid; gap: 6px; min-width: 0; font-weight: 600; }
 .car-pick select { width: 100%; min-height: 52px; padding: 0 10px; border: 0; border-radius: 16px; background: var(--cream); color: var(--ink, #1b1a2e); font: inherit; font-size: 1.0625rem; }
 .car-say { display: grid; gap: 12px; padding: 14px 16px 16px; border-radius: 20px; background: var(--cream); color: #1b1a2e; }
@@ -60,7 +63,7 @@
 .car-tongues button { min-height: 44px; border-radius: 12px; font-weight: 700; color: #1b1a2e; box-shadow: inset 0 0 0 2px #c4a566; }
 .car-tongues button[aria-pressed="true"] { background: #13214a; color: var(--cream); box-shadow: none; }
 .join a.big { text-align: center; text-decoration: none; }
-@media (max-width: 359px) { .car-picks { grid-template-columns: 1fr 1fr; } }
+
 
 /* on a wide screen: a panel in front of the desert, like the other pages */
 .car-page .view { display: none; }
