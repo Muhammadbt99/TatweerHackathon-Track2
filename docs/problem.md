@@ -4,16 +4,22 @@
 
 | | The problem | Who says it | What we built |
 | --- | --- | --- | --- |
+| **Cafe** | You can't tell how many to get ready for | Khalifa University spoke to more than 50 UAE hotels. One cause of waste: "over-estimation of number of diners". [5] That small cafes in Liwa have it too is our guess. Our [four-week trial](pilot.md) will show. | [One tap](https://track2.technebula.org/stage.html?demo=1): how many, and what time |
 | **Visitor** | You arrive, and it's hard to get around | Liwa Hotel arranged its own cars, The National reports, "because taxi services are limited in the area". [1] "There is no festival shuttle from Liwa Station to Tal Moreeb." [2] | [Ask for a ride](https://track2.technebula.org/?demo=1&by=bus#day) between any two places |
-| **Camper** | You can't find out what's there before you go | We asked Savage Club UAE, who camp in Liwa. "One of the biggest challenges is finding up-to-date information about essentials near Liwa, such as fresh meat for camping, fuel stations, opening hours and facilities for larger groups." [Their answer](../evidence/contact-log.csv), 25 December | [Shops, fuel and charging](https://track2.technebula.org/food.html?station=liwa): shops and fuel. Also [which places to eat are open when you get there](https://track2.technebula.org/food.html?station=liwa), and [the words to ask if a place has room for 20](https://track2.technebula.org/car.html#people=20) |
-| **Stuck in the sand** | You don't know who to call, or that help is free | A UAE Rescue volunteer: "In weekends we receive between 200 to 300 distress calls across the country." [8] | [What to do, and the free app](https://track2.technebula.org/?demo=1&by=car#now), on the screen a driver has open |
 | **Taxi driver** | You come a long way without knowing who is waiting | Taxi drivers said they had come from Madinat Zayed, "around 65km away". [3] That they can't know who is waiting is our own point. | [Rides wanted](https://track2.technebula.org/drivers.html): how many people, where and when |
 | **Business** | Visitors pass by | Mohamed Murshed Alromaithi owns ONE MORE café at the Western Hotel in Liwa. Easier access "would increase footfall, create more opportunities for local businesses". [7] "We used to be a region people drove through without stopping much," says Dr Salma Al Mansouri, from Liwa. [4] | [A day plan](https://track2.technebula.org/) with a local place in it |
-| **Cafe** | You can't tell how many to get ready for | Khalifa University spoke to more than 50 UAE hotels. One cause of waste: "over-estimation of number of diners". [5] That small cafes in Liwa have it too is our guess. Our [four-week trial](pilot.md) will show. | [One tap](https://track2.technebula.org/stage.html?demo=1): how many, and what time |
+
+## The same gap, from the visitor's side
+
+We asked Savage Club UAE, who camp in Liwa, what is hardest:
+
+> "One of the biggest challenges is finding up-to-date information about essentials near Liwa, such as fresh meat for camping, fuel stations, opening hours and facilities for larger groups." [Their answer](../evidence/contact-log.csv), 25 December
+
+So the app shows [what's open when you get there](https://track2.technebula.org/food.html?station=liwa), [shops, fuel and charging](https://track2.technebula.org/food.html?station=liwa#stock), and [the words to ask if a place has room for 20](https://track2.technebula.org/car.html#people=20). We found no butcher near Liwa, so we name none.
 
 ## Also in the app
 
-- **Is it open when I get there?** [See the places open at that time](https://track2.technebula.org/food.html?station=liwa).
+- **My car is stuck in the sand.** [What to do, and who helps for free](https://track2.technebula.org/?demo=1&by=car#now). A UAE Rescue volunteer: "In weekends we receive between 200 to 300 distress calls across the country." [8]
 - **I'm driving, and I want a place to know I'm coming.** [Pick a real one](https://track2.technebula.org/car.html), and get the words to say and the number to call, in Arabic or English.
 - **I can't find it.** [Not here? Tell Liwa](https://track2.technebula.org/food.html?station=liwa): one tap, and local owners see what was missing and when. For a taxi or dates, you get a number to call.
 - **I drive an electric car. Can I charge it?** [Chargers near Liwa](https://track2.technebula.org/food.html?station=liwa#stock), on a live map, because two nearby were marked closed on 25 December.
