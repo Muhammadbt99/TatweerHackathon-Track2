@@ -61,7 +61,7 @@ A free phone app for people coming to Liwa, and the people who welcome them.</p>
 
 ## 1. The problem
 
-People come to Liwa by car, bus, taxi and tour, and since 30 November 2026 by train. Nobody tells the other side:
+People come to Liwa by car, bus, taxi and tour, and since 30 November 2026 by train. [Six of the eight trains](docs/problem.md#how-many-this-could-help) from Abu Dhabi on 18 and 19 December were fully booked days before. Nobody tells the other side:
 
 - **A visitor** arrives and it's hard to get around, or to know what will be open.
 - **A driver** comes from about 65 km away with no easy way to see who needs a ride.
