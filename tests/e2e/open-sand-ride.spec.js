@@ -122,3 +122,14 @@ test("the message to a friend never gives a time before the plan heads home", as
 		await expect(page.locator(".sand textarea")).toHaveValue(new RegExp(words));
 	}
 });
+
+test("by bus there are no times to tap: the form says to type the ticket's, and plans from them", async ({ page }) => {
+	await page.goto("/?demo=1&lang=en#way");
+	await page.getByRole("button", { name: "Bus", exact: true }).click();
+	await expect(page.locator("#time-arrive")).toHaveClass("typed");
+	await expect(page.locator("main")).toContainText("Type the times on your ticket");
+	await page.locator("#time-arrive").fill("11:30");
+	await page.locator("#time-depart").fill("19:00");
+	await page.getByRole("button", { name: "Plan my day" }).click();
+	await expect(page.locator(".ticket")).toContainText("11:30");
+});

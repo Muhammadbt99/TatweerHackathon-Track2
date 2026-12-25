@@ -27,6 +27,7 @@
 .time { min-width: 0; text-align: center; display: grid; grid-row: 1 / 5; grid-template-rows: subgrid; align-items: end; }
 .time input { display: block; width: 100%; padding: 8px 0 0; border: 0; background: none; text-align: center; font: 400 clamp(46px, 14.4cqw, 58px)/1.05 var(--poster); direction: ltr; color: var(--ink); border-radius: 12px; }
 .time input::placeholder { color: #937a4d; opacity: 1; }
+.time input.typed { background: #fffaf0; box-shadow: inset 0 0 0 2px #cdb078; padding-block: 6px; }
 .time input:focus { outline: 3px solid var(--focus); outline-offset: 0; background: #fffaf0; }
 .time .note { min-height: 24px; font-size: 1rem; color: var(--earth); }
 .time .note.bad { color: var(--terra); font-weight: 600; }

@@ -106,6 +106,7 @@ export function trainScreen(app) {
       }
       // no train in picked yet: the 00:55 is still the end of the day, not its start
       else if (key === 'depart' && !road) times = [...times].sort((a, b) => (toMinutes(a) < 240) - (toMinutes(b) < 240) || toMinutes(a) - toMinutes(b));
+      boxes[key].input.classList.toggle('typed', !times.length); // nothing to tap: look like a box to type in
       boxes[key].chips.replaceChildren(...times.map(x => el('button', {
         type: 'button', 'aria-pressed': String(form[key] === x), onclick: () => accept(key, x, true) }, x)));
     }
@@ -185,13 +186,13 @@ export function trainScreen(app) {
     accept('depart', boxes.depart.input.value, true);
     if (app.trip()) { app.planDay(); return; }
     const empty = boxes[form.arrive ? 'depart' : 'arrive'];
-    if (!empty.note.textContent) app.toast(t(road || known.arrive.length + known.depart.length ? 'needBoth' : 'typeBoth'));
+    if (!empty.note.textContent) app.toast(t(form.by !== 'bus' && (road || trains) ? 'needBoth' : 'typeBoth'));
     empty.input.focus();
   }
 
   // Say how much of the timetable we really know for this station and day.
   const trains = known.arrive.length + known.depart.length;
-  const advice = road ? '' : trains === 0 ? t('noTimes') : known.arrive.length < 2 && form.station !== 'liwa' ? t('moreTrains') : '';
+  const advice = form.by === 'bus' ? t('typeBoth') : road ? '' : trains === 0 ? t('noTimes') : known.arrive.length < 2 && form.station !== 'liwa' ? t('moreTrains') : '';
 
   // The bar with "Plan my day" floats at the bottom of the screen, but never over the train times:
   // while it would cover them, it waits in its own place lower down (.waits) until they scroll clear.

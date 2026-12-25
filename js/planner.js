@@ -304,6 +304,8 @@ function search(trip, data) {
   // two minutes more in the car are worth an afternoon at the dunes instead of the cafe.
   const lean = new Map();
   let withLocal = null; // the best day with somebody's own cafe, shop or farm in it
+  const leanLocal = new Map(); // and, for days as good as that one, the one with the least driving
+  const asGood = w => w.slice(0, 6).join('|'); // the same festival, taxi, meals and local places
   const leanScore = (plan, s) => [s[2], s[4], -(plan.driving + plan.idle / 4), plan.spare];
   const tryFrom = order => {
     if (order.length) {
@@ -314,6 +316,8 @@ function search(trip, data) {
       if (plan.stops.some(x => isLocalStop(byId.get(x.id)))) {
         const w = [s[1], Number(taxiInTime(trip, plan)), -(plan.cut ?? 0), ...s]; // the festival first, and as long there as we can
         if (!withLocal || better(w, withLocal.score)) withLocal = { plan: { ...plan, order: [...order] }, score: w };
+        const less = leanLocal.get(asGood(w));
+        if (plan.stops.every(x => x.begin - x.arrive <= RULES.maxWait) && (!less || better(leanScore(plan, s), less.score))) leanLocal.set(asGood(w), { plan: { ...plan, order: [...order] }, score: leanScore(plan, s) });
       }
       if (plan.cut) return tryDeeper(order); // a shorter festival is only for making room for that one place
       if (!top || better(s, top.score)) top = { plan: { ...plan, order: [...order] }, score: s };
@@ -329,6 +333,10 @@ function search(trip, data) {
   };
   tryFrom([]);
   if (!top) return { plan: null, other: null };
+
+  // No driving out, back to town and out again when a day just as good drives far less.
+  const straight = withLocal && leanLocal.get(asGood(withLocal.score));
+  if (straight && withLocal.plan.driving - straight.plan.driving > RULES.extraDrive) withLocal.plan = straight.plan;
 
   // First the same meals with less driving, then one meal fewer. Never fewer local places.
   const [fed, festival, local] = top.score;

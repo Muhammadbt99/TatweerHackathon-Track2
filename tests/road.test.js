@@ -114,3 +114,11 @@ test("off a bus, a shorter festival always leaves time for the taxi, and never c
 	}
 	assert.ok(short > 5, "the rule is used");
 });
+
+test("no driving out to the dunes, back to town and out again when a straight day is just as good", () => {
+	for (const by of ["car", "bus"]) {
+		const day = { ...trip, by, date: "2026-12-25", arrive: 690, depart: 1140, backBefore: by === "bus" ? 10 : 0 };
+		const ids = suggestPlan(day, data.plan).stops.map((s) => s.id);
+		assert.deepEqual(ids.slice(-2), ["tal-moreeb", "liwa-village"], by); // two minutes apart, so one after the other
+	}
+});
