@@ -20,6 +20,25 @@
 
 *, *::before, *::after { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; background: var(--night); }
+
+/* the "Something didn't load" note: hidden before it is read, or a page still arriving can show it for a blink */
+#oops[hidden], html[data-started] #oops { display: none !important; }
+
+/* From one page to another: the old one stays until the new one has drawn itself (data-started, js/store.js), then the
+   new one rises in over it. Never white, never an empty page. A page that is slow to start shows itself anyway after
+   a second. Chrome, Edge, Safari and Firefox do it; any other browser just opens the page.
+   The rule that asks for it is in each page's own head: Chrome looks for it before this file has arrived. */
+@media screen and (prefers-reduced-motion: no-preference) {
+  ::view-transition { background: var(--night); }
+  ::view-transition-old(root) { animation: page-out .16s ease-in both; }
+  ::view-transition-new(root) { animation: page-in .26s var(--ease) both; }
+  :root:not([data-started])::view-transition-old(root) { animation: page-out-late .16s .7s ease-in both; }
+  :root:not([data-started])::view-transition-new(root) { animation: page-in-late .26s .7s var(--ease) both; }
+}
+@keyframes page-out-late { to { opacity: 0; } }
+@keyframes page-in-late { from { opacity: 0; transform: translateY(14px); } }
+@keyframes page-out { to { opacity: 0; } }
+@keyframes page-in { from { opacity: 0; transform: translateY(14px); } }
 body { margin: 0; font: 400 1.0625rem/1.45 var(--text); color: var(--ink); min-height: 100svh; overflow-x: hidden; }
 h1, h2, h3, p, ol, ul, fieldset { margin: 0; padding: 0; border: 0; min-width: 0; }
 ol, ul { list-style: none; }

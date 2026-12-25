@@ -122,12 +122,12 @@ function asker(network) {
   const cache = { match: async key => stored.get(typeof key === 'string' ? key : key.url), put: async (key, value) => { stored.set(key, value); } };
   vm.runInNewContext(source, {
     self: { addEventListener: (type, fn) => { listeners[type] = fn; }, skipWaiting() {} }, caches: { open: async () => cache },
-    Request: class { constructor(url) { this.url = url; } }, Response: { error: () => 'failed' },
+    Request: class { constructor(url) { this.url = url; } }, Response: Object.assign(class {}, { error: () => 'failed' }),
     URL, Promise, Date, location: { origin: 'http://localhost', href: 'http://localhost/sw.js', toString: () => 'http://localhost/sw.js' },
     fetch: network, setTimeout: fn => timers.push(fn), clearTimeout() {},
   });
   const ask = path => { let answer; listeners.fetch({ request: { method: 'GET', mode: 'navigate', url: `http://localhost/${path}` }, respondWith: p => { answer = p; }, waitUntil() {} }); return answer; };
-  return { ask, stored, timers };
+  return { ask, stored, timers, listeners };
 }
 const settle = () => new Promise(done => setImmediate(done));
 
@@ -147,4 +147,27 @@ test('after one file was too slow, the next ones come straight from the phone', 
   assert.equal(await first, 'a.js');
   assert.equal(await w.ask('b.js'), 'b.js');
   assert.equal(w.timers.length, 1); // it did not wait again
+});
+
+test('a file checked a moment ago comes straight from the phone, and a reload asks again', async () => {
+  let asked = 0;
+  const w = asker(async () => { asked++; const r = { ok: true, clone: () => r }; return r; });
+  await w.ask('food.html'); await w.ask('food.html');
+  assert.equal(asked, 1);
+  let answer;
+  w.listeners.fetch({ request: { method: 'GET', mode: 'navigate', cache: 'no-cache', url: 'http://localhost/food.html' }, respondWith: p => { answer = p; }, waitUntil() {} });
+  await answer;
+  assert.equal(asked, 2);
+});
+
+test('a page somebody may open next is fetched with every file it needs, and nothing from elsewhere', async () => {
+  const files = { 'http://localhost/a.html': '<link rel="stylesheet" href="css/a.css"><script type="module" src="js/a.js"></script>',
+    'http://localhost/js/a.js': "import { b } from './b.js';\nimport {\n  c,\n} from './c.js';", 'http://localhost/js/b.js': "export { a } from './a.js';", 'http://localhost/js/c.js': '', 'http://localhost/css/a.css': '' };
+  const asked = [];
+  const w = asker(async url => { asked.push(url); const r = { ok: url in files, clone: () => r, text: async () => files[url] }; return r; });
+  let work;
+  w.listeners.message({ data: { type: 'warm', pages: ['http://localhost/a.html', 'https://elsewhere.example/x.html', 'http://localhost/api/numbers'] }, ports: [], waitUntil: p => { work = p; } });
+  await settle(); await settle();
+  assert.deepEqual(asked.sort(), Object.keys(files).sort());
+  w.timers.forEach(go => go()); await work;
 });

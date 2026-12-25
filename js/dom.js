@@ -12,6 +12,7 @@ if (globalThis.CSS?.supports?.('font', '-apple-system-body') && globalThis.docum
   if (larger > 1) document.documentElement.style.fontSize = `${Math.min(larger, 1.5) * 100}%`;
 }
 
+import './next-page.js';
 export function el(tag, props = {}, ...children) {
   const node = document.createElement(tag);
   for (const [key, value] of Object.entries(props)) {

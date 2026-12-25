@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }</style>
 <title>Live numbers</title>
 <meta name="description" content="What Qadimoon can show and how to check it: a test of every train you can run yourself, who tried the app, and the real counts, zeros included.">
 <meta property="og:title" content="Live numbers · Qadimoon">
@@ -84,7 +85,9 @@
     } else if (e.target !== window) return; // an image or a font: the page still works
     oops();
   }, true);
-  addEventListener('unhandledrejection', oops);
+  addEventListener('unhandledrejection', function (e) {
+    if (!/transition/i.test(e.reason && e.reason.message)) oops(); // a fade the browser skipped is not a failure
+  });
   // a slow signal is not a failure: while files keep arriving, wait, up to a minute
   var wait = function () {
     var last = Math.max.apply(null, performance.getEntriesByType('resource').map(function (r) { return r.responseEnd; }).concat(0)), t = performance.now();

@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }</style>
 <title>Arrivals · Qadimoon</title>
 <meta name="robots" content="noindex">
 <meta name="description" content="Qadimoon (قادمون): a Liwa place's screen showing who is coming, and when.">
@@ -106,7 +107,9 @@
     } else if (e.target !== window) return; // an image or a font: the page still works
     oops();
   }, true);
-  addEventListener('unhandledrejection', oops);
+  addEventListener('unhandledrejection', function (e) {
+    if (!/transition/i.test(e.reason && e.reason.message)) oops(); // a fade the browser skipped is not a failure
+  });
   // a slow signal is not a failure: while files keep arriving, wait, up to a minute
   var wait = function () {
     var last = Math.max.apply(null, performance.getEntriesByType('resource').map(function (r) { return r.responseEnd; }).concat(0)), t = performance.now();
