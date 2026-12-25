@@ -93,13 +93,13 @@ export function ridesSheet(app) {
       el('div', { class: 'ride-what' },
         el('h3', { dir: 'auto' }, pick(r.name)),
         priceText(app, r) && el('p', { class: 'ride-price' }, priceText(app, r)),
-        r.limit && el('p', { class: 'ride-limit' }, pick(r.limit))),
+        r.limit && el('p', { class: 'ride-limit' }, pick(r.limit)),
+        r.id === 'taxi' && el('a', { class: 'link', href: taxiPage(app) }, t('taxi.more'))),
       r.phone
         ? el('a', { class: 'ride-call', href: callLink(r.phone) }, icon('phone'), el('span', { dir: 'ltr' }, phoneShown(r.phone)))
         : r.url ? el('a', { class: 'ride-call quiet-call', href: r.url, target: '_blank', rel: 'noopener' }, icon('go'), t('openSite'))
         : el('span', { class: 'ride-app' }, t('inTheirApp'))))),
-    driverDay(app) && driverLink(app),
-    el('a', { class: 'link icon-link', href: taxiPage(app) }, icon('phone'), t('taxi.title')));
+    driverDay(app) && driverLink(app));
 }
 
 // The price page opens with this trip in it: from the station, or from where they start.

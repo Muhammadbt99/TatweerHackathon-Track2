@@ -1,5 +1,5 @@
 // Every side of Qadimoon in one place (try.html): one tap opens it as a visitor, a cafe, an owner, a host or a class.
-// Each link is the demo, so the people and the cafes are made up, and nothing typed there is sent. The passport is the real one: it sends nothing at all.
+// Each link is the demo, so the people and the cafes are made up, and nothing typed there is sent. The taxi page and the passport are the real ones: they send nothing at all.
 import { el, icon } from './dom.js';
 import { drawBack } from './back.js';
 import { t, setLanguage, language } from './words.js';
@@ -11,6 +11,7 @@ const $ = id => document.getElementById(id);
 
 export const SIDES = [
   { key: 'visitor', icon: 'car', page: lang => `./?demo=1&by=car&lang=${lang}#day` },
+  { key: 'taxi', icon: 'taxi', page: lang => `taxi.html?lang=${lang}` },
   { key: 'cafe', icon: 'cafe', page: lang => `stage.html?demo=1&lang=${lang}` },
   { key: 'owner', icon: 'shop', page: lang => `business.html?demo=1&lang=${lang}` },
   { key: 'host', icon: 'board', page: lang => `together.html?demo=1&lang=${lang}#g=${EXAMPLE.id}&key=${EXAMPLE.key}` },

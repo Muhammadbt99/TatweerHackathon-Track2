@@ -7,15 +7,15 @@ for (const lang of LANGS) {
 	const say = words(lang);
 	test(`${lang}: each side opens its own example`, async ({ page }) => {
 		await page.goto(`/try.html?lang=${lang}`);
-		await expect(page.locator(".side-card")).toHaveCount(5);
+		await expect(page.locator(".side-card")).toHaveCount(6);
 		const { violations } = await new AxeBuilder({ page }).include("main").analyze();
 		expect(violations).toEqual([]);
 		expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
-		for (const [side, there] of [["visitor", ".ticket"], ["cafe", "iframe"], ["owner", "#days .biz-tile"], ["host", ".to-total"], ["learn", ".choice"]]) {
+		for (const [side, there] of [["visitor", ".ticket"], ["taxi", ".taxi-dh"], ["cafe", "iframe"], ["owner", "#days .biz-tile"], ["host", ".to-total"], ["learn", ".choice"]]) {
 			await page.goto(`/try.html?lang=${lang}`);
 			await page.getByRole("link", { name: say(`sides.${side}`) }).click();
 			await expect(page.locator(there).first()).toBeVisible();
-			if (side !== "learn") await expect(page).toHaveURL(/demo=1/); // the passport has no example: it is the real one
+			if (!["learn", "taxi"].includes(side)) await expect(page).toHaveURL(/demo=1/); // these two have no example: they are the real ones
 			await expect(page.locator("html")).toHaveAttribute("lang", lang);
 		}
 	});
