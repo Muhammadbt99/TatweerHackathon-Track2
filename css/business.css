@@ -129,3 +129,4 @@
 #print-remind .biz-keep { margin-top: 8px; }
 .cal-why { margin-top: 18px; }
 .biz-keep > * { max-width: 420px; }
+@media (max-width: 359px) { .hour.between { display: none; } } /* every six hours: no room for more */

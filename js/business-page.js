@@ -72,7 +72,7 @@ function drawDay(d) {
       }, el('span', { class: 'sr' }, `${hour(h.at)}: ${t(`biz.level.${level(h, v)}`)}${h === current ? ` (${t('biz.nowTag')})` : ''}`),
       h === current && el('span', { class: 'now-tag', style: `--h:${h.about / top}`, 'aria-hidden': 'true' }, t('biz.nowTag')),
       el('span', { class: 'col', style: `--h:${h.about / top}; --t:${h.about / top}`, 'aria-hidden': 'true' }),
-      v.arrive.some(a => a > h.at - STEP && a <= h.at) && el('span', { class: 'came', 'aria-hidden': 'true' }, icon('train')), el('span', { class: 'hour' }, h.at % 180 === 0 ? hour(h.at) : ''))))),
+      v.arrive.some(a => a > h.at - STEP && a <= h.at) && el('span', { class: 'came', 'aria-hidden': 'true' }, icon('train')), el('span', { class: h.at % 360 ? 'hour between' : 'hour' }, h.at % 180 === 0 ? hour(h.at) : ''))))),
       el('div', { class: 'biz-keep' },
         el('button', { type: 'button', class: 'biz-share', onclick: () => share(d) }, icon('share'), t('biz.share'))),
     ]));
