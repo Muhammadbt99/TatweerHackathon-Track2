@@ -288,11 +288,53 @@ export function choosePlans(trip, data) {
   searches.set(data, seen);
   if (!seen.has(key)) {
     if (seen.size > 40) seen.clear();
-    seen.set(key, search(trip, data));
+    const found = search(trip, data);
+    const plan = byRoad(trip) && found.plan ? fillDay(trip, found.plan, data) : found.plan;
+    seen.set(key, plan === found.plan ? found : { plan, other: null }); // a full day needs no busier one beside it
   }
   return seen.get(key);
 }
 const searches = new WeakMap();
+
+// The day with one more place put anywhere in it, and then with any one of the others moved too.
+function withOneMore(order, id) {
+  const put = (list, x, i) => [...list.slice(0, i), x, ...list.slice(i)], seen = new Map();
+  for (let i = 0; i <= order.length; i++) {
+    const more = put(order, id, i);
+    for (const x of more) {
+      const rest = more.filter(y => y !== x);
+      for (let j = 0; j <= rest.length; j++) { const o = put(rest, x, j); seen.set(o.join(), o); }
+    }
+  }
+  return seen.values();
+}
+
+// Someone who drives in at eight had two hours at a dates shop and three in a cafe, until the festival opened at four.
+// So a long wait gets another place on the way: never less festival, a missed meal or much more driving for it.
+function fillDay(trip, plan, data) {
+  const byId = placesById(data.places), at = s => byId.get(s.id);
+  const tooLong = p => p.stops.reduce((sum, s) => sum + (['festival', 'dunes'].includes(at(s).kind) ? 0
+    : Math.max(0, s.leave - s.begin - Math.max(RULES.longStop, at(s).minutes * 2))), 0);
+  const festival = p => p.stops.reduce((sum, s) => sum + (at(s).kind === 'festival' ? s.leave - s.begin : 0), 0);
+  let day = plan;
+  while (tooLong(day) > 0 && day.order.length < RULES.mostPlaces) {
+    let best = null;
+    for (const p of data.places) {
+      if (day.order.includes(p.id) || !suggestable(p, trip.station, data.drives, startOf(trip))) continue;
+      for (const order of withOneMore(day.order, p.id)) {
+        const next = comfyPlan(trip, order, data);
+        if (!next.ok || !allInDaylight(next, byId, trip.date) || next.stops.some(s => s.begin - s.arrive > RULES.maxWait)
+          || festival(next) < festival(day) || next.driving - day.driving > RULES.fillDrive
+          || mealsFed(next, trip, byId).length < mealsFed(day, trip, byId).length) continue;
+        const s = [-tooLong(next), -next.driving];
+        if (s[0] > -tooLong(day) && (!best || better(s, best.score))) best = { plan: { ...next, order }, score: s };
+      }
+    }
+    if (!best) break;
+    day = best.plan;
+  }
+  return day;
+}
 
 function search(trip, data) {
   const byId = placesById(data.places);

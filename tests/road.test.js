@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { shape } from "../js/data.js";
-import { driveMinutes, festivalFix, isLocalStop, openPeriods, suggestPlan } from "../js/planner.js";
+import { choosePlans, driveMinutes, festivalFix, isLocalStop, openPeriods, suggestPlan } from "../js/planner.js";
 import { RULES, startOf } from "../js/rules.js";
 import { readTripCode, tripCode, tripOf } from "../js/trips.js";
 import { byCar, makeVisit } from "../js/visits.js";
@@ -121,4 +121,12 @@ test("no driving out to the dunes, back to town and out again when a straight da
 		const ids = suggestPlan(day, data.plan).stops.map((s) => s.id);
 		assert.deepEqual(ids.slice(-2), ["tal-moreeb", "liwa-village"], by); // two minutes apart, so one after the other
 	}
+});
+
+test("arriving at eight, nobody sits for hours in one shop or cafe until the festival opens", () => {
+	const day = { ...trip, arrive: 480, depart: 1200 }, plan = suggestPlan(day, data.plan);
+	for (const s of plan.stops.filter((x) => !["tal-moreeb", "liwa-village"].includes(x.id))) assert.ok(s.leave - s.begin <= 120, `${s.id}: ${s.leave - s.begin} min`);
+	assert.equal(plan.stops.at(-1).id, "liwa-village");
+	assert.ok(plan.stops.length > RULES.maxPlaces);
+	assert.equal(choosePlans(day, data.plan).other, null); // and no offer of a busier day
 });
