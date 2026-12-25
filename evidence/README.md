@@ -10,7 +10,7 @@
 | [observer-sheet.md](observer-sheet.md) | One sheet per tester, filled in on paper | Ready |
 | [results.csv](results.csv) | One row per tester (codes P01, P02..., no names) | The sheet for claim 3 |
 | [contact-log.csv](contact-log.csv) | Every business we message, including "no reply" | 18 Dec 2026: La Familia Farm said yes. 24 Dec 2026: Sables Cafe Liwa said yes. 25 Dec 2026: Al Dhafra Honey said yes. 53 places emailed and 7 messaged on Instagram so far; two emails didn't arrive. |
-| [sables-cafe.md](sables-cafe.md) | Sables Cafe's Instagram message, word for word | 24 Dec 2026: agreed to be listed |
+| [sables-cafe.md](sables-cafe.md) | Sables Cafe's Instagram message, word for word, with a screenshot | 24 Dec 2026: agreed to be listed |
 | [al-dhafra-honey.md](al-dhafra-honey.md) | Al Dhafra Honey's WhatsApp message, with its screenshot | 25 Dec 2026: confirmed it is working with us |
 | [partnership-la-familia-farm.md](partnership-la-familia-farm.md) | La Familia Farm's emails, word for word, with screenshots | 18 Dec 2026: agreed to be listed. 19 Dec 2026: confirmed it is working with us |
 | [testing.md](testing.md) | Seven people tested the app: what they said, and what we changed | Done. They tried the app; this is not the claim 3 test |
