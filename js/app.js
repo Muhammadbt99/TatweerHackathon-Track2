@@ -16,6 +16,7 @@ import { nowScreen, nowSky } from './screen-now.js';
 import { demoTrip, leadDemo, startDemo } from './demo.js';
 import { EXAMPLE_ID, withExample } from './example.js';
 import { cancelAhead, findBoards, finishCancels, finishSends, forgetOldVisits, followVisits } from './coming.js';
+import { followBackBy } from './back-by.js';
 import { followOwners } from './owner-news.js';
 import { startDay } from './live.js';
 import { fillPaper } from './print.js';
@@ -317,6 +318,7 @@ async function start() {
   finishCancels(app); // cancelled with no signal last time
   finishSends(app);
   followOwners(app); // owners' Open, Busy or Closed today, before any plan is suggested
+  followBackBy(app); // "I'll be back by": the countdown, and its call when the time is up
   findBoards(app); // who can be told "I'm coming": asked early, so the button is there when the plan is
   if (WAYS.includes(way) && !app.day) app.setWay(way);
   openGoal();

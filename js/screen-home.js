@@ -11,6 +11,7 @@ import { askAvailable } from './ask.js';
 import { pastTrips, forgetTrips, tripLink } from './trips.js';
 import { save } from './store.js';
 import { copySheet } from './messages.js';
+import { backByCard } from './back-by.js';
 import { installItem } from './install.js';
 
 // The words in the sky: the Arabic name and what it means, then what it does.
@@ -48,6 +49,7 @@ export function homeScreen(app) {
   return el('div', { class: 'tray home' },
     finjan(),
     el('h1', { class: 'sr' }, `${t('appName')}: ${t('tagline')}`),
+    !app.day && backByCard(), // with a day under way it is on Now
     tripCard(app),
     el('h2', { class: 'sr' }, t('doorsTitle')),
     el('ul', { class: 'doors' },

@@ -46,6 +46,8 @@ export const SHAPES = {
   // gatherings (js/together.js): the ones this phone hosts, with their keys, and the answers it sent
   hosted: v => (Array.isArray(v) ? v.filter(x => isObject(x) && /^[0-9a-f]{16}$/.test(x.id) && /^[0-9a-f]{32}$/.test(x.key) && isText(x.title) && isDate(x.date)).slice(0, 30) : null),
   going: v => (Array.isArray(v) ? v.filter(x => isObject(x) && /^[0-9a-f]{16}$/.test(x.id) && /^[0-9a-f]{32}$/.test(x.guest) && isText(x.title) && isDate(x.date) && isObject(x.answer)).slice(0, 30) : null),
+  backBy: v => (isObject(v) && isText(v.place) && Number.isInteger(v.back) && [0, 1, 2].includes(v.rang) ? { place: v.place, back: v.back, rang: v.rang } : null), // "I'll be back by" (js/watch-link.js)
+  saved: v => (Array.isArray(v) ? v.filter(p => isObject(p) && isText(p.id) && (isText(p.name) || (isObject(p.name) && isText(p.name.en)))).slice(0, 60) : null), // saved places (js/saved.js)
   boards: v => (Array.isArray(v) && v.every(isText) ? v : null), // the places that could be told "I'm coming" when we last had a signal
   lang: v => (isLang(v) ? v : null),
   board: v => (isObject(v) && isText(v.place) && isText(v.key) ? { place: v.place, key: v.key } : null), // a cafe's own screen: its board's link
@@ -69,7 +71,7 @@ export function save(key, value) {
 }
 
 // "End my trip": everything this app keeps in this browser goes, except the language you chose, a cafe's board, a business's edit key and the list of past trips.
-const KEEP = ['lang', 'board', 'notCounted', 'boardLang', 'joinLang', 'listing', 'trips', 'hosted', 'going', 'passport', 'car']; // a business's edit key and past trips are not part of this trip; a car visit can still be cancelled (js/car.js clears it the next day)
+const KEEP = ['lang', 'board', 'notCounted', 'boardLang', 'joinLang', 'listing', 'trips', 'hosted', 'going', 'passport', 'car', 'backBy', 'saved']; // a business's edit key and past trips are not part of this trip; a car visit can still be cancelled (js/car.js clears it the next day)
 export function forget() {
   if (isDemo) { for (const key of [...memory.keys()]) if (!KEEP.includes(key)) memory.delete(key); return; }
   try {

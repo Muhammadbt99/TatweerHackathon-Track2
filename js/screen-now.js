@@ -18,6 +18,7 @@ import { foodLink, askLink, essentialsLink } from './screen-home.js';
 import { alarmsSheet } from './sheets.js';
 import { fillPaper } from './print.js';
 import { savedNote } from './offline.js';
+import { backByCard } from './back-by.js';
 import { feedbackCard } from './feedback.js';
 import { isDemo, storage } from './store.js';
 import { makeSound } from './sound.js';
@@ -52,7 +53,7 @@ export function nowScreen(app) {
   const { trip } = app.day, rail = !trip.by, word = (key, vars) => tripWords(trip, key, vars);
   const miss = rail && missCard(app), drive = trip.by !== 'car' && driverLink(app); // whoever drives needs neither
   const sand = app.day.stops.some(stop => app.data.places.find(p => p.id === stop.id)?.kind === 'dunes'), stuck = (trip.by === 'car' || sand) && stuckCard();
-  root.append(...[words, el('div', { class: 'board' }, count.node, spoken, rows), buttons, shutBox, howWasIt, el('div', { class: 'now-links' }, [foodLink(`food.html?station=${app.form.station}&lang=${language()}`), essentialsLink(app), drive, phrasesLink(app), !['car', 'tour'].includes(trip.by) && batteryLink(app)].filter(Boolean)), askLink(), ask, miss, stuck, emergencyCard(), keep, landscape()].filter(Boolean));
+  root.append(...[words, el('div', { class: 'board' }, count.node, spoken, rows), backByCard(), buttons, shutBox, howWasIt, el('div', { class: 'now-links' }, [foodLink(`food.html?station=${app.form.station}&lang=${language()}`), essentialsLink(app), drive, phrasesLink(app), !['car', 'tour'].includes(trip.by) && batteryLink(app)].filter(Boolean)), askLink(), ask, miss, stuck, emergencyCard(), keep, landscape()].filter(Boolean));
   const demo = demoBar(app, () => update());
   if (demo) root.append(demo);
 
