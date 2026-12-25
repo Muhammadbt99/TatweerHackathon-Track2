@@ -19,6 +19,7 @@
 .morning-row h3 { margin: 0; }
 .morning-row strong { display: block; font: 400 2.25rem/1.1 var(--poster); padding-top: 6px; color: var(--night); }
 .morning-row.whatIf strong { color: var(--palm); }
+.proof blockquote { margin: 10px 0 0; font-size: 1.125rem; line-height: 1.5; font-weight: 600; color: var(--night); }
 .proof .days { margin-top: 8px; }
 .proof .big { max-width: 420px; min-height: 56px; margin-top: 16px; }
 .proof .big[aria-disabled=true] { background: var(--earth); cursor: default; }
