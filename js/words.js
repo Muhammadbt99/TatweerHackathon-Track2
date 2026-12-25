@@ -163,7 +163,7 @@ export const WORDS = {
     score: {
       title: 'Is it working?', lede: 'From this board’s finished days. A cancelled visit counts as one that didn’t come.',
       came: 'Tapped “I’m coming”, and came', onTime: 'Came within 20 minutes of their time', of: '{n} of {all}', goal: 'goal: {n}% or more',
-      few: 'Fewer than {n} taps so far: too few to judge.', good: 'Both goals met: keep going.', goodExample: 'In this example both goals are met, so the cafe would keep going.', missed: 'A goal was missed: change something, or stop.',
+      good: 'Both goals met: keep going.', goodExample: 'In this example both goals are met, so the cafe would keep going.', missed: 'A goal was missed: change something, or stop.',
     },
 
     // Now
@@ -559,7 +559,7 @@ export const WORDS = {
     score: {
       title: 'هل ينجح هذا؟', lede: 'من الأيام المنتهية على هذه اللوحة. الزيارة الملغاة تُحسب زيارة لم تتم.',
       came: 'ضغطوا «أنا قادم» ووصلوا', onTime: 'وصلوا في حدود 20 دقيقة من موعدهم', of: '{n} من {all}', goal: 'الهدف: {n}% أو أكثر',
-      few: 'أقل من {n} ضغطات حتى الآن: لا يكفي للحكم.', good: 'تحقق الهدفان: استمر.', goodExample: 'في هذا المثال تحقق الهدفان، فيستمر المقهى.', missed: 'لم يتحقق أحد الهدفين: غيّر شيئًا أو توقف.',
+      good: 'تحقق الهدفان: استمر.', goodExample: 'في هذا المثال تحقق الهدفان، فيستمر المقهى.', missed: 'لم يتحقق أحد الهدفين: غيّر شيئًا أو توقف.',
     },
 
     phase: {

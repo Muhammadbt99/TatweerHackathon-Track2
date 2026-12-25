@@ -108,10 +108,12 @@ test("on our server the score comes from the board's own day totals", async ({ p
 	await page.route("**/api/boards/tal-moreeb/counts", (route) => route.fulfill({ json: { ok: true, counts } }));
 	await page.goto("/board.html?lang=en#place=tal-moreeb&key=test");
 	const score = page.locator("#score");
-	await expect(score.locator(".score-says")).toHaveText("Fewer than 10 taps so far: too few to judge.");
-	await expect(score.locator(".demo-tag")).toHaveCount(0);
+	await expect(page.locator("#owner")).toBeVisible();
+	await expect(score).toBeHidden(); // under 10 taps there is nothing to say, so no empty bars
 	counts = [day("2026-12-01", 20, 5, 5), day(today, 50, 0, 0)];
 	await page.reload();
+	await expect(score).toBeVisible();
+	await expect(score.locator(".demo-tag")).toHaveCount(0);
 	await expect(score.locator("strong")).toHaveText(["25%", "100%"]);
 	await expect(score.locator(".score-says")).toHaveText("A goal was missed: change something, or stop.");
 });

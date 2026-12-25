@@ -609,8 +609,9 @@ async function loadDays() {
 }
 
 function drawScore() {
-  $('score').hidden = !days || trouble === 'badKey' || LOOK || STAGED; // made-up results would look like a promise
-  if (days) $('score').replaceChildren(...scoreCard(days, cafeNow(now()).date, isDemo));
+  const early = days && scoreDays(days, cafeNow(now()).date).result === 'few'; // nothing to say yet, so the owner isn't shown empty bars
+  $('score').hidden = !days || early || trouble === 'badKey' || LOOK || STAGED; // made-up results would look like a promise
+  if (days && !early) $('score').replaceChildren(...scoreCard(days, cafeNow(now()).date, isDemo));
 }
 
 async function download() {
