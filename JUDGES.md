@@ -42,7 +42,7 @@ Nothing to install, and no account. It works on a phone or a computer, in Englis
 
 <img src="docs/readme/screens.png" width="100%" alt="Four real screens: plan the day, tap I'm coming, the cafe sees how many are coming and when, and a countdown to leave on time.">
 
-**Videos:** [people outside our team trying it](https://drive.google.com/drive/folders/1zVIekfqEyTkED-IAV1v7v1vdFw98WhuQ?usp=sharing) · [pitch video, 69 seconds](docs/pitch/qadimoon-video-en.mp4) · [بالعربية](docs/pitch/qadimoon-video-ar.mp4) · [the video and slides as text](docs/pitch-text.md)
+**Videos:** [people outside our team trying it](https://drive.google.com/drive/folders/1zVIekfqEyTkED-IAV1v7v1vdFw98WhuQ?usp=sharing) · [pitch video from 19 December, 69 seconds](docs/pitch/qadimoon-video-en.mp4) · [بالعربية](docs/pitch/qadimoon-video-ar.mp4) · [the video and slides as text](docs/pitch-text.md)
 
 ## 2. How it works
 
@@ -125,7 +125,6 @@ GitHub runs them on every push: [see the results](https://github.com/Muhammadbt9
 | A cafe sees its visitors **before they arrive**, by train or by road | [The stage](https://track2.technebula.org/stage.html?demo=1) | `trainsToday` in [js/visits.js](js/visits.js) |
 | Drivers see how many people and cars each train needs | [Rides wanted](https://track2.technebula.org/business.html?demo=1#rides) | [js/ride-asks.js](js/ride-asks.js) |
 | The day is planned **backwards from the time you go home** | [The app](https://track2.technebula.org/) | `mustBeBack` and `choosePlans` in [js/planner.js](js/planner.js) |
-| Finds hours when train visitors are in Liwa and nothing they need is open | [The results](evidence/gaps.md) | [js/gaps.js](js/gaps.js) |
 | The cafe's board scores itself: how many taps became visits, and how many came on time | Last panel of [the board](https://track2.technebula.org/board.html?demo=1) (example numbers) | [js/score.js](js/score.js) |
 | A door poster that tells any customer when to leave for their train | [Make a poster](https://track2.technebula.org/door.html) | [js/door-page.js](js/door-page.js) |
 

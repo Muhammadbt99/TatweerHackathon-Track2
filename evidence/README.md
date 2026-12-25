@@ -1,6 +1,6 @@
 # Evidence
 
-**Our rule: if it isn't in a log here, we don't claim it.** No result, reply, partner or quote goes in the README, the video or the final unless it is written down in this folder first.
+**Our rule: if it isn't in a log here, we don't claim it.** One exception: we phoned around 30 businesses. Those calls aren't logged, so we don't claim what anyone said. No result, reply, partner or quote goes in the README, the video or the final unless it is written down in this folder first.
 
 ## What is here
 
@@ -9,7 +9,7 @@
 | [test-plan.md](test-plan.md) | Our three claims and how we test each one. Claim 3 (the planner test) was written on 10 Dec, before testing anybody, and changed once on 13 Dec (15 to 20 minutes), still before testing. Claims 1 and 2 were added on 13 Dec, before any testing of them. | Ready |
 | [observer-sheet.md](observer-sheet.md) | One sheet per tester, filled in on paper | Ready |
 | [results.csv](results.csv) | One row per tester (codes P01, P02..., no names) | The sheet for claim 3 |
-| [contact-log.csv](contact-log.csv) | Every business we message, including "no reply" | 18 Dec 2026: La Familia Farm said yes. 24 Dec 2026: Sables Cafe Liwa said yes. 47 places emailed so far. |
+| [contact-log.csv](contact-log.csv) | Every business we message, including "no reply" | 18 Dec 2026: La Familia Farm said yes. 24 Dec 2026: Sables Cafe Liwa said yes. 48 places emailed so far; two emails didn't arrive. |
 | [partnership-la-familia-farm.md](partnership-la-familia-farm.md) | La Familia Farm's emails, word for word, with screenshots | 18 Dec 2026: agreed to be listed. 19 Dec 2026: confirmed it is working with us |
 | [testing.md](testing.md) | Seven people tested the app: what they said, and what we changed | Done. They tried the app; this is not the claim 3 test |
 | [drive-check.csv](drive-check.csv) | Our drive times checked by hand on Google Maps | The sheet for drive times |
@@ -63,7 +63,7 @@ The script uses the pass rule from [test-plan.md](test-plan.md) and nothing else
 
 **results.csv.** Copy each observer sheet into one row. `really_back_at` is the time the **marker** worked out with Google Maps, without knowing the group. Use `yes`/`no`. Put commas inside "quotes". Never delete a row because it failed.
 
-**contact-log.csv.** One row per message. The team also phoned around 30 businesses; those calls are not in this file.
+**contact-log.csv.** One row per message.
 - Only public business numbers (a sign, a website, a map listing). Write where you found the number in `where_we_found_the_number`.
 - `reply`: what they said, or `no reply`.
 - `said_yes`: `yes` only if the owner clearly agreed to be in the app. Only then may anyone set `ownerAgreed: true` in `data/places.json`.

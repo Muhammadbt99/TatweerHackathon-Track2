@@ -8,14 +8,14 @@ A free phone app for people coming to Liwa, and the people who welcome them.</p>
 <p align="center">
 <a href="https://track2.technebula.org/"><img src="https://img.shields.io/badge/Try_the_app-A93A16?style=for-the-badge" alt="Try the app"></a>
 <a href="https://track2.technebula.org/demo/"><img src="https://img.shields.io/badge/Watch_the_demo-13214A?style=for-the-badge" alt="Watch the 2-minute demo"></a>
-<a href="docs/pitch/qadimoon-video-en.mp4"><img src="https://img.shields.io/badge/Pitch_video-1C5540?style=for-the-badge" alt="Pitch video, 69 seconds"></a>
-<a href="docs/pitch/qadimoon-slides-en.pdf"><img src="https://img.shields.io/badge/Slides-8D5430?style=for-the-badge" alt="Pitch slides"></a>
+<a href="docs/pitch/qadimoon-video-en.mp4"><img src="https://img.shields.io/badge/Video,_19_Dec-1C5540?style=for-the-badge" alt="Pitch video from 19 December, 69 seconds"></a>
+<a href="docs/pitch/qadimoon-slides-en.pdf"><img src="https://img.shields.io/badge/Slides,_19_Dec-8D5430?style=for-the-badge" alt="Pitch slides from 19 December"></a>
 <a href="https://drive.google.com/drive/folders/1zVIekfqEyTkED-IAV1v7v1vdFw98WhuQ?usp=sharing"><img src="https://img.shields.io/badge/See_people_test_it-5B4628?style=for-the-badge" alt="Watch 3 people test it"></a>
 </p>
 
 <p align="center"><a href="https://github.com/Muhammadbt99/TatweerHackathon-Track2/actions/workflows/tests.yml"><img src="https://github.com/Muhammadbt99/TatweerHackathon-Track2/actions/workflows/tests.yml/badge.svg?branch=main" alt="Tests on GitHub"></a></p>
 
-<p align="center">بالعربية: <a href="docs/pitch/qadimoon-video-ar.mp4">الفيديو</a> · <a href="docs/pitch/qadimoon-slides-ar.pdf">العرض</a></p>
+<p align="center">بالعربية: <a href="docs/pitch/qadimoon-video-ar.mp4">الفيديو (19 ديسمبر)</a> · <a href="docs/pitch/qadimoon-slides-ar.pdf">العرض (19 ديسمبر)</a></p>
 
 <table align="center">
 <tr>
@@ -148,7 +148,7 @@ Needs Python 3.
 ```bash
 git clone https://github.com/Muhammadbt99/TatweerHackathon-Track2.git
 cd TatweerHackathon-Track2
-python serve.py
+python3 serve.py
 ```
 
 Open <http://localhost:8000>, or <http://localhost:8000/?demo=1> for example data. To run the tests, with Node 22: `npm test`.
