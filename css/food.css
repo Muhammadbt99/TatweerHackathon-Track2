@@ -301,3 +301,13 @@
 .stock h4 { margin: 0; font-size: 1.0625rem; font-weight: 600; }
 .stock .eat li { grid-template-columns: minmax(0, 1fr) auto; }
 .stock-group { display: inline-flex; align-items: center; min-height: 48px; margin-top: 8px; font-weight: 600; }
+
+/* the optional part of "Add your business", behind one tap */
+.own-more { margin: 0; }
+.own-more summary { font-size: 1.0625rem; }
+.own-form .own-more > :not(summary) { margin-top: 20px; }
+.own-form .own-more > summary + * { margin-top: 0; }
+@media (max-width: 359px) {
+  .own-item { grid-template-columns: minmax(0, 1fr) 44px; }
+  .own-item .own-photo { grid-column: 1 / -1; }
+}

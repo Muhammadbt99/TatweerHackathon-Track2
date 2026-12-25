@@ -36,6 +36,8 @@ function fromListing(l) {
     menu: l.menu.map(i => ({ name: i.name, nameAr: i.nameAr ?? '', price: i.price ?? '', photo: i.photo, file: null })) };
 }
 
+const hasMore = f => Boolean(f.about || f.facts.length || f.menu.some(i => i.name || i.price || i.photo || i.file));
+
 function nearest(lat, lon) {
   return STATIONS.map(id => data.stations.find(s => s.id === id)).filter(Boolean)
     .map(s => ({ s, km: km({ lat, lon }, s) })).sort((a, b) => a.km - b.km)[0];
@@ -116,15 +118,18 @@ function drawForm() {
     !same && field(t('own.whatsapp'), whatsapp),
     el('fieldset', {}, el('legend', {}, t('own.cover')),
       photoPicker(form.cover, form.coverFile, blob => { form.coverFile = blob; drawForm(); }, t(form.cover || form.coverFile ? 'own.coverChange' : 'own.coverAdd'))),
-    el('fieldset', {}, el('legend', {}, t('own.menuTitle')),
-      el('ol', { class: 'own-menu' }, items),
-      form.menu.length < MOST.menu && el('button', { type: 'button', class: 'own-btn', onclick: () => { form.menu.push({ name: '', price: '', photo: null, file: null }); drawForm(); } }, icon('plus'), t('own.itemAdd'))),
-    el('fieldset', { class: 'own-facts' }, el('legend', {}, t('own.facts')), el('p', { class: 'quiet' }, t('own.factsWhy')),
-      el('div', { class: 'own-kinds' }, FACTS.map(f => el('button', { type: 'button', class: 'chip', 'aria-pressed': String(form.facts.includes(f)), onclick: e => {
-        form.facts = form.facts.includes(f) ? form.facts.filter(x => x !== f) : [...form.facts, f];
-        e.currentTarget.setAttribute('aria-pressed', String(form.facts.includes(f)));
-      } }, t(`food.facts.${f}`))))),
-    field(t('own.about'), text('about', MOST.about)),
+    // everything optional behind one tap, open if it already holds something
+    el('details', { class: 'wish own-more', open: form.more ?? hasMore(form), ontoggle: e => { form.more = e.currentTarget.open; } },
+      el('summary', {}, icon('plus'), el('span', {}, t('own.more'))),
+      el('fieldset', {}, el('legend', { class: 'sr' }, t('own.menuTitle')),
+        el('ol', { class: 'own-menu' }, items),
+        form.menu.length < MOST.menu && el('button', { type: 'button', class: 'own-btn', onclick: () => { form.menu.push({ name: '', price: '', photo: null, file: null }); drawForm(); } }, icon('plus'), t('own.itemAdd'))),
+      el('fieldset', { class: 'own-facts' }, el('legend', {}, t('own.facts')), el('p', { class: 'quiet' }, t('own.factsWhy')),
+        el('div', { class: 'own-kinds' }, FACTS.map(f => el('button', { type: 'button', class: 'chip', 'aria-pressed': String(form.facts.includes(f)), onclick: e => {
+          form.facts = form.facts.includes(f) ? form.facts.filter(x => x !== f) : [...form.facts, f];
+          e.currentTarget.setAttribute('aria-pressed', String(form.facts.includes(f)));
+        } }, t(`food.facts.${f}`))))),
+      field(t('own.about'), text('about', MOST.about))),
     el('label', { class: 'own-check', id: 'want-screen' }, el('input', { type: 'checkbox', checked: Boolean(form.screen), onchange: e => { form.screen = e.currentTarget.checked; } }), el('span', {}, t('own.wantScreen'))),
     el('button', { type: 'submit', class: 'big own-save', id: 'save' }, t('own.save')),
     mine && el('button', { type: 'button', class: 'link', onclick: () => { editing = false; draw(); } }, t('own.cancel'))));
@@ -159,6 +164,7 @@ function say(text, wrong = false) {
 
 async function send() {
   const checked = checkListing(form);
+  if (['menu', 'price', 'about'].includes(checked.wrong)) document.querySelector('.own-more').open = true;
   if (checked.wrong) { say(t(`own.wrong.${checked.wrong}`), true); return; }
   const button = $('save');
   button.disabled = true;

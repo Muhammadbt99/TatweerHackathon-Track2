@@ -21,8 +21,17 @@ test("an owner adds a business with a name, one tap for the place and a phone, t
 	await page.getByLabel("Same number on WhatsApp").uncheck(); // a shop phone that isn't on WhatsApp
 	await page.getByLabel("WhatsApp number").fill("050 765 4321");
 	const saved = page.waitForRequest((r) => r.url().endsWith("/api/listings") && r.method() === "POST");
+	await expect(page.getByPlaceholder("Item")).toBeHidden(); // everything optional waits behind one tap
+	const more = page.locator(".own-more summary");
+	await more.click();
 	await page.getByPlaceholder("Item").fill("Luqaimat");
+	await page.getByPlaceholder("Dh").fill("ten");
+	await more.click();
+	await page.getByRole("button", { name: "Save" }).click();
+	await expect(page.getByPlaceholder("Dh")).toBeVisible(); // what is wrong is never hidden
 	await page.getByPlaceholder("Dh").fill("10");
+	await page.getByRole("button", { name: "Add an item" }).click(); // the form is drawn again, and stays open
+	await expect(page.getByPlaceholder("Item").first()).toHaveValue("Luqaimat");
 	await page.getByRole("button", { name: "Save" }).click();
 	expect((await saved).postDataJSON().whatsapp).toBe("050 765 4321");
 	await expect(page.locator(".own-status")).toContainText("Waiting for our check");
