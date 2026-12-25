@@ -14,6 +14,7 @@ import { cafeNow, makeCarVisit, newId, todaysSays, withOwnerSays } from './visit
 import { reviewCard } from './reviews.js';
 import { timeFlaps } from './flaps.js';
 import { post } from './post.js';
+import { buildScene, setHour } from './scene.js';
 import { BIGGER, MOST } from './rules.js'; // BIGGER only where they phone: no board to fill
 import { callLink, canWrite, instagramButton, visitMessage, whatsappLink } from './messages.js';
 
@@ -251,6 +252,10 @@ async function start() {
     cafes = [...withOwnerSays({ places: base }, said, date).places, ...phoned];
     if (!busy) draw(document.activeElement?.dataset?.key ?? null);
   });
+  // a phone has no room beside the form, so the desert is only drawn on a wide screen
+  const wide = matchMedia('(min-width: 900px)'), scene = () => { const view = document.getElementById('view'); if (wide.matches && !view.childElementCount) { buildScene(view); setHour(view, 17); } };
+  scene();
+  wide.addEventListener('change', scene);
   started();
 }
 
