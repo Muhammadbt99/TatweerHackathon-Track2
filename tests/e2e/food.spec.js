@@ -26,9 +26,7 @@ test("an owner adds a business with a name, one tap for the place and a phone, t
 	await page.getByRole("button", { name: "Save" }).click();
 	expect((await saved).postDataJSON().whatsapp).toBe("050 765 4321");
 	await expect(page.locator(".own-status")).toContainText("Waiting for our check");
-	await page.locator(".own-today-box").getByRole("button", { name: "Open now" }).click();
-	await expect(page.locator("#status")).toHaveText("Saved. Visitors will see it once we have checked your listing.");
-	await expect(page.locator(".own-later")).toHaveText("Counts start once visitors can see it."); // no zeros before anyone can see it
+	await expect(page.locator(".own-tiles, .own-today-box, .left-form")).toHaveCount(0); // nothing that visitors cannot see yet
 	await expect(page.locator("#lede")).toBeHidden();
 	await expect(page.locator("#paper .qr-svg")).toHaveCount(1); // ready to print
 	const kept = await page.evaluate(() => JSON.parse(localStorage.getItem("liwa.listing")));

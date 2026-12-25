@@ -162,7 +162,6 @@
 .own-today-box .own-kinds { margin: 10px 0 0; }
 .own-sold { display: grid; gap: 0; margin: 4px 0 0; padding: 0; list-style: none; }
 .own-approved { margin-top: 12px; }
-.own-later { padding: 14px 16px; border-radius: 18px; background: #fff8e8; }
 .own-keep { display: grid; justify-items: start; gap: 2px; }
 .own-keep > a { min-height: 44px; display: inline-flex; align-items: center; }
 
@@ -197,6 +196,8 @@
 .own-train-time { display: inline-flex; align-items: center; gap: 8px; font-weight: 700; }
 .own-train-time .icon { width: 20px; height: 20px; color: var(--terra); }
 .own-trains > .link { display: inline-flex; margin-top: 10px; }
+.own-trains { margin-top: 22px; }
+.own-trains + h3, .own-tiles + h3 { margin: 24px 0 8px; }
 
 /* made-up example businesses, labelled on each card (js/example-food.js) */
 .food-examples .food-list { margin-top: 10px; }

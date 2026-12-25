@@ -78,7 +78,7 @@ export function leftBox({ mine, own, say }) {
   let last = Promise.resolve(); // one after another, so an older number never lands after a newer one
   const queue = job => { last = last.then(job, job); return last; };
   const failed = error => say(t({ offline: 'own.wrong.offline', key: 'own.wrong.key', wrong: 'left.wrong.until' }[error.why] ?? 'own.wrong.refused'), true);
-  const shownNow = () => say(t(own.shown ? 'own.todaySaved' : 'left.waiting'));
+  const shownNow = () => say(t('own.todaySaved'));
   const title = () => el('h3', { id: 'own-left-title', tabIndex: -1 }, t('left.title'));
 
   function draw(moveFocus = false) {
