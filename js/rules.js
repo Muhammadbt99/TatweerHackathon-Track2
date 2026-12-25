@@ -30,7 +30,7 @@ export const RULES = {
 // ---------- how people come ----------
 // A trip with `by` came by road; one without it came by train. Whoever drives, or is driven, leaves from the last
 // place when they like. A bus goes back from where they got off, and doesn't wait.
-export const WAYS = ['train', 'car', 'bus', 'taxi', 'tour'];
+export const WAYS = ['car', 'train', 'bus', 'taxi', 'tour'];
 export const byRoad = trip => !!trip.by;
 export const goesBack = trip => !trip.by || trip.by === 'bus';
 // The two towns, as a place to start from. Their drives are borrowed from a place in the middle of each.
