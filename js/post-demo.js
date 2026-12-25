@@ -1,6 +1,6 @@
 // The demo's way: two pages in the same browser talk to each other. Nothing is saved and nothing
 // leaves this computer, so it needs no internet. When the pages close, it is all gone.
-import { isVisit, ownerSay, readyKey } from './visits.js';
+import { isVisit, newId, ownerSay, readyKey, trainArrived } from './visits.js';
 
 const PATIENCE = 1500; // how long a phone waits for a board to answer, in milliseconds
 
@@ -138,8 +138,26 @@ export function demoPost(channel, patience = PATIENCE, alone = false) {
         if (!visit || visit.came === came) return;
         visit.came = came;
         visit.cameAt = came ? at : null;
+        visit.scanned = false; // our server does the same
         update();
         say({ type: 'came', id: visit.id, came });
+      };
+      // the example's changing code. It is made up here and opens nothing: on our server it is proof.py's
+      const EVERY = 30000;
+      let made = null;
+      this.code = async () => {
+        const at = Math.floor(Date.now() / EVERY);
+        if (made?.at !== at) made = { at, code: newId().slice(0, 16) };
+        return { code: made.code, left: (at + 1) * EVERY - Date.now(), every: EVERY };
+      };
+      // "Scan it as the guest": the next group today checks itself in, by the same rules
+      this.scan = async ({ date, minutes }) => {
+        const next = [...visits.values()].filter(v => v.date === date && !v.came).sort((a, b) => a.expected - b.expected)[0];
+        if (!next) throw problem('gone');
+        if (!trainArrived(next, minutes)) throw Object.assign(problem('early'), { visit: next });
+        visits.set(next.id, { ...next, came: true, cameAt: Math.floor(minutes), scanned: true });
+        update();
+        say({ type: 'came', id: next.id, came: true });
       };
       this.add = visit => hear.visit({ visit }); // the example an owner is sent starts with somebody on it (js/board.js)
       update();

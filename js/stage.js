@@ -109,10 +109,15 @@ function drawGuide() {
   $('guide-skip').hidden = board !== 'told' || !skips;
 }
 
+// The board dings and speaks here too. A browser wants a tap first, and it may be on this page or on the phone.
+const tapped = event => { if (event.isTrusted) $('cafe').contentWindow?.dispatchEvent(new Event('liwa:tap')); };
+addEventListener('click', tapped, true);
+
 // The phone draws its own screens: look again whenever one changes.
 function watchPhone() {
   restarting = false;
   const page = $('phone').contentDocument;
+  page?.addEventListener('click', tapped, true);
   if (page?.body) new MutationObserver(() => { drawGuide(); leadToComing(); }).observe(page.body, { subtree: true, childList: true, attributes: true, attributeFilter: ['data-screen', 'open'] });
   drawGuide();
 }

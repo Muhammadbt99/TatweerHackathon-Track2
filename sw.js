@@ -32,6 +32,8 @@ const FILES = [
   'photos/sables-cafe-liwa.jpg', // from the photo Sables Cafe posts
   'js/owner-news.js', // what owners said about today (Open, Busy or Closed), on the phone,
   'js/open-at.js', 'js/before-sand.js', 'css/before-sand.css', 
+  'js/speak.js', // the board says a new group aloud
+  'here.html', 'js/here-page.js', 'js/proof.js', 'css/proof.css', // a guest checks in: the changing code and the page it opens
 ];
 
 // one by one, so a single missing file cannot spoil all the others

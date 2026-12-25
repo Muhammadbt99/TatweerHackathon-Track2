@@ -23,11 +23,25 @@ import { makeSound } from './sound.js';
 import { EXAMPLE_DAYS, FEWEST, scoreCard, scoreDays } from './score.js';
 import { EXAMPLE_REVIEWS, FROM, reviewText } from './reviews.js';
 import { dayLook, dayReasons, liwaWeather } from './busy.js';
+import { makeVoice, speakWord } from './speak.js';
+import { hereLink, makeCheckin, proofWord, scanCount } from './proof.js';
 
 // A ding when a new visitor appears: useful in a busy cafe. On by default, from the owner's first tap
 // (browsers allow no sound before one). The example board remembers nothing, like the rest of the demo.
-const sound = makeSound({ name: 'board', start: true, storage: isDemo ? null : storage(), framed: window.top !== window });
+// In a frame it is silent, except on our own stage, which has no sound for this and passes the taps on (js/stage.js).
+const onStage = window.top !== window && parent === window.top && parent.location.pathname.endsWith('/stage.html');
+const sound = makeSound({ name: 'board', start: true, storage: isDemo ? null : storage(), framed: window.top !== window && !onStage });
 sound.listen();
+if (onStage) addEventListener('liwa:tap', () => sound.unlock());
+// After the ding, the new group said aloud (js/speak.js), with a button of its own beside the sound's.
+const voice = makeVoice({ sound, storage: isDemo ? null : storage(), changed: () => drawVoice() });
+function drawVoice() {
+  const button = $('tools')?.querySelector('.voice');
+  if (!button) return;
+  button.hidden = !voice.ready();
+  button.setAttribute('aria-pressed', String(voice.on()));
+  button.querySelector('use').setAttribute('href', voice.on() ? '#i-voice' : '#i-novoice');
+}
 // The first tap anywhere turns the sound on: only the button changes, in place. Redrawing all the tools
 // would replace the very button being tapped, and its click would be lost.
 sound.onChange(on => {
@@ -35,6 +49,8 @@ sound.onChange(on => {
   if (!button) return;
   button.setAttribute('aria-pressed', String(on));
   button.querySelector('use')?.setAttribute('href', on ? '#i-sound' : '#i-mute');
+  if (on) voice.prime(); else voice.hush();
+  drawVoice();
 });
 
 const $ = id => document.getElementById(id);
@@ -87,6 +103,7 @@ function makeLine() {
   const tags = [el('span', { class: 'tag narrow' }), el('span', { class: 'tag wide' })];
   const button = el('button', { class: 'mark', type: 'button' });
   const skip = window.top === window && el('button', { class: 'skip', type: 'button', onclick: () => { if (shown && performance.now() - changedAt >= 700) dontCount(shown); } }, icon('clear'));
+  const seen = el('span', { class: 'scanned', role: 'img', hidden: true }, icon('qr')); // the guest's own phone scanned our code
   train.node.classList.add('word', 'train');
   when.node.classList.add('word', 'when');
   people.node.classList.add('people');
@@ -95,7 +112,7 @@ function makeLine() {
     el('div', { class: 'cell when', 'aria-hidden': 'true' }, when.node),
     el('div', { class: 'cell people', 'aria-hidden': 'true' }, people.node, peopleWord, tags[0]),
     el('div', { class: 'cell train', 'aria-hidden': 'true' }, trainWord, train.node, home, tags[1]),
-    el('div', { class: 'cell press' }, button, skip));
+    el('div', { class: 'cell press' }, button, skip, seen));
   let shown = null, here = false, changedAt = 0, busy = false;
 
   button.addEventListener('click', async () => {
@@ -125,6 +142,8 @@ function makeLine() {
       if (blank) node.setAttribute('aria-hidden', 'true'); else node.removeAttribute('aria-hidden');
       button.hidden = blank;
       if (skip) skip.hidden = blank || !!visit.came;
+      seen.hidden = blank || !visit.came || !visit.scanned;
+      if (!seen.hidden) { seen.title = proofWord('scanned'); seen.setAttribute('aria-label', proofWord('scanned')); }
 
       const { state, n } = blank ? {} : arrival(visit, minutes);
       at.spin(blank ? null : visit.expected);
@@ -265,6 +284,7 @@ function drawOwner(board, clock) {
       stat('owner.expected', group(board.expected), groups(board.groups)),
       stat('owner.arrived', group(board.came), groups(board.arrived)),
       stat('owner.onTime', board.arrived ? t('owner.onTimeOf', { n: board.onTime, of: board.arrived }) : t('owner.onTimeNone'), t('owner.onTimeRule'))),
+    known && board.scanned > 0 && el('p', { class: 'owner-note scan-count' }, scanCount(board)),
     known && el('p', { class: 'owner-note board-reviews' }, el('strong', {}, `${t('review.title')}: `), reviewText(reviews, true) || t('review.none', { n: FROM }), isDemo && ` ${t('review.example')}`),
     data && reach === null && el('p', { class: 'owner-note' }, t('owner.reachUnknown')),
     arrivals.length > 0 && el('p', { class: 'owner-note' }, t('owner.notPeople')),
@@ -484,7 +504,7 @@ function drawWords() {
   $('owner-title').textContent = t('owner.title');
   $('tell-word').textContent = t('ownerSays.title');
   $('more-word').textContent = t('owner.more');
-  if (place) drawToday();
+  if (place) { drawToday(); checkin.draw(); }
   $('heads').replaceChildren(...['time', 'people', 'train', 'when'].map(word => el('span', { class: word }, t(`board.${word}`))), el('span', {}));
   delete $('trouble').dataset.key;
   draw();
@@ -503,6 +523,7 @@ function drawTools() {
     isDemo && parent === window && backLink('./', true), // the example only: a cafe's own screen stays where it is
     el('p', { class: `dot ${state}` }, trouble ? '' : t(visits ? 'board.live' : 'board.connecting')),
     !LOOK && tool(sound.audible() ? 'sound' : 'mute', 'board.sound', () => sound.toggle(), { class: 'tool-button sound', 'aria-pressed': String(sound.audible()), 'data-sound': '' }),
+    !LOOK && tool(voice.on() ? 'voice' : 'novoice', 'board.sound', () => voice.toggle(), { class: 'tool-button voice', 'aria-pressed': String(voice.on()), hidden: !voice.ready() }),
     // with a bad key these cannot work either
     post.counts && trouble !== 'badKey' && tool('download', 'board.counts', download),
     !LOOK && place && trouble !== 'badKey' && (isDemo ? parent === window : post.audience) && tool('qr', 'audience.show', showQr, { class: 'tool-button qr' }),
@@ -516,7 +537,22 @@ function drawTools() {
       $('tools').querySelector('.lang').focus();
     } }, other === 'ar' ? 'عربي' : 'EN'),
   ].filter(Boolean));
+  const name = $('tools').querySelector('.voice span');
+  if (name) name.textContent = name.parentNode.title = speakWord('voice');
 }
+
+// ---------- guests check in: the changing code (js/proof.js) ----------
+
+const checkin = makeCheckin({
+  box: $('checkin'),
+  ask: () => post.code(),
+  link: code => hereLink(location.href, place.id, code, isDemo),
+  warn: () => ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname) && t('audience.localOnly'),
+  scan: isDemo ? async () => {
+    try { await post.scan(cafeNow(now())); } catch (error) { say(error.why === 'early' ? waitText(error.visit) : proofWord('nobody'), true); }
+  } : null,
+  opened: on => save('checkin', on),
+});
 
 // ---------- news ----------
 
@@ -561,8 +597,11 @@ function hear(list, ready = [], thought = reviews) {
       const was = before.get(v.key), more = was && was.date === today && readyKey(was) === readyKey(v) ? v.people - was.people : 1;
       if (more) point(readyKey(v), more > 0 ? 'up' : 'down');
     }
-    if (news.length) { sound.play('ding'); shine(); } else if (gone.length) sound.play('leave');
-    const words = [...news, ...gone.map(v => ['sayGone', v])].map(([word, v]) => t(`board.${word}`, { line: told(v) }));
+    const checked = list.filter(v => v.scanned && before.has(v.key) && !before.get(v.key).scanned); // a guest has just scanned our code
+    for (const v of checked) glow(v.key);
+    if (news.length) { sound.play('ding'); shine(); } else if (gone.length) sound.play('leave'); else if (checked.length) sound.play('success');
+    voice.arrived(list.filter(v => !before.has(v.key) && !notCounted.has(skipSig(v))), list, today);
+    const words = [...[...news, ...gone.map(v => ['sayGone', v])].map(([word, v]) => t(`board.${word}`, { line: told(v) })), ...checked.map(v => proofWord('sayHere', { line: told(v) }))];
     if (words.length) say(words.join('. '));
   }
   draw();
@@ -701,6 +740,7 @@ async function start() {
     // our server, or the demo's phone, says what time it really is
     clock: ms => { const got = Date.now(); usePretendClock(() => ms + Date.now() - got); draw(); },
   });
+  if (load('checkin') === true) $('checkin').open = true; // as the owner left it, so a wall screen shows it again after a reload
   if (LOOK) LOOK_VISITS.forEach(v => post.add(v));
   setInterval(draw, 1000);
   loadDays();
