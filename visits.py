@@ -559,7 +559,8 @@ class Book:
             if came and not train_arrived(dict(row), now):
                 raise Problem(425)
             # Taken back: the guest's scan goes too, so what the cafe taps after that is only the cafe's word.
-            db.execute("UPDATE visits SET came = ?, cameAt = ?, scanned = NULL WHERE key = ? AND place = ?", (came, came_minute(row["date"], now) if came else None, number, place))
+            # A tap in the same moment as a scan must not lose the scan, so only taking it back clears it.
+            db.execute("UPDATE visits SET came = ?, cameAt = ?, scanned = CASE WHEN ? THEN scanned END WHERE key = ? AND place = ?", (came, came_minute(row["date"], now) if came else None, came, number, place))
 
     # ---------- the guest's own scan (proof.py) ----------
 

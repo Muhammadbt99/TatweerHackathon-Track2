@@ -138,7 +138,7 @@ export function demoPost(channel, patience = PATIENCE, alone = false) {
         if (!visit || visit.came === came) return;
         visit.came = came;
         visit.cameAt = came ? at : null;
-        visit.scanned = false; // our server does the same
+        if (!came) visit.scanned = false; // our server does the same
         update();
         say({ type: 'came', id: visit.id, came });
       };

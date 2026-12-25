@@ -62,6 +62,8 @@ class AGuestScans(Running):
         self.time += 600
         self.assertEqual(self.here(self.code()), 200)
         self.assertEqual((self.board()[0]["cameAt"], self.board()[0]["scanned"]), (960, True))
+        self.mark(number, True)  # a tap that crossed the scan on its way
+        self.assertIs(self.board()[0]["scanned"], True)
         self.mark(number, False)  # taken back: what the cafe taps next is its own word
         self.mark(number, True)
         self.assertEqual((self.counts()[0]["arrived"], self.counts()[0]["scanned"]), (1, 0))
