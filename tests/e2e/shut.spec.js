@@ -10,6 +10,7 @@ for (const lang of ["en", "ar"]) {
 		await page.route("https://api.open-meteo.com/**", (route) => route.fulfill({ json: {} }));
 		await page.clock.install({ time: new Date("2026-12-26T08:00:00Z") });
 		await page.goto(`/?go=almaha-cafe&lang=${lang}`);
+		await page.getByRole("button", { name: w("ways.train"), exact: true }).click();
 		const chips = page.locator(".times .chips");
 		await chips.nth(0).getByRole("button", { name: "15:30", exact: true }).click();
 		await chips.nth(1).getByRole("button", { name: "21:20", exact: true }).click();
@@ -38,3 +39,20 @@ for (const lang of ["en", "ar"]) {
 		expect(problems).toEqual([]);
 	});
 }
+
+test("a dune is never shut, and nobody looks for another place when it is time to go home", async ({ page }) => {
+	await page.route("https://api.open-meteo.com/**", (route) => route.fulfill({ json: {} }));
+	await page.clock.install({ time: new Date("2026-12-26T07:00:00Z") });
+	await page.goto("/?lang=en#way");
+	await page.getByRole("button", { name: "Car", exact: true }).click();
+	await page.locator("#time-arrive").fill("12:00");
+	await page.locator("#time-depart").fill("20:00");
+	await page.getByRole("button", { name: "Plan my day" }).click();
+	await page.getByRole("button", { name: /start my day/i }).click();
+	for (const [at, says, asks] of [["08:30", "Almaha Cafe", 1], ["10:30", "Tal Moreeb", 0], ["14:00", "Liwa Village", 1], ["15:50", "Get ready", 0]]) {
+		await page.clock.setSystemTime(new Date(`2026-12-26T${at}:00Z`));
+		await page.clock.runFor(2000);
+		await expect(page.locator("main")).toContainText(says);
+		await expect(page.locator(".shut-ask")).toHaveCount(asks);
+	}
+});

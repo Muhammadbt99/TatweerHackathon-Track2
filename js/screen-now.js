@@ -105,7 +105,8 @@ export function nowScreen(app) {
           el('button', { class: 'plain', type: 'button', onclick: undo }, t('shut.undo')))));
     }
     const at = shutPlace(app.day, minutesNow());
-    if (at && !visitCame(app, at)) out.push(el('button', { class: 'plain shut-ask', type: 'button', onclick: findOther }, icon('swap'), t('shut.ask', { place: app.placeName(at) })));
+    const door = at && app.data.places.find(p => p.id === at)?.kind !== 'dunes'; // a dune is never shut
+    if (door && s.phase === 'plenty' && !visitCame(app, at)) out.push(el('button', { class: 'plain shut-ask', type: 'button', onclick: findOther }, icon('swap'), t('shut.ask', { place: app.placeName(at) })));
     return out;
   }
   const focusShut = () => shutBox.querySelector('button')?.focus();
