@@ -37,6 +37,10 @@
   },
   {
    "id": "liwa-village",
+   "eats": {
+    "en": "30 places to eat, ticket needed",
+    "ar": "30 مكانًا للأكل، والدخول بتذكرة"
+   },
    "name": {
     "en": "Liwa Village (Liwa Festival)",
     "ar": "قرية ليوا (مهرجان ليوا)"
@@ -108,6 +112,7 @@
    "lastChecked": "2026-12-10",
    "sourceIds": [
     "liwavillage-visit",
+    "liwavillage-dining",
     "visitad-festival"
    ],
    "validFrom": "2026-12-11",
@@ -778,6 +783,10 @@
   },
   {
    "id": "liwa-walk",
+   "eats": {
+    "en": "More than 150 food trucks, free to enter",
+    "ar": "أكثر من 150 عربة طعام، والدخول مجاني"
+   },
    "validTo": "2027-01-03",
    "name": {
     "en": "Liwa Walk food trucks",
@@ -850,6 +859,7 @@
    "lastChecked": "2026-12-13",
    "sourceIds": [
     "lif-liwawalk",
+    "national-festival23",
     "dfl-liwa-guide"
    ]
   },

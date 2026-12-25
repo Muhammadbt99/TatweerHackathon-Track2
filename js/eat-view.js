@@ -15,7 +15,7 @@ export function eatList(list, fromYou = false, open = null, tell = () => null) {
     el('span', { class: 'eat-node', 'aria-hidden': 'true' }, icon(p.kind === 'cafe' ? 'cafe' : 'restaurant')),
     el('div', { class: 'eat-what' },
       el('h3', { dir: 'auto' }, pick(p.name)),
-      el('p', {}, `${t(`eat.kind.${p.kind}`)} · ${open && p.km >= 0.3 ? t('eat.kmShort', { n: kmText(p.km) }) : distanceText(p.km, fromYou)}`),
+      el('p', {}, `${p.eats ? pick(p.eats) : t(`eat.kind.${p.kind}`)} · ${open && p.km >= 0.3 ? t('eat.kmShort', { n: kmText(p.km) }) : distanceText(p.km, fromYou)}`),
         open ? el('p', { class: `eat-open ${open(p).group}` }, open(p).text) : [p.hours && el('p', {}, t('eat.hours', p.hours)), p.note && el('p', {}, pick(p.note))], p.ours && reviewLine(p.id)),
     el('div', { class: 'eat-go' },
       tell(p) ? el('a', { class: 'eat-call', href: tell(p), 'aria-label': `${t('car.title')}: ${pick(p.name)}` }, icon('chat'))

@@ -41,6 +41,15 @@ test("our own places come with the map's, nearest first, and a map entry that is
 	assert.equal(mapLink(list[0]), "https://www.google.com/maps/search/?api=1&query=23.127,53.822");
 });
 
+test("a festival's food is on the list on the days it runs, and only near its station", () => {
+	const data = JSON.parse(readFileSync(new URL("../data/places.json", import.meta.url), "utf8"));
+	const ids = (station, date) => whereToEat({ places: data.places ?? data, eat: [] }, station, station, date).filter((p) => p.eats).map((p) => p.id);
+	assert.deepEqual(ids(liwa, "2026-12-26").sort(), ["liwa-village", "liwa-walk"]);
+	assert.deepEqual(ids(liwa, "2027-01-03"), ["liwa-walk"]);
+	assert.deepEqual(ids(liwa, "2027-01-04"), []);
+	assert.deepEqual(ids(zayed, "2026-12-26"), []);
+});
+
 test("km is the distance on the earth", () => {
 	assert.equal(Math.round(km(liwa, zayed)), 60);
 });

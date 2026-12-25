@@ -124,7 +124,7 @@ const from = (app, station) => {
 export function eatSheet(app) {
   app.redoSheet = () => eatSheet(app); // in the other language, if it changes while open
   const station = app.data.stations.find(s => s.id === app.form.station);
-  const list = station ? whereToEat(app.data, station, from(app, station)) : [];
+  const list = station ? whereToEat(app.data, station, from(app, station), app.form.date) : [];
   app.sheet(t('eat.title'),
     list.length === 0 ? el('p', { class: 'quiet' }, t('eat.none')) : eatList(list, !!app.form.by),
     el('a', { class: 'link eat-food icon-link', href: `food.html?station=${station?.id ?? 'liwa'}` }, icon('restaurant'), t('eat.menus')));

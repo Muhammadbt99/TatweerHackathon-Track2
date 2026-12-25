@@ -257,7 +257,7 @@ function draw() {
   $('wishes').replaceChildren(wishCard(station, { sent: wished, help: helpNow, open: Boolean($('wishes').querySelector('details')?.open) }));
   $('status').textContent = local === null ? t('food.offline') : here.length || examples.length ? '' : t('food.none');
   $('moreTitle').textContent = t('food.more');
-  drawOpen(s ? whereToEat(data, s) : []);
+  drawOpen(s ? whereToEat(data, s, s, dubaiDate(now())) : []);
   $('foot').replaceChildren(
     el('a', { class: 'link', href: 'mine.html' }, icon('plus'), t('food.add')));
   open();
