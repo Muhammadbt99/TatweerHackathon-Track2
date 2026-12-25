@@ -22,7 +22,7 @@ A free phone app for people coming to Liwa, and the people who welcome them.</p>
 <td align="center"><h2>700,000+</h2>people came to<br><a href="docs/problem.md#how-many-this-could-help">last season’s festival</a></td>
 <td align="center"><h2>8,000+</h2>vehicles a day: what ADNOC<br><a href="docs/problem.md#how-many-this-could-help">planned to serve there</a></td>
 <td align="center"><h2>7</h2>people tested it,<br>3 on video calls</td>
-<td align="center"><h2>2</h2>Liwa businesses said yes,<br><a href="evidence/partnership-la-familia-farm.md">in writing</a></td>
+<td align="center"><h2>3</h2>Al Dhafra businesses said yes,<br><a href="JUDGES.md#6-partnership-and-users">in writing</a></td>
 <td align="center"><h2>AED 0</h2>to run, with<br>one volunteer</td>
 </tr>
 </table>
@@ -48,7 +48,7 @@ A free phone app for people coming to Liwa, and the people who welcome them.</p>
 | **Evidence from users** | ✅ 7 testers, 3 of them on video, and what we changed | [Testing](evidence/testing.md) |
 | **Novelty** | ✅ A cafe knows who is coming before they arrive | [Section 3](#3-the-solution) · [What already exists](docs/what-exists.md) |
 | **Feasibility** | ✅ AED 0 to run, one volunteer | [Feasibility](docs/feasibility.md) · [One-cafe pilot](docs/pilot.md) |
-| **Partnership** | ✅ A Liwa farm confirmed in writing that it is working with us<br>✅ Sables Cafe in Liwa agreed in writing to be listed: “we’re proud to be part of your inspiring project” | [Sables Cafe’s message](evidence/sables-cafe.md)<br>[The farm’s emails](evidence/partnership-la-familia-farm.md) |
+| **Partnership** | ✅ A Liwa farm and Al Dhafra Honey each confirmed in writing that they are working with us<br>✅ Sables Cafe in Liwa agreed in writing to be listed: “we’re proud to be part of your inspiring project” | [Sables Cafe’s message](evidence/sables-cafe.md)<br>[The farm’s emails](evidence/partnership-la-familia-farm.md)<br>[Al Dhafra Honey’s message](evidence/al-dhafra-honey.md) |
 
 ### A 2-minute tour
 

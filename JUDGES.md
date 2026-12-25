@@ -13,7 +13,7 @@ Everything you need to check our work, on one page. The story is in the [README]
 | **Evidence and progress since 19 December** (20) | 7 people have tested the app, 3 of them on video calls with us, and we changed it because of what they said. Sables Cafe in Liwa has joined the app since then. | [What they said, and what we changed](evidence/testing.md) |
 | **Feasibility and impact** (15) | It costs AED 0 to run on a server we already own, and one volunteer can keep it going. | [Costs, risks and plans](docs/feasibility.md) |
 | **Novelty** | One tap tells a cafe who is coming before they arrive, by road or by train. | [How it compares](docs/what-exists.md) |
-| **Partnership** | La Familia Farm in Liwa confirmed in writing that it is working with us on Qadimoon. Sables Cafe in Liwa agreed in writing to be listed: “we’re proud to be part of your inspiring project”. | [Sables Cafe’s message](evidence/sables-cafe.md) · [The farm’s emails](evidence/partnership-la-familia-farm.md) · [Screenshots](#6-partnership-and-users) |
+| **Partnership** | La Familia Farm in Liwa and Al Dhafra Honey in Al Sila' each confirmed in writing that they are working with us on Qadimoon. Sables Cafe in Liwa agreed in writing to be listed: “we’re proud to be part of your inspiring project”. | [Sables Cafe’s message](evidence/sables-cafe.md) · [The farm’s emails](evidence/partnership-la-familia-farm.md) · [Al Dhafra Honey’s message](evidence/al-dhafra-honey.md) · [Screenshots](#6-partnership-and-users) |
 
 | You want to | Go to |
 | --- | --- |
@@ -170,6 +170,8 @@ It first agreed on 18 December, with two conditions. The [listing](https://track
 
 [The emails, word for word](evidence/partnership-la-familia-farm.md).
 
+**Al Dhafra Honey confirmed it is working with us** (25 December, 3:18 PM, on WhatsApp): "Yes, we're working with Team TechNebula on Qadimoon". [The message and its screenshot](evidence/al-dhafra-honey.md).
+
 **Seven people have tested the app. Three were on video calls with us.** One of those three used their own phone; with the other two, one of us shared the screen. We changed it because of what they said. For example, one couldn't find how to add their own business, so the business page now opens with that button. [What they said and what we changed](evidence/testing.md).
 
 ## 7. Changes since Milestone 3
@@ -209,7 +211,7 @@ It first agreed on 18 December, with two conditions. The [listing](https://track
 | New | Why it matters | See it |
 | --- | --- | --- |
 | **Liwa passport** | Families and classes learn about seven places, each fact with its source | [Open](https://track2.technebula.org/passport.html) |
-| **Al Dhafra Honey** | A shop in Al Sila' that asked to be listed. It sells and delivers from its own website. It is not a partner | [Open](https://track2.technebula.org/food.html) |
+| **Al Dhafra Honey** | A shop in Al Sila' that asked to be listed. It sells and delivers from its own website. On 25 December it [confirmed in writing](evidence/al-dhafra-honey.md) that it is working with us | [Open](https://track2.technebula.org/food.html) |
 | **La Familia Farm** | A Liwa farm is working with us, in writing | [Section 6](#6-partnership-and-users) |
 | **Try every side** | One tap each for the visitor, cafe, owner and host | [Open](https://track2.technebula.org/try.html) |
 | **A guided stage, up to They came** | You see a visit from the first tap to the cafe's welcome | [Open](https://track2.technebula.org/stage.html?demo=1) |

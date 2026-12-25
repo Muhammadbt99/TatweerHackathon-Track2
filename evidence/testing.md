@@ -34,6 +34,7 @@ The Liwa data in the app is real (Etihad Rail's timetable, real places and their
 
 - **Sables Cafe in Liwa** agreed in writing on 24 December 2026 to be listed: "It’s an honor, and we’re proud to be part of your inspiring project" ([its message](sables-cafe.md)).
 - **A local business is working with us:** La Familia Farm in Liwa agreed to be listed on 18 December 2026, and confirmed in writing on 19 December that it is working with us ([partnership-la-familia-farm.md](partnership-la-familia-farm.md)).
+- **Al Dhafra Honey**, a shop in Al Sila', confirmed in writing on 25 December 2026 that it is working with us ([its message](al-dhafra-honey.md)).
 
 ## What these sessions show
 
