@@ -81,7 +81,6 @@ fieldset.heard > .heard-tag { display: block; margin-bottom: 6px; }
 .hear .icon { width: 20px; height: 20px; }
 .ask-go { display: flex; flex-wrap: wrap; gap: 10px; }
 .ask-go .mic { line-height: 1.2; }
-#hears { margin: 8px 0 12px; }
 
 /* typing what you couldn't find, and the owners' list by kind */
 .say-wish { margin-bottom: 16px; }

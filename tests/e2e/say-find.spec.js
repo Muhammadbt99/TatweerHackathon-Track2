@@ -34,7 +34,6 @@ test("an owner says it, the form fills in marked, and nothing is sent", async ({
 	const sent = [];
 	page.on("request", (r) => { if (r.method() !== "GET") sent.push(r.url()); });
 	await page.goto("/mine.html?lang=en");
-	await expect(page.locator(".say-note")).toContainText("speech service hears you, not us");
 	await page.getByRole("button", { name: "Say it, we fill in the form" }).click();
 	await expect(page.locator("#status")).toHaveText("Filled in. Check what is marked, then save.");
 	await expect(page.getByLabel("Business name")).toHaveValue("Palm Cafe");
@@ -181,7 +180,7 @@ test("with a key, a photo of the label finds places from our list only", async (
 	await page.goto("/food.html?lang=en&station=liwa");
 	const box = page.locator("#find-again");
 	await box.locator("summary").click();
-	await expect(box).toContainText("The photo goes to Claude, an AI service. We don’t keep it.");
+	await expect(box).toContainText("Claude, an AI service, looks at the photo.");
 	const sent = page.waitForRequest("**/api/find-photo");
 	await box.locator("input[type=file]").setInputFiles("photos/karak.jpg");
 	expect((await sent).postDataBuffer().subarray(0, 2).toString("hex")).toBe("ffd8");
@@ -222,5 +221,4 @@ test("no voice and no speech service: neither button is there", async ({ page })
 	await expect(page.locator(".ask-a")).toContainText("Yes.");
 	await expect(page.locator(".mic")).toHaveCount(0);
 	await expect(page.locator(".hear")).toBeHidden();
-	await expect(page.locator("#hears")).toBeHidden();
 });

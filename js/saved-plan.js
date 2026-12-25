@@ -28,13 +28,12 @@ export const savedLink = app => savedPlaces().length > 0 && el('li', {}, el('but
 
 export function savedSheet(app) {
   app.redoSheet = () => savedSheet(app); // in the other language, if it changes while open
-  const note = el('p', { class: 'quiet' }, savedWord('note'));
   const rows = savedPlaces().map(({ id, name }) => {
     const place = app.data.places.find(p => p.id === id), shown = pick(place?.name ?? name), map = place && mapLink(place);
     const href = map || `food.html?lang=${language()}${isDemo ? '&demo=1' : ''}#${encodeURIComponent(id)}`;
     return el('li', {}, icon(place?.kind ?? 'shop'), el('strong', { dir: 'auto' }, shown),
       el('a', { class: 'link', href, target: map ? '_blank' : null, rel: map ? 'noopener' : null, 'aria-label': `${savedWord(map ? 'map' : 'see')}: ${shown}` }, savedWord(map ? 'map' : 'see')), heart(id, place?.name ?? name));
   });
-  const box = app.sheet(savedWord('title'), rows.length ? el('ul', { class: 'saved-list' }, rows) : el('p', { class: 'quiet' }, savedWord('none')), note);
+  const box = app.sheet(savedWord('title'), rows.length ? el('ul', { class: 'saved-list' }, rows) : el('p', { class: 'quiet' }, savedWord('none')));
   box.addEventListener('close', () => app.redraw(), { once: true }); // the hearts and the link behind it may have changed
 }

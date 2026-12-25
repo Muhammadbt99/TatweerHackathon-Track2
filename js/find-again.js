@@ -11,12 +11,12 @@ import { km } from './eat.js';
 
 export const FIND_WORDS = {
   en: { title: 'What did you buy?', lede: 'We help you find the shop again.', label: 'What you bought, or words from the label', example: 'Sidr honey in a small jar', find: 'Find', photo: 'Use a photo of the label',
-    photoNote: 'The photo goes to Claude, an AI service. We don’t keep it.', looking: 'Looking…', photoFailed: 'The photo didn’t work. Try a few words.', maybe: 'It might be one of these', maybeOne: 'It might be',
+    photoNote: 'Claude, an AI service, looks at the photo.', looking: 'Looking…', photoFailed: 'The photo didn’t work. Try a few words.', maybe: 'It might be one of these', maybeOne: 'It might be',
     where: 'Which station were you near?', more: 'What else do you remember? A word on the bag, or what else they sold.', none: 'Nothing we know fits. Try another word, or the shop’s name.',
     sells: 'On their menu: {what}', named: 'Matches their name', about: 'About them: {what}', kind: 'Only the kind of place matches', pictured: 'Fits your photo',
     message: 'Hello {name}! I bought this in Liwa and I think it was from you: {what}. Was it yours?', messagePhoto: 'Hello {name}! I bought something in Liwa and I think it was from you. May I send you a photo?', ask: 'Ask them', site: 'Their website', menu: 'See their menu' },
   ar: { title: 'ماذا اشتريت؟', lede: 'نساعدك في العثور على المحل مرة أخرى.', label: 'ما اشتريته، أو كلمات من الملصق', example: 'عسل سدر في برطمان صغير', find: 'ابحث', photo: 'استخدم صورة الملصق',
-    photoNote: 'تُرسل الصورة إلى Claude، وهو خدمة ذكاء اصطناعي. لا نحتفظ بها.', looking: 'نبحث…', photoFailed: 'لم تنجح الصورة. جرّب بضع كلمات.', maybe: 'قد يكون أحد هذه', maybeOne: 'قد يكون',
+    photoNote: 'ينظر Claude إلى الصورة، وهو خدمة ذكاء اصطناعي.', looking: 'نبحث…', photoFailed: 'لم تنجح الصورة. جرّب بضع كلمات.', maybe: 'قد يكون أحد هذه', maybeOne: 'قد يكون',
     where: 'قرب أي محطة كنت؟', more: 'ماذا تتذكر أيضًا؟ كلمة على الكيس، أو شيء آخر يبيعونه.', none: 'لا شيء مما نعرفه يطابق. جرّب كلمة أخرى أو اسم المحل.',
     sells: 'في قائمتهم: {what}', named: 'يطابق اسمهم', about: 'عنهم: {what}', kind: 'يطابق نوع المكان فقط', pictured: 'يناسب صورتك',
     message: 'مرحبًا {name}! اشتريت هذا في ليوا وأظن أنه من عندكم: {what}. هل هو لكم؟', messagePhoto: 'مرحبًا {name}! اشتريت شيئًا في ليوا وأظن أنه من عندكم. هل يمكنني إرسال صورة؟', ask: 'اسألهم', site: 'موقعهم', menu: 'شاهد قائمتهم' },

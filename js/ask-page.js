@@ -4,14 +4,13 @@ import { el, icon } from './dom.js';
 import { drawBack } from './back.js';
 import { t, setLanguage, language } from './words.js';
 import { load, started, keepLang } from './store.js';
-import { canListen, hearButton, hush, micButton, stopListening } from './speech.js';
+import { hearButton, hush, micButton, stopListening } from './speech.js';
 import { QUESTION_MOST, askAvailable, askQuestion } from './ask.js';
 
 const $ = id => document.getElementById(id);
 const talk = []; // this visit's questions and answers, on screen only: nothing is saved
 let busy = false;
 
-const HEARS = { en: 'Your phone’s speech service hears you, not us.', ar: 'خدمة الصوت في هاتفك هي التي تسمعك، لا نحن.' };
 const SAY = { en: 'Ask aloud', ar: 'اسأل بصوتك' };
 
 function drawTalk() {
@@ -67,7 +66,6 @@ function drawWords() {
   stopListening();
   $('mic').replaceChildren(...[micButton({ label: SAY[language()], heard: said, done: text => { said(text); $('question').focus(); },
     trouble: words => { $('status').classList.add('wrong'); $('status').textContent = words; } })].filter(Boolean));
-  $('hears').textContent = canListen() ? HEARS[language()] : '';
   $('tries').replaceChildren(...['try1', 'try2', 'try3'].map(key =>
     el('button', { class: 'chip', type: 'button', onclick: () => send(t(`ask.${key}`)) }, t(`ask.${key}`))));
   $('foot').replaceChildren(el('a', { class: 'link', href: `./?lang=${language()}` }, icon('train'), t('ask.back')));
@@ -91,7 +89,7 @@ async function start() {
   drawWords();
   started();
   if (!(await askAvailable())) {
-    $('form').hidden = $('hears').hidden = $('tries').hidden = $('note').hidden = true;
+    $('form').hidden = $('tries').hidden = $('note').hidden = true;
     $('status').textContent = t(navigator.onLine === false ? 'ask.off' : 'ask.none');
   }
   document.body.dataset.ready = 'true';

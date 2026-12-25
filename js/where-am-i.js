@@ -8,12 +8,13 @@ import { now } from './clock.js';
 import { whatsappLink } from './messages.js';
 import { smsLink } from './send-words.js';
 import { mapLink } from './eat.js';
+import { locate } from './locate.js';
 
 export const WHERE_WORDS = {
   en: { button: 'Send where I am', finding: 'Finding where you are…', here: 'I’m here at {time}: {point}{about}\n{link}', about: ' (within about {n} m)', near: 'I’m near {place}, at {time}.\n{link}',
-    pick: 'We couldn’t get your location. What are you near?', whatsapp: 'WhatsApp', sms: 'Text message', message: 'Your message', note: 'It goes only in your message, never to us.', again: 'Try again' },
+    pick: 'We couldn’t get your location. What are you near?', rough: 'This device only knows roughly where you are. What are you near?', whatsapp: 'WhatsApp', sms: 'Text message', message: 'Your message', again: 'Try again' },
   ar: { button: 'أرسل موقعي', finding: 'جارٍ تحديد موقعك…', here: 'أنا هنا الساعة {time}: {point}{about}\n{link}', about: ' (بدقة نحو {n} متر)', near: 'أنا قرب {place}، الساعة {time}.\n{link}',
-    pick: 'لم نتمكن من تحديد موقعك. ما أقرب مكان إليك؟', whatsapp: 'واتساب', sms: 'رسالة نصية', message: 'رسالتك', note: 'يُرسل في رسالتك فقط، ولا يصل إلينا أبدًا.', again: 'حاول مرة أخرى' },
+    pick: 'لم نتمكن من تحديد موقعك. ما أقرب مكان إليك؟', rough: 'هذا الجهاز لا يعرف موقعك إلا تقريبًا. ما أقرب مكان إليك؟', whatsapp: 'واتساب', sms: 'رسالة نصية', message: 'رسالتك', again: 'حاول مرة أخرى' },
 };
 const say = (key, vars = {}, lang = language()) => WHERE_WORDS[lang][key].replace(/\{(\w+)\}/g, (_, k) => vars[k] ?? '');
 const plain = text => text.replace(/[\u2060\u2066-\u2069]/g, ''); // a text message shows no invisible marks
@@ -40,7 +41,6 @@ function whereSheet(app) {
   let redraw = finding, asked = 0;
   app.redoSheet = () => { app.sheet(say('button'), body); redraw(); }; // in the other language, if it changes while open
   app.sheet(say('button'), body);
-  const note = () => el('p', { class: 'quiet' }, say('note'));
 
   function finding() { body.replaceChildren(el('p', { role: 'status' }, say('finding'))); }
   function message(words) { // `words`: () => the text, so it can be written again in the other language
@@ -48,13 +48,13 @@ function whereSheet(app) {
       const text = words(), link = (key, href, cls, more) => el('a', { class: cls, href, ...more }, say(key));
       const chat = cls => link('whatsapp', whatsappLink('', text), cls, { target: '_blank', rel: 'noopener' }), sms = cls => link('sms', smsLink(text), cls);
       body.replaceChildren(el('textarea', { readOnly: true, rows: 4, dir: 'auto', 'aria-label': say('message'), value: text, onfocus: e => e.target.select() }),
-        ...(navigator.onLine === false ? [sms('big'), chat('link wide')] : [chat('big'), sms('link wide')]), note()); // with no internet a text message may still go
+        ...(navigator.onLine === false ? [sms('big'), chat('link wide')] : [chat('big'), sms('link wide')])); // with no internet a text message may still go
     };
     redraw();
     body.querySelector('a').focus({ preventScroll: true });
   }
-  function choose() {
-    redraw = () => body.replaceChildren(el('p', { role: 'status' }, say('pick')),
+  function choose(why = 'none') {
+    redraw = () => body.replaceChildren(el('p', { role: 'status' }, say(why === 'rough' ? 'rough' : 'pick')),
       el('ul', { class: 'where-near' }, nearPlaces(app.data, app.day.trip, app.day.stops).map(p => el('li', {},
         el('button', { type: 'button', onclick: () => { const at = clock(); message(() => nearText(p, at)); } }, icon(p.kind), pick(p.name))))),
       el('button', { type: 'button', class: 'link wide', onclick: look }, say('again')));
@@ -64,9 +64,8 @@ function whereSheet(app) {
     const mine = ++asked, open = () => mine === asked && body.isConnected && document.getElementById('sheet').open;
     redraw = finding;
     finding();
-    if (!navigator.geolocation) { choose(); return; }
-    navigator.geolocation.getCurrentPosition(({ coords }) => { if (open()) { const at = clock(); message(() => hereText(coords, at)); } },
-      () => { if (open()) choose(); }, { enableHighAccuracy: true, timeout: 20000, maximumAge: 30000 });
+    locate().then(coords => { if (open()) { const at = clock(); message(() => hereText(coords, at)); } },
+      error => { if (open()) choose(error.why); });
   }
   look();
 }

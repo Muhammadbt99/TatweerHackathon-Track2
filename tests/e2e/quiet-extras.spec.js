@@ -116,7 +116,6 @@ for (const lang of LANGS) {
 		await button.click();
 		const sheet = page.locator("#sheet");
 		await expect(sheet.locator("textarea")).toHaveValue(/13:00.*22\.98051, 53\.78660/);
-		await expect(sheet).toContainText(words.note);
 		await expect(sheet.locator('a[href^="https://wa.me/?text="]')).toHaveAttribute("href", /22\.98051/);
 		await expect(sheet.locator('a[href^="sms:"]')).toHaveAttribute("href", /22\.98051/);
 		await tidy(page);
@@ -130,12 +129,23 @@ for (const lang of LANGS) {
 		await context.clearPermissions(); // a browser with nobody to ask says no
 		await at(page, "13:00");
 		await withKept(page, lang, "now", { form: form(), order: ["tal-moreeb"], planFor: JSON.stringify(["liwa", DATE, 720, 1200, "car", "town-liwa"]), day: day(["tal-moreeb"]) });
-		await page.evaluate(() => { navigator.geolocation.getCurrentPosition = (ok, no) => no({ code: 1 }); });
+		await page.evaluate(() => { navigator.geolocation.watchPosition = (ok, no) => { no({ code: 1 }); return 1; }; });
 		await page.locator(".where-button").click();
 		await expect(page.locator("#sheet")).toContainText(words.pick);
 		await shot(page, `where-refused-${lang}`);
 		await page.locator("#sheet .where-near button").first().click();
 		await expect(page.locator("#sheet textarea")).toHaveValue(/13:00/);
+	});
+
+	test(`${lang}: only a rough guess, 25 km wide: it is never put in the message`, async ({ page }) => {
+		await at(page, "13:00");
+		await withKept(page, lang, "now", { form: form(), order: ["tal-moreeb"], planFor: JSON.stringify(["liwa", DATE, 720, 1200, "car", "town-liwa"]), day: day(["tal-moreeb"]) });
+		await page.evaluate(() => { navigator.geolocation.watchPosition = (ok) => { ok({ coords: { latitude: 25.1, longitude: 55.1, accuracy: 25000 } }); return 1; }; });
+		await page.clock.install({ time: new Date(await page.evaluate(() => Date.now())) });
+		await page.locator(".where-button").click();
+		await page.clock.fastForward(16000);
+		await expect(page.locator("#sheet")).toContainText(WHERE_WORDS[lang].rough);
+		await expect(page.locator("#sheet textarea")).toHaveCount(0);
 	});
 
 	test(`${lang}: when the day is over: the places, a message, and the next holiday`, async ({ page }) => {

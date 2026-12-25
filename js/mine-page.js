@@ -21,6 +21,7 @@ import { stopListening } from './speech.js';
 import { answerBox } from './wish-answers.js';
 import { getWishes } from './wishes.js';
 import { cameFrom } from './came-from.js';
+import { locate } from './locate.js';
 
 const $ = id => document.getElementById(id);
 const STATIONS = ['liwa', 'madinat-zayed'];
@@ -159,10 +160,10 @@ async function useLink(input) {
 }
 
 function here() {
-  if (!navigator.geolocation) { say(t('own.noLocation'), true); return; }
+  say(t('own.finding'));
   // the owner's own place, asked for by the owner: it becomes the listing's address, nothing else is kept
-  navigator.geolocation.getCurrentPosition(p => setPlace(p.coords.latitude, p.coords.longitude),
-    () => say(t('own.noLocation'), true), { enableHighAccuracy: true, timeout: 15000 });
+  // within 200 m: a pin wider than that sends visitors to the wrong door
+  locate({ most: 200 }).then(p => { say(''); setPlace(p.latitude, p.longitude); }, () => say(t('own.noLocation'), true));
 }
 
 function say(text, wrong = false) {

@@ -5,8 +5,8 @@ import { language } from './words.js';
 import { load, save } from './store.js';
 
 export const SAVED_WORDS = {
-  en: { save: 'Save {place}', title: 'Saved places', map: 'Map', see: 'See it', none: 'Tap a heart to save a place here.', note: 'Kept only on this phone.' },
-  ar: { save: 'احفظ {place}', title: 'الأماكن المحفوظة', map: 'الخريطة', see: 'شاهده', none: 'اضغط على القلب لتحفظ مكانًا هنا.', note: 'محفوظة على هذا الهاتف فقط.' },
+  en: { save: 'Save {place}', title: 'Saved places', map: 'Map', see: 'See it', none: 'Tap a heart to save a place here.' },
+  ar: { save: 'احفظ {place}', title: 'الأماكن المحفوظة', map: 'الخريطة', see: 'شاهده', none: 'اضغط على القلب لتحفظ مكانًا هنا.' },
 };
 const MOST = 60;
 const say = (key, vars = {}) => SAVED_WORDS[language()][key].replace(/\{(\w+)\}/g, (_, k) => vars[k] ?? '');

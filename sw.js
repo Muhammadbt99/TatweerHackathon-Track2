@@ -38,7 +38,7 @@ const FILES = [
   'here.html', 'js/here-page.js', 'js/proof.js', 'css/proof.css', // a guest checks in: the changing code and the page it opens
   'js/not-sent.js', // a tap that waits for a signal
   'js/same-again.js', 'js/saved.js', 'js/saved-plan.js', 'css/saved.css', 'css/extras.css', // same as last time, and saved places
-  'js/sunset.js', 'js/sunset-day.js', 'js/where-am-i.js', 'js/come-back.js', // the sunset, "Send where I am", and "Come back"
+  'js/sunset.js', 'js/sunset-day.js', 'js/where-am-i.js', 'js/locate.js', 'js/come-back.js', // the sunset, "Send where I am", and "Come back"
   'watch.html', 'js/watch-page.js', 'js/watch-link.js', 'js/back-by.js', 'js/send-words.js', 'css/back-by.css', // "Back by": the countdown on your phone and the page your friend opens
 ];
 

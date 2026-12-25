@@ -5,7 +5,7 @@ import { el, icon } from './dom.js';
 import { language } from './words.js';
 import { isDemo } from './store.js';
 import { askAvailable } from './ask.js';
-import { canListen, micButton, stopListening } from './speech.js';
+import { micButton, stopListening } from './speech.js';
 import { PHONE, aboutLine, readBusiness } from './read-business.js';
 import { isArabic } from './food-words.js';
 import { latinDigits, uaeNumber } from './listing.js';
@@ -14,10 +14,10 @@ const TEXT_MOST = 600; // reader.py TEXT_MOST
 export const SAY_WORDS = {
   en: { say: 'Say it, we fill in the form', type: 'Or type or paste it', only: 'Paste it, we fill in the form', label: 'Your business in one sentence', example: 'Palm Cafe, coffee 12 dirhams, karak 5, open 8 to 11 at night',
     fill: 'Fill in the form', filled: 'Filled in. Check what is marked, then save.', nothing: 'We couldn’t read that. Say the name, then each item and its price.', reading: 'Reading…', check: 'Check',
-    phone: 'Your phone’s speech service hears you, not us.', ai: 'Claude, an AI service, reads your words. We don’t keep them.' },
+    ai: 'Claude, an AI service, reads your words.' },
   ar: { say: 'قلها ونحن نملأ النموذج', type: 'أو اكتبها أو الصقها', only: 'الصقها ونحن نملأ النموذج', label: 'نشاطك في جملة واحدة', example: 'مقهى النخلة، قهوة 12 درهمًا، كرك 5، مفتوح من 8 إلى 11 ليلًا',
     fill: 'املأ النموذج', filled: 'امتلأ النموذج. راجع ما عليه علامة، ثم احفظ.', nothing: 'لم نفهم ذلك. قل الاسم، ثم كل صنف وسعره.', reading: 'نقرأ…', check: 'راجع',
-    phone: 'خدمة الصوت في هاتفك هي التي تسمعك، لا نحن.', ai: 'يقرأ كلامك Claude، وهو خدمة ذكاء اصطناعي. لا نحتفظ به.' },
+    ai: 'يقرأ كلامك Claude، وهو خدمة ذكاء اصطناعي.' },
 };
 export const sayWord = key => SAY_WORDS[language()][key];
 
@@ -100,8 +100,8 @@ export function sayBox(form, { say, drawn }) {
     heard: text => { show(); box.value = text; kept = text; }, done: text => { box.value = text; use(text); }, trouble: words => { show(); say(words, true); } });
   const toggle = el('button', { type: 'button', class: mic ? 'link' : 'say-mic', 'aria-expanded': String(open), 'aria-controls': 'say-type', onclick: () => {
     if (open) { open = false; more.hidden = true; toggle.setAttribute('aria-expanded', 'false'); stopListening(); } else { show(); box.focus(); } } }, sayWord(mic ? 'type' : 'only'));
-  const note = el('p', { class: 'say-note' }, canListen() ? sayWord('phone') : '');
-  if (!isDemo) askAvailable().then(yes => { if (yes) note.textContent = [note.textContent, sayWord('ai')].filter(Boolean).join(' '); });
+  const note = el('p', { class: 'say-note' });
+  if (!isDemo) askAvailable().then(yes => { if (yes) note.textContent = sayWord('ai'); });
   const section = el('section', { class: 'say-it', 'aria-label': sayWord('label') }, mic, toggle, more, note);
   return section;
 }

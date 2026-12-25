@@ -10,9 +10,9 @@ export const TEXT_MOST = 200; // reader.py WISH_TEXT_MOST
 
 export const SAY_WISH_WORDS = {
   en: { label: 'Type it in your own words', example: 'Such as oat milk', send: 'Send', reading: 'Sorting…', added: 'Added for owners to see', closest: 'Is it one of these? Tap it to send.',
-    none: 'We have no button for that yet. Is one of these close?', empty: 'What was it? Just name the thing, such as “oat milk”.', ai: 'Claude, an AI service, reads what you type. We keep the things you name, not your sentence.' },
+    none: 'We have no button for that yet. Is one of these close?', empty: 'What was it? Just name the thing, such as “oat milk”.', ai: 'Claude, an AI service, reads what you type.' },
   ar: { label: 'اكتبه بكلماتك', example: 'مثل: حليب شوفان', send: 'أرسل', reading: 'نرتّب…', added: 'أُضيف ليراه أصحاب الأعمال', closest: 'هل هو أحد هذه؟ اضغط عليه لإرساله.',
-    none: 'لا يوجد زر لهذا بعد. هل أحد هذه قريب منه؟', empty: 'ما هو؟ اكتب اسمه فقط، مثل «حليب شوفان».', ai: 'يقرأ ما تكتبه Claude، وهو خدمة ذكاء اصطناعي. نحتفظ بأسماء الأشياء، لا بجملتك.' },
+    none: 'لا يوجد زر لهذا بعد. هل أحد هذه قريب منه؟', empty: 'ما هو؟ اكتب اسمه فقط، مثل «حليب شوفان».', ai: 'يقرأ ما تكتبه Claude، وهو خدمة ذكاء اصطناعي.' },
 };
 const word = key => SAY_WISH_WORDS[language()][key];
 

@@ -150,7 +150,7 @@ function draw() {
   $('brand').querySelector('span').textContent = t('appName');
   const other = language() === 'en' ? 'ar' : 'en';
   Object.assign($('lang'), { textContent: other === 'ar' ? 'عربي' : 'EN', lang: other, title: t('otherLanguage') });
-  for (const key of ['title', 'lede', 'private', 'game', 'classTitle', 'classText']) $(key).textContent = t(`passport.${key}`);
+  for (const key of ['title', 'lede', 'game', 'classTitle', 'classText']) $(key).textContent = t(`passport.${key}`);
   $('row').setAttribute('aria-label', t('passport.places'));
   $('print-class').replaceChildren(icon('print'), t('passport.printClass'));
   $('print-award').replaceChildren(icon('print'), t('passport.printFull'));

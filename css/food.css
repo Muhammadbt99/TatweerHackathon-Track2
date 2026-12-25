@@ -214,8 +214,7 @@
 .wish[open] summary::after { transform: translateY(3px) rotate(225deg); }
 .wish-help p { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 10px 0 0; }
 .wish-help strong { flex-basis: 100%; }
-.wish-lede, .wish-private { margin: 0 0 12px; font-size: 0.9375rem; line-height: 1.45; }
-.wish-private { margin: 10px 0 0; font-size: 0.8125rem; color: var(--earth); }
+.wish-lede { margin: 0 0 12px; font-size: 0.9375rem; line-height: 1.45; }
 .wish-choices { display: flex; flex-wrap: wrap; gap: 8px; }
 .wish-chip:not([aria-pressed="true"]) { background: #fff; }
 .wish-said { margin: 10px 0 0; font-weight: 700; }

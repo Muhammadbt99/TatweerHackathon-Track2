@@ -37,5 +37,4 @@ test("come back: the day's places, what they ordered that day, and the next fixe
 
 test("both languages have the same words", () => {
 	for (const words of [WHERE_WORDS, COME_WORDS]) assert.deepEqual(Object.keys(words.en), Object.keys(words.ar));
-	assert.match(WHERE_WORDS.en.note, /never to us/);
 });

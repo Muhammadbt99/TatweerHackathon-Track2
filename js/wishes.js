@@ -98,8 +98,7 @@ export function wishCard(station, { send = sendWish, sent = new Set(), help = ()
     sayWish(station, { choice, help, sorted: mark }),
     el('p', { class: 'wish-or' }, t('wish.or')),
     el('div', { class: 'wish-choices', role: 'group', 'aria-labelledby': 'wish-title' }, WISHES.map(choice)),
-    said, now,
-    el('p', { class: 'wish-private' }, t('wish.private')));
+    said, now);
   return card;
 }
 

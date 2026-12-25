@@ -107,7 +107,7 @@ function history(app) {
       el('div', { class: 'history-buttons' },
         el('button', { class: 'plain', type: 'button', onclick: () => again(kept) }, t('history.again')),
         el('button', { class: 'plain', type: 'button', onclick: () => share(kept) }, icon('share'), t('history.share')))))),
-    el('p', { class: 'history-note' }, t('history.note'), ' ',
+    el('p', { class: 'history-note' },
       el('button', { class: 'link-button', type: 'button', onclick: () => { if (confirm(t('history.clearSure'))) { forgetTrips(); app.redraw(); } } }, t('history.clear'))));
   return section;
 }

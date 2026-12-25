@@ -21,11 +21,11 @@ import { backByCard } from './back-by.js';
 
 export const SAND_WORDS = {
   en: { title: 'Before the sand', shops: 'Shops, meat and fuel', rescue: 'Free help if you get stuck:', tips: ['Fill the tank', 'Take water', 'Go with a second car', 'Children on bikes: helmet on, adult watching', 'Renting a camp or bike? Don’t send money to someone you don’t know'],
-    police: 'Police', ambulance: 'Ambulance', back: 'I’ll be back by', tell: 'Tell someone', note: 'You choose who. We don’t see it or check you’re back.',
+    police: 'Police', ambulance: 'Ambulance', back: 'I’ll be back by', tell: 'Tell someone', note: 'We don’t check that you’re back.',
     sand: 'the sand near Liwa', on: '{time} on {date}', watch: 'Watch the time: {link}', again: 'New time.',
     text: 'I’m going to {place}. I should be back by {back}. If you can’t reach me by {call}, call 999.' },
   ar: { title: 'قبل الرمال', shops: 'متاجر ولحوم ووقود', rescue: 'مساعدة مجانية إذا علقت:', tips: ['املأ الخزان بالوقود', 'خذ معك ماء', 'اذهب مع سيارة ثانية', 'الأطفال على الدراجات: خوذة وشخص بالغ يراقبهم', 'تستأجر مخيمًا أو دراجة؟ لا ترسل المال إلى شخص لا تعرفه'],
-    police: 'الشرطة', ambulance: 'الإسعاف', back: 'سأعود قبل', tell: 'أخبر شخصًا', note: 'أنت تختار من تخبره. لا نرى الرسالة ولا نتأكد من عودتك.',
+    police: 'الشرطة', ambulance: 'الإسعاف', back: 'سأعود قبل', tell: 'أخبر شخصًا', note: 'نحن لا نتأكد من عودتك.',
     sand: 'الرمال قرب ليوا', on: '{time} يوم {date}', watch: 'تابع الوقت: {link}', again: 'وقت جديد.',
     text: 'أنا ذاهب إلى {place}. من المفترض أن أعود قبل الساعة {back}. إذا لم تتمكن من الوصول إليّ بحلول الساعة {call}، فاتصل بالرقم 999.' },
 };
