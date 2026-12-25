@@ -126,12 +126,12 @@ main { outline: none; }
 .eat-what p { margin: 2px 0 0; font-size: 0.9375rem; color: var(--earth); }
 .eat-go { display: flex; align-items: center; gap: 8px; }
 .eat-map, .eat-call { display: grid; place-items: center; min-width: 48px; min-height: 44px; padding: 0 14px; border-radius: 22px;
-  background: var(--night); color: var(--cream); font-weight: 700; text-decoration: none; }
-.eat-call { padding: 0; background: #efe0bf; color: var(--ink); }
+  background: #efe0bf; color: var(--ink); font-weight: 700; text-decoration: none; }
+.eat-call { padding: 0; background: var(--night); color: var(--cream); } /* telling them comes first, the map second */
 .eat-call .icon { width: 20px; height: 20px; }
 @media (max-width: 480px) { .eat li { column-gap: 10px; } .eat-go { gap: 6px; } .eat-map, .eat-call { min-width: 44px; } .eat-map, .eat-call:not(:has(.icon)) { padding: 0 12px; } } /* so the words keep their room */
 .eat-call:not(:has(.icon)) { padding: 0 14px; font-size: 0.9375rem; }
-@media (max-width: 480px) { .eat li:has(.eat-call) .eat-go { align-items: stretch; flex-direction: column-reverse; } .eat li:has(.eat-call) .eat-call { width: 100%; } }
+@media (max-width: 480px) { .eat li:has(.eat-call) .eat-go { align-items: stretch; flex-direction: column; } .eat li:has(.eat-call) .eat-call { width: 100%; } }
 
 /* Food near the station: a link on Home and on Now */
 .food-link { display: grid; grid-template-columns: 48px minmax(0, 1fr) auto; align-items: center; gap: 12px; min-height: 64px; margin-top: 12px; padding-block: 8px; padding-inline: 10px 16px; border-radius: 20px; text-align: start; background: #fff8e8; color: var(--ink); text-decoration: none; box-shadow: 0 2px 0 #e2cc9c; }

@@ -282,7 +282,9 @@
 /* Places that joined (js/joined.js): the owner's photo, and the hours they post */
 .joined-hours { display: flex; gap: 6px; align-items: center; margin: 4px 0 10px; }
 .joined-hours .icon { width: 18px; height: 18px; flex: none; color: var(--terra); }
-.food-go .joined-plan { grid-column: 1 / -1; flex-direction: row; min-height: 50px; font-size: 1rem; border-radius: 25px; }
+.joined .food-go { grid-template-columns: 1fr 1fr; }
+.joined .food-btn .icon { display: none; }
+.joined .food-go .food-btn:not(.main) { flex-direction: row; min-height: 50px; padding: 6px 8px; gap: 6px; font-size: 0.9375rem; border-radius: 25px; }
 
 /* open when you get there */
 .open-when { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin: 10px 0 4px; font-weight: 600; }

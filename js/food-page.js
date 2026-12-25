@@ -243,7 +243,7 @@ function draw() {
   watcher?.disconnect();
   $('list').replaceChildren(...here.map(card));
   for (const li of $('list').children) watcher?.observe(li);
-  $('online')?.replaceChildren(...onlineSection(ONLINE_SHOPS, price, joinedFor(data.places, station).map(joinedCard))); // shops that deliver, then local places near this station
+  $('online')?.replaceChildren(...onlineSection(ONLINE_SHOPS, price, joinedFor(data.places, station).map(p => joinedCard(p, isDemo || !canWrite(p) ? null : `car.html?lang=${language()}#place=${p.id}`)))); // shops that deliver, then local places near this station
   const info = infoOnlyFor(station); // owners who agreed, but whom visitors cannot go to now
   $('infoOnly')?.replaceChildren(...infoOnlySection(info));
   const examples = examplesFor(station, language(), here.length);
