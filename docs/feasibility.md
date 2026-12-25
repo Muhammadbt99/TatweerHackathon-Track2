@@ -22,7 +22,7 @@ Written 13 Dec 2026, updated 25 Dec 2026. Facts about Liwa come from [sources.md
 | Does it need signal in the desert? | Only for the first visit. After that a service worker keeps every file on the phone. | `sw.js`, `tests/offline.test.js` |
 | Does it call anyone else's servers? | Only the weather forecast (Open-Meteo, free, no key). A test fails if any other app file contains a web address (apart from WhatsApp and map links the user taps). | `tests/offline.test.js` |
 | Accounts, tracking, location? | None. The trip is kept in the phone's own storage. | `js/store.js` |
-| Can a broken change go live? | No, unless it passes our tests. Our server tests each update and tries it beside the old version before it swaps them. If anything fails, the old version stays up. GitHub also checks every push. | `package.json`, `.github/workflows/tests.yml`, [tests/](../tests/) |
+| Can a broken change go live? | An update goes live only if it passes our tests. Our server tests each update and tries it beside the old version before it swaps them. If anything fails, the old version stays up. GitHub also checks every push. | `package.json`, `.github/workflows/tests.yml`, [tests/](../tests/) |
 | What if a file fails to load? | Every page has a small "Something didn't load" note in English and Arabic, with a **Try again** button. | `tests/fallback.test.js` |
 
 ## 2. Who runs it
