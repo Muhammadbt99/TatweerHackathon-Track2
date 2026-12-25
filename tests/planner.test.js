@@ -432,7 +432,9 @@ test('every pair of trains gets a day, and the shortest day with the festival st
 test('each stop says why it is there, from the data', () => {
   const lunchtime = trip({ arrive: 660, depart: 900 });
   const plan = p.comfyPlan(lunchtime, ['fort', 'cafe'], data());
-  assert.deepEqual(p.whyStop(lunchtime, plan, 0, data()), [{ key: 'daylight' }]);
+  assert.deepEqual(p.whyStop(lunchtime, plan, 0, data()), []); // a fort by day needs no reason
+  const evening = trip({ arrive: 1140, depart: 1380 });
+  assert.deepEqual(p.whyStop(evening, p.comfyPlan(evening, ['fort'], data()), 0, data()), [{ key: 'daylight' }]);
   assert.deepEqual(p.whyStop(lunchtime, plan, 1, data()).map(r => r.key), ['lunch', 'local']);
   const farm = p.comfyPlan(trip(), ['farm'], data());
   assert.deepEqual(p.whyStop(trip(), farm, 0, data()), [{ key: 'local' }, { key: 'openUntil', time: 1320 }]);

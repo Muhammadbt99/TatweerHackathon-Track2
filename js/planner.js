@@ -613,7 +613,7 @@ export function whyStop(trip, plan, i, data) {
   return [
     meal && { key: mealName(meal.meal) },
     place.localOwned === true && { key: 'local' },
-    SIGHTS.has(place.kind) && { key: 'daylight' },
+    SIGHTS.has(place.kind) && !inDaylight(stop, trip.date) && { key: 'daylight' }, // only somebody who put it after dark needs telling
     !SIGHTS.has(place.kind) && Number.isFinite(close) && { key: 'openUntil', time: close },
   ].filter(Boolean).slice(0, 2);
 }
