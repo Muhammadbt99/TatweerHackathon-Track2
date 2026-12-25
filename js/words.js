@@ -23,6 +23,9 @@ export const WORDS = {
     badTime: 'Type it like 13:50',
     needBoth: 'Pick both times first', typeBoth: 'Type the times on your ticket',
     ways: { title: 'How are you coming?', train: 'Train', car: 'Car', bus: 'Bus', taxi: 'Taxi', tour: 'Tour' },
+    tours: { open: 'No tour yet? See {n} you can book', title: 'Tours to Liwa', lede: 'They leave from Abu Dhabi. You book on their site.', hours: '{n} hours', upTo: 'Up to {n} people', pickup: 'Hotel pickup', noPickup: 'No hotel pickup',
+      from: 'From Dh {n}, depends on your group', perCar: 'From Dh {n} for the car', askPrice: 'Price on their site', book: 'See and book', yours: 'You run tours? Add yours, free',
+      has: { lunch: 'Lunch', sandboarding: 'Sandboarding', moreeb: 'Tal Moreeb', camels: 'Camel farm', fort: 'Liwa Fort' } },
     startFrom: 'Start from', towns: { 'town-liwa': 'Liwa town', 'town-madinat-zayed': 'Madinat Zayed town' },
 
     // My day
@@ -418,6 +421,9 @@ export const WORDS = {
     badTime: 'اكتبه هكذا 13:50',
     needBoth: 'اختر الوقتين أولًا', typeBoth: 'اكتب الأوقات من تذكرتك',
     ways: { title: 'كيف ستأتي؟', train: 'قطار', car: 'سيارة', bus: 'حافلة', taxi: 'تاكسي', tour: 'جولة' },
+    tours: { open: 'لم تحجز جولة بعد؟ اختر من {n}', title: 'جولات إلى ليوا', lede: 'تنطلق من أبوظبي. الحجز على مواقعهم.', hours: 'المدة بالساعات: {n}', upTo: 'العدد الأقصى: {n}', pickup: 'التوصيل من الفندق', noPickup: 'بدون توصيل من الفندق',
+      from: 'من {n} درهم، حسب عدد المجموعة', perCar: 'من {n} درهم للسيارة', askPrice: 'السعر على موقعهم', book: 'التفاصيل والحجز', yours: 'تنظّم جولات؟ أضف جولتك مجانًا',
+      has: { lunch: 'غداء', sandboarding: 'التزلج على الرمال', moreeb: 'تل مرعب', camels: 'مزرعة إبل', fort: 'حصن ليوا' } },
     startFrom: 'تبدأ من', towns: { 'town-liwa': 'مدينة ليوا', 'town-madinat-zayed': 'وسط مدينة زايد' },
 
     leaveBy: 'لتلحق بقطار {time}، غادر قبل',

@@ -149,3 +149,16 @@
 .cal-day[aria-current] { box-shadow: inset 0 0 0 2.5px var(--terra); }
 .cal-day[aria-pressed=true] { background: var(--night); color: var(--cream); }
 .cal-day[aria-pressed=true] small { color: #f0c069; }
+
+/* Coming by tour: the line that opens the list of tours, and the list (js/tours.js) */
+.tours-open { display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%; min-height: 48px; padding: 6px 16px; border: 0; border-radius: 14px; background: #fffaf0; box-shadow: inset 0 0 0 2px var(--terra); color: var(--terra); font: 700 1rem/1.3 var(--text); text-align: start; cursor: pointer; }
+.tours-open .icon { width: 20px; height: 20px; flex: none; }
+.tours { display: grid; gap: 12px; margin: 12px 0; padding: 0; list-style: none; }
+.tours li { padding: 14px 16px; border-radius: 16px; background: #fffaf0; box-shadow: inset 0 0 0 1px #e2cfa5; }
+.tours h3 { margin: 0; font-size: 1.125rem; color: var(--night); }
+.tours p { margin: 4px 0 0; }
+.tour-by, .tour-facts { font-size: 0.9375rem; color: var(--earth); }
+.tours-lede { margin: 0; text-align: start; }
+.tour-price { font-weight: 700; }
+.tour-book { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; margin-top: 4px; font-weight: 700; color: var(--terra); }
+.tour-book .icon { width: 18px; height: 18px; }

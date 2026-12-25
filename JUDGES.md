@@ -206,7 +206,7 @@ It first agreed on 18 December, with two conditions. The [listing](https://track
 | New | Why it matters | See it |
 | --- | --- | --- |
 | **Two doors** | Home asks one thing: are you coming, or are people coming to you? | [Open](https://track2.technebula.org/) |
-| **Any way you come** | Plan a day by car, bus, taxi, tour or train, and tell the cafe | [Open](https://track2.technebula.org/car.html?demo=1) |
+| **Any way you come** | Plan a day by car, bus, taxi, tour or train, and tell the cafe. No tour yet? See three you can book | [Open](https://track2.technebula.org/car.html?demo=1) |
 | **The bus, with real times** | Tap an X60 departure from Abu Dhabi and get a day around it | [Open](https://track2.technebula.org/?by=bus#train) |
 | **Tell someone when I'll be back** | Before driving on the sand, message a friend the time you should be back | [Open](https://track2.technebula.org/?demo=1&by=car#day) |
 | **Send where I am** | Your spot goes into your own message, to whoever you choose. We never receive it | [Open](https://track2.technebula.org/?demo=1&by=car#now) |

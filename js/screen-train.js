@@ -10,6 +10,7 @@ import { isDemo } from './store.js';
 import { calendarSheet } from './calendar.js';
 import { sameButton, sameNote } from './same-again.js';
 import { time, festivalNote, fixFor } from './screen-day.js';
+import { toursLink } from './tours.js';
 import { busAdvice, busChips, busFor, cityNote } from './from-city.js';
 
 // The words in the sky: a question first, then your answer.
@@ -241,6 +242,7 @@ export function trainScreen(app) {
     finjan(),
     goal,
     waysRow(way => { app.setWay(way); app.redraw(); document.querySelector(`.ways [data-way=${way}]`)?.focus({ preventScroll: true }); }, form.by || 'train'),
+    toursLink(app),
     el('div', { class: `where${road ? ' by-road' : ''}` }, el('div', {}, road && el('label', { class: 'label', htmlFor: 'start-from' }, t('startFrom')), el('div', { class: 'station-pick' }, station)), dayPick),
     sameButton(app, () => { app.redraw(); document.getElementById('time-arrive').focus({ preventScroll: true }); }),
     times,

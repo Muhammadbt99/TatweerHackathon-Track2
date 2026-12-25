@@ -1,0 +1,37 @@
+{
+ "note": "Day tours to Liwa that could be booked when we read their pages. Only what each page says.",
+ "checked": "2026-12-25",
+ "sourceIds": ["tour-headout", "tour-dnata", "tour-locals"],
+ "tours": [
+  {
+   "id": "headout",
+   "name": { "en": "Liwa desert by 4x4, with lunch", "ar": "صحراء ليوا بسيارة دفع رباعي مع الغداء" },
+   "by": "Headout",
+   "hours": 10,
+   "price": 600,
+   "pickup": false,
+   "has": ["lunch", "sandboarding", "moreeb", "camels", "fort"],
+   "url": "https://www.headout.com/abu-dhabi-desert-safari-tickets/from-abu-dhabi-liwa-desert-4x4-safari-in-the-empty-quarter-with-lunch-e-63227/"
+  },
+  {
+   "id": "dnata",
+   "name": { "en": "Private Liwa day in a 4x4", "ar": "يوم خاص في ليوا بسيارة دفع رباعي" },
+   "by": "Desert Rose Tourism, on dnata",
+   "price": 2200,
+   "upTo": 4,
+   "pickup": true,
+   "has": ["lunch", "sandboarding", "camels"],
+   "url": "https://attractions.dnatatravel.com/CdDw8AP6/productDetail/104860"
+  },
+  {
+   "id": "locals",
+   "name": { "en": "Private day with an Emirati guide", "ar": "يوم خاص مع مرشد إماراتي" },
+   "by": "Majid A., on ToursByLocals",
+   "hours": 12,
+   "upTo": 5,
+   "pickup": true,
+   "has": ["moreeb"],
+   "url": "https://www.toursbylocals.com/tours/united-arab-emirates/abu-dhabi/tour-details/visit-the-astonishing-city-of-al-dhafrah---abu-dhabi-western-region-664d245217832fdc0dc00040"
+  }
+ ]
+}
