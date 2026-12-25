@@ -176,6 +176,8 @@ async function guest(id, mine) {
         say(''); done(said); $('main').focus();
       } catch (error) { failed(error); send.disabled = false; }
     });
+    // the lift is the one most guests ask for: the rest wait behind a tap
+    const needChips = mine => chips(NEEDS.filter(mine).map(n => [n, w(`needs.${n}`)]), answer.needs.filter(mine), w('ask.needs'), v => { answer.needs = [...answer.needs.filter(n => !mine(n)), ...v]; }, true);
     $('page').replaceChildren(...head, el('section', { class: 'to-ask' }, el('h2', {}, w('ask.title')),
       el('h3', {}, w('ask.people')), stepper(answer.people, 1, MOST.party, w('ask.people'), n => { answer.people = n; }),
       el('h3', {}, w('ask.how')), chips([...trains.map(m => [m, howText(m)]), [null, w('ask.road')]], answer.train, w('ask.how'), v => { answer.train = v; }),
@@ -184,7 +186,8 @@ async function guest(id, mine) {
         return el('li', {}, el('span', { dir: 'auto' }, el('strong', {}, want.what), el('small', {}, left ? w('ask.left', { n: left }) : w('ask.done'))),
           (left > 0 || answer.brings[i] > 0) && stepper(answer.brings[i], 0, Math.max(left, answer.brings[i]), want.what, n => { answer.brings[i] = n; }));
       }))] : []),
-      el('h3', {}, w('ask.needs')), chips(NEEDS.map(n => [n, w(`needs.${n}`)]), answer.needs, w('ask.needs'), v => { answer.needs = v; }, true), el('p', { class: 'gap-note' }, w('ask.needsWhy')),
+      el('h3', {}, w('ask.needs')), needChips(n => n === 'lift'),
+      el('details', { class: 'to-more', open: answer.needs.some(n => n !== 'lift') }, el('summary', {}, w('ask.else')), needChips(n => n !== 'lift')), el('p', { class: 'gap-note' }, w('ask.needsWhy')),
       send, el('p', { class: 'gap-note' }, w('ask.note'))));
   };
   if (had) done({ ...had.answer, guest: had.guest });

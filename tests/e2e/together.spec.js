@@ -28,6 +28,8 @@ for (const lang of LANGS) {
 		await phone.goto(link);
 		await phone.getByRole("button", { name: new RegExp(say("together.ask.more")) }).first().click();
 		await phone.getByRole("button", { name: say("together.needs.lift") }).click();
+		await phone.getByText(say("together.ask.else"), { exact: true }).click(); // the rest wait behind a tap, and both answers are kept
+		await phone.getByRole("button", { name: say("together.needs.steps") }).click();
 		await phone.getByRole("button", { name: new RegExp(`${say("together.ask.more")}.*chairs`) }).click();
 		await phone.getByRole("button", { name: say("together.ask.send") }).click();
 		await expect(phone.locator(".to-done")).toBeVisible();
@@ -35,6 +37,7 @@ for (const lang of LANGS) {
 		await expect(page.locator(".to-total strong")).toHaveText("3"); // by itself, with no reload
 		await expect(page.locator(".to-pick li")).toHaveCount(1); // which train to meet, how many people, how many cars
 		await expect(page.locator(".to-pick li")).toContainText(say("together.host.car1"));
+		await expect(page.locator(".to-totals").nth(1)).toContainText(say("together.needs.steps"));
 		await page.locator(".to-group").click();
 		await expect(page.locator(".to-group")).toHaveAttribute("aria-pressed", "true");
 		await phone.reload();
