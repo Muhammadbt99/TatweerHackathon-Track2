@@ -34,6 +34,12 @@ export const RULES = {
 // A trip with `by` came by road; one without it came by train. Whoever drives, or is driven, leaves from the last
 // place when they like. A bus goes back from where they got off, and doesn't wait.
 export const WAYS = ['car', 'train', 'bus', 'taxi', 'tour'];
+// How many of you: one tap on a cafe's screen is for up to MOST (visits.py MOST_PEOPLE). A convoy or a tour coach can be
+// more: those plan the day the same way, and call or write to each place instead, so nobody fakes 50 people with a tap.
+export const MOST = 12, BIGGER = [15, 20, 25, 30, 40, 50];
+export const sizesFor = (by, demo = false) => [...Array.from({ length: MOST }, (_, i) => i + 1), ...(!demo && ['car', 'tour'].includes(by) ? BIGGER : [])];
+// one step up or down from n, staying in the list
+export const nextSize = (n, by, way, demo) => { const sizes = sizesFor(way, demo); return (by > 0 ? sizes.find(x => x > n) : sizes.findLast(x => x < n)) ?? (by > 0 ? sizes.at(-1) : 1); };
 export const byRoad = trip => !!trip.by;
 export const goesBack = trip => !trip.by || trip.by === 'bus';
 // The two towns, as a place to start from. Their drives are borrowed from a place in the middle of each.

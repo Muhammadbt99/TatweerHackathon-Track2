@@ -6,7 +6,7 @@ import { t, setLanguage, language, pick } from './words.js';
 import { forget, isDemo, load, save, started, keepLang } from './store.js';
 import { now } from './clock.js';
 import { toMinutes, departAfter, dubaiDate, dubaiMinutes, addDays } from './time.js';
-import { RULES, TOWNS, WAYS } from './rules.js';
+import { RULES, TOWNS, WAYS, sizesFor } from './rules.js';
 import { snapTrains, runsOn, suggestPlan } from './planner.js';
 import { loadData } from './data.js';
 import { buildScene, setHour } from './scene.js';
@@ -82,6 +82,7 @@ export const app = {
   // Train, car, bus, taxi or tour. The times stay; for a train they move to one that runs.
   setWay(way) {
     app.form.by = way === 'train' ? '' : way;
+    app.form.people = Math.min(app.form.people, sizesFor(app.form.by, isDemo).at(-1)); // 40 on a coach is not 40 in a taxi
     if (tooLateToday(app.form)) app.form.date = addDays(app.form.date, 1);
     app.fitTimes();
     app.saveForm();

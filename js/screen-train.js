@@ -3,7 +3,7 @@ import { el, svgEl, icon } from './dom.js';
 import { t, tripWords, pick, dateText, language, lengthText, leaveByText, peopleText } from './words.js';
 import { tidyTime, toMinutes, addDays, dubaiDate, dubaiMinutes, departAfter, clockText } from './time.js';
 import { homeArrives, homeRuns, runsOn, festivalNeeds, suggestPlan } from './planner.js';
-import { TOWNS, WAYS } from './rules.js';
+import { TOWNS, WAYS, nextSize } from './rules.js';
 import { now } from './clock.js';
 import { withGoal } from './goal.js';
 import { isDemo } from './store.js';
@@ -172,14 +172,22 @@ export function trainScreen(app) {
   const unit = () => (form.people === 1 ? t('person') : peopleText(form.people).replace(/\d+\s*/, ''));
   const counted = el('span', {}, unit());
   const step = by => {
-    form.people = Math.min(12, Math.max(1, form.people + by));
+    form.people = nextSize(form.people, by, form.by, isDemo);
     count.textContent = form.people;
     counted.textContent = unit();
     less.disabled = form.people === 1;
     changed();
   };
-  const less = el('button', { type: 'button', 'aria-label': t('fewer'), disabled: form.people === 1, onclick: () => step(-1) }, icon('minus'));
-  const more = el('button', { type: 'button', 'aria-label': t('more'), onclick: () => step(1) }, icon('plus'));
+  // a tap is one step; holding it keeps counting, for a coach of 40
+  let timer = null, ran = false;
+  const stop = () => clearTimeout(timer);
+  const held = by => ({
+    onpointerdown: () => { ran = false; stop(); const again = () => { if (!less.isConnected) return; ran = true; step(by); timer = setTimeout(again, 130); }; timer = setTimeout(again, 450); },
+    onpointerup: stop, onpointerleave: stop, onpointercancel: stop, oncontextmenu: e => e.preventDefault(),
+    onclick: e => { stop(); if (!ran || e.detail === 0) step(by); ran = false; },
+  });
+  const less = el('button', { type: 'button', 'aria-label': t('fewer'), disabled: form.people === 1, ...held(-1) }, icon('minus'));
+  const more = el('button', { type: 'button', 'aria-label': t('more'), ...held(1) }, icon('plus'));
 
   function submit() {
     accept('arrive', boxes.arrive.input.value, true);

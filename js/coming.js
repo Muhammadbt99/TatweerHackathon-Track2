@@ -9,6 +9,7 @@ import { comfyPlan } from './planner.js';
 import { boardSays, byCar, cafeNow, canReceive, makeVisit, newId, sentEntry } from './visits.js';
 import { isAlone, post } from './post.js';
 import { isDayOf } from './live.js';
+import { MOST } from './rules.js';
 import { time } from './screen-day.js';
 import { timeFlaps } from './flaps.js';
 import { makeSound } from './sound.js';
@@ -188,7 +189,8 @@ export async function findBoards(app) {
 // ---------- on My day ----------
 
 // Can this place's screen show your visit? (Only places whose owner agreed, or the demo's cafe.)
-export const canTell = (app, place) => canReceive(place, { demo: isDemo, boards }) && !isOver(app, place.id);
+// More than MOST of you: a call, not a tap.
+export const canTell = (app, place) => app.form.people <= MOST && canReceive(place, { demo: isDemo, boards }) && !isOver(app, place.id);
 
 // The line under a place: the button, or what its board says now.
 export function comingRow(app, place) {
@@ -215,7 +217,7 @@ export function comingRow(app, place) {
     return el('div', { class: 'told' },
       el('p', { class: 'flag' }, t('stillSays', sentWords(app, place.id))),
       app.sent[place.id].wait && el('small', {}, `${t('waiting')}. ${t('waitingWhy')}`),
-      el('button', { class: 'coming', type: 'button', 'data-coming': place.id, onclick: open }, icon('bell'), t('sendChange')));
+      app.form.people > MOST ? el('small', {}, t('car.more')) : el('button', { class: 'coming', type: 'button', 'data-coming': place.id, onclick: open }, icon('bell'), t('sendChange')));
   }
   if (!canTell(app, place)) return null;
   // The main thing to do on this stop, so it gets a box of its own and one line on what it does.

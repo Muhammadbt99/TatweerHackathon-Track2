@@ -14,12 +14,12 @@ import { cafeNow, makeCarVisit, newId, todaysSays, withOwnerSays } from './visit
 import { reviewCard } from './reviews.js';
 import { timeFlaps } from './flaps.js';
 import { post } from './post.js';
+import { BIGGER, MOST } from './rules.js'; // BIGGER only where they phone: no board to fill
 import { callLink, canWrite, instagramButton, visitMessage, whatsappLink } from './messages.js';
 
 const $ = id => document.getElementById(id);
 const STEP = 15, FIRST = 6 * 60, LAST = 27 * 60 + 45, // the cafe's day ends at 04:00
-   DAYS = 7, MOST = 12, // the same as on My train
-   BIGGER = [15, 20, 25, 30, 40, 50], // only where they phone: no board to fill
+   DAYS = 7,
   STAY = 15; // at least this long before they close
 const params = new URLSearchParams(location.search);
 const time = minutes => `⁦${clockText(minutes)}⁩`; // times read left to right, even inside Arabic

@@ -1,7 +1,7 @@
 // The short lists that slide up over a screen.
 import { el, icon } from './dom.js';
 import { t, pick, language, lengthText, phoneShown } from './words.js';
-import { RULES, TOWNS } from './rules.js';
+import { MOST, RULES, TOWNS } from './rules.js';
 import { tryPlace, comfyPlan, runsOn } from './planner.js';
 import { taxiEstimate } from './rides.js';
 import { span, time } from './screen-day.js';
@@ -108,7 +108,7 @@ export function ridesSheet(app) {
 // A ride between any two public places: open for people who came by road. By train the ride from the station comes first.
 function rideCard(app) {
   const { by, date, people, arrive } = app.form, { pickups, rides, drives } = app.data;
-  const card = anyRide({ places: pickups, rides, km: drives.km, date, people, at: toMinutes(arrive),
+  const card = anyRide({ places: pickups, rides, km: drives.km, date, people: Math.min(people, MOST), at: toMinutes(arrive),
     from: by ? 'mezairaa-bus' : 'liwa-station', to: app.order?.includes('liwa-village') ? 'liwa-village' : 'tal-moreeb' });
   return by ? card : el('details', { class: 'gap-more any-more' }, el('summary', {}, t('rideElse')), card);
 }
