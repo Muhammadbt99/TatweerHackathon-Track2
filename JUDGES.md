@@ -183,7 +183,7 @@ It first agreed on 18 December, with two conditions. The [listing](https://track
 
 **Savage Club UAE, who camp in Liwa, told us what is hard** (25 December, by email): "finding up-to-date information about essentials near Liwa, such as fresh meat for camping, fuel stations, opening hours and facilities for larger groups". This is feedback, not a partnership. [What we did about it](#changes-after-people-talked-to-us).
 
-**Ten people outside our team have tested the app on recorded video calls with us.** Of the first three, one used their own phone; with the other two, one of us shared the screen. We changed it because of what they said. For example, one couldn't find how to add their own business, so the business page now opens with that button. [What they said and what we changed](evidence/testing.md).
+**Ten people outside our team have tested the app on recorded video calls with us,** and at least six of them have been to Liwa. Of the first three, one used their own phone; with the other two, one of us shared the screen. We changed it because of what they said. For example, one couldn't find how to add their own business, so the business page now opens with that button. [What they said and what we changed](evidence/testing.md).
 
 ## 7. Changes since Milestone 3
 

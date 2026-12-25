@@ -122,7 +122,7 @@ To add a station, we add its places and times. Liwa and Madinat Zayed work today
 
 ## 7. Evidence
 
-- **10 people outside our team have tested the app** on recorded video calls. One said "overall well built, quite easy to understand". What they said, and what we changed: [evidence/testing.md](evidence/testing.md).
+- **10 people outside our team have tested the app** on recorded video calls. At least six of them have been to Liwa. One said "overall well built, quite easy to understand". What they said, and what we changed: [evidence/testing.md](evidence/testing.md).
 - **La Familia Farm in Liwa confirmed in writing** on 19 December 2026 that it is working with us on Qadimoon. It shows as **Coming soon**, because its egg sales are paused and it takes no visitors.
 - **Al Dhafra Honey in Al Sila' confirmed in writing** on 25 December 2026 that it is working with us on Qadimoon. Its prices and its own website are in the app ([its message, on WhatsApp](evidence/al-dhafra-honey.md)).
 - **Sables Cafe in Liwa agreed in writing** on 24 December 2026 to be listed, and is happy for us to mention it to the judges. It has its own card in the app, and the planner can put it in a day ([its message, on Instagram](evidence/sables-cafe.md)).
