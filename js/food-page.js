@@ -6,7 +6,7 @@ import { drawBack } from './back.js';
 import { t, pick, setLanguage, language, dateText } from './words.js';
 import { now } from './clock.js';
 import { clockText, DAY, dubaiDate, toMinutes } from './time.js';
-import { RULES } from './rules.js';
+import { RULES, startOf } from './rules.js';
 import { load, save, started, isDemo, keepLang } from './store.js';
 import { loadData } from './data.js';
 import { whereToEat, km } from './eat.js';
@@ -83,8 +83,8 @@ function orderText(p, picked, takeHome) {
   const lines = picked.lines.map(l => (l.item.price === null || l.item.price === undefined
     ? t('food.orderLine', { n: l.n, item: itemName(l.item) })
     : t('food.orderLinePrice', { n: l.n, item: itemName(l.item), price: price(l.n * l.item.price) })));
-  const coming = form?.arrive && !form.by ? t('food.orderTrain', { time: form.arrive, date: dateText(form.date) }) : null;
-  const home = form?.depart && !form.by && takeHome ? t('food.orderHome', { train: form.depart, back: backBy(form) }) : null;
+  const coming = form?.arrive ? t(form.by ? 'food.orderRoad' : 'food.orderTrain', { time: form.arrive, date: dateText(form.date) }) : null;
+  const home = !form?.depart || !takeHome ? null : form.by ? t('food.orderRoadHome', { time: form.depart }) : t('food.orderHome', { train: form.depart, back: backBy(form) });
   return [t('food.orderHello', { name: p.name }), '', ...lines, '',
     picked.total > 0 ? t('food.orderTotal', { total: price(picked.total) }) : null, coming, home, t('food.orderPay')].filter(l => l !== null).join('\n');
 }
@@ -257,13 +257,16 @@ function draw() {
   $('wishes').replaceChildren(wishCard(station, { sent: wished, help: helpNow, open: Boolean($('wishes').querySelector('details')?.open) }));
   $('status').textContent = local === null ? t('food.offline') : here.length || examples.length ? '' : t('food.none');
   $('moreTitle').textContent = t('food.more');
-  drawOpen(s ? whereToEat(data, s, s, dubaiDate(now())) : []);
+  const trip = tripHere({ station }), from = trip?.by && startOf({ start: `town-${station}`, ...trip }); // no start chosen: the town itself, as the planner does
+  begins = data.places.find(p => p.id === from && typeof p.lat === 'number') ?? null;
+  drawOpen(s ? whereToEat(data, s, begins ?? s, dubaiDate(now())) : []);
   $('foot').replaceChildren(
     el('a', { class: 'link', href: 'mine.html' }, icon('plus'), t('food.add')));
   open();
 }
 
 // The places to eat, with the ones open when you get there first. "When" starts at your saved trip, or now.
+let begins = null; // where a trip by road starts, to measure from; by train it is the station
 let when = null; // 'now', 'trip' or minutes of today, once chosen
 function drawOpen(places) {
   const today = dubaiDate(now()), minute = Math.floor((now() - Date.parse(`${today}T00:00:00+04:00`)) / 60000);
@@ -281,10 +284,10 @@ function drawOpen(places) {
   const said = new Map(rows.map(r => [r.place.row.id, { group: r.group, text: openText(r, r.place) }]));
   // the words that say you're coming, for the time chosen here: car.html writes them, then calls or opens WhatsApp or Instagram
   const tell = p => !isDemo && canWrite(full(p)) ? `car.html?lang=${language()}#place=${p.id}${when === 'now' ? '' : `&date=${at.date}&at=${at.minutes}`}${trip ? `&people=${trip.people}` : ''}` : null;
-  const list = groups => eatList(rows.filter(r => groups.includes(r.group) === true).map(r => r.place.row), false, p => said.get(p.id), tell);
+  const list = groups => eatList(rows.filter(r => groups.includes(r.group) === true).map(r => r.place.row), Boolean(begins), p => said.get(p.id), tell);
   const shut = rows.filter(r => r.group === 'closed').length;
   $('more').replaceChildren(el('label', { class: 'open-when' }, el('span', {}, t('food.openWhen')), choose),
-    el('p', { class: 'quiet' }, t('eat.fromStation')),
+    el('p', { class: 'quiet' }, t(begins ? 'eat.fromStart' : 'eat.fromStation')),
     list(['left', 'open', 'unknown']),
     ...(shut ? [el('details', { class: 'gap-more' }, el('summary', {}, t('food.openShut', { n: shut })), list(['closed']))] : []));
 }

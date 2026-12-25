@@ -276,3 +276,18 @@ test("the link in \"Before the sand\" opens the shops and fuel, already unfolded
 	await page.locator(".sand-shops").click();
 	await expect(page.locator(".stock[open] .eat li")).toHaveCount(6);
 });
+
+test("by car: distances are from where the day starts, and an order says when, with no train in it", async ({ page }) => {
+	await page.route("**/api/listings", route => route.fulfill({ json: { ok: true, listings: [] } }));
+	await page.addInitScript(() => localStorage.setItem("liwa.form", JSON.stringify({ station: "liwa", by: "car", date: "2099-01-01", arrive: "16:00", depart: "21:00", people: 3 })));
+	await page.goto("/food.html?lang=en&station=liwa");
+	await expect(page.locator("#more")).toContainText("Distances are from where you start.");
+	await page.locator("#examples summary").click();
+	const first = page.locator("#examples .food-card").first();
+	await first.getByRole("button", { name: "Menu" }).click();
+	await first.getByRole("button", { name: "One more Chicken machboos" }).click();
+	await first.getByRole("button", { name: "To take home" }).click();
+	await expect(first.locator(".example-message")).toContainText("any time after 16:00");
+	await expect(first.locator(".example-message")).toContainText("I set off home at 21:00");
+	await expect(first.locator(".example-message")).not.toContainText("train");
+});
