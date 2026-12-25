@@ -135,7 +135,8 @@ function trainCalendar(days) {
       calMade = saved;
       said.textContent = saved ? t('trainCal.made') : '';
     } }, icon('clock'), t('trainCal.button')),
-      el('a', { class: 'door-link', href: `door.html?lang=${language()}` }, icon('print'), t('door.link'))),
+      el('a', { class: 'door-link', href: `door.html?lang=${language()}` }, icon('print'), t('door.link')),
+      el('a', { class: 'door-link', href: `today.html?lang=${language()}` }, icon('print'), t('frontDesk.link'))),
     said);
 }
 
