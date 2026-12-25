@@ -5,6 +5,7 @@ import { test } from "node:test";
 import { shape } from "../js/data.js";
 import { choosePlans, driveMinutes, festivalFix, isLocalStop, openPeriods, suggestPlan } from "../js/planner.js";
 import { RULES, startOf } from "../js/rules.js";
+import { taxiEstimate } from "../js/rides.js";
 import { readTripCode, tripCode, tripOf } from "../js/trips.js";
 import { byCar, makeVisit } from "../js/visits.js";
 import { WORDS, tripWords } from "../js/words.js";
@@ -129,4 +130,19 @@ test("arriving at eight, nobody sits for hours in one shop or cafe until the fes
 	assert.equal(plan.stops.at(-1).id, "liwa-village");
 	assert.ok(plan.stops.length > RULES.maxPlaces);
 	assert.equal(choosePlans(day, data.plan).other, null); // and no offer of a busier day
+});
+
+test("a bus that stops at the festival, for 90 minutes: the day is the festival, with no taxi", () => {
+	const day = { ...trip, by: "bus", start: "liwa-village", backBefore: 10, arrive: 1020, depart: 1110 }, plan = suggestPlan(day, data.plan);
+	assert.deepEqual(plan.stops.map((s) => s.id), ["liwa-village"]);
+	assert.equal(taxiEstimate(day, plan, data.rides, data.km), null);
+});
+
+test("a car in Madinat Zayed for the day goes on to the festival; a Liwa day never drives up there", () => {
+	const up = { ...trip, station: "madinat-zayed", start: "town-madinat-zayed", arrive: 480, depart: 1200 };
+	assert.equal(suggestPlan(up, data.plan).stops.at(-1).id, "liwa-village");
+	const near = (p) => p.stops.every((s) => data.places.find((x) => x.id === s.id).nearestStation === "liwa");
+	assert.ok(near(suggestPlan({ ...trip, arrive: 480, depart: 1200 }, data.plan)));
+	assert.equal(tripWords(up, "arriveHere", {}, "en"), "You reach Madinat Zayed");
+	assert.equal(tripWords(trip, "arriveHere", {}, "en"), "You reach Liwa");
 });

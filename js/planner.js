@@ -268,10 +268,13 @@ function better(a, b) {
 // Nothing near another station either: an hour in a taxi is no way to spend three.
 export const suggestPlan = (trip, data) => choosePlans(trip, data).plan; // null: nothing fits
 
+// A car with most of a day drives on from Madinat Zayed to Liwa and the festival: no station holds it (null).
+const reach = trip => (trip.station === 'madinat-zayed' && byRoad(trip) && !goesBack(trip) && trip.depart - trip.arrive >= RULES.farDay ? null : trip.station);
+
 // The places we may suggest from this station (the gap map counts the same ones as open).
 export const suggestable = (place, station, drives, start = station) =>
   (place.status === 'open' || (place.status === 'check' && SIGHTS.has(place.kind)))
-  && (!place.nearestStation || place.nearestStation === station)
+  && (!station || !place.nearestStation || place.nearestStation === station)
   && driveMinutes(drives, start, place.id) !== null;
 
 // The same search, and the busier day we did not pick, if any: { plan, other }.
@@ -320,7 +323,7 @@ function fillDay(trip, plan, data) {
   while (tooLong(day) > 0 && day.order.length < RULES.mostPlaces) {
     let best = null;
     for (const p of data.places) {
-      if (day.order.includes(p.id) || !suggestable(p, trip.station, data.drives, startOf(trip))) continue;
+      if (day.order.includes(p.id) || !suggestable(p, reach(trip), data.drives, startOf(trip))) continue;
       for (const order of withOneMore(day.order, p.id)) {
         const next = comfyPlan(trip, order, data);
         if (!next.ok || !allInDaylight(next, byId, trip.date) || next.stops.some(s => s.begin - s.arrive > RULES.maxWait)
@@ -338,13 +341,14 @@ function fillDay(trip, plan, data) {
 
 function search(trip, data) {
   const byId = placesById(data.places);
-  const choices = data.places.filter(p => suggestable(p, trip.station, data.drives, startOf(trip))).map(p => p.id).sort();
+  const choices = data.places.filter(p => suggestable(p, reach(trip), data.drives, startOf(trip))).map(p => p.id).sort();
 
   let top = null;
   // For each number of meals and festivals ("1|1": one meal and the festival), the plan with the
   // least driving, after local places and different kinds. Four minutes of waiting count as one of driving:
   // two minutes more in the car are worth an afternoon at the dunes instead of the cafe.
   const lean = new Map();
+  let short = null; // the festival, for less time than we would like
   let withLocal = null; // the best day with somebody's own cafe, shop or farm in it
   const leanLocal = new Map(); // and, for days as good as that one, the one with the least driving
   const asGood = w => w.slice(0, 6).join('|'); // the same festival, taxi, meals and local places
@@ -361,6 +365,7 @@ function search(trip, data) {
         const less = leanLocal.get(asGood(w));
         if (plan.stops.every(x => x.begin - x.arrive <= RULES.maxWait) && (!less || better(leanScore(plan, s), less.score))) leanLocal.set(asGood(w), { plan: { ...plan, order: [...order] }, score: leanScore(plan, s) });
       }
+      if (plan.cut && s[1] && (!short || plan.stops.at(-1).leave > short.stops.at(-1).leave)) short = { ...plan, order: [...order] };
       if (plan.cut) return tryDeeper(order); // a shorter festival is only for making room for that one place
       if (!top || better(s, top.score)) top = { plan: { ...plan, order: [...order] }, score: s };
       if (plan.stops.every(x => x.begin - x.arrive <= RULES.maxWait) && (!old || better(leanScore(plan, s), old.score))) {
@@ -374,7 +379,7 @@ function search(trip, data) {
     for (const id of choices) if (!order.includes(id)) tryFrom([...order, id]);
   };
   tryFrom([]);
-  if (!top) return { plan: null, other: null };
+  if (!top) return { plan: short, other: null }; // a short time at the festival is better than no plan
 
   // No driving out, back to town and out again when a day just as good drives far less.
   const straight = withLocal && leanLocal.get(asGood(withLocal.score));
@@ -544,7 +549,7 @@ export function trainPairs(trains, station, date) {
 
 // The festival you could visit from this station on this date, or null.
 export const festivalFor = (trip, data) => data.places.find(p => p.kind === 'festival' && p.status === 'open'
-  && runsOn(p, trip.date) && (!p.nearestStation || p.nearestStation === trip.station)
+  && runsOn(p, trip.date) && (!reach(trip) || !p.nearestStation || p.nearestStation === reach(trip))
   && driveMinutes(data.drives, startOf(trip), p.id) !== null) ?? null;
 
 // Is there time for the festival with these trains, if you went for nothing else?

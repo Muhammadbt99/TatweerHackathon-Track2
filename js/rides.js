@@ -35,6 +35,7 @@ export function taxiEstimate(trip, plan, rides, km) {
     if (d === null) return null;
     total += fare(taxi.price, d, times[i]);
   }
+  if (!total) return null; // nowhere to ride to
   const cars = carsFor(trip.people, taxi.seats ?? RULES.taxiSeats);
   return { cars, ...range(total * cars) };
 }

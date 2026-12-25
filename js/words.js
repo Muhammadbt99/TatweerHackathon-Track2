@@ -345,16 +345,16 @@ export const WORDS = {
     // ---- the same words for people who come by road: a car, taxi or tour leaves when they like; a bus doesn't wait ----
     road: {
       car: {
-        arrives: 'I reach Liwa at', leaves: 'I head home at', hero: 'A day in Liwa?', trainArrives: 'You reach Liwa', arriveHere: 'You reach Liwa',
+        arrives: 'I reach {town} at', leaves: 'I head home at', hero: 'A day in {town}?', trainArrives: 'You reach {town}', arriveHere: 'You reach {town}',
         leaveBy: 'Head home at', leaveByOn: 'On {date}, head home at', leaveForTrain: 'Head home', trainHome: 'Head home', trainAt: 'Head home {time}',
         backAt: '', before: '', goneOut: 'That time has passed today.', nothingMore: 'Try a longer day.', festNoTrain: 'Try a longer day.',
         dayReady: 'Your plan is ready. It starts on {date}.', leaveStation: 'Set off at {time}', overnight: 'You head home the next morning. This plan does not cover the night: arrange somewhere to stay.',
         fromLast: '', miss: 'Time to go', gone: 'Time to head home', shutLeave: 'Head home at {time}', shutTrain: 'Nothing else fits today.', cannotMove: 'You head home at {time}. To stay longer, change your times.',
-        shareArrive: '{time} reach Liwa', shareLeave: '{time} head home', shareTrain: '', alarmEvent: 'Head home from Liwa', alarmLeave: 'Time to head home',
+        shareArrive: '{time} reach {town}', shareLeave: '{time} head home', shareTrain: '', alarmEvent: 'Head home from {town}', alarmLeave: 'Time to head home',
         driverBack: '', driverBackNow: '', driverTrain: 'We head home at {time}.',
       },
       bus: {
-        arrives: 'My bus gets in at', leaves: 'My bus leaves at', hero: 'A day in Liwa?', trainArrives: 'Your bus gets in', arriveHere: 'Your bus gets in',
+        arrives: 'My bus gets in at', leaves: 'My bus leaves at', hero: 'A day in {town}?', trainArrives: 'Your bus gets in', arriveHere: 'Your bus gets in',
         leaveBy: 'For the {time} bus, leave by', leaveByOn: 'For the {time} bus on {date}, leave by', leaveForTrain: 'Leave for the bus', trainHome: 'Your bus home', trainAt: 'Bus home {time}',
         backAt: 'Back at the bus stop', before: '{n} min before your bus', goneOut: 'This bus has already left today.', nothingMore: 'Try a longer day.', festNoTrain: 'Try a longer day.',
         dayReady: 'Your plan is ready. It starts on {date}.', leaveStation: 'Set off at {time}', overnight: 'Your bus home is the next morning. This plan does not cover the night: arrange somewhere to stay.',
@@ -735,16 +735,16 @@ export const WORDS = {
     comingWhy: 'يرون عددكم ووقت وصولكم. بلا أسماء.',
     road: {
       car: {
-        arrives: 'أصل إلى ليوا', leaves: 'أعود إلى البيت', hero: 'يوم في ليوا؟', trainArrives: 'تصل إلى ليوا', arriveHere: 'تصل إلى ليوا',
+        arrives: 'أصل إلى {town}', leaves: 'أعود إلى البيت', hero: 'يوم في {town}؟', trainArrives: 'تصل إلى {town}', arriveHere: 'تصل إلى {town}',
         leaveBy: 'انطلق إلى البيت الساعة', leaveByOn: 'يوم {date}، انطلق إلى البيت الساعة', leaveForTrain: 'انطلق إلى البيت', trainHome: 'انطلق إلى البيت', trainAt: 'العودة إلى البيت {time}',
         backAt: '', before: '', goneOut: 'فات هذا الوقت اليوم.', nothingMore: 'جرّب يومًا أطول.', festNoTrain: 'جرّب يومًا أطول.',
         dayReady: 'خطتك جاهزة. تبدأ يوم {date}.', leaveStation: 'انطلق الساعة {time}', overnight: 'ستعود صباح اليوم التالي. هذه الخطة لا تشمل الليل: رتّب مكانًا للمبيت.',
         fromLast: '', miss: 'حان وقت الانطلاق', gone: 'حان وقت العودة', shutLeave: 'انطلق إلى البيت الساعة {time}', shutTrain: 'لا يوجد مكان آخر يناسب وقتك اليوم.', cannotMove: 'ستعود الساعة {time}. للبقاء أكثر، غيّر الأوقات.',
-        shareArrive: '{time} الوصول إلى ليوا', shareLeave: '{time} العودة إلى البيت', shareTrain: '', alarmEvent: 'العودة من ليوا إلى البيت', alarmLeave: 'حان وقت العودة إلى البيت',
+        shareArrive: '{time} الوصول إلى {town}', shareLeave: '{time} العودة إلى البيت', shareTrain: '', alarmEvent: 'العودة من {town} إلى البيت', alarmLeave: 'حان وقت العودة إلى البيت',
         driverBack: '', driverBackNow: '', driverTrain: 'نعود إلى البيت الساعة {time}.',
       },
       bus: {
-        arrives: 'تصل حافلتي', leaves: 'تغادر حافلة العودة', hero: 'يوم في ليوا؟', trainArrives: 'تصل حافلتك', arriveHere: 'تصل حافلتك',
+        arrives: 'تصل حافلتي', leaves: 'تغادر حافلة العودة', hero: 'يوم في {town}؟', trainArrives: 'تصل حافلتك', arriveHere: 'تصل حافلتك',
         leaveBy: 'لتلحق بحافلة {time}، غادر قبل', leaveByOn: 'لتلحق بحافلة {time} يوم {date}، غادر قبل', leaveForTrain: 'غادر إلى الحافلة', trainHome: 'حافلة العودة', trainAt: 'حافلة العودة {time}',
         backAt: 'العودة إلى موقف الحافلة', before: 'قبل حافلتك بـ {n} دقيقة', goneOut: 'غادرت هذه الحافلة اليوم.', nothingMore: 'جرّب يومًا أطول.', festNoTrain: 'جرّب يومًا أطول.',
         dayReady: 'خطتك جاهزة. تبدأ يوم {date}.', leaveStation: 'انطلق الساعة {time}', overnight: 'حافلة العودة صباح اليوم التالي. هذه الخطة لا تشمل الليل: رتّب مكانًا للمبيت.',
@@ -851,7 +851,8 @@ export const nextDayText = minutes => (minutes >= DAY ? t('nextDay') : '');
 export const clockDay = minutes => (minutes >= DAY ? `${clockText(minutes)} (${nextDayText(minutes)})` : clockText(minutes));
 
 // The words for how this trip comes: "Your train home", "Your bus home", or "Head home" for whoever drives.
-export const tripWords = (trip, key, vars = {}, code = lang) => t(trip.by ? `road.${trip.by === 'bus' ? 'bus' : 'car'}.${ROAD_KEY[key] ?? key}` : key, vars, code);
+export const tripWords = (trip, key, vars = {}, code = lang) => t(trip.by ? `road.${trip.by === 'bus' ? 'bus' : 'car'}.${ROAD_KEY[key] ?? key}` : key, { town: TOWN_NAMES[trip.station]?.[code] ?? TOWN_NAMES.liwa[code], ...vars }, code);
+const TOWN_NAMES = { liwa: { en: 'Liwa', ar: 'ليوا' }, 'madinat-zayed': { en: 'Madinat Zayed', ar: 'مدينة زايد' } };
 const ROAD_KEY = { 'shut.leave': 'shutLeave', 'shut.train': 'shutTrain', 'phase.miss': 'miss', 'phase.gone': 'gone', 'driver.back': 'driverBack', 'driver.backNow': 'driverBackNow', 'driver.train': 'driverTrain' };
 
 // "For the 00:55 train on Sun 20 Dec, leave by": the date too, when the train home is after midnight.
