@@ -341,7 +341,8 @@ function fillDay(trip, plan, data) {
 
 function search(trip, data) {
   const byId = placesById(data.places);
-  const choices = data.places.filter(p => suggestable(p, reach(trip), data.drives, startOf(trip))).map(p => p.id).sort();
+  const choices = data.places.filter(p => suggestable(p, reach(trip), data.drives, startOf(trip))
+    && !(p.kind === 'fort' && p.status === 'check' && trip.depart - trip.arrive < RULES.fortDay)).map(p => p.id).sort();
 
   let top = null;
   // For each number of meals and festivals ("1|1": one meal and the festival), the plan with the

@@ -210,6 +210,11 @@ test('the time visitors could reach a place: out of the station, then the drive 
   assert.equal(reachMinutes({ id: 'nowhere', nearestStation: 'liwa' }, data.drives), null);
 });
 
+test("the stage's example day reaches the cafe at 15:55, first: the speech and the slides say so", () => {
+  const plan = suggestPlan({ station: 'liwa', date: '2026-12-26', arrive: 930, depart: 1160, people: 4, backBefore: 30 }, withExample(real()));
+  assert.deepEqual([plan.stops[0].id, plan.stops[0].begin], [EXAMPLE_ID, 955]);
+});
+
 // --- audience mode ---
 
 test('audience mode picks the next train today that fits, with a train home', () => {

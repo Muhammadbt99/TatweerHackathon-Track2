@@ -40,6 +40,7 @@ from urllib.parse import parse_qs, unquote, urlsplit
 from visits import WISH_DAYS, WRITES_A_MINUTE, Book, Patience, Problem, Rooms, anybody, counts_csv
 from listings import PHOTO_MOST, Listings
 from guide import Guide
+from maps import LINK_MOST, maps_api
 from gatherings import Gatherings, gatherings_api
 
 HERE = Path(__file__).resolve().parent
@@ -211,6 +212,8 @@ def api(book, method, path, headers, read, read_photo=None, fresh=anybody):
         body = read(ASK_MOST)
         fresh("ask", QUESTIONS_FROM_ONE_ADDRESS)
         return guide_of(book).ask(body)
+    if (method, path) == ("POST", "maps-link"):  # where is the place in this Google Maps link? nothing is kept
+        return maps_api(read(LINK_MOST * 4), fresh)
     if (method, path) == ("POST", "calendar"):  # a calendar file an iPhone will open in a moment
         return CALENDARS.hold(read(Calendars.SIZE))
     if (method, path) == ("POST", "feedback"):  # "Did this plan help?": yes or no, and a few words

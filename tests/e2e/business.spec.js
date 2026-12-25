@@ -127,3 +127,24 @@ test("in the demo, the business page shows the demo's day, Saturday 26 December,
 	await page.goto("/business.html?lang=en&demo=1");
 	await expect(page.locator("body")).toContainText(/Sat(urday)?,? 26 Dec/);
 });
+
+for (const lang of ["en", "ar"]) {
+	test(`${lang}: an owner pastes a Google Maps link and the place is set`, async ({ page }) => {
+		const asked = [];
+		await page.route("**/api/maps-link", (route) => {
+			asked.push(route.request().postDataJSON().link);
+			return asked.length === 1 ? route.fulfill({ status: 404, json: { ok: false } }) : route.fulfill({ json: { ok: true, lat: 23.14321, lon: 53.78654 } });
+		});
+		await page.goto(`/mine.html?lang=${lang}`);
+		const box = page.locator('input[placeholder^="maps.app"]');
+		await box.fill("https://maps.app.goo.gl/wrong123");
+		await expect(page.locator("#status")).toHaveClass(/wrong/);
+		await box.fill("Umm Saeed Kitchen https://maps.app.goo.gl/abcd1234");
+		await expect(page.locator("#where-note a")).toHaveAttribute("href", /23\.14321/);
+		await expect(page.locator("#status")).toHaveText("");
+		await box.fill("https://www.google.com/maps/place/x/@25.2,55.3,17z"); // Dubai
+		await expect(page.locator("#status")).toHaveClass(/wrong/);
+		expect(asked).toHaveLength(2);
+		expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+	});
+}

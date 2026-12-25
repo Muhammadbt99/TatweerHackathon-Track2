@@ -9,6 +9,7 @@ export const RULES = {
   shortFestival: 60, // the festival stay may go down to this many minutes, to leave time for one local place
   maxPlaces: 4,      // the most we suggest
   farDay: 360,       // a car here for this long can also drive to the other town
+  fortDay: 300, // on a visit shorter than this we do not send anyone to a fort that may be locked; they can still add it
   longStop: 75,      // by road: more minutes than this at one shop, cafe or fort, and we look for another place...
   fillDrive: 30,     // ...that adds no more driving than this
   mostPlaces: 6,     // the most you can add yourself

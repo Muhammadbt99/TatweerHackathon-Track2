@@ -24,6 +24,7 @@ describe('business listings', () => {
     assert.deepEqual(placeFromLink('https://maps.apple.com/?ll=23.2,53.8&q=x'), { lat: 23.2, lon: 53.8 });
     assert.deepEqual(placeFromLink('٢٣٫١٤، ٥٣٫٧٩'), { lat: 23.14, lon: 53.79 });
     assert.equal(placeFromLink('maps.app.goo.gl/abc'), null);
+    assert.deepEqual(placeFromLink('https://www.google.com/maps/place/x/@23.2,53.9,12z/data=!3d23.1401!4d53.7902'), { lat: 23.1401, lon: 53.7902 }, 'the pin, not the middle of the map');
   });
 
   it('checks a listing before sending: trims, drops empty items, and says what is wrong', () => {

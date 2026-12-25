@@ -142,8 +142,11 @@ test('a fort we should double-check can be suggested, a farm we should double-ch
   const d = data();
   d.places[0].status = 'check';
   d.places[3].status = 'check';
-  const got = ids(p.suggestPlan(trip(), d));
+  const day = { ...trip(), arrive: 540, depart: 1140 }, got = ids(p.suggestPlan(day, d));
   assert.ok(got.includes('fort') && !got.includes('farm'));
+  const short = { ...trip(), arrive: 780, depart: 1070 };
+  assert.ok(!ids(p.suggestPlan(short, d)).includes('fort'), 'it may be locked: not on a short visit');
+  assert.ok(p.tryPlace(short, [], 'fort', d).fits, 'but you may add it');
 });
 
 test('nothing near another station is suggested, but you may still add it', () => {

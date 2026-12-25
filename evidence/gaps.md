@@ -68,7 +68,7 @@ Our planner's suggested day for every train pair on one festival Friday or Satur
 | 11 Dec (Fri–Sat) | Liwa | 09:20 → 19:20 | Liwa Dates Shop 09:47–10:32 → Mezaira'a Fort 10:39–11:24 → Almaha Cafe 11:28–12:38 → Tal Moreeb dune 13:16–15:11 | 0 min |
 | 11 Dec (Fri–Sat) | Liwa | 09:20 → 21:20 | Liwa Dates Shop 09:47–10:52 → Almaha Cafe 10:59–12:39 → Tal Moreeb dune 13:17–15:58 → Liwa Village (Liwa Festival) 16:00–18:30 | 176 min; a busier day drives 68 min more |
 | 11 Dec (Fri–Sat) | Liwa | 09:20 → 00:55 | Liwa Dates Shop 09:47–10:52 → Almaha Cafe 10:59–12:39 → Tal Moreeb dune 13:17–15:58 → Liwa Village (Liwa Festival) 16:00–19:45 | 96 min; a busier day drives 68 min more |
-| 11 Dec (Fri–Sat) | Liwa | 15:30 → 19:20 | Liwa Dates Shop 15:57–16:27 → Mezaira'a Fort 16:34–17:04 → Almaha Cafe 17:08–17:53 | 0 min |
+| 11 Dec (Fri–Sat) | Liwa | 15:30 → 19:20 | Almaha Cafe 15:58–16:43 → Liwa Dates Shop 16:52–17:22 | 0 min |
 | 11 Dec (Fri–Sat) | Liwa | 15:30 → 21:20 | Liwa Dates Shop 15:57–16:27 → Liwa Village (Liwa Festival) 17:07–19:37 | 0 min |
 | 11 Dec (Fri–Sat) | Liwa | 15:30 → 00:55 | Liwa Dates Shop 15:57–16:37 → Mezaira'a Fort 16:44–17:24 → Almaha Cafe 17:28–18:33 → Liwa Village (Liwa Festival) 19:11–22:41 | 0 min |
 | 11 Dec (Fri–Sat) | Liwa | 16:45 → 19:20 | Almaha Cafe 17:13–17:58 → Liwa Dates Shop 18:07–18:37 | 0 min |
@@ -80,7 +80,7 @@ Our planner's suggested day for every train pair on one festival Friday or Satur
 | 13 Dec (Sun–Thu) | Liwa | 09:20 → 19:20 | Liwa Dates Shop 09:47–10:32 → Mezaira'a Fort 10:39–11:24 → Almaha Cafe 11:28–12:38 → Tal Moreeb dune 13:16–15:11 | 0 min |
 | 13 Dec (Sun–Thu) | Liwa | 09:20 → 21:20 | Liwa Dates Shop 09:47–10:52 → Almaha Cafe 10:59–12:39 → Tal Moreeb dune 13:17–15:58 → Liwa Village (Liwa Festival) 16:00–18:30 | 176 min; a busier day drives 68 min more |
 | 13 Dec (Sun–Thu) | Liwa | 09:20 → 00:55 | Liwa Dates Shop 09:47–10:52 → Almaha Cafe 10:59–12:39 → Tal Moreeb dune 13:17–15:58 → Liwa Village (Liwa Festival) 16:00–19:45 | 96 min; a busier day drives 68 min more |
-| 13 Dec (Sun–Thu) | Liwa | 15:30 → 19:20 | Liwa Dates Shop 15:57–16:27 → Mezaira'a Fort 16:34–17:04 → Almaha Cafe 17:08–17:53 | 0 min |
+| 13 Dec (Sun–Thu) | Liwa | 15:30 → 19:20 | Almaha Cafe 15:58–16:43 → Liwa Dates Shop 16:52–17:22 | 0 min |
 | 13 Dec (Sun–Thu) | Liwa | 15:30 → 21:20 | Liwa Dates Shop 15:57–16:27 → Liwa Village (Liwa Festival) 17:07–19:37 | 0 min |
 | 13 Dec (Sun–Thu) | Liwa | 15:30 → 00:55 | Liwa Dates Shop 15:57–16:37 → Mezaira'a Fort 16:44–17:24 → Almaha Cafe 17:28–18:33 → Liwa Village (Liwa Festival) 19:11–22:41 | 0 min |
 | 13 Dec (Sun–Thu) | Liwa | 16:45 → 19:20 | Almaha Cafe 17:13–17:58 → Liwa Dates Shop 18:07–18:37 | 0 min |

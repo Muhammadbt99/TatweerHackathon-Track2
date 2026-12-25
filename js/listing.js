@@ -35,6 +35,10 @@ export const setToday = (id, key, today) => ask('PUT', `listings/${id}/today`, {
 // food left before closing (js/left.js): { what, n, price, until }, price 0 for free. Answers it with its date.
 export const setLeft = (id, key, left) => ask('PUT', `listings/${id}/left`, { key, body: left }).then(a => a.left);
 export const clearLeft = (id, key) => ask('DELETE', `listings/${id}/left`, { key });
+// A phone's Google Maps link says nothing about where it is: the server asks Google (maps.py).
+export const isMapsLink = text => /https:\/\/(maps\.app\.goo\.gl|goo\.gl\/maps|(www\.|maps\.)?google\.com\/maps)\/\S+/.test(text);
+export const askMapsLink = link => ask('POST', 'maps-link', { body: { link } });
+export const inDhafra = ({ lat, lon }) => lat >= 22.5 && lat <= 24.5 && lon >= 51.5 && lon <= 55;
 export const reportListing = id => ask('POST', `listings/${id}/report`, { body: {} });
 export const addPhoto = (id, key, blob) => ask('POST', `listings/${id}/photos`, { key, photo: blob }).then(a => a.photo);
 // a visitor saw it, opened the menu, asked for directions or shared it: one more on the day's total, nothing about who
@@ -96,7 +100,7 @@ export function checkListing(form) {
   if (about.length > MOST.about) return { wrong: 'about' };
   if (!KINDS.includes(form.kind)) return { wrong: 'kind' };
   if (typeof form.lat !== 'number' || typeof form.lon !== 'number') return { wrong: 'where' };
-  if (form.lat < 22.5 || form.lat > 24.5 || form.lon < 51.5 || form.lon > 55) return { wrong: 'far' };
+  if (!inDhafra(form)) return { wrong: 'far' };
   const menu = form.menu.filter(i => i.name.trim()).map(i => ({
     name: i.name.trim().slice(0, MOST.item),
     nameAr: (i.nameAr ?? '').trim().slice(0, MOST.item) || null,
@@ -127,8 +131,9 @@ export function uaeNumber(text) {
 // (ll= or q=), or just "23.14, 53.79". null if none is found.
 export function placeFromLink(text) {
   text = latinDigits(text);
-  const found = text.match(/@(-?\d+\.\d+),(-?\d+\.\d+)/) ?? text.match(/[?&](?:q|ll|query|destination)=(-?\d+\.\d+),\s*(-?\d+\.\d+)/)
-    ?? text.match(/!3d(-?\d+\.\d+)!4d(-?\d+\.\d+)/) ?? text.trim().match(/^(-?\d+\.\d+)\s*,\s*(-?\d+\.\d+)$/);
+  // the place's own pin (!3d…!4d…) before the middle of the map (@), which moves when you drag it
+  const found = text.match(/!3d(-?\d+\.\d+)!4d(-?\d+\.\d+)/) ?? text.match(/[?&](?:q|ll|query|destination)=(-?\d+\.\d+),\s*(-?\d+\.\d+)/)
+    ?? text.match(/@(-?\d+\.\d+),(-?\d+\.\d+)/) ?? text.trim().match(/^(-?\d+\.\d+)\s*,\s*(-?\d+\.\d+)$/);
   if (!found) return null;
   const lat = Number(found[1]), lon = Number(found[2]);
   return Number.isFinite(lat) && Number.isFinite(lon) ? { lat, lon } : null;

@@ -5068,19 +5068,14 @@
       "depart": "19:20",
       "stops": [
         {
-          "id": "liwa-dates-store",
-          "begin": "15:57",
-          "leave": "16:27"
-        },
-        {
-          "id": "mezairaa-fort",
-          "begin": "16:34",
-          "leave": "17:04"
-        },
-        {
           "id": "almaha-cafe",
-          "begin": "17:08",
-          "leave": "17:53"
+          "begin": "15:58",
+          "leave": "16:43"
+        },
+        {
+          "id": "liwa-dates-store",
+          "begin": "16:52",
+          "leave": "17:22"
         }
       ],
       "idle": 0,
@@ -5413,19 +5408,14 @@
       "depart": "19:20",
       "stops": [
         {
-          "id": "liwa-dates-store",
-          "begin": "15:57",
-          "leave": "16:27"
-        },
-        {
-          "id": "mezairaa-fort",
-          "begin": "16:34",
-          "leave": "17:04"
-        },
-        {
           "id": "almaha-cafe",
-          "begin": "17:08",
-          "leave": "17:53"
+          "begin": "15:58",
+          "leave": "16:43"
+        },
+        {
+          "id": "liwa-dates-store",
+          "begin": "16:52",
+          "leave": "17:22"
         }
       ],
       "idle": 0,

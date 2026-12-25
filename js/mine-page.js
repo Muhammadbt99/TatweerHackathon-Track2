@@ -14,7 +14,7 @@ import { forecast } from './forecast.js';
 import { km, mapLink } from './eat.js';
 import { qrSvg, qrMatrix } from './qr.js';
 import { KINDS, MOST, setToday, addListing, changeListing, ownListing, removeListing, addPhoto, shrinkPhoto, photoUrl,
-  listingLink, scanLink, checkListing, placeFromLink, FACTS } from './listing.js';
+  listingLink, scanLink, checkListing, placeFromLink, isMapsLink, askMapsLink, inDhafra, FACTS } from './listing.js';
 import { leftBox } from './left.js';
 
 const $ = id => document.getElementById(id);
@@ -83,10 +83,10 @@ function drawForm() {
     type: 'button', class: 'chip', role: 'radio', 'aria-checked': String(form.kind === k),
     onclick: () => { form.kind = k; for (const b of kinds.children) b.setAttribute('aria-checked', String(b.dataset.kind === k)); },
     'data-kind': k }, t(`food.kind.${k}`))));
-  const paste = el('input', { type: 'text', inputMode: 'decimal', dir: 'ltr', placeholder: '23.14321, 53.78654', oninput: () => {
-    const found = placeFromLink(paste.value);
-    if (found) setPlace(found.lat, found.lon);
-  } });
+  const paste = el('input', { type: 'text', dir: 'ltr', autocomplete: 'off', placeholder: 'maps.app.goo.gl/…', oninput: () => useLink(paste) });
+  const openMaps = el('a', { class: 'link', target: '_blank', rel: 'noopener', onpointerdown: () => aim(), onfocus: () => aim(), onclick: () => aim() }, t('own.openMaps'));
+  const aim = () => { openMaps.href = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${form.name.trim() || 'Liwa'} Al Dhafra`)}`; };
+  aim();
   const phone = text('phone', 30, 'tel'), whatsapp = text('whatsapp', 30, 'tel');
   // most owners chat on the same number: one box, unless they untick it
   form.same ??= form.whatsapp === '' || form.whatsapp === form.phone;
@@ -110,7 +110,7 @@ function drawForm() {
       el('button', { type: 'button', class: `own-here${form.lat === null ? '' : ' done'}`, id: 'here', onclick: here }, icon('go'),
         el('span', {}, el('strong', {}, t('own.here')), el('small', {}, t('own.hereWhy')))),
       el('div', { id: 'where-note' }, whereNote() ?? ''),
-      el('details', { class: 'own-notthere' }, el('summary', {}, t('own.notThere')), field(t('own.paste'), paste, t('own.pasteHow')))),
+      field(t('own.paste'), paste, t('own.pasteHow')), openMaps),
     field(t('own.phone'), phone),
     el('label', { class: 'own-check' }, box, el('span', {}, t('own.samePhone'))),
     !same && field(t('own.whatsapp'), whatsapp),
@@ -128,6 +128,21 @@ function drawForm() {
     el('label', { class: 'own-check', id: 'want-screen' }, el('input', { type: 'checkbox', checked: Boolean(form.screen), onchange: e => { form.screen = e.currentTarget.checked; } }), el('span', {}, t('own.wantScreen'))),
     el('button', { type: 'submit', class: 'big own-save', id: 'save' }, t('own.save')),
     mine && el('button', { type: 'button', class: 'link', onclick: () => { editing = false; draw(); } }, t('own.cancel'))));
+}
+
+// A Google Maps link, or map numbers: the place is set as soon as it is pasted.
+async function useLink(input) {
+  const text = input.value.trim(), long = placeFromLink(text);
+  const set = found => { if (inDhafra(found)) { say(''); setPlace(found.lat, found.lon); } else say(t('own.wrong.far'), true); };
+  if (long) return set(long);
+  if (!isMapsLink(text)) return;
+  say(t('own.finding'));
+  try {
+    const found = await askMapsLink(text);
+    if (input.value.trim() === text) set(found);
+  } catch (error) {
+    if (input.value.trim() === text) say(t(error.why === 'offline' ? 'own.noNet' : 'own.badLink'), true);
+  }
 }
 
 function here() {

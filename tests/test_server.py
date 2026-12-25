@@ -21,6 +21,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 import guide
 import listings
+import maps
 import serve
 import visits
 
@@ -1474,6 +1475,45 @@ class DidThisPlanHelp(Running):
 
 
 JPEG = b"\xff\xd8\xff\xe0" + b"\x00" * 200 + b"\xff\xd9"
+class MapsLinks(Running):
+    """An owner's Google Maps link becomes a position. Google is pretended here."""
+    NUMBER = 0xfeb3ad812c7bffb0
+
+    def google(self, answers):
+        asked = []
+
+        def get(address):
+            asked.append(address)
+            if address not in answers:
+                raise visits.Problem(404)
+            return answers[address]
+        maps.find.cache_clear()
+        real, maps.find = maps.find, lambda link: real(link, get)
+        self.addCleanup(setattr, maps, "find", real)
+        return asked
+
+    def test_a_phone_link_is_followed_to_the_places_own_position(self):
+        to = "https://www.google.com/maps/place/Farm/data=!4m2!3m1!1s0x3e43b975053f1f01:0xfeb3ad812c7bffb0!18m1!1e1?entry=gps"
+        embed = f"https://www.google.com/maps/embed?origin=mfe&pb=!1m3!3m2!1m1!4s{self.NUMBER}"
+        page = f'[[25.39,55.43]] [25.1,55.2],"111" [24.0668996,51.7447977],"{self.NUMBER}"'
+        self.google({"https://maps.app.goo.gl/abcd1234": (to, ""), embed: (None, page)})
+        status, answer = self.api("POST", "maps-link", {"link": "Farm\nhttps://maps.app.goo.gl/abcd1234?g_st=ic"})
+        self.assertEqual((status, answer), (200, {"ok": True, "lat": 24.0668996, "lon": 51.7447977}))
+
+    def test_a_computer_link_needs_no_second_question(self):
+        to = "https://www.google.com/maps/place/Farm/@24.9,51.9,900m/data=!3m1!1s0x1:0x2!8m2!3d24.0668996!4d51.7447977"
+        asked = self.google({"https://maps.app.goo.gl/abcd1234": (to, "")})
+        self.assertEqual(self.api("POST", "maps-link", {"link": "https://maps.app.goo.gl/abcd1234"})[1]["lat"], 24.0668996)
+        self.assertEqual(len(asked), 1)
+
+    def test_only_google_is_ever_asked(self):
+        asked = self.google({"https://maps.app.goo.gl/away1234": ("https://192.168.0.1/@23.1,53.7", "")})
+        for link in ("https://192.168.0.1/admin", "https://www.google.com.evil.example/maps/@23.1,53.7", "https://www.google.com@127.0.0.1/maps/x",
+                     "https://maps.app.goo.gl/away1234", "https://[bad", "http://maps.app.goo.gl/abcd1234", "no link", 5, None):
+            self.assertIn(self.api("POST", "maps-link", {"link": link})[0], (400, 404), link)
+        self.assertEqual(asked, ["https://maps.app.goo.gl/away1234"])
+
+
 SHOP = {"name": "Umm Saeed Kitchen", "kind": "stall", "about": "Fresh luqaimat and karak", "lat": 23.14, "lon": 53.79,
         "station": "liwa", "phone": "050 123 4567", "whatsapp": "+971 50 123 4567",
         "menu": [{"name": "Luqaimat", "price": 10}, {"name": "Karak", "price": 2}]}
