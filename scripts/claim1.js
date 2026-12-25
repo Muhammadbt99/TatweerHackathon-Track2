@@ -25,6 +25,7 @@ export const LAST_DAY = "2027-01-03";
 export const FILE = "evidence/visits-days.csv";
 
 // The same columns visits.py and js/visits.js write. A blank in the last four: a day before we kept them.
+// `scanned` came later still (25 Dec 2026): how many of those who came were confirmed by their own scan. It is told, never scored.
 const COUNTS = ["expected", "people", "came"];
 const KEPT_LATER = ["arrived", "on_time", "on_time_first", "cancelled"];
 const COLUMNS = ["date", "place", ...COUNTS, ...KEPT_LATER];
@@ -49,6 +50,9 @@ export function readDays(sheets) {
 				if (row[c] === "") day.known = false;
 				else if (day[c] === null) problems.push(`${where}: ${c} "${row[c]}" should be a whole number or blank`);
 			}
+			day.scanned = whole(row.scanned ?? "");
+			if (row.scanned && day.scanned === null) problems.push(`${where}: scanned "${row.scanned}" should be a whole number or blank`);
+			if (day.scanned !== null && day.arrived !== null && day.scanned > day.arrived) problems.push(`${where}: more scanned (${day.scanned}) than came (${day.arrived})`);
 			const checkable = day.known && [...COUNTS, ...KEPT_LATER].every((c) => day[c] !== null);
 			if (checkable && day.arrived > day.expected) problems.push(`${where}: more visits came (${day.arrived}) than taps still on (${day.expected})`);
 			if (checkable && Math.max(day.on_time, day.on_time_first) > day.arrived) problems.push(`${where}: more on time than came`);
@@ -81,6 +85,7 @@ export function scorePlace(days, place) {
 	else if (came >= CAME_AT_LEAST && punctual !== null && punctual >= ON_TIME_AT_LEAST) result = "pass";
 	return {
 		place, taps, arrived, onTime, onTimeFirst: sum(counted, "on_time_first"), cancelled: sum(counted, "cancelled"),
+		scanned: sum(counted, "scanned"),
 		came, punctual, punctualFirst: share(sum(counted, "on_time_first"), arrived), result,
 		first: dates[0] ?? null, last: dates.at(-1) ?? null, days: counted.length,
 		unknown: mine.filter((d) => !d.known).length, afterEnd: mine.filter((d) => d.known && d.date > LAST_DAY).length,
@@ -109,6 +114,7 @@ export function report(scores, problems = [], today = new Date(Date.now() + 4 * 
 		lines.push(`  They came:         ${s.arrived}${s.came === null ? "" : ` = ${s.came}% of taps; needs at least ${CAME_AT_LEAST}%${mark(s.came, CAME_AT_LEAST)}`}`);
 		lines.push(`  On time (±20 min): ${s.onTime}${s.punctual === null ? "" : ` = ${s.punctual}% of those who came; needs at least ${ON_TIME_AT_LEAST}%${mark(s.punctual, ON_TIME_AT_LEAST)}`}`);
 		if (s.punctualFirst !== null) lines.push(`  For information, not part of the claim: ${s.punctualFirst}% came within 20 minutes of the FIRST time they sent.`);
+		if (s.scanned) lines.push(`  For information: ${s.scanned} of the ${s.arrived} who came scanned the cafe's live code themselves; the rest are the cafe's tap only.`);
 		lines.push(`  ${RESULT[s.result]}`);
 		if (s.unknown) lines.push(`  Left out: ${s.unknown} day(s) closed before the board kept arrival times.`);
 		if (s.afterEnd) lines.push(`  Left out: ${s.afterEnd} day(s) after ${LAST_DAY}, the end of the published timetable.`);

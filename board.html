@@ -15,6 +15,7 @@
 <link rel="stylesheet" href="css/window.css">
 <link rel="stylesheet" href="css/now.css">
 <link rel="stylesheet" href="css/board.css">
+<link rel="stylesheet" href="css/proof.css">
 </head>
 <body class="cafe-board">
 
@@ -29,6 +30,8 @@
     <symbol id="i-undo" viewBox="0 0 24 24"><path d="M4 9h10a5.500 5.500 0 0 1 0 11H8M8.500 4.500 4 9l4.500 4.500"/></symbol>
     <symbol id="i-sound" viewBox="0 0 24 24"><path d="M4 9.500h3.500L12 5.500v13l-4.500-4H4ZM15.500 9a4 4 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11"/></symbol>
     <symbol id="i-mute" viewBox="0 0 24 24"><path d="M4 9.500h3.500L12 5.500v13l-4.500-4H4ZM16 9.500l5 5M21 9.500l-5 5"/></symbol>
+    <symbol id="i-voice" viewBox="0 0 24 24"><path d="M4 5h16v11h-9l-4.500 3.500V16H4ZM8 9.500h8M8 12.500h5"/></symbol>
+    <symbol id="i-novoice" viewBox="0 0 24 24"><path d="M4 5h16v11h-9l-4.500 3.500V16H4ZM9.500 8l5 5M14.500 8l-5 5"/></symbol>
     <symbol id="i-up" viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></symbol>
     <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 5v14M6 13l6 6 6-6"/></symbol>
     <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v11M8 11.500l4 4 4-4M5 19.500h14"/></symbol>
@@ -47,6 +50,8 @@
   <section class="owner" id="owner" aria-labelledby="owner-title" hidden>
     <div class="rail owner-rail"><h2 id="owner-title"></h2></div>
     <div id="owner-sum"></div>
+    <!-- The code guests scan when they arrive (js/proof.js), shut until the owner opens it -->
+    <details class="tuck" id="checkin"></details>
     <!-- Two folds, shut until the owner wants them. Open, Busy or Closed is drawn once, so a half-typed line is never wiped. -->
     <details class="tuck" id="tell"><summary id="tell-word"></summary><div class="today" id="today"></div></details>
     <details class="tuck" id="more"><summary id="more-word"></summary><div id="busy"></div><div id="owner-more"></div></details>

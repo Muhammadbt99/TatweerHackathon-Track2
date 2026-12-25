@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>I’m here</title>
+<meta name="description" content="Qadimoon (قادمون): tell a cafe you have arrived, by scanning the code on its screen. No name, no phone number.">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#13214a">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/lalezar.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/alexandria.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/join.css">
+<link rel="stylesheet" href="css/proof.css">
+</head>
+<body class="join-page here-page">
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M4.500 12.500l5 5L19.500 7"/></symbol>
+    <symbol id="i-qr" viewBox="0 0 24 24"><path d="M4 4h6v6H4ZM14 4h6v6h-6ZM4 14h6v6H4ZM14 14h2.500v2.500H14ZM17.500 17.500H20V20h-2.500ZM14 20h.01M20 14h.01"/></symbol>
+  </defs>
+</svg>
+
+<!-- The page a cafe's changing code opens on a guest's phone. It marks the visit this phone sent as here (js/here-page.js). -->
+<main class="join" id="main">
+  <div class="join-top">
+    <p class="join-ask" id="ask"></p>
+    <button class="lang" id="lang" type="button"></button>
+  </div>
+  <h1 id="place"></h1>
+  <div class="join-body" id="body" role="status"></div>
+</main>
+
+<noscript><div dir="ltr" style="position:relative;z-index:5;max-width:40rem;margin:1rem auto;padding:1.25rem;border-radius:14px;background:#fbf3df;color:#13214a;font:1.0625rem/1.55 system-ui,sans-serif">
+  <p style="margin:0"><strong>I’m here:</strong> guests who tapped “I’m coming” scan the code on the cafe’s screen, and this page marks their visit as here. It asks for no name and no phone number. This page needs JavaScript.</p>
+</div></noscript>
+<!-- If the page cannot start (a file lost on a bad signal, or missing offline), say so instead of showing a blank page.
+     The words and styles are written here, not in js/words.js or css/, because those may be the files that failed.
+     This block is the same in every page; tests/fallback.test.js checks that. -->
+<div id="oops" role="alert" dir="ltr" hidden style="position:fixed;inset:0;z-index:2147483647;display:grid;place-content:center;gap:1rem;padding:1.5rem;background:#13214a;color:#fff;font:1.125rem/1.5 system-ui,sans-serif;text-align:center">
+  <p style="margin:0">Something didn’t load.<br><span lang="ar" dir="rtl">لم يكتمل تحميل الصفحة.</span></p>
+  <button type="button" onclick="location.reload()" style="min-height:48px;padding:.5rem 1.5rem;border:0;border-radius:999px;background:#fff;color:#13214a;font:inherit;font-weight:700;cursor:pointer">Try again · <span lang="ar" dir="rtl">حاول مرة أخرى</span></button>
+</div>
+<style>#oops[hidden], html[data-started] #oops { display: none !important; }</style>
+<script>
+// Until the page marks itself started (js/store.js started()): a script that fails to load, or a crash, gets one
+// reload, then this note. A long wait with nothing drawn, also shows it. It never loops.
+(function () {
+  var done = function () { return document.documentElement.hasAttribute('data-started'); };
+  var oops = function () { if (!done()) document.getElementById('oops').hidden = false; };
+  addEventListener('error', function (e) {
+    if (done()) return;
+    if (e.target === window || (e.target && e.target.tagName === 'SCRIPT')) { // also a new file that met an old one
+      try { if (!sessionStorage.triedAgain) { sessionStorage.triedAgain = 1; location.reload(); return; } } catch (x) { /* no storage: no reload */ }
+    } else if (e.target !== window) return; // an image or a font: the page still works
+    oops();
+  }, true);
+  addEventListener('unhandledrejection', oops);
+  // a slow signal is not a failure: while files keep arriving, wait, up to a minute
+  var wait = function () {
+    var last = Math.max.apply(null, performance.getEntriesByType('resource').map(function (r) { return r.responseEnd; }).concat(0)), t = performance.now();
+    if (!done() && t < 60000 && t - last < 5000) setTimeout(wait, 1000); else oops();
+  };
+  setTimeout(wait, 8000);
+})();
+</script>
+<script type="module" src="js/here-page.js"></script>
+</body>
+</html>

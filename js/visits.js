@@ -136,6 +136,7 @@ export function boardFor(visits, { date, minutes }) {
     groups: today.length,
     arrived: today.filter(v => v.came).length,
     onTime: today.filter(onTime).length,
+    scanned: today.filter(v => v.came && v.scanned).length, // of the arrived ones: the guest's own phone scanned the live code (proof.py)
     demo: today.filter(v => v.demo).length,
     waiting: total(today.filter(v => pile(v) === 0)), // people still to come: not here yet, and not long past their time
     later: later.map(day => ({ date: day, people: total(visits.filter(v => v.date === day)) })),
@@ -204,10 +205,11 @@ export function nextTrain(place, data, { date, minutes }, people) {
 
 // Counts only, for a spreadsheet and evidence/visits-days.csv: how many taps still on (expected), how
 // many people that is, how many people came, how many taps came (arrived), how many of those came within
-// ON_TIME minutes of the board's time and of the first time sent, and how many taps were cancelled.
+// ON_TIME minutes of the board's time and of the first time sent, how many taps were cancelled, and how many of
+// the taps that came were confirmed by the guest's own scan (the others only by the cafe's tap).
 // A blank cell: a day closed before we kept that number. visits.py writes the same file (serve.py --counts).
-const COLUMNS = ['date', 'place', 'expected', 'people', 'came', 'arrived', 'onTime', 'onTimeFirst', 'cancelled'];
-export const COUNTS_HEADER = 'date,place,expected,people,came,arrived,on_time,on_time_first,cancelled';
+const COLUMNS = ['date', 'place', 'expected', 'people', 'came', 'arrived', 'onTime', 'onTimeFirst', 'cancelled', 'scanned'];
+export const COUNTS_HEADER = 'date,place,expected,people,came,arrived,on_time,on_time_first,cancelled,scanned';
 export const countsFile = rows =>
   [COUNTS_HEADER, ...rows.map(r => COLUMNS.map(c => r[c] ?? '').join())].join('\n') + '\n';
 

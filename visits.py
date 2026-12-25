@@ -21,6 +21,8 @@ from collections import Counter, deque
 from contextlib import closing
 from datetime import date, datetime, timedelta, timezone
 
+import proof
+
 DAY = 24 * 60
 DAY_ENDS = 4 * 60       # the same rule as js/visits.js
 MOST_PEOPLE = 12
@@ -85,16 +87,19 @@ ADDED = {
                "firstExpected INTEGER",   # the first time the visitor sent, before any "running late"
                "demo INTEGER NOT NULL DEFAULT 0",   # an audience tap: shown, never counted
                "reviewed INTEGER NOT NULL DEFAULT 0",    # this visit has given its one review
-               "cancelled INTEGER NOT NULL DEFAULT 0"],  # the visitor cancelled: off the board, but still a tap
+               "cancelled INTEGER NOT NULL DEFAULT 0",  # the visitor cancelled: off the board, but still a tap
+               "scanned INTEGER"],       # 1: the guest's own phone scanned the cafe's live code (proof.py). Added on 25 Dec 2026.
     "days": ["arrived INTEGER",           # taps marked "They came"
              "onTime INTEGER",            # ...of those, within ON_TIME minutes of the time on the board
              "onTimeFirst INTEGER",       # ...of those, within ON_TIME minutes of the first time sent
-             "cancelled INTEGER"],        # taps the visitor cancelled. evidence/test-plan.md counts them as taps that did not come.
+             "cancelled INTEGER",         # taps the visitor cancelled. evidence/test-plan.md counts them as taps that did not come.
+             "scanned INTEGER"],          # of the arrived ones: confirmed by the guest's scan. The rest were only tapped by the cafe.
     # Added on 24 Dec 2026: a ride from any place on the list (data/pickups.json) to another. Such a row has station '' and its
     # time in `train`: a server from before that day can still take it back, and its drivers' page shows no such train.
     "rideAsks": ["fromPlace TEXT", "toPlace TEXT"],
     "boards": ["agreed TEXT",  # the date the owner said yes (serve.py --owner-yes), so a yes needs no new version of the app
-               "door TEXT", "doorUntil REAL"],  # the audience QR code's short code, and when it stops working
+               "door TEXT", "doorUntil REAL",  # the audience QR code's short code, and when it stops working
+               "proofSecret TEXT"],  # what this cafe's changing code is made from (proof.py). It never leaves this file.
 }
 
 # One day's totals from the visits themselves. `expected`, `arrived`, `onTime` and `cancelled` count taps (visits);
@@ -103,11 +108,12 @@ TOTALS = """SELECT date, place, SUM(NOT cancelled) AS expected, SUM(people * NOT
   SUM(came) AS arrived,
   SUM(came AND cameAt IS NOT NULL AND ABS(cameAt - expected) <= :near) AS onTime,
   SUM(came AND cameAt IS NOT NULL AND firstExpected IS NOT NULL AND ABS(cameAt - firstExpected) <= :near) AS onTimeFirst,
-  SUM(cancelled) AS cancelled
+  SUM(cancelled) AS cancelled,
+  SUM(came AND COALESCE(scanned, 0)) AS scanned
   FROM visits WHERE NOT demo"""
-COLUMNS = ["date", "place", "expected", "people", "came", "arrived", "onTime", "onTimeFirst", "cancelled"]
+COLUMNS = ["date", "place", "expected", "people", "came", "arrived", "onTime", "onTimeFirst", "cancelled", "scanned"]
 # The same columns in the spreadsheet, as js/visits.js writes them. evidence/visits-days.csv starts with this line.
-COUNTS_HEADER = "date,place,expected,people,came,arrived,on_time,on_time_first,cancelled"
+COUNTS_HEADER = "date,place,expected,people,came,arrived,on_time,on_time_first,cancelled,scanned"
 
 
 class Problem(Exception):
@@ -154,6 +160,11 @@ def train_arrived(visit, now):
     # trainIn is a clock time, expected is cafe minutes; a 00:30 train on a 15:30 day is 1470.
     train = visit["trainIn"] + DAY * ((visit["expected"] - visit["trainIn"]) // DAY)
     return cafe_minutes(now) >= train
+
+
+def came_minute(day, now):
+    """When they came, in cafe minutes from the start of the visit's own day, like `expected`."""
+    return cafe_minutes(now) + DAY * (cafe_today(now) - date.fromisoformat(day)).days
 
 
 def is_on_time(came_at, expected):
@@ -256,6 +267,7 @@ class Book:
     def __init__(self, file, places_file, clock=time.time):
         self.file, self.places_file, self.clock = file, places_file, clock
         self.tidied = None  # the last day we tidied up
+        self.scans = Patience(proof.TRIES)
         self.answers_today = [None, 0]  # "Did this plan help?": the day, and how many answers it has had
         file.parent.mkdir(parents=True, exist_ok=True)
         self.put_aside_if_damaged()
@@ -325,7 +337,7 @@ class Book:
         key = secrets.token_urlsafe(24)
         with closing(self.open()) as db, db:
             db.execute("""INSERT INTO boards (place, key) VALUES (?, ?)
-                          ON CONFLICT (place) DO UPDATE SET key = excluded.key, door = NULL, doorUntil = NULL""", (place, scramble(key)))
+                          ON CONFLICT (place) DO UPDATE SET key = excluded.key, door = NULL, doorUntil = NULL, proofSecret = NULL""", (place, scramble(key)))
         return key
 
     def owner_yes(self, place):
@@ -527,9 +539,9 @@ class Book:
             if self.tidied != today:  # the first look of a new day
                 self.close_old_days(db)
                 self.tidied = today
-            rows = db.execute("""SELECT key, date, people, expected, trainIn, trainHome, came, cameAt, demo FROM visits
+            rows = db.execute("""SELECT key, date, people, expected, trainIn, trainHome, came, cameAt, demo, scanned FROM visits
                                  WHERE place = ? AND date >= ? AND NOT cancelled ORDER BY date, expected, key""", (place, today))
-            return [{**row, "came": bool(row["came"]), "demo": bool(row["demo"])} for row in map(dict, rows)]
+            return [{**row, "came": bool(row["came"]), "demo": bool(row["demo"]), "scanned": bool(row["scanned"])} for row in map(dict, rows)]
 
     def mark(self, place, key, number, came):
         if type(number) is not int or type(came) is not bool or not 0 < number < 2 ** 53:
@@ -546,9 +558,47 @@ class Book:
             # The cafe cannot welcome someone whose train has not arrived yet. Undoing a mistake is always allowed.
             if came and not train_arrived(dict(row), now):
                 raise Problem(425)
-            # When they came, in cafe minutes from the start of the visit's own day, like `expected`.
-            came_at = cafe_minutes(now) + DAY * (cafe_today(now) - date.fromisoformat(row["date"])).days if came else None
-            db.execute("UPDATE visits SET came = ?, cameAt = ? WHERE key = ? AND place = ?", (came, came_at, number, place))
+            # Taken back: the guest's scan goes too, so what the cafe taps after that is only the cafe's word.
+            # A tap in the same moment as a scan must not lose the scan, so only taking it back clears it.
+            db.execute("UPDATE visits SET came = ?, cameAt = ?, scanned = CASE WHEN ? THEN scanned END WHERE key = ? AND place = ?", (came, came_minute(row["date"], now) if came else None, came, number, place))
+
+    # ---------- the guest's own scan (proof.py) ----------
+
+    def live_code(self, place, key):
+        """The code on the cafe's screen for the next half minute. Only for the board's key."""
+        with closing(self.open()) as db, db:
+            self.check_key(db, place, key)
+            made = db.execute("SELECT proofSecret FROM boards WHERE place = ?", (place,)).fetchone()[0]
+            if not made:  # two screens may ask at once: whoever is first, both get the same one
+                db.execute("UPDATE boards SET proofSecret = ? WHERE place = ? AND proofSecret IS NULL", (secrets.token_hex(32), place))
+                made = db.execute("SELECT proofSecret FROM boards WHERE place = ?", (place,)).fetchone()[0]
+        return proof.code_now(made, place, self.clock())
+
+    def here(self, id, body, fresh=anybody):
+        """A guest's phone scanned the code on the cafe's screen: the visit with this secret number, and no other, is
+        marked as here. The same rules as mark(). Scanning again changes nothing. If the cafe tapped first, its minute stays."""
+        if type(body) is not dict or set(body) != {"code"} or not proof.is_code(body["code"]):
+            raise Problem(400)
+        fresh("here", proof.FROM_ONE_ADDRESS)
+        if not self.scans.allows(id):  # right or wrong, so nobody can try codes
+            raise Problem(429)
+        with closing(self.open()) as db, db:
+            db.execute("BEGIN IMMEDIATE")
+            row = db.execute("""SELECT v.place, v.date, v.expected, v.trainIn, v.trainHome, v.came, v.scanned, b.proofSecret
+                                FROM visits v LEFT JOIN boards b ON b.place = v.place WHERE v.id = ? AND NOT v.cancelled""", (id,)).fetchone()
+            if not row:
+                raise Problem(404)
+            now = self.clock()
+            if not row["proofSecret"] or not proof.is_live(row["proofSecret"], row["place"], body["code"], now):
+                raise Problem(403)
+            if row["date"] < cafe_today(now).isoformat():
+                raise Problem(404)  # its day is over
+            if row["came"] and row["scanned"]:
+                return
+            if not row["came"] and not train_arrived(dict(row), now):
+                raise Problem(425)
+            db.execute("UPDATE visits SET scanned = 1, cameAt = CASE WHEN came THEN cameAt ELSE ? END, came = 1 WHERE id = ?",
+                       (came_minute(row["date"], now), id))
 
     def counts(self, place, key):
         """One line for each day: how many taps, how many people that is, how many came, and how many came on time."""

@@ -260,10 +260,16 @@ def api(book, method, path, headers, read, read_photo=None, fresh=anybody):
             book.cancel(found[1])
             return {}
 
-    if found := re.fullmatch(r"boards/([a-z0-9-]{1,60})(/came|/counts|/audience|/status|/ready)?", path):
+    if (found := re.fullmatch(r"here/([0-9a-f]{32})", path)) and method == "POST":  # a guest scanned the cafe's changing code
+        book.here(found[1], read(), fresh)
+        return {}
+
+    if found := re.fullmatch(r"boards/([a-z0-9-]{1,60})(/came|/code|/counts|/audience|/status|/ready)?", path):
         place, what = found.groups()
         if (method, what) == ("GET", None):
             return {"visits": book.look(place, key), "say": book.own_say(place), "ready": book.ready_trains(place), "reviews": book.reviews(place), "now": int(book.clock() * 1000)}
+        if (method, what) == ("GET", "/code"):  # the changing code guests scan (proof.py)
+            return book.live_code(place, key)
         if (method, what) == ("GET", "/counts"):
             return {"counts": book.counts(place, key)}
         if (method, what) == ("POST", "/came"):
@@ -568,7 +574,7 @@ class Handler(SimpleHTTPRequestHandler):
             if patience is self.patience:
                 if address := self.address():
                     turns.append((self.limits.steady, (address, kind)))
-                if re.fullmatch(r"(visits|gatherings/[^/]+/guests)/[^/]+", path):  # one phone, changing its mind
+                if re.fullmatch(r"(visits|here|gatherings/[^/]+/guests)/[^/]+", path):  # one phone, changing its mind
                     turns.append((self.limits.same, path))
             if counted and not all(limit.has_room(key) for limit, key in turns):
                 raise Problem(429)
