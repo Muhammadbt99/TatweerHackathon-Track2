@@ -8,9 +8,9 @@ Everything you need to check our work, on one page. The story is in the [README]
 
 | Criterion | What we built | Check it |
 | --- | --- | --- |
-| **Problem and fit** (15) | Visitors don't know what's open, or how they'll get around. Local places can't see who is coming. | [Who says so](docs/problem.md) |
+| **Problem and fit** (15) | **The train knew. The cafe didn't.** Six of eight trains to Liwa were fully booked days before, and we found nothing that told a Liwa cafe how many people were coming. Visitors don't know what's open, or how they'll get around. | [Who says so](docs/problem.md) |
 | **Working product** (25) | A live app in English and Arabic: a tap on a visitor's phone shows on a cafe's board within seconds. | [The stage](https://track2.technebula.org/stage.html?demo=1) (example cafe) |
-| **Evidence and progress since 19 December** (20) | 10 people outside our team have tested the app on recorded video calls with us, and we changed it because of what they said. Since then, Sables Cafe in Liwa has joined the app, and Al Dhafra Honey has confirmed in writing that it is working with us. | [What they said, and what we changed](evidence/testing.md) |
+| **Evidence and progress since 19 December** (20) | 10 people outside our team have tested the app on recorded video calls with us, and we built seven of their ideas the same day they asked. Since then, Sables Cafe in Liwa has joined the app, and Al Dhafra Honey has confirmed in writing that it is working with us. | [What they said, and what we changed](evidence/testing.md) |
 | **Feasibility and impact** (15) | It costs AED 0 to run on a server we already own, and one volunteer can keep it going. | [Costs, risks and plans](docs/feasibility.md) |
 | **Novelty** | One tap tells a cafe who is coming before they arrive, by road or by train. | [How it compares](docs/what-exists.md) |
 | **Partnership** | La Familia Farm in Liwa and Al Dhafra Honey in Al Sila' each confirmed in writing that they are working with us on Qadimoon. Sables Cafe in Liwa agreed in writing to be listed: “we’re proud to be part of your inspiring project”. | [Sables Cafe’s message](evidence/sables-cafe.md) · [The farm’s emails](evidence/partnership-la-familia-farm.md) · [Al Dhafra Honey’s message](evidence/al-dhafra-honey.md) · [Screenshots](#6-partnership-and-users) |
@@ -176,6 +176,8 @@ It first agreed on 18 December, with two conditions. The [listing](https://track
 **Al Dhafra Honey confirmed it is working with us** (25 December, 3:18 PM, on WhatsApp): "Yes, we're working with Team TechNebula on Qadimoon". [The message and its screenshot](evidence/al-dhafra-honey.md).
 
 <img src="evidence/al-dhafra-honey-whatsapp.png" width="400" alt="WhatsApp chat with dhafrahoney, a business account. 3:18 PM: Yes, we're working with Team TechNebula on Qadimoon.">
+
+<sub>For privacy, our own messages are blocked out of this picture. What we asked for is on [the message's page](evidence/al-dhafra-honey.md).</sub>
 
 **Sables Cafe in Liwa said yes** (24 December, 9:03 PM, on Instagram): "It’s an honor, and we’re proud to be part of your inspiring project". It agreed to be listed; it doesn't use the screen that shows who is coming. [The whole message](evidence/sables-cafe.md).
 

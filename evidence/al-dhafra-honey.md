@@ -10,6 +10,8 @@ We asked the shop to confirm it in one line, and suggested the words. An hour ea
 
 <img src="al-dhafra-honey-whatsapp.png" width="400" alt="WhatsApp chat with dhafrahoney, a business account. 2:12 PM: Perfect Thank You. 3:18 PM: Yes, we're working with Team TechNebula on Qadimoon.">
 
+For privacy, our own messages are blocked out of this picture. We had asked the shop to confirm in one line that it is working with us, as we say above.
+
 | What they did | In the app |
 | --- | --- |
 | Sent us their prices, photos and website on 20 December 2026, and asked to be added | Their own card on [Where to eat](https://track2.technebula.org/food.html), with three sizes and their prices |

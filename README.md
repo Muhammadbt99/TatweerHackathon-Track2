@@ -45,7 +45,7 @@ A free phone app for people coming to Liwa, and the people who welcome them.</p>
 | --- | --- | --- |
 | **Working MVP** | ✅ Live, in English and Arabic, works offline<br>✅ More than 600 automatic tests | [App](https://track2.technebula.org/) · [Demo](https://track2.technebula.org/demo/) · [Tests](https://github.com/Muhammadbt99/TatweerHackathon-Track2/actions/workflows/tests.yml) |
 | **Problem and fit** | ✅ Each problem, who says it, and what we built for it | [The problem](docs/problem.md) · [Sources](docs/sources.md) |
-| **Evidence from users** | ✅ 10 testers, on recorded video calls, and what we changed | [Testing](evidence/testing.md) |
+| **Evidence from users** | ✅ 10 testers, on recorded video calls. At least six have been to Liwa<br>✅ Seven of their ideas, built the same day they asked | [Testing](evidence/testing.md) |
 | **Novelty** | ✅ A cafe knows who is coming before they arrive | [Section 3](#3-the-solution) · [What already exists](docs/what-exists.md) |
 | **Feasibility** | ✅ AED 0 to run, one volunteer | [Feasibility](docs/feasibility.md) · [One-cafe pilot](docs/pilot.md) |
 | **Partnership** | ✅ A Liwa farm and Al Dhafra Honey each confirmed in writing that they are working with us<br>✅ Sables Cafe in Liwa agreed in writing to be listed: “we’re proud to be part of your inspiring project” | [Sables Cafe’s message](evidence/sables-cafe.md)<br>[The farm’s emails](evidence/partnership-la-familia-farm.md)<br>[Al Dhafra Honey’s message](evidence/al-dhafra-honey.md) |
@@ -60,10 +60,14 @@ A free phone app for people coming to Liwa, and the people who welcome them.</p>
 
 ## 1. The problem
 
-People come to Liwa by car, bus, taxi and tour, and since 30 November 2026 by train. [Six of the eight trains](docs/problem.md#how-many-this-could-help) from Abu Dhabi on 18 and 19 December were fully booked days before. Neither side knows enough about the other:
+**The train knew. The cafe didn't.**
 
-- **A visitor** doesn't know what's open, or how they'll get around.
-- **A cafe** doesn't know how many are coming, or when. It could make too much, or run out.
+[Six of the eight trains](docs/problem.md#how-many-this-could-help) from Abu Dhabi to Liwa on 18 and 19 December were fully booked days before they left. We found nothing that told a Liwa cafe how many people were coming. So both sides guess:
+
+- **The cafe:** how much should we prepare? Too much is wasted. Too little, and people leave hungry.
+- **The visitor:** what's open, and how do I get around? It's the same by car, bus, taxi or tour.
+
+**Qadimoon connects them with one tap: "I'm coming".**
 
 [Who says so, and what we built for each](docs/problem.md).
 

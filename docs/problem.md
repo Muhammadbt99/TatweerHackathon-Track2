@@ -1,6 +1,6 @@
 # The problem, and who says so
 
-**The person coming and the person waiting know nothing about each other.**
+**The train knew. The cafe didn't.** Six of the eight trains from Abu Dhabi to Liwa on 18 and 19 December were fully booked days before. [12] We found nothing that told a Liwa cafe how many people were coming.
 
 | | The problem | What we built |
 | --- | --- | --- |
