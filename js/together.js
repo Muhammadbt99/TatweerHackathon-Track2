@@ -123,8 +123,8 @@ export function example(words, trains, now = Date.now()) {
     screen: async id => {
       const g = get(id), needs = {}, lifts = new Map();
       for (const x of g.guests.values()) for (const need of x.needs) needs[need] = (needs[need] ?? 0) + 1;
-      for (const x of g.guests.values()) if (x.needs.includes('lift') && x.train !== null) lifts.set(x.train, (lifts.get(x.train) ?? 0) + x.people);
-      return { ...show(g), listed: id === EXAMPLE.id, needs, lifts: [...lifts].sort((a, b) => a[0] - b[0]).map(([train, people]) => ({ train, people })), groups: [...g.guests.values()].map(({ n, people, train, came }) => ({ n, people, train, came })) };
+      for (const x of g.guests.values()) if (x.needs.includes('lift')) lifts.set(x.train, (lifts.get(x.train) ?? 0) + x.people);
+      return { ...show(g), listed: id === EXAMPLE.id, needs, lifts: [...lifts].sort((a, b) => (a[0] ?? Infinity) - (b[0] ?? Infinity)).map(([train, people]) => ({ train, people })), groups: [...g.guests.values()].map(({ n, people, train, came }) => ({ n, people, train, came })) };
     },
     come: async (id, guest, body) => {
       const g = get(id), others = [...g.guests].filter(([key]) => key !== guest).reduce((sum, [, x]) => sum + x.people, 0);

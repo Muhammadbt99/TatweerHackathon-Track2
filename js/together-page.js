@@ -235,7 +235,7 @@ async function host(id, key, mine) {
       ...(g.groups.length ? byArrival(g.groups).map(row => el('section', { class: 'to-arrival' },
         el('h2', {}, icon(row.train === null ? 'car' : 'train'), row.train === null ? w('host.roadRow') : w('host.trainRow', { time: clockText(row.train) }), el('b', {}, peopleText(row.people))),
         el('div', { class: 'to-groups' }, row.groups.map(mark)))) : [el('p', { class: 'to-none' }, w('host.none'))]),
-      ...(lifts.length ? [el('h2', {}, w('host.pick')), el('ul', { class: 'to-totals to-pick' }, lifts.map(x => el('li', {}, el('span', {}, w('host.trainRow', { time: clockText(x.train) })),
+      ...(lifts.length ? [el('h2', {}, w('host.pick')), el('ul', { class: 'to-totals to-pick' }, lifts.map(x => el('li', {}, el('span', {}, x.train === null ? w('host.roadRow') : w('host.trainRow', { time: clockText(x.train) })),
         el('b', {}, peopleText(x.people), el('small', {}, x.people <= 4 ? w('host.car1') : w('host.cars', { n: Math.ceil(x.people / 4) }))))))] : []),
       ...(needs.length ? [el('h2', {}, w('host.needs')), el('ul', { class: 'to-totals' }, needs.map(n => el('li', {}, el('span', {}, w(`needs.${n}`)), el('b', {}, g.needs[n] === 1 ? w('host.group1') : w('host.groups', { n: g.needs[n] })))))] : []),
       ...(g.wants.length ? [el('h2', {}, w('host.bring')), el('ul', { class: 'to-totals' }, g.wants.map((want, i) => el('li', {}, el('span', { dir: 'auto' }, want.what), el('b', {}, w('host.brought', { n: g.brought[i], of: want.many })))))] : []));

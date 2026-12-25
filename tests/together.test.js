@@ -75,6 +75,9 @@ test('the example works like the server: count, change, full, off', async () => 
   const seen = await them.screen(id);
   assert.deepEqual([seen.coming, seen.brought, seen.needs], [45, [14, 6], { lift: 1, steps: 1 }]);
   assert.deepEqual(seen.lifts.map(x => x.people), [4], 'who to pick up, and from which train');
+  await them.come(id, 'r', { people: 2, train: null, needs: ['lift'], brings: [0, 0] });
+  assert.deepEqual((await them.screen(id)).lifts.map(x => [x.train === null, x.people]), [[false, 4], [true, 2]], 'a bus passenger is not lost');
+  await them.leave(id, 'r');
   await assert.rejects(them.come(id, 'h', { people: 60, train: null, needs: [], brings: [0, 0] }), { why: 'full' });
   await them.say(id, EXAMPLE.key, 'off', '');
   await assert.rejects(them.come(id, 'g', { people: 1, train: null, needs: [], brings: [0, 0] }), { why: 'full' });

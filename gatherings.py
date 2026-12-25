@@ -197,10 +197,10 @@ class Gatherings:
                 groups.append({"n": g["n"], "people": g["people"], "train": g["train"], "came": bool(g["came"])})
                 for need in json.loads(g["needs"]):
                     needs[need] = needs.get(need, 0) + 1
-                    if need == "lift" and g["train"] is not None:
+                    if need == "lift":
                         lifts[g["train"]] = lifts.get(g["train"], 0) + g["people"]
             return {**self.public(db, row), "listed": bool(row["shown"]), "groups": groups, "needs": needs,
-                    "lifts": [{"train": train, "people": people} for train, people in sorted(lifts.items())]}
+                    "lifts": [{"train": train, "people": people} for train, people in lifts.items()]}
 
     def come(self, id, guest, body, fresh=anybody):
         """A group's answer, new or changed: {"people", "train": minutes or null (by road), "needs": [...], "brings": [...]}."""
