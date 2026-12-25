@@ -128,7 +128,7 @@ Etihad Rail's feed lists one train each way a day: reaching Liwa at 16:03 and le
 | --- | --- |
 | One arrival a day | A cafe looks at the board once a day, before one known time. |
 | One train home | Missing it means a night in Liwa, so the countdown and "leave by" time matter more. |
-| About three and a half hours between the two trains | The planner still fits three places: a fort, food and a date shop. It already uses these trains. |
+| About three and a half hours between the two trains | The planner still fits a cafe and a date shop. It already uses these trains. |
 | Fewer visitors | Each one a small business knows about in advance counts for more than on a festival night. |
 
 **What we do:** run the [four-week pilot](pilot.md) with one cafe. If the numbers hold, add a second, then Madinat Zayed. The same app serves the next event with a timetable: the trains and places are data, not code ([scalability.md](scalability.md)).
