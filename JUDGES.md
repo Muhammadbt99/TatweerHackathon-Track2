@@ -40,7 +40,7 @@ Nothing to install, and no account. It works on a phone or a computer, in Englis
 
 **Hardware:** we built none. Qadimoon is software, and runs on the phone people already have. Here it is working:
 
-<img src="docs/readme/screens.png" width="100%" alt="Four real screens: plan the day, tap I'm coming, the cafe sees how many people are on which train, and a countdown to leave on time.">
+<img src="docs/readme/screens.png" width="100%" alt="Four real screens: plan the day, tap I'm coming, the cafe sees how many are coming and when, and a countdown to leave on time.">
 
 **Videos:** [people outside our team trying it](https://drive.google.com/drive/folders/1zVIekfqEyTkED-IAV1v7v1vdFw98WhuQ?usp=sharing) · [pitch video, 69 seconds](docs/pitch/qadimoon-video-en.mp4) · [بالعربية](docs/pitch/qadimoon-video-ar.mp4) · [the video and slides as text](docs/pitch-text.md)
 

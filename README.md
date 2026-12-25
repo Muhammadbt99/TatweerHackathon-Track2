@@ -1,4 +1,4 @@
-<a href="https://track2.technebula.org/"><img src="docs/readme/banner.png" width="100%" alt="Qadimoon, قادمون: the train tells Liwa who is coming. Three screens of the app, and a train crossing the dunes."></a>
+<a href="https://track2.technebula.org/"><img src="docs/readme/banner.png" width="100%" alt="Qadimoon, قادمون. Know before you go. Know before they come. Three screens of the app above the dunes, with a car, a train, a bus, a taxi and a tour flag."></a>
 
 <h1 align="center">Qadimoon · قادمون</h1>
 
@@ -27,13 +27,13 @@ A free phone app for people coming to Liwa, and the people who welcome them.</p>
 </tr>
 </table>
 
-### The idea in 9 seconds
+### The idea in 8 seconds
 
-<img src="docs/readme/how-it-works.gif" width="100%" alt="A train reaches Liwa, a visitor taps I'm coming, and the cafe's screen counts up to 4 people expected, off the 15:30, here around 15:55.">
+<img src="docs/readme/how-it-works.gif" width="100%" alt="People come by car, bus and train, and each taps I'm coming. The cafe's board counts up to 9 people coming. Example numbers.">
 
 ### The app
 
-<img src="docs/readme/screens.png" width="100%" alt="Four screens: plan the day, tap I'm coming, the cafe sees how many people are on which train, and a countdown to leave on time.">
+<img src="docs/readme/screens.png" width="100%" alt="Four screens of one day by car: plan the day, tap I'm coming, the cafe sees 4 people coming by road at 15:34, and a countdown to leave on time.">
 
 <sub>Real screens with example data: the cafes and their visitors are made up.</sub>
 
