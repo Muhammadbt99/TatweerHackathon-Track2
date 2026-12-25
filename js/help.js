@@ -113,19 +113,21 @@ export function batterySheet(app) {
   const { trip, stops, leaveBy } = app.day, mine = language(), theirs = mine === 'ar' ? 'en' : 'ar', at = dubaiMinutes(now(), trip.date);
   const both = words => [el('strong', { lang: mine }, words(mine)), el('span', { lang: theirs, dir: theirs === 'ar' ? 'rtl' : 'ltr' }, words(theirs))];
   const name = lang => pick(app.data.stations.find(s => s.id === trip.station)?.name, lang);
-  const row = (minutes, key) => el('li', {}, el('span', { class: 'at' }, time(minutes), nextDay(minutes)), el('div', {}, both(lang => t(`battery.${key}`, { station: name(lang) }, lang))));
-  const gone = at >= trip.depart, next = gone && nextTrain(app.data.trains, trip.station, trip.date, at);
+  // by road the words are the bus's own, and a taxi only has the time to head home
+  const roadWord = { leave: 'leaveForTrain', back: 'backAt', train: 'trainHome' }, rail = !trip.by;
+  const row = (minutes, key) => el('li', {}, el('span', { class: 'at' }, time(minutes), nextDay(minutes)), el('div', {}, both(lang => (rail ? t(`battery.${key}`, { station: name(lang) }, lang) : tripWords(trip, roadWord[key], {}, lang)))));
+  const gone = at >= trip.depart, next = gone && rail && nextTrain(app.data.trains, trip.station, trip.date, at);
   const stay = gone && app.data.places.find(p => p.kind === 'hotel' && p.nearestStation === trip.station && p.phone);
   const taxi = taxiOf(app.data.rides, trip.station);
   const call = (number, words) => number && el('li', {}, el('a', { class: 'at', href: callLink(number), dir: 'ltr' }, number), el('div', {}, both(words)));
   app.sheet(t('battery.title'), el('p', { class: 'quiet' }, t('battery.how')), el('div', { class: 'driver-card battery-card' }, el('ol', {},
-    !gone && stops.length > 0 && at < leaveBy && row(leaveBy, 'leave'),
-    !gone && row(trip.depart - backEarly(trip), 'back'),
+    !gone && goesBack(trip) && stops.length > 0 && at < leaveBy && row(leaveBy, 'leave'),
+    !gone && goesBack(trip) && row(trip.depart - backEarly(trip), 'back'),
     !gone && row(trip.depart, 'train'),
     next && row(next.at, 'next'),
     call(stay?.phone, lang => t('battery.stay', { place: pick(stay.name, lang).replace(/\s*\(.*\)$/, '') }, lang)),
     call(taxi?.phone, lang => t('battery.taxi', {}, lang)),
-    call(app.data.railPhone, lang => t('battery.rail', {}, lang)),
+    rail && call(app.data.railPhone, lang => t('battery.rail', {}, lang)),
     call(EMERGENCY[0][1], lang => t('help.police', {}, lang)))));
 }
 

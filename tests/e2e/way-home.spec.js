@@ -90,3 +90,25 @@ test("after the day's last train in, a new plan starts from tomorrow; before it,
 	await page.reload();
 	await expect(day).toContainText("26 Dec");
 });
+
+// A bus or a taxi visitor loses their phone too. A car can charge one, so it has no such card.
+for (const lang of ["en", "ar"]) {
+	test(`[${lang}] low battery by bus and by taxi: their own words, and nothing about trains`, async ({ page }) => {
+		const card = page.locator("dialog[open] .battery-card"), other = lang === "ar" ? "en" : "ar";
+		await page.goto(`/?demo=1&by=bus&lang=${lang}#now`);
+		await page.locator(".battery-link").click();
+		for (const key of ["leaveForTrain", "backAt", "trainHome"]) for (const code of [lang, other]) await expect(card).toContainText(t(`road.bus.${key}`, {}, code));
+		await expect(card.locator('a[href="tel:600535353"]')).toBeVisible();
+		await expect(card.locator('a[href="tel:8007245"]')).toHaveCount(0); // not the railway's number
+		await expect(card).not.toContainText(/train|station|قطار|محطة/);
+		await page.goto("about:blank");
+		await page.goto(`/?demo=1&by=taxi&lang=${lang}#now`);
+		await page.locator(".battery-link").click();
+		await expect(card).toContainText(t("road.car.trainHome", {}, lang));
+		await expect(card.locator("li")).toHaveCount(3); // head home, a taxi, the police
+		await page.goto("about:blank");
+		await page.goto(`/?demo=1&by=car&lang=${lang}#now`);
+		await expect(page.locator(".now-links")).toBeVisible();
+		await expect(page.locator(".battery-link")).toHaveCount(0);
+	});
+}
