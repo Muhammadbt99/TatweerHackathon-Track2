@@ -18,7 +18,9 @@
 .to-small span { margin-inline-start: auto; color: var(--earth); }
 .to-smalls { display: grid; gap: 8px; }
 .to-none { padding: 18px; border-radius: 18px; background: var(--paper); }
-.to-fest { display: grid; gap: 4px; }
+.to-fest { display: grid; gap: 10px; grid-column: 1 / -1; }
+.to-fest ul { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.to-fest li { padding: 4px 12px; border-radius: 14px; background: #fff8ea; font-size: 0.9375rem; }
 .to-example a { display: inline-flex; align-items: center; }
 .to-when { font-size: 1.1875rem; font-weight: 600; }
 .to-approval { display: flex; align-items: center; gap: 10px; margin-block: 10px; padding: 12px 16px; border-radius: 14px; background: #f6dfae; color: var(--ink); font-weight: 600; }

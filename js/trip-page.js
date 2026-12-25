@@ -23,6 +23,7 @@ function draw() {
     $('lede').textContent = t('tripPage.none');
     $('line').replaceChildren();
     $('weather').replaceChildren();
+    $('foot').querySelector('.trip-note').hidden = true; // no day, so no drive times
     return;
   }
   const trip = { people: 2, backBefore: RULES.backBefore, ...kept };
@@ -31,6 +32,7 @@ function draw() {
   const row = (time, what, cls = '') => el('li', { class: cls }, el('span', { class: 'trip-time' }, time), el('span', {}, what));
   $('title').textContent = t('shareTitle', { station: pick(station.name) });
   $('lede').textContent = dateText(kept.date);
+  $('foot').querySelector('.trip-note').hidden = false;
   $('line').replaceChildren(
     row(clockText(kept.arrive), tripWords(trip, 'arriveHere'), 'train'),
     ...plan.stops.map(s => row(clockDay(s.begin), name(s.id))),

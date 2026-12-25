@@ -74,7 +74,7 @@ function homeLine(station, date, begin) {
 // What the Liwa Festival has today: names only, because no times are published (data/places.json, events).
 function festivalCard(today) {
   const names = isDemo ? [] : [...new Set((data?.events ?? []).filter(e => today >= e.from && today <= e.to).map(e => pick(e.name)))];
-  return names.length ? el('li', { class: 'to-none to-fest' }, el('strong', {}, w('festival')), el('span', {}, names.join(' · '))) : null;
+  return names.length ? el('li', { class: 'to-none to-fest' }, el('strong', {}, w('festival')), el('ul', {}, names.map(n => el('li', {}, n)))) : null;
 }
 async function hub(mine) {
   const today = dubaiDate(Date.now()), hosted = kept('hosted').filter(g => g.date >= addDays(today, -7)), going = kept('going').filter(g => g.date >= today);
