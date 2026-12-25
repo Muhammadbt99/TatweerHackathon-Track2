@@ -74,3 +74,7 @@ iframe { display: block; border: 0; background: #13214a; }
   .again { margin-inline-start: 0; }
   .line, .halt { display: none; }
 }
+
+/* inside presenter mode (js/present.js): its bar has the buttons, so this page keeps only the story */
+.held .again, .held .lang, .held #back, .held #guide-step, .held .tabs { display: none; }
+@media (max-width: 899px) { .held .track { display: none; } }

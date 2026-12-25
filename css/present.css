@@ -1,0 +1,14 @@
+/* Presenter mode (js/present.js): the stage, and one row of buttons for whoever is not using a clicker. */
+body { overflow: hidden; background: #0b1430; color: var(--cream); --focus: var(--brass); }
+main { display: grid; grid-template-rows: minmax(0, 1fr) auto; height: 100svh; }
+.frames { position: relative; }
+.frames iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; opacity: 0; pointer-events: none; }
+.frames iframe.on { z-index: 1; opacity: 1; pointer-events: auto; }
+.bar { display: flex; align-items: center; justify-content: center; gap: 8px; padding: 4px 8px calc(4px + env(safe-area-inset-bottom)); }
+.bar button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-width: 44px; min-height: 44px; border-radius: 22px; font-weight: 700; }
+.bar .round { box-shadow: inset 0 0 0 2px rgb(251 240 218 / .35); }
+.bar .next { padding: 0 22px; background: var(--brass); color: #1b1a2e; }
+.bar [aria-disabled="true"] { opacity: .4; cursor: default; }
+.at { min-width: 3.2em; text-align: center; font-variant-numeric: tabular-nums; }
+.saved { color: var(--brass); }
+@media (max-width: 420px) { .bar { gap: 6px; } .bar .next { padding: 0 14px; } .saved { display: none; } }

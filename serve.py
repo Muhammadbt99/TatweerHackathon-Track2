@@ -60,7 +60,7 @@ LISTING_MOST = 12000  # bytes: a business with a 20-line menu
 ASK_MOST = 8000  # bytes: a question and two earlier questions with their answers
 
 # The only pages that may ask for something: an owner pins their business and may say it aloud; a visitor may ask Liwa aloud.
-MAY_ASK = { "/": ("geolocation",), "/index.html": ("geolocation",),  # "Send where I am" goes in the visitor's own message (js/where-am-i.js)
+MAY_ASK = {"/": ("geolocation",), "/index.html": ("geolocation",),  # "Send where I am" goes in the visitor's own message (js/where-am-i.js)
            "/mine.html": ("geolocation", "microphone"), "/ask.html": ("microphone",)}
 
 # What the pages may load: only our own files. Inline styles are allowed because the screens set small style

@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
 const read = file => readFileSync(new URL(`../${file}`, import.meta.url), 'utf8');
-const PAGES = { 'today.html': 'js/today-page.js', 'taxi.html': 'js/taxi-page.js', 'why.html': 'js/why-page.js', 'local.html': 'js/local-page.js', 'index.html': 'js/app.js', 'board.html': 'js/board.js', 'business.html': 'js/business-page.js', 'join.html': 'js/join.js', 'here.html': 'js/here-page.js', 'car.html': 'js/car.js', 'stage.html': 'js/stage.js', 'food.html': 'js/food-page.js', 'mine.html': 'js/mine-page.js', 'ask.html': 'js/ask-page.js', 'trip.html': 'js/trip-page.js', 'try.html': 'js/try-page.js', 'together.html': 'js/together-page.js', 'numbers.html': 'js/numbers-page.js', 'door.html': 'js/door-page.js', 'passport.html': 'js/passport-page.js', 'watch.html': 'js/watch-page.js' };
+const PAGES = { 'today.html': 'js/today-page.js', 'taxi.html': 'js/taxi-page.js', 'why.html': 'js/why-page.js', 'local.html': 'js/local-page.js', 'index.html': 'js/app.js', 'board.html': 'js/board.js', 'business.html': 'js/business-page.js', 'join.html': 'js/join.js', 'here.html': 'js/here-page.js', 'car.html': 'js/car.js', 'stage.html': 'js/stage.js', 'food.html': 'js/food-page.js', 'mine.html': 'js/mine-page.js', 'ask.html': 'js/ask-page.js', 'trip.html': 'js/trip-page.js', 'try.html': 'js/try-page.js', 'together.html': 'js/together-page.js', 'numbers.html': 'js/numbers-page.js', 'door.html': 'js/door-page.js', 'passport.html': 'js/passport-page.js', 'watch.html': 'js/watch-page.js', 'present.html': 'js/present.js' };
 const note = html => html.match(/<!-- If the page cannot start[\s\S]*?<\/script>/)?.[0];
 
 test('the note is in every page, the same each time', () => {

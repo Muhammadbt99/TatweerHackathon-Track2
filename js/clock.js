@@ -2,7 +2,9 @@
 let pretend = null;
 
 export const now = () => (pretend ? pretend() : Date.now());
-export const usePretendClock = fn => { pretend = fn; };
+// In presenter mode (js/present.js) it stands still at the time it is given: nothing may move until the presenter says so.
+const HELD = new URLSearchParams(globalThis.location?.search).get('held') === '1';
+export const usePretendClock = fn => { const at = HELD && fn(); pretend = HELD ? () => at : fn; };
 
 // A page beside the demo shows the demo's day (Saturday 26 December, js/demo.js), not the real today. It starts just
 // before the demo's train, as the phone does.
