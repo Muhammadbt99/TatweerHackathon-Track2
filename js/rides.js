@@ -20,7 +20,8 @@ function fare(price, km, at) {
 // A price range for one or more drives. The bottom is the meter alone, a tenth less, because drivers quoted about Dh50
 // for a trip where the meter comes to Dh55. The top adds the booking fee and slow traffic, at the published price
 // of a minute's wait.
-const range = ({ low, high }) => ({ low: Math.max(5, Math.round(low * 0.9 / 5) * 5), high: Math.ceil(high / 5) * 5 });
+// It never goes under the published minimum for that many taxis.
+const range = ({ low, high }, least = 5) => ({ low: Math.max(least, Math.round(low * 0.9 / 5) * 5), high: Math.ceil(high / 5) * 5 });
 
 // Minutes for a drive: on a clear road, and with the traffic the planner allows for (safetyFactor in drive-times.json).
 export function driveTime(drives, a, b) {
@@ -53,11 +54,11 @@ export function taxiEstimate(trip, plan, rides, drives) {
   }
   if (!total.high) return null; // nowhere to ride to
   const cars = carsFor(trip.people, taxi.seats ?? RULES.taxiSeats);
-  return { cars, ...range({ low: total.low * cars, high: total.high * cars }) };
+  return { cars, ...range({ low: total.low * cars, high: total.high * cars }, taxi.price.minimum * cars) };
 }
 
 // The same for one drive, with one car.
 export function driveEstimate(trip, rides, drives, a, b, at) {
   const taxi = taxiOf(rides, trip.station), one = taxi && oneDrive(taxi.price, drives, a, b, at);
-  return one?.high ? range(one) : null;
+  return one?.high ? range(one, taxi.price.minimum) : null;
 }

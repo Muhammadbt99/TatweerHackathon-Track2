@@ -82,7 +82,7 @@ People come to Liwa by car, bus, taxi and tour, and since 30 November 2026 by tr
 | --- | --- |
 | **Visitors** | Pick how you come and your two times. Get a day of open places that gets you home on time. |
 | **Cafes** | **Today, with no sign-up:** a visitor taps **Tell them** beside a place and gets the words to say: how many, and when. **Once a cafe joins:** they tap **I'm coming**, and its board counts them in. |
-| **Getting around** | [What a taxi should cost](https://track2.technebula.org/taxi.html) between any two places, how long it takes with and without traffic, and who to call. |
+| **Getting around** | [What a taxi should cost](https://track2.technebula.org/taxi.html) between any two places, how long it takes with and without traffic, who to call, and a card in Arabic and English to show the driver. |
 | **Anyone hosting** | A free arrivals screen for a school trip, an iftar or a clean-up: who is coming, how, and what they need. |
 | **Any business** | Its own link to post, so customers can plan a day with that place in it. And two weeks of trains, with the hours likely to be busy. |
 

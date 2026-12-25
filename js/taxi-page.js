@@ -14,6 +14,7 @@ import { carsFor, driveEstimate, driveTime, taxiOf } from './rides.js';
 import { EMERGENCY } from './help.js';
 import { RULES } from './rules.js';
 import { buildScene, setHour } from './scene.js';
+import { qrSvg } from './qr.js';
 
 const $ = id => document.getElementById(id);
 const query = new URLSearchParams(location.search);
@@ -29,6 +30,17 @@ const callTaxi = () => {
   return el('a', { class: 'taxi-call', href: callLink(phone) }, icon('phone'), el('span', {}, t('taxi.call', { phone: LTR(phoneShown(phone)) })));
 };
 
+// A card to hold up to the driver: the place in Arabic and in English, and its map to scan. It needs no internet.
+const nameIn = (p, lang) => p.stop ? t('taxi.station', { name: p.name[lang] }, lang) : p.name[lang];
+function drawCard() {
+  const to = places.find(p => p.id === form.to), map = `https://www.google.com/maps/dir/?api=1&destination=${to.lat},${to.lon}`;
+  $('driver').setAttribute('aria-label', t('taxi.show'));
+  $('driver').replaceChildren(
+    ...['ar', 'en'].map(lang => el('div', { lang, dir: lang === 'ar' ? 'rtl' : 'ltr' }, el('p', {}, t('taxi.please', {}, lang)), el('strong', {}, nameIn(to, lang)))),
+    el('figure', {}, qrSvg(map, t('taxi.scan')), el('figcaption', {}, el('span', { lang: 'ar', dir: 'rtl' }, t('taxi.scan', {}, 'ar')), el('span', { lang: 'en', dir: 'ltr' }, t('taxi.scan', {}, 'en')))),
+    el('button', { type: 'button', onclick: () => $('driver').close() }, t('close')));
+}
+
 function drawPrice() {
   const a = places.find(p => p.id === form.from), b = places.find(p => p.id === form.to), trip = { station: 'liwa' };
   const one = driveEstimate(trip, data.rides, data.drives, a.id, b.id, form.at), time = driveTime(data.drives, a.id, b.id);
@@ -38,7 +50,8 @@ function drawPrice() {
     el('p', { class: 'taxi-both' }, [cars > 1 && t(cars === 2 ? 'taxi.cars2' : cars <= 10 ? 'taxi.carsFew' : 'taxi.cars', { n: cars }), t('taxi.both', dh(2))].filter(Boolean).join(' · ')),
     el('p', { class: 'taxi-time' }, icon('clock'), t(time.clear === time.slow ? 'taxi.minutes' : 'taxi.time', time)),
     el('div', { class: 'taxi-go' }, callTaxi(),
-      el('a', { class: 'taxi-map', href: routeLink(a, b), target: '_blank', rel: 'noopener' }, icon('car'), t('taxi.traffic'))),
+      el('a', { class: 'taxi-map', href: routeLink(a, b), target: '_blank', rel: 'noopener' }, icon('car'), t('taxi.traffic')),
+      el('button', { class: 'taxi-map', type: 'button', 'aria-haspopup': 'dialog', onclick: () => { drawCard(); $('driver').showModal(); $('driver').scrollTop = 0; } }, icon('show'), t('taxi.show'))),
     el('p', { class: 'quiet' }, t('taxi.how')),
   ] : [el('p', {}, t('taxi.none'))]));
 }

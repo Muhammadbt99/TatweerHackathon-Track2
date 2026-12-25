@@ -193,7 +193,7 @@ It first agreed on 18 December, with two conditions. The [listing](https://track
 | **Open when you get there** | Where to eat shows what is open at the time you arrive, not only now | [Open](https://track2.technebula.org/food.html?station=liwa) |
 | **Before the sand** | A short safety list before you drive on the dunes | [Open](https://track2.technebula.org/?demo=1&by=car#day) |
 | **Stuck or broken down?** | What to do, and volunteers who help for free | [Open](https://track2.technebula.org/?demo=1&by=car#now) |
-| **Taxis and phone numbers** | What a ride should cost, how long it takes with and without traffic, and who to call | [Open](https://track2.technebula.org/taxi.html) |
+| **Taxis and phone numbers** | What a ride should cost, how long it takes with and without traffic, who to call, and a card in Arabic and English to show the driver | [Open](https://track2.technebula.org/taxi.html) |
 | **The words to say** | No screen at that place yet? Pick a real one, and get your message and the number to call, in Arabic or English | [Open](https://track2.technebula.org/car.html) |
 | **Good to know** | Owners tap what is true: no steps, family seating, prayer room, the languages they speak | [Open](https://track2.technebula.org/food.html?demo=1&station=liwa) |
 | **Cafe reviews** | A guest the cafe marked as here says how it was in two taps, with no name | [Open](https://track2.technebula.org/stage.html?demo=1) |

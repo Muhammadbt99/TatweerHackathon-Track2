@@ -11,8 +11,18 @@
 .taxi-page main .taxi-time { display: flex; align-items: center; gap: 8px; margin-top: 10px; }
 .taxi-time .icon { flex: none; width: 20px; height: 20px; }
 .taxi-go { display: grid; gap: 10px; margin: 16px 0 12px; }
-.taxi-go a { display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 52px; padding: 8px 20px; border-radius: 999px; background: var(--terra); color: #fff; font-weight: 700; font-size: 1.125rem; text-decoration: none; }
+.taxi-go :is(a, button) { display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 52px; padding: 8px 20px; border-radius: 999px; background: var(--terra); color: #fff; font-weight: 700; font-size: 1.125rem; text-decoration: none; }
 .taxi-go .taxi-map { background: none; box-shadow: inset 0 0 0 2px var(--terra); color: var(--terra); }
+.driver-card { width: 100%; max-width: 560px; height: 100%; max-height: 100dvh; margin: auto; padding: 24px; border: 0; background: #fff; color: #10192e; text-align: center; overflow: auto; }
+.driver-card:not([open]) { display: none !important; } /* the page lays its other blocks out as a grid */
+.driver-card[open] { display: flex; flex-direction: column; justify-content: safe center; gap: 22px; }
+.driver-card::backdrop { background: rgb(8 14 36 / .8); }
+.driver-card p { margin: 0; font-size: 1.25rem; }
+.driver-card strong { display: block; font: 400 clamp(2rem, 11vw, 3.25rem)/1.25 var(--poster); overflow-wrap: anywhere; text-wrap: balance; }
+.driver-card figure { width: min(200px, 60%); margin: 0 auto; }
+.driver-card svg { display: block; width: 100%; height: auto; }
+.driver-card figcaption span { display: block; margin-top: 4px; }
+.driver-card button { min-height: 52px; border: 0; border-radius: 999px; background: #10192e; color: #fff; font: inherit; font-weight: 700; cursor: pointer; }
 .taxi-page .icon { width: 20px; height: 20px; flex: none; }
 .taxi-page main .taxi-tip { max-width: 640px; margin-top: 16px; font-weight: 700; }
 #numbers h3 { margin: 18px 0 4px; font-size: 1.0625rem; }
@@ -29,3 +39,4 @@
   .taxi-page main > #numbers { grid-column: 2; grid-row: 3 / span 6; }
 }
 @media (max-width: 359px) { .taxi-page main > section, .taxi-page main > details { padding: 14px; } .taxi-page .taxi-dh { font-size: 2rem; } }
+@media (max-height: 620px) { .driver-card { padding: 14px 20px; } .driver-card[open] { gap: 12px; } .driver-card strong { font-size: 1.625rem; } .driver-card figure { width: 130px; } }

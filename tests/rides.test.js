@@ -39,3 +39,8 @@ test('no distance or no price means no estimate, never a guess', () => {
   assert.equal(taxiEstimate(trip(), plan(), rides, {}), null);
   assert.equal(taxiEstimate(trip(), plan(), [], km), null);
 });
+
+test('no price goes under the published minimum', () => {
+  const one = driveEstimate(trip(), rides, { km: { 'a|b': 0.4 }, minutes: { 'a|b': 2 }, safetyFactor: 1.25 }, 'a', 'b', 700);
+  assert.equal(one.low, 12);
+});
