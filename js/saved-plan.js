@@ -24,7 +24,7 @@ export function withSaved(trip, order, ids, data) {
 }
 
 // On Home, once something is saved: one small link, and the list behind it.
-export const savedLink = app => savedPlaces().length > 0 && el('li', {}, el('button', { type: 'button', class: 'link-button saved-link', onclick: () => savedSheet(app) }, savedWord('title')));
+export const savedLink = app => savedPlaces().length > 0 && el('li', {}, el('button', { type: 'button', class: 'saved-link', onclick: () => savedSheet(app) }, icon('shop'), savedWord('title')));
 
 export function savedSheet(app) {
   app.redoSheet = () => savedSheet(app); // in the other language, if it changes while open
