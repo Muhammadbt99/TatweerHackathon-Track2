@@ -49,6 +49,11 @@ test("with no screen on, a real place can still be told: the words to say, and t
 	await page.locator('[data-key="at"]').selectOption({ label: "⁦23:00⁩" });
 	await expect(page.locator("#body a.big")).toHaveCount(0);
 	await expect(page.locator("#body")).toContainText("is closed then");
+	// a restaurant from data/eat-hours.json can be told too; the Liwa ones come before Madinat Zayed
+	await page.locator('[data-key="place"]').selectOption("asmaa");
+	await expect(page.locator("#body a.big")).toHaveAttribute("href", "tel:+97128822299");
+	const names = await page.locator('[data-key="place"] option').allTextContents();
+	expect(names.findIndex((n) => n.startsWith("Asmaa"))).toBeLessThan(names.findIndex((n) => n.includes("Madinat Zayed")));
 	// a place on WhatsApp gets the message written, not sent
 	await page.locator('[data-key="place"]').selectOption("al-artaa");
 	await expect(page.locator("#body a.big")).toHaveAttribute("href", /^https:\/\/wa\.me\/971501351118\?text=/);
@@ -239,7 +244,7 @@ for (const lang of ["en", "ar"]) {
 		await page.clock.setFixedTime(new Date("2026-12-26T10:00:00+04:00"));
 		await page.goto(`/food.html?station=liwa&lang=${lang}`);
 		await page.locator(".stock summary").click();
-		await page.locator(".stock-group").click();
+		await page.locator(".stock-group").last().click();
 		await expect(page.locator('[data-key="people"]')).toHaveValue("20");
 		await expect(page.locator(".car-say p")).toContainText(lang === "en" ? "20 people, arriving around" : "عددنا: 20");
 		await expect(page.locator(".car-say p")).toContainText(lang === "en" ? "Do you have room for all of us?" : "هل لديكم مكان يتسع لنا جميعًا؟");

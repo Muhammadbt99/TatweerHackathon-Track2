@@ -207,8 +207,9 @@ async function start() {
   if (kept?.visit?.date >= clock.date) sent = kept; else if (kept) save('car', null);
   screens = base.map(p => p.id);
   // where no screen is on, a phone call still tells them
-  const phoned = isDemo ? [] : (data?.places ?? []).filter(p => canWrite(p) && p.status !== 'closed' && !screens.includes(p.id))
-    .sort((a, b) => Number(!!b.ownerAgreed) - Number(!!a.ownerAgreed)); // a place that said yes comes first
+  const rank = p => 2 * Number(!!p.ownerAgreed) + Number((p.nearestStation ?? p.station) === 'liwa');
+  const phoned = isDemo ? [] : [...(data?.places ?? []), ...(data?.eat ?? []).filter(p => p.hours)].filter(p => canWrite(p) && p.status !== 'closed' && !screens.includes(p.id))
+    .sort((a, b) => rank(b) - rank(a)); // a place that said yes comes first, then the ones in Liwa
   cafes = [...base, ...phoned];
   const wants = new URLSearchParams(location.hash.slice(1)), asked = wants.get('place'), many = Number(wants.get('people'));
   form = { place: cafes.find(p => p.id === asked)?.id ?? cafes[0]?.id, date: clock.date, at: Math.ceil((clock.minutes + 60) / STEP) * STEP, people: BIGGER.includes(many) ? many : 2 };

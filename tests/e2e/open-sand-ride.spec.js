@@ -21,12 +21,12 @@ for (const lang of LANGS) {
 		await at(page, "2026-12-26T10:00:00"); // a Saturday morning
 		await page.goto(`/food.html?lang=${lang}`);
 		const more = page.locator("#more"), shut = more.locator("details");
-		await expect(more.locator("> .eat li").first()).toHaveText(/02:00/); // Almaha Cafe, 08:00 to 02:00
+		await expect(more.locator("> .eat li").first()).toHaveText(/00:00/); // Asmaa Restaurant, 06:00 to midnight, the nearest
 		await expect(shut.locator("summary")).toHaveText(say("food.openShut").trim() + " 2");
 		await expect(shut).toContainText("16:00"); // when Zorba Snacks and Sables Cafe open
 		await expect(more.locator("> .eat .eat-open.closed")).toHaveCount(0);
 		await page.selectOption("#open-when", "1020"); // 17:00
-		await expect(more.locator("> .eat .eat-open.open")).toHaveCount(3);
+		await expect(more.locator("> .eat .eat-open.open")).toHaveCount(8);
 		await expect(shut).toHaveCount(0);
 		await expect(page.locator("#open-when")).toBeFocused();
 		expect(await noSideways(page)).toBeLessThanOrEqual(0);

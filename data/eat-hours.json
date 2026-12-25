@@ -59,7 +59,9 @@
       "23:00"
      ]
     ]
-   }
+   },
+   "town": "Mezaira'a, Liwa",
+   "townAr": "مزيرعة، ليوا"
   },
   {
    "id": "al-izdihar",
@@ -115,7 +117,9 @@
       "24:00"
      ]
     ]
-   }
+   },
+   "town": "Mezaira'a, Liwa",
+   "townAr": "مزيرعة، ليوا"
   },
   {
    "id": "asmaa",
@@ -171,7 +175,9 @@
       "24:00"
      ]
     ]
-   }
+   },
+   "town": "Mezaira'a, Liwa",
+   "townAr": "مزيرعة، ليوا"
   },
   {
    "id": "concept",
@@ -226,7 +232,9 @@
       "23:00"
      ]
     ]
-   }
+   },
+   "town": "Mezaira'a, Liwa",
+   "townAr": "مزيرعة، ليوا"
   },
   {
    "id": "saddle",
@@ -281,7 +289,9 @@
       "02:00"
      ]
     ]
-   }
+   },
+   "town": "Liwa",
+   "townAr": "ليوا"
   }
  ]
 }
