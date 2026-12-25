@@ -198,7 +198,7 @@ It first agreed on 18 December, with two conditions. The [listing](https://track
 | **Cafe reviews** | A guest the cafe marked as here says how it was in two taps, with no name | [Open](https://track2.technebula.org/stage.html?demo=1) |
 | **We're ready** | The cafe answers a whole train with one tap, and every visitor on it sees that | [Open](https://track2.technebula.org/stage.html?demo=1) |
 | **Fill the train** | A whole audience scans one code and boards one train, and the example cafe sees how many cups to put out | [Open](https://track2.technebula.org/stage.html?demo=1) |
-| **Host anything** | A school, farm, mosque or volunteer team sees who is coming, on which train, and what they need | [Open](https://track2.technebula.org/together.html) |
+| **Host anything** | A hotel, school, farm or mosque sees who is coming, which train to meet, and how many cars to send | [Open](https://track2.technebula.org/together.html) |
 | **Food left today** | A business offers what it has left before it closes, so it gets eaten | [Open](https://track2.technebula.org/food.html?demo=1&station=liwa) |
 
 </details>

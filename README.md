@@ -82,7 +82,7 @@ People come to Liwa by car, bus, taxi and tour, and since 30 November 2026 by tr
 | **Visitors** | Pick how you come and your two times. Get a day of open places that gets you home on time. |
 | **Cafes** | **Today, with no sign-up:** a visitor taps **Tell them** beside a place and gets the words to say: how many, and when. **Once a cafe joins:** they tap **I'm coming**, and its board counts them in. |
 | **Getting around** | [What a taxi should cost](https://track2.technebula.org/taxi.html) between any two places, how long it takes with and without traffic, who to call, and a card in Arabic and English to show the driver. |
-| **Anyone hosting** | A free arrivals screen for a school trip, an iftar or a clean-up: who is coming, how, and what they need. |
+| **Anyone hosting** | A free arrivals screen for hotel guests, a school trip or an iftar: who is coming, which train to meet, and how many cars to send. |
 | **Any business** | Its own link to post, so customers can plan a day with that place in it. And two weeks of trains, with the hours likely to be busy. |
 
 **What's new:** map apps show places, and the rail app sells tickets. We found neither telling a Liwa cafe who is on the way. [How it compares](docs/what-exists.md).
@@ -135,7 +135,7 @@ To add a station, we add its places and times. Liwa and Madinat Zayed work today
 - **[Taxis and phone numbers](https://track2.technebula.org/taxi.html):** prices from the published fares, minutes with and without traffic, and who to call.
 - **Not only the train:** plan a day by car, bus, taxi or tour. People who drive can [tell a cafe](https://track2.technebula.org/car.html?demo=1) too.
 - **We're ready:** the cafe answers with one tap, and its visitors see it.
-- **[Host anything](https://track2.technebula.org/together.html):** a free arrivals screen for a school, a farm or a clean-up.
+- **[Host anything](https://track2.technebula.org/together.html):** a free arrivals screen for a hotel, a school or a farm. It says which train to meet, and how many people need a lift.
 - **Less crowded:** a tester asked, so three screens are shorter. Another asked for cafe reviews, and we built them.
 
 The rest: [JUDGES.md](JUDGES.md#7-changes-since-milestone-3).
