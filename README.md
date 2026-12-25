@@ -45,7 +45,7 @@ A free phone app for people coming to Liwa, and the people who welcome them.</p>
 | --- | --- | --- |
 | **Working MVP** | ✅ Live, in English and Arabic, works offline<br>✅ More than 600 automatic tests | [App](https://track2.technebula.org/) · [Demo](https://track2.technebula.org/demo/) · [Tests](https://github.com/Muhammadbt99/TatweerHackathon-Track2/actions/workflows/tests.yml) |
 | **Problem and fit** | ✅ Each problem, who says it, and what we built for it | [The problem](docs/problem.md) · [Sources](docs/sources.md) |
-| **Evidence from users** | ✅ 7 testers, 3 of them on video, and what we changed | [Testing](evidence/testing.md) |
+| **Evidence from users** | ✅ 7 testers, 3 of them on video, and what we changed<br>✅ 10 of 10 people who have been to Liwa said it would have helped | [Testing](evidence/testing.md) |
 | **Novelty** | ✅ A cafe knows who is coming before they arrive | [Section 3](#3-the-solution) · [What already exists](docs/what-exists.md) |
 | **Feasibility** | ✅ AED 0 to run, one volunteer | [Feasibility](docs/feasibility.md) · [One-cafe pilot](docs/pilot.md) |
 | **Partnership** | ✅ A Liwa farm confirmed in writing that it is working with us<br>✅ Sables Cafe in Liwa agreed in writing to be listed: “we’re proud to be part of your inspiring project” | [Sables Cafe’s message](evidence/sables-cafe.md)<br>[The farm’s emails](evidence/partnership-la-familia-farm.md) |
@@ -79,7 +79,7 @@ People come to Liwa by car, bus, taxi and tour, and since 30 November 2026 by tr
 
 | For | What it does |
 | --- | --- |
-| **Visitors** | Pick how you come and your two times. Get a day of open places that gets you home on time. |
+| **Visitors** | Pick car, train, bus, taxi or tour, and your two times. Get a day of open places that gets you home on time. By bus, tap the real X60 times from Abu Dhabi. By car, see when to set off. |
 | **Cafes** | **Today, with no sign-up:** a visitor taps **Tell them** beside a place and gets the words to say: how many, and when. **Once a cafe joins:** they tap **I'm coming**, and its board counts them in. |
 | **Getting around** | [What a taxi should cost](https://track2.technebula.org/taxi.html) between any two places, how long it takes with and without traffic, who to call, and a card in Arabic and English to show the driver. |
 | **Anyone hosting** | A free arrivals screen for hotel guests, a school trip or an iftar: who is coming, which train to meet, and how many cars to send. |

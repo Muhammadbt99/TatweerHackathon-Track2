@@ -4,6 +4,10 @@ Seven people have tested the app. Three of them, all outside our team, tried the
 
 The Liwa data in the app is real (Etihad Rail's timetable, real places and their coordinates). The cafe and its visitors on the example board and the stage are made up, and the board says so under the cafe's name.
 
+## 10 people who have been to Liwa
+
+We also asked 10 people who have already visited Liwa whether this would have helped on their trip. **All 10 said yes:** everything in one place, quicker and easier. They gave us their opinion after their trip, so we count them apart from the seven testers.
+
 ## What each tester did
 
 | | What they used | What they said |
