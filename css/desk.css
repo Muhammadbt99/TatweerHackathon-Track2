@@ -259,7 +259,7 @@
 	form.tray > :not(.stick, .finjan) { background: var(--cream); padding: 22px 26px; border-radius: 8px; margin-bottom: 14px; box-shadow: 0 12px 24px -14px rgb(0 0 0 / .55); }
 	form.tray > .small { background: none; box-shadow: none; padding: 0; color: #f3e6cc; }
 	.home.tray > *, .doors .door { color: var(--ink); }
-	.home.tray > .home-note, .home.tray > .home-foot { color: #fff6e2; } /* on the dark tray */
+	.home.tray > .home-foot { color: #fff6e2; } /* on the dark tray */
 	.door { background: var(--cream); border-radius: 18px; box-shadow: 0 16px 30px -14px rgb(0 0 0 / .6); }
 
 	/* the navy wallet beside the paper: the buttons and the summary */

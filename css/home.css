@@ -88,9 +88,6 @@
 .history-note { margin: 10px 0 0; color: var(--earth); font-size: 0.875rem; }
 .history .link-button { min-height: 44px; padding: 0; border: 0; background: none; color: var(--terra); font: 600 0.875rem/1 var(--text); text-decoration: underline; cursor: pointer; }
 
-/* what the app is not: it plans around a booked train, it sells nothing */
-.home-note { margin: 14px 4px 0; font-size: 0.875rem; line-height: 1.4; color: var(--earth); text-align: center; }
-
 .home-links { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 14px; }
 .home-links li { border-radius: 16px; background: #fff8ea; }
 .home-links li:last-child:nth-child(odd) { grid-column: 1 / -1; }

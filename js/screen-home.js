@@ -59,7 +59,6 @@ export function homeScreen(app) {
       el('li', {}, door('visit', '#way', 'pin', 'doorVisit', 'doorVisitWhy')),
       el('li', {}, door('owner', `business.html?${lang}`, 'board', 'doorOwner', 'doorOwnerWhy'))),
     el('button', { class: 'live-here', type: 'button', onclick: () => liveHere(app) }, icon('home'), el('span', {}, t('liveHere.title')), icon('go')),
-    el('p', { class: 'home-note' }, t('homeNote')),
     el('ul', { class: 'home-foot' }, el('li', {}, el('a', { href: `food.html?${lang}${isDemo ? '&demo=1' : ''}` }, t('foodLink'))),
       el('li', {}, el('a', { href: `taxi.html?${lang}` }, t('taxi.short'))),
       savedLink(app)),

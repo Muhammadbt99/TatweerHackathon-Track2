@@ -110,7 +110,7 @@ function drawProofs() {
     card('people',
       el('p', {}, t('proof.people.who')),
       el('h3', {}, t('proof.people.changed')),
-      el('ul', { class: 'proof-list' }, ['crowded', 'booking', 'list'].map(key => el('li', {}, t(`proof.people.${key}`)))),
+      el('ul', { class: 'proof-list' }, ['crowded', 'list'].map(key => el('li', {}, t(`proof.people.${key}`)))),
       el('p', { class: 'proof-links' }, evidence('testing.md', 'proof.people.read'))),
     card('wrote',
       el('blockquote', {}, t('proof.wrote.quote')), el('p', { class: 'days' }, t('proof.wrote.by')), el('p', {}, t('proof.wrote.did')),

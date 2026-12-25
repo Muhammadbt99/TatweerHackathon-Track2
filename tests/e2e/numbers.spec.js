@@ -48,7 +48,7 @@ for (const lang of LANGS) {
 
 	test(`${lang}: the people, the businesses and what is new, with links that open`, async ({ page, request }) => {
 		await page.goto(`/numbers.html?lang=${lang}`);
-		await expect(page.locator("#proof-people li")).toHaveCount(3);
+		await expect(page.locator("#proof-people li")).toHaveCount(2);
 		await expect(page.locator("#proof-wrote blockquote")).toHaveText(say("proof.wrote.quote"));
 		await expect(page.locator("#proof-businesses h3")).toHaveText([say("proof.businesses.farm"), /Sables|سابلز/, say("proof.businesses.honey")]);
 		await expect(page.locator("#proof-fresh a")).toHaveCount(18);
