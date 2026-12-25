@@ -4,12 +4,13 @@ import { DAY, addDays, clockText, toMinutes, weekdayAt } from './time.js';
 import { runsOn } from './planner.js';
 import { cafeDay } from './visits.js';
 import { language } from './words.js';
+import { hoursOnGoogle } from './on-google.js';
 
 export const OPEN_WORDS = {
   en: { until: 'Open until {time}', open: 'Open then', always: 'Always open', busy: 'Open, but busy', opens: 'Closed then. Opens {time}', closed: 'Closed then',
-    today: 'Closed today', season: 'Not running then', call: 'Call first', check: 'Check first', left: 'Food left until {time}' },
+    today: 'Closed today', season: 'Not running then', call: 'Call first', check: 'Check first', maps: 'Hours on the map', left: 'Food left until {time}' },
   ar: { until: 'مفتوح حتى {time}', open: 'مفتوح وقتها', always: 'مفتوح دائمًا', busy: 'مفتوح لكنه مزدحم', opens: 'مغلق وقتها. يفتح {time}', closed: 'مغلق وقتها',
-    today: 'مغلق اليوم', season: 'لا يعمل في ذلك اليوم', call: 'اتصل أولًا', check: 'تأكد أولًا', left: 'طعام متبقٍّ حتى {time}' },
+    today: 'مغلق اليوم', season: 'لا يعمل في ذلك اليوم', call: 'اتصل أولًا', check: 'تأكد أولًا', maps: 'المواعيد على الخريطة', left: 'طعام متبقٍّ حتى {time}' },
 };
 
 export const GROUPS = ['left', 'open', 'unknown', 'closed']; // the order of the list
@@ -78,7 +79,7 @@ export function sortOpen(places, date, minutes, options) {
 // "Open until 22:00". Only a place with a number can say "Call first".
 export function openText(answer, place = {}, lang = language()) {
   const say = (key, minutes) => OPEN_WORDS[lang][key].replace('{time}', minutes === undefined ? '' : `\u2066${clockText(minutes)}\u2069`);
-  if (answer.state === 'unknown') return say(place.phone || place.whatsapp ? 'call' : 'check');
+  if (answer.state === 'unknown') return say(hoursOnGoogle(place.id) ? 'maps' : place.phone || place.whatsapp ? 'call' : 'check');
   if (answer.state === 'closed') {
     if (answer.why === 'owner') return say('today');
     if (answer.why === 'season') return say('season');

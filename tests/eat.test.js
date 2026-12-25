@@ -84,3 +84,16 @@ test("from the festival, town is as far as the road, not as the crow flies", () 
 	assert.equal(roadKm(data, festival, festival), 0);
 	assert.equal(roadKm({ places: data.places }, festival, asmaa), km(festival, asmaa)); // no road times loaded
 });
+
+test("Map opens a place's own page on Google where we know it, and never one for a place that is gone", async () => {
+	const read = (name) => JSON.parse(readFileSync(new URL(`../data/${name}.json`, import.meta.url), "utf8")).places;
+	const { googlePage, hoursOnGoogle } = await import("../js/on-google.js");
+	const { openAt, openText } = await import("../js/open-at.js");
+	const places = [...read("places"), ...read("eat"), ...read("eat-hours")];
+	assert.match(mapLink({ id: "almaha-cafe", lat: 1, lon: 2 }), /^https:\/\/www\.google\.com\/maps\?cid=\d{15,20}$/);
+	for (const p of places) if (p.status === "closed") assert.equal(googlePage(p.id), null, p.id);
+	assert.equal(googlePage("sables-cafe-liwa"), null, "its own hours differ from Google's");
+	const starbucks = places.find((p) => p.name.en === "Starbucks");
+	assert.ok(hoursOnGoogle(starbucks.id) && googlePage(starbucks.id));
+	assert.equal(openText(openAt(starbucks, "2026-12-26", 600), starbucks, "en"), "Hours on the map");
+});

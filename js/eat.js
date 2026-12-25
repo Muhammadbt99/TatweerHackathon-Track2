@@ -1,5 +1,6 @@
 // Where to eat: restaurants, cafes and fast food near the station, from OpenStreetMap (data/eat.json,
 // made by scripts/eat.js). The same code shapes the map's answer and sorts the list in the app.
+import { googlePage } from './on-google.js';
 
 const KINDS = ['restaurant', 'cafe', 'fast_food'];
 
@@ -63,5 +64,5 @@ export function whereToEat(data, station, from = station, date = null) {
   return [...ours, ...map, ...festival].map(p => ({ ...p, km: from === station ? km(p, from) : roadKm(data, from, p) })).sort((a, b) => a.km - b.km);
 }
 
-// A link that opens the place in the phone's own maps app.
-export const mapLink = p => `https://www.google.com/maps/search/?api=1&query=${p.lat},${p.lon}`;
+// A link that opens the place in the phone's own maps app: its own page if we know it, or else a pin.
+export const mapLink = p => googlePage(p.id) ?? `https://www.google.com/maps/search/?api=1&query=${p.lat},${p.lon}`;

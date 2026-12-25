@@ -39,7 +39,7 @@ for (const lang of LANGS) {
 			const eat = page.locator("#sheet .eat li");
 			await expect(eat.first()).toBeVisible();
 			expect(await eat.count()).toBeGreaterThan(3);
-			await expect(eat.first().locator(".eat-map")).toHaveAttribute("href", /^https:\/\/www\.google\.com\/maps\/search\/\?api=1&query=[\d.]+,[\d.]+$/);
+			await expect(eat.first().locator(".eat-map")).toHaveAttribute("href", /^https:\/\/www\.google\.com\/maps(\/search\/\?api=1&query=[\d.]+,[\d.]+|\?cid=\d+)$/);
 			await expect(page.locator("#sheet")).not.toContainText("OpenStreetMap");
 			await page.keyboard.press("Escape");
 
