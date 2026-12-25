@@ -10,6 +10,16 @@ export function km(a, b) {
   return 2 * 6371 * Math.asin(Math.sqrt(h));
 }
 
+// By road, from one of our places (or a station) to anywhere: the road to the nearest place whose road we know, then straight on.
+// From the festival it is about 30 km to town, but only 17 in a straight line. Straight where we know no road near it.
+export function roadKm(data, from, p) {
+  const known = data.drives?.km, straight = km(from, p);
+  if (!known || !from.id || straight < 0.3) return straight;
+  const road = id => (id === from.id ? 0 : known[`${from.id}|${id}`] ?? known[`${id}|${from.id}`]);
+  const near = data.places.filter(q => typeof q.lat === 'number' && typeof road(q.id) === 'number').map(q => ({ id: q.id, d: km(q, p) })).sort((a, b) => a.d - b.d)[0];
+  return near && near.d < 5 ? Math.max(straight, road(near.id) + near.d) : straight;
+}
+
 // OpenStreetMap's elements → our places: { id, name: { en, ar }, kind, lat, lon, station }.
 // Only named places of the three kinds; the nearest station is the one it belongs to; one entry per id.
 export function eatShape(elements, stations) {
@@ -50,7 +60,7 @@ export function whereToEat(data, station, from = station, date = null) {
     .map(p => ({ ...p, hours: usualHours(p.hours), week: p.hours ?? null, ours: false }));
   const festival = data.places.filter(p => p.eats && km(p, station) <= reach && date && !(p.validFrom > date) && !(p.validTo < date))
     .map(p => ({ id: p.id, name: p.name, kind: 'festival', eats: p.eats, lat: p.lat, lon: p.lon, phone: null, hours: null, note: null, ours: false }));
-  return [...ours, ...map, ...festival].map(p => ({ ...p, km: km(p, from) })).sort((a, b) => a.km - b.km);
+  return [...ours, ...map, ...festival].map(p => ({ ...p, km: from === station ? km(p, from) : roadKm(data, from, p) })).sort((a, b) => a.km - b.km);
 }
 
 // A link that opens the place in the phone's own maps app.

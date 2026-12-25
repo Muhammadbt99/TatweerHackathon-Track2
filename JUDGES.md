@@ -13,7 +13,7 @@ Everything you need to check our work, on one page. The story is in the [README]
 | **Evidence and progress since 19 December** (20) | 7 people have tested the app, 3 of them on video calls with us, and we changed it because of what they said. Sables Cafe in Liwa has joined the app since then. | [What they said, and what we changed](evidence/testing.md) |
 | **Feasibility and impact** (15) | It costs AED 0 to run on a server we already own, and one volunteer can keep it going. | [Costs, risks and plans](docs/feasibility.md) |
 | **Novelty** | One tap tells a cafe who is coming before they arrive, by road or by train. | [How it compares](docs/what-exists.md) |
-| **Partnership** | La Familia Farm in Liwa confirmed in writing that it is working with us on Qadimoon. Sables Cafe in Liwa agreed in writing to be listed. | [Screenshots](#6-partnership-and-users) · [The emails](evidence/partnership-la-familia-farm.md) |
+| **Partnership** | La Familia Farm in Liwa confirmed in writing that it is working with us on Qadimoon. Sables Cafe in Liwa agreed in writing to be listed: “we’re proud to be part of your inspiring project”. | [Sables Cafe’s message](evidence/sables-cafe.md) · [The farm’s emails](evidence/partnership-la-familia-farm.md) · [Screenshots](#6-partnership-and-users) |
 
 | You want to | Go to |
 | --- | --- |
@@ -141,7 +141,7 @@ GitHub runs them on every push: [see the results](https://github.com/Muhammadbt9
 | Day planner, countdown, offline use | **Live** |
 | "I'm coming", cafe's board, "We need a ride" | **Live and working.** The cafe and the numbers you see in the demo are **examples** |
 | La Familia Farm's listing | **Real,** with the farm's written permission. Shown as "Coming soon" |
-| Sables Cafe Liwa's listing | **Real,** the cafe agreed in writing on 24 December ([contact log](evidence/contact-log.csv)) |
+| Sables Cafe Liwa's listing | **Real,** the cafe agreed on Instagram on 24 December ([its message](evidence/sables-cafe.md)) |
 | Sample menus and their photos on the food page | **Examples,** each business marked "Example: made up" |
 | Drive times | **Calculated** from road maps, plus 25% to be safe |
 | Number of visitors expected | **Our estimate,** from published ticket sales. It is a high one, because nobody publishes how many people get off at Liwa |

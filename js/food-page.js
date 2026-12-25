@@ -7,6 +7,7 @@ import { t, pick, setLanguage, language, dateText } from './words.js';
 import { now } from './clock.js';
 import { clockText, DAY, dubaiDate, toMinutes } from './time.js';
 import { RULES, startOf } from './rules.js';
+import { runsOn } from './planner.js';
 import { load, save, started, isDemo, keepLang } from './store.js';
 import { loadData } from './data.js';
 import { whereToEat, km } from './eat.js';
@@ -236,7 +237,7 @@ function draw() {
   $('stations').replaceChildren(...STATIONS.map(id => el('button', { type: 'button', class: 'chip', 'aria-pressed': String(id === station),
     onclick: () => {
       if (wanted()) history.replaceState(history.state, '', location.pathname + location.search); // or open() goes back to the linked place's station
-      station = id; save('foodStation', id); draw(); $('stations').querySelector('[aria-pressed="true"]')?.focus(); } }, stationName(id))));
+      station = id; measured = null; save('foodStation', id); draw(); $('stations').querySelector('[aria-pressed="true"]')?.focus(); } }, stationName(id))));
   $('stations').setAttribute('aria-label', t('food.near'));
   const here = (local ?? []).filter(p => p.station === station), s = data.stations.find(x => x.id === station);
   drawLeft();
@@ -257,15 +258,29 @@ function draw() {
   $('wishes').replaceChildren(wishCard(station, { sent: wished, help: helpNow, open: Boolean($('wishes').querySelector('details')?.open) }));
   $('status').textContent = local === null ? t('food.offline') : here.length || examples.length ? '' : t('food.none');
   $('moreTitle').textContent = t('food.more');
-  const trip = tripHere({ station }), from = trip?.by && startOf({ start: `town-${station}`, ...trip }); // no start chosen: the town itself, as the planner does
-  begins = data.places.find(p => p.id === from && typeof p.lat === 'number') ?? null;
-  drawOpen(s ? whereToEat(data, s, begins ?? s, dubaiDate(now())) : []);
+  drawPlaces();
   $('foot').replaceChildren(
     el('a', { class: 'link', href: 'mine.html' }, icon('plus'), t('food.add')));
   open();
 }
 
+// Where distances are measured from. Chosen here, or your trip's own start; with no trip the town, as most people drive.
+let measured = null;
+function drawPlaces() {
+  const s = data.stations.find(x => x.id === station), today = dubaiDate(now()), town = `town-${station}`, trip = tripHere({ station });
+  const place = id => data.places.find(p => p.id === startOf({ station, by: 'car', start: id }) && typeof p.lat === 'number');
+  const festival = data.places.find(p => p.kind === 'festival' && p.nearestStation === station && runsOn(p, today)); // half an hour's drive from town
+  const own = trip?.by && trip.start && place(trip.start) ? trip.start : null;
+  const from = measured ?? (trip && !trip.by ? station : own ?? town);
+  const names = new Map([[town, t(`towns.${town}`)], [station, t('trainCal.place', { station: stationName(station) })], ...[festival, own && own !== town && place(own)].filter(Boolean).map(p => [p.id, p === festival ? pick(p.name).replace(/.*\((.+)\)/, '$1') : pick(p.name)])]); // "Liwa Festival", short enough for the menu
+  begins = from === station ? null : place(from) ?? null;
+  const choose = el('select', { id: 'start-from', onchange: () => { measured = choose.value; drawPlaces(); $('start-from').focus(); } }, [...names].map(([id, name]) => el('option', { value: id, selected: id === from }, name)));
+  startRow = el('label', { class: 'open-when' }, el('span', {}, t('startFrom')), choose);
+  drawOpen(s ? whereToEat(data, s, begins ?? s, today) : []);
+}
+
 // The places to eat, with the ones open when you get there first. "When" starts at your saved trip, or now.
+let startRow = null;
 let begins = null; // where a trip by road starts, to measure from; by train it is the station
 let when = null; // 'now', 'trip' or minutes of today, once chosen
 function drawOpen(places) {
@@ -286,8 +301,7 @@ function drawOpen(places) {
   const tell = p => !isDemo && canWrite(full(p)) ? `car.html?lang=${language()}#place=${p.id}${when === 'now' ? '' : `&date=${at.date}&at=${at.minutes}`}${trip ? `&people=${trip.people}` : ''}` : null;
   const list = groups => eatList(rows.filter(r => groups.includes(r.group) === true).map(r => r.place.row), Boolean(begins), p => said.get(p.id), tell);
   const shut = rows.filter(r => r.group === 'closed').length;
-  $('more').replaceChildren(el('label', { class: 'open-when' }, el('span', {}, t('food.openWhen')), choose),
-    el('p', { class: 'quiet' }, t(begins ? 'eat.fromStart' : 'eat.fromStation')),
+  $('more').replaceChildren(el('div', { class: 'open-picks' }, el('label', { class: 'open-when' }, el('span', {}, t('food.openWhen')), choose), startRow),
     list(['left', 'open', 'unknown']),
     ...(shut ? [el('details', { class: 'gap-more' }, el('summary', {}, t('food.openShut', { n: shut })), list(['closed']))] : []));
 }

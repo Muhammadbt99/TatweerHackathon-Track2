@@ -21,7 +21,7 @@ for (const lang of LANGS) {
 		await at(page, "2026-12-26T10:00:00"); // a Saturday morning
 		await page.goto(`/food.html?lang=${lang}`);
 		const more = page.locator("#more"), shut = more.locator("details");
-		await expect(more.locator("> .eat li").first()).toHaveText(/00:00/); // Asmaa Restaurant, 06:00 to midnight, the nearest
+		await expect(more.locator("> .eat li").first()).toHaveText(/02:00/); // Almaha Cafe, the nearest to town
 		await expect(shut.locator("summary")).toHaveText(say("food.openShut").trim() + " 3");
 		await expect(shut).toContainText("16:00"); // when Zorba Snacks, Sables Cafe and Liwa Village open
 		await expect(more.locator("> .eat .eat-open.closed")).toHaveCount(0);

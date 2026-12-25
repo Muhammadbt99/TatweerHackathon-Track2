@@ -2,7 +2,7 @@
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { eatShape, whereToEat, km, mapLink, usualHours } from "../js/eat.js";
+import { eatShape, roadKm, whereToEat, km, mapLink, usualHours } from "../js/eat.js";
 import { withHours } from "../js/data.js";
 
 const liwa = { id: "liwa", lat: 23.1265, lon: 53.8212 };
@@ -72,4 +72,15 @@ test("hours we read by hand go on the map's places, and add the ones the map doe
 		assert.ok(usualHours(p.hours), `${p.id}: the same hours all seven days`);
 		assert.ok(p.name.en && ["restaurant", "cafe"].includes(p.kind) && typeof p.lat === "number" && p.station, p.id);
 	}
+});
+
+test("from the festival, town is as far as the road, not as the crow flies", () => {
+	const read = (f) => JSON.parse(readFileSync(new URL(`../data/${f}`, import.meta.url), "utf8"));
+	const data = { places: read("places.json").places, drives: read("drive-times.json") };
+	const festival = data.places.find((p) => p.id === "liwa-village"), asmaa = read("eat-hours.json").places.find((p) => p.name.en.startsWith("Asmaa"));
+	assert.ok(km(festival, asmaa) < 20);
+	const road = roadKm(data, festival, asmaa);
+	assert.ok(road > 28 && road < 34, String(road));
+	assert.equal(roadKm(data, festival, festival), 0);
+	assert.equal(roadKm({ places: data.places }, festival, asmaa), km(festival, asmaa)); // no road times loaded
 });

@@ -281,7 +281,8 @@ test("by car: distances are from where the day starts, and an order says when, w
 	await page.route("**/api/listings", route => route.fulfill({ json: { ok: true, listings: [] } }));
 	await page.addInitScript(() => localStorage.setItem("liwa.form", JSON.stringify({ station: "liwa", by: "car", date: "2099-01-01", arrive: "16:00", depart: "21:00", people: 3 })));
 	await page.goto("/food.html?lang=en&station=liwa");
-	await expect(page.locator("#more")).toContainText("Distances are from where you start.");
+	await expect(page.locator("#more")).not.toContainText("At the station");
+	await expect(page.locator("#start-from")).toHaveValue("town-liwa");
 	await page.locator("#examples summary").click();
 	const first = page.locator("#examples .food-card").first();
 	await first.getByRole("button", { name: "Menu" }).click();
@@ -290,4 +291,21 @@ test("by car: distances are from where the day starts, and an order says when, w
 	await expect(first.locator(".example-message")).toContainText("any time after 16:00");
 	await expect(first.locator(".example-message")).toContainText("I set off home at 21:00");
 	await expect(first.locator(".example-message")).not.toContainText("train");
+});
+
+test("distances start from the town, the station or the festival", async ({ page }) => {
+	await page.clock.install({ time: new Date("2026-12-25T10:00:00Z") });
+	await page.goto("/food.html?lang=en");
+	const first = page.locator("#more .eat").first();
+	await expect(page.locator("#start-from")).toHaveValue("town-liwa"); // no trip saved: most people drive
+	await expect(first.locator("li").first()).toContainText("Almaha");
+	await page.selectOption("#start-from", "liwa-village");
+	await expect(page.locator("#start-from")).toBeFocused();
+	await expect(first.locator("li").first()).toContainText("26 km"); // at 2 pm the festival itself is still shut
+	await expect(first).toContainText(/Asmaa Restaurant\s*Restaurant · 3\d km/);
+	await page.selectOption("#open-when", "1200"); // the other menu keeps it
+	await expect(page.locator("#start-from")).toHaveValue("liwa-village");
+	await expect(first.locator("li").first()).toContainText("Liwa Festival");
+	await page.selectOption("#start-from", "liwa");
+	await expect(first).toContainText("At the station");
 });
