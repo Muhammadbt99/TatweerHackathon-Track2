@@ -19,8 +19,8 @@ A free phone app for people coming to Liwa, and the people who welcome them.</p>
 
 <table align="center">
 <tr>
-<td align="center"><h2>4</h2>trains each way a day,<br>to 3 January</td>
-<td align="center"><h2>~286</h2>people on an average train,<br>before the Liwa line opened</td>
+<td align="center"><h2>700,000+</h2>people came to<br><a href="docs/problem.md#how-many-this-could-help">last season’s festival</a></td>
+<td align="center"><h2>8,000+</h2>vehicles a day: what ADNOC<br><a href="docs/problem.md#how-many-this-could-help">planned to refuel there</a></td>
 <td align="center"><h2>7</h2>people tested it,<br>3 on video calls</td>
 <td align="center"><h2>2</h2>Liwa businesses said yes,<br><a href="evidence/partnership-la-familia-farm.md">in writing</a></td>
 <td align="center"><h2>AED 0</h2>to run, with<br>one volunteer</td>
@@ -84,10 +84,10 @@ People come to Liwa by car, bus, taxi and tour, and since 30 November 2026 by tr
 | **Visitors** | Pick how you come and your two times. Get a day of open places that gets you home on time. |
 | **Cafes** | A visitor taps **I'm coming**. The cafe's board shows how many people, and when, by train or by road. |
 | **Drivers** | A visitor asks for a ride, off a train or between any two places. Drivers see how many people need one, and when. |
-| **Anyone hosting** | A free arrivals screen for a school trip, an iftar or a clean-up: who is coming, on which train, and what they need. |
-| **Any business** | About how many train visitors to expect, each day and hour, two weeks ahead. Type your average sale to see what they could be worth. |
+| **Anyone hosting** | A free arrivals screen for a school trip, an iftar or a clean-up: who is coming, how, and what they need. |
+| **Any business** | Its own link to post, so customers can plan a day with that place in it. And about how many train visitors to expect, two weeks ahead. Type your average sale to see what they could be worth. |
 
-**What's new:** map apps show places, and the rail app sells tickets. We found neither telling a Liwa cafe who is coming off the next train, or a driver who needs a ride. [How it compares](docs/what-exists.md).
+**What's new:** map apps show places, and the rail app sells tickets. We found neither telling a Liwa cafe who is on the way, or a driver who needs a ride. [How it compares](docs/what-exists.md).
 
 **Private:** no account, no tracking, no location. "I'm coming" and "We need a ride" send no name and no phone number.
 

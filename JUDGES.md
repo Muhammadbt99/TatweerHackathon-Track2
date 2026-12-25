@@ -12,7 +12,7 @@ Everything you need to check our work, on one page. The story is in the [README]
 | **Working product** (25) | A live app in English and Arabic: a tap on a visitor's phone shows on a cafe's board within seconds. | [The stage](https://track2.technebula.org/stage.html?demo=1) (example cafe) |
 | **Evidence and progress since 19 December** (20) | 7 people have tested the app, 3 of them on video calls with us, and we changed it because of what they said. Sables Cafe in Liwa has joined the app since then. | [What they said, and what we changed](evidence/testing.md) |
 | **Feasibility and impact** (15) | It costs AED 0 to run on a server we already own, and one volunteer can keep it going. | [Costs, risks and plans](docs/feasibility.md) |
-| **Novelty** | The train timetable and one tap tell a cafe who is coming before they arrive. | [How it compares](docs/what-exists.md) |
+| **Novelty** | One tap tells a cafe who is coming before they arrive, by road or by train. | [How it compares](docs/what-exists.md) |
 | **Partnership** | La Familia Farm in Liwa confirmed in writing that it is working with us on Qadimoon. Sables Cafe in Liwa agreed in writing to be listed. | [Screenshots](#6-partnership-and-users) · [The emails](evidence/partnership-la-familia-farm.md) |
 
 | You want to | Go to |
@@ -122,9 +122,9 @@ GitHub runs them on every push: [see the results](https://github.com/Muhammadbt9
 
 | What is new here | See it | In the code |
 | --- | --- | --- |
-| A cafe sees its visitors **by train**, before they arrive | [The stage](https://track2.technebula.org/stage.html?demo=1) | `trainsToday` in [js/visits.js](js/visits.js) |
+| A cafe sees its visitors **before they arrive**, by train or by road | [The stage](https://track2.technebula.org/stage.html?demo=1) | `trainsToday` in [js/visits.js](js/visits.js) |
 | Drivers see how many people and cars each train needs | [Rides wanted](https://track2.technebula.org/business.html?demo=1#rides) | [js/ride-asks.js](js/ride-asks.js) |
-| The day is planned **backwards from the train home** | [The app](https://track2.technebula.org/) | `mustBeBack` and `choosePlans` in [js/planner.js](js/planner.js) |
+| The day is planned **backwards from the time you go home** | [The app](https://track2.technebula.org/) | `mustBeBack` and `choosePlans` in [js/planner.js](js/planner.js) |
 | Finds hours when train visitors are in Liwa and nothing they need is open | [The results](evidence/gaps.md) | [js/gaps.js](js/gaps.js) |
 | The cafe's board scores itself: how many taps became visits, and how many came on time | Last panel of [the board](https://track2.technebula.org/board.html?demo=1) (example numbers) | [js/score.js](js/score.js) |
 | A door poster that tells any customer when to leave for their train | [Make a poster](https://track2.technebula.org/door.html) | [js/door-page.js](js/door-page.js) |

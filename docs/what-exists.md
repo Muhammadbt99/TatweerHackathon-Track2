@@ -6,7 +6,7 @@ Written 19 December 2026, from the two companies' own public pages, read that da
 | --- | --- | --- |
 | **Google's "popular times"** | **The past.** It is based on average popularity over the last few months, from people who turned on Location History. It shows only if a place gets enough of those visits, and the owner can't add it. | No. The page describes no advance notice to a business. |
 | **Etihad Rail's website** | **The train.** It has booking, a journey planner, destinations and a live schedule. | Its home page doesn't mention it. |
-| **Qadimoon** | **The next train.** It uses the timetable, and visitors who tap **I'm coming** or **We need a ride**. | Yes: how many people, on which train, and about when. |
+| **Qadimoon** | **Who is on the way.** It uses the train timetable, and visitors who tap **I'm coming** or **We need a ride**, by road or by train. | Yes: how many people, how they are coming, and about when. |
 
 Why that matters in Liwa: passenger trains only started on 30 November 2026, so there is little past to learn from. The timetable is known before anyone arrives.
 
