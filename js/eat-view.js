@@ -18,7 +18,7 @@ export function eatList(list, fromYou = false, open = null, tell = () => null) {
       el('p', {}, `${p.eats ? pick(p.eats) : t(`eat.kind.${p.kind}`)} · ${open && p.km >= 0.3 ? t('eat.kmShort', { n: kmText(p.km) }) : distanceText(p.km, fromYou)}`),
         open ? el('p', { class: `eat-open ${open(p).group}` }, open(p).text) : [p.hours && el('p', {}, t('eat.hours', p.hours)), p.note && el('p', {}, pick(p.note))], p.ours && reviewLine(p.id)),
     el('div', { class: 'eat-go' },
-      tell(p) ? el('a', { class: 'eat-call', href: tell(p), 'aria-label': `${t('car.title')}: ${pick(p.name)}` }, icon('chat'))
+      tell(p) ? el('a', { class: 'eat-call', href: tell(p), 'aria-label': `${t('eat.tell')}: ${pick(p.name)}` }, t('eat.tell'))
         : p.phone && el('a', { class: 'eat-call', href: callLink(p.phone), 'aria-label': `${t('eat.call')}: ${pick(p.name)}` }, icon('phone')),
       el('a', { class: 'eat-map', href: mapLink(p), target: '_blank', rel: 'noopener' }, t('eat.map'))))));
 }

@@ -129,8 +129,9 @@ main { outline: none; }
   background: var(--night); color: var(--cream); font-weight: 700; text-decoration: none; }
 .eat-call { padding: 0; background: #efe0bf; color: var(--ink); }
 .eat-call .icon { width: 20px; height: 20px; }
-@media (max-width: 480px) { .eat li { column-gap: 10px; } .eat-go { gap: 6px; } .eat-map, .eat-call { min-width: 44px; } .eat-map { padding: 0 12px; } } /* so the words keep their room */
-@media (max-width: 374px) { .eat li:has(.eat-call) .eat-go { flex-direction: column-reverse; } .eat li:has(.eat-call) .eat-call { width: 100%; } }
+@media (max-width: 480px) { .eat li { column-gap: 10px; } .eat-go { gap: 6px; } .eat-map, .eat-call { min-width: 44px; } .eat-map, .eat-call:not(:has(.icon)) { padding: 0 12px; } } /* so the words keep their room */
+.eat-call:not(:has(.icon)) { padding: 0 14px; font-size: 0.9375rem; }
+@media (max-width: 480px) { .eat li:has(.eat-call) .eat-go { align-items: stretch; flex-direction: column-reverse; } .eat li:has(.eat-call) .eat-call { width: 100%; } }
 
 /* Food near the station: a link on Home and on Now */
 .food-link { display: grid; grid-template-columns: 48px minmax(0, 1fr) auto; align-items: center; gap: 12px; min-height: 64px; margin-top: 12px; padding-block: 8px; padding-inline: 10px 16px; border-radius: 20px; text-align: start; background: #fff8e8; color: var(--ink); text-decoration: none; box-shadow: 0 2px 0 #e2cc9c; }

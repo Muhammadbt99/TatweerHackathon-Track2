@@ -234,6 +234,8 @@ export function trainScreen(app) {
   addEventListener('scroll', place, { capture: true, passive: true }); // capture: the desktop panel's own scrolling too
   addEventListener('resize', place);
 
+  // with how many you are, as it stands when they tap
+  const oneCafe = () => `car.html?lang=${language()}${isDemo ? '&demo=1' : ''}#people=${form.people}`;
   root.append(...[
     finjan(),
     goal,
@@ -244,7 +246,7 @@ export function trainScreen(app) {
     advice && el('p', { class: 'small' }, advice),
     festival,
     bar,
-    road && el('a', { class: 'link one-cafe', href: `car.html?lang=${language()}${isDemo ? '&demo=1' : ''}` }, t('car.home')),
+    road && el('a', { class: 'link one-cafe', href: oneCafe(), onclick: e => { e.currentTarget.href = oneCafe(); } }, t('car.home')),
   ].filter(Boolean));
   refresh();
   return root;
