@@ -80,7 +80,7 @@ for (const [a, b] of [['09:20', '21:20'], ['09:20', '00:55']]) {
       if (other.ok) assert.ok(plan.driving - other.driving <= RULES.extraDrive, order.join(' > '));
     }
     assert.equal(p.mealsNeeded(t).length, 2);
-    assert.ok(plan.order.includes('liwa-village') && plan.order.some(id => byId.get(id).localOwned === true));
+    assert.ok(plan.order.includes('liwa-village') && plan.order.some(id => p.isLocalStop(byId.get(id))));
   });
 }
 

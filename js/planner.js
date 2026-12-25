@@ -249,7 +249,8 @@ function score(plan, trip, byId) {
   return [
     mealsFed(plan, trip, byId).length,           // somewhere to eat at mealtimes
     places.filter(p => p.kind === 'festival').length, // the festival, the reason most people take this train
-    places.filter(p => p.localOwned).length,      // local businesses visited
+    // somebody's own cafe, shop or farm. Which one is not a reason (see takeTurns), but the demo needs its made-up cafe
+    Number(places.some(isLocalStop)) + Number(places.some(p => p.example)),
     -Math.floor((plan.idle ?? 0) / 30),           // not hours of waiting for a place to open
     new Set(places.map(p => p.kind)).size,        // different kinds of place, not three cafes
     -plan.driving,                                // less driving
@@ -291,7 +292,7 @@ export function choosePlans(trip, data) {
   searches.set(data, seen);
   if (!seen.has(key)) {
     if (seen.size > 40) seen.clear();
-    const found = search(trip, data);
+    const first = search(trip, data), found = first.plan ? { ...first, plan: takeTurns(trip, first.plan, data) } : first;
     const plan = byRoad(trip) && found.plan ? fillDay(trip, found.plan, data) : found.plan;
     seen.set(key, plan === found.plan ? found : { plan, other: null }); // a full day needs no busier one beside it
   }
@@ -337,6 +338,36 @@ function fillDay(trip, plan, data) {
     day = best.plan;
   }
   return day;
+}
+
+// One cafe is always a few minutes nearer, and one shop was in every plan. So places that suit the day just as well take turns:
+// the same meals, as many kinds of place, the same time at the festival, no waiting at a door and at most
+// RULES.shareDrive minutes more driving. The date and the arrival decide whose turn it is, so the same trip
+// always gets the same answer. The made-up cafe of the demo takes no turns: its story is always the same.
+function takeTurns(trip, plan, data) {
+  const byId = placesById(data.places);
+  if (plan.cut || plan.order.some(id => byId.get(id).example)) return plan;
+  const festival = p => p.stops.reduce((sum, s) => sum + (byId.get(s.id).kind === 'festival' ? s.leave - s.begin : 0), 0);
+  const fed = p => mealsFed(p, trip, byId).length, kinds = p => new Set(p.stops.map(s => byId.get(s.id).kind)).size;
+  const asGood = p => p.ok && !p.cut && allInDaylight(p, byId, trip.date) && p.stops.every(s => s.begin - s.arrive <= RULES.maxWait)
+    && fed(p) >= fed(plan) && kinds(p) >= kinds(plan) && festival(p) >= festival(plan) && p.driving - plan.driving <= RULES.shareDrive;
+  const road = order => [...order, trip.station ?? order.at(-1)].reduce(([sum, from], to) => [sum + (from === to ? 0 : driveMinutes(data.drives, from, to) ?? Infinity), to], [0, startOf(trip)])[0];
+  const turns = [plan];
+  for (const place of data.places) {
+    if (!isLocalStop(place) || place.example || plan.order.includes(place.id) || !suggestable(place, reach(trip), data.drives, startOf(trip))) continue;
+    let best = null; // the day with this place in it, for one of the others, that drives least
+    for (const out of plan.order.filter(id => isLocalStop(byId.get(id)))) {
+      const rest = plan.order.filter(id => id !== out);
+      for (let i = 0; i <= rest.length; i++) {
+        const order = [...rest.slice(0, i), place.id, ...rest.slice(i)];
+        if (road(order) >= Math.min(best ? road(best.order) : Infinity, road(plan.order) + RULES.shareDrive + 1)) continue; // quick to see, before timing the day
+        const day = { ...comfyPlan(trip, order, data), order };
+        if (asGood(day) && (!best || day.driving < best.driving)) best = day;
+      }
+    }
+    if (best) turns.push(best);
+  }
+  return turns[(Math.floor(Date.parse(trip.date) / 864e5) + Math.floor(trip.arrive / 60)) % turns.length];
 }
 
 function search(trip, data) {

@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { shape } from '../js/data.js';
-import { suggestPlan, comfyPlan, homeRuns, runsOn, driveMinutes, snapTrains, timetable, isFood } from '../js/planner.js';
+import { suggestPlan, comfyPlan, homeRuns, runsOn, driveMinutes, snapTrains, timetable, isFood, isLocalStop } from '../js/planner.js';
 import { taxiEstimate, taxiOf } from '../js/rides.js';
 import { startDay, statusAt, runLate } from '../js/live.js';
 import { tidyTime, toMinutes, departAfter } from '../js/time.js';
@@ -51,7 +51,7 @@ for (const [a, b] of trips) {
     assert.ok(comfy.ok);
     assert.ok(comfy.back <= t.depart - RULES.backBefore);
     assert.ok(comfy.leaveBy + driveMinutes(data.drives, plan.order.at(-1), 'liwa') <= t.depart - RULES.backBefore);
-    assert.ok(plan.order.some(id => byId.get(id).localOwned === true), 'visits a local business');
+    assert.ok(plan.order.some(id => isLocalStop(byId.get(id))), 'visits a local business');
     assert.ok(taxiEstimate(t, comfy, data.rides, data.drives).high > 0);
   });
 }
