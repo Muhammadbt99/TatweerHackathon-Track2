@@ -10,7 +10,7 @@ A free phone app for people coming to Liwa, and the people who welcome them.</p>
 <a href="https://track2.technebula.org/demo/"><img src="https://img.shields.io/badge/Watch_the_demo-13214A?style=for-the-badge" alt="Watch the 2-minute demo"></a>
 <a href="docs/pitch/qadimoon-video-en.mp4"><img src="https://img.shields.io/badge/Video,_19_Dec-1C5540?style=for-the-badge" alt="Pitch video from 19 December, 69 seconds"></a>
 <a href="docs/pitch/qadimoon-slides-en.pdf"><img src="https://img.shields.io/badge/Slides,_19_Dec-8D5430?style=for-the-badge" alt="Pitch slides from 19 December"></a>
-<a href="https://drive.google.com/drive/folders/1zVIekfqEyTkED-IAV1v7v1vdFw98WhuQ?usp=sharing"><img src="https://img.shields.io/badge/See_people_test_it-5B4628?style=for-the-badge" alt="Watch 3 people test it"></a>
+<a href="https://drive.google.com/drive/folders/1zVIekfqEyTkED-IAV1v7v1vdFw98WhuQ?usp=sharing"><img src="https://img.shields.io/badge/See_people_test_it-5B4628?style=for-the-badge" alt="Watch people test it"></a>
 </p>
 
 <p align="center"><a href="https://github.com/Muhammadbt99/TatweerHackathon-Track2/actions/workflows/tests.yml"><img src="https://github.com/Muhammadbt99/TatweerHackathon-Track2/actions/workflows/tests.yml/badge.svg?branch=main" alt="Tests on GitHub"></a></p>
@@ -21,8 +21,8 @@ A free phone app for people coming to Liwa, and the people who welcome them.</p>
 <tr>
 <td align="center"><h2>700,000+</h2>people came to<br><a href="docs/problem.md#how-many-this-could-help">last season’s festival</a></td>
 <td align="center"><h2>8,000+</h2>vehicles a day: what ADNOC<br><a href="docs/problem.md#how-many-this-could-help">planned to serve there</a></td>
-<td align="center"><h2>7</h2>people tested it,<br>3 on video calls</td>
-<td align="center"><h2>2</h2>Liwa businesses said yes,<br><a href="evidence/partnership-la-familia-farm.md">in writing</a></td>
+<td align="center"><h2>10</h2>people tested it,<br>on recorded video calls</td>
+<td align="center"><h2>3</h2>Al Dhafra businesses said yes,<br><a href="JUDGES.md#6-partnership-and-users">in writing</a></td>
 <td align="center"><h2>AED 0</h2>to run, with<br>one volunteer</td>
 </tr>
 </table>
@@ -45,10 +45,10 @@ A free phone app for people coming to Liwa, and the people who welcome them.</p>
 | --- | --- | --- |
 | **Working MVP** | ✅ Live, in English and Arabic, works offline<br>✅ More than 600 automatic tests | [App](https://track2.technebula.org/) · [Demo](https://track2.technebula.org/demo/) · [Tests](https://github.com/Muhammadbt99/TatweerHackathon-Track2/actions/workflows/tests.yml) |
 | **Problem and fit** | ✅ Each problem, who says it, and what we built for it | [The problem](docs/problem.md) · [Sources](docs/sources.md) |
-| **Evidence from users** | ✅ 7 testers, 3 of them on video, and what we changed<br>✅ 10 of 10 people who have been to Liwa said it would have helped | [Testing](evidence/testing.md) |
+| **Evidence from users** | ✅ 10 testers, on recorded video calls, and what we changed<br>✅ 10 of 10 people we asked who have been to Liwa said it would have helped | [Testing](evidence/testing.md) |
 | **Novelty** | ✅ A cafe knows who is coming before they arrive | [Section 3](#3-the-solution) · [What already exists](docs/what-exists.md) |
 | **Feasibility** | ✅ AED 0 to run, one volunteer | [Feasibility](docs/feasibility.md) · [One-cafe pilot](docs/pilot.md) |
-| **Partnership** | ✅ A Liwa farm confirmed in writing that it is working with us<br>✅ Sables Cafe in Liwa agreed in writing to be listed: “we’re proud to be part of your inspiring project” | [Sables Cafe’s message](evidence/sables-cafe.md)<br>[The farm’s emails](evidence/partnership-la-familia-farm.md) |
+| **Partnership** | ✅ A Liwa farm and Al Dhafra Honey each confirmed in writing that they are working with us<br>✅ Sables Cafe in Liwa agreed in writing to be listed: “we’re proud to be part of your inspiring project” | [Sables Cafe’s message](evidence/sables-cafe.md)<br>[The farm’s emails](evidence/partnership-la-familia-farm.md)<br>[Al Dhafra Honey’s message](evidence/al-dhafra-honey.md) |
 
 ### A 2-minute tour
 
@@ -122,8 +122,9 @@ To add a station, we add its places and times. Liwa and Madinat Zayed work today
 
 ## 7. Evidence
 
-- **7 people have tested the app,** 3 of them on video calls: one on their own phone, two through our shared screen. One said "overall well built, quite easy to understand". What they said, and what we changed: [evidence/testing.md](evidence/testing.md).
+- **10 people outside our team have tested the app** on recorded video calls. One said "overall well built, quite easy to understand". What they said, and what we changed: [evidence/testing.md](evidence/testing.md).
 - **La Familia Farm in Liwa confirmed in writing** on 19 December 2026 that it is working with us on Qadimoon. It shows as **Coming soon**, because its egg sales are paused and it takes no visitors.
+- **Al Dhafra Honey in Al Sila' confirmed in writing** on 25 December 2026 that it is working with us on Qadimoon. Its prices and its own website are in the app ([its message, on WhatsApp](evidence/al-dhafra-honey.md)).
 - **Sables Cafe in Liwa agreed in writing** on 24 December 2026 to be listed, and is happy for us to mention it to the judges. It has its own card in the app, and the planner can put it in a day ([its message, on Instagram](evidence/sables-cafe.md)).
 - **Savage Club UAE told us what is hard before a Liwa trip:** "finding up-to-date information about essentials near Liwa, such as fresh meat for camping, fuel stations, opening hours and facilities for larger groups." So the app now has [shops, butchers to call and fuel on one list](https://track2.technebula.org/food.html?station=liwa#stock).
 

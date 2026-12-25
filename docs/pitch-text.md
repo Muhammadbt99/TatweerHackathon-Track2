@@ -1,6 +1,6 @@
 # The pitch video and the slides, as text
 
-For anyone who would rather read than watch. This is what each one shows on screen. They show our first three testers. Seven people have now tested the app.
+For anyone who would rather read than watch. This is what each one shows on screen. They show our first three testers. Ten people have now tested the app.
 
 ## The video (69 seconds)
 

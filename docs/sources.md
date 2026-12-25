@@ -131,7 +131,7 @@ We read these times in Etihad Rail's feed (`er-feed`) for every day to 3 January
 
 | Shop | Source | What it supports |
 | --- | --- | --- |
-| Al Dhafra Honey, Al Sila' | The shop sent us its words, photos and prices and asked to be added, 20 December 2026 · [its website](https://aldhafrahoney.ae/) | Three sizes of Sidr honey with their prices, and free delivery from Dh 100. It is listed, not a partner. |
+| Al Dhafra Honey, Al Sila' | The shop sent us its words, photos and prices and asked to be added, 20 December 2026 · [its website](https://aldhafrahoney.ae/) | Three sizes of Sidr honey with their prices, and free delivery from Dh 100. It confirmed on 25 December 2026 that it is working with us: [its message](../evidence/al-dhafra-honey.md). |
 
 ## The Liwa passport
 

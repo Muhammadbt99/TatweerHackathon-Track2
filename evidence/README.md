@@ -1,6 +1,6 @@
 # Evidence
 
-**Our rule: if it isn't in a log here, we don't claim it.** One exception: we phoned around 30 businesses. Those calls aren't logged, so we don't claim what anyone said. No result, reply, partner or quote goes in the README, the video or the final unless it is written down in this folder first.
+**Our rule: if it isn't in a log here, we don't claim it.** One exception: we phoned around 30 businesses, about working together and the problems they face. Those calls aren't logged, so we don't claim what anyone said. No result, reply, partner or quote goes in the README, the video or the final unless it is written down in this folder first.
 
 ## What is here
 
@@ -9,10 +9,11 @@
 | [test-plan.md](test-plan.md) | Our three claims and how we test each one. Claim 3 (the planner test) was written on 10 Dec, before testing anybody, and changed once on 13 Dec (15 to 20 minutes), still before testing. Claims 1 and 2 were added on 13 Dec, before any testing of them. | Ready |
 | [observer-sheet.md](observer-sheet.md) | One sheet per tester, filled in on paper | Ready |
 | [results.csv](results.csv) | One row per tester (codes P01, P02..., no names) | The sheet for claim 3 |
-| [contact-log.csv](contact-log.csv) | Every business we message, including "no reply" | 18 Dec 2026: La Familia Farm said yes. 24 Dec 2026: Sables Cafe Liwa said yes. 53 places emailed and 7 messaged on Instagram so far; two emails didn't arrive. |
-| [sables-cafe.md](sables-cafe.md) | Sables Cafe's Instagram message, word for word | 24 Dec 2026: agreed to be listed |
+| [contact-log.csv](contact-log.csv) | Every business we message, including "no reply" | 18 Dec 2026: La Familia Farm said yes. 24 Dec 2026: Sables Cafe Liwa said yes. 25 Dec 2026: Al Dhafra Honey said yes. 53 places emailed and 7 messaged on Instagram so far; two emails didn't arrive. |
+| [sables-cafe.md](sables-cafe.md) | Sables Cafe's Instagram message, word for word, with a screenshot | 24 Dec 2026: agreed to be listed |
+| [al-dhafra-honey.md](al-dhafra-honey.md) | Al Dhafra Honey's WhatsApp message, with its screenshot | 25 Dec 2026: confirmed it is working with us |
 | [partnership-la-familia-farm.md](partnership-la-familia-farm.md) | La Familia Farm's emails, word for word, with screenshots | 18 Dec 2026: agreed to be listed. 19 Dec 2026: confirmed it is working with us |
-| [testing.md](testing.md) | Seven people tested the app: what they said, and what we changed | Done. They tried the app; this is not the claim 3 test |
+| [testing.md](testing.md) | Ten people tested the app on recorded video calls: what they said, and what we changed | Done. They tried the app; this is not the claim 3 test |
 | [testing.md, 10 visitors](testing.md#10-people-who-have-been-to-liwa) | We asked 10 people who have been to Liwa if this would have helped | All 10 said yes |
 | [drive-check.csv](drive-check.csv) | Our drive times beside Google Maps | 8 drives on Friday evening, 25 December: all within the time we allow |
 | [business-message.md](business-message.md) | The message we send to businesses | Ready |
