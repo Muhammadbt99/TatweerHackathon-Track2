@@ -129,7 +129,7 @@ export const WORDS = {
     // The Visitor Board, on the cafe's screen
     board: {
       title: 'Arrivals', time: 'Expected', people: 'People', train: 'Train', when: 'Arriving', home: 'home {time}',
-      in: '{time}', look: 'Example: the cafe and visitors are made up. Visitors tap “I’m coming” in our free app, and you see how many and when. It works the same for a hotel or camp.', lookYes: 'Want this for your place? Reply to our email with your opening hours and your Instagram or website. Free, and you can stop any time. From Team TechNebula, the students who made Qadimoon.', mins: '{n} mins', now: 'Any minute', ago: '{time} ago', came: 'Here',
+      in: '{time}', look: 'Example: a made-up cafe. Visitors tap “I’m coming” in our free app. You see how many, and when.', lookYes: 'Want this for your cafe, shop, hotel or camp? Reply to our message with your opening hours. It’s free, and you can stop any time. From the students at Team TechNebula.', mins: '{n} mins', now: 'Any minute', ago: '{time} ago', came: 'Here',
       theyCame: 'They came', undo: 'Undo',
       car: 'By road', lineCar: '{people}, expected {time}, by road', waitCar: 'They come by road. You can mark them from {time}.',
       waitTrain: 'The train gets in at {time}. You can mark them after that.',
@@ -523,7 +523,7 @@ export const WORDS = {
 
     board: {
       title: 'الوصول', time: 'الوقت المتوقع', people: 'العدد', train: 'القطار', when: 'يصلون', home: 'العودة {time}',
-      in: '{time}', look: 'مثال: المقهى والزوار خياليون. يضغط الزوار «أنا قادم» في تطبيقنا المجاني، فتعرف عددهم ووقت وصولهم. ويمكن لأي فندق أو مخيم استخدامه بالطريقة نفسها.', lookYes: 'تريد هذا لمكانك؟ رُدّ على بريدنا الإلكتروني بأوقات العمل وحسابك في إنستغرام أو موقعك. مجاني، ويمكنك التوقف في أي وقت. من فريق TechNebula، الطلاب الذين صنعوا قادمون.', mins: '{n} دقيقة', now: 'في أي لحظة', ago: 'قبل {time}', came: 'وصلوا',
+      in: '{time}', look: 'مثال: مقهى خيالي. يضغط الزوار «أنا قادم» في تطبيقنا المجاني، فتعرف عددهم ووقت وصولهم.', lookYes: 'تريد هذا لمقهاك أو متجرك أو فندقك أو مخيمك؟ رُدّ على رسالتنا بأوقات العمل. مجاني، ويمكنك التوقف في أي وقت. من طلاب فريق TechNebula.', mins: '{n} دقيقة', now: 'في أي لحظة', ago: 'قبل {time}', came: 'وصلوا',
       theyCame: 'وصلوا', undo: 'تراجع',
       car: 'بالطريق البري', lineCar: '{people}، الوصول المتوقع {time}، بالطريق البري', waitCar: 'يأتون بالطريق البري. يمكنك تسجيل وصولهم من {time}.',
       waitTrain: 'القطار يصل {time}. يمكنك تسجيل وصولهم بعد ذلك.',

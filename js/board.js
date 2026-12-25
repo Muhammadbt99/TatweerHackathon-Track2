@@ -42,12 +42,15 @@ const FRESH = 9000; // a new arrival glows for this long, in milliseconds
 const RETRY = 4000; // wait this long before asking for our data files again, in milliseconds
 const EMPTY_LINES = matchMedia('(min-width: 700px)').matches ? 2 : 1; // blank lines to show when few people are coming
 
-// The example an owner is sent (?demo=1&look=owner): one made-up family is already on it, what it is for comes first,
+// The example an owner is sent (?demo=1&look=owner): a made-up family off the train and two people by car are already on it, what it is for comes first,
 // and the parts that ask the owner to do something come last.
 const LOOK = isDemo && new URLSearchParams(location.search).get('look') === 'owner';
 const STAGED = isDemo && parent !== window; // beside the visitor's phone (stage.html): no made-up results of past days there
 const FROM_APP = LOOK && new URLSearchParams(location.search).get('from') === 'app'; // opened from business.html, so there is no email of ours to reply to
-const LOOK_VISIT = { id: '0'.repeat(31) + '1', place: exampleCafe.id, date: '2026-12-26', people: 4, expected: 955, trainIn: 930, trainHome: 1160, demo: true };
+const LOOK_VISITS = [
+  { id: '0'.repeat(31) + '1', people: 4, expected: 955, trainIn: 930, trainHome: 1160 },
+  { id: '0'.repeat(31) + '2', people: 2, expected: 990, trainIn: 990, trainHome: 990 }, // by road: the time they get there, three times
+].map(v => ({ ...v, place: exampleCafe.id, date: '2026-12-26', demo: true }));
 const MOST_LINES = isDemo ? 12 : Infinity; // a whole hall can tap in the example: the totals and the train row count them all
 const time = minutes => `\u2066${clockText(minutes)}\u2069`; // times read left to right, even inside Arabic
 const group = n => peopleText(n);
@@ -141,6 +144,7 @@ function makeLine() {
       if (blank) { words.textContent = ''; return; }
       peopleWord.textContent = t('board.people');
       trainWord.textContent = t(car ? 'board.car' : 'board.train');
+      trainWord.classList.toggle('road', car);
       words.textContent = sentence(visit);
       const word = t(visit.came ? 'board.undo' : 'board.theyCame');
       if (button.textContent !== word) button.replaceChildren(icon(visit.came ? 'undo' : 'people'), word);
@@ -696,7 +700,7 @@ async function start() {
     // our server, or the demo's phone, says what time it really is
     clock: ms => { const got = Date.now(); usePretendClock(() => ms + Date.now() - got); draw(); },
   });
-  if (LOOK) post.add(LOOK_VISIT);
+  if (LOOK) LOOK_VISITS.forEach(v => post.add(v));
   setInterval(draw, 1000);
   loadDays();
   setInterval(loadDays, 60000);

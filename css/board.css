@@ -201,6 +201,7 @@ html[lang="ar"] .rail-title span[lang="en"] { display: none; }
   .cell.at { grid-area: at; } .cell.people { grid-area: people; } .cell.train { grid-area: train; } .cell.when { grid-area: when; } .cell.press { grid-area: press; }
   .cell.train { justify-content: flex-start; }
   .cell small, .tag.narrow { display: none; }
+  .cell small.road { display: block; font-size: clamp(1.125rem, calc(var(--tile) * .34), 2.25rem); } /* nothing else stands under "Train" for them */
   /* a sticker on the train's flap, so the line keeps its columns */
   .cell.train { position: relative; }
   .tag.wide { display: block; position: absolute; z-index: 1; top: -.5em; inset-inline-end: -.3em; transform: rotate(4deg); font-size: clamp(0.9375rem, calc(var(--tile) * .24), 1.625rem); box-shadow: 0 2px 6px rgb(0 0 0 / .45); }
