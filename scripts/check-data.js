@@ -34,7 +34,7 @@ export function readSources(markdown) {
 
 const hasDrive = (drives, a, b) => typeof (drives.minutes[`${a}|${b}`] ?? drives.minutes[`${b}|${a}`]) === "number";
 
-export function checkData({ stations, places, rides, drives, sources, eat, essentials, fares }) {
+export function checkData({ stations, places, rides, drives, sources, eat, eatHours, essentials, fares }) {
 	const problems = [];
 	const say = (text) => problems.push(text);
 	const { ids, official } = readSources(sources);
@@ -51,6 +51,7 @@ export function checkData({ stations, places, rides, drives, sources, eat, essen
 	if (stations.stationRules) cite("stationRules", stations.stationRules.sourceIds);
 	for (const e of places.events ?? []) cite(`event ${e.name?.en}`, e.sourceIds);
 	if (eat) cite("eat.json", eat.sourceIds);
+	if (eatHours) cite("eat-hours.json", eatHours.sourceIds);
 	if (essentials) cite("essentials.json", essentials.sourceIds);
 	if (fares) cite("fares.json", fares.sourceIds);
 
@@ -115,6 +116,7 @@ export function loadRepo(root = new URL("../", import.meta.url)) {
 		rides: json("rides"),
 		drives: json("drive-times"),
 		eat: json("eat"),
+		eatHours: json("eat-hours"),
 		essentials: json("essentials"),
 		fares: json("fares"),
 		sources: readFileSync(new URL("docs/sources.md", root), "utf8"),

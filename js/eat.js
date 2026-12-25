@@ -46,7 +46,7 @@ export function whereToEat(data, station, from = station) {
     .map(p => ({ id: p.id, name: p.name, kind: p.kind === 'hotel' ? 'restaurant' : p.kind, lat: p.lat, lon: p.lon,
       phone: p.phone ?? null, hours: usualHours(p.hours), note: usualHours(p.hours) ? null : p.hoursNote ?? null, ours: true }));
   const map = (data.eat ?? []).filter(p => p.station === station.id && !ours.some(o => km(o, p) < 0.2))
-    .map(p => ({ ...p, ours: false }));
+    .map(p => ({ ...p, hours: usualHours(p.hours), week: p.hours ?? null, ours: false }));
   return [...ours, ...map].map(p => ({ ...p, km: km(p, from) })).sort((a, b) => a.km - b.km);
 }
 

@@ -100,6 +100,7 @@ We read these times in Etihad Rail's feed (`er-feed`) for every day to 3 January
 | `exa-durrat` | [Listing: Durrat Al Nukhba farm](https://exa.ai/library/place/mhnrzykrzrb) | Position, hours. |
 | `exa-almaha` | [Listing: Almaha Cafe](https://exa.ai/library/place/b1hg08424vp) | Position, hours. |
 | `sables-owner` | [Sables Cafe, its own Instagram](https://www.instagram.com/sables.cafe/) | The owner agreed to be listed (24 Dec 2026); hours from its own post (every day, 4 pm to 1 am); position from its map pin. |
+| `gmaps-eat` | [Google Maps: places to eat near Liwa Station](https://www.google.com/maps/search/restaurants/@23.1330,53.7900,14z) | Read on 25 Dec 2026. Position, phone and hours of Al Hadra, Al Izdihar, Asmaa, Concept and Saddle. The hours shown that Friday, and its Hours filter for every day of the week, agree. |
 | `exa-zorba` | [Listing: Zorba Snacks](https://exa.ai/library/place/t4rkw6lds7v) | Position, hours. |
 | `exa-latte` | [Listing: Latte Cafe](https://exa.ai/library/place/m7kymmpx8p2) | Position, hours, phone. |
 | `exa-mezairaa-fort` | [Listing: Mezairaa Fort](https://exa.ai/library/place/ftjs8w15qhb) | Position. Visitors say the inside can be closed. |

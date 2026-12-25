@@ -1,7 +1,9 @@
 // Where to eat: the map's answer shaped into places, and the list a visitor sees.
+import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { eatShape, whereToEat, km, mapLink, usualHours } from "../js/eat.js";
+import { withHours } from "../js/data.js";
 
 const liwa = { id: "liwa", lat: 23.1265, lon: 53.8212 };
 const zayed = { id: "madinat-zayed", lat: 23.662922, lon: 53.741563 };
@@ -49,4 +51,16 @@ test("a place's hours show only when they are the same every day", () => {
 	assert.equal(usualHours({ ...all([["08:00", "24:00"]]), fri: [["14:00", "24:00"]] }), null);
 	assert.equal(usualHours(all([["08:00", "12:00"], ["16:00", "22:00"]])), null);
 	assert.equal(usualHours(null), null);
+});
+
+test("hours we read by hand go on the map's places, and add the ones the map doesn't have", () => {
+	const map = [{ id: "node/1", name: { en: "A" }, kind: "restaurant", lat: 23.13, lon: 53.8, station: "liwa" }];
+	const list = withHours(map, [{ id: "node/1", phone: "+971" }, { id: "b", name: { en: "B" } }]);
+	assert.deepEqual(list.map((p) => [p.id, p.name.en, p.phone ?? null]), [["node/1", "A", "+971"], ["b", "B", null]]);
+	assert.deepEqual(withHours(map, null), map); // offline or missing: the map's list, as before
+	const { places } = JSON.parse(readFileSync(new URL("../data/eat-hours.json", import.meta.url), "utf8"));
+	for (const p of places) {
+		assert.ok(usualHours(p.hours), `${p.id}: the same hours all seven days`);
+		assert.ok(p.name.en && ["restaurant", "cafe"].includes(p.kind) && typeof p.lat === "number" && p.station, p.id);
+	}
 });

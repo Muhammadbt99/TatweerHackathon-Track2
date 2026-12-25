@@ -275,7 +275,7 @@ function drawOpen(places) {
     el('option', { value: 'now', selected: when === 'now' }, t('food.openNow')),
     ahead && el('option', { value: 'trip', selected: when === 'trip' }, t('food.openTrip', { date: dateText(trip.date), time: trip.arrive })),
     times.map(m => el('option', { value: String(m), selected: when === m }, clockText(m))));
-  const full = p => data.places.find(x => x.id === p.id) ?? p;
+  const full = p => data.places.find(x => x.id === p.id) ?? { ...p, hours: p.week };
   const rows = sortOpen(places.map(p => ({ ...full(p), row: p })), at.date, at.minutes, { today: cafeNow(now()).date });
   const said = new Map(rows.map(r => [r.place.row.id, { group: r.group, text: openText(r, r.place) }]));
   const list = groups => eatList(rows.filter(r => groups.includes(r.group) === true).map(r => r.place.row), false, p => said.get(p.id));
