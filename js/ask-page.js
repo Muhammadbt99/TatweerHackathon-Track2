@@ -79,7 +79,7 @@ async function start() {
   drawWords();
   started();
   if (!(await askAvailable())) {
-    $('form').hidden = $('tries').hidden = true;
+    $('form').hidden = $('tries').hidden = $('note').hidden = true;
     $('status').textContent = t(navigator.onLine === false ? 'ask.off' : 'ask.none');
   }
   document.body.dataset.ready = 'true';
