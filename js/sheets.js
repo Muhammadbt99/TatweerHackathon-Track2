@@ -136,6 +136,7 @@ export function essentialsSheet(app) {
     groups.length === 0 ? el('p', { class: 'quiet' }, t('essentials.none')) : el('div', { class: 'essentials' },
       ...groups.map(g => el('section', { class: `essential ${g.kind}` },
         el('h3', {}, t(`essentials.kind.${g.kind}`)),
+        g.kind === 'health' && el('p', { class: 'essential-call' }, t('essentials.health'), ' ', el('a', { href: 'tel:998', dir: 'ltr' }, '998')),
         el('ul', { class: 'eat' }, g.places.map(p => el('li', {},
           el('div', { class: 'eat-what' },
             el('h4', { dir: 'auto' }, p.name ? pick(p.name) : t(`essentials.one.${g.kind}`)),

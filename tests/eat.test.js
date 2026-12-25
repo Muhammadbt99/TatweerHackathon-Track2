@@ -92,6 +92,8 @@ test("Map opens a place's own page on Google where we know it, and never one for
 	const places = [...read("places"), ...read("eat"), ...read("eat-hours")];
 	assert.match(mapLink({ id: "almaha-cafe", lat: 1, lon: 2 }), /^https:\/\/www\.google\.com\/maps\?cid=\d{15,20}$/);
 	for (const p of places) if (p.status === "closed") assert.equal(googlePage(p.id), null, p.id);
+	const essentials = read("essentials");
+	assert.ok(essentials.filter((p) => p.kind === "health" && p.station === "liwa").every((p) => googlePage(p.id)), "a clinic's Map shows if it is open");
 	assert.equal(googlePage("sables-cafe-liwa"), null, "its own hours differ from Google's");
 	const starbucks = places.find((p) => p.name.en === "Starbucks");
 	assert.ok(hoursOnGoogle(starbucks.id) && googlePage(starbucks.id));

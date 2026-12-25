@@ -225,3 +225,5 @@ dialog ::-webkit-scrollbar-thumb, dialog::-webkit-scrollbar-thumb { border-color
 .review-line { display: flex; align-items: flex-start; gap: 6px; margin: 4px 0 0; font-size: 0.9375rem; font-weight: 600; line-height: 1.35; color: var(--palm); }
 .review-line .icon { flex: none; width: 16px; height: 16px; margin-top: 2px; stroke-width: 3; }
 .review-line small { display: inline; font-size: inherit; font-weight: 400; }
+.essential-call { margin: 2px 0 4px; font-size: 0.9375rem; }
+.essential-call a { display: inline-block; padding: 12px 6px; margin: -12px 0; font-weight: 700; color: var(--terra); }
