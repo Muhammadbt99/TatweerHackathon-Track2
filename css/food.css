@@ -284,6 +284,7 @@
 .joined-hours .icon { width: 18px; height: 18px; flex: none; color: var(--terra); }
 .joined .food-go { grid-template-columns: 1fr 1fr; }
 .joined .food-btn .icon { display: none; }
+.joined .food-go:not(:has(a:nth-child(3))) .joined-plan { grid-column: 1 / -1; } /* the demo has two buttons, not three */
 .joined .food-go .food-btn:not(.main) { flex-direction: row; min-height: 50px; padding: 6px 8px; gap: 6px; font-size: 0.9375rem; border-radius: 25px; }
 
 /* open when you get there */
