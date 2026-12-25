@@ -8,6 +8,7 @@ for (const lang of LANGS) {
 	const say = words(lang);
 	test(`${lang}: an owner makes a poster, and it prints on one page`, async ({ page }) => {
 		await page.goto(`/business.html?demo=1&lang=${lang}`);
+		await page.locator("#print-remind summary").click();
 		await page.getByRole("link", { name: say("door.link") }).click();
 		const poster = page.locator("#paper");
 		await expect(poster.locator("tbody tr").first()).toBeVisible();

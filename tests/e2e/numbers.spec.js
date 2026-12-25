@@ -77,6 +77,7 @@ for (const lang of LANGS) {
 	test(`${lang}: an owner gets this week's trains as a calendar file`, async ({ page }) => {
 		await page.goto(`/business.html?demo=1&lang=${lang}`);
 		const file = page.waitForEvent("download");
+		await page.locator("#print-remind summary").click();
 		await page.getByRole("button", { name: say("trainCal.button") }).click();
 		const text = readFileSync(await (await file).path(), "utf8");
 		const events = text.match(/BEGIN:VEVENT/g).length;

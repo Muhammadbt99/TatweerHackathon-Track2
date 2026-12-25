@@ -23,7 +23,7 @@ test.describe("the business page", () => {
 		await noWeather(page);
 		await page.goto(`/business.html?lang=${lang}`);
 		await page.locator("#screen .main").click();
-		await expect(page.locator(".line:not(.blank)")).toHaveCount(1); // the made-up family
+		await expect(page.locator(".line:not(.blank)")).toHaveCount(2); // the made-up family by train, and two people by car
 		await expect(page.locator("#yes")).not.toContainText(/email|بريد/); // nobody here had an email from us
 		await page.locator("#yes a").click();
 		await expect(page).toHaveURL(/mine\.html\?for=screen/);

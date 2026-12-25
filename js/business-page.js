@@ -76,8 +76,7 @@ function drawDay(d) {
       el('span', { class: 'col', style: `--h:${h.about / top}; --t:${h.about / top}`, 'aria-hidden': 'true' }),
       v.arrive.some(a => a > h.at - STEP && a <= h.at) && el('span', { class: 'came', 'aria-hidden': 'true' }, icon('train')), el('span', { class: 'hour' }, h.at % 180 === 0 ? hour(h.at) : ''))))),
       el('div', { class: 'biz-keep' },
-        el('button', { type: 'button', class: 'biz-share', onclick: () => share(d) }, icon('share'), t('biz.share')),
-        el('button', { type: 'button', class: 'biz-print-it', onclick: () => window.print() }, icon('print'), t('biz.print'))),
+        el('button', { type: 'button', class: 'biz-share', onclick: () => share(d) }, icon('share'), t('biz.share'))),
     ]));
 }
 
@@ -120,24 +119,25 @@ function drawPaper(days) {
     el('p', {}, t('biz.paperNote')));
 }
 
-// The week's trains into the phone's own calendar, with an alarm before each. Made on the phone, nothing is sent.
-function trainCalendar(days) {
+// Folded: the three sheets to print, and the week's trains into the phone's own calendar, with an alarm before each.
+// The calendar file is made on the phone, nothing is sent.
+function printAndRemind(days) {
   const trains = days.slice(0, CAL_DAYS).flatMap(d => d.visitors.byTrain.map(x => ({ date: d.date, at: x.at })))
     .filter(x => x.at > dubaiMinutes(now(), x.date)); // not the ones that have already come in today
-  if (!trains.length) return null;
   const said = el('p', { class: 'cal-said', role: 'status' }, calMade ? t('trainCal.made') : '');
   const place = t('trainCal.place', { station: pick(data.stations.find(s => s.id === 'liwa').name) });
-  return el('section', { class: 'biz-wishes', 'aria-labelledby': 'cal-title' },
-    el('h2', { id: 'cal-title' }, t('trainCal.title')),
-    el('p', { class: 'quiet' }, t('trainCal.lede', { min: TRAIN_ALARM })),
-    el('div', { class: 'biz-keep' }, el('button', { type: 'button', class: 'biz-share', onclick: () => {
-      const saved = giveCalendar(trainsFile({ trains, station: 'liwa', place, made: now(), lang: language() }), `qadimoon-trains-${days[0].date}.ics`);
-      calMade = saved;
-      said.textContent = saved ? t('trainCal.made') : '';
-    } }, icon('clock'), t('trainCal.button')),
+  return el('details', { class: 'biz-wishes', id: 'print-remind', open: Boolean($('print-remind')?.open) },
+    el('summary', {}, el('h2', {}, t('trainCal.title'))),
+    el('div', { class: 'biz-keep' },
+      el('a', { class: 'door-link', href: `today.html?lang=${language()}` }, icon('print'), t('frontDesk.link')),
       el('a', { class: 'door-link', href: `door.html?lang=${language()}` }, icon('print'), t('door.link')),
-      el('a', { class: 'door-link', href: `today.html?lang=${language()}` }, icon('print'), t('frontDesk.link'))),
-    said);
+      el('button', { type: 'button', class: 'biz-print-it', onclick: () => window.print() }, icon('print'), t('biz.print'))),
+    ...(trains.length ? [el('p', { class: 'quiet cal-why' }, t('trainCal.lede', { min: TRAIN_ALARM })),
+      el('div', { class: 'biz-keep' }, el('button', { type: 'button', class: 'biz-share', onclick: () => {
+        const saved = giveCalendar(trainsFile({ trains, station: 'liwa', place, made: now(), lang: language() }), `qadimoon-trains-${days[0].date}.ics`);
+        calMade = saved;
+        said.textContent = saved ? t('trainCal.made') : '';
+      } }, icon('clock'), t('trainCal.button'))), said] : []));
 }
 
 // Every place in the app has its own link (js/goal.js). The owner posts it where their customers already look.
@@ -179,7 +179,7 @@ function draw() {
   else drawDay(days.find(d => d.date === picked) ?? days[0]);
   drawPaper(days);
   const cal = [language(), days[0].date, Object.keys(weather).length].join(); // only when it changes, so the focus stays on the button
-  if ($('calendar').dataset.key !== cal) { $('calendar').dataset.key = cal; $('calendar').replaceChildren(...[trainCalendar(days)].filter(Boolean)); }
+  if ($('calendar').dataset.key !== cal) { $('calendar').dataset.key = cal; $('calendar').replaceChildren(printAndRemind(days)); }
   if (asks !== undefined) drawAsks();
   $('wishes').replaceChildren(...(wishes?.wishes?.length ? [wishBoard(wishes, data.stations)] : []));
 }
