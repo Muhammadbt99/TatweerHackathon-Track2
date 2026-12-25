@@ -105,7 +105,7 @@ test("an owner answers a wish and sees how visitors opened the listing", async (
 	await page.goto("/mine.html?lang=en#wishes");
 	const box = page.locator(".own-wishes");
 	await expect(box).toContainText("on 5 days · 2 businesses answered");
-	await expect(box).toContainText("These are taps, not people");
+	await expect(box).toContainText("These are requests, not people");
 	await expect(box.locator("li")).toHaveCount(1); // only their own station
 	await box.getByRole("button", { name: "I have this" }).click();
 	await expect(page.locator("#status")).toHaveText("Visitors see your business there now.");

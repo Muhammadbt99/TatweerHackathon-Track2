@@ -82,3 +82,14 @@ fieldset.heard > .heard-tag { display: block; margin-bottom: 6px; }
 .ask-go { display: flex; flex-wrap: wrap; gap: 10px; }
 .ask-go .mic { line-height: 1.2; }
 #hears { margin: 8px 0 12px; }
+
+/* typing what you couldn't find, and the owners' list by kind */
+.say-wish { margin-bottom: 16px; }
+.say-wish .say-note { margin: 8px 0 0; }
+.say-wish-out:not(:empty) { margin-top: 10px; }
+.wish-added { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.wish-added li { padding: 8px 14px; border-radius: 20px; background: #dcebdc; color: #17452f; font-weight: 700; }
+.wish-or { margin: 0 0 8px; font-weight: 700; color: var(--night); }
+.wish-groups { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.wish-groups .chip { min-height: 44px; padding: 8px 16px; border: 2px solid #d3b87f; border-radius: 22px; background: #fff; color: var(--ink); font: 600 0.9375rem/1.2 var(--text); cursor: pointer; }
+.wish-groups .chip[aria-pressed="true"] { border-color: var(--night); background: var(--night); color: var(--cream); }

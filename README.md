@@ -45,7 +45,7 @@ A free phone app for people coming to Liwa, and the people who welcome them.</p>
 | --- | --- | --- |
 | **Working MVP** | ✅ Live, in English and Arabic, works offline<br>✅ More than 600 automatic tests | [App](https://track2.technebula.org/) · [Demo](https://track2.technebula.org/demo/) · [Tests](https://github.com/Muhammadbt99/TatweerHackathon-Track2/actions/workflows/tests.yml) |
 | **Problem and fit** | ✅ Each problem, who says it, and what we built for it | [The problem](docs/problem.md) · [Sources](docs/sources.md) |
-| **Evidence from users** | ✅ 10 testers, on recorded video calls. At least six have been to Liwa<br>✅ Seven of their ideas, built the same day they asked<br>✅ 10 of 10 people we asked who have been to Liwa said it would have helped | [Testing](evidence/testing.md) |
+| **Evidence from users** | ✅ 10 testers, on recorded video calls. At least six have been to Liwa<br>✅ Seven of their ideas, built the same day they asked<br>✅ Survey of 10 people who have been to Liwa: all 10 said it would have helped | [Testing](evidence/testing.md) |
 | **Novelty** | ✅ A cafe knows who is coming before they arrive | [Section 3](#3-the-solution) · [What already exists](docs/what-exists.md) |
 | **Feasibility** | ✅ AED 0 to run, one volunteer | [Feasibility](docs/feasibility.md) · [One-cafe pilot](docs/pilot.md) |
 | **Partnership** | ✅ A Liwa farm and Al Dhafra Honey each confirmed in writing that they are working with us<br>✅ Sables Cafe in Liwa agreed in writing to be listed: “we’re proud to be part of your inspiring project” | [Sables Cafe’s message](evidence/sables-cafe.md)<br>[The farm’s emails](evidence/partnership-la-familia-farm.md)<br>[Al Dhafra Honey’s message](evidence/al-dhafra-honey.md) |
@@ -99,7 +99,7 @@ A free phone app for people coming to Liwa, and the people who welcome them.</p>
 - **Local businesses list themselves, free,** with a menu and WhatsApp. We check each one before it shows.
 - **Where to eat,** with prices and directions.
 - **Help on the day:** emergency numbers, what to do if you miss the train, the nearest pharmacy.
-- **What visitors couldn't find,** counted, so locals know what to sell.
+- **What visitors couldn't find,** in one sorted list, so locals know what to sell. Visitors tap a button or type it in their own words.
 - **Cost of the day, weather, and phrases to show a seller.**
 <!-- /FEATURES -->
 

@@ -40,7 +40,7 @@ from urllib.parse import parse_qs, unquote, urlsplit
 from visits import WISH_DAYS, WRITES_A_MINUTE, Book, Patience, Problem, Rooms, anybody, counts_csv
 from listings import PHOTO_MOST, Listings
 from guide import Guide
-from reader import TEXT_MOST, Reader
+from reader import TEXT_MOST, WISH_TEXT_MOST, Reader
 from maps import LINK_MOST, maps_api
 from gatherings import Gatherings, gatherings_api
 
@@ -242,6 +242,8 @@ def api(book, method, path, headers, read, read_photo=None, fresh=anybody):
         if method == "POST":
             book.review(found[1], read())
             return {}
+    if (method, path) == ("POST", "wishes/say"):  # the same in the visitor's own words: only the things in them are counted
+        return reader_of(book).wish(read(WISH_TEXT_MOST * 8), book, fresh)
     if (method, path) == ("GET", "wishes"):  # what visitors could not find, as counts: public, no key
         return {**listings_of(book).with_answers(book.wishes()), "days": WISH_DAYS}
 
@@ -802,6 +804,8 @@ def main():
     options.add_argument("--gatherings", action="store_true", help="list the gatherings, the ones that asked to be public first")
     options.add_argument("--show-gathering", metavar="ID", help="show a gathering to everybody, after looking at it")
     options.add_argument("--remove-gathering", metavar="ID", help="delete a gathering and its guests")
+    options.add_argument("--hide-wish", metavar="THING", help="take one typed thing (\"Oat milk\") off the list of what visitors couldn't find")
+    options.add_argument("--unhide-wish", metavar="THING", help="put it back")
     options.add_argument("--visits", metavar="PLACE", help="list the groups on a place's board by number, to find made-up ones")
     options.add_argument("--remove-visits", nargs=2, metavar=("PLACE", "FIRST-LAST"), help="take the groups with these numbers off a place's board, uncounted")
     options.add_argument("--feedback", action="store_true", help="print every visitor's \"Did this plan help?\" answer as CSV")
@@ -856,6 +860,10 @@ def main():
             print(f"{g['id']}  {g['date']}  {g['title']} ({g['kind']}) at {g['place']}  {g['coming']} coming  "
                   f"{'SHOWN NOW' if g['shown'] else 'ASKS TO BE PUBLIC' if g['open'] else 'link only'}  {g['note']}")
             print_reasons(g)
+        return
+    if chosen.hide_wish or chosen.unhide_wish:
+        changed = book.hide_thing(chosen.hide_wish or chosen.unhide_wish, hidden=bool(chosen.hide_wish))
+        print(("Hidden." if chosen.hide_wish else "Shown again.") if changed else "Nothing on the list has that name.")
         return
     if chosen.show_gathering or chosen.remove_gathering:
         try:

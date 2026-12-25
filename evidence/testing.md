@@ -6,7 +6,7 @@ The Liwa data in the app is real (Etihad Rail's timetable, real places and their
 
 ## 10 people who have been to Liwa
 
-We also asked 10 people who have already visited Liwa whether this would have helped on their trip. **All 10 said yes:** everything in one place, quicker and easier. This is what they told us, not a count of visits.
+This is our survey, separate from the app tests below. We asked 10 people who have already visited Liwa whether this would have helped on their trip. **All 10 said yes:** everything in one place, quicker and easier. This is what they told us, not a count of visits.
 
 ## What each tester did
 

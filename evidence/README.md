@@ -14,7 +14,7 @@
 | [al-dhafra-honey.md](al-dhafra-honey.md) | Al Dhafra Honey's WhatsApp message, with its screenshot | 25 Dec 2026: confirmed it is working with us |
 | [partnership-la-familia-farm.md](partnership-la-familia-farm.md) | La Familia Farm's emails, word for word, with screenshots | 18 Dec 2026: agreed to be listed. 19 Dec 2026: confirmed it is working with us |
 | [testing.md](testing.md) | Ten people tested the app on recorded video calls: what they said, and what we changed | Done. They tried the app; this is not the claim 3 test |
-| [testing.md, 10 visitors](testing.md#10-people-who-have-been-to-liwa) | We asked 10 people who have been to Liwa if this would have helped | All 10 said yes |
+| [testing.md, 10 visitors](testing.md#10-people-who-have-been-to-liwa) | Our survey: we asked 10 people who have been to Liwa if this would have helped | All 10 said yes |
 | [drive-check.csv](drive-check.csv) | Our drive times beside Google Maps | 8 drives on Friday evening, 25 December: all within the time we allow |
 | [business-message.md](business-message.md) | The message we send to businesses | Ready |
 | `gaps.md`, `gaps.json` | The gap map's dead hours, written by `npm run gaps`. Computed from our data, not from people. Claim 2 freezes the top 3 from the committed `gaps.md`. | Made by the script |

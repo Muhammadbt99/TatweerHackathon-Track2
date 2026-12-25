@@ -10,7 +10,7 @@ Everything you need to check our work, on one page. The story is in the [README]
 | --- | --- | --- |
 | **Problem and fit** (15) | **The train knew. The cafe didn't.** Six of eight trains to Liwa were fully booked days before, and we found nothing that told a Liwa cafe how many people were coming. Visitors don't know what's open, or how they'll get around. | [Who says so](docs/problem.md) |
 | **Working product** (25) | A live app in English and Arabic: a tap on a visitor's phone shows on a cafe's board within seconds. | [The stage](https://track2.technebula.org/stage.html?demo=1) (example cafe) |
-| **Evidence and progress since 19 December** (20) | 10 people outside our team have tested the app on recorded video calls with us, and we built seven of their ideas the same day they asked. Since then, Sables Cafe in Liwa has joined the app, and Al Dhafra Honey has confirmed in writing that it is working with us. | [What they said, and what we changed](evidence/testing.md) |
+| **Evidence and progress since 19 December** (20) | 10 people outside our team have tested the app on recorded video calls with us, and we built seven of their ideas the same day they asked. In our survey of 10 people who have been to Liwa, [all 10 said it would have helped](evidence/testing.md#10-people-who-have-been-to-liwa). Since then, Sables Cafe in Liwa has joined the app, and Al Dhafra Honey has confirmed in writing that it is working with us. | [What they said, and what we changed](evidence/testing.md) |
 | **Feasibility and impact** (15) | It costs AED 0 to run on a server we already own, and one volunteer can keep it going. | [Costs, risks and plans](docs/feasibility.md) |
 | **Novelty** | One tap tells a cafe who is coming before they arrive, by road or by train. | [How it compares](docs/what-exists.md) |
 | **Partnership** | La Familia Farm in Liwa and Al Dhafra Honey in Al Sila' each confirmed in writing that they are working with us on Qadimoon. Sables Cafe in Liwa agreed in writing to be listed: “we’re proud to be part of your inspiring project”. | [Sables Cafe’s message](evidence/sables-cafe.md) · [The farm’s emails](evidence/partnership-la-familia-farm.md) · [Al Dhafra Honey’s message](evidence/al-dhafra-honey.md) · [Screenshots](#6-partnership-and-users) |
@@ -145,7 +145,7 @@ GitHub runs them on every push: [see the results](https://github.com/Muhammadbt9
 | Taxi prices | **Our estimate,** from Abu Dhabi's published fares. The top of the range adds booking and slow traffic |
 | Number of visitors expected | **Our estimate,** from published ticket sales. It is a high one, because nobody publishes how many people get off at Liwa |
 | [Live numbers](https://track2.technebula.org/numbers.html) | **Real counts** from the app. “I'm coming” taps show once three cafes use it, so nobody can work out one cafe's numbers |
-| Ask about Liwa (AI questions) | **Built, but switched off.** It needs a paid key, and we keep the app free to run |
+| AI: questions about Liwa, and sorting what visitors type | **Built, but switched off.** It needs a paid key, and we keep the app free to run. Without it, the phone matches typed words to the closest buttons |
 
 ## 6. Partnership and users
 
@@ -210,6 +210,7 @@ It first agreed on 18 December, with two conditions. The [listing](https://track
 | **The bus, with real times** | Tap an X60 departure from Abu Dhabi and get a day around it | [Open](https://track2.technebula.org/?by=bus#train) |
 | **Tell someone when I'll be back** | Before driving on the sand, message a friend the time you should be back | [Open](https://track2.technebula.org/?demo=1&by=car#day) |
 | **Send where I am** | Your spot goes into your own message, to whoever you choose. We never receive it | [Open](https://track2.technebula.org/?demo=1&by=car#now) |
+| **Couldn't find it? Type it** | Owners get one sorted list of what visitors looked for, by kind, most asked first | [Open](https://track2.technebula.org/business.html?demo=1) (example numbers) |
 | **Say it, we fill in the form** | An owner speaks or types their menu, and checks it before saving | [Open](https://track2.technebula.org/mine.html) |
 | **Presenter mode** | The whole story, one key press at a time, even with no internet | [Open](https://track2.technebula.org/present.html) |
 | **Open when you get there** | Where to eat shows what is open at the time you arrive, not only now | [Open](https://track2.technebula.org/food.html?station=liwa) |

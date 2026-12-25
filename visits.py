@@ -47,6 +47,13 @@ NOTE_MOST = 80          # characters in the owner's short line for visitors
 WORDS_MOST = 200        # characters in a visitor's "Did this plan help?" words
 # "I couldn't find...": what a visitor looked for near a station and did not find. js/wishes.js has the same list.
 WISHES = ("coffee", "meal", "sweets", "dates", "drinks", "gifts", "toilet", "shade", "charging", "taxi", "meat")
+# What each of them is, for sorting the owners' list. js/wishes.js GROUP_OF has the same.
+WISH_GROUPS = ("food", "buy", "service")
+WISH_EN = re.compile(r"[A-Za-z][A-Za-z'’&-]*(?: [A-Za-z'’&-]+){0,4}")  # a thing in at most five words: no numbers, no links
+WISH_AR = re.compile(r"[\u0621-\u064a\u064b-\u0652\u0671-\u06d3]+(?: [\u0621-\u064a\u064b-\u0652\u0671-\u06d3]+){0,5}")
+WISH_THING_MOST = 40    # letters in one
+WISHES_AT_ONCE = 5      # things from one sentence
+THINGS_A_DAY = 60       # new things in one day, for the whole site
 WISHES_A_DAY = 200      # for the whole site, so a flood cannot bury the real ones
 WISHES_ALIKE = 30       # for the same thing at the same station on one day
 ANSWERS_A_DAY = 100     # "Did this plan help?" answers for the whole site
@@ -75,6 +82,8 @@ CREATE TABLE IF NOT EXISTS feedback (
   date TEXT NOT NULL, station TEXT NOT NULL, helped INTEGER NOT NULL, words TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS wishes (
   date TEXT NOT NULL, hour INTEGER NOT NULL, station TEXT NOT NULL, what TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS wish_things (
+  id TEXT PRIMARY KEY, date TEXT NOT NULL, en TEXT NOT NULL, ar TEXT NOT NULL, kind TEXT NOT NULL, hidden INTEGER NOT NULL DEFAULT 0);
 CREATE TABLE IF NOT EXISTS reviews (
   date TEXT NOT NULL, place TEXT NOT NULL, liked INTEGER NOT NULL, about TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS rideAsks (
@@ -670,6 +679,59 @@ class Book:
             return found.get(place)
         return {p: {k: v for k, v in r.items() if k != "better"} for p, r in found.items()}
 
+    def things(self, db):
+        """What visitors typed that is not on our short list, as the AI named it (reader.py): {id: row}. Hidden ones too."""
+        return {row["id"]: dict(row) for row in db.execute("SELECT id, en, ar, kind, hidden FROM wish_things ORDER BY date DESC, id")}
+
+    def known_things(self):
+        """{id: English name} of what is already on the list, so the same thing is counted once, not under two names."""
+        with closing(self.open()) as db:
+            return {id: t["en"] for id, t in list(self.things(db).items())[:300]}
+
+    def wish_things(self, station, found):
+        """Counts what one typed sentence was about. `found`: [{"id": known or None, "en", "ar", "kind"}] from reader.py. The
+        sentence itself is never here. Answers with what was counted: [{"what"}] or [{"what", "name", "kind"}]."""
+        if type(station) is not str or station not in self.stations():
+            raise Problem(400)
+        local = datetime.fromtimestamp(self.clock(), timezone.utc) + timedelta(hours=4)
+        day, added, full = local.date().isoformat(), [], False
+        with closing(self.open()) as db, db:
+            db.execute("BEGIN IMMEDIATE")
+            things = self.things(db)
+            by_name = {t["en"].casefold(): id for id, t in things.items()} | {t["ar"]: id for id, t in things.items()}
+            for one in found[:WISHES_AT_ONCE]:
+                what = one["id"] if one["id"] in WISHES or one["id"] in things else by_name.get(one["en"].casefold()) or by_name.get(one["ar"])
+                if any(a["what"] == what for a in added) or (what in things and things[what]["hidden"]):
+                    continue
+                if db.execute("SELECT COUNT(*) FROM wishes WHERE date = ?", (day,)).fetchone()[0] >= WISHES_A_DAY:
+                    full = True
+                    break
+                if what is None:
+                    if db.execute("SELECT COUNT(*) FROM wish_things WHERE date = ?", (day,)).fetchone()[0] >= THINGS_A_DAY:
+                        full = True
+                        continue
+                    what = "t-" + secrets.token_hex(6)
+                    things[what] = {"en": one["en"], "ar": one["ar"], "kind": one["kind"], "hidden": 0}
+                    by_name[one["en"].casefold()] = by_name[one["ar"]] = what
+                    db.execute("INSERT INTO wish_things (id, date, en, ar, kind) VALUES (?, ?, ?, ?, ?)", (what, day, one["en"], one["ar"], one["kind"]))
+                elif db.execute("SELECT COUNT(*) FROM wishes WHERE date = ? AND station = ? AND what = ?", (day, station, what)).fetchone()[0] >= WISHES_ALIKE:
+                    full = True
+                    continue
+                db.execute("INSERT INTO wishes (date, hour, station, what) VALUES (?, ?, ?, ?)", (day, local.hour, station, what))
+                added.append({"what": what, **self.thing(things.get(what))})
+        if full and not added:
+            raise Problem(429)
+        return added
+
+    @staticmethod
+    def thing(row):
+        return {"name": {"en": row["en"], "ar": row["ar"]}, "kind": row["kind"]} if row else {}
+
+    def hide_thing(self, name, hidden=True):
+        """Takes one typed thing off every list, or puts it back. For whoever runs the server. Answers how many it was."""
+        with closing(self.open()) as db, db:
+            return db.execute("UPDATE wish_things SET hidden = ? WHERE id = ? OR lower(en) = lower(?) OR ar = ?", (int(hidden), name, name, name)).rowcount
+
     def wish(self, body):
         """Keeps one "I couldn't find...": {"station": "liwa", "what": "coffee"}, nothing else. The day and the hour
         come from our own clock (UAE time), so a visitor sends no time, and nothing about who they are."""
@@ -690,16 +752,19 @@ class Book:
 
     def wishes(self):
         """What visitors could not find in the last WISH_DAYS days, as counts: public, for owners and young sellers.
+        Something typed also has its `name` in both languages and its `kind`.
         [{"station", "what", "n", "days", "hours": {"13": 2, ...}}], most asked first. `days`: on how many days somebody tapped it.
         These are taps, not people: we cannot tell one visitor from another."""
         local = datetime.fromtimestamp(self.clock(), timezone.utc) + timedelta(hours=4)
         since = (local.date() - timedelta(days=WISH_DAYS - 1)).isoformat()
         found, stations = {}, self.stations()
         with closing(self.open()) as db:
+            things = {id: t for id, t in self.things(db).items() if not t["hidden"]}
             for row in db.execute("SELECT station, what, hour, COUNT(*) AS n FROM wishes WHERE date >= ? GROUP BY station, what, hour", (since,)):
-                if row["station"] not in stations:
+                if row["station"] not in stations or (row["what"] not in WISHES and row["what"] not in things):
                     continue  # kept in the file, never shown: these words are on a public page
-                one = found.setdefault((row["station"], row["what"]), {"station": row["station"], "what": row["what"], "n": 0, "days": 1, "hours": {}})
+                one = found.setdefault((row["station"], row["what"]), {"station": row["station"], "what": row["what"], "n": 0, "days": 1, "hours": {},
+                                                                          **self.thing(things.get(row["what"]))})
                 one["n"] += row["n"]
                 one["hours"][str(row["hour"])] = row["n"]
             for row in db.execute("SELECT station, what, COUNT(DISTINCT date) AS days FROM wishes WHERE date >= ? GROUP BY station, what", (since,)):

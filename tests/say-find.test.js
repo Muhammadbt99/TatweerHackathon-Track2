@@ -142,7 +142,7 @@ test('the strength of a wish: days and answers, in right Arabic, and nothing fro
 
 test('the example is one of our made-up businesses, and it does sell coffee', () => {
   assert.ok(EXAMPLE_FOOD.find(p => p.id === 'example-stall').menu.some(i => /coffee/i.test(i.name)));
-  assert.ok(EXAMPLE_WISHES.every(w => WISHES.includes(w.what) && w.days <= w.n));
+  assert.ok(EXAMPLE_WISHES.every(w => (WISHES.includes(w.what) || w.kind) && w.days <= w.n));
   assert.equal(findShops('luqaimat', shelf({ examples: examplesFor('liwa', 'en') })).hits[0].place.example, true);
 });
 

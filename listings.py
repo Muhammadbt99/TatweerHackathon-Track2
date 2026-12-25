@@ -355,19 +355,29 @@ class Listings:
                 if r["date"] == self.today():
                     counts[r["what"]]["today"] += r["n"]
             answers = {r["what"]: r["answer"] for r in db.execute("SELECT what, answer FROM wish_answers WHERE listing = ?", (id,))}
-            return {"listing": {**self.public(row), "screen": bool(row["screen"])}, "shown": bool(row["shown"]), "counts": counts, "wishes": answers}
+            things = self.things(db)
+            answers = {what: answer for what, answer in answers.items() if what in WISHES or what in things}
+            return {"listing": {**self.public(row), "screen": bool(row["screen"])}, "shown": bool(row["shown"]), "counts": counts, "wishes": answers,
+                    "things": {what: things[what] for what in answers if what in things}}
+
+    @staticmethod
+    def things(db):
+        """The names of what visitors typed (visits.py Book.things): {id: {"en", "ar"}}, without the hidden ones."""
+        return {r["id"]: {"en": r["en"], "ar": r["ar"]} for r in db.execute("SELECT id, en, ar FROM wish_things WHERE NOT hidden")}
 
     # ---------- what visitors could not find, and who has it ----------
 
     def answer_wish(self, id, key, body):
         """An owner answers one wish at their own station: {"what": "coffee", "answer": "have" | "could" | null}; null takes
         it back. Only for a listing that visitors can see, so nobody unchecked is ever named beside a wish."""
-        if type(body) is not dict or set(body) != {"what", "answer"} or type(body["what"]) is not str or body["what"] not in WISHES:
+        if type(body) is not dict or set(body) != {"what", "answer"} or type(body["what"]) is not str:
             raise Problem(400)
         if body["answer"] is not None and (type(body["answer"]) is not str or body["answer"] not in WISH_ANSWERS):
             raise Problem(400)
         with closing(self.open()) as db, db:
             db.execute("BEGIN IMMEDIATE")
+            if body["what"] not in WISHES and not db.execute("SELECT 1 FROM wish_things WHERE id = ? AND NOT hidden", (body["what"],)).fetchone():
+                raise Problem(400)
             if not self.row(db, id, key)["shown"]:
                 raise Problem(409)
             if body["answer"] is None:
@@ -383,11 +393,14 @@ class Listings:
         with closing(self.open()) as db:
             rows = db.execute("""SELECT l.id, l.name, l.station, a.what, a.answer FROM wish_answers a JOIN listings l ON l.id = a.listing
                                  WHERE l.shown = 1 ORDER BY l.name""").fetchall()
+            things = self.things(db)
+        rows = [r for r in rows if r["what"] in WISHES or r["what"] in things]
         answered = {}
         for r in rows:
             answered[(r["station"], r["what"])] = answered.get((r["station"], r["what"]), 0) + 1
         return {"wishes": [{**w, "answers": answered.get((w["station"], w["what"]), 0)} for w in wishes],
-                "have": [{"station": r["station"], "what": r["what"], "id": r["id"], "name": r["name"]} for r in rows if r["answer"] == "have"]}
+                "have": [{"station": r["station"], "what": r["what"], "id": r["id"], "name": r["name"],
+                          **({"thing": things[r["what"]]} if r["what"] in things else {})} for r in rows if r["answer"] == "have"]}
 
     def count(self, id, what):
         """One more view, menu opened, directions tapped or share, for a listing that is shown."""
