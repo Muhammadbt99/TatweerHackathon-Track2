@@ -77,8 +77,8 @@ def safety_headers(folder, files, https=False):
         "X-Frame-Options": "SAMEORIGIN",  # stage.html shows the phone and the board in frames from this same server
         "Referrer-Policy": "no-referrer",
         "X-Content-Type-Options": "nosniff",
-        # the owner's page may ask where the business is; nothing here ever listens or watches
-        "Permissions-Policy": "geolocation=(self), camera=(), microphone=(), payment=(), usb=()",
+        # no page may ask where anyone is, listen or watch (only mine.html may ask, for an owner to pin their business: end_headers)
+        "Permissions-Policy": "geolocation=(), camera=(), microphone=(), payment=(), usb=()",
         **({"Strict-Transport-Security": "max-age=2592000"} if https else {}),  # our public address is always https
     }
 
@@ -492,8 +492,9 @@ class Handler(SimpleHTTPRequestHandler):
         return io.BytesIO(data)
 
     def end_headers(self):
+        owner = getattr(self, "path", "").split("?")[0] == "/mine.html"  # a request that made no sense has no path
         for name, value in self.safety.items():
-            self.send_header(name, value)
+            self.send_header(name, value.replace("geolocation=()", "geolocation=(self)") if owner and name == "Permissions-Policy" else value)
         super().end_headers()
 
     # ---------- the Visitor Board ----------

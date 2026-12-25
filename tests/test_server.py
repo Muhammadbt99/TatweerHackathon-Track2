@@ -1306,8 +1306,11 @@ class StrangeWords(Running):
     def test_the_browser_is_told_what_the_site_never_uses(self):
         line = http.client.HTTPConnection("127.0.0.1", self.server.server_port, timeout=5)
         self.addCleanup(line.close)
-        line.request("GET", "/")
-        self.assertEqual(line.getresponse().getheader("Permissions-Policy"), "geolocation=(self), camera=(), microphone=(), payment=(), usb=()")
+        for page, where in [("/", "()"), ("/food.html", "()"), ("/mine.html?lang=en", "(self)")]:  # only an owner may pin their business
+            line.request("GET", page)
+            answer = line.getresponse()
+            answer.read()
+            self.assertEqual(answer.getheader("Permissions-Policy"), f"geolocation={where}, camera=(), microphone=(), payment=(), usb=()", page)
         self.assertNotIn("Strict-Transport-Security", serve.safety_headers(ROOT, set()))
         self.assertIn("Strict-Transport-Security", serve.safety_headers(ROOT, set(), https=True))
 
