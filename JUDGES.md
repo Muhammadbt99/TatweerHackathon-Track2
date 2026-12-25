@@ -121,7 +121,6 @@ GitHub runs them on every push: [see the results](https://github.com/Muhammadbt9
 | What is new here | See it | In the code |
 | --- | --- | --- |
 | A cafe sees its visitors **before they arrive**, by train or by road | [The stage](https://track2.technebula.org/stage.html?demo=1) | `trainsToday` in [js/visits.js](js/visits.js) |
-| A taxi price between any two places, with a range for slow traffic | [Taxis and phone numbers](https://track2.technebula.org/taxi.html) | [js/rides.js](js/rides.js) |
 | The day is planned **backwards from the time you go home** | [The app](https://track2.technebula.org/) | `mustBeBack` and `choosePlans` in [js/planner.js](js/planner.js) |
 | The cafe's board scores itself: how many taps became visits, and how many came on time | Last panel of [the board](https://track2.technebula.org/board.html?demo=1) (example numbers) | [js/score.js](js/score.js) |
 | A door poster that tells any customer when to leave for their train | [Make a poster](https://track2.technebula.org/door.html) | [js/door-page.js](js/door-page.js) |
@@ -135,7 +134,7 @@ GitHub runs them on every push: [see the results](https://github.com/Muhammadbt9
 | Part | Status |
 | --- | --- |
 | Train times | **Live.** Read each day from Etihad Rail's own timetable feed |
-| Places, opening hours, fares, taxi prices | **Real,** collected from public sources, each with a date |
+| Places, opening hours, fares | **Real,** collected from public sources, each with a date |
 | Day planner, countdown, offline use | **Live** |
 | "I'm coming", cafe's board | **Live and working.** The cafe and the numbers you see in the demo are **examples** |
 | La Familia Farm's listing | **Real,** with the farm's written permission. Shown as "Coming soon" |

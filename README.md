@@ -56,12 +56,11 @@ A free phone app for people coming to Liwa, and the people who welcome them.</p>
 
 1. **Visitor:** open the [app](https://track2.technebula.org/), tap **I’m coming to Liwa**, then **Train** (or Car, Bus, Taxi, Tour), pick your two times, then **Plan my day**.
 2. **Cafe:** open the [stage](https://track2.technebula.org/stage.html?demo=1). On the phone tap **Plan my day**, **I'm coming**, then **Send**. The cafe's board counts them in.
-3. **Getting around:** open [Taxis and phone numbers](https://track2.technebula.org/taxi.html) for what a taxi should cost, how long it takes, and who to call.
-4. **Any business:** open [For businesses](https://track2.technebula.org/business.html) to see the next two weeks.
+3. **Any business:** open [For businesses](https://track2.technebula.org/business.html) to see the next two weeks.
 
 ## 1. The problem
 
-People come to Liwa by car, bus, taxi and tour, and since 30 November 2026 by train. [Six of the eight trains](docs/problem.md#how-many-this-could-help) from Abu Dhabi on 18 and 19 December were fully booked days before. Nobody tells the other side:
+People come to Liwa by car, bus, taxi and tour, and since 30 November 2026 by train. [Six of the eight trains](docs/problem.md#how-many-this-could-help) from Abu Dhabi on 18 and 19 December were fully booked days before. Neither side knows enough about the other:
 
 - **A visitor** arrives and it's hard to get around, or to know what will be open.
 - **A cafe** doesn't know how many are coming, or when. It could make too much, or run out.

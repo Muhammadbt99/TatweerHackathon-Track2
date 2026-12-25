@@ -1,7 +1,7 @@
 // Help on the Now screen: the UAE's emergency numbers, what to do if you miss the train home, and phrases to
 // show a seller, and the day to show a driver. All works with no signal: the numbers and phrases are here, the trains and stays are in our data.
 import { el, icon } from './dom.js';
-import { t, tripWords, pick, language, peopleText } from './words.js';
+import { t, tripWords, pick, language, peopleText, phoneShown } from './words.js';
 import { now } from './clock.js';
 import { dubaiMinutes } from './time.js';
 import { comfyPlan } from './planner.js';
@@ -36,8 +36,8 @@ export function missCard(app) {
       el('li', {}, next ? [t('help.next', { time: time(next.at) }), nextDay(next.at)] : t('help.noNext')),
       ...stays.map(p => el('li', {}, t('help.stay', { place: pick(p.name).replace(/\s*\(.*\)$/, '') }), ' ',
         el('a', { href: callLink(p.phone) }, icon('phone'), t('help.callStay')))),
-      taxi?.phone && el('li', {}, t('help.taxi'), ' ', el('a', { href: callLink(taxi.phone) }, icon('phone'), taxi.phone)),
-      app.data.railPhone && el('li', {}, t('help.ticket'), ' ', el('a', { href: callLink(app.data.railPhone) }, icon('phone'), app.data.railPhone))));
+      taxi?.phone && el('li', {}, t('help.taxi'), ' ', el('a', { href: callLink(taxi.phone) }, icon('phone'), el('span', { dir: 'ltr' }, phoneShown(taxi.phone)))),
+      app.data.railPhone && el('li', {}, t('help.ticket'), ' ', el('a', { href: callLink(app.data.railPhone) }, icon('phone'), el('span', { dir: 'ltr' }, phoneShown(app.data.railPhone))))));
 }
 
 // For whoever drives, or has dunes in the day. "Don't keep pressing": BlueRex Offroad Rescue, in Gulf News, 13 Sep 2026.

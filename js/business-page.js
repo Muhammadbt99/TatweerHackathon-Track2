@@ -159,7 +159,7 @@ function linkCard() {
   const choose = el('select', { id: 'own-place', onchange: () => { mine = choose.value; show(); } },
     el('option', { value: '' }, t('ownLink.choose')), places.map(p => el('option', { value: p.id, selected: p.id === mine }, pick(p.name))));
   show();
-  return el('section', { class: 'biz-wishes own-link', 'aria-labelledby': 'own-title' }, el('h2', { id: 'own-title' }, t('ownLink.title')),
+  return el('details', { class: 'biz-wishes own-link', open: Boolean($('own').firstChild?.open) || location.hash === '#own' }, el('summary', {}, el('h2', {}, t('ownLink.title'))),
     el('p', { class: 'quiet' }, t('ownLink.lede')), el('label', { htmlFor: 'own-place' }, t('ownLink.label')), choose, out);
 }
 

@@ -2,7 +2,7 @@
 // Abu Dhabi and back. All from the timetable; what is typed here stays on this page.
 import { el } from './dom.js';
 import { drawBack } from './back.js';
-import { t, setLanguage, language, dateText, lengthText } from './words.js';
+import { t, setLanguage, language, dateText, lengthText, phoneShown } from './words.js';
 import { isDemo, keepLang, load, started } from './store.js';
 import { demoDay, now } from './clock.js';
 import { addDays, clockText, dubaiDate, dubaiMinutes, toMinutes } from './time.js';
@@ -97,7 +97,7 @@ function drawResult() {
       : el('p', {}, t('local.meetNone')),
     meet.length > 0 && el('p', { class: 'quiet' }, t('local.meetNote')),
   ].filter(Boolean));
-  $('foot').replaceChildren(el('p', {}, t('local.check'), ' ', el('a', { class: 'link', href: `tel:${String(data.railPhone ?? '8007245').replace(/\s/g, '')}`, dir: 'ltr' }, data.railPhone ?? '800 7245')));
+  $('foot').replaceChildren(el('p', {}, t('local.check'), ' ', el('a', { class: 'link', href: `tel:${String(data.railPhone ?? '8007245').replace(/\s/g, '')}`, dir: 'ltr' }, phoneShown(data.railPhone ?? '8007245'))));
 }
 
 function draw() {

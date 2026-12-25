@@ -35,6 +35,7 @@ for (const lang of ["en", "ar"]) {
 	});
 	test(`[${lang}] the owner gets a post in both languages with the link`, async ({ page }) => {
 		await page.goto(`/business.html?lang=${lang}`);
+		await page.locator("#own summary").click();
 		await page.locator("#own-place").selectOption("almaha-cafe");
 		const post = page.locator(".own-post");
 		await expect(post).toContainText(NAME.en);

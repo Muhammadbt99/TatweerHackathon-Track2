@@ -5,7 +5,7 @@
 | | The problem | Who says it | What we built |
 | --- | --- | --- | --- |
 | **Cafe** | You can't tell how many are coming, or when | Khalifa University spoke to more than 50 UAE hotels. One thing that makes a meal wasteful: "over-estimation of number of diners". [5] That small cafes in Liwa have it too is our guess. Our [four-week trial](pilot.md) will show. | **No sign-up:** a visitor taps [Tell them](https://track2.technebula.org/food.html?station=liwa) beside a place and gets the words to say. **Once a cafe joins:** [one tap](https://track2.technebula.org/stage.html?demo=1), and its board counts them in |
-| **Visitor** | You arrive, and it's hard to get around | A Liwa hotel manager arranged two vehicles for guests "because taxi services are limited in the area", The National reports. [1] "There is no festival shuttle from Liwa Station to Tal Moreeb." [2] | [Taxi prices and phone numbers](https://track2.technebula.org/taxi.html): what a ride should cost, how long it takes, and who to call |
+| **Visitor** | You don't know what's open, or how you'll get around | Savage Club UAE, who camp in Liwa, told us: "One of the biggest challenges is finding up-to-date information about essentials near Liwa, such as fresh meat for camping, fuel stations, opening hours and facilities for larger groups." [Their answer](../evidence/contact-log.csv), 25 December. A Liwa hotel manager arranged two vehicles for guests "because taxi services are limited in the area", The National reports. [1] "There is no festival shuttle from Liwa Station to Tal Moreeb." [2] | [What's open when you get there](https://track2.technebula.org/food.html?station=liwa). Taxis are limited, so also [who to call and what to expect to pay](https://track2.technebula.org/taxi.html), before you travel |
 | **Business** | More people are coming, and you want them to stop | Mohamed Murshed Alromaithi owns ONE MORE café at the Western Hotel in Liwa. Easier access "would increase footfall, create more opportunities for local businesses". [7] "We used to be a region people drove through without stopping much; now it could become a destination in its own right," says Dr Salma Al Mansouri, from Liwa. [4] | [A day plan](https://track2.technebula.org/) with a local place in it |
 
 ## How many this could help
@@ -19,10 +19,6 @@
 - **Three more Al Dhafra towns are next.** "The remaining stations in Al Dhafra Region are set to open in early January 2027," says Etihad Rail. [14] They are Al Mirfa, Al Dhannah and Al Sila. [15] Visitors will start arriving there too, and [a new town is data, not new code](scalability.md).
 
 ## The same gap, from the visitor's side
-
-We asked Savage Club UAE, who camp in Liwa, what is hardest:
-
-> "One of the biggest challenges is finding up-to-date information about essentials near Liwa, such as fresh meat for camping, fuel stations, opening hours and facilities for larger groups." [Their answer](../evidence/contact-log.csv), 25 December
 
 Liwa Village has about 30 places to eat. On 25 December its [dining page](https://liwavillage.ae/en/dining/) said:
 

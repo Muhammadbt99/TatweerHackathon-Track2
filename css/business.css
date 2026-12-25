@@ -116,16 +116,16 @@
 .biz-screen .main .icon { width: 20px; height: 20px; }
 
 .biz-hourly { margin-top: 12px; }
-#print-remind summary, .biz-hourly summary { display: flex; align-items: center; min-height: 48px; cursor: pointer; font: 400 1.125rem/1.2 var(--poster); list-style: none; }
-#print-remind summary::-webkit-details-marker, .biz-hourly summary::-webkit-details-marker { display: none; }
-#print-remind summary::after, .biz-hourly summary::after { content: ""; width: 9px; height: 9px; margin-inline: auto 4px; border: solid currentColor; border-width: 0 2px 2px 0; transform: translateY(-3px) rotate(45deg); }
-#print-remind[open] summary::after, .biz-hourly[open] summary::after { transform: translateY(3px) rotate(225deg); }
+:is(#print-remind, .own-link) summary, .biz-hourly summary { display: flex; align-items: center; min-height: 48px; cursor: pointer; font: 400 1.125rem/1.2 var(--poster); list-style: none; }
+:is(#print-remind, .own-link) summary::-webkit-details-marker, .biz-hourly summary::-webkit-details-marker { display: none; }
+:is(#print-remind, .own-link) summary::after, .biz-hourly summary::after { content: ""; width: 9px; height: 9px; margin-inline: auto 4px; border: solid currentColor; border-width: 0 2px 2px 0; transform: translateY(-3px) rotate(45deg); }
+:is(#print-remind, .own-link)[open] summary::after, .biz-hourly[open] summary::after { transform: translateY(3px) rotate(225deg); }
 .biz-day .biz-hourly .busy-why { margin-top: 2px; }
 
 /* print and reminders: one line until it is opened */
-#print-remind { padding: 8px 20px; }
-#print-remind[open] { padding-bottom: 20px; }
-#print-remind h2 { margin: 0; font-size: 1.375rem; }
+#print-remind, .biz-wishes.own-link { padding: 8px 20px; }
+#print-remind[open], .biz-wishes.own-link[open] { padding-bottom: 20px; }
+:is(#print-remind, .own-link) h2 { margin: 0; font-size: 1.375rem; }
 #print-remind .biz-keep { margin-top: 8px; }
 .cal-why { margin-top: 18px; }
 .biz-keep > * { max-width: 420px; }
