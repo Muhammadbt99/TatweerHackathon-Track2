@@ -9,6 +9,11 @@
 | **Taxi driver** | You come a long way without knowing who is waiting | Taxi drivers said they had come from Madinat Zayed, "around 65km away". [3] That they can't know who is waiting is our own point. | [Rides wanted](https://track2.technebula.org/drivers.html): how many people, where and when |
 | **Business** | Visitors pass by | Mohamed Murshed Alromaithi owns ONE MORE café at the Western Hotel in Liwa. Easier access "would increase footfall, create more opportunities for local businesses". [7] "We used to be a region people drove through without stopping much," says Dr Salma Al Mansouri, from Liwa. [4] | [A day plan](https://track2.technebula.org/) with a local place in it |
 
+## How many this could help
+
+- **More than 700,000 people** came to the last Liwa Festival. [9]
+- **More than 150 food trucks** are at Liwa Walk alone this season. [9] Each has to decide how much to prepare.
+
 ## The same gap, from the visitor's side
 
 We asked Savage Club UAE, who camp in Liwa, what is hardest:
@@ -37,5 +42,6 @@ So the app shows [what's open when you get there](https://track2.technebula.org/
 6. [Khaleej Times](https://www.khaleejtimes.com/uae/abu-dhabi-police-fake-liwa-festival-deals-visitors), 21 December 2026
 7. [Aletihad](https://en.aletihad.ae/news/uae/4710740/with-more-etihad-rail-services--tourists-and-businesses-set), 7 December 2026. The owner was talking about the train, not our app
 8. [The National](https://www.thenationalnews.com/news/uae/2025/03/25/how-one-emiratis-act-of-kindness-led-to-the-creation-of-uae-rescue-team-saving-lives-on-land-and-sea), 25 March 2025
+9. [The National](https://www.thenationalnews.com/lifestyle/things-to-do/2026/12/23/high-horsepower-and-good-company-inside-abu-dhabis-liwa-festival/), 23 December 2026
 
 Every other fact in the app: [sources.md](sources.md).
