@@ -13,7 +13,7 @@
 | [sables-cafe.md](sables-cafe.md) | Sables Cafe's Instagram message, word for word, with a screenshot | 24 Dec 2026: agreed to be listed |
 | [al-dhafra-honey.md](al-dhafra-honey.md) | Al Dhafra Honey's WhatsApp message, with its screenshot | 25 Dec 2026: confirmed it is working with us |
 | [partnership-la-familia-farm.md](partnership-la-familia-farm.md) | La Familia Farm's emails, word for word, with screenshots | 18 Dec 2026: agreed to be listed. 19 Dec 2026: confirmed it is working with us |
-| [testing.md](testing.md) | Seven people tested the app: what they said, and what we changed | Done. They tried the app; this is not the claim 3 test |
+| [testing.md](testing.md) | Nine people tested the app on recorded video calls: what they said, and what we changed | Done. They tried the app; this is not the claim 3 test |
 | [drive-check.csv](drive-check.csv) | Our drive times checked by hand on Google Maps | The sheet for drive times |
 | [business-message.md](business-message.md) | The message we send to businesses | Ready |
 | `gaps.md`, `gaps.json` | The gap map's dead hours, written by `npm run gaps`. Computed from our data, not from people. Claim 2 freezes the top 3 from the committed `gaps.md`. | Made by the script |
