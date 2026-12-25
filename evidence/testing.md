@@ -1,6 +1,6 @@
 # Who tested Qadimoon, and what we learned
 
-Nine people, all outside our team, have tested the app on recorded video calls in December 2026. What each one said, and what we changed, is below. Person 2 used it on their own phone; with Persons 1 and 3, one of us shared the screen and went through it with them while they asked questions and commented. Videos: [Person 1](https://drive.google.com/file/d/1GMhi_HZ-eBowJXQWhMO3KryxM6nlFSWZ/view), [Person 2](https://drive.google.com/file/d/1iN7pO7ICd-M98JHNNGNzTothCe47dMjU/view), [Person 3](https://drive.google.com/file/d/1TWdL83GCb41xwo1lR6dBn0Nsurzx8cff/view), or [the folder](https://drive.google.com/drive/folders/1zVIekfqEyTkED-IAV1v7v1vdFw98WhuQ?usp=sharing). In these three, the names are blacked out. We give no names on this page.
+Ten people, all outside our team, have tested the app on recorded video calls in December 2026. What each one said, and what we changed, is below. Person 2 used it on their own phone; with Persons 1 and 3, one of us shared the screen and went through it with them while they asked questions and commented. Videos: [Person 1](https://drive.google.com/file/d/1GMhi_HZ-eBowJXQWhMO3KryxM6nlFSWZ/view), [Person 2](https://drive.google.com/file/d/1iN7pO7ICd-M98JHNNGNzTothCe47dMjU/view), [Person 3](https://drive.google.com/file/d/1TWdL83GCb41xwo1lR6dBn0Nsurzx8cff/view), or [the folder](https://drive.google.com/drive/folders/1zVIekfqEyTkED-IAV1v7v1vdFw98WhuQ?usp=sharing). In these three, the names are blacked out. We give no names on this page.
 
 The Liwa data in the app is real (Etihad Rail's timetable, real places and their coordinates). The cafe and its visitors on the example board and the stage are made up, and the board says so under the cafe's name.
 
@@ -17,6 +17,7 @@ The Liwa data in the app is real (Etihad Rail's timetable, real places and their
 | **Person 7** | The app, on a recorded video call | Asked for a calendar for the train dates, an app version, a bigger message on tabs that don't work yet, and a note that we are approving what somebody hosts. |
 | **Person 8** | The app, on a recorded video call | Asked to use Google Maps when adding a business, not exact coordinates. |
 | **Person 9** | The app, on a recorded video call | Tried the app. |
+| **Person 10** | The app, on a recorded video call | Tried the app. |
 
 ## What we learned, and what we changed
 

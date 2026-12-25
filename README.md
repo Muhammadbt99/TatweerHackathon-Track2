@@ -45,7 +45,7 @@ A free phone app for people coming to Liwa, and the people who welcome them.</p>
 | --- | --- | --- |
 | **Working MVP** | ✅ Live, in English and Arabic, works offline<br>✅ More than 600 automatic tests | [App](https://track2.technebula.org/) · [Demo](https://track2.technebula.org/demo/) · [Tests](https://github.com/Muhammadbt99/TatweerHackathon-Track2/actions/workflows/tests.yml) |
 | **Problem and fit** | ✅ Each problem, who says it, and what we built for it | [The problem](docs/problem.md) · [Sources](docs/sources.md) |
-| **Evidence from users** | ✅ 9 testers, on recorded video calls, and what we changed | [Testing](evidence/testing.md) |
+| **Evidence from users** | ✅ 10 testers, on recorded video calls, and what we changed | [Testing](evidence/testing.md) |
 | **Novelty** | ✅ A cafe knows who is coming before they arrive | [Section 3](#3-the-solution) · [What already exists](docs/what-exists.md) |
 | **Feasibility** | ✅ AED 0 to run, one volunteer | [Feasibility](docs/feasibility.md) · [One-cafe pilot](docs/pilot.md) |
 | **Partnership** | ✅ A Liwa farm and Al Dhafra Honey each confirmed in writing that they are working with us<br>✅ Sables Cafe in Liwa agreed in writing to be listed: “we’re proud to be part of your inspiring project” | [Sables Cafe’s message](evidence/sables-cafe.md)<br>[The farm’s emails](evidence/partnership-la-familia-farm.md)<br>[Al Dhafra Honey’s message](evidence/al-dhafra-honey.md) |
@@ -122,7 +122,7 @@ To add a station, we add its places and times. Liwa and Madinat Zayed work today
 
 ## 7. Evidence
 
-- **9 people outside our team have tested the app** on recorded video calls. One said "overall well built, quite easy to understand". What they said, and what we changed: [evidence/testing.md](evidence/testing.md).
+- **10 people outside our team have tested the app** on recorded video calls. One said "overall well built, quite easy to understand". What they said, and what we changed: [evidence/testing.md](evidence/testing.md).
 - **La Familia Farm in Liwa confirmed in writing** on 19 December 2026 that it is working with us on Qadimoon. It shows as **Coming soon**, because its egg sales are paused and it takes no visitors.
 - **Al Dhafra Honey in Al Sila' confirmed in writing** on 25 December 2026 that it is working with us on Qadimoon. Its prices and its own website are in the app ([its message, on WhatsApp](evidence/al-dhafra-honey.md)).
 - **Sables Cafe in Liwa agreed in writing** on 24 December 2026 to be listed, and is happy for us to mention it to the judges. It has its own card in the app, and the planner can put it in a day ([its message, on Instagram](evidence/sables-cafe.md)).
