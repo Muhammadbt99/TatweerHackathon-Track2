@@ -20,6 +20,7 @@
 .stub-line { display: flex; align-items: center; gap: 8px; color: var(--terra); font: 400 1.3125rem/1 var(--poster); padding-top: 4px; }
 .stub-line .icon { margin-top: -5px; }
 .stub-facts { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; font-weight: 600; line-height: 1.3; }
+.stub-facts > :only-child { grid-column: 1 / -1; }
 .stub-facts small { display: block; font-size: 1rem; font-weight: 400; color: var(--earth); }
 /* who in Liwa your day helps */
 .helps { display: grid; gap: 4px; font-size: 1rem; font-weight: 600; line-height: 1.35; color: var(--palm); }

@@ -14,7 +14,7 @@
 .who a[aria-current] .icon { color: var(--brass); }
 .biz-tile { width: 100%; min-height: 92px; height: 100%; display: grid; gap: 4px; align-content: center; padding: 10px; border-radius: 16px; background: var(--paper); color: var(--ink); text-align: start; cursor: pointer; box-shadow: inset 0 0 0 2px transparent; }
 .biz-tile strong { font: 400 1.5rem/1 var(--poster); padding-top: 4px; }
-.biz-when { font-size: 0.875rem; color: var(--earth); }
+.biz-when { white-space: nowrap; font-size: 0.875rem; color: var(--earth); }
 .biz-tile[aria-pressed=true] { background: var(--night); color: var(--cream); }
 .biz-tile[aria-pressed=true] .biz-when { color: var(--brass); }
 .biz-day { margin-top: 26px; padding: 20px; border-radius: 22px; background: var(--paper); }
