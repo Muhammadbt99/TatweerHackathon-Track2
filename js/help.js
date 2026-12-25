@@ -8,6 +8,7 @@ import { comfyPlan } from './planner.js';
 import { backEarly, goesBack } from './rules.js';
 import { callLink } from './messages.js';
 import { rescueLink } from './before-sand.js';
+import { whereButton } from './where-am-i.js';
 import { nextTrain, statusAt } from './live.js';
 import { taxiOf } from './rides.js';
 import { time, nextDay } from './screen-day.js';
@@ -15,12 +16,12 @@ import { time, nextDay } from './screen-day.js';
 // The UAE's own numbers: police, ambulance, civil defence (fire). Free from any phone, also without a SIM.
 export const EMERGENCY = [['police', '999'], ['ambulance', '998'], ['fire', '997']];
 
-export function emergencyCard() {
+export function emergencyCard(app) {
   return el('section', { class: 'emergency', 'aria-labelledby': 'emergency-title' },
     el('h2', { id: 'emergency-title' }, t('help.emergency')),
     el('ul', {}, EMERGENCY.map(([what, number]) => el('li', {},
       el('a', { href: callLink(number) },
-        el('strong', {}, number), ' ', el('span', {}, t(`help.${what}`)))))));
+        el('strong', {}, number), ' ', el('span', {}, t(`help.${what}`)))))), whereButton(app));
 }
 
 // If you miss the train home: the next train (tomorrow's, after the last one), somewhere to stay near the

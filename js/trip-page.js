@@ -9,6 +9,7 @@ import { loadData } from './data.js';
 import { RULES, goesBack } from './rules.js';
 import { comfyPlan } from './planner.js';
 import { readTripCode } from './trips.js';
+import { withSunset } from './sunset.js';
 import { weatherBox } from './forecast.js';
 
 const $ = id => document.getElementById(id);
@@ -27,7 +28,7 @@ function draw() {
     return;
   }
   const trip = { people: 2, backBefore: RULES.backBefore, ...kept };
-  const plan = comfyPlan(trip, kept.order, data.plan);
+  const plan = comfyPlan(trip, kept.order, withSunset(data.plan, kept.sunset && { date: kept.date, minutes: kept.sunset }));
   const name = id => pick(data.places.find(p => p.id === id)?.name) || id;
   const row = (time, what, cls = '') => el('li', { class: cls }, el('span', { class: 'trip-time' }, time), el('span', {}, what));
   $('title').textContent = t('shareTitle', { station: pick(station.name) });

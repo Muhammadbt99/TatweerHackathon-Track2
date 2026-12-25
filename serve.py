@@ -78,7 +78,7 @@ def safety_headers(folder, files, https=False):
         "X-Frame-Options": "SAMEORIGIN",  # stage.html shows the phone and the board in frames from this same server
         "Referrer-Policy": "no-referrer",
         "X-Content-Type-Options": "nosniff",
-        # no page may ask where anyone is, listen or watch (only mine.html may ask, for an owner to pin their business: end_headers)
+        # no page may ask where anyone is, listen or watch (only mine.html and the app's own page may ask, after a tap: end_headers)
         "Permissions-Policy": "geolocation=(), camera=(), microphone=(), payment=(), usb=()",
         **({"Strict-Transport-Security": "max-age=2592000"} if https else {}),  # our public address is always https
     }
@@ -491,9 +491,10 @@ class Handler(SimpleHTTPRequestHandler):
         return io.BytesIO(data)
 
     def end_headers(self):
-        owner = getattr(self, "path", "").split("?")[0] == "/mine.html"  # a request that made no sense has no path
+        # mine.html: an owner pins their business. The app itself: "Send where I am" puts it in the visitor's own message (js/where-am-i.js)
+        asks = getattr(self, "path", "").split("?")[0] in ("/mine.html", "/", "/index.html")  # a request that made no sense has no path
         for name, value in self.safety.items():
-            self.send_header(name, value.replace("geolocation=()", "geolocation=(self)") if owner and name == "Permissions-Policy" else value)
+            self.send_header(name, value.replace("geolocation=()", "geolocation=(self)") if asks and name == "Permissions-Policy" else value)
         super().end_headers()
 
     # ---------- the Visitor Board ----------

@@ -3,6 +3,7 @@ import { t, tripWords, dateText, pick, clockDay, peopleText } from './words.js';
 import { el } from './dom.js';
 import { clockText } from './time.js';
 import { tripLink, tripOf } from './trips.js';
+import { sunsetStay } from './sunset-day.js';
 import { goesBack } from './rules.js';
 import { needsCheck } from './planner.js';
 
@@ -47,7 +48,7 @@ export function copySheet(app, title, text) {
 
 export async function sharePlan(app, plan) {
   // the link opens this day, read-only, on any phone: the trip rides in the link, nothing is sent to us
-  const text = `${planText(app, plan)}\n${t('shareSee', { link: tripLink(tripOf(app.trip(), app.order)) })}`;
+  const text = `${planText(app, plan)}\n${t('shareSee', { link: tripLink(tripOf(app.trip(), app.order, sunsetStay(app))) })}`;
   if (navigator.share) {
     try { await navigator.share({ text }); return; } catch (error) { if (error.name === 'AbortError') return; }
   }

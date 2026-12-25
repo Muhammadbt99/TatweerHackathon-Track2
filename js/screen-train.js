@@ -8,6 +8,7 @@ import { now } from './clock.js';
 import { withGoal } from './goal.js';
 import { isDemo } from './store.js';
 import { calendarSheet } from './calendar.js';
+import { sameButton, sameNote } from './same-again.js';
 import { time, festivalNote, fixFor } from './screen-day.js';
 
 // The words in the sky: a question first, then your answer.
@@ -28,8 +29,8 @@ const goingTo = app => {
   const place = app.goal && app.data.places.find(p => p.id === app.goal.id);
   return place && el('div', { class: 'goal' }, icon('pin'), el('p', {}, el('strong', {}, t('goal.going', { place: pick(place.name) }))));
 };
-export const wayScreen = app => el('div', { class: 'tray ask-way' }, finjan(), goingTo(app),
-  waysRow(way => { app.setWay(way); location.replace('#train'); }, null)); // replace: Back goes to Home
+export const wayScreen = app => el('div', { class: 'tray ask-way' }, ...[finjan(), goingTo(app),
+  waysRow(way => { app.setWay(way); location.replace('#train'); }, null), sameButton(app, () => location.replace('#train'))].filter(Boolean)); // replace: Back goes to Home
 
 export function trainScreen(app) {
   const { form } = app, road = !!form.by, words = (key, vars) => tripWords(form, key, vars);
@@ -241,7 +242,9 @@ export function trainScreen(app) {
     goal,
     waysRow(way => { app.setWay(way); app.redraw(); document.querySelector(`.ways [data-way=${way}]`)?.focus({ preventScroll: true }); }, form.by || 'train'),
     el('div', { class: `where${road ? ' by-road' : ''}` }, el('div', {}, road && el('label', { class: 'label', htmlFor: 'start-from' }, t('startFrom')), el('div', { class: 'station-pick' }, station)), dayPick),
+    sameButton(app, () => { app.redraw(); document.getElementById('time-arrive').focus({ preventScroll: true }); }),
     times,
+    sameNote(app),
     hereSlot,
     advice && el('p', { class: 'small' }, advice),
     festival,

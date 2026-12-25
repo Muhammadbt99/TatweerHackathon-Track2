@@ -79,7 +79,8 @@ export function backByCard() {
   box.tick = () => {
     const kept = keptBackBy(now());
     if (!kept) { if (!was) box.remove(); return; }
-    if (was || watchPhase({ back: kept.back, call: kept.back + WAIT }, now()) !== phase) { if (!into.firstChild) draw(); else if (phase !== 'late') draw(); } else if (phase === 'wait') count(kept);
+    if (was || watchPhase({ back: kept.back, call: kept.back + WAIT }, now()) !== phase) draw();
+    else if (phase === 'wait') count(kept);
   };
   draw();
   return box;

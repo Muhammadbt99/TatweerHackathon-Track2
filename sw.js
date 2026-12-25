@@ -32,6 +32,9 @@ const FILES = [
   'photos/sables-cafe-liwa.jpg', // from the photo Sables Cafe posts
   'js/owner-news.js', // what owners said about today (Open, Busy or Closed), on the phone,
   'js/open-at.js', 'js/before-sand.js', 'css/before-sand.css', 
+  'js/not-sent.js', // a tap that waits for a signal
+  'js/same-again.js', 'js/saved.js', 'js/saved-plan.js', 'css/saved.css', 'css/extras.css', // same as last time, and saved places
+  'js/sunset.js', 'js/sunset-day.js', 'js/where-am-i.js', 'js/come-back.js', // the sunset, "Send where I am", and "Come back"
   'watch.html', 'js/watch-page.js', 'js/watch-link.js', 'js/back-by.js', 'js/send-words.js', 'css/back-by.css', // "Back by": the countdown on your phone and the page your friend opens
 ];
 
