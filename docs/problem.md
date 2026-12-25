@@ -22,7 +22,11 @@ We asked Savage Club UAE, who camp in Liwa, what is hardest:
 
 > "One of the biggest challenges is finding up-to-date information about essentials near Liwa, such as fresh meat for camping, fuel stations, opening hours and facilities for larger groups." [Their answer](../evidence/contact-log.csv), 25 December
 
-So the app shows [what's open when you get there](https://track2.technebula.org/food.html?station=liwa), [shops, fuel and charging](https://track2.technebula.org/food.html?station=liwa#stock), and [the words to ask if a place has room for 20](https://track2.technebula.org/car.html#people=20). We found no butcher near Liwa, so we name none.
+Liwa Village has 30 places to eat. On 25 December its [dining page](https://liwavillage.ae/en/dining/) said:
+
+> "Dining outlet details for the 2026/27 season are not available yet. Check back for names, cuisines, locations and opening hours."
+
+So the app shows [what's open when you get there](https://track2.technebula.org/food.html?station=liwa), [shops, fuel and charging](https://track2.technebula.org/food.html?station=liwa#stock), and [the words to ask if a place has room for 20](https://track2.technebula.org/car.html#people=20). Any food seller can [add their own place](https://track2.technebula.org/mine.html), free. We found no butcher near Liwa, so we name none.
 
 ## Also in the app
 
