@@ -12,6 +12,7 @@
 ## How many this could help
 
 - **More than 700,000 people** came to the last Liwa Festival. [9]
+- **More than 8,000 vehicles a day** is what ADNOC planned to refuel there. [10] So the app works by car, bus, taxi or tour, not only by train.
 - **More than 150 food trucks** are at Liwa Walk alone this season. [9] Each has to decide how much to prepare.
 
 ## The same gap, from the visitor's side
@@ -43,5 +44,6 @@ So the app shows [what's open when you get there](https://track2.technebula.org/
 7. [Aletihad](https://en.aletihad.ae/news/uae/4710740/with-more-etihad-rail-services--tourists-and-businesses-set), 7 December 2026. The owner was talking about the train, not our app
 8. [The National](https://www.thenationalnews.com/news/uae/2025/03/25/how-one-emiratis-act-of-kindness-led-to-the-creation-of-uae-rescue-team-saving-lives-on-land-and-sea), 25 March 2025
 9. [The National](https://www.thenationalnews.com/lifestyle/things-to-do/2026/12/23/high-horsepower-and-good-company-inside-abu-dhabis-liwa-festival/), 23 December 2026
+10. [WAM, on Zawya](https://www.zawya.com/en/business/energy/adnoc-distribution-to-serve-over-8000-vehicles-daily-at-liwa-festival-2026-1366856), 15 December 2025
 
 Every other fact in the app: [sources.md](sources.md).
