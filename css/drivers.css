@@ -16,3 +16,9 @@
 .drivers-page .ride-checked + p:not(.driver-none) { margin-top: 10px; }
 .driver-trains.slim li { padding: 8px 16px; } /* only a train and when to leave: one line each */
 .driver-trains.slim strong { grid-row: auto; font-size: 2rem; }
+@media (max-width: 359px) { /* the smallest phones: the time gives its room to the words */
+  .drivers-page section { padding: 14px; }
+  .driver-trains li { grid-template-columns: 4.75rem minmax(0, 1fr); gap: 2px 10px; padding: 12px; }
+  .driver-trains strong { font-size: 1.75rem; }
+  .driver-trains .asked .driver-who { font-size: 1.5rem; }
+}

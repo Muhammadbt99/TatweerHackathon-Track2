@@ -27,6 +27,7 @@
   .door { grid-template-columns: 44px minmax(0, 1fr) 18px; gap: 10px; padding-inline: 10px; }
   .door-node { width: 44px; height: 44px; }
   .door strong { font-size: 1.375rem; }
+  [data-screen=home] .skyline .sky-tag { font-size: 1.1875rem; line-height: 1.2; }
 }
 
 /* a trip already planned here: back to it, or end it */
