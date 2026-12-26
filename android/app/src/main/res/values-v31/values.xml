@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android 12 and later draw their own opening screen first: make it the same navy, so nothing flashes white -->
+<resources>
+    <style name="Launch" parent="@android:style/Theme.Translucent.NoTitleBar">
+        <item name="android:windowSplashScreenBackground">@color/night</item>
+    </style>
+</resources>

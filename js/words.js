@@ -339,6 +339,7 @@ export const WORDS = {
     doorVisit: 'I’m coming to Liwa', doorVisitWhy: 'By car, train, bus, taxi or tour.',
     liveHere: { title: 'I live here', train: 'Train times', today: 'On today' }, doorOwner: 'People are coming to me', doorOwnerWhy: 'A cafe, shop, farm or event.',
     foodLink: 'Where to eat',
+    android: { title: 'Android app', what: 'Full screen, works with no signal, and updates by itself.', get: 'Download', allow: 'Not from the Play Store: if Android asks, allow installs from your browser.' },
     askLink: 'Ask about Liwa',
     localOwned: 'Locally owned', localCount: 'Local businesses in your day: {n}',
     // ---- the same words for people who come by road: a car, taxi or tour leaves when they like; a bus doesn't wait ----
@@ -729,6 +730,7 @@ export const WORDS = {
     doorVisit: 'أنا قادم إلى ليوا', doorVisitWhy: 'سيارة أو قطار أو حافلة أو تاكسي أو جولة.',
     liveHere: { title: 'أنا من سكان ليوا', train: 'مواعيد القطارات', today: 'اليوم' }, doorOwner: 'عندي ضيوف قادمون', doorOwnerWhy: 'مقهى أو متجر أو مزرعة أو مناسبة.',
     foodLink: 'أين تأكل',
+    android: { title: 'تطبيق أندرويد', what: 'بملء الشاشة، ويعمل دون إشارة، ويتحدّث تلقائيًا.', get: 'تنزيل', allow: 'ليس من متجر Play: إذا سألك أندرويد، فاسمح بالتثبيت من متصفّحك.' },
     askLink: 'اسأل عن ليوا',
     localOwned: 'مشروع محلي', localCount: 'مشاريع محلية في يومك: {n}',
     road: {

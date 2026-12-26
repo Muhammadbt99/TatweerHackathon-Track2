@@ -1,0 +1,42 @@
+plugins { id 'com.android.application' }
+
+// The signing key stays out of the repo: its folder comes from QADIMOON_KEYS
+def keys = System.getenv('QADIMOON_KEYS')
+
+android {
+    namespace 'org.technebula.qadimoon'
+    compileSdk 36
+    defaultConfig {
+        applicationId 'org.technebula.qadimoon'
+        minSdk 24
+        targetSdk 36
+        versionCode 1
+        versionName '1.0'
+    }
+    if (keys) {
+        signingConfigs {
+            release {
+                storeFile file("$keys/qadimoon.jks")
+                storePassword file("$keys/password.txt").text.trim()
+                keyAlias 'qadimoon'
+                keyPassword file("$keys/password.txt").text.trim()
+            }
+        }
+    }
+    buildTypes {
+        release {
+            minifyEnabled true
+            shrinkResources true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt')
+            if (keys) signingConfig signingConfigs.release
+        }
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
+dependencies {
+    implementation 'com.google.androidbrowserhelper:androidbrowserhelper:2.8.0'
+}

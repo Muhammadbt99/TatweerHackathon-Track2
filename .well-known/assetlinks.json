@@ -1,0 +1,10 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "org.technebula.qadimoon",
+      "sha256_cert_fingerprints": ["AA:86:20:4D:C5:4C:81:6F:8A:B8:A1:A2:00:B2:70:9F:EB:10:4C:6A:7A:57:B2:60:B8:77:54:B7:FF:00:7C:4A"]
+    }
+  }
+]

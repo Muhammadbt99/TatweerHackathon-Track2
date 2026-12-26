@@ -110,6 +110,18 @@ class OnlyWhatTheAppNeeds(Running):
         for name in serve.public_files(ROOT):
             self.assertEqual(self.ask("HEAD", f"/{name}")[0], 200, name)
 
+    def test_the_android_app_downloads_and_the_site_says_it_is_ours(self):
+        line = http.client.HTTPConnection("127.0.0.1", self.server.server_port, timeout=5)
+        self.addCleanup(line.close)
+        line.request("GET", "/app/Qadimoon.apk")
+        answer = line.getresponse()
+        self.assertEqual((answer.status, answer.getheader("Content-Type")), (200, "application/vnd.android.package-archive"))
+        self.assertEqual(answer.read()[:2], b"PK")
+        line.request("GET", "/.well-known/assetlinks.json")
+        answer = line.getresponse()
+        self.assertEqual((answer.status, answer.getheader("Content-Type")), (200, "application/json"))
+        self.assertIn(b"org.technebula.qadimoon", answer.read())
+
     def test_it_never_serves_anything_else(self):
         for path in ["/.git", "/.git/HEAD", "/.gitignore", "/serve.py", "/visits.py", "/README.md", "/evidence/results.csv", "/private/visits.db", "/private/",
                      "/js/", "/js", "/data/../serve.py", "/%2e%2e/serve.py", "/js/..%2fserve.py", "/js\\app.js", "/JS/app.js", "/index.html.", "/index.html::$DATA",
