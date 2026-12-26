@@ -173,7 +173,7 @@ It first agreed on 18 December, with two conditions. The [listing](https://track
 
 [The emails, word for word](evidence/partnership-la-familia-farm.md).
 
-**Al Dhafra Honey confirmed it is working with us** (25 December, 3:18 PM, on WhatsApp): "Yes, we're working with Team TechNebula on Qadimoon". [The message and its screenshot](evidence/al-dhafra-honey.md).
+**Al Dhafra Honey confirmed it is working with us** (25 December, 3:18 PM, on WhatsApp): "Yes, we're working with Team TechNebula on Qadimoon". [The message and its screenshot](evidence/al-dhafra-honey.md). It also told us by email what would help: "Understanding visitor demand would also help local businesses better prepare their products and services." [Its email](evidence/al-dhafra-honey.md#what-is-hard-for-them-their-email).
 
 <img src="evidence/al-dhafra-honey-whatsapp.png" width="400" alt="WhatsApp chat with dhafrahoney, a business account. 3:18 PM: Yes, we're working with Team TechNebula on Qadimoon.">
 
