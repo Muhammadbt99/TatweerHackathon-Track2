@@ -27,6 +27,9 @@
 .helps p { display: flex; gap: 8px; align-items: flex-start; }
 .helps .icon { width: 20px; height: 20px; margin-top: 1px; }
 .helps small { display: block; font-weight: 400; color: var(--earth); }
+.local-story { font-size: .875rem; font-weight: 400; color: var(--earth); padding-inline-start: 28px; }
+.toll-note { display: flex; gap: 8px; align-items: flex-start; font-size: .875rem; color: var(--earth); line-height: 1.4; }
+.toll-note .icon { width: 18px; height: 18px; flex-shrink: 0; margin-top: 1px; }
 
 /* --- the line --- */
 /* the times' column grows with the reader's own text size */

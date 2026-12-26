@@ -7,5 +7,15 @@
   "liwa": { "comfort": 59, "premium": 149 },
   "madinat-zayed": { "comfort": 49, "premium": 139 }
  },
- "entry": { "liwa-village": 25 }
+ "entry": { "liwa-village": 25 },
+ "toll": {
+  "note": "Abu Dhabi Darb toll (admobility.gov.ae). AED 4 per crossing at bridge gates (Sheikh Zayed, Khalifa, Maqtaa, Mussafah) during peak hours Mon–Sat. Free on Sundays and public holidays. No daily cap since Sep 2025. Register at darb.ae. Ghantoot and Al Qurm gates (May 2026) are 24/7 but not on the Liwa route.",
+  "checked": "2026-12-26",
+  "sourceIds": ["admobility-darb", "gulfnews-darb-2025"],
+  "perCrossing": 4,
+  "bridgeCrossings": 1,
+  "peakOnly": true,
+  "peakHours": [["07:00", "09:00"], ["17:00", "19:00"]],
+  "freeDays": ["sun"]
+ }
 }

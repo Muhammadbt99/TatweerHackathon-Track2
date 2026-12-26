@@ -3,7 +3,7 @@ import { el, icon } from './dom.js';
 import { language, t, tripWords, pick, dateText, lengthText, leaveByText, nextDayText, peopleText } from './words.js';
 import { clockText, dubaiDate, dubaiMinutes, time } from './time.js';
 import { now } from './clock.js';
-import { RULES, backEarly, goesBack, leastEarly, startOf } from './rules.js';
+import { RULES, backEarly, byRoad, goesBack, leastEarly, startOf } from './rules.js';
 import { bestSubset, busierDay, comfyPlan, festivalFix, lastTrainNote, mustBeBack, needsCheck, tripWarnings, whyStop, homeArrives } from './planner.js';
 import { driveEstimate, taxiEstimate } from './rides.js';
 import { dayCost } from './cost.js';
@@ -146,6 +146,7 @@ export function dayScreen(app) {
     return el('section', { class: 'stub' }, line, ...warnings,
       onNow(app) && el('p', { class: 'day-on' }, icon('check'), dubaiDate(now()) < trip.date ? tripWords(trip, 'dayReady', { date: dateText(trip.date), time: time(trip.arrive) }) : t('dayOn')),
       helps(),
+      tollNote(),
       (goesBack(trip) || (cost && !whole)) && el('div', { class: 'stub-facts' },
         goesBack(trip) && el('p', {}, plan.spare > 0 ? t('spare', { time: lengthText(plan.spare) }) : t('noSpare')),
         cost && !whole && el('p', {}, t(cost.cars > 1 ? 'taxisMany' : 'taxis', { cars: cost.cars, cost: span(cost) }), el('small', {}, t('estimate')))),
@@ -167,8 +168,13 @@ export function dayScreen(app) {
       el('p', { class: 'quiet' }, t('cost.note')));
   }
 
-  // Places in your day whose owner said "Closed today", each with one tap to take it out; and, with no
-  // signal, how old the owners' news is.
+  function tollNote() {
+    const toll = app.data.fares?.toll;
+    if (!toll || !byRoad(trip)) return null;
+    const cost = toll.perCrossing * toll.bridgeCrossings * 2;
+    return el('p', { class: 'toll-note' }, icon('car'), t('toll.note', { cost: toll.perCrossing }));
+  }
+
   function ownerNews() {
     const closed = app.order.filter(id => ownerSays(app, id)?.status === 'closed').map(id => {
       const name = app.placeName(id);
@@ -184,13 +190,14 @@ export function dayScreen(app) {
     return [...closed, old].filter(Boolean);
   }
 
-  // Who in Liwa your day helps: the local businesses in it. A place that can see you coming has its own button below.
   function helps() {
     const places = plan.stops.map(s => byId.get(s.id));
-    const local = places.filter(isLocalBusiness).length;
-    if (!local) return null;
+    const local = places.filter(isLocalBusiness);
+    if (!local.length) return null;
+    const stories = local.filter(p => p.localStory).map(p => el('p', { class: 'local-story' }, pick(p.localStory)));
     return el('div', { class: 'helps' },
-      el('p', {}, icon('shop'), el('span', {}, t('localCount', { n: local }))));
+      el('p', {}, icon('shop'), el('span', {}, t('localCount', { n: local.length }))),
+      ...stories);
   }
 
   // New trains from the festival note: plan the day again for them.

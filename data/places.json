@@ -186,6 +186,10 @@
    "phone": "+97128820300",
    "whatsapp": null,
    "localOwned": true,
+   "localStory": {
+    "en": "A Liwa date factory: the dates, sweets and coffee come from farms in the oasis.",
+    "ar": "مصنع تمور في ليوا: التمور والحلويات والقهوة من مزارع الواحة."
+   },
    "ownerAgreed": false,
    "status": "open",
    "lastChecked": "2026-12-10",
@@ -740,6 +744,10 @@
    "phone": null,
    "whatsapp": null,
    "localOwned": true,
+   "localStory": {
+    "en": "Dates from Liwa farms, sold by a local business in Madinat Zayed.",
+    "ar": "تمور من مزارع ليوا، يبيعها مشروع محلي في مدينة زايد."
+   },
    "ownerAgreed": false,
    "status": "open",
    "lastChecked": "2026-12-10",

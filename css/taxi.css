@@ -30,6 +30,9 @@
 #numbers li { display: flex; align-items: center; justify-content: space-between; gap: 14px; border-top: 1px dotted #b99b5c; }
 #numbers li > span { min-width: 0; padding: 8px 0; line-height: 1.35; }
 #numbers .taxi-call { display: inline-flex; align-items: center; gap: 8px; flex: none; min-height: 48px; color: var(--terra); font-weight: 700; white-space: nowrap; }
+.toll-section h3 { margin: 0 0 4px; font: 400 1.25rem/1.25 var(--poster); }
+.toll-section ul { margin: 8px 0 0; padding: 0 0 0 1.25em; }
+.toll-section li { padding: 3px 0; }
 #fares summary { min-height: 32px; cursor: pointer; font-weight: 700; }
 #fares li { padding: 6px 0; }
 @media (min-width: 900px) { /* the price on one side, the numbers on the other */

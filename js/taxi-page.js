@@ -96,6 +96,20 @@ function drawFares() {
     line('least', { n: p.minimum }), line('booking', { day: p.bookingFeeDay, night: p.bookingFeeNight })), el('p', { class: 'quiet' }, t('taxi.source')));
 }
 
+function drawToll() {
+  const toll = data?.fares?.toll;
+  if (!toll) { $('toll').replaceChildren(); return; }
+  $('toll').replaceChildren(
+    el('h3', {}, t('taxi.toll')),
+    el('p', {}, t('taxi.tollLede')),
+    el('ul', {},
+      el('li', {}, t('taxi.tollFee', { n: toll.perCrossing })),
+      el('li', {}, t('taxi.tollPeak')),
+      el('li', {}, t('taxi.tollFree')),
+      el('li', {}, t('taxi.tollFine'))),
+    el('p', { class: 'quiet' }, t('taxi.tollSource')));
+}
+
 function draw() {
   const html = document.documentElement, other = language() === 'en' ? 'ar' : 'en';
   html.lang = language();
@@ -105,7 +119,7 @@ function draw() {
   $('brand').querySelector('span').textContent = t('appName');
   Object.assign($('lang'), { textContent: other === 'ar' ? 'عربي' : 'EN', lang: other, title: t('otherLanguage') });
   for (const key of ['title', 'lede', 'tip']) $(key).textContent = t(`taxi.${key}`);
-  if (data) { drawForm(); drawPrice(); drawNumbers(); drawFares(); }
+  if (data) { drawForm(); drawPrice(); drawNumbers(); drawFares(); drawToll(); }
 }
 
 setLanguage(query.get('lang') ?? load('lang') ?? (navigator.language?.startsWith('ar') ? 'ar' : 'en'));
