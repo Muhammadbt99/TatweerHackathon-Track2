@@ -1,6 +1,6 @@
 # What businesses wrote to us
 
-Every message in one place. Email addresses are left out or covered.
+Every message in one place. Email addresses and one person's first name are covered.
 
 | Who | What they said | When |
 | --- | --- | --- |
@@ -47,7 +47,9 @@ Every message in one place. Email addresses are left out or covered.
 
 ## Savage Club UAE
 
-A camping club. **By email, 25 December, 2:02 AM:**
+A camping club. **By email, 25 December, 2:02 AM**
+
+<img src="savage-club-email.png" width="800" alt="Savage Club's email in Gmail, 25 December 2026, 2:02 AM: one of the biggest challenges is finding up-to-date information about essentials near Liwa. You're welcome to share this feedback and mention Savage Club UAE in your presentation to the judges.">
 
 > One of the biggest challenges is finding up-to-date information about essentials near Liwa, such as fresh meat for camping, fuel stations, opening hours and facilities for larger groups.
 >
