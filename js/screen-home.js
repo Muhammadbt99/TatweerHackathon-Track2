@@ -61,9 +61,25 @@ export function homeScreen(app) {
     el('button', { class: 'live-here', type: 'button', onclick: () => liveHere(app) }, icon('home'), el('span', {}, t('liveHere.title')), icon('go')),
     el('ul', { class: 'home-foot' }, el('li', {}, el('a', { href: `food.html?${lang}${isDemo ? '&demo=1' : ''}` }, icon('restaurant'), t('foodLink'))),
       el('li', {}, el('a', { href: `taxi.html?${lang}` }, icon('taxi'), t('taxi.short'))),
-      savedLink(app)),
+      savedLink(app),
+      showsApp() && el('li', {}, el('button', { type: 'button', onclick: () => androidApp(app) }, icon('get'), t('android.title')))),
     askLink(),
     history(app));
+}
+
+// The Android app opens this same website full screen (android/), so there is nothing to offer inside it, or on an iPhone.
+// The app says who it is only to the first page it opens, so that is remembered while it stays open.
+const inApp = () => {
+  const came = document.referrer.startsWith('android-app://org.technebula.qadimoon');
+  try { if (came) sessionStorage.inApp = '1'; return came || sessionStorage.inApp === '1'; } catch { return came; }
+};
+const showsApp = () => !inApp() && !matchMedia('(display-mode: standalone)').matches && !/iPhone|iPad/.test(navigator.userAgent);
+function androidApp(app) {
+  app.redoSheet = () => androidApp(app);
+  app.sheet(t('android.title'), el('div', { class: 'get-app' },
+    el('p', {}, t('android.what')),
+    el('a', { class: 'big', href: 'app/Qadimoon.apk', download: 'Qadimoon.apk' }, t('android.get')),
+    el('p', { class: 'small' }, t('android.allow'))));
 }
 
 // "I live here": a short list, not a page of its own.

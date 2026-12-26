@@ -78,6 +78,7 @@ self.addEventListener('fetch', event => {
   const { origin, pathname } = new URL(request.url);
   if (request.method !== 'GET' || origin !== location.origin) return;
   if (pathname.startsWith(new URL('api/', location).pathname)) return; // the Visitor Board: never save it, old news is worse than none
+  if (pathname.endsWith('.apk')) return; // the Android app, only for the phone's downloads
   event.respondWith(answer(event));
 });
 

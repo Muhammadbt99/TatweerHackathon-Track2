@@ -110,7 +110,8 @@ def host_allowed(host, port, names=()):
 
 def public_files(folder):
     listed = re.search(r"const FILES = \[(.*?)\];", (folder / "sw.js").read_text("utf-8"), re.S).group(1)
-    return (set(re.findall(r"'([^']+)'", listed)) - {"./"}) | {"sw.js", "icons/share.jpg"}  # the picture in a link's preview: no phone needs to keep it
+    return (set(re.findall(r"'([^']+)'", listed)) - {"./"}) | {"sw.js", "icons/share.jpg",  # the picture in a link's preview: no phone needs to keep it
+            "app/Qadimoon.apk", ".well-known/assetlinks.json"}  # the Android app, and the note that says it is ours
 
 
 @lru_cache(maxsize=2)
@@ -424,7 +425,8 @@ class Server(ThreadingHTTPServer):
 
 
 class Handler(SimpleHTTPRequestHandler):
-    extensions_map = {**SimpleHTTPRequestHandler.extensions_map, ".js": "text/javascript"}  # some Windows PCs get this wrong
+    extensions_map = {**SimpleHTTPRequestHandler.extensions_map, ".js": "text/javascript",  # some Windows PCs get this wrong
+                      ".apk": "application/vnd.android.package-archive"}
     version_string = staticmethod(lambda: "Qadimoon")  # never tell the world which Python we run
     timeout = 60  # nobody can hold a line open and say nothing for longer. Browsers open spare lines early, so a slow phone needs some time
 
