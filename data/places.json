@@ -265,13 +265,17 @@
    },
    "phone": null,
    "whatsapp": null,
-   "localOwned": null,
+   "localOwned": true,
    "ownerAgreed": false,
    "status": "check",
    "lastChecked": "2026-12-10",
    "sourceIds": [
     "exa-durrat"
-   ]
+   ],
+   "localStory": {
+    "en": "A family date farm in Liwa: they grow and sell their own dates.",
+    "ar": "مزرعة تمور عائلية في ليوا: يزرعون تمورهم ويبيعونها بأنفسهم."
+   }
   },
   {
    "id": "almaha-cafe",
@@ -940,14 +944,18 @@
    "phone": null,
    "instagram": "sables.cafe",
    "whatsapp": null,
-   "localOwned": null,
+   "localOwned": true,
    "ownerAgreed": true,
    "status": "open",
    "lastChecked": "2026-12-24",
    "sourceIds": [
     "sables-owner",
     "osm"
-   ]
+   ],
+   "localStory": {
+    "en": "A local cafe under the palms in Liwa, with seats on the sand.",
+    "ar": "مقهى محلي تحت النخيل في ليوا، بجلسات على الرمل."
+   }
   }
  ],
  "events": [
