@@ -54,6 +54,7 @@ export function homeScreen(app) {
     el('h1', { class: 'sr' }, `${t('appName')}: ${t('tagline')}`),
     !app.day && backByCard(), // with a day under way it is on Now
     tripCard(app),
+    showsApp() && el('button', { class: 'app-link', type: 'button', onclick: () => androidApp(app) }, icon('get'), el('span', {}, t('android.open'))),
     el('h2', { class: 'sr' }, t('doorsTitle')),
     el('ul', { class: 'doors' },
       el('li', {}, door('visit', '#way', 'pin', 'doorVisit', 'doorVisitWhy')),
@@ -61,8 +62,7 @@ export function homeScreen(app) {
     el('button', { class: 'live-here', type: 'button', onclick: () => liveHere(app) }, icon('home'), el('span', {}, t('liveHere.title')), icon('go')),
     el('ul', { class: 'home-foot' }, el('li', {}, el('a', { href: `food.html?${lang}${isDemo ? '&demo=1' : ''}` }, icon('restaurant'), t('foodLink'))),
       el('li', {}, el('a', { href: `taxi.html?${lang}` }, icon('taxi'), t('taxi.short'))),
-      savedLink(app),
-      showsApp() && el('li', {}, el('button', { type: 'button', onclick: () => androidApp(app) }, icon('get'), t('android.title')))),
+      savedLink(app)),
     askLink(),
     history(app));
 }
@@ -77,7 +77,6 @@ const showsApp = () => !inApp() && !matchMedia('(display-mode: standalone)').mat
 function androidApp(app) {
   app.redoSheet = () => androidApp(app);
   app.sheet(t('android.title'), el('div', { class: 'get-app' },
-    el('p', {}, t('android.what')),
     el('a', { class: 'big', href: 'app/Qadimoon.apk', download: 'Qadimoon.apk' }, t('android.get')),
     el('p', { class: 'small' }, t('android.allow'))));
 }
