@@ -77,7 +77,6 @@ const showsApp = () => !inApp() && !matchMedia('(display-mode: standalone)').mat
 function androidApp(app) {
   app.redoSheet = () => androidApp(app);
   app.sheet(t('android.title'), el('div', { class: 'get-app' },
-    el('p', {}, t('android.what')),
     el('a', { class: 'big', href: 'app/Qadimoon.apk', download: 'Qadimoon.apk' }, t('android.get')),
     el('p', { class: 'small' }, t('android.allow'))));
 }
