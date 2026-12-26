@@ -120,7 +120,7 @@
     <nav aria-label="Qadimoon" id="nav"></nav>
     <button class="lang" id="lang" type="button"></button>
   </header>
-  <main id="main" tabindex="-1"><div class="tray home"><ul class="doors"><li><a class="door visit" href="#way"><span class="door-node"><svg class="icon" aria-hidden="true"><use href="#i-pin"/></svg></span><span class="door-words"><strong data-ar="أنا قادم إلى ليوا">I’m coming to Liwa</strong><small data-ar="سيارة أو قطار أو حافلة أو تاكسي أو جولة.">By car, train, bus, taxi or tour.</small></span></a></li></ul></div></main>
+  <main id="main" tabindex="-1"><div class="tray home"><a class="app-link" href="app/Qadimoon.apk" download="Qadimoon.apk"><svg class="icon" aria-hidden="true"><use href="#i-get"/></svg><span data-ar="نزّل تطبيق أندرويد">Download the Android app</span></a><ul class="doors"><li><a class="door visit" href="#way"><span class="door-node"><svg class="icon" aria-hidden="true"><use href="#i-pin"/></svg></span><span class="door-words"><strong data-ar="أنا قادم إلى ليوا">I’m coming to Liwa</strong><small data-ar="سيارة أو قطار أو حافلة أو تاكسي أو جولة.">By car, train, bus, taxi or tour.</small></span></a></li></ul></div></main>
 </div>
 </div>
 <script>
@@ -133,6 +133,8 @@
     document.getElementById('main').textContent = document.getElementById('skyline').textContent = '';
     return;
   }
+  // the same rule as showsApp() in js/screen-home.js: not in the app itself, and not on an iPhone
+  if (matchMedia('(display-mode: standalone)').matches || /iPhone|iPad/.test(navigator.userAgent) || document.referrer.indexOf('android-app://org.technebula.qadimoon') === 0) document.querySelector('.app-link').remove();
   var lang = ask.get('lang') || kept('lang') || (/^ar/.test(navigator.language) ? 'ar' : 'en');
   if (lang !== 'ar') return;
   html.lang = 'ar'; html.dir = 'rtl';
