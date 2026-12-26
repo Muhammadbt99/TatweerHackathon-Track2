@@ -266,7 +266,7 @@
 		background: linear-gradient(160deg, #1d2b5a, #0b1430 75%); color: #f3e6cc;
 		box-shadow: inset 0 0 0 1px rgb(229 176 76 / .35), 0 18px 30px -14px rgb(0 0 0 / .7);
 	}
-	.day > .stub .helps, .day > .stub small, .day > .stub .cost summary { color: #f3e6cc; } /* light words on the navy */
+	.day > .stub .helps, .day > .stub .local-story, .day > .stub .toll-note, .day > .stub small, .day > .stub .cost summary { color: #f3e6cc; } /* light words on the navy */
 	.day > .stub .stub-line, .day > .stub .late, .day > .stub .day-on, .day > .stub .helps .icon { color: #ffd98a; }
 	.day > .stub .notice { background: #fbf0da; color: var(--ink); } /* paper on the navy, so its red and green words read */
 	.day > .stub .notice small { color: var(--earth); }

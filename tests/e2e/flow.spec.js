@@ -79,7 +79,7 @@ for (const lang of LANGS) {
 				await expect(row.locator(".flag.local"), title).toHaveCount(place.localOwned === true ? 1 : 0);
 				if (place.localOwned === true || place.ownerAgreed === true) local++;
 			}
-			if (local) await expect(page.locator(".helps p").first()).toHaveText(t("localCount", { n: local }, lang));
+			if (local) await expect(page.locator(".helps p").first()).toHaveText(local === 1 ? t("localCountOne", {}, lang) : t("localCount", { n: local }, lang));
 			else await expect(page.locator(".helps")).toHaveCount(0);
 		});
 
