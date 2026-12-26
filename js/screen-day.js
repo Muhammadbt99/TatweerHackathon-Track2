@@ -198,7 +198,7 @@ export function dayScreen(app) {
     if (!local.length) return null;
     const stories = local.filter(p => p.localStory).map(p => el('p', { class: 'local-story' }, pick(p.localStory)));
     return el('div', { class: 'helps' },
-      el('p', {}, icon('shop'), el('span', {}, t('localCount', { n: local.length }))),
+      el('p', {}, icon('shop'), el('span', {}, local.length === 1 ? t('localCountOne') : t('localCount', { n: local.length }))),
       ...stories);
   }
 
