@@ -99,11 +99,11 @@ test("the message to a friend never gives a time before the plan heads home", as
 	}
 });
 
-test("by bus there are no times to tap: the form says to type the ticket's, and plans from them", async ({ page }) => {
+test("by bus from Abu Dhabi the X60's times are there to tap, and another bus's can be typed", async ({ page }) => {
 	await page.goto("/?demo=1&lang=en#way");
 	await page.getByRole("button", { name: "Bus", exact: true }).click();
-	await expect(page.locator("#time-arrive")).toHaveClass("typed");
-	await expect(page.locator("main")).toContainText("Type the times on your ticket");
+	await expect(page.locator(".times .chips").first().getByRole("button").first()).toBeVisible();
+	await expect(page.locator("main")).toContainText("Another bus? Type its times.");
 	await page.locator("#time-arrive").fill("11:30");
 	await page.locator("#time-depart").fill("19:00");
 	await page.getByRole("button", { name: "Plan my day" }).click();

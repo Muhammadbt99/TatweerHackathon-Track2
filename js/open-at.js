@@ -1,6 +1,6 @@
 // Is it open when you get there? Pure functions: a place, a date and a time give open, closed or unknown, and the few
 // words to say it with. Unknown is an answer too: we never call a place open on hours nobody has confirmed.
-import { DAY, addDays, clockText, toMinutes, weekdayAt } from './time.js';
+import { DAY, addDays, clockText, closing, toMinutes, weekdayAt } from './time.js';
 import { runsOn } from './planner.js';
 import { cafeDay } from './visits.js';
 import { language } from './words.js';
@@ -78,7 +78,7 @@ export function sortOpen(places, date, minutes, options) {
 
 // "Open until 22:00". Only a place with a number can say "Call first".
 export function openText(answer, place = {}, lang = language()) {
-  const say = (key, minutes) => OPEN_WORDS[lang][key].replace('{time}', minutes === undefined ? '' : `\u2066${clockText(minutes)}\u2069`);
+  const say = (key, minutes) => OPEN_WORDS[lang][key].replace('{time}', minutes === undefined ? '' : key === 'until' || key === 'left' ? closing(minutes, lang) : `\u2066${clockText(minutes)}\u2069`);
   if (answer.state === 'unknown') return say(hoursOnGoogle(place.id) ? 'maps' : place.phone || place.whatsapp ? 'call' : 'check');
   if (answer.state === 'closed') {
     if (answer.why === 'owner') return say('today');

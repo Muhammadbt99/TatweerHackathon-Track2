@@ -10,8 +10,8 @@ const FILES = [
   './', 'index.html', 'board.html', 'stage.html', 'manifest.webmanifest',
   'css/base.css', 'css/window.css', 'css/desk.css', 'css/train.css', 'css/home.css', 'css/day.css', 'css/now.css', 'css/coming.css', 'css/board.css', 'css/stage.css', 'css/hall.css', 'css/print.css',
   'js/app.js', 'js/back.js', 'js/board.js', 'js/clock.js', 'js/coming.js', 'js/data.js', 'js/demo.js', 'js/dom.js', 'js/example.js', 'js/flaps.js', 'js/ics.js', 'js/live.js', 'js/messages.js', 'js/offline.js', 'js/on-google.js',
-  'js/planner.js', 'js/post.js', 'js/post-demo.js', 'js/post-server.js', 'js/print.js', 'js/rides.js', 'js/rules.js', 'js/scene.js', 'js/screen-day.js', 'js/screen-home.js', 'js/score.js', 'js/screen-now.js', 'js/screen-train.js',
-  'js/sheets.js', 'js/calendar.js', 'js/install.js', 'js/sound.js', 'js/busy.js', 'data/calendar.json', 'js/visitors.js', 'data/riders.json', 'js/business-page.js', 'business.html', 'css/business.css', 'css/gaps.css', 'js/gaps.js', 'js/feedback.js', 'js/eat.js', 'data/eat.json', 'data/eat-hours.json', 'js/essentials.js', 'js/help.js', 'js/cost.js', 'data/fares.json', 'data/essentials.json', 'js/eat-view.js', 'js/listing.js', 'food.html', 'js/food-page.js', 'js/example-food.js', 'js/info-only.js', 'js/online-shops.js', 'js/joined.js', 'js/wishes.js', 'js/stock-up.js', 'js/reviews.js', 'js/worth.js', 'try.html', 'door.html', 'js/door-page.js', 'css/door.css', 'numbers.html', 'js/numbers-page.js', 'js/morning.js', 'css/numbers.css', 'js/try-page.js', 'css/try.css', 'mine.html', 'js/mine-page.js', 'css/food.css', 'ask.html', 'js/ask.js', 'js/ask-page.js', 'css/ask.css', 'js/trips.js', 'js/forecast.js', 'js/expect.js', 'trip.html', 'js/trip-page.js', 'css/trip.css', 'js/stage.js', 'js/hall.js', 'js/store.js', 'js/time.js', 'js/visits.js', 'js/words.js',
+  'js/planner.js', 'js/from-city.js', 'js/post.js', 'js/post-demo.js', 'js/post-server.js', 'js/print.js', 'js/rides.js', 'js/rules.js', 'js/scene.js', 'js/screen-day.js', 'js/screen-home.js', 'js/score.js', 'js/screen-now.js', 'js/screen-train.js',
+  'js/sheets.js', 'js/calendar.js', 'js/sound.js', 'js/busy.js', 'data/calendar.json', 'js/tours.js', 'data/tours.json', 'js/visitors.js', 'data/riders.json', 'js/business-page.js', 'business.html', 'css/business.css', 'css/gaps.css', 'js/gaps.js', 'js/feedback.js', 'js/eat.js', 'data/eat.json', 'data/eat-hours.json', 'js/essentials.js', 'js/help.js', 'js/cost.js', 'data/fares.json', 'data/essentials.json', 'js/eat-view.js', 'js/listing.js', 'food.html', 'js/food-page.js', 'js/example-food.js', 'js/info-only.js', 'js/online-shops.js', 'js/joined.js', 'js/wishes.js', 'js/say-wish.js', 'js/stock-up.js', 'js/reviews.js', 'js/worth.js', 'try.html', 'door.html', 'js/door-page.js', 'css/door.css', 'numbers.html', 'js/numbers-page.js', 'js/morning.js', 'css/numbers.css', 'js/try-page.js', 'css/try.css', 'mine.html', 'js/mine-page.js', 'css/food.css', 'ask.html', 'js/ask.js', 'js/ask-page.js', 'css/ask.css', 'js/trips.js', 'js/forecast.js', 'js/expect.js', 'trip.html', 'js/trip-page.js', 'css/trip.css', 'js/stage.js', 'js/hall.js', 'js/store.js', 'js/time.js', 'js/visits.js', 'js/words.js',
   'data/stations.json', 'data/places.json', 'data/rides.json', 'data/drive-times.json',
   'demo/', 'demo/index.html', 'demo/demo.css', 'demo/demo.js', 'demo/runner.js', 'demo/scenes.js', 'demo/captions.js', 'demo/qr.svg', // the self-playing demo
   'fonts/lalezar.woff2', 'fonts/alexandria.woff2',
@@ -22,6 +22,7 @@ const FILES = [
   'photos/al-dhafra-honey-cover.jpg', 'photos/al-dhafra-honey-logo.jpg', 'photos/al-dhafra-honey-1kg.jpg', 'photos/al-dhafra-honey-500g.jpg', 'photos/al-dhafra-honey-300g.jpg', // the photos Al Dhafra Honey sent
   'together.html', 'css/together.css', 'js/together.js', 'js/together-page.js', // host anything: a school, a farm, a clean-up
   'js/replay.js', // every train in and train home, planned and then driven more slowly (numbers.html)
+  'js/speech.js', 'js/say-it.js', 'js/read-business.js', 'js/food-words.js', 'js/wish-answers.js', 'js/came-from.js', 'js/find-again.js', 'css/say-find.css', // speaking to the app, answers to wishes, and finding a shop again
   'js/left.js', // food left today: what owners put up and what visitors see
   'passport.html', 'js/passport-page.js', 'js/passport.js', 'css/passport.css', 'data/passport.json', // the Liwa passport: facts, questions and stamps
   'today.html', 'js/today-page.js', 'js/today.js', 'css/today.css', // for a hotel desk
@@ -30,8 +31,15 @@ const FILES = [
   'local.html', 'js/local-page.js', 'css/local.css', // for people who live in Liwa
   'js/goal.js', // the link of one place
   'photos/sables-cafe-liwa.jpg', // from the photo Sables Cafe posts
+  'present.html', 'js/present.js', 'css/present.css', // the stage, driven with a clicker
   'js/owner-news.js', // what owners said about today (Open, Busy or Closed), on the phone,
   'js/open-at.js', 'js/before-sand.js', 'css/before-sand.css', 
+  'js/speak.js', // the board says a new group aloud
+  'here.html', 'js/here-page.js', 'js/proof.js', 'css/proof.css', // a guest checks in: the changing code and the page it opens
+  'js/not-sent.js', // a tap that waits for a signal
+  'js/same-again.js', 'js/saved.js', 'js/saved-plan.js', 'css/saved.css', 'css/extras.css', // same as last time, and saved places
+  'js/sunset.js', 'js/sunset-day.js', 'js/where-am-i.js', 'js/locate.js', 'js/come-back.js', // the sunset, "Send where I am", and "Come back"
+  'watch.html', 'js/watch-page.js', 'js/watch-link.js', 'js/back-by.js', 'js/send-words.js', 'css/back-by.css', // "Back by": the countdown on your phone and the page your friend opens
 ];
 
 // one by one, so a single missing file cannot spoil all the others

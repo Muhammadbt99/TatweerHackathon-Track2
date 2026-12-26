@@ -18,6 +18,8 @@ import { foodLink, askLink, essentialsLink } from './screen-home.js';
 import { alarmsSheet } from './sheets.js';
 import { fillPaper } from './print.js';
 import { savedNote } from './offline.js';
+import { backByCard } from './back-by.js';
+import { comeBackCard } from './come-back.js';
 import { feedbackCard } from './feedback.js';
 import { isDemo, storage } from './store.js';
 import { makeSound } from './sound.js';
@@ -47,12 +49,13 @@ export function nowScreen(app) {
   const keep = el('div', { class: 'now-keep' }, el('div', {}, alarms, printIt, endIt), savedNote());
   // "Did this plan help?", once you are on the train home or the day is over
   const ask = el('div', { class: 'now-ask' });
+  const comeBack = el('div', { class: 'now-ask' }); // the day is over: the places they went to
   const howWasIt = el('div', { class: 'now-review' }); // a place that marked you as here asks how it was
   const asked = new Set();
   const { trip } = app.day, rail = !trip.by, word = (key, vars) => tripWords(trip, key, vars);
   const miss = rail && missCard(app), drive = trip.by !== 'car' && driverLink(app); // whoever drives needs neither
   const sand = app.day.stops.some(stop => app.data.places.find(p => p.id === stop.id)?.kind === 'dunes'), stuck = (trip.by === 'car' || sand) && stuckCard();
-  root.append(...[words, el('div', { class: 'board' }, count.node, spoken, rows), buttons, shutBox, howWasIt, el('div', { class: 'now-links' }, [foodLink(`food.html?station=${app.form.station}&lang=${language()}`), essentialsLink(app), drive, phrasesLink(app), !['car', 'tour'].includes(trip.by) && batteryLink(app)].filter(Boolean)), askLink(), ask, miss, stuck, emergencyCard(), keep, landscape()].filter(Boolean));
+  root.append(...[words, el('div', { class: 'board' }, count.node, spoken, rows), backByCard(), buttons, shutBox, howWasIt, el('div', { class: 'now-links' }, [foodLink(`food.html?station=${app.form.station}&lang=${language()}`), essentialsLink(app), drive, phrasesLink(app), !['car', 'tour'].includes(trip.by) && batteryLink(app)].filter(Boolean)), askLink(), ask, comeBack, miss, stuck, emergencyCard(app), keep, landscape()].filter(Boolean));
   const demo = demoBar(app, () => update());
   if (demo) root.append(demo);
 
@@ -71,6 +74,8 @@ export function nowScreen(app) {
     const after = phase === 'returning' || phase === 'gone'; // heading back to the train, or the day is over
     if (after && !ask.firstChild && !isDemo) ask.append(feedbackCard(app.day.trip) ?? '');
     if (!after) ask.replaceChildren();
+    if (phase === 'gone' && !comeBack.firstChild) comeBack.append(comeBackCard(app) ?? '');
+    if (phase !== 'gone') comeBack.replaceChildren();
     for (const id of toReview(app)) if (!asked.has(id)) { asked.add(id); howWasIt.append(reviewAt(app, id)); } // each asks once, and its thank you stays
     printIt.hidden = !app.day.stops.length;
     // the rest only needs redrawing when something really changed

@@ -5,6 +5,9 @@ import { exampleCafe } from "../../js/example.js";
 import { seriousProblems } from "./board-helpers.js";
 import { LANGS, horizontalOverflow, watchProblems, words } from "./helpers.js";
 
+// The words are shared by every test that runs after these in the same worker: always leave them in English.
+test.afterEach(() => setLanguage("en"));
+
 // Is it on screen, inside its frame's own window?
 const inFrame = (locator) => locator.evaluate((e) => { const b = e.getBoundingClientRect(); return b.height > 0 && b.top >= 0 && b.bottom <= innerHeight; });
 

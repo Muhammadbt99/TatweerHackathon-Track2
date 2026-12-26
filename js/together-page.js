@@ -85,8 +85,7 @@ async function hub(mine) {
     ...(hosted.length ? [el('h2', {}, w('yours')), el('ul', { class: 'to-smalls' }, hosted.map(g => small(g.title, g.date, `#g=${g.id}&key=${g.key}`)))] : []),
     ...(going.length ? [el('h2', {}, w('going')), el('ul', { class: 'to-smalls' }, going.map(g => small(g.title, g.date, `#g=${g.id}`)))] : []),
     el('h2', {}, w('list')), list,
-    ...(isDemo ? [el('p', { class: 'to-example' }, plain(w('host.title'), () => { location.hash = `g=${EXAMPLE.id}&key=${EXAMPLE.key}`; }, 'board'))]
-      : [el('p', { class: 'to-example' }, el('a', { class: 'link', href: `together.html?demo=1&lang=${language()}#g=${EXAMPLE.id}&key=${EXAMPLE.key}` }, w('seeExample')))]));
+    ...(isDemo ? [el('p', { class: 'to-example' }, plain(w('host.title'), () => { location.hash = `g=${EXAMPLE.id}&key=${EXAMPLE.key}`; }, 'board'))] : []));
   try {
     const all = await them.list();
     if (mine !== visit) return;
@@ -100,25 +99,29 @@ function form() {
   const today = dubaiDate(Date.now());
   let kind = 'learn';
   const field = (name, input, hint) => el('label', { class: 'to-field' }, el('span', {}, w(`form.${name}`)), input, hint && el('small', {}, hint));
-  const title = el('input', { type: 'text', maxLength: MOST.title, required: true, placeholder: w('form.titleHint'), dir: 'auto' });
-  const place = el('input', { type: 'text', maxLength: MOST.place, required: true, dir: 'auto' });
+  const title = el('input', { type: 'text', required: true, placeholder: w('form.titleHint'), dir: 'auto' });
+  const place = el('input', { type: 'text', required: true, dir: 'auto' });
   const day = el('input', { type: 'date', min: today, max: addDays(today, MOST.days), value: addDays(today, 1), required: true });
   const begin = el('input', { type: 'time', value: '10:00', required: true });
   const station = el('select', {}, (data?.stations ?? []).filter(s => s.status === 'open').map(s => el('option', { value: s.id }, pick(s.name))), el('option', { value: '' }, w('form.noStation')));
   const seats = el('input', { type: 'number', min: 1, max: MOST.seats, inputMode: 'numeric' });
-  const note = el('textarea', { rows: 2, maxLength: MOST.note, dir: 'auto' });
+  const note = el('textarea', { rows: 2, dir: 'auto' });
   const wants = el('textarea', { rows: 3, placeholder: w('form.wantsHint'), dir: 'auto' });
   const open = el('input', { type: 'checkbox' });
   const home = el('div', { role: 'status' }), showHome = () => home.replaceChildren(...[homeLine(station.value, day.value, toMinutes(begin.value || 'x'))].filter(Boolean));
   for (const input of [day, begin, station]) input.addEventListener('input', showHome);
   const send = el('button', { class: 'big', type: 'submit' }, w('form.send'));
   const fields = { title, place, date: day, begin, seats, note, wants, link: note };
+  // The limits are said only to someone who goes over one, while they type.
+  const tooLong = name => fields[name].value.trim().length > MOST[name] && w({ title: 'wrong.titleLong', place: 'wrong.placeLong', note: 'wrong.note' }[name]);
+  const typed = () => { const long = ['title', 'place', 'note'].map(tooLong).find(Boolean); say(long || '', Boolean(long)); };
+  for (const input of [title, place, note]) input.addEventListener('input', typed);
   const submit = async e => {
     e.preventDefault();
     const body = { title: title.value.trim(), kind, place: place.value.trim(), date: day.value, begin: toMinutes(begin.value || 'x'), station: station.value,
       seats: seats.value === '' ? 0 : Number(seats.value), note: note.value.trim(), wants: readWants(wants.value), open: open.checked };
     const wrong = wrongField(body, today);
-    if (wrong) { say(w(`wrong.${wrong}`), true); fields[wrong]?.focus(); return; }
+    if (wrong) { say((['title', 'place', 'note'].includes(wrong) && tooLong(wrong)) || w(`wrong.${wrong}`), true); fields[wrong]?.focus(); return; }
     send.disabled = true;
     try {
       const { id, key } = await them.make(body);

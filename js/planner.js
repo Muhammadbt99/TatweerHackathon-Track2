@@ -92,7 +92,7 @@ export function visitStart(place, date, arrive, minutes = place.minutes, wait = 
 // The latest you should stay at a place you reached at stop.begin: when it closes,
 // or when it gets dark for forts and dunes. Infinity if nothing says you must go.
 export function latestLeave(place, date, begin) {
-  if (SIGHTS.has(place.kind)) return begin - (begin % DAY) + minutesOf(daylightOn(dateAt(date, begin))[1]);
+  if (SIGHTS.has(place.kind)) return begin - (begin % DAY) + minutesOf(place.dusk ?? daylightOn(dateAt(date, begin))[1]); // `dusk`: they stay for the sunset (js/sunset.js)
   if (!place.hours) return Infinity;
   return openPeriods(place, date, begin).find(([from, to]) => from <= begin && begin < to)?.[1] ?? Infinity;
 }
@@ -207,13 +207,13 @@ export const isSight = place => SIGHTS.has(place.kind);
 // Somebody's own cafe, shop or farm: not a sight, the festival or a hotel.
 export const isLocalStop = place => !isSight(place) && !['festival', 'hotel'].includes(place.kind);
 // Both ends are measured from the midnight before the visit, so a visit that runs past midnight is never "in daylight".
-const inDaylight = (stop, date) => {
-  const [dawn, dusk] = daylightOn(dateAt(date, stop.begin)).map(x => minutesOf(x)), midnight = stop.begin - (stop.begin % DAY);
+const inDaylight = (stop, date, place) => {
+  const [dawn, light] = daylightOn(dateAt(date, stop.begin)).map(x => minutesOf(x)), dusk = place.dusk ? minutesOf(place.dusk) : light, midnight = stop.begin - (stop.begin % DAY);
   return stop.begin - midnight >= dawn && stop.leave - midnight <= dusk;
 };
 const allInDaylight = (plan, byId, date) => inTheDark(plan, byId, date).length === 0;
 // The forts and dunes this plan reaches outside daylight.
-export const inTheDark = (plan, byId, date) => plan.stops.filter(s => SIGHTS.has(byId.get(s.id).kind) && !inDaylight(s, date)).map(s => s.id);
+export const inTheDark = (plan, byId, date) => plan.stops.filter(s => SIGHTS.has(byId.get(s.id).kind) && !inDaylight(s, date, byId.get(s.id))).map(s => s.id);
 
 // Does this visit cover lunch or dinner time, so people will need to eat?
 export function mealsNeeded(trip) {
@@ -645,7 +645,7 @@ export function whyStop(trip, plan, i, data) {
   return [
     meal && { key: mealName(meal.meal) },
     place.localOwned === true && { key: 'local' },
-    SIGHTS.has(place.kind) && !inDaylight(stop, trip.date) && { key: 'daylight' }, // only somebody who put it after dark needs telling
+    SIGHTS.has(place.kind) && !inDaylight(stop, trip.date, place) && { key: 'daylight' }, // only somebody who put it after dark needs telling
     !SIGHTS.has(place.kind) && Number.isFinite(close) && { key: 'openUntil', time: close },
   ].filter(Boolean).slice(0, 2);
 }

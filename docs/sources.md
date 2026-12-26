@@ -80,7 +80,8 @@ We read these times in Etihad Rail's feed (`er-feed`) for every day to 3 January
 | `adm-fares` | [Abu Dhabi Mobility: taxi fares](https://admobility.gov.ae/en/taxi-fares) (official) | no date | Dh5 start (Dh5.50 at night), Dh1.82 a km, Dh0.50 a minute waiting, Dh12 minimum, Dh4 or Dh5 booking. |
 | `adm-bus652` | [Bus 652 timetable](https://admobility.gov.ae/ckfinder/userfiles/files/BusService652.pdf) (official) | printed 18 Mar 2026 | Six buses a day between Seeh Al Hadh Street and Mezaira'a bus station. Older than the station. |
 | `adm-bus664` | [Bus 664 timetable](https://admobility.gov.ae/ckfinder/userfiles/files/BusService664.pdf) (official) | printed 18 Mar 2026 | Madinat Zayed town bus. Older than the station. |
-| `adm-x60` | [Bus X60 timetable](https://admobility.gov.ae/ckfinder/userfiles/files/BusServiceX60.pdf) (official) | printed 23 Sep 2026 | Last bus from Liwa town to Abu Dhabi 20:30. |
+| `adm-x60` | [Bus X60 timetable](https://admobility.gov.ae/ckfinder/userfiles/files/BusServiceX60.pdf) (official) | printed 23 Sep 2026, read 25 Dec 2026 | Every day, 8 buses from Abu Dhabi to Liwa town and 6 back, by Madinat Zayed. First one in 09:45, last one home 20:30. |
+| `gmaps-city` | Google Maps, driving between Abu Dhabi Bus Station and the towns' bus stations | 25 Dec 2026, 19:25 | Liwa town 2 h 8 to 2 h 14, Madinat Zayed 1 h 36 to 1 h 39. The app allows 2 h 30 and 1 h 55: the margin is our own choice. |
 | `adm-intercity` | [Abu Dhabi Mobility: intercity](https://admobility.gov.ae/en/inter-city-services) (official) | no date | Liwa fare Dh35. |
 | `osrm` | [OSRM public server](https://project-osrm.org/) | 10 Dec 2026; Liwa Station's drives 24 Dec 2026 | Driving minutes and km. No traffic. How we did Liwa Station's drives is [below](#how-we-placed-liwa-station). |
 | `osm` | [OpenStreetMap](https://www.openstreetmap.org/) | 10 Dec 2026 | Roads, railway line, Dhafeer Fort, Abu Dhabi station. Where to eat (`data/eat.json`, made by `scripts/eat.js`): restaurants, cafes and fast food near Liwa and Madinat Zayed stations, named on the map. Near the station (`data/essentials.json`, made by `scripts/essentials.js`): toilets, mosques, cash machines and banks, pharmacies, clinics and hospitals, fuel. Shops for people camping (`js/stock-up.js`, read 25 Dec 2026). © OpenStreetMap contributors, ODbL. |
@@ -93,6 +94,9 @@ We read these times in Etihad Rail's feed (`er-feed`) for every day to 3 January
 | --- | --- | --- |
 | `dubicars-fares` | [DubiCars: Etihad Rail opens Liwa and Madinat Zayed stations](https://www.dubicars.com/news/etihad-rail-madinat-zayed-liwa-passenger-stations.html) | 30 Nov 2026. Lowest one-way fares when bookings opened: Abu Dhabi to Liwa Dh59 Comfort, Dh149 Premium; to Madinat Zayed Dh49 and Dh139; Madinat Zayed to Liwa Dh19 and Dh49. Prices rise with demand (`data/fares.json`). |
 | `dfl-fares` | [Dubai Fast Living: Etihad Rail to Liwa Festival](https://dubaifastliving.com/etihad-rail-liwa-festival/) | 12 Dec 2026. Lowest one-way adult fare Abu Dhabi to Liwa on etihadrail.ae that day: Dh59 Comfort, Dh149 Premium; busy trains cost more (the 15:25 on 18 Dec showed Dh69). |
+| `tour-headout` | [Headout: Liwa Desert 4x4 Safari with Lunch](https://www.headout.com/abu-dhabi-desert-safari-tickets/from-abu-dhabi-liwa-desert-4x4-safari-in-the-empty-quarter-with-lunch-e-63227/) | read 25 Dec 2026. AED 600, "price varies by group size". 10 hours. Picnic lunch, sandboarding, Tal Moreeb, stops at Liwa Fort and a camel farm. No hotel pickup. |
+| `tour-dnata` | [dnata: Liwa Full Day Safari on Private Basis](https://attractions.dnatatravel.com/CdDw8AP6/productDetail/104860) | read 25 Dec 2026. Run by Desert Rose Tourism. From AED 2,200 for a car of up to 4. Hotel pickup in Abu Dhabi, picnic lunch, sandboarding, camel farm. |
+| `tour-locals` | [ToursByLocals: Al Dhafrah with Majid A.](https://www.toursbylocals.com/tours/united-arab-emirates/abu-dhabi/tour-details/visit-the-astonishing-city-of-al-dhafrah---abu-dhabi-western-region-664d245217832fdc0dc00040) | read 25 Dec 2026. Private, 1 to 5 people, about 12 hours from 8 am, pickup from your hotel, Moreeb Dune. The page shows no price. |
 | `liwavillage-dining` | [Liwa Village: dining](https://liwavillage.ae/en/dining/) (official) | Read 25 Dec 2026: 30 dining outlets. Their names and hours were "not available yet". |
 | `liwavillage-visit` | [Liwa Village: plan your visit](https://liwavillage.ae/en/visit-us/) (official) | Dates, hours, ticket prices. Train-visitor transport still "being confirmed" on 10 Dec. |
 | `visitad-festival` | [Visit Abu Dhabi: Liwa festival](https://visitabudhabi.ae/en/events/liwa-international-festival) (official) | Forts host cafes and pop-up shops. **Trap:** its "Take a free shuttle" link goes to a general shuttle page that does not mention Liwa. |
@@ -130,7 +134,7 @@ We read these times in Etihad Rail's feed (`er-feed`) for every day to 3 January
 
 | Shop | Source | What it supports |
 | --- | --- | --- |
-| Al Dhafra Honey, Al Sila' | The shop sent us its words, photos and prices and asked to be added, 20 December 2026 · [its website](https://aldhafrahoney.ae/) | Three sizes of Sidr honey with their prices, and free delivery from Dh 100. It is listed, not a partner. |
+| Al Dhafra Honey, Al Sila' | The shop sent us its words, photos and prices and asked to be added, 20 December 2026 · [its website](https://aldhafrahoney.ae/) | Three sizes of Sidr honey with their prices, and free delivery from Dh 100. It confirmed on 25 December 2026 that it is working with us: [its message](../evidence/al-dhafra-honey.md). |
 
 ## The Liwa passport
 

@@ -16,11 +16,13 @@ export const demoTrip = isDemo && { station: 'liwa', date: DATE, arrive: LONG ? 
 const SECONDS = 15; // plus a moment on each "Leave now", so about 20 seconds in all
 const HOLD = 8; // steps (1.6 seconds) to show "Leave now" before the pretend family leaves
 const midnight = Date.UTC(2026, 11, 26) - 4 * 3600000; // midnight in the UAE
+const startClock = () => usePretendClock(() => midnight + minute * 60000 + (Date.now() - since));
 let minute = 0, since = 0, playing = 0;
 
 function setMinute(value) {
   minute = value;
   since = Date.now();
+  startClock();
   post.tick(); // the cafe's board follows the same pretend clock
 }
 
@@ -28,7 +30,7 @@ export function startDemo() {
   if (!isDemo) return;
   const first = toMinutes(demoTrip.arrive) - 4, at = toMinutes(new URLSearchParams(location.search).get('at') ?? '');
   setMinute(at > first && at < toMinutes(demoTrip.depart) ? at : first);
-  usePretendClock(() => midnight + minute * 60000 + (Date.now() - since));
+  startClock();
   document.body.classList.add('is-demo');
 }
 

@@ -12,6 +12,7 @@ const text = (p, date, minutes, options) => openText(openAt(p, date, minutes, op
 
 test("open, not yet open, and closing time itself", () => {
 	assert.equal(text(place("sables-cafe-liwa"), SAT, at(16)), "Open until 01:00");
+	assert.equal(text({ id: "x", hours: Object.fromEntries(["sun", "mon", "tue", "wed", "thu", "fri", "sat"].map((d) => [d, [["08:00", "24:00"]]])) }, SAT, at(16)), "Open until midnight");
 	assert.equal(text(place("sables-cafe-liwa"), SAT, at(12)), "Closed then. Opens 16:00");
 	assert.equal(text(place("liwa-dates-store"), SAT, at(21, 59)), "Open until 22:00");
 	assert.equal(text(place("liwa-dates-store"), SAT, at(22)), "Closed then", "tomorrow morning is not later today");

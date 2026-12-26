@@ -1,0 +1,25 @@
+/* "Back by": the countdown on the phone (js/back-by.js) */
+.back-by { display: grid; gap: 6px; width: 100%; margin-top: 12px; padding: 12px 16px 6px; border-radius: 18px; background: var(--cream); color: var(--ink); line-height: 1.4; text-align: start; }
+.back-by p { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; }
+.back-by p .icon { flex: none; width: 21px; height: 21px; color: var(--terra); }
+.back-by > div { display: flex; flex-wrap: wrap; gap: 0 20px; }
+.back-by .main { color: var(--terra); font-weight: 700; }
+.back-by .sand-after:not(:empty) { margin: 0 0 8px; }
+.back-by.due, .back-by.late { background: #8f1d12; color: #fff; }
+.back-by.due .main, .back-by.late .main, .back-by.due .icon, .back-by.late .icon, .back-by.due .link, .back-by.late .link { color: #fff; }
+
+/* the friend's page (watch.html) */
+.watch { display: grid; gap: 12px; margin-top: 18px; }
+.watch:empty { display: none; }
+.watch p { font-size: 1.125rem; font-weight: 600; }
+.watch-count { display: grid; gap: 2px; padding: 14px 18px; border-radius: 20px; background: var(--night); color: var(--cream); }
+.watch-count span { font-size: 1rem; }
+.watch-count strong { padding-top: 6px; font: 400 clamp(2rem, 11vw, 3.5rem)/1.1 var(--poster); }
+.watch[data-phase=due] .watch-now { padding: 14px 18px; border-radius: 20px; background: #8f1d12; color: #fff; font-size: 1.25rem; }
+.watch h2 { padding-top: 6px; font: 400 1.75rem/1.1 var(--poster); }
+.watch[data-phase=late] h2:first-child { color: #8f1d12; }
+.watch ol, .watch ul { display: grid; gap: 6px; padding-inline-start: 1.4em; font-size: 1.125rem; }
+.watch ol { list-style: decimal; font-weight: 600; }
+.watch ul { list-style: disc; }
+.watch .big { display: flex; align-items: center; justify-content: center; gap: 10px; background: #8f1d12; color: #fff; text-decoration: none; }
+.watch-truth:not(:empty) { display: grid; gap: 6px; margin-top: 22px; padding-top: 16px; border-top: 2px dotted #c4a566; }

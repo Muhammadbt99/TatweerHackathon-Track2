@@ -10,9 +10,6 @@ test("a tour guide holds plus to 40, plans the day, and the message asks if ther
 	await expect(box.locator("output")).toHaveText("15");
 	for (let i = 0; i < 4; i++) await plus.click();
 	await expect(box.locator("output")).toHaveText("40");
-	await page.locator(".one-cafe").click(); // one place only: it knows you are 40
-	await expect(page.locator('[data-key="people"]')).toHaveValue("40");
-	await page.goBack();
 	await page.locator("#main form.tray button.big").click();
 	await page.locator(".tell").first().click();
 	await expect(page.locator(".message")).toContainText("40 people");

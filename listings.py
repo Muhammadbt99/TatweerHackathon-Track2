@@ -17,10 +17,12 @@ from contextlib import closing
 from datetime import datetime, timedelta, timezone
 
 from checks import listing_reasons
-from visits import Problem, anybody, clean_note, scramble
+from visits import WISHES, Problem, anybody, clean_note, scramble
 
 KINDS = ("restaurant", "cafe", "stall", "shop", "farm", "hotel", "tour", "other")
-COUNTED = ("view", "scan", "menu", "directions", "share", "order")
+# "scan", "link" and "app" say how a listing was opened: its printed QR code, a shared link, or from inside the app
+COUNTED = ("view", "scan", "link", "app", "menu", "directions", "share", "order")
+WISH_ANSWERS = ("have", "could")  # an owner's answer to what visitors could not find (visits.py WISHES)
 STATUSES = ("open", "busy", "closed")
 # What an owner may tick. One that is missing means "not told us", never "no".
 FACTS = ("no-steps", "family-seating", "toilet", "prayer-room", "takes-cards", "big-groups", "lang-ar", "lang-en", "lang-hi", "lang-ur")
@@ -49,6 +51,8 @@ CREATE TABLE IF NOT EXISTS listings (
 CREATE TABLE IF NOT EXISTS listing_photos (name TEXT PRIMARY KEY, listing TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS listing_counts (
   listing TEXT NOT NULL, date TEXT NOT NULL, what TEXT NOT NULL, n INTEGER NOT NULL, PRIMARY KEY (listing, date, what));
+CREATE TABLE IF NOT EXISTS wish_answers (
+  listing TEXT NOT NULL, what TEXT NOT NULL, answer TEXT NOT NULL, date TEXT NOT NULL, PRIMARY KEY (listing, what));
 """
 
 ARABIC_DIGITS = {**{0x660 + i: str(i) for i in range(10)}, **{0x6F0 + i: str(i) for i in range(10)}}
@@ -332,7 +336,7 @@ class Listings:
             self.row(db, id, key)
             for (name,) in db.execute("SELECT name FROM listing_photos WHERE listing = ?", (id,)).fetchall():
                 (self.photos / name).unlink(missing_ok=True)
-            for table, column in (("listing_photos", "listing"), ("listing_counts", "listing"), ("listings", "id")):
+            for table, column in (("listing_photos", "listing"), ("listing_counts", "listing"), ("wish_answers", "listing"), ("listings", "id")):
                 db.execute(f"DELETE FROM {table} WHERE {column} = ?", (id,))
 
     def shown(self):
@@ -350,7 +354,53 @@ class Listings:
                 counts[r["what"]]["days14"] += r["n"]
                 if r["date"] == self.today():
                     counts[r["what"]]["today"] += r["n"]
-            return {"listing": {**self.public(row), "screen": bool(row["screen"])}, "shown": bool(row["shown"]), "counts": counts}
+            answers = {r["what"]: r["answer"] for r in db.execute("SELECT what, answer FROM wish_answers WHERE listing = ?", (id,))}
+            things = self.things(db)
+            answers = {what: answer for what, answer in answers.items() if what in WISHES or what in things}
+            return {"listing": {**self.public(row), "screen": bool(row["screen"])}, "shown": bool(row["shown"]), "counts": counts, "wishes": answers,
+                    "things": {what: things[what] for what in answers if what in things}}
+
+    @staticmethod
+    def things(db):
+        """The names of what visitors typed (visits.py Book.things): {id: {"en", "ar"}}, without the hidden ones."""
+        return {r["id"]: {"en": r["en"], "ar": r["ar"]} for r in db.execute("SELECT id, en, ar FROM wish_things WHERE NOT hidden")}
+
+    # ---------- what visitors could not find, and who has it ----------
+
+    def answer_wish(self, id, key, body):
+        """An owner answers one wish at their own station: {"what": "coffee", "answer": "have" | "could" | null}; null takes
+        it back. Only for a listing that visitors can see, so nobody unchecked is ever named beside a wish."""
+        if type(body) is not dict or set(body) != {"what", "answer"} or type(body["what"]) is not str:
+            raise Problem(400)
+        if body["answer"] is not None and (type(body["answer"]) is not str or body["answer"] not in WISH_ANSWERS):
+            raise Problem(400)
+        with closing(self.open()) as db, db:
+            db.execute("BEGIN IMMEDIATE")
+            if body["what"] not in WISHES and not db.execute("SELECT 1 FROM wish_things WHERE id = ? AND NOT hidden", (body["what"],)).fetchone():
+                raise Problem(400)
+            if not self.row(db, id, key)["shown"]:
+                raise Problem(409)
+            if body["answer"] is None:
+                db.execute("DELETE FROM wish_answers WHERE listing = ? AND what = ?", (id, body["what"]))
+            else:
+                db.execute("""INSERT INTO wish_answers (listing, what, answer, date) VALUES (?, ?, ?, ?)
+                              ON CONFLICT (listing, what) DO UPDATE SET answer = excluded.answer, date = excluded.date""",
+                           (id, body["what"], body["answer"], self.today()))
+
+    def with_answers(self, wishes):
+        """The wishes, each with how many shown businesses at that station answered it; and who has what ("could" is a plan,
+        so it is only ever counted, never shown to visitors as a place to go)."""
+        with closing(self.open()) as db:
+            rows = db.execute("""SELECT l.id, l.name, l.station, a.what, a.answer FROM wish_answers a JOIN listings l ON l.id = a.listing
+                                 WHERE l.shown = 1 ORDER BY l.name""").fetchall()
+            things = self.things(db)
+        rows = [r for r in rows if r["what"] in WISHES or r["what"] in things]
+        answered = {}
+        for r in rows:
+            answered[(r["station"], r["what"])] = answered.get((r["station"], r["what"]), 0) + 1
+        return {"wishes": [{**w, "answers": answered.get((w["station"], w["what"]), 0)} for w in wishes],
+                "have": [{"station": r["station"], "what": r["what"], "id": r["id"], "name": r["name"],
+                          **({"thing": things[r["what"]]} if r["what"] in things else {})} for r in rows if r["answer"] == "have"]}
 
     def count(self, id, what):
         """One more view, menu opened, directions tapped or share, for a listing that is shown."""

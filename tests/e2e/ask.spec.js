@@ -19,7 +19,7 @@ test("a visitor asks, sees the answer, and a follow-up carries the earlier quest
 	const asked = await answering(page, ["The 14:10 train reaches Liwa at 15:30. Trust the time on your ticket.", "About 75 minutes by car."]);
 	await page.goto("/ask.html?lang=en");
 	await expect(page.getByRole("heading", { name: "Ask about Liwa" })).toBeVisible();
-	await expect(page.locator("#note")).toContainText("Anthropic");
+	await expect(page.locator("#note")).toContainText("Claude, an AI service");
 	await page.getByLabel("Your question").fill("When does the afternoon train arrive?");
 	await page.getByRole("button", { name: "Ask", exact: true }).click();
 	await expect(page.locator(".ask-a")).toContainText(/The 14:10 train reaches Liwa at 15:30/);

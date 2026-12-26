@@ -8,7 +8,10 @@ import { now } from './clock.js';
 import { withGoal } from './goal.js';
 import { isDemo } from './store.js';
 import { calendarSheet } from './calendar.js';
+import { sameButton, sameNote } from './same-again.js';
 import { time, festivalNote, fixFor } from './screen-day.js';
+import { toursLink } from './tours.js';
+import { busAdvice, busChips, busFor, cityNote } from './from-city.js';
 
 // The words in the sky: a question first, then your answer.
 export function trainSky(app) {
@@ -28,8 +31,8 @@ const goingTo = app => {
   const place = app.goal && app.data.places.find(p => p.id === app.goal.id);
   return place && el('div', { class: 'goal' }, icon('pin'), el('p', {}, el('strong', {}, t('goal.going', { place: pick(place.name) }))));
 };
-export const wayScreen = app => el('div', { class: 'tray ask-way' }, finjan(), goingTo(app),
-  waysRow(way => { app.setWay(way); location.replace('#train'); }, null)); // replace: Back goes to Home
+export const wayScreen = app => el('div', { class: 'tray ask-way' }, ...[finjan(), goingTo(app),
+  waysRow(way => { app.setWay(way); location.replace('#train'); }, null), sameButton(app, () => location.replace('#train'))].filter(Boolean)); // replace: Back goes to Home
 
 export function trainScreen(app) {
   const { form } = app, road = !!form.by, words = (key, vars) => tripWords(form, key, vars);
@@ -63,7 +66,7 @@ export function trainScreen(app) {
     depart: road ? [] : app.data.trains.filter(x => x.fromStation === form.station && runsOn(x, toMinutes(x.departs) < 240 ? addDays(form.date, 1) : form.date))
       .map(x => x.departs).sort(),
   };
-  const boxes = {};
+  const boxes = {}, bus = form.by === 'bus' ? busFor(app.data.rides, app.start()) : null; // bus X60's times, from a town
 
   function timeBox(key, word) {
     const input = el('input', { id: `time-${key}`, type: 'text', inputMode: 'numeric', autocomplete: 'off', maxLength: 5,
@@ -98,7 +101,7 @@ export function trainScreen(app) {
   function refresh() {
     const arrive = toMinutes(form.arrive);
     for (const key of ['arrive', 'depart']) {
-      let times = road && form.by !== 'bus' ? usual(key, arrive) : known[key];
+      let times = bus ? busChips(bus, key, arrive, dubaiMinutes(now(), form.date)) : road && form.by !== 'bus' ? usual(key, arrive) : known[key];
       // Hide trains home that leave before you could get off. Tonight's after-midnight one comes last.
       if (key === 'depart' && arrive !== null && !road) {
         times = times.map(x => ({ x, wait: departAfter(arrive, toMinutes(x)) - arrive }))
@@ -113,10 +116,10 @@ export function trainScreen(app) {
     const { note } = boxes.depart, going = app.trip(), minute = dubaiMinutes(now(), form.date);
     const gets = going ? homeArrives(going, app.data.trains) : null;
     if (!note.classList.contains('bad')) note.textContent = going && going.depart < minute ? words('goneOut')
-      : [going?.depart >= 1440 && t('nextDay'), gets !== null && t('inCity', { time: time(gets) })].filter(Boolean).join(' · ');
+      : [going?.depart >= 1440 && t('nextDay'), gets !== null && t('inCity', { time: time(gets) }), road && cityNote(form, 'depart', bus)].filter(Boolean).join(' · ');
     const inNote = boxes.arrive.note;
     const gone = arrive !== null && arrive < minute, isTrain = known.arrive.includes(form.arrive);
-    if (!inNote.classList.contains('bad')) inNote.textContent = gone && isTrain ? t('goneIn') : '';
+    if (!inNote.classList.contains('bad')) inNote.textContent = gone && isTrain ? t('goneIn') : road && !gone ? cityNote(form, 'arrive', bus) : '';
     // Today, and that train is in: a plan from it would start in the past. (Not for a day you have started.)
     const day = app.day?.trip, started = day && going && day.date === going.date && day.arrive === going.arrive && day.depart === going.depart;
     // "Plan from now" needs a train home that still gives you an hour.
@@ -194,13 +197,13 @@ export function trainScreen(app) {
     accept('depart', boxes.depart.input.value, true);
     if (app.trip()) { app.planDay(); return; }
     const empty = boxes[form.arrive ? 'depart' : 'arrive'];
-    if (!empty.note.textContent) app.toast(t(form.by !== 'bus' && (road || trains) ? 'needBoth' : 'typeBoth'));
+    if (!empty.note.textContent) app.toast(t(bus || (form.by !== 'bus' && (road || trains)) ? 'needBoth' : 'typeBoth'));
     empty.input.focus();
   }
 
   // Say how much of the timetable we really know for this station and day.
   const trains = known.arrive.length + known.depart.length;
-  const advice = form.by === 'bus' ? t('typeBoth') : road ? '' : trains === 0 ? t('noTimes') : known.arrive.length < 2 && form.station !== 'liwa' ? t('moreTrains') : '';
+  const advice = bus ? busAdvice(bus) : form.by === 'bus' ? t('typeBoth') : road ? '' : trains === 0 ? t('noTimes') : known.arrive.length < 2 && form.station !== 'liwa' ? t('moreTrains') : '';
 
   // The bar with "Plan my day" floats at the bottom of the screen, but never over the train times:
   // while it would cover them, it waits in its own place lower down (.waits) until they scroll clear.
@@ -235,18 +238,19 @@ export function trainScreen(app) {
   addEventListener('resize', place);
 
   // with how many you are, as it stands when they tap
-  const oneCafe = () => `car.html?lang=${language()}${isDemo ? '&demo=1' : ''}#people=${form.people}`;
   root.append(...[
     finjan(),
     goal,
     waysRow(way => { app.setWay(way); app.redraw(); document.querySelector(`.ways [data-way=${way}]`)?.focus({ preventScroll: true }); }, form.by || 'train'),
+    toursLink(app),
     el('div', { class: `where${road ? ' by-road' : ''}` }, el('div', {}, road && el('label', { class: 'label', htmlFor: 'start-from' }, t('startFrom')), el('div', { class: 'station-pick' }, station)), dayPick),
+    sameButton(app, () => { app.redraw(); document.getElementById('time-arrive').focus({ preventScroll: true }); }),
     times,
+    sameNote(app),
     hereSlot,
     advice && el('p', { class: 'small' }, advice),
     festival,
     bar,
-    road && el('a', { class: 'link one-cafe', href: oneCafe(), onclick: e => { e.currentTarget.href = oneCafe(); } }, t('car.home')),
   ].filter(Boolean));
   refresh();
   return root;

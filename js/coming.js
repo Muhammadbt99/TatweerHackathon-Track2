@@ -1,5 +1,5 @@
 // "I'm coming": tell a cafe when to expect you. Its screen is the Visitor Board.
-// You always see exactly what will be sent, and nothing is sent until you press Send.
+// You always see exactly what will be sent, and nothing is sent until you confirm.
 import { el, icon } from './dom.js';
 import { t, pick, dateText, language, peopleText } from './words.js';
 import { now } from './clock.js';
@@ -15,6 +15,7 @@ import { timeFlaps } from './flaps.js';
 import { makeSound } from './sound.js';
 import { followOwners } from './owner-news.js';
 import { loadReviews, reviewCard } from './reviews.js';
+import { notSent } from './not-sent.js';
 
 // A quiet "sent" sound, only after a real press of Send (the press is the tap browsers ask for before
 // any sound). The app has no settings screen, so it follows a stored choice that starts on.
@@ -222,8 +223,7 @@ export function comingRow(app, place) {
   if (!canTell(app, place)) return null;
   // The main thing to do on this stop, so it gets a box of its own and one line on what it does.
   return el('div', { class: 'invite' },
-    el('button', { class: 'coming', type: 'button', 'data-coming': place.id, onclick: open }, icon('bell'), t('imComing')),
-    el('p', {}, t('comingWhy')));
+    el('button', { class: 'coming', type: 'button', 'data-coming': place.id, onclick: open }, icon('bell'), t('imComing')));
 }
 
 // "How was it?", once for each visit the cafe has marked as here
@@ -252,10 +252,12 @@ export function lostVisits(app) {
 
 // ---------- on the Now screen ----------
 
-// Running late? One press tells the cafe.
+// Running late? One press tells the cafe. What still waits for a signal says so here too.
 export function boardNews(app) {
   return Object.keys(app.sent).map(id => {
-    const state = says(app, id), place = placeOf(app, id);
+    const state = says(app, id), place = placeOf(app, id), { wait, cancel } = app.sent[id];
+    const later = cancel && ['same', 'moved', 'gone'].includes(state) ? 'cancel' : state === 'waiting' || (wait && state === 'moved') ? 'send' : null;
+    if (later) return el('button', { class: 'second news', type: 'button', 'data-coming': id, onclick: () => comingSheet(app, place) }, icon('clock'), notSent(later, pick(place.name)));
     if (state !== 'moved' && state !== 'gone') return null;
     const words = state === 'gone' ? t('tellNotComing', { place: pick(place.name) })
       : t('tellNewTime', { place: pick(place.name), time: time(planned(app, id).expected) });
@@ -355,7 +357,7 @@ export function comingSheet(app, place) {
     body.classList.toggle('just-sent', justSent);
     status.replaceChildren();
     if (state === 'nothing') {
-      body.replaceChildren(el('p', { class: 'intro' }, t('onlyThis')), card(plan), status, button('send', 'big', send), small(t('nothingElse')));
+      body.replaceChildren(card(plan), status, button('send', 'big', send));
     } else if (state === 'waiting') {
       status.replaceChildren(el('p', { class: 'waiting' }, icon('clock'), el('span', {}, t('waiting'), el('small', {}, t('waitingWhy')))));
       body.replaceChildren(card(app.sent[id].maybe), status, button('retry', 'big', send), button('dontSend', 'link wide', dontSend));

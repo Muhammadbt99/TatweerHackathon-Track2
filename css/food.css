@@ -214,8 +214,7 @@
 .wish[open] summary::after { transform: translateY(3px) rotate(225deg); }
 .wish-help p { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 10px 0 0; }
 .wish-help strong { flex-basis: 100%; }
-.wish-lede, .wish-private { margin: 0 0 12px; font-size: 0.9375rem; line-height: 1.45; }
-.wish-private { margin: 10px 0 0; font-size: 0.8125rem; color: var(--earth); }
+.wish-lede { margin: 0 0 12px; font-size: 0.9375rem; line-height: 1.45; }
 .wish-choices { display: flex; flex-wrap: wrap; gap: 8px; }
 .wish-chip:not([aria-pressed="true"]) { background: #fff; }
 .wish-said { margin: 10px 0 0; font-weight: 700; }
@@ -308,6 +307,8 @@
 .own-form .own-more > :not(summary) { margin-top: 20px; }
 .own-form .own-more > summary + * { margin-top: 0; }
 @media (max-width: 359px) {
+  .food-card:not(.joined) .food-go { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .food-go .food-btn:not(.main) { flex-direction: row; min-height: 48px; gap: 6px; font-size: 0.875rem; }
   .own-item { grid-template-columns: minmax(0, 1fr) 44px; }
   .own-item .own-photo { grid-column: 1 / -1; }
 }

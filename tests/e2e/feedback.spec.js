@@ -27,7 +27,7 @@ test("after the train home has gone, Now asks once whether the plan helped, and 
 	await expect(page.locator(".feedback h2")).toHaveText("Did this plan help?");
 	await page.getByRole("button", { name: "Yes" }).click();
 	await page.getByLabel("What would have made it better? (optional)").fill("More cafes near the fort");
-	await page.getByRole("button", { name: "Send" }).click();
+	await page.getByRole("button", { name: "Send", exact: true }).click();
 	await expect(page.locator(".feedback-thanks")).toBeVisible();
 	expect(sent).toEqual([{ helped: true, words: "More cafes near the fort", date: "2026-12-19", station: "liwa" }]);
 
@@ -51,7 +51,7 @@ test("with no connection it says so, and lets you try again", async ({ page }) =
 	await page.getByRole("button", { name: "Start my day" }).click();
 	await page.clock.setFixedTime(new Date("2026-12-19T15:30:00Z"));
 	await page.getByRole("button", { name: "Not really" }).click();
-	await page.getByRole("button", { name: "Send" }).click();
+	await page.getByRole("button", { name: "Send", exact: true }).click();
 	await expect(page.locator(".feedback-said")).toHaveText("Not sent: no connection. Try again.");
-	await expect(page.getByRole("button", { name: "Send" })).toBeEnabled();
+	await expect(page.getByRole("button", { name: "Send", exact: true })).toBeEnabled();
 });

@@ -62,6 +62,8 @@ export function serverPost() {
         throw error;
       }
     },
+    // this phone scanned the code on the cafe's screen (js/here-page.js)
+    async here(id, code) { await ask('POST', `here/${id}`, { body: { code } }); },
     async cancel({ id }) { await ask('DELETE', `visits/${id}`); mine.delete(id); },
     follow(callback, known = []) {
       follow = callback;
@@ -108,6 +110,8 @@ export function serverPost() {
         changes++;
         try { return (await ask('POST', `${path}/status`, { key, body: { status, note } })).say; } finally { changes++; }
       };
+      // the changing code guests scan when they arrive (js/proof.js) → { code, left, every }
+      this.code = () => ask('GET', `${path}/code`, { key });
       this.counts = async () => (await ask('GET', `${path}/counts`, { key })).counts;
       // audience mode: show (true) or hide (false) the QR code's short code → { door, until } or null
       this.audience = async open => (await ask('POST', `${path}/audience`, { key, body: { open } })).audience;

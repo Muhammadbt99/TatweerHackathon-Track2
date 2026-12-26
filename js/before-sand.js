@@ -14,22 +14,22 @@ import { DAY, addDays, clockText, dubaiDate, dubaiMinutes } from './time.js';
 import { dateText, language, pick, t } from './words.js';
 import { now } from './clock.js';
 import { isDemo } from './store.js';
-import { callLink, whatsappLink } from './messages.js';
+import { callLink } from './messages.js';
+import { WAIT, keepBackBy, stamp, watchLink } from './watch-link.js';
+import { sendWords } from './send-words.js';
+import { backByCard } from './back-by.js';
 
 export const SAND_WORDS = {
   en: { title: 'Before the sand', shops: 'Shops, meat and fuel', rescue: 'Free help if you get stuck:', tips: ['Fill the tank', 'Take water', 'Go with a second car', 'Children on bikes: helmet on, adult watching', 'Renting a camp or bike? Don’t send money to someone you don’t know'],
-    police: 'Police', ambulance: 'Ambulance', back: 'I’ll be back by', tell: 'Tell someone', note: 'You choose who. We don’t see it or check you’re back.',
-    copied: 'Copied. Send it to someone.', copyIt: 'Copy this and send it to someone.', whatsapp: 'Open WhatsApp', message: 'Your message',
-    sand: 'the sand near Liwa', on: '{time} on {date}',
+    police: 'Police', ambulance: 'Ambulance', back: 'I’ll be back by', tell: 'Tell someone', note: 'We don’t check that you’re back.',
+    sand: 'the sand near Liwa', on: '{time} on {date}', watch: 'Watch the time: {link}', again: 'New time.',
     text: 'I’m going to {place}. I should be back by {back}. If you can’t reach me by {call}, call 999.' },
   ar: { title: 'قبل الرمال', shops: 'متاجر ولحوم ووقود', rescue: 'مساعدة مجانية إذا علقت:', tips: ['املأ الخزان بالوقود', 'خذ معك ماء', 'اذهب مع سيارة ثانية', 'الأطفال على الدراجات: خوذة وشخص بالغ يراقبهم', 'تستأجر مخيمًا أو دراجة؟ لا ترسل المال إلى شخص لا تعرفه'],
-    police: 'الشرطة', ambulance: 'الإسعاف', back: 'سأعود قبل', tell: 'أخبر شخصًا', note: 'أنت تختار من تخبره. لا نرى الرسالة ولا نتأكد من عودتك.',
-    copied: 'نُسخت الرسالة. أرسلها إلى شخص تعرفه.', copyIt: 'انسخ الرسالة وأرسلها إلى شخص تعرفه.', whatsapp: 'افتح واتساب', message: 'رسالتك',
-    sand: 'الرمال قرب ليوا', on: '{time} يوم {date}',
+    police: 'الشرطة', ambulance: 'الإسعاف', back: 'سأعود قبل', tell: 'أخبر شخصًا', note: 'نحن لا نتأكد من عودتك.',
+    sand: 'الرمال قرب ليوا', on: '{time} يوم {date}', watch: 'تابع الوقت: {link}', again: 'وقت جديد.',
     text: 'أنا ذاهب إلى {place}. من المفترض أن أعود قبل الساعة {back}. إذا لم تتمكن من الوصول إليّ بحلول الساعة {call}، فاتصل بالرقم 999.' },
 };
 const DRIVER_TIPS = [0, 2]; // in `tips`: the tank and the second car
-export const WAIT = 60; // minutes after "back by" before they should call
 const STEP = 30, AHEAD = 24 * 60, MORNING = 5 * 60; // the earliest to offer on a day still to come
 const word = (key, vars = {}, lang = language()) => String(SAND_WORDS[lang][key]).replace(/\{(\w+)\}/g, (_, k) => vars[k] ?? '');
 
@@ -43,9 +43,11 @@ export function backSlots(minutes) {
 }
 
 // The message. A time after midnight, or on a day still to come (`later`), says its date, so nobody waits for the wrong night.
-export function backMessage({ date, back, place = null, later = false, lang = language() }) {
+// `link`: the friend's page with the countdown (watch.html). `again`: this time takes the place of one already sent.
+export function backMessage({ date, back, place = null, later = false, link = null, again = false, lang = language() }) {
   const at = minutes => (minutes < DAY && !later ? clockText(minutes) : word('on', { time: clockText(minutes), date: dateText(addDays(date, Math.floor(minutes / DAY)), lang) }, lang));
-  return word('text', { place: place ? pick(place, lang) : word('sand', {}, lang), back: at(back), call: at(back + WAIT) }, lang);
+  const text = word('text', { place: place ? pick(place, lang) : word('sand', {}, lang), back: at(back), call: at(back + WAIT) }, lang);
+  return `${again ? `${word('again', {}, lang)} ` : ''}${text}${link ? `\n${word('watch', { link }, lang)}` : ''}`;
 }
 
 // UAE Rescue: a volunteer team licensed in Abu Dhabi. Its app's page (read 25 Dec 2026) says help is free, anywhere in the
@@ -56,10 +58,10 @@ export const rescueLink = () => el('a', { class: 'link rescue-app', href: RESCUE
 // One line until you open it, unless dunes are in the plan. It stays as you left it when the day is drawn again.
 let opened = null;
 
-// The card. `place`: { en, ar }, where they are going, or nothing for "the sand near Liwa".
+// The card. `place`: { en, ar }, where they are going, or nothing for "the sand near Liwa". `id`: the same place, for the friend's link.
 // `drives`: false for a passenger, who has no tank to fill and no second car to bring.
 // `day` and `home`: the plan's date and when it heads home (minutes), so the message never says a time before that.
-export function sandCard({ place = null, drives = true, day = null, home = null } = {}) {
+export function sandCard({ place = null, id = null, drives = true, day = null, home = null } = {}) {
   const today = () => dubaiDate(now()), base = () => (day > today() ? day : today());
   const slots = () => backSlots(base() === today() ? dubaiMinutes(now(), today()) : MORNING);
   const first = () => (day === base() && home !== null && slots().find(m => m >= home)) || slots()[5]; // no plan to go by: about three hours from now
@@ -69,23 +71,16 @@ export function sandCard({ place = null, drives = true, day = null, home = null 
     m < DAY ? clockText(m) : `${clockText(m)} · ${dateText(addDays(date, Math.floor(m / DAY)), language(), false)}`)));
   const after = el('div', { class: 'sand-after', role: 'status' });
 
-  // No share sheet, or it failed: the words themselves, to copy, and WhatsApp.
-  async function show(text) {
-    const box = el('textarea', { readOnly: true, rows: 6, 'aria-label': word('message'), value: text });
-    const said = el('p', {}, word('copyIt'));
-    after.replaceChildren(said, box, el('a', { class: 'link', href: whatsappLink('', text), target: '_blank', rel: 'noopener' }, word('whatsapp')));
-    try { await navigator.clipboard.writeText(text); said.textContent = word('copied'); } catch { box.select(); }
-  }
+  // Once it is sent, their own phone counts too: here, and on Now (js/back-by.js).
+  const running = el('div', {}, backByCard() ?? '');
   async function tell() {
     if (date !== base() || !slots().includes(back)) { // left open too long: that time is nearly here or gone, so choose again first
       date = base(); back = first(); fill(); select.focus();
       return;
     }
-    const text = backMessage({ date, back, place, later: date !== today() });
-    if (navigator.share) {
-      try { await navigator.share({ text }); return; } catch (error) { if (error?.name === 'AbortError') return; }
-    }
-    await show(text);
+    const due = stamp(date, back);
+    await sendWords(backMessage({ date, back, place, later: date !== today(), link: watchLink({ place: id, back: due }, language()) }), after,
+      () => { keepBackBy(id, due); running.replaceChildren(backByCard() ?? ''); });
   }
   fill();
   return el('details', { class: 'sand', open: opened ?? Boolean(place && drives) },
@@ -97,5 +92,5 @@ export function sandCard({ place = null, drives = true, day = null, home = null 
       el('a', { href: callLink(number) }, word(who), ' ', el('strong', {}, number)))),
     el('div', { class: 'sand-tell' }, el('label', {}, el('span', {}, word('back')), select),
       el('button', { class: 'big', type: 'button', onclick: tell }, word('tell'))),
-    after, el('p', { class: 'sand-note' }, word('note')));
+    after, running, el('p', { class: 'sand-note' }, word('note')));
 }

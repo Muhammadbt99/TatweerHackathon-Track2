@@ -8,12 +8,12 @@ Everything you need to check our work, on one page. The story is in the [README]
 
 | Criterion | What we built | Check it |
 | --- | --- | --- |
-| **Problem and fit** (15) | Visitors don't know what's open, or how they'll get around. Local places can't see who is coming. | [Who says so](docs/problem.md) |
+| **Problem and fit** (15) | **The train knew. The cafe didn't.** Six of eight trains to Liwa were fully booked days before, and we found nothing that told a Liwa cafe how many people were coming. Visitors don't know what's open, or how they'll get around. | [Who says so](docs/problem.md) |
 | **Working product** (25) | A live app in English and Arabic: a tap on a visitor's phone shows on a cafe's board within seconds. | [The stage](https://track2.technebula.org/stage.html?demo=1) (example cafe) |
-| **Evidence and progress since 19 December** (20) | 7 people have tested the app, 3 of them on video calls with us, and we changed it because of what they said. Sables Cafe in Liwa has joined the app since then. | [What they said, and what we changed](evidence/testing.md) |
+| **Evidence and progress since 19 December** (20) | 10 people outside our team have tested the app on recorded video calls with us, and we built seven of their ideas the same day they asked. In our survey of 10 people who have been to Liwa, [all 10 said it would have helped](evidence/testing.md#10-people-who-have-been-to-liwa). Since then, Sables Cafe in Liwa has joined the app, and Al Dhafra Honey has confirmed in writing that it is working with us. | [What they said, and what we changed](evidence/testing.md) |
 | **Feasibility and impact** (15) | It costs AED 0 to run on a server we already own, and one volunteer can keep it going. | [Costs, risks and plans](docs/feasibility.md) |
 | **Novelty** | One tap tells a cafe who is coming before they arrive, by road or by train. | [How it compares](docs/what-exists.md) |
-| **Partnership** | La Familia Farm in Liwa confirmed in writing that it is working with us on Qadimoon. Sables Cafe in Liwa agreed in writing to be listed: “we’re proud to be part of your inspiring project”. | [Sables Cafe’s message](evidence/sables-cafe.md) · [The farm’s emails](evidence/partnership-la-familia-farm.md) · [Screenshots](#6-partnership-and-users) |
+| **Partnership** | La Familia Farm in Liwa and Al Dhafra Honey in Al Sila' each confirmed in writing that they are working with us on Qadimoon. Sables Cafe in Liwa agreed in writing to be listed: “we’re proud to be part of your inspiring project”. | [Sables Cafe’s message](evidence/sables-cafe.md) · [The farm’s emails](evidence/partnership-la-familia-farm.md) · [Al Dhafra Honey’s message](evidence/al-dhafra-honey.md) · [Screenshots](#6-partnership-and-users) |
 
 | You want to | Go to |
 | --- | --- |
@@ -139,14 +139,17 @@ GitHub runs them on every push: [see the results](https://github.com/Muhammadbt9
 | "I'm coming", cafe's board | **Live and working.** The cafe and the numbers you see in the demo are **examples** |
 | La Familia Farm's listing | **Real,** with the farm's written permission. Shown as "Coming soon" |
 | Sables Cafe Liwa's listing | **Real,** the cafe agreed on Instagram on 24 December ([its message](evidence/sables-cafe.md)) |
+| Al Dhafra Honey's listing | **Real,** the shop sent us its words, photos and prices ([its message](evidence/al-dhafra-honey.md)) |
 | Sample menus and their photos on the food page | **Examples,** each business marked "Example: made up" |
 | Drive times | **Calculated** from road maps, plus 25% to be safe |
 | Taxi prices | **Our estimate,** from Abu Dhabi's published fares. The top of the range adds booking and slow traffic |
 | Number of visitors expected | **Our estimate,** from published ticket sales. It is a high one, because nobody publishes how many people get off at Liwa |
 | [Live numbers](https://track2.technebula.org/numbers.html) | **Real counts** from the app. “I'm coming” taps show once three cafes use it, so nobody can work out one cafe's numbers |
-| Ask about Liwa (AI questions) | **Built, but switched off.** It needs a paid key, and we keep the app free to run |
+| AI: questions about Liwa, and sorting what visitors type | **Built, but switched off.** It needs a paid key, and we keep the app free to run. Without it, the phone matches typed words to the closest buttons |
 
 ## 6. Partnership and users
+
+Three Al Dhafra businesses said yes in writing: La Familia Farm and Al Dhafra Honey say they are working with us, and Sables Cafe agreed to be listed.
 
 **La Familia Farm, an egg farm in Liwa, confirmed in writing that it is working with us** on 19 December 2026:
 
@@ -170,16 +173,31 @@ It first agreed on 18 December, with two conditions. The [listing](https://track
 
 [The emails, word for word](evidence/partnership-la-familia-farm.md).
 
-**Seven people have tested the app. Three were on video calls with us.** One of those three used their own phone; with the other two, one of us shared the screen. We changed it because of what they said. For example, one couldn't find how to add their own business, so the business page now opens with that button. [What they said and what we changed](evidence/testing.md).
+**Al Dhafra Honey confirmed it is working with us** (25 December, 3:18 PM, on WhatsApp): "Yes, we're working with Team TechNebula on Qadimoon". [The message and its screenshot](evidence/al-dhafra-honey.md). It also told us by email what would help: "Understanding visitor demand would also help local businesses better prepare their products and services." [Its email](evidence/al-dhafra-honey.md#what-is-hard-for-them-their-email).
+
+<img src="evidence/al-dhafra-honey-whatsapp.png" width="400" alt="WhatsApp chat with dhafrahoney, a business account. 3:18 PM: Yes, we're working with Team TechNebula on Qadimoon.">
+
+<sub>For privacy, our own messages are blocked out of this picture. What we asked for is on [the message's page](evidence/al-dhafra-honey.md).</sub>
+
+**Sables Cafe in Liwa said yes** (24 December, 9:03 PM, on Instagram): "It’s an honor, and we’re proud to be part of your inspiring project". It agreed to be listed; it doesn't use the screen that shows who is coming. [The whole message](evidence/sables-cafe.md).
+
+<img src="evidence/sables-cafe-instagram.png" width="600" alt="Instagram message from sables.cafe, Thursday 9:03 PM: it’s an honor, and we’re proud to be part of your inspiring project. Happy to start by listing our Liwa branch.">
+
+**Savage Club UAE, who camp in Liwa, told us what is hard** (25 December, by email): "finding up-to-date information about essentials near Liwa, such as fresh meat for camping, fuel stations, opening hours and facilities for larger groups". This is feedback, not a partnership. [What we did about it](#changes-after-people-talked-to-us).
+
+**Ten people outside our team have tested the app on recorded video calls with us,** and at least six of them have been to Liwa. Of the first three, one used their own phone; with the other two, one of us shared the screen. We changed it because of what they said. For example, one couldn't find how to add their own business, so the business page now opens with that button. [What they said and what we changed](evidence/testing.md).
 
 ## 7. Changes since Milestone 3
 
-### Three changes after people talked to us
+### Changes after people talked to us
 
 | Someone told us | Before | Now |
 | --- | --- | --- |
 | A tester: too crowded, and it repeats itself | Long home, food and cafe screens | Three shorter screens, the same day. [What they said](evidence/testing.md) |
 | A tester couldn't find how to add their business | The button was hard to find | [The business page](https://track2.technebula.org/business.html) opens with it |
+| A tester: use Google Maps when adding a business | Exact map numbers | [Paste the place's Google Maps link](https://track2.technebula.org/mine.html) |
+| A tester: a calendar for the train dates | A long list of dates | A tap on the day opens a calendar |
+| A tester: add cafe reviews | None | A guest says how it was in two taps, with no name |
 | Savage Club UAE: fuel and fresh meat are hard to find out about near Liwa | Fuel only in the day plan and on Now. No shops, no butcher | [Shops, butchers to call and fuel on one list](https://track2.technebula.org/food.html?station=liwa#stock), and [the words to ask for a big group](https://track2.technebula.org/car.html#people=20) |
 
 <details>
@@ -188,7 +206,13 @@ It first agreed on 18 December, with two conditions. The [listing](https://track
 | New | Why it matters | See it |
 | --- | --- | --- |
 | **Two doors** | Home asks one thing: are you coming, or are people coming to you? | [Open](https://track2.technebula.org/) |
-| **Any way you come** | Plan a day by car, bus, taxi, tour or train, and tell the cafe | [Open](https://track2.technebula.org/car.html?demo=1) |
+| **Any way you come** | Plan a day by car, bus, taxi, tour or train, and tell the cafe. No tour yet? See three you can book | [Open](https://track2.technebula.org/car.html?demo=1) |
+| **The bus, with real times** | Tap an X60 departure from Abu Dhabi and get a day around it | [Open](https://track2.technebula.org/?by=bus#train) |
+| **Tell someone when I'll be back** | Before driving on the sand, message a friend the time you should be back | [Open](https://track2.technebula.org/?demo=1&by=car#day) |
+| **Send where I am** | Your spot goes into your own message, to whoever you choose. We never receive it | [Open](https://track2.technebula.org/?demo=1&by=car#now) |
+| **Couldn't find it? Type it** | Owners get one sorted list of what visitors looked for, by kind, most asked first | [Open](https://track2.technebula.org/business.html?demo=1) (example numbers) |
+| **Say it, we fill in the form** | An owner speaks or types their menu, and checks it before saving | [Open](https://track2.technebula.org/mine.html) |
+| **Presenter mode** | The whole story, one key press at a time, even with no internet | [Open](https://track2.technebula.org/present.html) |
 | **Open when you get there** | Where to eat shows what is open at the time you arrive, not only now | [Open](https://track2.technebula.org/food.html?station=liwa) |
 | **Before the sand** | A short safety list before you drive on the dunes | [Open](https://track2.technebula.org/?demo=1&by=car#day) |
 | **Stuck or broken down?** | What to do, and volunteers who help for free | [Open](https://track2.technebula.org/?demo=1&by=car#now) |
@@ -209,7 +233,7 @@ It first agreed on 18 December, with two conditions. The [listing](https://track
 | New | Why it matters | See it |
 | --- | --- | --- |
 | **Liwa passport** | Families and classes learn about seven places, each fact with its source | [Open](https://track2.technebula.org/passport.html) |
-| **Al Dhafra Honey** | A shop in Al Sila' that asked to be listed. It sells and delivers from its own website. It is not a partner | [Open](https://track2.technebula.org/food.html) |
+| **Al Dhafra Honey** | A shop in Al Sila' that asked to be listed. It sells and delivers from its own website. On 25 December it [confirmed in writing](evidence/al-dhafra-honey.md) that it is working with us | [Open](https://track2.technebula.org/food.html) |
 | **La Familia Farm** | A Liwa farm is working with us, in writing | [Section 6](#6-partnership-and-users) |
 | **Try every side** | One tap each for the visitor, cafe, owner and host | [Open](https://track2.technebula.org/try.html) |
 | **A guided stage, up to They came** | You see a visit from the first tap to the cafe's welcome | [Open](https://track2.technebula.org/stage.html?demo=1) |

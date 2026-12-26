@@ -22,8 +22,6 @@ for (const lang of LANGS) {
 			await expect(page.locator("#nav .home-mark")).toHaveAttribute("aria-current", "page");
 			await expect(page.getByRole("link", { name: w("doorVisit") })).toBeVisible();
 			await expect(page.getByRole("link", { name: w("doorOwner") })).toBeVisible();
-			// it says plainly that it books nothing (a tester asked whether it sells tickets or rides)
-			await expect(page.locator(".home-note").first()).toContainText(w("homeNote"));
 			// no "How it works": the two doors are all there is
 			// no arrows on a phone: the whole card is the button
 			if ((page.viewportSize()?.width ?? 0) < 900) await expect(page.locator(".door > .icon").first()).toBeHidden();

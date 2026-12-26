@@ -45,6 +45,16 @@ for (const lang of LANGS) {
 			}
 		});
 
+		test("on a short phone the menu at the top is whole, in the real app and in the demo", async ({ page }, info) => {
+			once(info);
+			for (const height of [640, 568]) for (const demo of ["", "demo=1&"]) {
+				await page.setViewportSize({ width: 320, height });
+				await page.goto(`/?${demo}lang=${lang}#train`);
+				await expect(page.locator("#main form.tray")).toBeVisible();
+				expect((await rect(page, ".bar")).top, `${demo || "real"} ${height}`).toBeGreaterThanOrEqual(0);
+			}
+		});
+
 		test("on a short phone, every train time shows on the first screen and the bar never covers one", async ({ page }, info) => {
 			once(info);
 			for (const height of [640, 568]) {

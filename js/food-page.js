@@ -17,9 +17,12 @@ import { openText, sortOpen } from './open-at.js';
 import { cafeNow } from './visits.js';
 import { loadReviews } from './reviews.js';
 import { basket, reportListing, listings, counted as count, photoUrl, listingLink, directionsLink, phoneLink, chatLink } from './listing.js';
-import { examplesFor } from './example-food.js';
+import { heart } from './saved.js';
+import { examplesFor as madeUp } from './example-food.js';
 import { exampleUntil, leftSection } from './left.js';
-import { wishCard } from './wishes.js';
+import { getWishes, wishCard } from './wishes.js';
+import { sourceOf } from './came-from.js';
+import { findBox, shelf } from './find-again.js';
 import { MEAT, stockUp, stockWord } from './stock-up.js';
 import { infoOnlyFor, infoOnlySection } from './info-only.js';
 import { ONLINE_SHOPS, onlineSection } from './online-shops.js';
@@ -39,7 +42,7 @@ const orderOf = id => { if (!orders.has(id)) orders.set(id, { counts: {}, takeHo
 // the demo, and the made-up examples, count nothing and send nothing
 // and one phone adds one a day to each number, so a reload changes nothing. Only this phone knows it did.
 const counted = (id, what) => {
-  if (isDemo || String(id).startsWith('example-')) return;
+  if (isDemo || String(id).startsWith('example-') || (src === 'own' && id === arrived)) return; // nor an owner looking at their own
   const date = dubaiDate(now()), kept = load('viewed'), seen = kept?.date === date ? kept.seen : [], key = `${what} ${id}`;
   if (seen.includes(key)) return;
   save('viewed', { date, seen: [...seen, key] });
@@ -47,13 +50,18 @@ const counted = (id, what) => {
 };
 
 const wanted = () => location.hash.slice(1);
+const examplesFor = (...args) => (isDemo ? madeUp(...args) : []); // made-up businesses only in the demo
+const src = new URLSearchParams(location.search).get('src'), arrived = wanted(); // the mark a QR code or a shared link carries, and the business it opened
+const opened = id => { const from = sourceOf(src, arrived, id); if (from) counted(id, from); };
+let have = []; // businesses that say they have what visitors couldn't find (js/wish-answers.js)
+let finder = null; // "What did you buy?" (js/find-again.js)
 
 function stationName(id) {
   return pick(data?.stations.find(s => s.id === id)?.name ?? { en: id, ar: id });
 }
 
 function price(n) {
-  return n === null || n === undefined ? null : t('food.price', { n: n.toLocaleString(language() === 'ar' ? 'ar-AE-u-nu-latn' : 'en-GB') });
+  return n === null || n === undefined ? null : t('food.price', { n: n.toLocaleString(language() === 'ar' ? 'ar-AE-u-nu-latn' : 'en-GB', Number.isInteger(n) ? {} : { minimumFractionDigits: 2 }) });
 }
 
 async function share(p) {
@@ -90,6 +98,12 @@ function orderText(p, picked, takeHome) {
     picked.total > 0 ? t('food.orderTotal', { total: price(picked.total) }) : null, coming, home, t('food.orderPay')].filter(l => l !== null).join('\n');
 }
 
+// What they asked for, on this phone only: "Come back" on Now can offer it again (js/come-back.js).
+function keepOrder(p, picked) {
+  const order = { id: p.id, name: p.name, item: itemName(picked.lines[0].item), whatsapp: p.whatsapp ?? null, date: tripHere(p)?.date ?? dubaiDate(now()) };
+  save('orders', [order, ...(load('orders') ?? []).filter(o => o.id !== p.id || o.date !== order.date)].slice(0, 30));
+}
+
 function menuList(p) {
   if (!p.menu.length) return el('p', { class: 'quiet' }, t('food.noMenu'));
   const sold = new Set(p.today?.soldOut ?? []);
@@ -114,7 +128,7 @@ function menuList(p) {
     }
     bar.replaceChildren(sum,
       el('a', { class: 'food-btn main', href: chatLink(p.whatsapp ?? '', orderText(p, picked, kept.takeHome)), target: '_blank', rel: 'noopener',
-        onclick: () => counted(p.id, 'order') }, icon('chat'), t('food.order')));
+        onclick: () => { counted(p.id, 'order'); keepOrder(p, picked); } }, icon('chat'), t('food.order')));
   };
   const step = (i, by, shown, name) => el('button', { type: 'button', class: 'step', 'aria-label': t(by > 0 ? 'food.more1' : 'food.less1', { item: name }),
     onclick: () => { counts[i] = Math.max(0, Math.min(20, (counts[i] ?? 0) + by)); shown.textContent = String(counts[i]); drawBar(); } }, icon(by > 0 ? 'plus' : 'minus'));
@@ -153,12 +167,12 @@ function card(p) {
     kept.open = !menu.hidden;
     toggle.setAttribute('aria-expanded', String(!menu.hidden));
     toggle.lastChild.textContent = t(menu.hidden ? open : shut);
-    if (!menu.hidden) counted(p.id, 'menu');
+    if (!menu.hidden) { counted(p.id, 'menu'); opened(p.id); }
   } }, icon('restaurant'), el('span', {}, t(kept.open ? shut : open)));
   const li = el('li', { class: `food-card${p.example ? ' example' : ''}`, id: p.id, 'data-id': p.id },
     p.cover || p.picture ? el('img', { class: 'food-cover', src: p.picture ?? photoUrl(p.cover), alt: '', loading: 'lazy' }) : el('div', { class: 'food-cover none', 'aria-hidden': 'true' }, icon(p.kind === 'cafe' ? 'cafe' : p.kind === 'hotel' ? 'hotel' : p.kind === 'tour' ? 'car' : p.kind === 'farm' ? 'farm' : p.kind === 'shop' ? 'shop' : p.kind === 'stall' ? 'stall' : 'restaurant')),
     el('div', { class: 'food-body' },
-      el('h2', { dir: 'auto' }, p.name),
+      el('div', { class: 'food-head' }, el('h2', { dir: 'auto' }, p.name), !p.example && heart(p.id, p.name)),
       p.example && el('p', { class: 'demo-tag' }, t('sample.tag')),
       el('p', { class: 'food-kind' }, [t(`food.kind.${p.kind}`), far].filter(Boolean).join(' · '),
         p.today?.status && el('span', { class: `food-today ${p.today.status}` }, t(`food.status.${p.today.status}`))),
@@ -254,8 +268,9 @@ function draw() {
       el('ul', { class: 'food-list' }, examples.map(card)))] : []));
   for (const p of examples) if (orderOf(p.id).open) $(`menu-${p.id}`).showModal(); // drawn again in another language: still open
   if (s) $('stock').replaceChildren(stockUp(s, data.essentials, { open: $('stock').firstChild ? $('stock').firstChild.open : wanted() === 'stock' }));
-  $('wishes').replaceChildren(wishCard(station, { sent: wished, help: helpNow, open: Boolean($('wishes').querySelector('details')?.open) }));
-  $('status').textContent = local === null ? t('food.offline') : here.length || examples.length ? '' : t('food.none');
+  $('wishes').replaceChildren(wishCard(station, { sent: wished, help: helpNow, open: Boolean($('wishes').querySelector('details')?.open), have: have.filter(h => h.station === station), example: isDemo }));
+  finder?.draw();
+  $('status').textContent = local === null ? t('food.offline') : '';
   $('moreTitle').textContent = t('food.more');
   drawPlaces();
   $('foot').replaceChildren(
@@ -323,7 +338,7 @@ function open() {
   if (shop) { $(shop.id)?.scrollIntoView({ block: 'start' }); $(shop.id)?.classList.add('picked'); return; }
   if (!p) { if (/^[0-9a-f]{16}$/.test(id) && local !== null) $('status').textContent = t('notListed'); return; }
   if (p.station !== station) { station = p.station; return draw(); }
-  if (new URLSearchParams(location.search).get('src') === 'qr' && !seen.has(`qr-${id}`)) { seen.add(`qr-${id}`); counted(id, 'scan'); }
+  opened(id);
   const li = $(id);
   const button = li.querySelector('[aria-controls]');
   if (button?.getAttribute('aria-expanded') === 'false') button.click();
@@ -359,7 +374,11 @@ async function start() {
   data = await loadData().catch(() => null);
   if (!data) { $('status').textContent = t('tripPage.offline'); return; }
   local = isDemo ? [] : await listings().catch(() => null); // the demo talks to no server
+  finder = findBox({ stations: data.stations.filter(s => STATIONS.includes(s.id)), places: () => shelf({ local: local ?? [], online: ONLINE_SHOPS, places: data.places, eat: data.eat,
+    examples: isDemo ? STATIONS.flatMap(id => examplesFor(id, language())) : [] }) });
+  $('find')?.append(finder.node);
   drawWords();
+  getWishes().then(answer => { have = answer.have ?? []; if (have.length) draw(); }).catch(() => {}); // no answer: the buttons still work
   loadReviews().then(fresh => { if (fresh) draw(); });
   keepLeft();
   addEventListener('hashchange', open);

@@ -30,8 +30,8 @@ export function essentialShape(elements, stations) {
 // For one station: each kind the map has, with its nearest few, nearest first. [{ kind, places: [{ ..., km }] }]
 // Only what is really near: past NEAR_KM it is a drive across the desert, not "near the station".
 export const NEAR_KM = 15;
-export function nearStation(list, station, most = 3, from = station) {
-  const here = (list ?? []).filter(p => p.station === station.id).map(p => ({ ...p, km: km(p, from) })).filter(p => p.km <= NEAR_KM);
+export function nearStation(list, station, most = 3, far = p => km(p, station)) {
+  const here = (list ?? []).filter(p => p.station === station.id).map(p => ({ ...p, km: far(p) })).filter(p => p.km <= NEAR_KM);
   return ESSENTIALS.map(kind => ({ kind, places: oneEach(here.filter(p => p.kind === kind)).sort((a, b) => a.km - b.km).slice(0, most) }))
     .filter(g => g.places.length);
 }

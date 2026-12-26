@@ -270,8 +270,8 @@
    "id": "bus-x60",
    "kind": "bus",
    "name": {
-    "en": "Bus X60 to Abu Dhabi (if you miss the train)",
-    "ar": "حافلة X60 إلى أبوظبي (إذا فاتك القطار)"
+    "en": "Bus X60: Abu Dhabi and Liwa town",
+    "ar": "حافلة X60: أبوظبي ومدينة ليوا"
    },
    "limit": {
     "en": "From Liwa town, not the station. Last bus 20:30.",
@@ -290,14 +290,14 @@
     "madinat-zayed"
    ],
    "note": {
-    "en": "Backup only. From Mezaira'a bus station in Liwa town (not the train station), every day. The last bus leaves at 20:30 and reaches Abu Dhabi Bus Station at 23:45. Madinat Zayed bus station 45 minutes later.",
-    "ar": "للطوارئ فقط. من محطة حافلات مزيرعة في مدينة ليوا (وليس محطة القطار) يوميًا. آخر حافلة 20:30 وتصل محطة حافلات أبوظبي 23:45."
+    "en": "Every day, 8 buses from Abu Dhabi Bus Station and 6 back, by way of Madinat Zayed. It stops at Mezaira'a bus station in Liwa town, not at the train station. The first gets in at 09:45. The last one home leaves at 20:30 and reaches Abu Dhabi at 23:45.",
+    "ar": "يوميًا، 8 حافلات من محطة حافلات أبوظبي و6 للعودة، مرورًا بمدينة زايد. تقف في محطة حافلات مزيرعة في مدينة ليوا، وليس في محطة القطار. تصل الأولى 09:45. وتغادر آخر حافلة عودة 20:30 وتصل أبوظبي 23:45."
    },
    "sourceIds": [
     "adm-x60",
     "adm-intercity"
    ],
-   "lastChecked": "2026-12-10",
+   "lastChecked": "2026-12-25",
    "fromLiwaTown": [
     "06:30",
     "08:30",
@@ -305,7 +305,133 @@
     "14:30",
     "16:30",
     "20:30"
-   ]
+   ],
+   "times": {
+    "town-liwa": {
+     "in": [
+      [
+       "06:30",
+       "09:45"
+      ],
+      [
+       "08:30",
+       "11:45"
+      ],
+      [
+       "10:30",
+       "13:45"
+      ],
+      [
+       "12:30",
+       "15:45"
+      ],
+      [
+       "14:30",
+       "17:45"
+      ],
+      [
+       "16:30",
+       "19:45"
+      ],
+      [
+       "18:30",
+       "21:45"
+      ],
+      [
+       "20:30",
+       "23:45"
+      ]
+     ],
+     "out": [
+      [
+       "06:30",
+       "09:45"
+      ],
+      [
+       "08:30",
+       "11:45"
+      ],
+      [
+       "12:30",
+       "15:45"
+      ],
+      [
+       "14:30",
+       "17:45"
+      ],
+      [
+       "16:30",
+       "19:45"
+      ],
+      [
+       "20:30",
+       "23:45"
+      ]
+     ]
+    },
+    "town-madinat-zayed": {
+     "in": [
+      [
+       "06:30",
+       "08:55"
+      ],
+      [
+       "08:30",
+       "10:55"
+      ],
+      [
+       "10:30",
+       "12:55"
+      ],
+      [
+       "12:30",
+       "14:55"
+      ],
+      [
+       "14:30",
+       "16:55"
+      ],
+      [
+       "16:30",
+       "18:55"
+      ],
+      [
+       "18:30",
+       "20:55"
+      ],
+      [
+       "20:30",
+       "22:55"
+      ]
+     ],
+     "out": [
+      [
+       "07:20",
+       "09:45"
+      ],
+      [
+       "09:20",
+       "11:45"
+      ],
+      [
+       "13:20",
+       "15:45"
+      ],
+      [
+       "15:20",
+       "17:45"
+      ],
+      [
+       "17:20",
+       "19:45"
+      ],
+      [
+       "21:20",
+       "23:45"
+      ]
+     ]
+    }
+   }
   }
  ]
 }

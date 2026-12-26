@@ -4,32 +4,37 @@ import { el, icon } from './dom.js';
 import { drawBack } from './back.js';
 import { t, setLanguage, language } from './words.js';
 import { load, started, keepLang } from './store.js';
+import { hearButton, hush, micButton, stopListening } from './speech.js';
 import { QUESTION_MOST, askAvailable, askQuestion } from './ask.js';
 
 const $ = id => document.getElementById(id);
 const talk = []; // this visit's questions and answers, on screen only: nothing is saved
 let busy = false;
 
+const SAY = { en: 'Ask aloud', ar: 'اسأل بصوتك' };
+
 function drawTalk() {
+  hush();
   $('talk').replaceChildren(...talk.flatMap(turn => [
     el('li', { class: 'ask-q' }, el('span', { class: 'sr' }, `${t('ask.you')}: `), turn.question),
     el('li', { class: `ask-a${turn.answer ? '' : ' none'}` }, el('span', { class: 'sr' }, `${t('ask.guide')}: `),
-      turn.answer ?? t('ask.cannot')),
+      turn.answer ?? t('ask.cannot'), turn.answer && hearButton(turn.answer, turn.lang)),
   ]));
 }
 
 async function send(question) {
   question = question.trim();
   if (!question || busy) return;
+  stopListening();
   if (question.length > QUESTION_MOST) { $('status').textContent = t('ask.tooLong'); return; }
   busy = true;
   $('send').disabled = true;
   $('status').classList.remove('wrong');
   $('status').textContent = t('ask.thinking');
-  const before = talk.filter(turn => turn.answer).map(({ question, answer }) => ({ question, answer }));
+  const lang = language(), before = talk.filter(turn => turn.answer).map(({ question, answer }) => ({ question, answer }));
   try {
-    const answer = await askQuestion(question, language(), before);
-    talk.push({ question, answer });
+    const answer = await askQuestion(question, lang, before);
+    talk.push({ question, answer, lang });
     $('question').value = '';
     $('status').textContent = '';
     drawTalk();
@@ -56,6 +61,11 @@ function drawWords() {
   $('questionLabel').textContent = t('ask.label');
   $('question').placeholder = t('ask.placeholder');
   $('send').replaceChildren(icon('chat'), t('ask.send'));
+  // the words land in the box: they read them, then press Ask
+  const said = text => { $('question').value = text.slice(0, QUESTION_MOST); $('status').textContent = ''; $('status').classList.remove('wrong'); };
+  stopListening();
+  $('mic').replaceChildren(...[micButton({ label: SAY[language()], heard: said, done: text => { said(text); $('question').focus(); },
+    trouble: words => { $('status').classList.add('wrong'); $('status').textContent = words; } })].filter(Boolean));
   $('tries').replaceChildren(...['try1', 'try2', 'try3'].map(key =>
     el('button', { class: 'chip', type: 'button', onclick: () => send(t(`ask.${key}`)) }, t(`ask.${key}`))));
   $('foot').replaceChildren(el('a', { class: 'link', href: `./?lang=${language()}` }, icon('train'), t('ask.back')));

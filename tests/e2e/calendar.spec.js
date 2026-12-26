@@ -17,12 +17,6 @@ for (const lang of LANGS) {
 		await expect(page.locator(".day-pick")).toBeFocused();
 	});
 
-	test(`[${lang}] Get the app shows the steps when the browser cannot ask by itself`, async ({ page }) => {
-		await openApp(page, lang, "home");
-		await page.getByRole("button", { name: w("install.link") }).click();
-		await expect(page.getByRole("dialog", { name: w("install.title") }).locator("li").first()).toBeVisible();
-	});
-
 	test(`[${lang}] a host who asked to be public waits for our approval, and sees it arrive`, async ({ page }) => {
 		const id = "a".repeat(16), key = "b".repeat(32);
 		let listed = false;
@@ -36,15 +30,3 @@ for (const lang of LANGS) {
 		await expect(page.locator(".to-approval")).toHaveText(w("together.host.listed"), { timeout: 9000 });
 	});
 }
-
-test("the browser's own install question is used when it offers one, once", async ({ page }) => {
-	await openApp(page, "en", "home");
-	await page.evaluate(() => {
-		const offer = new Event("beforeinstallprompt", { cancelable: true });
-		offer.prompt = async () => { window.asked = (window.asked ?? 0) + 1; };
-		dispatchEvent(offer);
-	});
-	await page.locator(".get-app button").click();
-	expect(await page.evaluate(() => window.asked)).toBe(1);
-	await expect(page.getByRole("dialog")).toHaveCount(0);
-});

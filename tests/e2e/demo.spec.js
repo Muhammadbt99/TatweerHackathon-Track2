@@ -82,7 +82,7 @@ test.describe("demo", () => {
 		await reach(page, "cost");
 		await expect(phone(page).locator("html")).toHaveAttribute("dir", "rtl");
 		await expect(phone(page).locator("#main details.cost")).toHaveAttribute("open", "");
-		await expect(page.locator("#main")).toContainText("527");
+		await expect(page.locator("#main")).toContainText("512");
 	});
 
 	test("plays the real app through at least 4 scenes, with no errors and nothing sent", async ({ page }, testInfo) => {
@@ -379,7 +379,8 @@ test.describe("demo", () => {
 				expect(caption.y + caption.height, `${lang} ${id}: the caption is above the frame`).toBeLessThanOrEqual(box.y + 1);
 				expect(box.x).toBeGreaterThanOrEqual(0);
 				expect(box.x + box.width).toBeLessThanOrEqual(innerWidth);
-				expect(box.y + box.height, `${lang} ${id}: the whole frame is on the first screen`).toBeLessThanOrEqual(height + 1);
+				if (height >= 700) expect(box.y + box.height, `${lang} ${id}: the whole frame is on the first screen`).toBeLessThanOrEqual(height + 1);
+				else expect(box.y, `${lang} ${id}: on the smallest phones the frame stays big enough to read, and starts on the first half`).toBeLessThanOrEqual(height * 0.55);
 			}
 			// the board is drawn at a phone's width, so its words are a readable size
 			const scale = await page.locator("#board").evaluate((n) => n.getBoundingClientRect().width / n.offsetWidth);

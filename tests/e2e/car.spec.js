@@ -11,11 +11,6 @@ for (const lang of ["en", "ar"]) {
 		const q = `demo=1&room=car${lang}&lang=${lang}`, byCar = lang === "en" ? "By road" : "بالطريق البري";
 		const board = await context.newPage();
 		await board.goto(`/board.html?${q}`);
-		await page.goto(`/?${q}#home`);
-		await page.locator(".door.visit").click();
-		await page.locator(".ways [data-way=car]").click();
-		await page.locator(".one-cafe").click();
-		await expect(page).toHaveURL(/car\.html/);
 		await page.goto(`/car.html?${q}`);
 		await page.locator('[data-key="people"]').selectOption("5");
 		expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
@@ -58,7 +53,8 @@ test("with no screen on, a real place can still be told: the words to say, and t
 	await page.locator('[data-key="place"]').selectOption("al-artaa");
 	await expect(page.locator("#body a.big")).toHaveAttribute("href", /^https:\/\/wa\.me\/971501351118\?text=/);
 	expect(sent).toEqual([]);
-	await page.getByRole("link", { name: "Try it with an example cafe" }).click();
+	await expect(page.getByText(/example/i)).toHaveCount(0); // nothing made up outside the demo
+	await page.goto("/car.html?demo=1&lang=en");
 	await expect(page.locator(".join-send")).toBeVisible();
 	await expect(page.locator("#body")).not.toContainText("More than 12");
 	await page.locator('[data-key="people"]').selectOption("12");

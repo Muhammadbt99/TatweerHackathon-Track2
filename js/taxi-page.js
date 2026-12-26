@@ -118,7 +118,7 @@ function draw() {
   drawBack($('brand').parentNode, './');
   $('brand').querySelector('span').textContent = t('appName');
   Object.assign($('lang'), { textContent: other === 'ar' ? 'عربي' : 'EN', lang: other, title: t('otherLanguage') });
-  for (const key of ['title', 'lede', 'tip']) $(key).textContent = t(`taxi.${key}`);
+  for (const key of ['title', 'tip']) $(key).textContent = t(`taxi.${key}`);
   if (data) { drawForm(); drawPrice(); drawNumbers(); drawFares(); drawToll(); }
 }
 

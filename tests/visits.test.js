@@ -141,7 +141,7 @@ test('still to come leaves out who is here and who is more than an hour late', (
 
 test('an empty board is still a board', () => {
   assert.deepEqual(boardFor([], { date: '2026-12-19', minutes: 940 }),
-    { lines: [], expected: 0, came: 0, groups: 0, arrived: 0, onTime: 0, demo: 0, waiting: 0, later: [] });
+    { lines: [], expected: 0, came: 0, groups: 0, arrived: 0, onTime: 0, scanned: 0, demo: 0, waiting: 0, later: [] });
 });
 
 test('on time means within 20 minutes either side of the board’s time, the same rule as the server', () => {
@@ -170,11 +170,11 @@ test('two groups at the same time always keep the same order', () => {
 test('the download has counts only, and drops straight into evidence/visits-days.csv', () => {
   const header = readFileSync(new URL('../evidence/visits-days.csv', import.meta.url), 'utf8'); // visits.py writes the same
   assert.equal(countsFile([]), header);
-  assert.equal(countsFile([{ date: '2026-12-19', place: 'palm-cafe', expected: 3, people: 9, came: 4, arrived: 2, onTime: 1, onTimeFirst: 1, cancelled: 1 }]),
-    `${header}2026-12-19,palm-cafe,3,9,4,2,1,1,1\n`);
+  assert.equal(countsFile([{ date: '2026-12-19', place: 'palm-cafe', expected: 3, people: 9, came: 4, arrived: 2, onTime: 1, onTimeFirst: 1, cancelled: 1, scanned: 1 }]),
+    `${header}2026-12-19,palm-cafe,3,9,4,2,1,1,1,1\n`);
   // a day closed before we kept arrivals: blank, never 0
   assert.equal(countsFile([{ date: '2026-12-01', place: 'palm-cafe', expected: 5, people: 12, came: 6, arrived: null, onTime: null, onTimeFirst: null, cancelled: null }]),
-    `${header}2026-12-01,palm-cafe,5,12,6,,,,\n`);
+    `${header}2026-12-01,palm-cafe,5,12,6,,,,,\n`);
 });
 
 // --- the owner's summary ---

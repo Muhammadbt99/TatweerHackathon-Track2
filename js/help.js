@@ -8,6 +8,7 @@ import { comfyPlan } from './planner.js';
 import { backEarly, goesBack } from './rules.js';
 import { callLink } from './messages.js';
 import { rescueLink } from './before-sand.js';
+import { whereButton } from './where-am-i.js';
 import { nextTrain, statusAt } from './live.js';
 import { taxiOf } from './rides.js';
 import { time, nextDay } from './screen-day.js';
@@ -15,12 +16,12 @@ import { time, nextDay } from './screen-day.js';
 // The UAE's own numbers: police, ambulance, civil defence (fire). Free from any phone, also without a SIM.
 export const EMERGENCY = [['police', '999'], ['ambulance', '998'], ['fire', '997']];
 
-export function emergencyCard() {
+export function emergencyCard(app) {
   return el('section', { class: 'emergency', 'aria-labelledby': 'emergency-title' },
     el('h2', { id: 'emergency-title' }, t('help.emergency')),
     el('ul', {}, EMERGENCY.map(([what, number]) => el('li', {},
       el('a', { href: callLink(number) },
-        el('strong', {}, number), ' ', el('span', {}, t(`help.${what}`)))))));
+        el('strong', {}, number), ' ', el('span', {}, t(`help.${what}`)))))), whereButton(app));
 }
 
 // If you miss the train home: the next train (tomorrow's, after the last one), somewhere to stay near the
@@ -119,7 +120,7 @@ export function batterySheet(app) {
   const gone = at >= trip.depart, next = gone && rail && nextTrain(app.data.trains, trip.station, trip.date, at);
   const stay = gone && app.data.places.find(p => p.kind === 'hotel' && p.nearestStation === trip.station && p.phone);
   const taxi = taxiOf(app.data.rides, trip.station);
-  const call = (number, words) => number && el('li', {}, el('a', { class: 'at', href: callLink(number), dir: 'ltr' }, number), el('div', {}, both(words)));
+  const call = (number, words) => number && el('li', {}, el('a', { class: 'at', href: callLink(number), dir: 'ltr' }, phoneShown(number)), el('div', {}, both(words)));
   app.sheet(t('battery.title'), el('p', { class: 'quiet' }, t('battery.how')), el('div', { class: 'driver-card battery-card' }, el('ol', {},
     !gone && goesBack(trip) && stops.length > 0 && at < leaveBy && row(leaveBy, 'leave'),
     !gone && goesBack(trip) && row(trip.depart - backEarly(trip), 'back'),

@@ -1,0 +1,94 @@
+/* Say it (js/say-it.js), answers to what visitors couldn't find (js/wish-answers.js), where visitors came from
+   (js/came-from.js) and "What did you buy?" (js/find-again.js) */
+.say-it { display: grid; gap: 4px; }
+.say-mic { display: flex; align-items: center; justify-content: center; gap: 12px; width: 100%; min-height: 60px; padding: 10px 18px; border: 2px solid var(--night); border-radius: 20px; background: #fff8e8; color: var(--night); font: 700 1.0625rem/1.25 var(--text); }
+.mic .icon { flex: none; width: 24px; height: 24px; }
+.mic[aria-pressed="true"] { border-color: var(--terra); background: var(--terra); color: #fff6e4; }
+.mic[aria-pressed="true"] .icon { animation: listening 1.2s ease-in-out infinite alternate; }
+@keyframes listening { to { opacity: .45; } }
+.say-it > .link { justify-self: center; }
+.say-type { display: grid; gap: 10px; }
+.say-type[hidden] { display: none; }
+.say-type textarea { width: 100%; min-height: 92px; padding: 12px 14px; border: 2px solid #d3b87f; border-radius: 16px; background: #fff; color: var(--ink); font: 1rem/1.4 var(--text); resize: vertical; }
+.say-type .own-btn { justify-content: center; min-height: 50px; }
+.say-note { margin: 0; color: var(--earth); font-size: 0.8125rem; line-height: 1.4; }
+.say-note:empty { display: none; }
+
+/* a field filled in for them: a brass edge, and the word "Check" */
+.heard, .own-form fieldset.heard { position: relative; padding-inline-start: 12px; border-inline-start: 5px solid var(--brass); scroll-margin-top: 80px; }
+.heard:focus { outline: none; }
+.heard-tag { width: fit-content; padding: 3px 10px; border-radius: 999px; background: var(--brass); color: #13214a; font: 700 0.8125rem/1.3 var(--text); }
+.own-item.heard > .heard-tag { grid-column: 1 / -1; }
+fieldset.heard > .heard-tag { display: block; margin-bottom: 6px; }
+
+/* answers to a wish */
+.wish-answer { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
+.wish-answer .chip { min-height: 44px; padding: 8px 14px; border: 2px solid #d3b87f; border-radius: 22px; background: #fff; color: var(--ink); font: 600 0.9375rem/1.2 var(--text); }
+.wish-answer .chip[aria-pressed="true"] { border-color: var(--night); background: var(--night); color: var(--cream); }
+.wish-list .wish-answer, .wish-list .wish-strength { grid-column: 1 / -1; }
+.wish-list .wish-strength { opacity: 1; color: var(--earth); }
+.taps-note { margin: 10px 0 0; font-size: 0.8125rem; }
+.biz-wishes > a.link { display: inline-flex; align-items: center; margin-top: 6px; }
+.own-wishes { scroll-margin-top: 80px; }
+.own-wishes > .quiet { margin: 4px 0 0; }
+.own-wishes ul { display: grid; gap: 14px; margin: 12px 0 0; padding: 0; list-style: none; }
+.own-wishes li { display: grid; gap: 2px; }
+.now-at { display: grid; gap: 4px; margin: 0 0 14px; padding: 0; list-style: none; }
+.now-at li:not(.demo-tag) { display: grid; grid-template-columns: 20px minmax(0, 1fr); gap: 8px; align-items: center; }
+.now-at .icon { width: 20px; height: 20px; color: var(--palm); }
+.now-at strong { display: block; }
+.now-at a { display: inline-block; padding: 11px 4px; font-weight: 700; color: var(--night); }
+
+/* where visitors came from */
+.own-from { margin: -6px 0 20px; }
+.own-from h3 { margin: 0 0 8px; }
+.own-from + h3 { margin: 24px 0 8px; }
+.own-from dl { display: grid; gap: 0; margin: 0; padding: 4px 16px; border-radius: 18px; background: #fff8e8; box-shadow: 0 2px 0 #e2cc9c; }
+.own-from dl > div { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 46px; }
+.own-from dl > div + div { border-top: 2px dotted #d3b87f; }
+.own-from dt { display: flex; align-items: center; gap: 10px; }
+.own-from dt .icon { flex: none; width: 20px; height: 20px; color: var(--terra); }
+.own-from dd { margin: 0; padding-top: .12em; font: 400 1.5rem/1 var(--poster); color: var(--night); }
+
+/* a listing's name, with room at its end for one small button */
+.food-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+.food-head h2 { flex: 1; min-width: 0; }
+
+/* what did you buy? */
+#find .wish { margin-top: -16px; }
+.find-form label { display: block; margin-bottom: 6px; font-weight: 700; color: var(--night); }
+.find-row { display: flex; gap: 8px; }
+.find-row input { flex: 1; min-width: 0; min-height: 50px; padding: 8px 14px; border: 2px solid #d3b87f; border-radius: 14px; background: #fff; color: var(--ink); font: 1rem var(--text); }
+.find-row .food-btn { min-height: 50px; }
+.find-photo { margin-top: 10px; cursor: pointer; line-height: 1.2; }
+.find-photo:focus-within { outline: 3px solid var(--brass); outline-offset: 2px; }
+.find-photo[hidden], .say-note[hidden] { display: none; }
+.find-photo + .say-note { margin-top: 6px; }
+.find-said { margin: 14px 0 0; font-weight: 700; }
+.find-said:empty { display: none; }
+.find-out .wish-choices { margin-top: 10px; }
+.found { display: grid; gap: 0; margin: 4px 0 0; padding: 0; list-style: none; }
+.found li { display: grid; gap: 4px; padding: 14px 0; }
+.found li + li { border-top: 2px dotted #d3b87f; }
+.found strong { font: 400 1.25rem/1.15 var(--poster); color: var(--night); }
+.found .food-go { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
+.found .food-go .food-btn { flex: none; flex-direction: row; width: auto; min-height: 46px; padding: 6px 16px; border-radius: 23px; font-size: 0.9375rem; }
+.find-why { color: var(--earth); font-size: 0.9375rem; line-height: 1.4; }
+
+/* hear an answer, and ask aloud (ask.html) */
+.hear { display: flex; align-items: center; gap: 6px; min-height: 44px; margin-top: 2px; }
+.hear[hidden] { display: none; }
+.hear .icon { width: 20px; height: 20px; }
+.ask-go { display: flex; flex-wrap: wrap; gap: 10px; }
+.ask-go .mic { line-height: 1.2; }
+
+/* typing what you couldn't find, and the owners' list by kind */
+.say-wish { margin-bottom: 16px; }
+.say-wish .say-note { margin: 8px 0 0; }
+.say-wish-out:not(:empty) { margin-top: 10px; }
+.wish-added { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.wish-added li { padding: 8px 14px; border-radius: 20px; background: #dcebdc; color: #17452f; font-weight: 700; }
+.wish-or { margin: 0 0 8px; font-weight: 700; color: var(--night); }
+.wish-groups { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.wish-groups .chip { min-height: 44px; padding: 8px 16px; border: 2px solid #d3b87f; border-radius: 22px; background: #fff; color: var(--ink); font: 600 0.9375rem/1.2 var(--text); cursor: pointer; }
+.wish-groups .chip[aria-pressed="true"] { border-color: var(--night); background: var(--night); color: var(--cream); }

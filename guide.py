@@ -18,9 +18,9 @@ try:
 except ImportError:  # the app works without it: Ask about Liwa just says it is not available
     anthropic = None
 
-MODEL = os.environ.get("QADIMOON_AI_MODEL", "claude-opus-5-5")
+MODEL = os.environ.get("QADIMOON_AI_MODEL", "claude-opus-5-6")
 # models that can hand a declined question to another model on Anthropic's side; others just decline
-FALLBACK_MODELS = {"claude-opus-5-5", "claude-opus-5", "claude-sonnet-5-5", "claude-fable-5-2", "claude-fable-5-1"}
+FALLBACK_MODELS = {"claude-opus-5-6", "claude-sonnet-5-6", "claude-opus-5-5", "claude-opus-5", "claude-sonnet-5-5", "claude-fable-5-2", "claude-fable-5-1"}
 QUESTION_MOST = 300
 ANSWER_MOST = 1500  # an earlier answer sent back for a follow-up question
 BEFORE_MOST = 2  # earlier questions and answers kept for a follow-up
@@ -130,7 +130,7 @@ class Guide:
             fallback = {"betas": ["server-side-fallback-2026-07-01"], "fallbacks": "default"} if MODEL in FALLBACK_MODELS else {}
             response = self.client.beta.messages.create(
                 model=MODEL,
-                max_tokens=2048,
+                max_tokens=4096,  # the thinking counts too, and an answer cut in half helps nobody
                 output_config={"effort": "low"},  # short answers from facts in front of it: little thinking needed
                 system=system,
                 messages=messages,

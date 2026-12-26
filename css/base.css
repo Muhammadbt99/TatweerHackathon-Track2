@@ -158,7 +158,6 @@ main { outline: none; }
 .essential h3 { margin: 0 0 4px; font-size: 1.0625rem; color: var(--night); }
 .essential h4 { margin: 0; font-size: 1rem; }
 .essential .eat li { grid-template-columns: minmax(0, 1fr) auto; }
-.essentials-note { margin-top: 12px; font-size: 0.875rem; }
 
 /* Now (js/help.js): emergency numbers, if you miss the train, phrases to show a seller */
 .emergency, .miss-card { margin-top: 18px; padding: 16px 18px; border-radius: 18px; background: #fbf0da; color: var(--ink); }
@@ -167,6 +166,7 @@ main { outline: none; }
 .emergency a { display: grid; justify-items: center; gap: 2px; min-height: 64px; padding: 8px 4px; border-radius: 16px; background: #a8341b; color: #fff6e4; text-decoration: none; text-align: center; }
 .emergency a strong { font: 400 1.75rem/1 var(--poster); }
 .emergency a span { font-size: 0.8125rem; line-height: 1.2; }
+@media (max-width: 359px) { .emergency a { padding-inline: 2px; } .emergency a span { font-size: 0.75rem; } }
 .emergency p { margin: 10px 0 0; font-size: 0.9375rem; }
 .emergency p a { display: inline; padding: 0; background: none; color: var(--night); font-weight: 700; }
 .miss-card summary { display: flex; align-items: center; gap: 10px; min-height: 44px; font-weight: 700; cursor: pointer; }
@@ -188,9 +188,9 @@ main { outline: none; }
 .driver-card strong, .driver-card strong + span { display: block; overflow-wrap: anywhere; }
 .driver-card strong { font-size: 1.5rem; line-height: 1.35; color: var(--night); }
 .driver-card strong + span { color: var(--earth); }
-.battery-card a.at { color: var(--night); font-family: inherit; font-size: 1.125rem; font-weight: 700; min-height: 44px; display: grid; place-items: center; padding: 0; }
+.battery-card a.at { color: var(--night); font-family: inherit; font-size: 1.0625rem; white-space: nowrap; font-weight: 700; min-height: 44px; display: grid; place-items: center; padding: 0; }
 .battery-card strong { font-size: 1.125rem; }
-.driver-card.battery-card li { grid-template-columns: 6.6rem minmax(0, 1fr); gap: 8px; }
+.driver-card.battery-card li { grid-template-columns: 7.2rem minmax(0, 1fr); gap: 10px; }
 .battery-card .at { justify-self: start; }
 #sheet .quiet:has(+ .battery-card) { text-align: start; margin-bottom: 12px; }
 .driver-back { display: grid; gap: 10px; padding: 14px 16px; border-radius: 18px; background: #0f1a38; }

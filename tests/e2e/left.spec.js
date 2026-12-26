@@ -83,6 +83,6 @@ test("the demo shows made-up examples of it, in both languages, with nobody to c
 test("outside the demo, no made-up food is at the top", async ({ page }) => {
 	await page.route("**/api/listings", (route) => route.fulfill({ json: { ok: true, listings: [] } }));
 	await page.goto("/food.html?lang=en&station=liwa");
-	await expect(page.locator("#examples .food-card").first()).toBeAttached();
-	await expect(page.locator("#left .left-card")).toHaveCount(0);
+	await expect(page.locator("#wishes summary")).toBeVisible();
+	await expect(page.locator("#left .left-card, #examples .food-card")).toHaveCount(0);
 });

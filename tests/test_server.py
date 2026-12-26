@@ -633,7 +633,7 @@ class AfterTheDay(Running):
         self.mark(next(v["key"] for v in self.board() if v["people"] == 2), True)
         self.time = NOON
         expected = [{"date": "2026-12-19", "place": "palm-cafe", "expected": 2, "people": 5, "came": 2, "arrived": 1, "onTime": 1, "onTimeFirst": 1,
-                     "cancelled": 0}]  # came at 16:00 for 15:55
+                     "cancelled": 0, "scanned": 0}]  # came at 16:00 for 15:55
         self.assertEqual(self.counts(), expected)
         self.time += 16 * HOUR - 60  # 03:59 at night: still the same evening
         self.assertEqual(len(self.board()), 2)
@@ -649,7 +649,7 @@ class AfterTheDay(Running):
         self.api("DELETE", f"visits/{GOOD['id']}")
         self.assertEqual(self.board(), [])
         self.assertEqual(self.api("GET", f"visits/{GOOD['id']}")[0], 404)
-        total = {"date": "2026-12-19", "place": "palm-cafe", "expected": 0, "people": 0, "came": 0, "arrived": 0, "onTime": 0, "onTimeFirst": 0, "cancelled": 1}
+        total = {"date": "2026-12-19", "place": "palm-cafe", "expected": 0, "people": 0, "came": 0, "arrived": 0, "onTime": 0, "onTimeFirst": 0, "cancelled": 1, "scanned": 0}
         self.assertEqual(self.counts(), [total])
         self.time += 24 * HOUR
         self.assertEqual(self.counts(), [total])
@@ -680,7 +680,7 @@ class AfterTheDay(Running):
 
     def test_the_totals_have_no_secrets(self):
         self.send()
-        self.assertEqual(set(self.counts()[0]), {"date", "place", "expected", "people", "came", "arrived", "onTime", "onTimeFirst", "cancelled"})
+        self.assertEqual(set(self.counts()[0]), {"date", "place", "expected", "people", "came", "arrived", "onTime", "onTimeFirst", "cancelled", "scanned"})
 
 
 class Reviews(Running):
@@ -789,7 +789,7 @@ class ClaimOne(Running):
             self.time = self.at(hhmm)
             self.mark(number[people], True)
         self.assertEqual(self.counts(), [{"date": "2026-12-19", "place": "palm-cafe", "expected": 4, "people": 10, "came": 7,
-                                          "arrived": 3, "onTime": 2, "onTimeFirst": 1, "cancelled": 0}])
+                                          "arrived": 3, "onTime": 2, "onTimeFirst": 1, "cancelled": 0, "scanned": 0}])
         self.time += 24 * HOUR  # the next day: the visits are gone and the same totals stay
         self.assertEqual(self.board(), [])
         self.assertEqual(self.counts()[0]["onTimeFirst"], 1)
@@ -798,7 +798,7 @@ class ClaimOne(Running):
         header = (ROOT / "evidence" / "visits-days.csv").read_text("utf-8")
         self.assertEqual(visits.counts_csv([]), header)
         self.assertEqual(visits.counts_csv([{"date": "2026-12-19", "place": "palm-cafe", "expected": 3, "people": 9, "came": 4,
-                                             "arrived": 2, "onTime": 1, "onTimeFirst": None, "cancelled": 0}]), header + "2026-12-19,palm-cafe,3,9,4,2,1,,0\n")
+                                             "arrived": 2, "onTime": 1, "onTimeFirst": None, "cancelled": 0, "scanned": None}]), header + "2026-12-19,palm-cafe,3,9,4,2,1,,0,\n")
 
     def test_whoever_runs_the_server_can_print_every_place(self):
         self.send()
@@ -806,7 +806,7 @@ class ClaimOne(Running):
         printed = io.StringIO()
         with mock.patch.object(serve, "Book", lambda *args: self.book), mock.patch.object(sys, "argv", ["serve.py", "--counts"]), redirect_stdout(printed):
             serve.main()
-        self.assertEqual(printed.getvalue().splitlines(), [visits.COUNTS_HEADER, "2026-12-19,other-cafe,1,4,0,0,0,0,0", "2026-12-19,palm-cafe,1,4,0,0,0,0,0"])
+        self.assertEqual(printed.getvalue().splitlines(), [visits.COUNTS_HEADER, "2026-12-19,other-cafe,1,4,0,0,0,0,0,0", "2026-12-19,palm-cafe,1,4,0,0,0,0,0,0"])
 
 
 class AnOldVisitsFile(unittest.TestCase):
@@ -827,10 +827,10 @@ class AnOldVisitsFile(unittest.TestCase):
         self.assertEqual(book.counts("palm-cafe", "old-key"), [
             # a day closed before: we never knew its arrivals, so they stay blank, not 0
             {"date": "2026-12-01", "place": "palm-cafe", "expected": 5, "people": 12, "came": 6, "arrived": None, "onTime": None, "onTimeFirst": None,
-             "cancelled": None},
+             "cancelled": None, "scanned": None},
             # a visit marked "came" before we kept the minute: it came, but we cannot say it was on time
             {"date": "2026-12-18", "place": "palm-cafe", "expected": 1, "people": 2, "came": 2, "arrived": 1, "onTime": 0, "onTimeFirst": 0,
-             "cancelled": 0},
+             "cancelled": 0, "scanned": 0},
         ])
 
 
@@ -1320,11 +1320,11 @@ class StrangeWords(Running):
     def test_the_browser_is_told_what_the_site_never_uses(self):
         line = http.client.HTTPConnection("127.0.0.1", self.server.server_port, timeout=5)
         self.addCleanup(line.close)
-        for page, where in [("/", "()"), ("/food.html", "()"), ("/mine.html?lang=en", "(self)")]:  # only an owner may pin their business
+        for page, where, mic in [("/", "(self)", "()"), ("/index.html", "(self)", "()"), ("/food.html", "()", "()"), ("/car.html", "()", "()"), ("/watch.html", "()", "()"), ("/business.html", "()", "()"), ("/mine.html?lang=en", "(self)", "(self)"), ("/ask.html", "()", "(self)")]:  # an owner pins their business; "Send where I am" goes in a visitor's own message; owners and Ask may listen
             line.request("GET", page)
             answer = line.getresponse()
             answer.read()
-            self.assertEqual(answer.getheader("Permissions-Policy"), f"geolocation={where}, camera=(), microphone=(), payment=(), usb=()", page)
+            self.assertEqual(answer.getheader("Permissions-Policy"), f"geolocation={where}, camera=(), microphone={mic}, payment=(), usb=()", page)
         self.assertNotIn("Strict-Transport-Security", serve.safety_headers(ROOT, set()))
         self.assertIn("Strict-Transport-Security", serve.safety_headers(ROOT, set(), https=True))
 
@@ -1732,6 +1732,8 @@ class LocalBusinesses(Running):
         self.assertIn(b'property="og:title" content="Umm &lt;Saeed&gt;"', page)
         self.assertIn(f"/api/photos/{cover}".encode(), page)
         self.assertIn(f'url=../food.html?src=qr#{id}'.encode(), page)
+        for shared in (f"/l/{id}", f"/l/{id}?src=share", f"/l/{id}?src=<b>"):  # anything but the QR code is a shared link
+            self.assertIn(f'url=../food.html?src=share#{id}'.encode(), self.ask("GET", shared)[1])
         self.assertEqual(self.ask("GET", "/l/nothere")[0], 404)
 
     def test_whoever_runs_the_server_lists_shows_and_hides(self):
@@ -1883,8 +1885,8 @@ class ICouldNotFind(Running):
         self.assertEqual(status, 200)
         self.assertEqual(answer["days"], 14)
         hour = str((datetime.fromtimestamp(NOON, timezone.utc) + timedelta(hours=4)).hour)
-        self.assertEqual(answer["wishes"], [{"station": "liwa", "what": "coffee", "n": 2, "hours": {hour: 2}},
-                                            {"station": "liwa", "what": "toilet", "n": 1, "hours": {hour: 1}}])
+        self.assertEqual(answer["wishes"], [{"station": "liwa", "what": "coffee", "n": 2, "days": 1, "hours": {hour: 2}, "answers": 0},
+                                            {"station": "liwa", "what": "toilet", "n": 1, "days": 1, "hours": {hour: 1}, "answers": 0}])
         with closing(sqlite3.connect(self.book.file)) as db:
             self.assertEqual([row[1] for row in db.execute("PRAGMA table_info(wishes)")], ["date", "hour", "station", "what"])
 

@@ -82,6 +82,6 @@ test("a business owner sees each train still to come today, with a ready post", 
 	await expect(page.getByRole("link", { name: "The next two weeks" })).toHaveAttribute("href", "business.html?lang=en");
 	await trains.first().getByRole("button", { name: "Post for this train" }).click();
 	const text = await page.evaluate(() => navigator.clipboard.readText());
-	expect(text).toMatch(/^Umm Saeed Kitchen: open for the 15:30 train at Liwa station\. Menu and directions: .*\/l\/0123456789abcdef$/);
+	expect(text).toMatch(/^Umm Saeed Kitchen: open for the 15:30 train at Liwa station\. Menu and directions: .*\/l\/0123456789abcdef\?src=share$/);
 	expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
 });

@@ -34,6 +34,8 @@ export const removeListing = (id, key) => ask('DELETE', `listings/${id}`, { key 
 export const setToday = (id, key, today) => ask('PUT', `listings/${id}/today`, { key, body: today });
 // food left before closing (js/left.js): { what, n, price, until }, price 0 for free. Answers it with its date.
 export const setLeft = (id, key, left) => ask('PUT', `listings/${id}/left`, { key, body: left }).then(a => a.left);
+// an answer to what visitors could not find (js/wish-answers.js): 'have', 'could', or null to take it back
+export const answerWish = (id, key, what, answer) => ask('PUT', `listings/${id}/wish`, { key, body: { what, answer } });
 export const clearLeft = (id, key) => ask('DELETE', `listings/${id}/left`, { key });
 // A phone's Google Maps link says nothing about where it is: the server asks Google (maps.py).
 export const isMapsLink = text => /https:\/\/(maps\.app\.goo\.gl|goo\.gl\/maps|(www\.|maps\.)?google\.com\/maps)\/\S+/.test(text);
@@ -47,8 +49,9 @@ export const counted = (id, what) => ask('POST', `listings/${id}/seen`, { body: 
 export const photoUrl = name => `api/photos/${name}`;
 
 // The link that opens one business's menu, to share or put in a QR code.
-// /l/<id> (serve.py): apps like WhatsApp show its name and photo, then it opens food.html#<id>
-export const listingLink = (id, base = location.href) => new URL(`l/${id}`, base).href;
+// /l/<id> (serve.py): apps like WhatsApp show its name and photo, then it opens food.html#<id>. The plain mark at its end says
+// only "a shared link", so the owner can see where visitors came from (js/came-from.js); nothing about who shared or opened it.
+export const listingLink = (id, base = location.href) => new URL(`l/${id}?src=share`, base).href;
 // the same, from a printed QR code: food.html counts it as a scan
 export const scanLink = (id, base = location.href) => new URL(`l/${id}?src=qr`, base).href;
 

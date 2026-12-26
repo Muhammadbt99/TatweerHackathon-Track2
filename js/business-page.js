@@ -72,7 +72,7 @@ function drawDay(d) {
       }, el('span', { class: 'sr' }, `${hour(h.at)}: ${t(`biz.level.${level(h, v)}`)}${h === current ? ` (${t('biz.nowTag')})` : ''}`),
       h === current && el('span', { class: 'now-tag', style: `--h:${h.about / top}`, 'aria-hidden': 'true' }, t('biz.nowTag')),
       el('span', { class: 'col', style: `--h:${h.about / top}; --t:${h.about / top}`, 'aria-hidden': 'true' }),
-      v.arrive.some(a => a > h.at - STEP && a <= h.at) && el('span', { class: 'came', 'aria-hidden': 'true' }, icon('train')), el('span', { class: 'hour' }, h.at % 180 === 0 ? hour(h.at) : ''))))),
+      v.arrive.some(a => a > h.at - STEP && a <= h.at) && el('span', { class: 'came', 'aria-hidden': 'true' }, icon('train')), el('span', { class: h.at % 360 ? 'hour between' : 'hour' }, h.at % 180 === 0 ? hour(h.at) : ''))))),
       el('div', { class: 'biz-keep' },
         el('button', { type: 'button', class: 'biz-share', onclick: () => share(d) }, icon('share'), t('biz.share'))),
     ]));
@@ -178,7 +178,7 @@ function draw() {
   drawPaper(days);
   const cal = [language(), days[0].date, Object.keys(weather).length].join(); // only when it changes, so the focus stays on the button
   if ($('calendar').dataset.key !== cal) { $('calendar').dataset.key = cal; $('calendar').replaceChildren(printAndRemind(days)); }
-  $('wishes').replaceChildren(...(wishes?.wishes?.length ? [wishBoard(wishes, data.stations)] : []));
+  $('wishes').replaceChildren(...(wishes?.wishes?.length ? [wishBoard(wishes, data.stations, { owner: Boolean(load('listing')) })] : []));
 }
 
 // Who is welcoming? A place has this page; a host has their own.
@@ -205,10 +205,9 @@ function drawWords() {
   $('list').href = `mine.html?lang=${language()}`;
   $('list').querySelector('strong').textContent = t('biz.listLink');
   $('list').querySelector('small').textContent = t('biz.listWhy');
-  // what the app is for, for a cafe: the example first, then how to get it
+  // what the app is for, for a cafe: and how to get it
   $('screen').replaceChildren(el('h2', { id: 'screen-title' }, t('biz.screen')), el('p', {}, t('biz.screenWhy')),
-    el('a', { class: 'main', href: `board.html?demo=1&look=owner&from=app&lang=${language()}` }, icon('cafe'), t('biz.screenSee')),
-      el('a', { class: 'link', href: `mine.html?for=screen&lang=${language()}` }, t('biz.screenWant')));
+    el('a', { class: 'main', href: `mine.html?for=screen&lang=${language()}` }, t('biz.screenWant')));
   // an estimate, and from what: a tester trusted the numbers because they come from seats and train times
   $('foot').replaceChildren(el('p', { class: 'biz-how' }, t('biz.how')));
   draw();

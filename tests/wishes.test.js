@@ -11,7 +11,8 @@ test("the list of things is the same as the server's, and every one has words in
 	const server = readFileSync(new URL("../visits.py", import.meta.url), "utf8").match(/^WISHES = \(([^)]*)\)/m)[1];
 	assert.deepEqual(WISHES, [...server.matchAll(/"([a-z]+)"/g)].map(m => m[1]));
 	for (const lang of ["en", "ar"]) for (const what of WISHES) assert.ok(WORDS[lang].wish.what[what], `${lang} ${what}`);
-	for (const w of EXAMPLE_WISHES) assert.ok(WISHES.includes(w.what));
+	for (const w of EXAMPLE_WISHES) assert.ok(WISHES.includes(w.what) || (w.name.en && w.name.ar && w.kind)); // a button, or something typed
+	assert.deepEqual(EXAMPLE_WISHES.map(w => w.n), EXAMPLE_WISHES.map(w => w.n).sort((a, b) => b - a), "most asked first, as the server sorts them");
 });
 
 test("a wish sends the station and the choice, and nothing else", async () => {

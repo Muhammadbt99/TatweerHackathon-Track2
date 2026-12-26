@@ -33,7 +33,10 @@
 .toll-section h3 { margin: 0 0 4px; font: 400 1.25rem/1.25 var(--poster); }
 .toll-section ul { margin: 8px 0 0; padding: 0 0 0 1.25em; }
 .toll-section li { padding: 3px 0; }
-#fares summary { min-height: 32px; cursor: pointer; font-weight: 700; }
+#fares summary { display: flex; align-items: center; justify-content: space-between; min-height: 44px; cursor: pointer; font-weight: 700; list-style: none; }
+#fares summary::-webkit-details-marker { display: none; }
+#fares summary::after { content: ''; flex: none; width: 9px; height: 9px; margin-inline-end: 4px; border: solid var(--terra); border-width: 0 3px 3px 0; transform: rotate(45deg); }
+#fares[open] summary::after { transform: rotate(-135deg); }
 #fares li { padding: 6px 0; }
 @media (min-width: 900px) { /* the price on one side, the numbers on the other */
   .taxi-page main { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 40px; align-content: start; }
@@ -41,5 +44,5 @@
   .taxi-page main > #title, .taxi-page main > #lede { grid-column: 1 / -1; }
   .taxi-page main > #numbers { grid-column: 2; grid-row: 3 / span 6; }
 }
-@media (max-width: 359px) { .taxi-page main > section, .taxi-page main > details { padding: 14px; } .taxi-page .taxi-dh { font-size: 2rem; } }
+@media (max-width: 359px) { .taxi-page main > section, .taxi-page main > details { padding: 14px; } .taxi-page .taxi-dh { font-size: 2rem; } .taxi-page .taxi-call { padding-inline: 8px; font-size: 1rem; white-space: nowrap; } }
 @media (max-height: 620px) { .driver-card { padding: 14px 20px; } .driver-card[open] { gap: 12px; } .driver-card strong { font-size: 1.625rem; } .driver-card figure { width: 130px; } }

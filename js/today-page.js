@@ -1,7 +1,7 @@
 // Today at the front desk (today.html): one bilingual sheet to print each morning or leave open. It redraws itself.
 import { el, icon } from './dom.js';
 import { drawBack } from './back.js';
-import { t, setLanguage, language, dateText, pick } from './words.js';
+import { t, setLanguage, language, dateText, phoneShown, pick } from './words.js';
 import { keepLang, load, save, started } from './store.js';
 import { now } from './clock.js';
 import { clockText, DAY, dubaiDate, dubaiMinutes } from './time.js';
@@ -19,7 +19,7 @@ let data = null;
 const both = (tag, key, vars = () => ({})) => ['en', 'ar'].map(lang => el(tag, { lang, dir: lang === 'ar' ? 'rtl' : 'ltr' }, t(`frontDesk.${key}`, vars(lang), lang)));
 const clock = minutes => el('span', { dir: 'ltr' }, clockText(minutes));
 const names = name => ['en', 'ar'].filter(lang => name[lang]).map(lang => el('span', { lang, dir: lang === 'ar' ? 'rtl' : 'ltr' }, name[lang]));
-const phoneText = phone => phone.replace(/^\+971/, '0');
+
 
 function drawPaper() {
   const today = dubaiDate(now()), { date, minutes } = sheetDay(data.trains, STATION, today, dubaiMinutes(now(), today), typed.drive);
@@ -31,10 +31,10 @@ function drawPaper() {
     typed.name.trim() && el('p', { class: 'door-name', dir: 'auto' }, typed.name.trim()),
     el('div', { class: 'today-date' }, ['en', 'ar'].map(lang => el('h2', { lang, dir: lang === 'ar' ? 'rtl' : 'ltr' }, dateText(date, lang)))),
     open.length > 0 && [head('open'), el('ul', { class: 'today-open' }, open.map(p => el('li', {}, el('div', {}, names(p.name)),
-      el('b', { dir: 'ltr' }, `${p.from}–${p.to}`), p.phone && el('span', { dir: 'ltr' }, phoneText(p.phone))))), el('div', { class: 'today-note' }, both('p', 'hours'))],
+      el('b', { dir: 'ltr' }, `${p.from}–${p.to}`), p.phone && el('span', { dir: 'ltr' }, phoneShown(p.phone))))), el('div', { class: 'today-note' }, both('p', 'hours'))],
     (fuel || taxi) && el('div', { class: 'today-pair' }, [
       fuel && el('div', {}, head('fuel'), el('div', { class: 'today-fuel' }, both('p', 'fuelAt', lang => ({ name: fuel.name[lang] ?? fuel.name.en, km: Math.round(fuel.km) })))),
-      taxi && el('div', {}, head('taxi'), el('p', { class: 'today-times', dir: 'ltr' }, taxi.phone.replace(/(\d{3})(\d{3})(\d{3})/, '$1 $2 $3')), el('div', { class: 'today-note' }, both('p', 'taxiNote')))]),
+      taxi && el('div', {}, head('taxi'), el('p', { class: 'today-times', dir: 'ltr' }, phoneShown(taxi.phone)), el('div', { class: 'today-note' }, both('p', 'taxiNote')))]),
     head('home'),
     home.length ? el('table', {},
       el('thead', {}, el('tr', {}, ['leave', 'train'].map(k => el('th', { scope: 'col' }, both('span', k))))),

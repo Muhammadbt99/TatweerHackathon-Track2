@@ -196,6 +196,12 @@ iframe { display: block; border: 0; background: #13214a; }
 	.ticket { display: none; } /* this is already a phone */
 	.fine { text-align: center; }
 }
+@media (max-width: 359px) { /* the smallest phones: fewer lines above the picture */
+	.main { font-size: 21px; }
+	.sub { font-size: 15px; }
+	.caption { min-height: 0; padding-bottom: 2px; }
+	.track { padding-top: 0; }
+}
 
 @media (prefers-reduced-motion: reduce) {
 	.caption, .phone-side, .wall-side, .wall iframe { transition: none !important; }
