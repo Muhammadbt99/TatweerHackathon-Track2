@@ -206,7 +206,6 @@ const SIGHTS = new Set(['fort', 'dunes']);
 export const isSight = place => SIGHTS.has(place.kind);
 // Somebody's own cafe, shop or farm: not a sight, the festival or a hotel.
 export const isLocalStop = place => !isSight(place) && !['festival', 'hotel'].includes(place.kind);
-const isLocalOwned = place => place.localOwned === true && !place.example;
 // Both ends are measured from the midnight before the visit, so a visit that runs past midnight is never "in daylight".
 const inDaylight = (stop, date, place) => {
   const [dawn, light] = daylightOn(dateAt(date, stop.begin)).map(x => minutesOf(x)), dusk = place.dusk ? minutesOf(place.dusk) : light, midnight = stop.begin - (stop.begin % DAY);
@@ -252,7 +251,6 @@ function score(plan, trip, byId) {
     places.filter(p => p.kind === 'festival').length, // the festival, the reason most people take this train
     // somebody's own cafe, shop or farm. Which one is not a reason (see takeTurns), but the demo needs its made-up cafe
     Number(places.some(isLocalStop)) + Number(places.some(p => p.example)),
-    places.filter(isLocalOwned).length,             // prefer plans with more locally-owned businesses
     -Math.floor((plan.idle ?? 0) / 30),           // not hours of waiting for a place to open
     new Set(places.map(p => p.kind)).size,        // different kinds of place, not three cafes
     -plan.driving,                                // less driving
@@ -385,8 +383,8 @@ function search(trip, data) {
   let short = null; // the festival, for less time than we would like
   let withLocal = null; // the best day with somebody's own cafe, shop or farm in it
   const leanLocal = new Map(); // and, for days as good as that one, the one with the least driving
-  const asGood = w => w.slice(0, 7).join('|'); // the same festival, taxi, meals and local places
-  const leanScore = (plan, s) => [s[2], s[3], s[5], -(plan.driving + plan.idle / 4), plan.spare];
+  const asGood = w => w.slice(0, 6).join('|'); // the same festival, taxi, meals and local places
+  const leanScore = (plan, s) => [s[2], s[4], -(plan.driving + plan.idle / 4), plan.spare];
   const tryFrom = order => {
     if (order.length) {
       const plan = comfyPlan(trip, order, data);
